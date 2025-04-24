@@ -111,6 +111,8 @@ describe('TakeoffContainerComponent', () => {
 
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
       isDrawingSelected$: of(true),
+      show3DView$: of(true),
+      set3DView: jest.fn(),
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
@@ -510,39 +512,23 @@ describe('TakeoffContainerComponent', () => {
     expect(component.showIframeHider).toBeTruthy();
   });
 
-  it('should set show3DViewer to false when isDrawingSelected is true', () => {
+  it('should set show3DView to false when isDrawingSelected is true', () => {
     createComponent();
     component.ngOnInit();
-    expect(component.show3DViewer).toBeFalse();
+    expect(component.show3DView).toBeFalse();
   });
-  it('should set show3DViewer to true when isDrawingSelected is false', () => {
+  it('should set show3DView to true when isDrawingSelected is false', () => {
     createComponent();
     quantityTakeoffManagerFacade.isDrawingSelected$ = of(false);
     component.ngOnInit();
     fixture.detectChanges();
-    expect(component.show3DViewer).toBeTrue();
+    expect(component.show3DView).toBeTrue();
   });
 
   it('should dispatch clearSelection action on ngOnDestroy', () => {
     createComponent();
     component.ngOnDestroy();
     expect(quantityTakeoffManagerFacade.clearDrawingSelection).toHaveBeenCalled();
-  });
-
-  it('should toggle from 2D to 3D view', () => {
-    createComponent();
-    component.show3DViewer = false;
-    component.floatingButtonClicked();
-    expect(component.show3DViewer).toBeTrue();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
-  });
-
-  it('should toggle from 3D to 2D view', () => {
-    createComponent();
-    component.show3DViewer = true;
-    component.floatingButtonClicked();
-    expect(component.show3DViewer).toBeFalse();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
   });
 
   describe('scaleChangeRequested$', () => {
@@ -570,4 +556,17 @@ describe('TakeoffContainerComponent', () => {
       );
     });
   });
+
+  describe('show3DView$', () => {
+    it('should return false when show3DView is false', () => {
+      quantityTakeoffManagerFacade.show3DView$ = of(false);
+
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.show3DView).toBeFalsy();
+    });
+  });
+    
+
 });
