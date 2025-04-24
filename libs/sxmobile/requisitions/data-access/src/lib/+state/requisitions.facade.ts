@@ -51,6 +51,12 @@ export class SxmobileRequisitionsFacade {
     this.store.dispatch(RequisitionsActions.resetRequisitionDetails());
   }
 
+  resetRequisitionSummary(){
+    this.store.dispatch(RequisitionsActions.resetRequisitionSummary());
+
+  }
+
+
   setActiveTabId(tabId: number) {
     this.store.dispatch(RequisitionsActions.setActiveTabId({ tabId }));
   }
