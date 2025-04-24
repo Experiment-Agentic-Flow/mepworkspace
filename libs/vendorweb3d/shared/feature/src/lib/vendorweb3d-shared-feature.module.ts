@@ -13,6 +13,9 @@ import {
   DxLoadIndicatorModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxTagBoxModule,
+  DxTextAreaModule,
+  DxFileUploaderModule,
   DxDateRangeBoxModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
@@ -95,6 +98,9 @@ import { RequestStatusPopupGridComponent } from './components/request-status-pop
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
     DxTooltipModule,
+    DxTagBoxModule,
+    DxTextAreaModule,
+    DxFileUploaderModule,
     DxDateRangeBoxModule,
   ],
   declarations: [

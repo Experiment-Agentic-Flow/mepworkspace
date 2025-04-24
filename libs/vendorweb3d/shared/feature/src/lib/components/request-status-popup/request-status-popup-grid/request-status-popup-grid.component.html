@@ -1,9 +1,12 @@
 <div class="grid-container">
-  <div class="requests-counter-container">
-    <p>Requests ({{ dataSource.length }})</p>
+  <div class="top-bar-container">
+    <div class="requests-counter-container">
+      <p>Requests ({{ dataSource.length }})</p>
+    </div>
+  
+    <dx-date-range-box [multiView]="false" labelMode="hidden" class="date-range" showClearButton="true"> </dx-date-range-box>
   </div>
 
-  <dx-date-range-box [multiView]="false" labelMode="hidden" class="date-range" showClearButton="true"> </dx-date-range-box>
 
   <div id="grid" class="grid-table">
     <dx-data-grid #dataGrid [dataSource]="dataSource" keyExpr="id" [showBorders]="false">
@@ -28,23 +31,14 @@
         [allowSorting]="false"
         dataField="requestDate"
         caption="Request Date"
-        cellTemplate="requestDate"
         alignment="left"
         [width]="120"
       >
-        <!-- <div *dxTemplate="let mkc of 'fileType'">
-          <img
-            *ngIf="fileTypeIconsMap[mkc.data.fileType]"
-            [src]="fileTypeIconsMap[mkc.data.fileType]"
-            alt=" {{ mkc.data.fileType }} File Type"
-          />
-        </div> -->
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="manufacturer"
-        cellTemplate="manufacturer"
         caption="Manufacturer"
         alignment="left"
         [width]="115"
