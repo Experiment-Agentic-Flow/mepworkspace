@@ -165,6 +165,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       console.log("Recieved item.  New: " + newItem);
 
     if (newItem) {
+      this.formulaSelectLogic.errorCode = "";
       this.formulaSelectedOverride = false;      
       this.takeoffCalculatorState.clear();
       this.takeoffCalculatorEstimateItem = estimateItem;
