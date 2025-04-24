@@ -66,6 +66,40 @@ Scenario: Download Measurement Summary
     | Metric (centimeters, meters) |
 
 
+  @InAppMeasurementSummary
+  Scenario: Validate Area Quantities for In App Measurement Summary
+    Given the estimator for LcSelenium has logged in
+
+    When the estimator draws an unlinked area with annotation description
+    Then the estimator validates the unlinked area in the measurement summary
+
+    When the estimator updates the annotation description for the unlinked area
+    Then the estimator validates the updated annotation description for the unlinked area
+
+    When the estimator resizes the unlinked area
+    Then the estimator validates the quantities of resized unlinked area
+
+    When the estimator draws a linked area with item description on custom layer
+    Then the estimator validates linked area in the measuremement summary
+
+    When the estimator updates the layer for the linked area
+    Then the estimator validates linked area layer in the measuremement summary
+
+    When the estimator updates the drawing name
+    Then the estimator validates drawing name in the measuremement summary
+
+    When the estimator links an unlinked area annotation
+    Then the estimator validates the link status of the area run
+
+    When the estimator updates the scale on canvas
+    Then the estimator validates the updated area quantities in the measurement summary
+
+        Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      |
+    | Metric (centimeters, meters) |
+
+
 
 
 

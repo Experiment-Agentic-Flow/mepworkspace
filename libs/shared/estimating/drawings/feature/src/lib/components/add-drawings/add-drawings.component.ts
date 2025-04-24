@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
@@ -16,9 +16,9 @@ import { NO_ACCESS } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -39,7 +39,7 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly hideAddedDrawings$ = new BehaviorSubject<boolean>(false);
   readonly FILE_TYPE = FILE_TYPE;
-  readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
+  readonly documentManagerRouteLink = this.config.documentManagerRouteLink;
   isDropZoneActive = false;
   uploadInProgress = false;
   uploadMoreEnabled = false;
@@ -95,9 +95,9 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly drawingsFacade: DrawingsFacade,
     private readonly projectFilesFacade: ProjectFilesFacade,
     private readonly projectsApi: ProjectsApi,
-    private readonly stateService: StateService,
     private estimatesApi: EstimatesApi,
-    private readonly translocoService: TranslocoService
+    private readonly translocoService: TranslocoService,
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 

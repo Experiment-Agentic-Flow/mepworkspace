@@ -69,6 +69,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
   @ViewChild('manageProperties', { static: true }) managePropertiesTemplate: TemplateRef<any>;
   @ViewChild('managePropertiesButton', { static: true }) managePropertiesButtonTemplate: TemplateRef<any>;
+  @ViewChild('dividerTemplate', { static: true }) dividerTemplate: TemplateRef<any>;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -108,6 +109,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
   connectFileIds: Set<string>;
+  imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
+  show3DView: any = true;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -147,6 +150,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.changeDetectorRef.detectChanges();
     this.mepGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
     this.initializeSubscriptions();
+    this.setViewToggleButtonImage();
   }
 
   private initializeSubscriptions(): void {
@@ -505,10 +509,30 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomHtmlToolbarItem,
+        id: 'viewDivider',
+        location: 'before',
+        htmlTemplateRef: this.dividerTemplate,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
         id: 'manageProperties',
         location: 'before',
         htmlTemplateRef: this.managePropertiesButtonTemplate,
         tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'viewDivider',
+        location: 'before',
+        htmlTemplateRef: this.dividerTemplate,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'toggle3DViewButton',
+        imageSrc: this.getViewToggleButtonImage(),
+        location: 'before',
+        templateCssClass: 'toggle-view-button',
+        itemClicked: () => this.viewToggleButtonClicked(),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -548,7 +572,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
     ];
   }
-
   downloadTakeoffItems() {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
@@ -851,6 +874,39 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     return properties3D;
   }
+
+  getViewToggleButtonImage(): string {
+    return this.show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
+  }
+
+  viewToggleButtonClicked() {
+    this.show3DView = !this.show3DView;
+    this.quantityTakeoffManagerFacade.set3DView(this.show3DView);
+    this.setUpdtatedImageinToolbar();
+  }
+
+  setViewToggleButtonImage() {
+    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      this.quantityTakeoffManagerFacade.set3DView(!isDrawingSelected);
+      this.show3DView = !isDrawingSelected;
+      this.setUpdtatedImageinToolbar();
+    });
+  }
+
+  setUpdtatedImageinToolbar() {
+    const toggleButton = this.gridOptions.toolbarOptions.items.find((item) => item.id === 'toggle3DViewButton');
+    if (toggleButton) {
+      toggleButton.imageSrc = this.getViewToggleButtonImage();
+    }
+    this.repaintGrid();
+  }
+
+  repaintGrid() {
+    if (this.mepGrid && this.mepGrid.dxGrid) {
+      this.mepGrid.dxGrid.instance.repaint();
+    }
+  }
+  
 }
 
 function is3DProperty(property?: string): boolean {

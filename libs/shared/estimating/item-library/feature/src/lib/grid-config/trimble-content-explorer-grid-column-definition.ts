@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { MEPColumnOptions, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 
 @Injectable()
 export class TrimbleContentExplorerGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   discountMultiplier = createColumnOptions({
     caption: this.translocoService.translate(
@@ -46,7 +47,10 @@ export class TrimbleContentExplorerGridColumnDefinition {
   customLabor = createColumnOptions({
     caption: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.customLabor`),
     dataField: 'customLabor',
-    cellTemplate: 'precisionThreeCell',
+    customCellTemplate: {
+      templateName: 'mepTimeFormattedTooltip',
+      component: TimeFormattedTooltipCellTemplateComponent
+    },
     alignment: 'right',
     allowEditing: true,
     editorOptions: { format: '#0.000', step: 0, showClearButton: true },

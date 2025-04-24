@@ -200,7 +200,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('updateTakeoffByScaleChange() should dispatch an updateTakeoffByScaleChange() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const drawingId = 'drawingId';
     const scaleMultiplierRatio = 1;
