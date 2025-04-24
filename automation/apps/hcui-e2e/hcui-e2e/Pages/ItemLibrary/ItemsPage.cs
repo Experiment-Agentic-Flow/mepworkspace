@@ -224,7 +224,15 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       ActionsHelper.Click(_byPrice);
       IsDeleteButtonEnabled();
-      ActionsHelper.SendKeys(_byTextBox, price);
+      if (price.Contains(","))
+      {
+        string sanitizedPrice = price.Replace(",", " ");
+        ActionsHelper.SendKeys(_byTextBox, sanitizedPrice);
+      }
+      else
+      {
+        ActionsHelper.SendKeys(_byTextBox, price);
+      }
     }
 
     public void EnterPriceUnit(string priceUnit)
@@ -449,14 +457,16 @@ namespace hcui_e2e.Pages.ItemLibrary
       try
       {
         _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']");
-        string priceText = ActionsHelper.ReturnText(_byPrice, index: index);
-        return priceText.Replace(",", "");
+        return ActionsHelper.ReturnText(_byPrice, index: index);
+        //string priceText = ActionsHelper.ReturnText(_byPrice, index: index);
+        //return priceText.Replace(",", "");
       }
       catch (StaleElementReferenceException)
       {
         _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']");
-        string priceText = ActionsHelper.ReturnText(_byPrice, index: index);
-        return priceText.Replace(",", "");
+        return ActionsHelper.ReturnText(_byPrice, index: index);
+        //string priceText = ActionsHelper.ReturnText(_byPrice, index: index);
+        //return priceText.Replace(",", "");
       }
     }
 

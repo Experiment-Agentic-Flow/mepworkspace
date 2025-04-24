@@ -1,6 +1,8 @@
-import { SharedEstimatingDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedEstimatingDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { of } from 'rxjs';
 
 export const sharedEstimatingDrawingsConfig: SharedEstimatingDrawingsConfig = {
-  isNoDrawingRequired$: of(true)
+  isNoDrawingRequired$: of(true),
+  documentManagerRouteLink:'/attachments',
+  enableTrimbleConnectProjects$: of(true)
 };
