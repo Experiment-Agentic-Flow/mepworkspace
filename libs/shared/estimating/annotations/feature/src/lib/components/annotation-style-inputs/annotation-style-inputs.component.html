@@ -133,7 +133,7 @@
       <label class="theme-input-label">{{ t('transparency') }}</label>
       <input type="range" class="theme-input p-0" formControlName="transparency" min="0" max="80" />
     </div>
-    <div class="label-font">{{ this.formControls.transparency.value }}%</div>
+    <div class="label-font" data-test-id="annotationStyleTransparencyValue">{{ this.formControls.transparency.value }}%</div>
   </div>
 
   <div *ngIf="canApplyPointLabel$ | async">

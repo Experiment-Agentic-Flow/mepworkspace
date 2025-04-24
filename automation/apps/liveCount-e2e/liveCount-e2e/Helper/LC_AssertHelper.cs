@@ -249,14 +249,13 @@ namespace liveCount_e2e.Helper
       Assert.Equal(noteData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
-    public void PenToolAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type)
+    public void PenToolAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string transparency)
     {
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(commonAnnotationData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
       Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      // Disabled annotation transparency validation until bug HON-32040 is resolved.
-      //Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+      Assert.Equal(transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
     public void PointPropertiesAssertHelper(CommonAnnotationData commonAnnotationData)
