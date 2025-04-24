@@ -56,7 +56,7 @@
     "@mescius/wijmo.angular2.all": "5.20251.34",
     "@mescius/wijmo.angular2.grid": "5.20251.34",
     "@mescius/wijmo.angular2.input": "5.20251.34",
-    "@mescius/wijmo.xlsx": "5.20242.30",
+    "@mescius/wijmo.xlsx": "5.20251.34",
     "@microsoft/signalr": "6.0.6",
     "@ng-select/ng-select": "13.7.0",
     "@ngneat/dialog": "4.0.0",
