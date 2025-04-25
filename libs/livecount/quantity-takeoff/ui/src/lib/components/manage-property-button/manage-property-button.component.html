@@ -13,7 +13,7 @@
     <dx-popup
       *ngIf="showManagePropertyModal"
       id="managePropertyModalId"                          
-      title="{{ t('quantityTakeoffUi.manageProperty.managePropertiesColumns') }}"
+      title="{{ t('quantityTakeoffUi.manageProperty.managePropertiesHeader') }}"
       [(visible)]="showManagePropertyModal"
       [width]="'calc(100vw - 300px)'"
       [height]="'calc(100vh - 120px)'"
@@ -23,13 +23,13 @@
       [hideOnOutsideClick]="false"
       [showTitle]="true"
       [wrapperAttr]="{ class: 'manage-property-dialog' }"
-      (onHiding)="onManagePropertyPanelClose()"
+      (onHiding)="hideManagePropertyPopup()"
     >
       <mep-manage-property-container 
         [activeColumnsList]="activeColumnsList" 
         [inactiveColumnsList]="inactiveColumnsList"
-        (managePropertyPanelClosed)="onManagePropertyPanelClose()" 
-        (managePropertyApplyChanges)="onManagePropertyApplyChanges($event)"
+        (managePropertyPopupClosed)="hideManagePropertyPopup()" 
+        (columnConfigApplied)="applyAndClosePropertyPopup($event)"
       ></mep-manage-property-container>
     </dx-popup>
   </div>
