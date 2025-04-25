@@ -145,7 +145,7 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
 
       expect(formData.get('ProductId')).toBe('123');
       expect(formData.get('FileType')).toBe('itm');
-      expect(formData.get('IssueTypes')).toBe(JSON.stringify(['Other']));
+      expect(formData.get('IssueTypes')).toBe('Other');
       expect(formData.get('Description')).toBe('description');
       expect(formData.get('Challenge')).toBe('test-challenge');
       expect(formData.get('Attachment')).toBeInstanceOf(File);

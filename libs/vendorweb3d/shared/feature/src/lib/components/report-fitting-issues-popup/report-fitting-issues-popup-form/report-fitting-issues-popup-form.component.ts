@@ -53,7 +53,9 @@ export class ReportFittingIssuesPopupFormComponent {
 
     formData.append('ProductId', this.reportFittingIssueProductInfo.productId.toString());
     formData.append('FileType', this.reportFittingIssueProductInfo.fileType);
-    formData.append('IssueTypes', JSON.stringify(issueTypes));
+    issueTypes.forEach((issueType: string) => {
+      formData.append('IssueTypes', issueType);
+    })
     formData.append('Description', description);
     formData.append('Challenge', challenge);
 
