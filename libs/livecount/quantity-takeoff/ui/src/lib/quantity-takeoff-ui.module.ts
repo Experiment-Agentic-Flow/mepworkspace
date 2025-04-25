@@ -3,16 +3,16 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from './transloco.scope';
-import { PropertyColumnOptionsContainerComponent } from './components/property-column-options-container/property-column-options-container.component';
+import { ManagePropertyContainerComponent } from './components/manage-property-container/manage-property-container.component';
 import { AngularSplitModule } from 'angular-split';
-import { PropertyColumnOptionsButtonComponent } from './components/property-column-options-button/property-column-options-button.component';
+import { ManagePropertyButtonComponent } from './components/manage-property-button/manage-property-button.component';
 import { DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule } from 'devextreme-angular';
-import { PropertyColumnOptionsRowComponent } from './components/property-column-options-row/property-column-options-row.component';
+import { ManagePropertyRowComponent } from './components/manage-property-row/manage-property-row.component';
 
 @NgModule({
   imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule],
-  declarations: [PropertyColumnOptionsContainerComponent, PropertyColumnOptionsButtonComponent, PropertyColumnOptionsRowComponent],
-  exports: [PropertyColumnOptionsContainerComponent, PropertyColumnOptionsButtonComponent, PropertyColumnOptionsRowComponent],
+  declarations: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent],
+  exports: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
