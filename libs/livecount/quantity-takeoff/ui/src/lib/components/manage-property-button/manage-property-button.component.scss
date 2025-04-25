@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-::ng-deep .property-column-options-dialog {
+::ng-deep .manage-property-dialog {
   .dx-overlay-content {
     padding: 16px 0px 20px 0px;
   }
@@ -34,7 +34,7 @@
   @include trimble-toolbar-icon-wrapper;
 }
 
-.property-column-options-wrapper {
+.manage-property-wrapper {
   display: flex;
   align-items: center;
 }
