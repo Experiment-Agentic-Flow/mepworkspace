@@ -32,7 +32,7 @@
               [imageSrc]="'add_circle'"
               (onItemButtonClick)="addColumnNameToActiveList($event)"
               [enableDragging]="false"
-              [enableHideColumn]="false"
+              [showHideColumnCheckbox]="false"
             ></mep-manage-property-row>
           </dx-scroll-view>
         </div>
@@ -49,7 +49,7 @@
               (onItemButtonClick)="addColumnNameToInactiveList($event)"
               (hideColumn)="onHideColumn($event)"
               [enableDragging]="false"
-              [enableHideColumn]="true"
+              [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
             <mep-manage-property-row
               [dataSource]="draggableActiveColumnsList"
@@ -58,7 +58,7 @@
               (reorderedColumns)="reorderedColumnDetails($event)"
               (hideColumn)="onHideColumn($event)"
               [enableDragging]="true"
-              [enableHideColumn]="true"
+              [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
           </dx-scroll-view>
         </div>

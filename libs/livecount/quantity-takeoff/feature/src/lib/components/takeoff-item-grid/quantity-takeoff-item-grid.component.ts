@@ -90,7 +90,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   currentGridStateInfo: any;
   activeColumnsList: PropertyInfo[] = [];
   inactiveColumnsList: PropertyInfo[] = [];
-  ismanagePropertiesChangesPending: boolean;
+  areManagePropertyChangesPending: boolean;
   updatedActiveColumnsList: PropertyInfo[] = [];
   private activeColumnsListChange$ = new Subject<PropertyInfo[]>();
   selectedEstimateId: string;
@@ -331,7 +331,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        if (this.ismanagePropertiesChangesPending) {
+        if (this.areManagePropertyChangesPending) {
           this.handleManagePropertiesChanges();
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
@@ -660,22 +660,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
-  onApplyChanges(changes: { activeColumnList: PropertyInfo[] }) {
-    this.activeColumnsList = changes.activeColumnList;
-    let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
-      return col.name;
-    });
-    let visibleActiveColumnsList = changes.activeColumnList.filter((col) => !col.isHidden).map((col) => col.id);
-    if (
-      !(
-        currentVisibleColumns.length === visibleActiveColumnsList.length &&
-        currentVisibleColumns.every((column, index) => column === visibleActiveColumnsList[index])
-      )
-    ) {
-      this.updatedActiveColumnsList = changes.activeColumnList;
-      this.ismanagePropertiesChangesPending = true;
+  onApplyChanges(activeColumnList: PropertyInfo[]) {
+    this.activeColumnsList = activeColumnList;
+
+    if (this.isManagePropertyChangesValid()) {
+      this.updatedActiveColumnsList = activeColumnList;
+      this.areManagePropertyChangesPending = true;
       this.activeColumnsListChange$.next(this.updatedActiveColumnsList);
     }
+  }
+
+  private isManagePropertyChangesValid(): boolean {
+    const currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
+      return col.name;
+    });
+    const visibleActiveColumnsList = this.getVisibleColumnIds(this.activeColumnsList);
+
+    return !(
+      currentVisibleColumns.length === visibleActiveColumnsList.length &&
+      currentVisibleColumns.every((column, index) => column === visibleActiveColumnsList[index])
+    );
   }
 
   private handleManagePropertiesChanges() {
@@ -684,13 +688,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       return col.name;
     });
     this.handlePropertiesColumnConfigurations(currentActiveColumns, columnList);
-    this.handleColumnVisibilityAndOrder(
-      this.updatedActiveColumnsList.filter((col) => !col.isHidden).map((col) => col.id)
-    );
+    this.handleColumnVisibilityAndOrder(this.getVisibleColumnIds(this.updatedActiveColumnsList));
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
     this.updatedActiveColumnsList = [];
-    this.ismanagePropertiesChangesPending = false;
+    this.areManagePropertyChangesPending = false;
+  }
+
+  private getVisibleColumnIds(columns: PropertyInfo[]): string[] {
+    return columns.filter((col) => !col.isHidden).map((col) => col.id);
   }
 
   getDefaultViewColumns(): MEPColumnOptions[] {
@@ -906,7 +912,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       this.mepGrid.dxGrid.instance.repaint();
     }
   }
-  
 }
 
 function is3DProperty(property?: string): boolean {
