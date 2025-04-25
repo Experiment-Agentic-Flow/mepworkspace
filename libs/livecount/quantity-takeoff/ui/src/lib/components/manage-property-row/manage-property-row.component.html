@@ -1,41 +1,44 @@
 <dx-list
-  [ngClass]="{ 'dragging-enabled': enableDragging }"
+  [ngClass]="{ 'allowItemReordering': allowItemReordering }"
   #PropertyList
   [dataSource]="dataSource"
   keyExpr="id"
-  pageLoadMode="scrollBottom"
->
+  pageLoadMode="scrollBottom">
   <div class="row col-12 column-option-row">
     <dxo-item-dragging
-      *ngIf="enableDragging"
-      group="id"
+      *ngIf="allowItemReordering"
+      group="draggablePropertyColumns"
       [data]="dataSource"
       [allowReordering]="true"
-      [onDragStart]="onDragStart"
-      [onAdd]="onAdd"
-      [onRemove]="onRemove"
-      [onReorder]="onReorder"
-    >
+      [onDragStart]="captureItemForDrag"
+      [onAdd]="insertItemAtPosition"
+      [onRemove]="removeItemFromSource"
+      [onReorder]="handleColumnReordering">
     </dxo-item-dragging>
+    
     <div *dxTemplate="let item of 'item'; let i = index" class="manage-property-template">
       <div class="item-wrapper">
         <label class="col-7 label-style">
-          <span>
-            {{ item.name }}
-          </span>
-          <span *ngIf="item.setName" class="output">
-            {{ item.setName }}
-          </span>
+          <span>{{ item.name }}</span>
+          <span *ngIf="item.setName" class="output">{{ item.setName }}</span>
         </label>
+        
         <div class="col-3">
           <div class="checkbox-container" *ngIf="enableHideColumn">
             <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-              <input type="checkbox" id="hideColumn-{{ item.id }}" [checked]="item.isHidden" (click)="onHideCheckboxClick(item)"  />
-              <label for="hideColumn-{{ item.id }}" style="margin: 5px">{{ t('hideColumn') }}</label>
+              <input 
+                type="checkbox" 
+                id="hideColumn-{{ item.id }}" 
+                [checked]="item.isHidden" 
+                (click)="toggleColumnVisibility(item)" />
+              <label for="hideColumn-{{ item.id }}" style="margin: 5px">
+                {{ t('hideColumn') }}
+              </label>
             </div>
           </div>
         </div>
-        <div class="col-1 btn img-button" (click)="onRowButtonClick(item.id)">
+        
+        <div class="col-1 btn img-button" (click)="notifyItemStateChange(item.id)">
           <i class="modus-icons">{{ imageSrc }}</i>
         </div>
       </div>

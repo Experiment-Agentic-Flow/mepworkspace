@@ -30,8 +30,8 @@
               [id]="'inactiveColumnSection'"
               [dataSource]="inactiveColumnsList"
               [imageSrc]="'add_circle'"
-              (onItemButtonClick)="addColumnNameToActiveList($event)"
-              [enableDragging]="false"
+              (itemStateChanged)="activateColumn($event)"
+              [allowItemReordering]="false"
               [enableHideColumn]="false"
             ></mep-manage-property-row>
           </dx-scroll-view>
@@ -40,24 +40,24 @@
       <as-split-area id="activePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">
         <div class="h-100">
           <h4 id="activeSectionHeader">{{ t('activeSectionHeader') }}</h4>
-          <label class="activateInstruction">{{ t('activateInstruction') }}</label>
+          <label class="activeSectionDescription">{{ t('activeSectionDescription') }}</label>
           <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
             <mep-manage-property-row
               class="fixed-active-column"
               [dataSource]="fixedActiveColumnsList"
               [imageSrc]="'remove_circle'"
-              (onItemButtonClick)="addColumnNameToInactiveList($event)"
-              (hideColumn)="onHideColumn($event)"
-              [enableDragging]="false"
+              (itemStateChanged)="deactivateColumn($event)"
+              (columnVisibilityChanged)="handleColumnVisibilityChange($event)"
+              [allowItemReordering]="false"
               [enableHideColumn]="true"
             ></mep-manage-property-row>
             <mep-manage-property-row
               [dataSource]="draggableActiveColumnsList"
               [imageSrc]="'remove_circle'"
-              (onItemButtonClick)="addColumnNameToInactiveList($event)"
-              (reorderedColumns)="reorderedColumnDetails($event)"
-              (hideColumn)="onHideColumn($event)"
-              [enableDragging]="true"
+              (itemStateChanged)="deactivateColumn($event)"
+              (reorderedColumns)="updateColumnOrder($event)"
+              (columnVisibilityChanged)="handleColumnVisibilityChange($event)"
+              [allowItemReordering]="true"
               [enableHideColumn]="true"
             ></mep-manage-property-row>
           </dx-scroll-view>
@@ -70,11 +70,11 @@
       id="cancelButton"
       type="button"
       class="theme-button-secondary cancel-button"
-      (click)="onCancelButtonClick()"
+      (click)="closeManagePropertyPopup()"
     >
       {{ t('cancel') }}
     </button>
-    <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="onApplyChanges()">
+    <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="applyColumnChanges()">
       {{ t('applyChanges') }}
     </button>
   </div>

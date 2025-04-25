@@ -783,8 +783,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   updateActiveAndInactiveList() {
-    //For now, Getting only the default active columns list.
-    //In future, we will get the active columns for the Job Models from the Selected Properties data.
+    // For now, Getting only the default active columns list.
+    // In future, we will get the active columns for the Job Models from the Selected Properties data.
     this.getDefaultActiveColumnsList();
   }
 

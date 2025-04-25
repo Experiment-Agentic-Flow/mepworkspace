@@ -12,45 +12,43 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
 })
 export class ManagePropertyRowComponent implements OnInit {
   @Input() dataSource: PropertyInfo[];
-  @Input() enableDragging: boolean;
+  @Input() allowItemReordering: boolean;
   @Input() enableHideColumn: boolean;
   @Input() imageSrc: string;
 
-  @Output() onItemButtonClick = new EventEmitter<string>();
-  @Output() reorderedColumns = new EventEmitter<{ List: PropertyInfo[] }>();
-  @Output() hideColumn= new EventEmitter<PropertyInfo>();
+  @Output() itemStateChanged = new EventEmitter<string>();
+  @Output() reorderedColumns = new EventEmitter<PropertyInfo[]>();
+  @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
   constructor() {}
 
   ngOnInit() {}
 
-  onRowButtonClick(columnName) {
-    this.onItemButtonClick.emit(columnName);
+  notifyItemStateChange(itemId) {
+    this.itemStateChanged.emit(itemId);
   }
 
-  onDragStart: DxoItemDraggingProperties['onDragStart'] = (e) => {
+  captureItemForDrag: DxoItemDraggingProperties['onDragStart'] = (e) => {
     e.itemData = e.fromData[e.fromIndex];
   };
 
-  onAdd: DxoItemDraggingProperties['onAdd'] = (e) => {
+  insertItemAtPosition: DxoItemDraggingProperties['onAdd'] = (e) => {
     e.toData.splice(e.toIndex, 0, e.itemData);
   };
 
-  onRemove: DxoItemDraggingProperties['onRemove'] = (e) => {
+  removeItemFromSource: DxoItemDraggingProperties['onRemove'] = (e) => {
     e.fromData.splice(e.fromIndex, 1);
   };
 
-  onReorder: DxoItemDraggingProperties['onReorder'] = (e) => {
-    this.onRemove(e as DxSortableTypes.RemoveEvent);
-    this.onAdd(e as DxSortableTypes.AddEvent);
-    if (this.enableDragging) {
-      this.reorderedColumns.emit({
-        List: this.dataSource,
-      });
+  handleColumnReordering: DxoItemDraggingProperties['onReorder'] = (e) => {
+    this.removeItemFromSource(e as DxSortableTypes.RemoveEvent);
+    this.insertItemAtPosition(e as DxSortableTypes.AddEvent);
+    if (this.allowItemReordering) {
+      this.reorderedColumns.emit(this.dataSource);
     }
   };
 
-  onHideCheckboxClick(property: PropertyInfo) {
+  toggleColumnVisibility(property: PropertyInfo) {
     property.isHidden = !property.isHidden;
-    this.hideColumn.emit(property);
+    this.columnVisibilityChanged.emit(property);
   }
 }

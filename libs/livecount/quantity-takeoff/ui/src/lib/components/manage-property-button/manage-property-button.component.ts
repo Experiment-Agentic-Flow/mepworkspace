@@ -11,24 +11,22 @@ export class ManagePropertyButtonComponent {
   @Input() activeColumnsList: PropertyInfo[];
   @Input() inactiveColumnsList: PropertyInfo[];
 
-  @Output() managePropertyApplyChanges = new EventEmitter<{ activeList: PropertyInfo[] }>();
-  @Output() managePropertyPanelClosed = new EventEmitter<void>();
+  @Output() columnConfigApplied = new EventEmitter<{ activeList: PropertyInfo[] }>();
+  @Output() managePropertyPopupClosed = new EventEmitter<void>();
 
   showManagePropertyModal = false;
-
-  constructor() {}
 
   showManagePropertyPopup() {
     this.showManagePropertyModal = true;
   }
 
-  onManagePropertyPanelClose() {
+  hideManagePropertyPopup() {
     this.showManagePropertyModal = false;
-    this.managePropertyPanelClosed.emit();
+    this.managePropertyPopupClosed.emit();
   }
 
-  onManagePropertyApplyChanges(changes: { activeList: PropertyInfo[] }) {
+  applyAndClosePropertyPopup(changes: { activeList: PropertyInfo[] }) {
     this.showManagePropertyModal = false;
-    this.managePropertyApplyChanges.emit(changes);
+    this.columnConfigApplied.emit(changes);
   }
 }
