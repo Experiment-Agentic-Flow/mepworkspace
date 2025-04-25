@@ -34,9 +34,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
         a: AnnotationCommands.setCurrentAnnotationGroup(null),
       });
 
-      expect(effects.broadcastSetCurrentAnnotationGroup$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastSetCurrentAnnotationGroup$).toBeObservable(expected);
-      });
+      expect(effects.broadcastSetCurrentAnnotationGroup$).toBeObservable(expected);
     });
   });
 
@@ -50,9 +48,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
         a: CoreTakeoffAction.commitTakeoff(),
       });
 
-      expect(effects.broadcastCommitTakeoff$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastCommitTakeoff$).toBeObservable(expected);
-      });
+      expect(effects.broadcastCommitTakeoff$).toBeObservable(expected);
     });
   });
 
@@ -66,9 +62,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
         a: CoreTakeoffAction.cancelTakeoff(),
       });
 
-      expect(effects.broadcastCancelTakeoff$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
-      });
+      expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
     });
   });
 
@@ -84,9 +78,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
         a: AnnotationCommands.syncSavedAnnotationGroup(null),
       });
 
-      expect(effects.broadcastTakeoffCreated$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastTakeoffCreated$).toBeObservable(expected);
-      });
+      expect(effects.broadcastTakeoffCreated$).toBeObservable(expected);
     });
   });
 });
