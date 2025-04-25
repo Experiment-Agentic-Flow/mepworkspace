@@ -20,6 +20,7 @@ import {
   Vendorweb3dDownloadFilesFacade,
   getDownloadHistoryLoading,
   ChallengeService,
+  getIsReportIssueSuccess,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
@@ -108,6 +109,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToDownloading();
+    this.subscribeToFittingIssueRequest();
     this.fileDownloadService.openHistoryTab
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -252,7 +254,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   openReportFittingIssuesPopup(selectedFileId: string | undefined): void {
     this.popupControlService.switchPopup(true, PopupType.ReportFittingIssues);
     const selectedFile = this.historyFiles.find((file) => file.id === selectedFileId);
-    this.downloadFilesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType)
+    this.downloadFilesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType);
   }
 
   private initializeDownloadProcess(): void {
@@ -399,6 +401,21 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     const element = this.altchaWidget.nativeElement;
     this.altchaVerificationService.setAltchaStatusVisibility(true, DownloadScreenType.DownloadPopup);
     element.verify();
+  }
+
+  private subscribeToFittingIssueRequest(): void {
+    this.store.select(getIsReportIssueSuccess).subscribe((isSuccess) => {
+      if (isSuccess) {
+        this.popupControlService.switchPopup(false, PopupType.ReportFittingIssues);
+        this.toastConfig = this.toastControlService.getSuccessToastConfig(
+          ActionType.ReportFittingIssue,
+          null,
+          '700px',
+          true
+        );
+        this.displayToastNotification();
+      }
+    });
   }
 
   ngOnDestroy(): void {

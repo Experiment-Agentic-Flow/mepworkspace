@@ -15,6 +15,7 @@ export * from './lib/enums/product/product-tile-types.enum';
 export * from './lib/enums/search/search-view-modes.enum';
 export * from './lib/enums/skeleton-image-loader/skeleton-image-loader.enum';
 export * from './lib/enums/download/altcha-state.enum';
+export * from './lib/enums/toast/toast.enum';
 export * from './lib/mock-data/files';
 export * from './lib/mock-data/guest-terms';
 export * from './lib/mock-data/products';
@@ -26,4 +27,4 @@ export * from './lib/models/popup.model';
 export * from './lib/models/product.model';
 export * from './lib/models/toast.model';
 export * from './lib/models/altcha-status.model';
-export * from './lib/models/report-fitting-issue-product-info.model'
+export * from './lib/models/report-fitting-issue-product-info.model';

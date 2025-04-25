@@ -9,7 +9,7 @@ import {
   DownloadScreenType,
   ScreenDownloads,
   REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE,
-  ReportFittingIssueProductInfo,
+  REPORT_FITTING_ISSUE_EMPTY_STATE,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { downloadFilesReducer, downloadFilesInitialState } from './download-files.reducer';
 
@@ -23,6 +23,7 @@ describe('Download Files Reducer', () => {
         downloadFiles: [],
         downloadCSV: null,
         reportFittingIssueProductInfo: REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE,
+        reportFittingIssue: REPORT_FITTING_ISSUE_EMPTY_STATE,
       },
       action
     );
@@ -53,6 +54,7 @@ describe('Download Files Reducer', () => {
           productId: null,
           fileType: null,
         },
+        reportFittingIssue: REPORT_FITTING_ISSUE_EMPTY_STATE,
       };
 
       const action = DownloadFilesActions.updateDownloadsState({ restoredState });
@@ -328,6 +330,29 @@ describe('Download Files Reducer', () => {
       expect(newState.reportFittingIssueProductInfo).toEqual({
         productId: 2,
         fileType: 'itm',
+      });
+    });
+  });
+
+  describe('Report Fitting Issue', () => {
+    it('should set Report Fitting Issue info', () => {
+      const formData = new FormData();
+      const action = DownloadFilesActions.reportFittingIssue({ formData });
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+
+      expect(newState.reportFittingIssue).toEqual({
+        success: false,
+      });
+    });
+  });
+
+  describe('Report Fitting Issue Success', () => {
+    it('should set Report Fitting Issue Success info', () => {
+      const action = DownloadFilesActions.reportFittingIssueSuccess();
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+
+      expect(newState.reportFittingIssue).toEqual({
+        success: true,
       });
     });
   });

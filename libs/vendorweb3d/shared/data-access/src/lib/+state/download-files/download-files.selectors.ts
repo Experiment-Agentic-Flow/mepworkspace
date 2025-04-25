@@ -16,6 +16,10 @@ export const getDownloadHistoryLoading = createSelector(
   getDownloadFilesState,
   (state) => state.downloadHistory.loading
 );
+export const getIsReportIssueSuccess = createSelector(
+  getDownloadFilesState,
+  (state) => state.reportFittingIssue.success
+);
 
 export const downloadFilesQuery = {
   getDownloadsList,
@@ -24,4 +28,5 @@ export const downloadFilesQuery = {
   getDownloadCSV,
   getDownloadHistoryLoading,
   getReportFittingIssueProductInfo,
+  getIsReportIssueSuccess,
 };

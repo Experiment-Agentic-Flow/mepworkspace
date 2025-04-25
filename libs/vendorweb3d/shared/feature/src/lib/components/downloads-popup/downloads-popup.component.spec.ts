@@ -39,6 +39,7 @@ describe('DownloadsPopupComponent', () => {
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
   let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
+  let storeStub: Partial<jest.Mocked<Store>>;
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
@@ -88,8 +89,8 @@ describe('DownloadsPopupComponent', () => {
       clearDownloadsHistory: jest.fn(),
     };
 
-    const storeStub = {
-      select() {},
+    storeStub = {
+      select: jest.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -403,7 +404,7 @@ describe('DownloadsPopupComponent', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.DownloadPopup, filesIds: [] });
       expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
-      expect(component.toastConfig).toBeUndefined();
+      expect(component.toastConfig).toEqual({});
     });
 
     it('should handle browser not supported error', () => {
@@ -625,6 +626,22 @@ describe('DownloadsPopupComponent', () => {
 
       expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
       expect(downloadFilesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm');
+    });
+
+    it('should display toast when report fitting issue success', () => {
+      const mockSelect$ = of(true);
+      jest.spyOn(storeStub, 'select').mockReturnValue(mockSelect$);
+
+      component.ngOnInit();
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.ReportFittingIssues);
+      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+        ActionType.ReportFittingIssue,
+        null,
+        '700px',
+        true
+      );
+      expect(component.showToastNotification).toBe(true);
     });
   });
 });

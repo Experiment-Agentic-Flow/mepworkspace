@@ -5,7 +5,7 @@
       <dx-tag-box
         ngDefaultControl
         [dataSource]="issueTypesList"
-        valueExpr="value"
+        valueExpr="enumValue"
         showDropDownButton="true"
         placeholder="Check all that apply"
         maxDisplayedTags="1"
@@ -38,11 +38,12 @@
         text="Upload File"
         class="btn outlined upload-button"
         stylingMode="outlined"
-        type="default"
-        (onClick)="fileInput.click()"
+        type="button"  
+        (onClick)="onUploadClick()"
       ></dx-button>
       <input
         #fileInput
+        id="input"
         type="file"
         accept="application/pdf"
         hidden="hidden"
@@ -69,12 +70,12 @@
       floating
       hidelogo
       hidefooter
+      style="--altcha-max-width:100%"
       (statechange)="onAltchaComplete($event)"
     ></altcha-widget>
 
     <div class="actions">
       <dx-button
-        class="btn"
         text="Cancel"
         class="btn outlined"
         stylingMode="outlined"
@@ -82,7 +83,6 @@
         (onClick)="cancelAction()"
       ></dx-button>
       <dx-button
-        class="btn"
         text="Submit"
         class="btn"
         type="default"

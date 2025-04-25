@@ -161,9 +161,7 @@ import { ReportFittingIssuesPopupFormComponent } from './components/report-fitti
     ToastComponent,
     ConfirmDownloadPopupComponent,
     AltchaStatusComponent,
-    ReportFittingIssuesPopupComponent,
-    ReportFittingIssuesPopupFormComponent,
-    ReportFittingIssuesPopupTitleComponent
+    ReportFittingIssuesPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
