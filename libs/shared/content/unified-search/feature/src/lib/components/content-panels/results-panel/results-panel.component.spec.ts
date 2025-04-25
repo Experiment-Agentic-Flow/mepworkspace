@@ -6,6 +6,7 @@ import {
   SearchFilterCategory,
   SearchFilterFacade,
   SearchProviderFacade,
+  ResultFilterFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -39,6 +40,9 @@ describe('ResultsPanelComponent', () => {
       showBeginYourSearchImage: true,
       showNothingToSearchForImage: false,
       showSelectedItemHasNoResultsImage: false,
+      filterCategories: [],
+      selectedFilterCategories: [],
+      resultFilterCategoriesLoading: false
     };
 
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
@@ -70,6 +74,12 @@ describe('ResultsPanelComponent', () => {
       selectedFilterCategories$: EMPTY,
     });
 
+    const resultFilterFacadeStub = MockService(ResultFilterFacade, {
+      filterCategories$: EMPTY,
+      selectedFilterCategories$: EMPTY,
+      isResultFiltersLoading$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       declarations: [ResultsPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
       providers: [
@@ -77,6 +87,7 @@ describe('ResultsPanelComponent', () => {
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
+        { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
       ],
     }).compileComponents();
   }));
@@ -877,6 +888,93 @@ describe('ResultsPanelComponent', () => {
         fixture.detectChanges();
         expect(fixture.componentInstance.filterCategoryHasBeenSelected).toBe(testCase.filterCategoryHasBeenSelected);
       });
+
+
     });
   });
+
+  // Add tests for resultFilterFacade properties
+  describe('Result Filter Facade', () => {
+    let searchProviderFacade: SearchProviderFacade;
+    let resultFilterFacade: ResultFilterFacade;
+    let componentCreatorService: ComponentCreatorService;
+
+    beforeEach(() => {
+      searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      
+      componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+    });
+    
+    it('should set filterCategories on the component from resultFilterFacade', () => {
+      const mockFilterCategories = [
+        { id: '1', name: 'Category 1' },
+        { id: '2', name: 'Category 2' }
+      ];
+      
+      resultFilterFacade.filterCategories$ = of(<any>mockFilterCategories);
+      
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      
+      expect(resultsComponentMock.filterCategories).toEqual(mockFilterCategories);
+    });
+    
+    it('should set selectedFilterCategories on the component from resultFilterFacade', () => {
+      const mockSelectedFilterCategories = [
+        { id: '1', name: 'Category 1' }
+      ];
+      
+      resultFilterFacade.selectedFilterCategories$ = of(<any>mockSelectedFilterCategories);
+      
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      
+      expect(resultsComponentMock.selectedFilterCategories).toEqual(mockSelectedFilterCategories);
+    });
+    
+    it('should set resultFilterCategoriesLoading based on isResultFiltersLoading$ from resultFilterFacade', () => {
+      resultFilterFacade.isResultFiltersLoading$ = of(true);
+      
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      
+      expect(resultsComponentMock.resultFilterCategoriesLoading).toBe(true);
+    });
+    
+    it('should update resultFilterCategoriesLoading when isResultFiltersLoading$ changes', () => {
+      const isLoadingSubject = new BehaviorSubject<boolean>(true);
+      resultFilterFacade.isResultFiltersLoading$ = isLoadingSubject.asObservable();
+      
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      
+      expect(resultsComponentMock.resultFilterCategoriesLoading).toBe(true);
+      
+      isLoadingSubject.next(false);
+      fixture.detectChanges();
+      
+      expect(resultsComponentMock.resultFilterCategoriesLoading).toBe(false);
+    });
+    
+    it('should stop subscribing to resultFilterFacade observables when component is destroyed', () => {
+      const filterCategoriesSubject = new BehaviorSubject(<any>[{ id: '1' }]);
+      resultFilterFacade.filterCategories$ = filterCategoriesSubject.asObservable();
+      
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      
+      expect(resultsComponentMock.filterCategories).toEqual([{ id: '1' }]);
+      
+      fixture.destroy();
+      filterCategoriesSubject.next([{ id: '1' }, { id: '2' }]);
+      
+      // Should still have the old value because the subscription should be unsubscribed
+      expect(resultsComponentMock.filterCategories).toEqual([{ id: '1' }]);
+    });
+  });
+
 });

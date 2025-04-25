@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -279,6 +279,7 @@ describe('PolygonAnnotationToolHandler', () => {
         notify: false,
         runEnded: true,
         unCount: false,
+        actionType: ActionType.createGroup
       });
 
       expect(canvas.remove).toHaveBeenCalledWith(...objectsToRemove);

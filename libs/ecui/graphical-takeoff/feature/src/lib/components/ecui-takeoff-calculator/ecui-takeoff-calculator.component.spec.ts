@@ -6,11 +6,10 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from './../../application-services/state.service';
 
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import {
-  PassesChange,
   StateService as SharedTakeoffCalulatorFeatureStateService,
   TakeoffCalculatorComponent,
   TakeoffCalculatorMessageKey,
@@ -23,9 +22,9 @@ import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hc
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { Pass, PassType } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
 import { MultiWindowService } from 'ngx-multi-window';
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 describe('EcuiTakeoffCalculatorComponent', () => {
   let component: EcuiTakeoffCalculatorComponent;
@@ -77,7 +76,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     stateService = MockService(StateService);
     (stateService.annotationGroupType$ = EMPTY),
       (stateService.selectedAnnotationGroup$ = EMPTY),
-      (stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel')),
       (stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup')),
       (stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup'));
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
@@ -226,17 +224,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     });
   });
 
-  it('should call onEmptyEstimateItemSelected function if empty item is selected', () => {
-    localStorage.setItem('emptyItemSelected', 'true');
-    expect(localStorage.getItem('emptyItemSelected')).toBeTruthy();
-
-    createComponent();
-    const onEmptyEstimateItemSelectedSpy = spyOn(component, 'onEmptyEstimateItemSelected');
-    component.ngOnInit();
-
-    expect(onEmptyEstimateItemSelectedSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('should call store function on TC service when click on Add button ', () => {
     createComponent();
     //let expected = { value: '{"resultValue":3,"subtract":false}' };
@@ -297,53 +284,27 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.selectedAnnotationGroup = { id: '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;
     component.ngOnInit();
 
-    message = {
+    let message2 = {
       messageId: '1',
       sendTime: 1,
       senderId: '',
-      event: 'emptyItemSelected',
+      event: 'selectedItem',
       recipientId: '12',
       type: 0,
-      data: 'test',
+      data: { estimateId: '1', type: ''},
     };
-    messageSpy.and.returnValue(of(message));
+    messageSpy.and.returnValue(of(message2));
     component.ngOnInit();
     expect(component.keepAnnotationSelected).toBeFalsy();
   });
 
-  it('on Empty Estimate Item Selection on grid, should show item picker', () => {
-    createComponent();
-    const estimate = new Estimate('1');
-    localStorage.setItem('estimate', JSON.stringify(estimate.toDto()));
-    localStorage.setItem(estimate.id + '-parentTabId', 'parent Id 1');
-    component.onEmptyEstimateItemSelected();
-
-    component.onEmptyEstimateItemSelected();
-
-    expect(component.parentTabId).toEqual('parent Id 1');
-
-    const setParentTabIdSpy = spyOn(component, 'setParentTabId');
-
-    const message = {
-      messageId: '1',
-      sendTime: 1,
-      senderId: '2',
-      event: 'estimateItemSelected',
-      recipientId: '12',
-      type: 0,
-      data: estimate,
-    };
-    component.onEmptyEstimateItemSelected(message);
-    expect(component.parentTabId).toEqual('2');
-    expect(setParentTabIdSpy).toHaveBeenCalledWith(estimate.id);
-  });
-
+  
   it('should show Add Item Popup, on clicking item picker', () => {
     createComponent();
     component.estimateAddItemPopup = undefined;
 
     component.showAddItemPopup();
-    component.hideAddItemPopup({takeoffItems: []}, false);
+    component.hideAddItemPopup({ takeoffItems: [] }, false);
 
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.showAddItemPopup();
@@ -360,7 +321,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     // Hide it
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
-    component.estimate = new Estimate('1');
     component.hideAddItemPopup({takeoffItems: [item1]}, true);
     expect(spy2).toHaveBeenCalled();
   });
@@ -427,7 +387,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   });
 
   describe('setInvalidLink', () => {
-    const results = [{value: 0, unit: "each", annotationUnitTypeName: "Count"}, {value: undefined, unit: "each", annotationUnitTypeName: "Count"}]; 
+    const results = [
+      { value: 0, unit: 'each', annotationUnitTypeName: 'Count' },
+      { value: undefined, unit: 'each', annotationUnitTypeName: 'Count' },
+    ];
     results.forEach((result) =>
       it(`should set invalid link status (${result.value}) based on the value`, () => {
         createComponent();
@@ -476,11 +439,12 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   it('should respond to changes to passes', () => {
     const estimateItemId = 'ei1';
-    const changeValue: PassesChange = new PassesChange(estimateItemId, { passNumber_1: new Pass(PassType.Add, 1) });
+    const changeValue = { estimateItemId: estimateItemId, passesByNumber: { passNumber_1: { type: "add", passNumber: 1 }}};
     createComponent();
     fixture.detectChanges();
 
-    component.setSelectedEstimateItem(new EstimateItem('1', estimateItemId));
+    const estimateItem = { estimateId: '1', id: estimateItemId } as EstimateItemModel; 
+    component.setSelectedEstimateItem(estimateItem);
 
     changeValue.estimateItemId = component.selectedEstimateItem.id;
 
@@ -495,7 +459,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     component.onShowPassReview(undefined);
     expect(component.itemCalculatorHeaderPrefix).toBeFalsy();
-    component.onShowPassReview(new Pass());
+    component.onShowPassReview({ type: "add", passNumber: 1});
     expect(component.itemCalculatorHeaderPrefix).toBeTruthy();
   });
 });

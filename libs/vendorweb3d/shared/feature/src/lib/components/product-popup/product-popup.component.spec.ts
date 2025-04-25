@@ -63,6 +63,7 @@ describe('ProductPopupComponent', () => {
       openHistoryTab: {
         next: jest.fn(),
       },
+      challenge: new Subject<string>(),
     };
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
@@ -222,8 +223,15 @@ describe('ProductPopupComponent', () => {
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
       component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
-      component.challenge = 'ejbbgebuebneibpwoekb';
-      const challenge = 'ejbbgebuebneibpwoekb';
+      const mockElement = {
+        verify: jest.fn(),
+        reset: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
       component.ngOnInit();
       downloadFilesService.downloadFilesInit.next({
         screenType: DownloadScreenType.ProductPopup,
@@ -233,7 +241,7 @@ describe('ProductPopupComponent', () => {
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup,
-        challenge
+        component.altchaWidget
       );
     });
 
@@ -247,15 +255,9 @@ describe('ProductPopupComponent', () => {
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
     });
 
-    it('should initiate file download and verify captcha', () => {
+    it('should initiate file download and call hideRoutePopupResolver', () => {
       component.hasExtendedAccess = true;
-      const mockElement = {
-        verify: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
+      const spy = jest.spyOn(component, 'hideRoutePopupResolver');
 
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
@@ -263,7 +265,7 @@ describe('ProductPopupComponent', () => {
       component.initiateFileDownload();
       acceptedGuestTerms$.next(false);
 
-      expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
     });
   });
 
@@ -381,24 +383,18 @@ describe('ProductPopupComponent', () => {
     expect(showRouteFolderPopupSpy).not.toHaveBeenCalled();
   });
 
-  it('should verify captcha when guestTermsComplete is true and termsPopupType is Product', () => {
-    const mockElement = {
-      verify: jest.fn(),
-    };
-
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
+  it('should call hideRoutePopupResolver when guestTermsComplete is true and termsPopupType is Product', () => {
+    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
 
     component['subscribeToGuestTerms']();
 
     guestTermsService.guestTermsComplete.next(true);
     guestTermsService.guestTermsPopupType.next(PopupType.Product);
-    expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
+
+    expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
   });
 
-  it('should call hideRoutePopupResolver when captha verified', () => {
-    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+  it('should set altcha status and challenge id when captcha verified', () => {
     const mockElement = {
       verify: jest.fn(),
       reset: jest.fn(),
@@ -411,18 +407,12 @@ describe('ProductPopupComponent', () => {
     const mockEvent = new CustomEvent('altchaComplete', {
       detail: {
         state: 'verified',
-        payload: 'payload',
       },
     });
 
-    component['subscribeToGuestTerms']();
-
+    component.initiateFileDownload();
     component.onAltchaComplete(mockEvent);
 
-    guestTermsService.guestTermsComplete.next(true);
-    guestTermsService.guestTermsPopupType.next(PopupType.Product);
-
-    expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
     expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
   });
 

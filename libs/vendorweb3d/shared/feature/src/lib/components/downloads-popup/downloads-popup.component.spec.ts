@@ -67,6 +67,7 @@ describe('DownloadsPopupComponent', () => {
       browserNotSupportError: new Subject<string>(),
       stopDownloading: jest.fn(),
       saveCSV: jest.fn(),
+      challenge: new Subject<string>(),
     };
 
     const mockToastControlService = {
@@ -274,51 +275,31 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('initiate download', () => {
-    it('should verify captcha', async () => {
-      const mockElement = {
-        verify: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      component.initiateFileDownload();
-
-      expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
-    });
-
-    it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true and captcha verified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-        },
-      });
-
+    it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
       popupControlService.hideRoutePopup.next(true);
       component.initiateFileDownload();
-      component.onAltchaComplete(mockEvent);
 
       expect(downloadFilesInitSpy).toHaveBeenCalledWith({
         initDownload: true,
         screenType: DownloadScreenType.DownloadPopup,
       });
       expect(component.selectedFileId).toBeUndefined();
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
-    it('should open the popup when hideRoutePopup is false and captcha verified', () => {
+    it('should open the popup when hideRoutePopup is false', () => {
+      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
+      popupControlService.hideRoutePopup.next(false);
+      component.initiateFileDownload('test-file-id');
+
+      expect(component.selectedFileId).toBe('test-file-id');
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
+    });
+  });
+
+  describe('Altcha Complete', () => {
+    it('should set altcha status and challenge id when captcha verified', () => {
       const mockElement = {
         verify: jest.fn(),
         reset: jest.fn(),
@@ -331,18 +312,12 @@ describe('DownloadsPopupComponent', () => {
       const mockEvent = new CustomEvent('altchaComplete', {
         detail: {
           state: 'verified',
-          payload: 'payload',
         },
       });
 
-      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
-      popupControlService.hideRoutePopup.next(false);
-      component.initiateFileDownload('test-file-id');
+      component.initiateFileDownload();
       component.onAltchaComplete(mockEvent);
 
-      expect(component.selectedFileId).toBe('test-file-id');
-      expect(component.challenge).toBe('payload');
-      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
       expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 

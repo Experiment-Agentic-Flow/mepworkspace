@@ -411,9 +411,9 @@ describe('AnnotationQuantityProcessor', () => {
         const annotations = [
           { type: AnnotationType.circle as const, elevation: 0 }, // 4.2
           { type: AnnotationType.line as const, elevation: 0, length: 1 },
-          { type: AnnotationType.circle as const, elevation: 4.2 }, // 4.2
+          { type: AnnotationType.circle as const, elevation: 4.2, counted: false }, // 4.2
           { type: AnnotationType.line as const, elevation: 4.2, length: 1 },
-          { type: AnnotationType.circle as const, elevation: 10.2 }, // 6
+          { type: AnnotationType.circle as const, elevation: 10.2, counted: false }, // 6
           { type: AnnotationType.line as const, elevation: 10.2, length: 1 },
           { type: AnnotationType.circle as const, elevation: -1 }, // 11.2
           { type: AnnotationType.line as const, elevation: -1, length: 1 },
@@ -425,7 +425,7 @@ describe('AnnotationQuantityProcessor', () => {
         ].map((annotation, i) => ({
           ...annotation,
           groupType: AnnotationGroupType.lengthTakeoff,
-          counted: true,
+          counted: 'counted' in annotation ? annotation.counted : true,
           ordinal: i + 1,
         })) as UngroupedAnnotation[];
 

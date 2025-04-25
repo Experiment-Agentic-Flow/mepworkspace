@@ -131,4 +131,13 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toEqual(quantityTakeoffManagerState.quantityTakeoffIdsForDeletion);
     });
   });
+
+  describe('selectShow3DViewer', () => {
+    it('should return show3DViewer from state', () => {
+      quantityTakeoffManagerState.show3DView = true;
+      const result = quantityTakeoffManagerQuery.select3DView(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
 });

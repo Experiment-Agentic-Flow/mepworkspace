@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxListModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
 import { PropertyColumnOptionsRowComponent } from './property-column-options-row.component';
 
 describe('PropertyColumnOptionsRowComponent', () => {
@@ -19,13 +17,12 @@ describe('PropertyColumnOptionsRowComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxListModule),
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PropertyColumnOptionsRowComponent);
     component = fixture.componentInstance;
-    component.dataSource = [{ id: 'property,pset', text: 'Property,Pset' }];
+    component.dataSource = [{ id: 'property,pset', name: 'Property,Pset' }];
     fixture.detectChanges();
   });
 
@@ -75,7 +72,7 @@ describe('PropertyColumnOptionsRowComponent', () => {
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
     expect(reorderedColumnsSpy).toHaveBeenCalledWith({
-      List: [{ id: 'property,pset', text: 'Property,Pset' }],
+      List: [{ id: 'property,pset', name: 'Property,Pset' }],
     });
   });
 

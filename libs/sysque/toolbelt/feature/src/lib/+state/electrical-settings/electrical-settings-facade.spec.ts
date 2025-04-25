@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Observable, firstValueFrom, of } from 'rxjs';
+import { of } from 'rxjs';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { ElectricalSettingsFacade } from './electrical-settings-facade';
 import { ElectricalSettingsState } from './electrical-settings-reducer';
@@ -21,6 +21,7 @@ import {
 import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { ElectricalSettingsStatusResult } from '../../models/electrical-settings-return';
 import { CallsService } from '@hcworkspace/sysque/toolbelt/utils';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('ElectricalSettingsFacade', () => {
   const backendService = <BackendService>(<unknown>{
@@ -172,4 +173,17 @@ describe('ElectricalSettingsFacade', () => {
     // Assert
     expect(callsService.onWindowResize).toHaveBeenCalled();
   });
+  
+    it('should get state', () => {
+      // Arrange
+      const state = {} as SysqueElectricalState;
+  
+      localStorage.getStorage = jest.fn().mockReturnValue(state);
+  
+      // Act
+      const result = facade.getState();
+  
+      // Assert
+      expect(result).toEqual(state);
+    });
 });

@@ -9,12 +9,14 @@ import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livec
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
+  let facade: QuantityTakeoffManagerFacade;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)
+      ],
     });
   });
 
@@ -164,4 +166,19 @@ describe('QuantityTakeoffManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearDrawingSelected());
     });
   });
+  
+
+  describe('setShow3DViewer', () => {
+    it('should dispatch setShow3DViewer action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const value = true;
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.set3DView(value);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.set3DView({ value }));
+    });
+  });
+
 });

@@ -1,10 +1,12 @@
 
-<div 
-  *transloco="let t; read: 'sharedAnnotations.drawingsPanel'" 
+<div
+  *transloco="let t; read: 'sharedAnnotations.drawingsPanel'"
   class="drawing-item-container"
   [ngClass]="{ 'active-drawing': drawing.id === activeDrawing.id }">
   <div class="drawing-item" (click)="onSetActiveDrawing(drawing.id)" >
-    <div class="drawing-name" title="{{ drawing.name }}">{{ drawing.name }}</div>
+    <div class="drawing-name" title="{{ drawing | drawingFullName }}">
+      {{ drawing | drawingFullName }}
+    </div>
     <div class="scale-name">
       {{ t('scale') }}:
       <span [ngClass]="{ 'no-scale': !drawing.scale?.name }">{{ drawing.scale?.name || t('noScale') }}</span>
@@ -17,7 +19,7 @@
         'color': selectedStatusItem?.textColor,
       }">
         {{ selectedStatusItem?.text }}
-      </span> 
+      </span>
     </div>
 
     <div class="drawing-status" *ngIf="drawing.id === activeDrawing.id">
@@ -29,10 +31,10 @@
           [clearable]="false"
           [searchable]="false"
           [items]="statusItems"
-          [(ngModel)]="selectedStatus"         
-          [closeOnSelect]="true"  
-          bindLabel="text" 
-          bindValue="id"   
+          [(ngModel)]="selectedStatus"
+          [closeOnSelect]="true"
+          bindLabel="text"
+          bindValue="id"
           appendTo="body"
           (change)="onChange($event)"
         >
@@ -42,19 +44,19 @@
             'color': item.textColor,
           }">
             {{ item.text }}
-        </span> 
+        </span>
         </ng-template>
-       
+
         <ng-template ng-label-tmp let-item="item">
           <div class="drawing-status-badge-drop-down-label" [ngStyle]="{
             'background': item.background,
             'color': item.textColor,
           }">
             {{ item.text }}
-          </div> 
+          </div>
         </ng-template>
       </ng-select>
-      </span> 
+      </span>
     </div>
   </div>
 
