@@ -36,7 +36,10 @@ export const loadDownloadHistoryFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const downloadFiles = createAction('[DownloadFiles] Download Files', props<{ params: FileDownloadParams[], challenge: string }>());
+export const downloadFiles = createAction(
+  '[DownloadFiles] Download Files',
+  props<{ params: FileDownloadParams[]; challenge: string }>()
+);
 export const downloadFilesSuccess = createAction(
   '[DownloadFiles] Download Files Success',
   props<{ downloadFiles: DownloadFile[] }>()
@@ -58,4 +61,18 @@ export const downloadCSVFailure = createAction('[DownloadCSV] Download CSV Failu
 
 export const clearDownloadCSV = createAction('[ClearDownloadCSV] Clear Download CSV');
 
-export const reportFittingIssueProductInfo = createAction('[DownloadHistory] Report Fitting Issue Product Info', props<{ productId: number, fileType: string }>());
+export const reportFittingIssueProductInfo = createAction(
+  '[DownloadHistory] Report Fitting Issue Product Info',
+  props<{ productId: number; fileType: string }>()
+);
+
+export const reportFittingIssue = createAction(
+  '[DownloadHistory] Report Fitting Issue',
+  props<{ formData: FormData }>()
+);
+export const reportFittingIssueSuccess = createAction('[DownloadHistory] Report Fitting Issue Success');
+export const reportFittingIssueFailure = createAction(
+  '[DownloadHistory] Report Fitting Issue Failure',
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  props<{ errorMessage: any }>()
+);

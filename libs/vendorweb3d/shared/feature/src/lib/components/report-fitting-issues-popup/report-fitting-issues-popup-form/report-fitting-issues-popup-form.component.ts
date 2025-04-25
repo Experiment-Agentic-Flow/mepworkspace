@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
@@ -10,6 +10,7 @@ import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vend
   standalone: false,
 })
 export class ReportFittingIssuesPopupFormComponent {
+  @ViewChild('fileInput') fileInput: ElementRef;
   @Input() reportFittingIssueProductInfo: ReportFittingIssueProductInfo;
   @Output() cancel = new EventEmitter<void>();
 
@@ -26,7 +27,8 @@ export class ReportFittingIssuesPopupFormComponent {
 
   constructor(
     private formBuilder: FormBuilder,
-    private challengeService: ChallengeService
+    private challengeService: ChallengeService,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
   ) {}
 
   ngOnInit() {
@@ -45,31 +47,30 @@ export class ReportFittingIssuesPopupFormComponent {
   }
 
   onSubmit(): void {
-    //TODO display success message if successfully sended request
     const { issueTypes, description, challenge } = this.reportFittingIssueForm.value;
 
     const formData = new FormData();
 
-    const jsonBlob = new Blob(
-      [
-        JSON.stringify({
-          productId: this.reportFittingIssueProductInfo.productId,
-          fileType: this.reportFittingIssueProductInfo.fileType,
-          description,
-          challenge,
-          issueTypes,
-        }),
-      ],
-      { type: 'application/json' }
-    );
-    formData.append('data', jsonBlob);
+    formData.append('ProductId', this.reportFittingIssueProductInfo.productId.toString());
+    formData.append('FileType', this.reportFittingIssueProductInfo.fileType);
+    formData.append('IssueTypes', JSON.stringify(issueTypes));
+    formData.append('Description', description);
+    formData.append('Challenge', challenge);
 
     if (this.selectedFile) {
-      formData.append('attachment', this.selectedFile);
+      formData.append('Attachment', this.selectedFile, this.selectedFile.name);
     }
+
+    this.downloadFilesFacade.reportFittingIssue(formData);
   }
 
-  cancelAction() {
+  onUploadClick(): void {
+    const inputEl = document.getElementById('input');
+    inputEl.addEventListener('cancel', (e) => e.stopPropagation());
+    this.fileInput.nativeElement.click();
+  }
+
+  cancelAction(): void {
     this.cancel.emit();
   }
 

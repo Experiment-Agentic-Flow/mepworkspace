@@ -4,6 +4,7 @@ import {
   DownloadFile,
   DownloadHistory,
   Paginated,
+  ReportFittingIssue,
   ReportFittingIssueProductInfo,
   ScreenDownloads,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -17,6 +18,7 @@ export interface Vendorweb3dDownloadFilesState {
   downloadFiles: DownloadFile[];
   downloadCSV: string;
   reportFittingIssueProductInfo: ReportFittingIssueProductInfo;
+  reportFittingIssue: ReportFittingIssue;
 }
 
 export interface DownloadFilesPartialState {
@@ -45,6 +47,9 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
     productId: null,
     fileType: null,
   },
+  reportFittingIssue: {
+    success: null,
+  },
 };
 
 const emptyStateCopy: Vendorweb3dDownloadFilesState = {
@@ -68,6 +73,9 @@ const emptyStateCopy: Vendorweb3dDownloadFilesState = {
   reportFittingIssueProductInfo: {
     productId: null,
     fileType: null,
+  },
+  reportFittingIssue: {
+    success: null,
   },
 };
 
@@ -155,6 +163,18 @@ export const downloadFilesReducer = createReducer(
     reportFittingIssueProductInfo: {
       productId: productId,
       fileType: fileType,
+    },
+  })),
+  on(downloadFilesActions.reportFittingIssueSuccess, (state) => ({
+    ...state,
+    reportFittingIssue: {
+      success: true,
+    },
+  })),
+  on(downloadFilesActions.reportFittingIssue, (state) => ({
+    ...state,
+    reportFittingIssue: {
+      success: false,
     },
   })),
   on(downloadFilesActions.resetState, () => {

@@ -3,20 +3,30 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReportFittingIssuesPopupFormComponent } from './report-fitting-issues-popup-form.component';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { ReactiveFormsModule } from '@angular/forms';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('ReportFittingIssuesPopupFormComponent', () => {
   let component: ReportFittingIssuesPopupFormComponent;
   let fixture: ComponentFixture<ReportFittingIssuesPopupFormComponent>;
+  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
 
   beforeEach(async () => {
+    const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
+      reportFittingIssue: jest.fn(),
+    });
     await TestBed.configureTestingModule({
       declarations: [ReportFittingIssuesPopupFormComponent],
-      providers: [{ provide: ENVIRONMENT_TYPE, useValue: 'dev' }],
+      providers: [
+        { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
+        { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
+      ],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
+    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     fixture = TestBed.createComponent(ReportFittingIssuesPopupFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -106,6 +116,63 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
       component.selectedFile = new File(['test'], 'file.pdf');
       component.removeFile();
       expect(component.selectedFile).toBeNull();
+    });
+  });
+
+  describe('onSubmit()', () => {
+    it('should call reportFittingIssue with correct formData', () => {
+      component.reportFittingIssueForm.setValue({
+        issueTypes: ['Other'],
+        description: 'description',
+        challenge: 'test-challenge',
+      });
+
+      component.reportFittingIssueProductInfo = {
+        productId: 123,
+        fileType: 'itm',
+      };
+
+      component.selectedFile = new File(['test'], 'test.pdf');
+      const expectedFile = new File(['test'], 'test.pdf');
+      component.selectedFile = expectedFile;
+
+      component.onSubmit();
+
+      const reportFittingIssueMock = downloadFilesFacade.reportFittingIssue as jest.Mock;
+
+      expect(reportFittingIssueMock).toHaveBeenCalled();
+      const formData = reportFittingIssueMock.mock.calls[0][0];
+
+      expect(formData.get('ProductId')).toBe('123');
+      expect(formData.get('FileType')).toBe('itm');
+      expect(formData.get('IssueTypes')).toBe(JSON.stringify(['Other']));
+      expect(formData.get('Description')).toBe('description');
+      expect(formData.get('Challenge')).toBe('test-challenge');
+      expect(formData.get('Attachment')).toBeInstanceOf(File);
+    });
+  });
+
+  describe('onUploadClick()', () => {
+    it('should add cancel event listener and trigger file input click', () => {
+      component.fileInput = {
+        nativeElement: {
+          click: jest.fn(),
+        },
+      } as unknown as ElementRef<HTMLInputElement>;
+
+      const addEventListenerMock = jest.fn();
+      const clickMock = component.fileInput.nativeElement.click;
+
+      const mockInputEl = {
+        addEventListener: addEventListenerMock,
+      };
+      jest.spyOn(document, 'getElementById').mockReturnValue(mockInputEl as any);
+
+      component.onUploadClick();
+
+      expect(document.getElementById).toHaveBeenCalledWith('input');
+      expect(addEventListenerMock).toHaveBeenCalledWith('cancel', expect.any(Function));
+      expect(clickMock).toHaveBeenCalled();
     });
   });
 });

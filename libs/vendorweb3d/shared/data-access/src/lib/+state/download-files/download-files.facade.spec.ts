@@ -108,5 +108,11 @@ describe('DownloadFilesFacade', () => {
         DownloadFilesActions.reportFittingIssueProductInfo({ productId, fileType })
       );
     });
+
+    it('should dispatch reportFittingIssueProductInfo action', () => {
+      const formData = new FormData();
+      downloadFilesFacade.reportFittingIssue(formData);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.reportFittingIssue({ formData }));
+    });
   });
 });

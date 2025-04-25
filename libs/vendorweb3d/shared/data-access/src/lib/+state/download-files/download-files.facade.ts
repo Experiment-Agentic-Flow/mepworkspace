@@ -60,4 +60,8 @@ export class Vendorweb3dDownloadFilesFacade {
   reportFittingIssueProductInfo(productId: number, fileType: string): void {
     this.store.dispatch(DownloadFilesActions.reportFittingIssueProductInfo({ productId, fileType }));
   }
+
+  reportFittingIssue(formData: FormData): void {
+    this.store.dispatch(DownloadFilesActions.reportFittingIssue({ formData }));
+  }
 }

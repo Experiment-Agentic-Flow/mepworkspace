@@ -124,12 +124,15 @@
   }
 
   .altcha {
-    width: 500px !important;
-    max-width: 500px !important;
-    left: auto !important;
-    margin-top: 6px;
-  }
+    bottom: 0 !important;
+    left: 0 !important;
+    top: auto !important;
 
+    .altcha-anchor-arrow {
+      left: 455px !important;
+    }
+  }
+  
   .dx-dropdowneditor-icon {
     border: none;
   }
