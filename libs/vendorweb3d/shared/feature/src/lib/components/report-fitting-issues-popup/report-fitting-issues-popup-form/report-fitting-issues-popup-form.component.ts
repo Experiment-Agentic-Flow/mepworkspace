@@ -35,7 +35,7 @@ export class ReportFittingIssuesPopupFormComponent {
     this.challengeUrl = this.challengeService.getChallengeUrl();
     this.reportFittingIssueForm = this.formBuilder.group({
       issueTypes: ['', [Validators.required]],
-      description: ['', [Validators.required, Validators.maxLength(500)]],
+      description: ['', [Validators.required, Validators.maxLength(250)]],
       challenge: [null],
     });
   }
