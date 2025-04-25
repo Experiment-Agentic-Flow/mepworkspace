@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -8,9 +8,7 @@ import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/mode
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -21,9 +19,8 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
@@ -45,6 +42,12 @@ import {
 } from './drawing-grid.component';
 
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 @Component({
   selector: 'dx-file-uploader', template: '',
@@ -68,9 +71,13 @@ describe('DrawingGridComponent', () => {
   let versionDrawingsFacade: VersionDrawingsFacade;
   let autocountApi: AutocountApi;
   let drawingsFacade: DrawingsFacade;
-  let estimatesFacade: EstimatesFacade;
   let scalesService: ScalesService;
-  let stateService: StateService;
+  let projectsApi: ProjectsApi;
+  let authenticateApi: AuthenticateApi;
+  let estimatesApi: EstimatesApi;
+  let featureFlagsApi: FeatureFlagsApi;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let drawingsConfig: any;  
   let toastService: ToastService;
 
   const router: Router = <any>{
@@ -82,6 +89,12 @@ describe('DrawingGridComponent', () => {
   };
 
   beforeEach(async () => {
+    const configFactory: () => {
+      enableTrimbleConnectProjects$: Observable<boolean>;
+    } = () => ({
+      enableTrimbleConnectProjects$: of(false),
+    });
+
     component = undefined;
     fixture = undefined;
 
@@ -145,30 +158,36 @@ describe('DrawingGridComponent', () => {
       totalDrawingsToConvert$: EMPTY,
     });
 
-    estimatesFacade = MockService(EstimatesFacade, {
+    estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: EMPTY,
     });
+    spyOnAllFunctions(estimatesApi);
 
     scalesService = MockService(ScalesService, {
       scales$: of([]),
     });
 
-    stateService = MockService(StateService, {
+    authenticateApi = MockService(AuthenticateApi, {
       userId$: EMPTY,
-      selectedEstimate$: EMPTY,
-      accessToken$: EMPTY,
+    });
+    spyOnAllFunctions(authenticateApi);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
+    projectsApi = MockService(ProjectsApi, {
       selectedProject$: EMPTY,
-      enableTrimbleConnectProjects$: EMPTY,
-      featureFlags$: EMPTY,
-      updateAnnotationsScale() {},
-      updateEstimateItemsScale() {},
-      clearSession() {},
+    });
+    spyOnAllFunctions(projectsApi);
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       exportDrawings() {
         return Promise.resolve();
       },
     });
-    spyOnAllFunctions(stateService);
-    (stateService.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
+    spyOnAllFunctions(sharedGraphicalTakeoffApi);
+    (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
@@ -208,15 +227,22 @@ describe('DrawingGridComponent', () => {
       providers: [
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: ProjectsApi, useFactory: () => projectsApi },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
         { provide: DrawingGridConfig, useFactory: () => drawingGridConfigMock },
         { provide: TranslocoService },
         { provide: ToastService, useValue: toastService },
-        { provide: StateService, useFactory: () => stateService },
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
+        { 
+          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+          useFactory: () => configFactory(),
+        },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -283,9 +309,9 @@ describe('DrawingGridComponent', () => {
     });
 
     it('should set add drawing mode to upload if connect projects is not enabled', () => {
-      stateService.enableTrimbleConnectProjects$ = of(false);
-      stateService.selectedProject$ = of(undefined);
-      estimatesFacade.selectedEstimate$ = of(undefined);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(false);
+      projectsApi.selectedProject$ = of(undefined);
+      estimatesApi.selectedEstimate$ = of(undefined);
 
       createComponent();
 
@@ -293,9 +319,9 @@ describe('DrawingGridComponent', () => {
     });
 
     it('should set add drawing mode to add drawings without connect when there is no selected estimate', () => {
-      stateService.enableTrimbleConnectProjects$ = of(true);
-      stateService.selectedProject$ = of(undefined);
-      estimatesFacade.selectedEstimate$ = of(undefined);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
+      estimatesApi.selectedEstimate$ = of(undefined);
 
       createComponent();
 
@@ -304,9 +330,10 @@ describe('DrawingGridComponent', () => {
 
     it('should set add drawing mode to add drawings without connect when estimate has no defined project', () => {
       const estimate = { projectId: undefined } as Estimate;
-      stateService.enableTrimbleConnectProjects$ = of(true);
-      stateService.selectedProject$ = of(undefined);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
+      projectsApi.selectedProject$ = of(undefined);
+      estimatesApi.selectedEstimate$ = of(estimate);
 
       createComponent();
 
@@ -315,9 +342,10 @@ describe('DrawingGridComponent', () => {
 
     it('should set add drawing mode to add drawings without connect when estimate has no project', () => {
       const estimate = { projectId: 'noproject' } as Estimate;
-      stateService.enableTrimbleConnectProjects$ = of(true);
-      stateService.selectedProject$ = of(undefined);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
+      projectsApi.selectedProject$ = of(undefined);
+      estimatesApi.selectedEstimate$ = of(estimate);
 
       createComponent();
 
@@ -326,9 +354,10 @@ describe('DrawingGridComponent', () => {
 
     it('should set add drawing mode to request project access if no selected project is present', () => {
       const estimate = { projectId: '123' } as Estimate;
-      stateService.enableTrimbleConnectProjects$ = of(true);
-      stateService.selectedProject$ = of(undefined);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
+      projectsApi.selectedProject$ = of(undefined);
+      estimatesApi.selectedEstimate$ = of(estimate);
 
       createComponent();
 
@@ -338,9 +367,10 @@ describe('DrawingGridComponent', () => {
     it('should set add drawing mode to add drawing if there is a selected project', () => {
       const projectResponse = { id: 'test' } as ProjectResponse;
       const estimate = { projectId: '123' } as Estimate;
-      stateService.enableTrimbleConnectProjects$ = of(true);
-      stateService.selectedProject$ = of(projectResponse);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
+      projectsApi.selectedProject$ = of(projectResponse);
+      estimatesApi.selectedEstimate$ = of(estimate);
 
       createComponent();
 
@@ -348,9 +378,12 @@ describe('DrawingGridComponent', () => {
     });
 
     it('should set enableAutomateTakeoff to true if the feature flag is enabled', () => {
-      stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
       createComponent();
-      expect(component.enableAutomateTakeoff).toBeTrue();
+
+      expect(component.enableAutomateTakeoff()).toBeTrue();
     });
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
@@ -633,7 +666,7 @@ describe('DrawingGridComponent', () => {
 
       createComponent();
 
-      stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id', name: 'estimate-name' });
+      estimatesApi.selectedEstimate$ = of(<any>{ id: 'estimate-id', name: 'estimate-name' });
       component.selectedEstimateId = null;
 
       component.ngOnInit();
@@ -729,9 +762,10 @@ describe('DrawingGridComponent', () => {
       { connectLicense: false, message: 'messageUploadDrawings' },
     ].forEach((testCase) =>
       it('should set a translate no data infographic message', () => {
-        stateService.enableTrimbleConnectProjects$ = of(testCase.connectLicense);
-        stateService.selectedProject$ = of(undefined);
-        estimatesFacade.selectedEstimate$ = of(undefined);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(testCase.connectLicense);
+        projectsApi.selectedProject$ = of(undefined);
+        projectsApi.selectedProject$ = of(undefined);
+        estimatesApi.selectedEstimate$ = of(undefined);
         const translocoService = TestBed.inject(TranslocoService);
         translocoService.translate = jest
           .fn()
@@ -869,7 +903,7 @@ describe('DrawingGridComponent', () => {
   });
 
   it('should provide a storage key for saving grid state that is unique for the user and the new drawing list grid', () => {
-    stateService.userId$ = of('user-id-1');
+    authenticateApi.userId$ = of('user-id-1');
 
     createComponent();
     component.gridOptions.dataSource = <any>{};
@@ -1509,9 +1543,10 @@ describe('DrawingGridComponent', () => {
 
     describe('Upload button', () => {
       it('should show the "upload drawing" button when connect projects feature is disabled', () => {
-        stateService.enableTrimbleConnectProjects$ = of(false);
-        stateService.selectedProject$ = of(undefined);
-        estimatesFacade.selectedEstimate$ = of(undefined);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(false);
+        projectsApi.selectedProject$ = of(undefined);
+        projectsApi.selectedProject$ = of(undefined);
+        estimatesApi.selectedEstimate$ = of(undefined);
 
         createComponent();
 
@@ -1524,7 +1559,8 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should show the "add drawings" button when connect projects feature are enabled', () => {
-        stateService.enableTrimbleConnectProjects$ = of(true);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+        projectsApi.selectedProject$ = of(undefined);
 
         createComponent();
 
@@ -1537,7 +1573,8 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Add Drawings modal when click button', () => {
-        stateService.enableTrimbleConnectProjects$ = of(true);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+        projectsApi.selectedProject$ = of(undefined);
 
         createComponent();
 
@@ -1695,7 +1732,11 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should display the button when the feature flag is true', () => {
-        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
+        });
+
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1706,7 +1747,11 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Run AI modal when click button', () => {
-        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
+        });
+
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1719,7 +1764,10 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should disable the button when no drawings are selected', () => {
-        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
+        });
 
         createComponent();
 
@@ -1735,7 +1783,10 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should enable the button when drawings are selected', () => {
-        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
+        });
 
         createComponent();
 
@@ -1751,7 +1802,10 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should display the tooltip when the button is disabled', () => {
-        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
+        });
 
         createComponent();
 
@@ -1767,8 +1821,10 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should not display the tooltip when the button is enabled', () => {
-        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
-
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
+        });
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1802,7 +1858,7 @@ describe('DrawingGridComponent', () => {
 
       component.download();
       fixture.detectChanges();
-      expect(stateService.exportDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
+      expect(sharedGraphicalTakeoffApi.exportDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
     });
 
     it('should only export digital drawings', () => {
@@ -1826,7 +1882,7 @@ describe('DrawingGridComponent', () => {
       component.download();
       fixture.detectChanges();
 
-      expect(stateService.exportDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
+      expect(sharedGraphicalTakeoffApi.exportDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
     });
 
     it('should keep track of export in progress', fakeAsync(() => {
@@ -1834,7 +1890,7 @@ describe('DrawingGridComponent', () => {
       const promise = new Promise<void>((resolve) => {
         resolvePromise = resolve;
       });
-      (stateService.exportDrawings as jest.Mock).mockImplementation(() => promise);
+      (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => promise);
       drawingsFacade.busy$ = of(false);
 
       createComponent();
@@ -1876,7 +1932,7 @@ describe('DrawingGridComponent', () => {
     }));
 
     it('should log error and reset progress', (done) => {
-      (stateService.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
+      (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
       createComponent();
       component.drawings = [
         { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
@@ -2245,7 +2301,7 @@ describe('DrawingGridComponent', () => {
   describe('estimateHasProjectId', () => {
     it('should be true when estimate has projectId', () => {
       const estimate = { projectId: '123' } as Estimate;
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      estimatesApi.selectedEstimate$ = of(estimate);
 
       createComponent();
 
@@ -2256,7 +2312,7 @@ describe('DrawingGridComponent', () => {
 
     it('should be false when estimate does not have projectId', () => {
       const estimate = { projectId: NO_PROJECT } as Estimate;
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      estimatesApi.selectedEstimate$ = of(estimate);
 
       createComponent();
 

@@ -4,7 +4,6 @@ import { DETECTED_SCALE_NAME_NOT_FOUND, Drawing } from '@hcworkspace/shared/esti
 import { AiErrorIcon } from '@hcworkspace/shared/user-interface/icons';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { DrawingScaleSelectComponent } from './drawing-scale-select.component';
 
@@ -14,7 +13,7 @@ describe('DrawingScaleSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MockComponent(AiErrorIcon), MockComponent(DxTooltipComponent)],
+      declarations: [DrawingScaleSelectComponent, MockComponent(AiErrorIcon)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },

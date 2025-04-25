@@ -1,4 +1,4 @@
-<div class="pd-sel-window-container" fullscreen *ngIf="showProtectiveDeviceSelector()">
+<div class="pd-sel-window-container" fullscreen>
     <ng-container *transloco="let t">
         <div style="width:100%">
             <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
@@ -6,7 +6,7 @@
                 <span class="common-toolbar-spacer"></span>
             </mat-toolbar>
         </div>
-
+        @if(showProtectiveDeviceSelector()) {
         <div class="pd-sel-common-contentarea">
             <div *ngIf="isCancelButtonVisible()" class="pd-sel-button-container">
                 <!--Back or Cancel buttom section-->
@@ -230,5 +230,6 @@
                 </modus-button>
             </div>
         </div>
+        }
     </ng-container>
 </div>

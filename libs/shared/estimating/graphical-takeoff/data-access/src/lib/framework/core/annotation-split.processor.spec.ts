@@ -491,7 +491,7 @@ describe('AnnotationSplitProcessor', () => {
     });
 
     it('should call splitLinkedLengthConnectedLineAtACirclePoint if the groupId is the same and the point selected is different', () => {
-      jest.spyOn(annotationSplitProcessor, 'splitLinkedLengthConnectedLineAtACirclePoint');
+      jest.spyOn(annotationSplitProcessor, 'splitLinkedLengthConnectedLineAtACirclePoint').mockImplementation();
       const subject = new Subject<any>();
 
       pendingSelectionManager.annotationsSelected$ = subject;

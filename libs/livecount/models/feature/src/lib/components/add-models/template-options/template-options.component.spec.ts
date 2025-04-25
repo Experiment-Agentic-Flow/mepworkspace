@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { TemplateOptionsComponent } from "./template-options.component";
 import { TranslocoTestingModule } from "@ngneat/transloco";
-import { MockModule } from "ng-mocks";
-import { DxMenuModule } from "devextreme-angular";
+import { DxMenuComponent } from "devextreme-angular";
 import { ItemClickEvent } from "devextreme/ui/list";
+import { MockComponent } from "ng-mocks";
 
 describe(TemplateOptionsComponent.name, () => {
   let component: TemplateOptionsComponent;
@@ -12,7 +12,7 @@ describe(TemplateOptionsComponent.name, () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        TemplateOptionsComponent
+        TemplateOptionsComponent, MockComponent(DxMenuComponent)
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -22,7 +22,6 @@ describe(TemplateOptionsComponent.name, () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxMenuModule),
       ],
       schemas: [],
     }).compileComponents();

@@ -1,4 +1,3 @@
-@Ignore
 Feature: Typicals_Graphical
 
 Tests to verify typicals functionality in graphical estimate
@@ -22,4 +21,37 @@ Scenario: Add item to existing typical
 
 Examples:
   | regionIndustry | 
-  | USPro          | 
+  | USPro          |
+
+  Scenario:Delete Graphical Multiple Typicals- All typyes of items
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a graphical estimate with multiple items in multiple page drawings
+  When the estimator creates typical with multiple items and bends
+	And The estimator selects and delete multiple items in the audit trail
+	Then the Audit Trail Grid does not contain any item
+
+  Examples:
+  | regionIndustry | 
+  | USPro          |
+
+  Scenario:Delete Graphical Multiple Typicals- Only length bends items 
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a graphical estimate with items in multiple page drawings
+  When the estimator creates typical with length items and bends
+	And The estimator selects and delete multiple items in the audit trail
+	Then the Audit Trail Grid does not contain any item
+
+  Examples:
+  | regionIndustry | 
+  | USPro          |
+
+Scenario: Edit Typicals
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a graphical estimate with items in multiple page drawings
+  And the estimator creates typical with length items and bends
+  When the estimator edits typical with length items and bends
+  Then edited typical details should be displayed in audit trail grid
+
+Examples:
+  | regionIndustry | 
+  | USPro          |

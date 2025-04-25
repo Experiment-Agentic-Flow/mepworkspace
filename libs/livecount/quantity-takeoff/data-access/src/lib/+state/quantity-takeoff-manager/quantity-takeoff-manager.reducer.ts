@@ -12,6 +12,7 @@ export interface QuantityTakeoffManagerState {
   isQuantityRestored: boolean;
   isTakeoffItemDeleted: boolean;
   isDrawingSelected: boolean;
+  show3DView: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -24,6 +25,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isQuantityRestored: undefined,
   isTakeoffItemDeleted: undefined,
   isDrawingSelected: false,
+  show3DView: true,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -91,5 +93,9 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.clearDrawingSelected, (state) => ({
     ...state,
     isDrawingSelected: false,
+  })),
+  on(quantityTakeoffManagerAction.set3DView, (state, action) => ({
+    ...state,
+    show3DView: action.value,
   }))
 );
