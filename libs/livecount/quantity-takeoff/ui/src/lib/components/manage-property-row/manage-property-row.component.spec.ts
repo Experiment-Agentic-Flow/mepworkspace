@@ -71,9 +71,7 @@ describe('ManagePropertyRowComponent', () => {
     component.onReorder(reorderEvent as any);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
-    expect(reorderedColumnsSpy).toHaveBeenCalledWith({
-      List: [{ id: 'property,pset', name: 'Property,Pset' }],
-    });
+    expect(reorderedColumnsSpy).toHaveBeenCalledWith([{ id: 'property,pset', name: 'Property,Pset' }]);
   });
 
   it('should not reorder the list on reorder, if enableDragging is false', () => {

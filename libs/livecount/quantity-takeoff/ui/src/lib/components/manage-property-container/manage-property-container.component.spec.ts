@@ -150,14 +150,12 @@ describe('ManagePropertyContainerComponent', () => {
     let applyChangesSpy = jest.spyOn(component.managePropertyApplyChanges, 'emit');
     component.onApplyChanges();
 
-    expect(applyChangesSpy).toHaveBeenCalledWith({
-      "activeColumnList": [
-          {
-            "id": "itemType",
-            "name": "Item Type",
-          },
-        ]
-    });
+    expect(applyChangesSpy).toHaveBeenCalledWith([
+      {
+        id: 'itemType',
+        name: 'Item Type',
+      },
+    ]);
   });
 
   it('on reordered Column Details event, should update the visibleColumnList', () => {

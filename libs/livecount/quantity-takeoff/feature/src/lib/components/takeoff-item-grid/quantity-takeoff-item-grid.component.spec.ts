@@ -604,7 +604,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should set up columns by job item type when takeoff manager is loaded for the first time', (done) => {
-          component.ismanagePropertiesChangesPending = false;
+          component.areManagePropertyChangesPending = false;
           component.loaderEnabled = false;
           component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
 
@@ -1037,12 +1037,12 @@ describe(TakeoffItemGridComponent.name, () => {
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             component.inactiveColumnsList = undefined;
 
-            const applyChangesEvent = { activeColumnList: [{ id: 'itemDescription', name: 'Item Description'  }] as PropertyInfo[] };
-            component.onApplyChanges(applyChangesEvent);
+            const activeColumnList= [{ id: 'itemDescription', name: 'Item Description'  }] as PropertyInfo[];
+            component.onApplyChanges(activeColumnList);
 
-            expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.activeColumnList);
-            expect(component.ismanagePropertiesChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(applyChangesEvent.activeColumnList);
+            expect(component.updatedActiveColumnsList).toEqual(activeColumnList);
+            expect(component.areManagePropertyChangesPending).toBeTrue();
+            expect(spy).toHaveBeenCalledWith(activeColumnList);
           });
 
           it('should set up manage properties changes when takeoff manager is loaded with the data', () => {
@@ -1053,7 +1053,7 @@ describe(TakeoffItemGridComponent.name, () => {
               { name: 'propertyName,pset', caption: 'propertyName,pset' },
             ]);
             component.selectedView = { id: 'default', name: 'Default' };
-            component.ismanagePropertiesChangesPending = true;
+            component.areManagePropertyChangesPending = true;
             component.updatedActiveColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'Family_type,pset', name: 'Family_type,pset' },
@@ -1063,7 +1063,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(true);
             expect(spy).toHaveBeenCalledWith({ inactiveColumnInfo: [] });
-            expect(component.ismanagePropertiesChangesPending).toBeFalsy();
+            expect(component.areManagePropertyChangesPending).toBeFalsy();
             expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(1);
           });
 
@@ -1094,7 +1094,7 @@ describe(TakeoffItemGridComponent.name, () => {
         
             expect(handleColumnVisibilityAndOrderSpy).toHaveBeenCalledWith(['Column 1']);
             expect(component.updatedActiveColumnsList).toEqual([]);
-            expect(component.ismanagePropertiesChangesPending).toBe(false);
+            expect(component.areManagePropertyChangesPending).toBe(false);
           });
         });
 
@@ -1512,7 +1512,7 @@ describe(TakeoffItemGridComponent.name, () => {
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             endCustomLoading: endLoadingSpy,
           });
-          component.ismanagePropertiesChangesPending = false;
+          component.areManagePropertyChangesPending = false;
           component.loaderEnabled = true;
 
           (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
@@ -1600,12 +1600,12 @@ describe(TakeoffItemGridComponent.name, () => {
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             component.inactiveColumnsList = undefined;
 
-            const applyChangesEvent = { activeColumnList: [{ id: 'itemDescription', name: 'Item Description' }] };
-            component.onApplyChanges(applyChangesEvent);
+            const activeColumnList = [{ id: 'itemDescription', name: 'Item Description' }];
+            component.onApplyChanges(activeColumnList);
 
-            expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.activeColumnList);
-            expect(component.ismanagePropertiesChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(applyChangesEvent.activeColumnList);
+            expect(component.updatedActiveColumnsList).toEqual(activeColumnList);
+            expect(component.areManagePropertyChangesPending).toBeTrue();
+            expect(spy).toHaveBeenCalledWith(activeColumnList);
           });
 
           it('should not apply the inactive and active columns settings on Apply changes, if the setting is the same', async () => {
@@ -1615,10 +1615,9 @@ describe(TakeoffItemGridComponent.name, () => {
               activeColumnList.map((x) => ({ name: x.id, type: '1' }))
             );
 
-            const applyChangesEvent = { activeColumnList };
-            component.onApplyChanges(applyChangesEvent);
+            component.onApplyChanges(activeColumnList);
 
-            expect(component.ismanagePropertiesChangesPending).toBeFalsy();
+            expect(component.areManagePropertyChangesPending).toBeFalsy();
             expect(spy).not.toHaveBeenCalled();
           });
         });

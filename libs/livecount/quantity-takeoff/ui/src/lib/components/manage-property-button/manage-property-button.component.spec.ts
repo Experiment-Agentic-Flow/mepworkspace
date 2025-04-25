@@ -14,8 +14,8 @@ describe('ManagePropertyButtonComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
     }).compileComponents();
@@ -48,9 +48,9 @@ describe('ManagePropertyButtonComponent', () => {
 
   it('on Apply Changes, should emit the changes done', () => {
     let applyChangesSpy = jest.spyOn(component.managePropertyApplyChanges, 'emit');
-    component.onManagePropertyApplyChanges({ activeList: [{id:'itemType', name:'Item Type'}] });
+    component.onManagePropertyApplyChanges([{ id: 'itemType', name: 'Item Type' }]);
 
-    expect(applyChangesSpy).toHaveBeenCalledWith({ activeList: [{id:'itemType', name:'Item Type'}] });
+    expect(applyChangesSpy).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
     expect(component.showManagePropertyModal).toBeFalsy();
   });
 });

@@ -13,12 +13,12 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
 export class ManagePropertyRowComponent implements OnInit {
   @Input() dataSource: PropertyInfo[];
   @Input() enableDragging: boolean;
-  @Input() enableHideColumn: boolean;
+  @Input() showHideColumnCheckbox: boolean;
   @Input() imageSrc: string;
 
   @Output() onItemButtonClick = new EventEmitter<string>();
-  @Output() reorderedColumns = new EventEmitter<{ List: PropertyInfo[] }>();
-  @Output() hideColumn= new EventEmitter<PropertyInfo>();
+  @Output() reorderedColumns = new EventEmitter<PropertyInfo[]>();
+  @Output() hideColumn = new EventEmitter<PropertyInfo>();
   constructor() {}
 
   ngOnInit() {}
@@ -43,9 +43,7 @@ export class ManagePropertyRowComponent implements OnInit {
     this.onRemove(e as DxSortableTypes.RemoveEvent);
     this.onAdd(e as DxSortableTypes.AddEvent);
     if (this.enableDragging) {
-      this.reorderedColumns.emit({
-        List: this.dataSource,
-      });
+      this.reorderedColumns.emit(this.dataSource);
     }
   };
 
