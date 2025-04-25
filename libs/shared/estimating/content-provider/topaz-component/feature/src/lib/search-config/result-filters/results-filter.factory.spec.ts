@@ -4,9 +4,16 @@ import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOP
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ResultFilterFactory } from './results-filter.factory';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
 
 describe('ResultFilterFactory', () => {
   beforeEach(() => {
+    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     jest.clearAllMocks();
     const scopes = [];
     TestBed.configureTestingModule({
@@ -19,7 +26,11 @@ describe('ResultFilterFactory', () => {
           },
         }),
       ],
-      providers: [ResultFilterFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
+      providers: [
+        ResultFilterFactory, 
+        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+      ],
     });
   });
 
@@ -51,6 +62,38 @@ describe('ResultFilterFactory', () => {
       expect(categories.length).toEqual(testCase.expectedFilterProperties.length);
     });
   });
+
+  [
+    {
+      provider: TopazComponentProvider.ElectricalNA,
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish'],
+    },
+    {
+      provider: TopazComponentProvider.MechanicalNA,
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish'],
+    },
+    {
+      provider: TopazComponentProvider.ElectricalUK,
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish'],
+    },
+    {
+      provider: TopazComponentProvider.MechanicalUK,
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish'],
+    },
+  ].forEach((testCase) => {
+    it(`should return the filter properties for provider: ${testCase.provider} if the newTopaz Results Filter is enabled`, () => {
+      let featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(true));
+      const subject = TestBed.inject(ResultFilterFactory);
+      let categories: { filterProperty: string; filterHeading: string }[];
+      subject.getFilterCategories(testCase.provider).subscribe((result) => (categories = result));
+
+      const actualFilterProperties = categories.map((f) => f.filterProperty);
+      expect(actualFilterProperties).toEqual(expect.arrayContaining(testCase.expectedFilterProperties));
+      expect(categories.length).toEqual(testCase.expectedFilterProperties.length);
+    });
+  });
+
 
   it(`should throw an error when no filters have been configured for the given provider`, () => {
     const subject = TestBed.inject(ResultFilterFactory);
