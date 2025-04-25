@@ -64,7 +64,8 @@
     "workBreakdown": "Work Breakdown",
     "drawing": "Drawing",
     "noDrawing": "No drawing",
-    "origin": "Origin"
+    "origin": "Origin",
+    "blank" : "(Blank)"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",

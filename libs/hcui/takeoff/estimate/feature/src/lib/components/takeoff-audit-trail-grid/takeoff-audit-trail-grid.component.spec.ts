@@ -69,6 +69,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateStoring: { storageKey: '' },
       toolbarOptions: {},
       showSelectedItemsCount: undefined,
+      syncLookupFilterValues: undefined,
     };
   };
 
@@ -724,7 +725,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
+      expect(mepGrid.gridOptions.syncLookupFilterValues).toEqual(false);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
+      expect(mepGrid.gridOptions.summary).toBeDefined();
+      expect(mepGrid.gridOptions.summary.totalItems).toBeDefined();
+      expect(mepGrid.gridOptions.summary.totalItems).toContainEqual({
+        column: 'id',
+        summaryType: 'count'
+      });
     });
 
     [
@@ -1038,7 +1046,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
 
-    it('should show the expand arrow if an assembly', () => {      
+    it('should show the expand arrow if an assembly', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;

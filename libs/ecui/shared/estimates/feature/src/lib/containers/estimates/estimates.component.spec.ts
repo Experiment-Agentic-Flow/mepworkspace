@@ -9,13 +9,12 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
-  EstimateTotalsService,
   MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimatesComponent } from './estimates.component';
 import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/shared/projects/data-access';
-import { MEPEstimateDto, EstimatesFacade, EstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MEPEstimateDto, EstimatesFacade} from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
@@ -32,7 +31,6 @@ import {
   UiCommonModule,
   MoreKeys,
   SnackbarEntryActionType,
-  TextInputErrorCodes,
   KeyboardEventKey,
   SnackbarEntryMessageType,
 } from '@hcworkspace/ecui/ui-common';
@@ -45,10 +43,12 @@ import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/
 import { EstimateItem } from '../../data/EstimateItem';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
+  let searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
 
   beforeEach(
     async() => {
@@ -95,6 +95,14 @@ describe('EstimatesComponent', () => {
         },
       };
 
+      const userAppSettingManagerStub = <any>{
+        getSettingByKeys(key) {
+          return of(searchSettings);
+        },
+  
+        setSettingByKeys(value, key) {},
+      };   
+
       await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
@@ -124,6 +132,7 @@ describe('EstimatesComponent', () => {
           EstimateTotalsServiceStub.provide(),
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
+          { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
           {
             provide: CostLibraryConfig,
             useValue: {
@@ -170,37 +179,6 @@ describe('EstimatesComponent', () => {
     component.projectId = '1';
 
     component.init([{ id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as MEPEstimateDto]);
-
-    //const helper = new TestHelper(fixture.debugElement);
-    // fixture.detectChanges();
-    // helper.mustHaveIds(['arrow3']);
-    // expect(component.sortAscending).toBeFalsy();
-
-    // // Sort again, to be ascending
-    // let sortBy = nameof<MEPEstimateDto>('modifiedDate');
-    // component.sort(sortBy);
-    // fixture.detectChanges();
-    // expect(component.sortAscending).toBeTruthy();
-
-    // Sort by name twice
-    // sortBy = nameof<MEPEstimateDto>('name');
-    // component.sort(sortBy);
-    // component.onKeyUpColumnHeader({ keyCode: Key.Escape } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // component.onKeyUpColumnHeader({ keyCode: Key.Space } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // expect(component.showSortIcon(sortBy)).toBeTruthy();
-    // helper.mustHaveIds(['arrow1']);
-
-    // sortBy = nameof<MEPEstimateDto>('estimatorName');
-    // component.sort(sortBy);
-    // component.onKeyUpColumnHeader({ keyCode: Key.Enter } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // expect(component.showSortIcon(sortBy)).toBeTruthy();
-    // helper.mustHaveIds(['arrow2']);
   });
 
   function createEstimate(id: string, name: string): MEPEstimateDto {
@@ -223,7 +201,7 @@ describe('EstimatesComponent', () => {
     component.ngOnInit();
     expect(loadedSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
-    expect(component.estimateIndex).toBe(0);
+    expect(component.estimateDeletedIndex).toBe(0);
   });
 
   it('should load estimate collection', () => {
@@ -784,4 +762,69 @@ describe('EstimatesComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should resortedRows', () => {
+    createEstimates();
+    component.columnHeadersLogic.rows = [...component.estimates];
+    component.displayedEstimates = [];
+    component.resortedRows();
+    expect(component.displayedEstimates.length).toBe(component.columnHeadersLogic.rows.length);
+  });
+
+  it('should onSearchGo', () => {
+    component.estimates = [createEstimate('1', 'Concrete Estimate 0'), createEstimate('1', 'Roof Estimate 1'), createEstimate('2', ' roofestimate2')];
+
+    const entries = [ 
+      { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
+      { event: { searchText: "Estimate", matchCase: false, matchWholeWord: false }, resultsLength: 3 },
+      { event: { searchText: "Estimate", matchCase: true, matchWholeWord: false }, resultsLength: 2 },
+      { event: { searchText: "roof", matchCase: false, matchWholeWord: true }, resultsLength: 1 },
+      { event: { searchText: "roof", matchCase: true, matchWholeWord: true }, resultsLength: 0 },
+      { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
+    ];
+    
+    entries.forEach((entry) => {
+      component.onSearchGo(entry.event);
+      expect(component.displayedEstimates.length).toBe(entry.resultsLength);
+    });
+  });
+
+  it('should onSearchClear', () => {
+    component.estimates = [createEstimate('1', 'Concrete Estimate 0'), createEstimate('1', 'Roof Estimate 1'), createEstimate('2', ' roofestimate2')];
+    component.displayedEstimates = [];
+    component.onSearchClear();
+    expect(component.displayedEstimates.length).toBe(component.estimates.length);
+  });
+
+  it('should onSearchSettingsChanged', () => {
+    component.searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true, showSearch: true };
+
+    component.onSearchSettingsChanged({property: "recentTexts", value: ["test1", "test2"]});
+    expect(component.searchSettings.recentTexts[0]).toBe("test1");
+    expect(component.searchSettings.recentTexts[1]).toBe("test2");
+
+    component.onSearchSettingsChanged({property: "matchCase", value: false});
+    expect(component.searchSettings.matchCase).toBe(false);
+
+    component.onSearchSettingsChanged({property: "matchWholeWord", value: false});
+    expect(component.searchSettings.matchWholeWord).toBe(false);
+
+    component.onSearchSettingsChanged({property: "showSearch", value: false});
+    expect(component.searchSettings.showSearch).toBe(false);
+
+    component.onSearchSettingsChanged(undefined);
+  });
+
+  it('should loadUserAppDataForSearch', () => {
+    searchSettings = { recentTexts: undefined, matchCase: undefined, matchWholeWord: undefined };
+    component.loadUserAppDataForSearch();
+    expect(component.searchSettings.matchCase).toBe(false);
+    expect(component.searchSettings.matchWholeWord).toBe(false);
+    expect(component.searchSettings.recentTexts.length).toBe(0);
+
+    searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
+    component.loadUserAppDataForSearch();
+    expect(component.searchSettings.matchCase).toBe(true);
+    expect(component.searchSettings.matchWholeWord).toBe(true);
+    expect(component.searchSettings.recentTexts.length).toBe(1);   
+  });
 });

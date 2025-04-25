@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {
@@ -195,7 +195,30 @@ describe('TakeoffOrchestrator Actions', () => {
           ],
           annotationGroups: [],
         },
+        actionType: ActionType.addPoint
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff');
+  });
+
+  it('should return updateTakeoffByScaleChange action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateTakeoffByScaleChange({
+        updateByScaleChange: { newScale: <any>{ id: 'scaleId' }, drawingId: '1234', scaleMultiplierRatio: 1 },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change');
+  });
+
+  it('should return updateTakeoffByScaleChangeSuccess action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+        updateInformation: { drawingId: '1234' },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Success');
+  });
+
+  it('should return updateTakeoffByScaleChangeFailed action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: 'error' }).type
+    ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Failed');
   });
 });

@@ -133,7 +133,7 @@
       <label class="theme-input-label">{{ t('transparency') }}</label>
       <input type="range" class="theme-input p-0" formControlName="transparency" min="0" max="80" />
     </div>
-    <div class="label-font">{{ this.formControls.transparency.value }}%</div>
+    <div class="label-font" data-test-id="annotationStyleTransparencyValue">{{ this.formControls.transparency.value }}%</div>
   </div>
 
   <div *ngIf="canApplyPointLabel$ | async">
@@ -151,23 +151,19 @@
       </div>
     </div>
 
-    <div class="row point-style-colors-container">
-      <div class="col-md-3">
-        <mep-annotation-color
-          [annotationProperty]="'pointTextColor'"
-          [label]="t('pointTextColor')"
-          [alphaChannel]="'enabled'"
-          [defaultColor]="defaultPointTextColor"
-        ></mep-annotation-color>
-      </div>
-      <div class="col-md-3">
-        <mep-annotation-color
-          [annotationProperty]="'pointTextBackground'"
-          [label]="t('pointTextBackground')"
-          [alphaChannel]="'enabled'"
-          [defaultColor]="defaultPointTextBackground"
-        ></mep-annotation-color>
-      </div>
+    <div class="point-style-colors-container">
+      <mep-annotation-color
+        [annotationProperty]="'pointTextColor'"
+        [label]="t('pointTextColor')"
+        [alphaChannel]="'enabled'"
+        [defaultColor]="defaultPointTextColor"
+      ></mep-annotation-color>
+      <mep-annotation-color
+        [annotationProperty]="'pointTextBackground'"
+        [label]="t('pointTextBackground')"
+        [alphaChannel]="'enabled'"
+        [defaultColor]="defaultPointTextBackground"
+      ></mep-annotation-color>
     </div>
   </div>
 </form>

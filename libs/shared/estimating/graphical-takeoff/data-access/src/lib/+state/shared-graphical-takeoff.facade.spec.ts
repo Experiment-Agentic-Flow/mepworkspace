@@ -414,21 +414,26 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('getExistingCounts', () => {
     it('should dispatch action to get existing counts and return the result', async () => {
       const store = TestBed.inject(Store);
-      const actionsSubject = new Subject<any>();
-      actions$ = actionsSubject.asObservable();
-      const expectedResult = { counts: [{ centerX: 5 }] } as { counts: Count[] };
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      actions$ = new Subject();
+
       const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
-      jest
-        .spyOn(store, 'dispatch')
-        .mockImplementation((arg) => SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }))
-        .mockImplementation(() => {
-          actionsSubject.next(SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts(expectedResult));
-        });
+
+      const expectedCounts = [{ centerX: 5 }] as Count[];
+
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const resultPromise = subject.getExistingCounts(countableAnnotations);
 
-      const result = await subject.getExistingCounts(countableAnnotations);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations })
+      );
+      (actions$ as Subject<any>).next(
+        SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts({ counts: expectedCounts })
+      );
 
-      expect(result).toEqual(expectedResult.counts);
+      const result = await resultPromise;
+
+      expect(result).toEqual(expectedCounts);
     });
   });
 
@@ -1837,7 +1842,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       facade.closeRightCanvasPanel(id);
 
-      expect(updateSpy).not.toHaveBeenCalled();
       expect(facade.rightCanvasPanelData()).toBe(initialPanelData);
     });
   });

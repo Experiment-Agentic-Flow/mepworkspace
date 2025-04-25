@@ -12,6 +12,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ElementRef } from '@angular/core';
 
 describe('DownloadFilesService', () => {
   let service: DownloadFilesService;
@@ -60,24 +61,41 @@ describe('DownloadFilesService', () => {
       { productId: 1, fileType: 'itm', image: '', fileName: 'test' },
       { productId: 2, fileType: 'rfa', image: '', fileName: 'test' },
     ];
-    const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
+
+    const mockElement = {
+      verify: jest.fn(),
+      reset: jest.fn(),
+    };
+
+    const altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
+
     const mockDirectoryHandle = {};
     it('should download files', async () => {
       const spyOpenDirectoryPicker = jest
         .spyOn(service as any, 'openDirectoryPicker')
         .mockResolvedValue(mockDirectoryHandle as any);
       const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
+      const challengeValue = 'mock-challenge-payload';
 
-      downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
+      setTimeout(() => {
+        service.challenge.next(challengeValue);
+        downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
+      }, 0);
 
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, challenge);
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, altchaWidget);
 
+      expect(mockElement.verify).toHaveBeenCalled();
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
-      expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith([
-        { productId: 1, fileTypes: ['itm'] },
-        { productId: 2, fileTypes: ['rfa'] },
-      ], challenge);
+      expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith(
+        [
+          { productId: 1, fileTypes: ['itm'] },
+          { productId: 2, fileTypes: ['rfa'] },
+        ],
+        challengeValue
+      );
       expect(spyHandleFileDownloads).toHaveBeenCalledTimes(1);
     });
   });

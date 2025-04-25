@@ -5,7 +5,10 @@ import { By } from '@angular/platform-browser';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { SharedGraphicalTakeoffApi, WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxPopupTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxSelectBoxModule } from 'devextreme-angular';
@@ -57,7 +60,7 @@ describe('CreateWorkspacePopupComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxSelectBoxModule),
+        DevextremeTestDoublesModule,
         FormsModule,
         ReactiveFormsModule,
       ],

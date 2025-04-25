@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { ElementRef, Injectable } from '@angular/core';
 import {
   DownloadFile,
   DownloadFilesData,
@@ -14,6 +14,7 @@ import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, swit
 import { firstValueFrom } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { AltchaVerificationService } from '../altcha-verification/altcha-verification.service';
 
 @Injectable({
   providedIn: 'root',
@@ -33,16 +34,20 @@ export class DownloadFilesService {
   openHistoryTab = new BehaviorSubject<boolean>(false);
   cancelAllDownloadsWithExistingNames = false;
   confirmReplaceAll = false;
+  challenge = new Subject<string>();
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private popupControlService: PopupControlService
+    private popupControlService: PopupControlService,
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
-  async initDownloadFiles(productDetailsFile: ProductDetailsFile[], screenType: string, challenge: string) {
+  async initDownloadFiles(productDetailsFile: ProductDetailsFile[], screenType: string, altchaWidget: ElementRef) {
     try {
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
+        this.verifyCaptcha(altchaWidget, screenType);
+        const challenge = await firstValueFrom(this.challenge)
         const filesToDownload = this.prepareFilesToDownload(productDetailsFile);
         this.downloadFilesFacade.clearDownloadFiles();
         this.downloadFilesFacade.downloadFiles(filesToDownload, challenge);
@@ -308,6 +313,12 @@ export class DownloadFilesService {
         }
       });
     });
+  }
+
+  private verifyCaptcha(altchaWidget: ElementRef, screenType: string ): void {
+    const element = altchaWidget.nativeElement;
+    this.altchaVerificationService.setAltchaStatusVisibility(true, screenType);
+    element.verify();
   }
 
   resetObservables(): void {

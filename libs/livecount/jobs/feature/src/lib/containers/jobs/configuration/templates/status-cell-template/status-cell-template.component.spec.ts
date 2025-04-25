@@ -10,10 +10,10 @@ import { MockComponent, MockModule } from 'ng-mocks';
 @Component({
   template: `
     <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-      <mep-status-cell-template [cell]="cell"></mep-status-cell-template>
+      <mep-status-cell-template></mep-status-cell-template>
     </dx-data-grid>
   `,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [];
@@ -37,7 +37,7 @@ describe('StatusCellTemplateComponent', () => {
           },
         }),
         TranslocoLocaleModule,
-        MockModule(DxDataGridModule),        
+        MockModule(DxDataGridModule),
       ],
       declarations: [StatusCellTemplateComponent, WrapperComponent],
     }).compileComponents();
@@ -63,7 +63,7 @@ describe('StatusCellTemplateComponent', () => {
 
   it('should render StatusCellTemplateComponent', () => {
     const statusCellTemplateElement = fixture.debugElement.query(By.css('mep-status-cell-template'));
-    
+
     expect(statusCellTemplateElement).toBeTruthy();
   });
 
