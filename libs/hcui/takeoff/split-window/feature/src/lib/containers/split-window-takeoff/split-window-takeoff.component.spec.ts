@@ -110,7 +110,7 @@ describe('SplitWindowTakeoffComponent', () => {
       const transactionId = 'transactionId';
 
       const fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
-      fixture.componentInstance.transactionId = transactionId;
+      fixture.componentInstance['transactionId'] = transactionId;
       fixture.detectChanges();
 
       component.ngOnInit();
