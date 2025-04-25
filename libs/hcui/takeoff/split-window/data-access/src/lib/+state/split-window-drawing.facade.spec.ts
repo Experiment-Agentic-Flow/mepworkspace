@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -15,6 +16,7 @@ import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from './split-window-drawing.facade';
 import { WindowDrawingPartialState, initialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('WindowDrawingFacade', () => {
   let facade: SplitWindowDrawingFacade;
@@ -262,17 +264,23 @@ describe('WindowDrawingFacade', () => {
   it('should dispatch updateLineItemByChangingAnnotationGroup action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
+    const actionType = ActionType.addToRun;
 
-    facade.updateLineItemByChangingAnnotationGroup(['1'], {
-      annotationGroup: null,
-      countedCount: 10,
-      countedLength: 0,
-    });
+    facade.updateLineItemByChangingAnnotationGroup(
+      ['1'],
+      {
+        annotationGroup: null,
+        countedCount: 10,
+        countedLength: 0,
+      },
+      actionType
+    );
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup({
         itemIds: ['1'],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+        actionType,
       })
     );
   });
@@ -472,5 +480,26 @@ describe('WindowDrawingFacade', () => {
         isWindowDrawingLoaded: testCase,
       });
     });
+  });
+
+  it('updateTakeoffByScaleChange should dispatch SplitWindowActions.updateTakeoffByScaleChange', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn();
+    const subject = TestBed.inject(SplitWindowDrawingFacade);
+    const scaleInfo = {
+      scale: { id: 'scaleId' } as Scale,
+      drawingId: 'drawingId',
+      scaleMultiplier: 1.4,
+    };
+
+    subject.updateTakeoffByScaleChange(scaleInfo.scale, scaleInfo.drawingId, scaleInfo.scaleMultiplier);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      SplitWindowDrawingActions.updateTakeoffByScaleChange({
+        scale: scaleInfo.scale,
+        drawingId: scaleInfo.drawingId,
+        scaleMultiplier: scaleInfo.scaleMultiplier,
+      })
+    );
   });
 });

@@ -3,7 +3,7 @@ import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/ite
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
@@ -60,10 +60,7 @@ export class TrimbleContentExplorerHelperService {
   ): ContentItem {
     const netPrice = extendedDiscoveryItem.netPrice;
     const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-    const priceOrigin = extendedDiscoveryItem.netPriceManuallyChanged ? PriceOrigin.CompanyDefined : null;
-    const discountOrigin = extendedDiscoveryItem.discountMultiplierManuallyChanged
-      ? DiscountOrigin.CompanyDefined
-      : null;
+    const priceOrigin = this.setPriceOrigin(extendedDiscoveryItem.netPriceManuallyChanged, extendedDiscoveryItem.discountMultiplierManuallyChanged);  
     const laborType = laborUnit;
     const hasCustomLaborManuallyChanged = extendedDiscoveryItem.customLaborManuallyChanged;
     if (hasCustomLaborManuallyChanged) {
@@ -77,8 +74,6 @@ export class TrimbleContentExplorerHelperService {
       ...baseContentItem,
       netPrice,
       priceOrigin,
-
-      discountOrigin,
       discountMultiplier,
       laborHours,
       laborType,
@@ -86,6 +81,18 @@ export class TrimbleContentExplorerHelperService {
       laborValues: extendedDiscoveryItem.laborValues,
     };
     return item;
+  }
+
+  setPriceOrigin(netPriceManuallyChanged : boolean, discountMultiplierManuallyChanged: boolean) {
+    if (discountMultiplierManuallyChanged) {
+      return PriceOrigin.CompanyDiscounted;
+    }
+    
+    if(netPriceManuallyChanged) {
+        return PriceOrigin.CompanyDefined;
+    }
+    
+    return PriceOrigin.None;
   }
 
   updateContentItemsWithCustomProperties(contentItems: ContentItem[], laborUnit: LaborUnits): Promise<ContentItem[]> {

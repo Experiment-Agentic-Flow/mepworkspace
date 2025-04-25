@@ -15,7 +15,7 @@ import { FabricPolygonWorkspaceAnnotation } from './fabric.polygon-workspace-ann
 import { FabricRectangleAnnotation } from './fabric.rectangle-annotation';
 import { FabricRectangularWorkspaceAnnotation } from './fabric.rectangular-workspace-annotation';
 
-export type FabricAnnotation = FabricWorkspaceAnnotation | FabricTakeoffAnnotation | FabricNonTakeoffAnnotation;
+export type FabricAnnotation = FabricTakeoffAnnotation | FabricNonTakeoffAnnotation;
 
 export type FabricWorkspaceAnnotation = FabricRectangularWorkspaceAnnotation | FabricPolygonWorkspaceAnnotation;
 
@@ -26,6 +26,7 @@ export type FabricTakeoffAnnotation =
 export type FabricCountTakeoffAnnotation = FabricManualCountTakeoffAnnotation | FabricAutoCountTakeoffAnnotation;
 
 export type FabricNonTakeoffAnnotation =
+  | FabricWorkspaceAnnotation
   | FabricPolygonAnnotation
   | FabricRectangleAnnotation
   | FabricCircleAnnotation

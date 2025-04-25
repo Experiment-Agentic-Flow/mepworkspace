@@ -1,4 +1,8 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { createAction, props } from '@ngrx/store';
 
@@ -12,7 +16,10 @@ export const updateAnnotationGroup = createAction(
   props<{ annotationGroup: AnnotationGroup; quantity: number }>()
 );
 
-export const updateAnnotationGroupSuccess = createAction('[GraphicalTakeoff] Update Annotation Group Success');
+export const updateAnnotationGroupSuccess = createAction(
+  '[GraphicalTakeoff] Update Annotation Group Success',
+  props<{ annotationGroup: AnnotationGroup }>()
+);
 
 export const updateAnnotationGroupFailure = createAction(
   '[GraphicalTakeoff] Update Annotation Group Failure',
@@ -55,9 +62,13 @@ export const updateTakeoff = createAction(
   '[GraphicalTakeoff] Update Takeoff',
   props<{
     updateTakeoffInformation: UpdateTakeoffSagaRequest;
+    actionType: ActionType;
   }>()
 );
 
-export const updateTakeoffSuccess = createAction('[GraphicalTakeoff] Update Takeoff Success');
+export const updateTakeoffSuccess = createAction(
+  '[GraphicalTakeoff] Update Takeoff Success',
+  props<{ annotationGroupSaveObjects: AnnotationGroupSaveObject[] }>()
+);
 
 export const updateTakeoffFailed = createAction('[GraphicalTakeoff] Update Takeoff Failed');

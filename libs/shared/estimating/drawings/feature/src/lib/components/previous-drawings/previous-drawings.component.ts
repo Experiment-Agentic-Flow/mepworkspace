@@ -8,7 +8,7 @@ import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { StateService } from '../../application-services/state.service';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api'
 
 @Component({
   selector: 'mep-previous-drawings',
@@ -38,7 +38,7 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     private previousDrawingsGridConfig: PreviousDrawingsGridConfig,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
-    private readonly stateService: StateService,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
   }
 
@@ -125,7 +125,7 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     selectedDrawingIds.push(cellData.id);
 
     this.isExportInProgress$.next(true);
-    this.stateService
+    this.sharedGraphicalTakeoffApi
       .exportDrawings(selectedDrawingIds, cellData.name)
       .catch((err) => {
         console.error(err);

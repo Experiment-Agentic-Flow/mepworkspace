@@ -83,3 +83,24 @@
     margin-top: 48px;
   }
 }
+::ng-deep div#toggle3DViewButtonContainer {
+  padding-left: 30px;
+
+  .toggle-view-button {
+    &:hover {
+      background-color: transparent;
+    }
+    /* Active state (when being clicked) */
+    &:active,
+    &.dx-state-active,
+    &.dx-state-focused,
+    &:focus {
+      background-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  #toggle3DViewButton svg {
+    width: 96px;
+  }
+}

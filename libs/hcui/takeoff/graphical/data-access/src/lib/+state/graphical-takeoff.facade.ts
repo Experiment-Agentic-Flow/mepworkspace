@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -53,17 +53,12 @@ export class GraphicalTakeoffFacade {
     );
   }
 
-  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds: itemIds, annotationDetails: annotationDetails })
-    );
-  }
 
   initializeStateForCreateLineItemsAnnotation() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
-    this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation }));
+  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest, actionType: ActionType) {
+    this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation, actionType }));
   }
 }

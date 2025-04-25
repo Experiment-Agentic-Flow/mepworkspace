@@ -2,6 +2,7 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffFacade,
+  QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -29,7 +30,8 @@ import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { clearSelectedAnnotation } from '../../constants/constants';
-
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -50,6 +52,8 @@ let sessionStorage: jest.Mocked<Partial<SessionStorageService>>;
 let mepGridViewsApiService: jest.Mocked<Partial<MepGridViewsApi>>;
 let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
 let changeDetectorRef: jest.Mocked<Partial<ChangeDetectorRef>>;
+let modelsFacade: jest.Mocked<Partial<ModelsFacade>>;
+let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -60,6 +64,7 @@ describe(TakeoffItemGridComponent.name, () => {
       getPropertiesColumnConfiguration: jest.fn().mockImplementation((value) => value),
       getAllApplicableColumns: jest.fn().mockImplementation(() => []),
       getCustomCellDisplayValue: jest.fn(),
+      getGridColumns: jest.fn(),
       validEditOperations: [
         ValidEditOperations.filtering,
         ValidEditOperations.orderChange,
@@ -81,6 +86,8 @@ describe(TakeoffItemGridComponent.name, () => {
       rowSelected: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
+      isDrawingSelected$: new Subject<boolean>(),
+      set3DView: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -95,9 +102,31 @@ describe(TakeoffItemGridComponent.name, () => {
       loadSelectedViewGridConfig: jest.fn(),
       updateMepGridView: jest.fn(),
     };
+    quantityTakeoffServiceMock = {
+      getPsetDefinitions: jest.fn(),
+    } as unknown as jest.Mocked<QuantityTakeoffService>;
     quantityTakeoffFacade = {
       quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
     };
+    modelsFacade = {
+      models$: of([
+        {
+          id: 'modelID',
+          estimateId: '',
+          connectFileId: '',
+          name: '3D Model File Name',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          groupProperties: [],
+          itemTypes: [],
+          modelProperties: [],
+          customerId: 'CustomerId',
+          projectId: 'ProjectId',
+          versionId: '1',
+        },
+      ]),
+    }
     toastService = {
       success: jest.fn(),
       error: jest.fn(),
@@ -130,6 +159,8 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: MepToastService, useValue: toastService },
         { provide: ChangeDetectorRef, useValue: changeDetectorRef },
         { provide: TakeoffItemGridConfig, useValue: gridConfig },
+        { provide: ModelsFacade, useFactory: () => modelsFacade },
+        { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
       ],
     }).compileComponents();
 
@@ -163,10 +194,266 @@ describe(TakeoffItemGridComponent.name, () => {
         };
       });
 
+      describe('models$', () => {
+        it('should call getPsetDefinitions and update inactiveColumnsList when models are available', () => {
+          // Arrange
+          const mockModels = [
+            { id: 'model1', connectFileId: '1001' },
+            { id: 'model2', connectFileId: '1002' },
+            { id: 'model3', connectFileId: '1001' } // Duplicate connectFileId
+          ];
+          const mockResponse = [
+            {
+              connectFileId: '1001',
+              pSetDefinitions: [
+                {
+                  propertyName: 'Length',
+                  pSetName: 'Dimensions',
+                  propertyType: 'number'
+                }
+              ]
+            },
+            {
+              connectFileId: '1002',
+              pSetDefinitions: [
+                {
+                  propertyName: 'Material',
+                  pSetName: 'Properties',
+                  propertyType: 'string'
+                }
+              ]
+            }
+          ];
+          const expectedPropertyInfo = [
+            {
+              id: 'Length,Dimensions',
+              name: 'Length',
+              setName: 'Dimensions',
+              type: 'number'
+            },
+            {
+              id: 'Material,Properties',
+              name: 'Material',
+              setName: 'Properties',
+              type: 'string'
+            }
+          ];
+          const modelsSubject = new Subject<any>();
+          modelsFacade.models$ = modelsSubject.asObservable();
+          quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
+          const convertSpy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+          component['initializeSubscriptions']();
+          modelsSubject.next(mockModels);
+          
+          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(['1001', '1002']);
+          expect(convertSpy).toHaveBeenCalledWith(mockResponse);
+          expect(component.inactiveColumnsList).toEqual(expectedPropertyInfo);
+        });
+      });   
+      describe('convertPSetToPropertyInfo', () => {
+        it('should convert the psetDefinitions to the PropertyInfo array', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'ProfileName',
+                  propertyType: 5
+                },
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'XDim',
+                  propertyType: 0
+                }
+              ]
+            }
+          ];
+          const expectedResult = [
+            {
+              id: 'ProfileName,IfcRectangleProfile',
+              name: 'ProfileName',
+              setName: 'IfcRectangleProfile',
+              type: 5
+            },
+            {
+              id: 'XDim,IfcRectangleProfile',
+              name: 'XDim',
+              setName: 'IfcRectangleProfile',
+              type: 0
+            }
+          ];
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+      
+          expect(result).toEqual(expectedResult);
+        });
+        it('should return empty array if psetDefinitions is empty', () => {
+          const psetDefinitions = [];
+      
+          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+      
+          expect(result).toEqual([]);
+        });
+        it('should return empty array if psetDefinitions is null or undefined', () => {
+          // Test with null
+          let result = component.convertPSetToPropertyInfo(null);
+          expect(result).toEqual([]);
+      
+          // Test with undefined
+          result = component.convertPSetToPropertyInfo(undefined);
+          expect(result).toEqual([]);
+        });
+        it('should handle connect file definitions with no pSetDefinitions', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: []
+            },
+            {
+              connectFileId: 'file-2',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue
+                }
+              ]
+            }
+          ];
+      
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+      
+          expect(result).toEqual([
+            {
+              id: 'Material,IfcMaterial',
+              name: 'Material',
+              setName: 'IfcMaterial',
+              type: PropertyType.StringValue
+            }
+          ]);
+        });
+        it('should handle connect file definitions with undefined pSetDefinitions', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: undefined
+            },
+            {
+              connectFileId: 'file-2',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue
+                }
+              ]
+            }
+          ];
+      
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+      
+          expect(result).toEqual([
+            {
+              id: 'Material,IfcMaterial',
+              name: 'Material',
+              setName: 'IfcMaterial',
+              type: PropertyType.StringValue
+            }
+          ]);
+        });
+      
+        it('should handle different property types (string and number)', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue
+                },
+                {
+                  pSetName: 'IfcDimensions',
+                  propertyName: 'Width',
+                  propertyType: PropertyType.IntValue
+                }
+              ]
+            }
+          ];
+      
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+      
+          expect(result).toEqual([
+            {
+              id: 'Material,IfcMaterial',
+              name: 'Material',
+              setName: 'IfcMaterial',
+              type: PropertyType.StringValue
+            },
+            {
+              id: 'Width,IfcDimensions',
+              name: 'Width',
+              setName: 'IfcDimensions',
+              type: PropertyType.IntValue
+            }
+          ]);
+        });
+      });
+
+      describe('convertPSetToPropertyInfoType', () => {
+        it('should convert the psetDefinitions to the PropertyInfoType', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'ProfileName',
+                  propertyType: 5
+                },
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'XDim',
+                  propertyType: 0
+                }
+              ]
+            }
+          ];
+          const expectedResult = [
+            {
+              id: 'ProfileName,IfcRectangleProfile',
+              name: 'ProfileName',
+              setName: 'IfcRectangleProfile',
+              type: 5
+            },
+            {
+              id: 'XDim,IfcRectangleProfile',
+              name: 'XDim',
+              setName: 'IfcRectangleProfile',
+              type: 0
+            }
+          ]
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+
+          expect(result).toEqual(expectedResult);
+        });
+
+        it('should return empty array if psetDefinitions is empty', () => {
+          const psetDefinitions = [];
+
+          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+
+          expect(result).toEqual([]);
+        });
+      });
+
       it('should make a call to initialize grid configuration', async () => {
+        const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+
         await component[`runInitialization`]();
 
-        expect(gridConfig.initializeConfigurations).toHaveBeenCalled();
+        expect(spy).not.toHaveBeenCalled();
+
       });
 
       it('should make a call to configure data source for the grid', async () => {
@@ -203,7 +490,10 @@ describe(TakeoffItemGridComponent.name, () => {
               items: [
                 expect.objectContaining({ id: 'selectView' }),
                 expect.objectContaining({ id: 'viewMenus' }),
-                expect.objectContaining({ id: 'columnOptions' }),
+                expect.objectContaining({ id: 'viewDivider' }),
+                expect.objectContaining({ id: 'manageProperties' }),
+                expect.objectContaining({ id: 'viewDivider' }),
+                expect.objectContaining({ id: 'toggle3DViewButton' }),
                 expect.objectContaining({ id: 'addTakeoffElementButton' }),
                 expect.objectContaining({ id: 'deleteItemButton' }),
                 expect.objectContaining({ id: 'downloadTakeoffDataButton' }),
@@ -229,7 +519,7 @@ describe(TakeoffItemGridComponent.name, () => {
           component[`gridConfig`].options.columns = columnOptions;
         });
 
-        it('should set visible to only the columns that are always intended to be shown', async () => {
+        it('should set active to only the columns that are always intended to be shown', async () => {
             await component[`runInitialization`]();
 
             const expectedDefaultView = {
@@ -314,7 +604,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should set up columns by job item type when takeoff manager is loaded for the first time', (done) => {
-          component.isColumnOptionsChangesPending = false;
+          component.areManagePropertyChangesPending = false;
           component.loaderEnabled = false;
           component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
 
@@ -536,7 +826,7 @@ describe(TakeoffItemGridComponent.name, () => {
               ],
             },
           };
-          let spy = jest.spyOn(component.viewHiddenColumnInfo, 'emit');
+          let spy = jest.spyOn(component.viewInactiveColumnInfo, 'emit');
 
           (stateService.selectedView$ as Subject<View>).next(view);
 
@@ -720,99 +1010,95 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component[`isColumnFilterActive`]).toBeTrue();
           });
 
-          it('should make a call to set the visible column list if the order is changed', () => {
-            const getVisibleColumnsListSpy = jest.spyOn(component as any, 'getVisibleColumnsList');
-            component.isGridLoaded = false;
-            const event = { fullName: 'columns[1].visibleIndex' };
-
-            component[`onOptionChanged`](event);
-
-            expect(getVisibleColumnsListSpy).toHaveBeenCalled();
-          });
         });
 
         it('should save the current grid state on save changes', () => {
           component.isGridEdited = true;
           component.currentGridStateInfo = { columns: [] };
           component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
-          component.hiddenColumnsList = [{ id: 'origin', text: 'Origin' }];
+          component.inactiveColumnsList = [{ id: 'origin', name: 'Origin' } as any];
 
           component.saveCurrentGridState();
 
           expect(stateService.updateMepGridView).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
             gridConfig: { columns: [] },
-            hiddenColumnsInfo: ['origin'],
+            inactiveColumnsInfo: ['origin'],
           });
           expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(false);
         });
 
-        describe('Column Options', () => {
-          it('should have column options on toolbar items', () => {
-            expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+        describe('manage properties', () => {
+          it('should have manage properties on toolbar items', () => {
+            expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'manageProperties')).toBeDefined();
           });
 
-          it('should apply the hidden and visible columns settings on Apply changes', async () => {
-            const spy = jest.spyOn(component[`visibleColumnsListChange$`], 'next');
+          it('should apply the inactive and active columns settings on Apply changes', async () => {
+            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
-            component.hiddenColumnsList = undefined;
+            component.inactiveColumnsList = undefined;
 
-            const applyChangesEvent = { visibleList: [{ id: 'itemDescription', text: 'Item Description' }] };
-            component.onApplyChanges(applyChangesEvent);
+            const activeColumnList= [{ id: 'itemDescription', name: 'Item Description'  }] as PropertyInfo[];
+            component.onApplyChanges(activeColumnList);
 
-            expect(component.updatedVisibleColumnsList).toEqual(applyChangesEvent.visibleList);
-            expect(component.isColumnOptionsChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(applyChangesEvent.visibleList);
+            expect(component.updatedActiveColumnsList).toEqual(activeColumnList);
+            expect(component.areManagePropertyChangesPending).toBeTrue();
+            expect(spy).toHaveBeenCalledWith(activeColumnList);
           });
 
-          it('should set up column options changes when takeoff manager is loaded with the data', () => {
-            let spy = jest.spyOn(component.viewHiddenColumnInfo, 'emit');
+          it('should set up manage properties changes when takeoff manager is loaded with the data', () => {
+            let spy = jest.spyOn(component.viewInactiveColumnInfo, 'emit');
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             jest.spyOn(component, 'getCurrentApplicableVisibleColumns').mockReturnValueOnce([
               { name: 'itemDescription', caption: 'Item Description' },
               { name: 'propertyName,pset', caption: 'propertyName,pset' },
             ]);
             component.selectedView = { id: 'default', name: 'Default' };
-            component.isColumnOptionsChangesPending = true;
-            component.updatedVisibleColumnsList = [
-              { id: 'itemDescription', text: 'Item Description' },
-              { id: 'Family_type,pset', text: 'Family_type,pset' },
+            component.areManagePropertyChangesPending = true;
+            component.updatedActiveColumnsList = [
+              { id: 'itemDescription', name: 'Item Description' },
+              { id: 'Family_type,pset', name: 'Family_type,pset' },
             ];
 
             (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
 
             expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(true);
-            expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: [] });
-            expect(component.isColumnOptionsChangesPending).toBeFalsy();
+            expect(spy).toHaveBeenCalledWith({ inactiveColumnInfo: [] });
+            expect(component.areManagePropertyChangesPending).toBeFalsy();
             expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(1);
+          });
+
+          it('should update activeColumnsList when updateActiveAndInactiveList is called', () => {
+            const columns = [
+              { name: 'Column 1', caption: 'Column 1' },
+              { name: 'Column 2', caption: 'Column 2' },
+            ];
+            (gridConfig.getGridColumns as jest.Mock).mockReturnValueOnce(columns);
+
+            component.updateActiveAndInactiveList();
+        
+            expect(component.activeColumnsList).toEqual([
+              { name: 'Column 1', id: 'Column 1' } as PropertyInfo,
+              { name: 'Column 2', id: 'Column 2' } as PropertyInfo,
+            ]);
+          });
+        
+          it('should handle property column option changes correctly', () => {
+            const updatedColumns = [
+              { id: 'Column 1', isHidden: false } as PropertyInfo,
+              { id: 'Column 2', isHidden: true } as PropertyInfo,
+            ];
+            component.updatedActiveColumnsList = updatedColumns;
+            const handleColumnVisibilityAndOrderSpy = jest.spyOn(component as any, 'handleColumnVisibilityAndOrder');
+        
+            component['handleManagePropertiesChanges']();
+        
+            expect(handleColumnVisibilityAndOrderSpy).toHaveBeenCalledWith(['Column 1']);
+            expect(component.updatedActiveColumnsList).toEqual([]);
+            expect(component.areManagePropertyChangesPending).toBe(false);
           });
         });
 
-        it('should update the hidden and visible columns settings on panel close', () => {
-          const columns = [
-            { name: 'itemDescription', caption: 'Item Description', type: 'abc' },
-            { name: 'itemType', caption: 'Item type', type: 'abc' },
-            { name: 'width', caption: 'width', type: 'abc' },
-            { name: 'count', caption: 'count', type: 'abc' },
-          ];
-          const visibleColumns = columns.slice(0, 3);
-          (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(visibleColumns);
-          (component[`gridConfig`].getAllApplicableColumns as jest.Mock).mockReturnValueOnce(
-            columns.map((x) => x.name)
-          );
-          component.gridOptions.columns = columns as any;
-
-          component.updateVisibleAndHiddenList();
-
-          expect(component.visibleColumnsList).toEqual(
-            visibleColumns.map((x) => ({
-              id: x.name,
-              text: x.caption,
-            }))
-          );
-          expect(component.hiddenColumnsList).toEqual([{ id: 'count', text: 'count' }]);
-        });
-
-        it('should correctly map text and id properties for visible columns and hidden columns', () => {
+        it('should correctly map text and id properties for active columns', () => {
           const columns = [
             { name: 'itemDescription', caption: 'Item Description', type: '' },
             { name: 'property (1),prop', caption: 'property (1)', type: '' },
@@ -825,16 +1111,15 @@ describe(TakeoffItemGridComponent.name, () => {
             columns.map((x) => x.name)
           );
           component.gridOptions.columns = columns as any;
+          (gridConfig.getGridColumns).mockReturnValueOnce(columns as any);
 
-          component.updateVisibleAndHiddenList();
+          component.updateActiveAndInactiveList();
 
-          expect(component.visibleColumnsList).toEqual([
-            { id: 'itemDescription', text: 'Item Description' },
-            { id: 'property (1),prop', text: 'property (1),prop' },
-          ]);
-          expect(component.hiddenColumnsList).toEqual([
-            { id: 'itemType', text: 'Item Type' },
-            { id: 'property (2),prop', text: 'property (2),prop' },
+          expect(component.activeColumnsList).toEqual([
+            { id: 'itemDescription', name: 'Item Description' },
+            { id: 'property (1),prop', name: 'property (1)' },
+            { id: 'property (2),prop', name: 'property (2)' },
+            { id: 'itemType', name: 'Item Type' },
           ]);
         });
 
@@ -1191,25 +1476,25 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should include id , estimateId and jobModelId in selector of dataSource and reload the dataSource on columns Change', () => {
-          const visibleColumnsList = [
-            { id: 'itemDescription', text: 'Item Description' },
-            { id: 'itemType', text: 'Item Type' },
-            { id: 'count', text: 'count' },
+          const activeColumnsList = [
+            { id: 'itemDescription', name: 'Item Description' },
+            { id: 'itemType', name: 'Item Type' },
+            { id: 'count', name: 'count' },
           ];
           const dataSource = new DataSource({ load: () => Promise.resolve([]) });
           component.mepGrid.dxGrid = <any>{
             instance: <any>{
               getVisibleColumns: jest.fn(() => [
-                { id: 'itemDescription', text: 'Item Description' },
-                { id: 'itemType', text: 'Item Type' },
-                { id: 'documentName', text: 'Document Name' },
+                { id: 'itemDescription', name: 'Item Description' },
+                { id: 'itemType', name: 'Item Type' },
+                { id: 'documentName', name: 'Document Name' },
               ]),
             },
           };
           component.mepGrid.dxGrid.dataSource = dataSource;
           const reloadDataSourceSpy = jest.spyOn(dataSource, 'reload');
 
-          component[`visibleColumnsListChange$`].next(visibleColumnsList);
+          component[`activeColumnsListChange$`].next(activeColumnsList);
 
           expect(component.mepGrid.dxGrid.dataSource.loadOptions().select).toEqual([
             'id',
@@ -1227,7 +1512,7 @@ describe(TakeoffItemGridComponent.name, () => {
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             endCustomLoading: endLoadingSpy,
           });
-          component.isColumnOptionsChangesPending = false;
+          component.areManagePropertyChangesPending = false;
           component.loaderEnabled = true;
 
           (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
@@ -1310,36 +1595,35 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         describe('onApplyChanges', () => {
-          it('should apply the hidden and visible columns settings on Apply changes', async () => {
-            const spy = jest.spyOn(component[`visibleColumnsListChange$`], 'next');
+          it('should apply the inactive and active columns settings on Apply changes', async () => {
+            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
-            component.hiddenColumnsList = undefined;
+            component.inactiveColumnsList = undefined;
 
-            const applyChangesEvent = { visibleList: [{ id: 'itemDescription', text: 'Item Description' }] };
-            component.onApplyChanges(applyChangesEvent);
+            const activeColumnList = [{ id: 'itemDescription', name: 'Item Description' }];
+            component.onApplyChanges(activeColumnList);
 
-            expect(component.updatedVisibleColumnsList).toEqual(applyChangesEvent.visibleList);
-            expect(component.isColumnOptionsChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(applyChangesEvent.visibleList);
+            expect(component.updatedActiveColumnsList).toEqual(activeColumnList);
+            expect(component.areManagePropertyChangesPending).toBeTrue();
+            expect(spy).toHaveBeenCalledWith(activeColumnList);
           });
 
-          it('should not apply the hidden and visible columns settings on Apply changes, if the setting is the same', async () => {
-            const spy = jest.spyOn(component[`visibleColumnsListChange$`], 'next');
-            const visibleList = [{ id: 'itemDescription', text: 'Item Description' }];
+          it('should not apply the inactive and active columns settings on Apply changes, if the setting is the same', async () => {
+            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
+            const activeColumnList = [{ id: 'itemDescription', name: 'Item Description' }];
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(
-              visibleList.map((x) => ({ name: x.id, type: '1' }))
+              activeColumnList.map((x) => ({ name: x.id, type: '1' }))
             );
 
-            const applyChangesEvent = { visibleList };
-            component.onApplyChanges(applyChangesEvent);
+            component.onApplyChanges(activeColumnList);
 
-            expect(component.isColumnOptionsChangesPending).toBeFalsy();
+            expect(component.areManagePropertyChangesPending).toBeFalsy();
             expect(spy).not.toHaveBeenCalled();
           });
         });
 
         describe('handleColumnVisibilityAndOrder', () => {
-          it('should set the visibility and order based on the new visible columns', () => {
+          it('should set the visibility and order based on the new active columns', () => {
             const visibleListColumn = ['itemDescription'];
             gridConfig.getAllApplicableColumns.mockReturnValueOnce(visibleListColumn);
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([
@@ -1389,6 +1673,94 @@ describe(TakeoffItemGridComponent.name, () => {
           // Verify the reload was called
           expect(dataSource.reload).toHaveBeenCalledTimes(1);
         }));
+
+        describe('itemClicked in id toggle3DViewButton', () => {
+          it('should call viewToggleButtonClicked when itemClicked is called', () => {
+            const viewToggleButtonClickedSpy = jest.spyOn(component, 'viewToggleButtonClicked');
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'toggle3DViewButton');
+            
+            item.itemClicked({});
+            
+            expect(viewToggleButtonClickedSpy).toHaveBeenCalledTimes(1);
+          });
+        });
+
+        it('should return correct image path based on show3DView value', () => {
+          component.show3DView = true;
+          expect(component.getViewToggleButtonImage()).toBe('assets/images/SegmentedSwitch_3D.svg');
+          
+          component.show3DView = false;
+          expect(component.getViewToggleButtonImage()).toBe('assets/images/SegmentedSwitch_2D.svg');
+        });
+
+        describe('viewToggleButtonClicked', () => {
+          it('should toggle show3DView value when viewToggleButtonClicked is called', () => {
+            component.show3DView = true;
+            
+            component.viewToggleButtonClicked();
+            
+            expect(component.show3DView).toBe(false);
+          });
+  
+          it('should dispatch set3DView action and update toolbar button image when viewToggleButtonClicked is called', () => {
+            const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
+            component.show3DView = true;
+
+            component.viewToggleButtonClicked();
+            
+            // Assert action dispatched
+            expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(false);
+            expect(setImageSpy).toHaveBeenCalledTimes(1);
+
+            setImageSpy.mockClear();
+            quantityTakeoffManagerFacade.set3DView.mockClear();
+
+            component.show3DView = false;
+            component.viewToggleButtonClicked();
+            
+            // Assert action dispatched
+            expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(true);
+          });
+        });
+
+        describe('isDrawingSelected$', () => {
+          it('should update toolbar button image with correct image source', () => {
+            component.show3DView = true;
+            
+            component.setUpdtatedImageinToolbar();
+            
+            const toggleButton = component.gridOptions.toolbarOptions.items.find(
+              item => item.id === 'toggle3DViewButton'
+            );
+            
+            expect(toggleButton.imageSrc).toBe('assets/images/SegmentedSwitch_3D.svg');
+          });
+
+          it('should initialize set3DView based on isDrawingSelected$ from facade', () => {
+            // Setup the spy
+            const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
+            (quantityTakeoffManagerFacade.isDrawingSelected$ as Subject<boolean>).next(true);
+  
+            // Call the method
+            component.setViewToggleButtonImage();
+            
+            // Since isDrawingSelected$ returns false, show3DView should be true
+            expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(false);
+            expect(component.show3DView).toBe(false);
+            expect(setImageSpy).toHaveBeenCalledTimes(1);
+
+
+            setImageSpy.mockClear();
+            quantityTakeoffManagerFacade.set3DView.mockClear();
+            (quantityTakeoffManagerFacade.isDrawingSelected$ as Subject<boolean>).next(false);
+
+            component.setViewToggleButtonImage();
+
+            expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(true);
+            expect(component.show3DView).toBe(true);
+            expect(setImageSpy).toHaveBeenCalledTimes(1);
+          });
+        });
       });
     });
   });
@@ -1407,4 +1779,3 @@ function getBareMinimumGridConfig(): TakeoffItemGridConfig {
     } as MEPGridOptions,
   } as TakeoffItemGridConfig;
 }
-

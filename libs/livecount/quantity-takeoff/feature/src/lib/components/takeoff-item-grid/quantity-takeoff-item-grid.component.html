@@ -24,11 +24,16 @@
   ></mep-view-options>
 </ng-template>
 
-<ng-template #columnOptionsButton>
-  <mep-column-options-button
-    [visibleColumnsList]="visibleColumnsList"
-    [hiddenColumnsList]="hiddenColumnsList"
-    (columnOptionsApplyChanges)="onApplyChanges($event)"
-    (columnOptionsPanelClosed)="updateVisibleAndHiddenList()"
-  ></mep-column-options-button>
+<ng-template #managePropertiesButton>
+  <mep-manage-property-button
+    [activeColumnsList]="activeColumnsList"
+    [inactiveColumnsList]="inactiveColumnsList"
+    (managePropertyApplyChanges)="onApplyChanges($event)"
+    (managePropertyPanelClosed)="updateActiveAndInactiveList()"
+  ></mep-manage-property-button>
 </ng-template>
+
+<ng-template #dividerTemplate>
+  <img src="assets/shared/images/divider.svg" class="view-divider" alt="" />
+</ng-template>
+

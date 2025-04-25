@@ -180,7 +180,7 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should set_estimateItem', () => {
-    const spy = spyOn(component, 'setupTakeoffCalculatorOnEstmateItem');
+    const spy = spyOn(component, 'setupTakeoffCalculatorOnEstimateItem');
     const estimateItem1 = new EstimateItem("estimateId", "estimateItemId");
     const estimateItem2 = new EstimateItem("estimateId", "estimateItemId");
     const estimateItem3 = new EstimateItem("estimateId", "estimateItemIdDiff");
@@ -437,7 +437,7 @@ describe('TakeoffCalculatorComponent', () => {
     estItem.formulaId = '1';
     spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
     spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
-    component.setupTakeoffCalculatorOnEstmateItem(estItem);
+    component.setupTakeoffCalculatorOnEstimateItem(estItem);
     expect(component.takeoffCalculatorEstimateItem).toBeDefined();
   });
 

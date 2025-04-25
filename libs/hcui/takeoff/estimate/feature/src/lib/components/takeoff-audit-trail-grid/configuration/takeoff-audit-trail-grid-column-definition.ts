@@ -52,6 +52,20 @@ export class TakeoffAuditTrailGridColumnDefinition {
       if (wbsTrees?.length) {
         return wbsTrees.map((tree) => {
           const tags = wbsTags.filter((node) => node.treeId === tree.id);
+
+          const blankTag = {
+            nodeKey: -1, //(Blank) value
+            nodeValue: this.translocoService.translate('estimateTakeoffFeature.grid.blank'),
+          };
+
+          const filtersTags = [
+            blankTag,
+            ...tags.map((tag) => ({
+              nodeKey: tag.nodeName,
+              nodeValue: tag.nodeName,
+            })),
+          ];
+
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
@@ -61,20 +75,23 @@ export class TakeoffAuditTrailGridColumnDefinition {
             },
             customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel()
               ? {
-                  templateName: 'wbsTagSelectCellTemplate',
-                  component: WbsTagSelectCellTemplateComponent,
-                }
+                templateName: 'wbsTagSelectCellTemplate',
+                component: WbsTagSelectCellTemplateComponent,
+              }
               : {
-                  templateName: 'wbsExtendedEditCellTemplate',
-                  component: WbsExtendedEditCellTemplateComponent,
-                },
+                templateName: 'wbsExtendedEditCellTemplate',
+                component: WbsExtendedEditCellTemplateComponent,
+              },
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
             lookup: {
-              dataSource: tags,
-              valueExpr: 'nodeName',
-              displayExpr: 'nodeName',
+              dataSource: filtersTags,
+              valueExpr: 'nodeKey',
+              displayExpr: 'nodeValue',
+            },
+            calculateFilterExpression: (filterValue) => {
+              return [this.formatWbsField(tree.name), '=', filterValue === -1 ? null : filterValue];
             },
           });
         });
