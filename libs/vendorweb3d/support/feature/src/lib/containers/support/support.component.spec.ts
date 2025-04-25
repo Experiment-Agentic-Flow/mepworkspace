@@ -18,6 +18,7 @@ describe('SupportComponent', () => {
       showDownloadsPopup: new BehaviorSubject(true),
       showSignInPopup: new BehaviorSubject(true),
       showGuestPopup: new BehaviorSubject(true),
+      showRouteFolderPopup: new BehaviorSubject({ screenType: '', visible: false }),
     };
 
     const routerSpy = { navigateByUrl: jest.fn() };

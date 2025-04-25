@@ -30,7 +30,8 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     private string countQuantity = "10";
     private int index;
     private string lengthQuantity = "12.45";
-    private EstimateLineItemData wbsTag= JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[4];
+    private EstimateLineItemData wbsTag = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[4];
+
     public DuplicateRowAuditTrailSteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, Spinners spinner, AuditTrailHelper auditTrailHelper, WaitHelper waitHelper, WBSHelper wbsHelper, ProjectHelper projectHelper)
     {
       _assertHelper = assertHelper;
@@ -71,7 +72,6 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     public void WhenTheEstimatorSelectsASingleRowAndAttemptsToDuplicateIt()
     {
       _auditTrailHelper.MultiDuplicateSelectedItemsInAuditTrail(1);
-
     }
 
     [When(@"the estimator selects a single row to duplicate and edits wbs")]
@@ -79,7 +79,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     {
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
       _waitHelper.PowerNap("large");
-      _wbsHelper.SelectWbsTagOnDuplicatePanel(wbsTag.Area);
+      _wbsHelper.TrySelectWbsAreaTagFromCombo(wbsTag.Area);
       _auditTrailPage.ClickMultipleDuplicateButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -97,6 +97,5 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.IsGreenToastDisplayed();
     }
-
   }
 }

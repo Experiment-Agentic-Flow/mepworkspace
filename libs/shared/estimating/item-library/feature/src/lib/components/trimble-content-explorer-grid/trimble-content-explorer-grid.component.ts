@@ -44,7 +44,6 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
 import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
-
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
   standalone: true,
@@ -129,7 +128,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         withLatestFrom(this.unableLoadData$),
         filter(([contentReady, unableLoadData]) => contentReady && unableLoadData)
       )
-      .subscribe(() => {        
+      .subscribe(() => {
         this.mepGridHelperService.replaceNoDataElement(
           this.resultsGrid.dxGrid.instance,
           this.viewContainerRef,
@@ -146,7 +145,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     );
 
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
-    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns, this.LABOR_HOURS_COLUMN);
+    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -322,7 +321,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.contentReadySubject.next(true);
     this.emitComponentBusy(false);
   }
-
+  
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
       this.componentBusyChange.emit(isBusy);
@@ -371,8 +370,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
-  private setTranslationForLaborColumn(columns: MEPColumnOptions[], dataField: string): MEPColumnOptions[] {
-    const index = columns.findIndex((column) => column.dataField === dataField);
+  private setTranslationForLaborColumn(columns: MEPColumnOptions[]): MEPColumnOptions[] {
+    const index = columns.findIndex((column) => column.dataField === this.LABOR_HOURS_COLUMN);
     if (index !== -1) {
       columns[index].caption = this.translocoService.translateObject(
         'itemLibrary.trimbleContentExplorer.gridColumns.laborHours'
@@ -522,7 +521,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       const observer = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),
-        complete: () => {},
+        complete: () => { },
       };
       const failureWithError$ = failure$.pipe(
         map(() => {
