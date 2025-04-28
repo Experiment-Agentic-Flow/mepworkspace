@@ -20,6 +20,7 @@ import {
   QuantityTakeoffItem,
   StandardColumns,
   ConnectFilePsetDefinition,
+  PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
@@ -637,12 +638,43 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
+  private transformColumnsToPsetDefinitions(columnIds: string[], propertyInfoList: PropertyInfo[]): PsetDefinition[] {
+    return columnIds
+      .filter(column => is3DProperty(column))
+      .map(column => {
+        const [propertyName, pSetName] = column.split(',');
+        return {
+          propertyName,
+          pSetName,
+          // Find the property type from the original PropertyInfo list
+          propertyType: propertyInfoList.find(col => col.id === column)?.type
+        };
+      });
+  }
+
   onApplyChanges(changes: { activeColumnList: PropertyInfo[] }) {
+    // Store the current state of visible columns to compare with new changes
+    const currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map(col => col.name);
+    
+    // Process the new active columns list from changes
     this.activeColumnsList = changes.activeColumnList;
-    let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
-      return col.name;
-    });
     let visibleActiveColumnsList = changes.activeColumnList.filter((col) => !col.isHidden).map((col) => col.id);
+    
+    // Find newly activated columns by comparing the new list with current visible columns
+    const newlyActivatedColumns = visibleActiveColumnsList.filter(column => !currentVisibleColumns.includes(column));
+    
+    // Transform newly activated columns into PsetDefinition objects
+    const activatedPsetDefinitions = this.transformColumnsToPsetDefinitions(newlyActivatedColumns, changes.activeColumnList);
+    
+    // Dispatch action to apply 3D properties if any were activated
+    if (activatedPsetDefinitions.length > 0) {
+      this.quantityTakeoffManagerFacade.apply3DProperties({
+        estimateId: this.selectedEstimateId,
+        activated3DProperties: activatedPsetDefinitions
+      });
+    }
+    
+    // Continue with existing logic
     if (
       !(
         currentVisibleColumns.length === visibleActiveColumnsList.length &&
