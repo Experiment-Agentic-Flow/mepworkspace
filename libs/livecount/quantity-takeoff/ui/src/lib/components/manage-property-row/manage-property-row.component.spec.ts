@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { PropertyColumnOptionsRowComponent } from './property-column-options-row.component';
+import { ManagePropertyRowComponent } from './manage-property-row.component';
 
-describe('PropertyColumnOptionsRowComponent', () => {
-  let component: PropertyColumnOptionsRowComponent;
-  let fixture: ComponentFixture<PropertyColumnOptionsRowComponent>;
+describe('ManagePropertyRowComponent', () => {
+  let component: ManagePropertyRowComponent;
+  let fixture: ComponentFixture<ManagePropertyRowComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PropertyColumnOptionsRowComponent],
+      declarations: [ManagePropertyRowComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -20,7 +20,7 @@ describe('PropertyColumnOptionsRowComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PropertyColumnOptionsRowComponent);
+    fixture = TestBed.createComponent(ManagePropertyRowComponent);
     component = fixture.componentInstance;
     component.dataSource = [{ id: 'property,pset', name: 'Property,Pset' }];
     fixture.detectChanges();
@@ -71,9 +71,7 @@ describe('PropertyColumnOptionsRowComponent', () => {
     component.onReorder(reorderEvent as any);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
-    expect(reorderedColumnsSpy).toHaveBeenCalledWith({
-      List: [{ id: 'property,pset', name: 'Property,Pset' }],
-    });
+    expect(reorderedColumnsSpy).toHaveBeenCalledWith([{ id: 'property,pset', name: 'Property,Pset' }]);
   });
 
   it('should not reorder the list on reorder, if enableDragging is false', () => {
@@ -90,5 +88,20 @@ describe('PropertyColumnOptionsRowComponent', () => {
     component.onReorder(reorderEvent as any);
 
     expect(reorderedColumnsSpy).not.toHaveBeenCalled();
+  });
+
+  it('should emit hideColumn event when onHideCheckboxClick is called', () => {
+    const property = { id: 'property1', name: 'Property 1', isHidden: false };
+    const hideColumnSpy = jest.spyOn(component.hideColumn, 'emit');
+
+    component.onHideCheckboxClick(property);
+
+    expect(property.isHidden).toBe(true);
+    expect(hideColumnSpy).toHaveBeenCalledWith(property);
+
+    component.onHideCheckboxClick(property);
+
+    expect(property.isHidden).toBe(false);
+    expect(hideColumnSpy).toHaveBeenCalledWith(property);
   });
 });
