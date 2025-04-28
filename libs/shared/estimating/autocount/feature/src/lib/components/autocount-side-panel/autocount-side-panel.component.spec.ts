@@ -242,6 +242,18 @@ describe('AutocountSidePanelComponent', () => {
       ]); // should be sorted alphabetically per ACs of HON-28064
       expect(component.customSearchResults()).toEqual([searchResult]);
     });
+
+    it('should not initialize lists when active drawing searches is Empty', async () => {
+      autocountFacade.activeDrawingSearches = signal([]);
+      createComponent();
+      jest.spyOn(component, 'generatePatternDataUrl');
+
+      await fixture.whenStable();
+
+      expect(component.generatePatternDataUrl).not.toHaveBeenCalled();
+      expect(component.automatedSearchResults()).toEqual([]);
+      expect(component.customSearchResults()).toEqual([]);
+    });
   });
 
   describe('init', () => {

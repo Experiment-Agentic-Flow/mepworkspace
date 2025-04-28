@@ -4,6 +4,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -1099,5 +1100,319 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     }
 
     #endregion Area : Update Drawing Scale - InApp Measurement Summary
+
+    #region Count : Draw an unlinked count with annotation description
+
+    [Then(@"the estimator validates the unlinked manual count in the measurement summary")]
+    public void ThenTheEstimatorValidatesTheUnlinkedManualCountInTheMeasurementSummary()
+    {
+      PointCoords[] deSelectCoords = { new(600, 600) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
+      _waitHelper.PowerNap("large");
+
+      var options = new MeasurementSummaryOptions
+      {
+        IncludeLayer = true,
+        IncludeDrawingName = true,
+        IncludeAnnotationDescription = true,
+        IncludeAnnotationType = true,
+        IncludeCount = true,
+        IncludeUserName = true
+      };
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 0,
+          options: options,
+          expectedLayer: "Default",
+          expectedDrawingName: "AutoCountDrawing1",
+          expectedAnnotationDescription: "LCN_QA",
+          expectedAnnotationType: "Count",
+          expectedCount: "5",
+          expectedUserName: "lcselenium@trimbleautomation.com trimbleautomation.com"
+      );
+    }
+
+    [When(@"the estimator draws an unlinked manual count with annotation description")]
+    public void WhenTheEstimatorDrawsAnUnlinkedManualCountWithAnnotationDescription()
+    {
+      PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] xyPointCoords = { new(85, 85), new(150, 85), new(200, 85), new(250, 85), new(325, 85) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(xyPointCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
+    }
+
+    #endregion Count : Draw an unlinked count with annotation description
+
+    #region Count : Add to Run - InApp Measurement Summary
+
+    [Then(@"the estimator validates the manual count quantities increased by add to run")]
+    public void ThenTheEstimatorValidatesTheManualCountQuantitiesIncreasedByAddToRun()
+    {
+      var options = new MeasurementSummaryOptions
+      {
+        IncludeLayer = true,
+        IncludeDrawingName = true,
+        IncludeAnnotationDescription = true,
+        IncludeAnnotationType = true,
+        IncludeCount = true,
+        IncludeUserName = true
+      };
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 0,
+          options: options,
+          expectedLayer: "Default",
+          expectedDrawingName: "AutoCountDrawing1",
+          expectedAnnotationDescription: "LCN_QA",
+          expectedAnnotationType: "Count",
+          expectedCount: "6",
+          expectedUserName: "lcselenium@trimbleautomation.com trimbleautomation.com"
+      );
+    }
+
+    [When(@"the estimator performs an add to run on the unlinked manual count")]
+    public void WhenTheEstimatorPerformsAnAddToRunOnTheUnlinkedManualCount()
+    {
+      PointCoords[] xyPointCoordsAddToRun = { new(400, 85) };
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    #endregion Count : Add to Run - InApp Measurement Summary
+
+    #region Count - Delete Point - InApp Measurement Summary
+
+    [Then(@"the estimator validates the quantities of the group with deleted point")]
+    public void ThenTheEstimatorValidatesTheQuantitiesOfTheGroupWithDeletedPoint()
+    {
+      _waitHelper.PowerNap("large");
+      var options = new MeasurementSummaryOptions
+      {
+        IncludeLayer = true,
+        IncludeDrawingName = true,
+        IncludeAnnotationDescription = true,
+        IncludeAnnotationType = true,
+        IncludeCount = true,
+        IncludeUserName = true
+      };
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 0,
+          options: options,
+          expectedLayer: "Default",
+          expectedDrawingName: "AutoCountDrawing1",
+          expectedAnnotationDescription: "LCN_QA",
+          expectedAnnotationType: "Count",
+          expectedCount: "5",
+          expectedUserName: "lcselenium@trimbleautomation.com trimbleautomation.com"
+      );
+    }
+
+    [When(@"the estimator deletes a point in the unlinked point group")]
+    public void WhenTheEstimatorDeletesAPointInTheUnlinkedPointGroup()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(400, 85, "delete");
+    }
+
+    #endregion Count - Delete Point - InApp Measurement Summary
+
+    #region Count : Update Annotation Description
+
+    [Then(@"the estimator validates the updated annotation description for the unlinked point group")]
+    public void ThenTheEstimatorValidatesTheUpdatedAnnotationDescriptionForTheUnlinkedPointGroup()
+    {
+      var options = new MeasurementSummaryOptions { IncludeAnnotationDescription = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 0,
+          options: options,
+          expectedAnnotationDescription: "LCN_QA Annotation Description"
+          );
+    }
+
+    [When(@"the estimator updates the annotation description for the unlinked point group")]
+    public void WhenTheEstimatorUpdatesTheAnnotationDescriptionForTheUnlinkedPointGroup()
+    {
+      PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deSelectCoords = { new(200, 225) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription(" Annotation Description");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+    }
+
+    #endregion Count : Update Annotation Description
+
+    #region Count : Draw linked count on custom layer
+
+    [Then(@"the estimator validates linked point group in the measuremement summary")]
+    public void ThenTheEstimatorValidatesLinkedPointGroupInTheMeasuremementSummary()
+    {
+      var options = new MeasurementSummaryOptions { GetAll = true };
+      _waitHelper.PowerNap("xlarge");
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 1,
+          options: options,
+          expectedLayer: "LCN Auto Layer",
+          expectedDrawingName: "AutoCountDrawing1",
+          expectedAnnotationDescription: "",
+          expectedAnnotationType: "Count",
+          expectedArea: "",
+          expectedCount: "4",
+          expectedIsLinked: "Yes",
+          expectedItemDescription: "",
+          expectedLength: "",
+          expectedUOM: "Ea",
+          expectedUserName: "lcselenium@trimbleautomation.com trimbleautomation.com"
+          );
+    }
+
+    [When(@"the estimator draws a linked point group with item description on custom layer")]
+    public void WhenTheEstimatorDrawsALinkedPointGroupWithItemDescriptionOnCustomLayer()
+    {
+      PointCoords[] xyLengthCoords = { new(85, 250), new(150, 250), new(325, 250), new(425, 250) };
+
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyLengthCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    #endregion Count : Draw linked count on custom layer
+
+    #region Count : Update Layer Linked Count - InApp Measurement Summary
+
+    [Then(@"the estimator validates linked point group layer in the measuremement summary")]
+    public void ThenTheEstimatorValidatesLinkedPointGroupLayerInTheMeasuremementSummary()
+    {
+      var options = new MeasurementSummaryOptions { IncludeLayer = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 1,
+          options: options,
+          expectedLayer: "Default"
+        );
+    }
+
+    [When(@"the estimator updates the layer for the linked point group")]
+    public void WhenTheEstimatorUpdatesTheLayerForTheLinkedPointGroup()
+    {
+      PointCoords[] selectCoords = { new(85, 250) };
+      PointCoords[] deSelectAnnotation = { new(75, 75) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
+    }
+
+    #endregion Count : Update Layer Linked Count - InApp Measurement Summary
+
+    #region Count : Split point group
+
+    [Then(@"the estimator validates the linked and unlinked groups")]
+    public void ThenTheEstimatorValidatesTheLinkedAndUnlinkedGroups()
+    {
+      PointCoords[] ManualCountPointGroup1 = { new(85, 250) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(ManualCountPointGroup1);
+
+      var options = new MeasurementSummaryOptions
+      {
+        IncludeCount = true,
+        IncludeIsLinked = true
+      };
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 1,
+          options: options,
+          expectedCount: "1",
+          expectedIsLinked: "Yes"
+      );
+
+      PointCoords[] ManualCountPointGroup2 = { new(425, 250) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(ManualCountPointGroup1);
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+         rowIndex: 2,
+         options: options,
+         expectedCount: "3",
+         expectedIsLinked: "No"
+      );
+    }
+
+    [When(@"the estimator splits the point group")]
+    public void WhenTheEstimatorSplitsThePointGroup()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 250, "split");
+      _waitHelper.PowerNap("large");
+    }
+
+    #endregion Count : Split point group
+
+    #region Count : Merge point group
+
+    [Then(@"the estimator validates the quantities of the merged groups")]
+    public void ThenTheEstimatorValidatesTheQuantitiesOfTheMergedGroups()
+    {
+      var options = new MeasurementSummaryOptions
+      {
+        IncludeCount = true,
+        IncludeIsLinked = true
+      };
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 1,
+          options: options,
+          expectedCount: "4",
+          expectedIsLinked: "Yes"
+      );
+    }
+
+    [When(@"the estimator merges a linked and unlinked linked point group")]
+    public void WhenTheEstimatorMergesALinkedAndUnlinkedLinkedPointGroup()
+    {
+      PointCoords[] mergeCoords = { new(425, 250) };
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 250, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeCoords);
+      _waitHelper.PowerNap("large");
+    }
+
+    #endregion Count : Merge point group
+
+    #region Count : Link an unlinked point group
+
+    [Then(@"the estimator validates the link status of the point group")]
+    public void ThenTheEstimatorValidatesTheLinkStatusOfThePointGroup()
+    {
+      _waitHelper.PowerNap("large");
+      var options = new MeasurementSummaryOptions
+      {
+        IncludeCount = true,
+        IncludeIsLinked = true
+      };
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 0,
+          options: options,
+          expectedCount: "5",
+          expectedIsLinked: "Yes"
+      );
+    }
+
+    [When(@"the estimator links an unlinked point group")]
+    public void WhenTheEstimatorLinksAnUnlinkedPointGroup()
+    {
+      PointCoords[] selectCoords = { new(85, 85) };
+      _debugToolsSidePanelHelper.LinkAnnotationToEstimating("Count", selectCoords);
+    }
+
+    #endregion Count : Link an unlinked point group
   }
 }
