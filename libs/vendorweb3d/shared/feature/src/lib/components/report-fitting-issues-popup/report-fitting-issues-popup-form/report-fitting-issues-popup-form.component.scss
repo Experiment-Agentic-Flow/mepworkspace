@@ -24,6 +24,9 @@
   }
 
   .description {
+    ::ng-deep .dx-widget textarea  {
+      color: $buildable-content-primary;
+    }
     label {
       margin-top: 14px;
     }
@@ -132,7 +135,7 @@
       left: 455px !important;
     }
   }
-  
+
   .dx-dropdowneditor-icon {
     border: none;
   }
