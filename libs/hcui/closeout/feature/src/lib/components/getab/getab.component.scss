@@ -1,5 +1,5 @@
 @import '../../../styles.scss';
-@use '../closeout-devextreme-overrides/closeout-overrides.scss' as *;
+@import '../closeout-devextreme-overrides/closeout-overrides.scss';
 
 .genexpenses-content {
   padding: 12px 24px 24px 24px;
