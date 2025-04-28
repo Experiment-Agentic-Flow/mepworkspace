@@ -1,4 +1,5 @@
-@use 'trimbleThemes/theme' as *;
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/core/font.scss' as *;
 
 .dx-button-mode-outlined.dx-button-default.dx-state-focused {
   background-color: $col_trimble_blue !important;
