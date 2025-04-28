@@ -51,7 +51,22 @@ export class AssemblySearchService {
     // Max 50 results per page.
     pageSize = pageSize > 50 ? 50 : pageSize;
     const url = `${this.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
-    return this.httpClient.post<SearchResponse<LengthCountAssemblyDetail>>(url, searchOptions);
+
+    return this.httpClient.post<any>(url, searchOptions).pipe(
+      map((response) => {
+        const searchResponse: SearchResponse<LengthCountAssemblyDetail> = {
+          pageNumber: pageNumber,
+          pageSize: pageSize,
+          sort: response ? response.sort : [],
+          itemCount: response ? response.itemCount : 0,
+          totalPages: response ? response.totalPages : 0,
+          totalItems: response ? response.totalItems : 0,
+          items: response ? response.items : [],
+        };
+
+        return searchResponse;
+      })
+    );
   }
 
   searchLengthCountAssembly(assemblyId): Observable<LengthCountAssemblyDetail> {
@@ -67,7 +82,7 @@ export class AssemblySearchService {
     );
   }
 
-  // given an assembly, reload it components as discoveryItems and remap 
+  // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
     const componentList = assembly.components.map((component) => component.componentId);
     return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
@@ -77,7 +92,7 @@ export class AssemblySearchService {
       })
     );
   }
-  
+
   mapItemDetailsToAssemblyComponents(
     disoveryItems: DiscoveryItemResponse[],
     components: LengthCountAssemblyComponent[]) {
@@ -86,6 +101,6 @@ export class AssemblySearchService {
         disoveryItems.find((x) => x.componentId === component.componentId),
         component
       )
-    });    
+    });
   }
 }
