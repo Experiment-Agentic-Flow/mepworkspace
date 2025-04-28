@@ -1,5 +1,5 @@
-@use '../../styles/colors';
-@use '../../styles/font.scss';
+@use '../../styles/colors' as *;
+@use '../../styles/font.scss' as *;
 
 .info-box {
   display: flex;
