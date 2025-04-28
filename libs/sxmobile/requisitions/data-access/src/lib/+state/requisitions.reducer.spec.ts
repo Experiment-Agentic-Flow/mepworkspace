@@ -3,23 +3,9 @@ import * as RequisitionsActions from './requisitions.actions';
 import { initialState, requisitionsReducer } from './requisitions.reducer';
 import { mockRequisitions } from '../assets/constants/mock-requisition-items.const';
 import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Requisitions Reducer', () => {
-  const mockBreadcrumbs = [
-    {
-      id: 'test-id-1',
-      name: 'test-name-1',
-      path: 'test-path-1',
-    },
-    {
-      id: 'test-id-2',
-      name: 'test-name-2',
-      path: 'test-path-2',
-    },
-  ] as Breadcrumb[];
-
   it('should return the initial state', () => {
     const action = {} as Action;
     const result = requisitionsReducer(
@@ -32,7 +18,6 @@ describe('Requisitions Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        requisitionBreadcrumbs: null,
         selectedRequisitionId: null,
         selectedRequisitionDetails: null,
         activeTabId: null,
@@ -131,53 +116,6 @@ describe('Requisitions Reducer', () => {
       const state = requisitionsReducer(initialState, action);
 
       expect(state.requisitions).toEqual(expectedRequisitions);
-    });
-  });
-
-  describe('Set Requisition Breadcrumbs', () => {
-    it('should set requisition breadcrumbs', () => {
-      const action = RequisitionsActions.setRequisitionBreadcrumbs({
-        requisitionBreadcrumbs: [{ name: 'requisitions', path: '/requisitions' }],
-      });
-
-      const result = requisitionsReducer(initialState, action);
-
-      expect(result.requisitionBreadcrumbs).toEqual([{ name: 'requisitions', path: '/requisitions' }]);
-    });
-  });
-
-  describe('Add New Breadcrumb', () => {
-    it('should add new breadcrumb', () => {
-      const action = RequisitionsActions.addNewBreadcrumb({
-        requisitionBreadcrumbs: { name: 'requisitions', path: '/requisitions', id: 'requisitions' },
-      });
-
-      const originalState = { ...initialState, requisitionBreadcrumbs: mockBreadcrumbs };
-      const result = requisitionsReducer(originalState, action);
-
-      expect(result.requisitionBreadcrumbs.length).toEqual(3);
-    });
-
-    it("should not add new breadcrumb if it's already last", () => {
-      const action = RequisitionsActions.addNewBreadcrumb({
-        requisitionBreadcrumbs: { id: 'test-id-2', name: 'test-name-2', path: 'test-path-2' },
-      });
-
-      const originalState = { ...initialState, requisitionBreadcrumbs: mockBreadcrumbs };
-      const result = requisitionsReducer(originalState, action);
-
-      expect(result.requisitionBreadcrumbs.length).toEqual(2);
-    });
-  });
-
-  describe('Project Breadcrumbs Changed', () => {
-    it('should change breadcrumbs', () => {
-      const action = RequisitionsActions.requisitionBreadcrumbsChanged({ index: 0 });
-
-      const originalState = { ...initialState, requisitionBreadcrumbs: mockBreadcrumbs };
-      const result = requisitionsReducer(originalState, action);
-
-      expect(result.requisitionBreadcrumbs.length).toEqual(1);
     });
   });
 

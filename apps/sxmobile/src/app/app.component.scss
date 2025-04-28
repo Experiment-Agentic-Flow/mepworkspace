@@ -9,7 +9,8 @@
 
     //adjusting spacing according to the  new design
     #mainContent {
-      max-width: 1024px;
+      //for the iPad Pro this line breaks the style
+      //max-width: 1024px;
       margin: 0 auto;
     }
 
