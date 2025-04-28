@@ -1,4 +1,4 @@
-@import "trimbleThemes/core/colors.scss";
+@use 'trimbleThemes/core/colors.scss' as *;
 
 .title {
     font-size: 18px;
