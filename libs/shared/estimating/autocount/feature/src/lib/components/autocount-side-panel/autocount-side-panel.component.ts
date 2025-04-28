@@ -1,12 +1,14 @@
 import { Component, computed, effect, EventEmitter, Output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountAICategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TranslocoService } from '@ngneat/transloco';
 import { AutocountFeatureFlags } from '../../../../../autocount-feature-flags';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-autocount-side-panel',
@@ -27,13 +29,43 @@ export class AutoCountSidePanelComponent {
   readonly automatedSearchResults = computed(() => {
     return (
       this.searches()
-        ?.filter((search) => Boolean(search?.isAutomated))
+        ?.filter((search) => Boolean(search.isAutomated))
         .sort((a, b) => (a.name || '').localeCompare(b.name || '')) || []
-    );
+    ).reduce((groups, search) => {
+      const category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
+
+      let existingGroup = groups.find((group) => group.category === category);
+      if (!existingGroup) {
+        existingGroup = {
+          category: category,
+          categoryLabel: this.translateAutoDetectionCategory(category),
+          searches: [],
+        };
+        groups.push(existingGroup);
+      }
+
+      existingGroup.searches.push(search);
+
+      return groups;
+    }, [] as SearchGroup[]);
   });
 
   readonly customSearchResults = computed(() => {
-    return this.searches()?.filter((search) => !Boolean(search?.isAutomated)) || [];
+    const customSearches = this.searches()?.filter((search) => !Boolean(search?.isAutomated)) || [];
+
+    if (customSearches.length === 0) {
+      return [];
+    }
+
+    const customSearchGroup: SearchGroup[] = [
+      {
+        category: AutocountAICategory.Undefined,
+        categoryLabel: this.translocoService.translate(`${featureScopeName}.panel.customAutoCounts`),
+        searches: customSearches,
+      },
+    ];
+
+    return customSearchGroup;
   });
 
   readonly doneAndRepeatableSearches = computed(() =>
@@ -56,7 +88,8 @@ export class AutoCountSidePanelComponent {
     private autoCountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private searchResultService: SearchResultService
+    private searchResultService: SearchResultService,
+    private translocoService: TranslocoService
   ) {
     effect(() => {
       const searches = this.searches();
@@ -118,4 +151,23 @@ export class AutoCountSidePanelComponent {
   onSuggestSymbolClicked() {
     this.autocountFacade.drawAISymbolRequest();
   }
+
+  private translateAutoDetectionCategory(category: AutocountAICategory): string {
+    switch (category) {
+      case AutocountAICategory.ReceptacleRecognition:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
+      case AutocountAICategory.SwitchRecognition:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
+      case AutocountAICategory.OldAutomatedSearch:
+        return this.translocoService.translate(`${featureScopeName}.panel.AISymbolRecognition`);
+      default:
+        return '';
+    }
+  }
+}
+
+class SearchGroup {
+  category: AutocountAICategory;
+  categoryLabel: string;
+  searches: SearchResult[];
 }
