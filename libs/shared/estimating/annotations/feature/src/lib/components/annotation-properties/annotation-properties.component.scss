@@ -36,7 +36,7 @@
 }
 
 .drag-section {
-  margin-bottom: 8px;
+  margin-bottom: $spacing-02;
 }
 
 #drag-container {
@@ -46,11 +46,11 @@
 header {
   display: flex;
   background-color: $col_neutral_gray_light;
-  padding: 8px;
+  padding: $spacing-02;
   align-items: center;
 
   .drag-indicator {
-    margin: 0 4px 0 8px;
+    margin: 0 $spacing-01 0 $spacing-02;
     font-size: 18px;
     color: $col_neutral_gray_6;
 
@@ -61,7 +61,7 @@ header {
 
   div {
     font-family: $primary-font;
-    font-weight: 600;
+    font-weight: $font-weight-semi-bold;
     color: $col_gray_8;
     flex-grow: 1;
   }
