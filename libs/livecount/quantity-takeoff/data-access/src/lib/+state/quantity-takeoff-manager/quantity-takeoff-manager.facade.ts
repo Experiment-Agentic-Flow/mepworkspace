@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
 import {
+  Apply3DProperties,
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -65,5 +66,9 @@ export class QuantityTakeoffManagerFacade {
   
   clearDrawingSelection() {
     this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
+  }
+
+  apply3DProperties(apply3DProperties: Apply3DProperties) {
+    this.store.dispatch(quantityTakeoffManagerAction.apply3DProperties({ apply3DProperties }));
   }
 }

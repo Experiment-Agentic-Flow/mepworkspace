@@ -16,6 +16,8 @@ export class ManagePropertyButtonComponent {
 
   showManagePropertyModal = false;
 
+  constructor() {}
+
   showManagePropertyPopup() {
     this.showManagePropertyModal = true;
   }
