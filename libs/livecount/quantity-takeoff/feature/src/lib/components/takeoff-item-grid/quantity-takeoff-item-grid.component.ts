@@ -349,6 +349,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
           this.updateActiveAndInactiveList();
+          this.updatePreviousActiveColumnsList(this.activeColumnsList);
         }
       });
   }
@@ -664,7 +665,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.activeColumnsList = activeColumnList.slice();
 
     if (this.isManagePropertyChangesValid()) {
-      this.previousActiveColumnsList = JSON.parse(JSON.stringify(activeColumnList));
+      this.updatePreviousActiveColumnsList(activeColumnList);
       this.areManagePropertyChangesPending = true;
       this.activeColumnsListChange$.next(this.activeColumnsList);
     }
@@ -672,6 +673,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   onManagePropertiesCancel(){
     this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
+  }
+
+  private updatePreviousActiveColumnsList(activeColumnList: PropertyInfo[]) {
+    this.previousActiveColumnsList = JSON.parse(JSON.stringify(activeColumnList));
   }
 
   private isManagePropertyChangesValid(): boolean {

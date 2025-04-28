@@ -609,19 +609,26 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
-        it('should set up columns by job item type when takeoff manager is loaded for the first time', (done) => {
+        it('should set up columns by job item type when takeoff manager is loaded for the first time', () => {
           component.areManagePropertyChangesPending = false;
           component.loaderEnabled = false;
           component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
-
-          quantityTakeoffManagerFacade.isTakeoffManagerLoaded$.pipe(take(1)).subscribe(() => {
-            expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
-            expect(component.hasQuantityTakeoffIds).toBeFalsy();
-            expect(component.isGridLoaded).toBeTruthy();
-            done();
-          });
+          const columns = [
+            { name: 'itemDescription', caption: 'Item Description', type: '' },
+            { name: 'itemType', caption: 'Item Type', type: '' },
+          ];
+          gridConfig.getGridColumns.mockReturnValueOnce(columns as any);
 
           (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
+
+          expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
+          expect(component.hasQuantityTakeoffIds).toBeFalsy();
+          expect(component.isGridLoaded).toBeTruthy();
+          expect(component.activeColumnsList).toEqual([
+            { id: 'itemDescription', name: 'Item Description' },
+            { id: 'itemType', name: 'Item Type' },
+          ]);
+          expect(component.previousActiveColumnsList).toEqual(component.activeColumnsList);
         });
 
         it('should select the row item when the store is updated', (done) => {
@@ -1118,7 +1125,7 @@ describe(TakeoffItemGridComponent.name, () => {
             { id: 'property (1),prop', name: 'property (1)' },
             { id: 'property (2),prop', name: 'property (2)' },
             { id: 'itemType', name: 'Item Type' },
-          ]);        
+          ]);
         });
 
         it('should reset the active column list to preious value on Manage Properties Cancel click', () => {
