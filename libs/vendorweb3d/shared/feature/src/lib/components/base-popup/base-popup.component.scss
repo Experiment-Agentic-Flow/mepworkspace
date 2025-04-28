@@ -1,5 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
-@import 'ferguson-colors.scss';
+@use 'ferguson-colors.scss' as *;
 
 .content {
   font-size: $font-size-12;

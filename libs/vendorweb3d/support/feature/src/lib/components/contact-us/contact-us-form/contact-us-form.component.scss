@@ -1,5 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
-@import 'ferguson-colors.scss';
+@use 'ferguson-colors.scss' as *;
 .contact-us-form {
   .input-container {
     label {
