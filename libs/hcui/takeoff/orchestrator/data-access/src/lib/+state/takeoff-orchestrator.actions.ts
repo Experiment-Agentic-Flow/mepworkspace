@@ -187,6 +187,26 @@ export const addToRunFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const excludeCount = createAction(
+  '[TakeoffOrchestrator] Exclude Count',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const excludeCountFailed = createAction(
+  '[TakeoffOrchestrator] Exclude Count failed',
+  props<{ errorMessage: string }>()
+);
+
+export const excludeLength = createAction(
+  '[TakeoffOrchestrator] Exclude Length',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const excludeLengthFailed = createAction(
+  '[TakeoffOrchestrator] Exclude Length failed',
+  props<{ errorMessage: string }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
