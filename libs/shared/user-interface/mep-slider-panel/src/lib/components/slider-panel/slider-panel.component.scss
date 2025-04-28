@@ -1,4 +1,6 @@
-@use 'trimbleThemes/theme.scss' as *;
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/core/font.scss';
+@import 'trimbleThemes/core/inputs.scss';
 
 .mep-busy-background {
   position: absolute; // prevent spinner background from bleeding across entire screen.

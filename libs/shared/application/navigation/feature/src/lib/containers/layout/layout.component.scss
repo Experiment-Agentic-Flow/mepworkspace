@@ -1,4 +1,5 @@
-@use 'trimbleThemes/theme.scss' as *;
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/theme.scss';
 
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300..800&display=swap');
 
