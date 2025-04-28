@@ -1,4 +1,4 @@
-@import '../cable-grouping/cable-grouping.component.scss';
+@use '../cable-grouping/cable-grouping.component.scss' as *;
 
 .arrangement-text-container {
     display: flex;

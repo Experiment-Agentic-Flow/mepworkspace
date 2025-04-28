@@ -1,4 +1,4 @@
-@import '../styles/common.modus.scss';
+@use '../styles/common.modus.scss' as *;
 .correction-factor-container {
     display: flex;
     padding: 0px 16px 16px 16px;
