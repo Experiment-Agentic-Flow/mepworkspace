@@ -31,7 +31,7 @@ describe('AssemblySearchService', () => {
   });
 
   describe('Search Length Count Assemblies', () => {
-    it('should make a request to the assemblies endpoint with the correct paramaters', () => {
+    it('should make a request to the assemblies endpoint with the correct parameters', () => {
       const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const pageNumber = 1;
       const pageSize = 50;
