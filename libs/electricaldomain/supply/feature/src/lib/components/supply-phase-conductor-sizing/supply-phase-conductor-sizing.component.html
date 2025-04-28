@@ -1,10 +1,9 @@
-@if(phaseConductorSizingModeOptions) {
-  <ng-container *transloco="let t">
-  <div class="common-content-area-section">
+@if(phaseConductorSizingModeOptions && phaseConductorSizingModeOptions.availableOptions) {
+  <div class="common-content-area-section" *transloco="let t">
     <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.phaseConductorAutoSizing')}}</label>
     <div style="display: flex;align-items: flex-start;gap: 8px;">
       <mat-chip-listbox>
-          <mat-chip id="phaseConductorSizing" class="common-chip" *ngFor="let opt of phaseConductorSizingModeOptions.availableOptions!"
+          <mat-chip id="phaseConductorSizing" class="common-chip" *ngFor="let opt of phaseConductorSizingModeOptions.availableOptions"
                         disableRipple="true"
                         [highlighted]="opt.value === phaseConductorSizingMode"
                         (click)="onUpdatePhaseConductorSizingMode(opt!.value!)"
@@ -14,5 +13,4 @@
       </mat-chip-listbox>
     </div>
   </div>
-  </ng-container>
 }

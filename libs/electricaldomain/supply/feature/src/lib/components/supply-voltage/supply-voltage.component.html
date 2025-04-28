@@ -12,7 +12,7 @@
             </span> 
           </div>
           <div class="input-container medium" 
-            [ngClass]="{'error' : isVoltageValid(supplyWithOptions.supply.nominalThreePhaseVoltage ?? null, supplyWithOptions.op3v) === false}"> 
+            [class.error]="!isVoltageValid(supplyWithOptions.supply.nominalThreePhaseVoltage ?? null, supplyWithOptions.op3v)"> 
             <input id="ThreePhaseVoltage"
               name="{{ThreePhaseVoltageInputName}}" 
               type="number"
@@ -34,8 +34,7 @@
             </span>
           </div>
           <div class="input-container medium" 
-            [ngClass]="{'error' : isVoltageValid(supplyWithOptions.supply.nominalSinglePhaseVoltage ?? null, supplyWithOptions.op1v) === false }">
-        
+            [class.error]="!isVoltageValid(supplyWithOptions.supply.nominalSinglePhaseVoltage ?? null, supplyWithOptions.op1v)">
             <input id="SinglePhaseVoltageInputName"
               name="{{SinglePhaseVoltageInputName}}"
               type="number"

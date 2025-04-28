@@ -29,9 +29,7 @@
         <!-- Manual Diversity -->
         <div *ngIf="isManualDiversity(dbdiversity.setting)">
             <div class="common-nav-list-item manualdiversity-item">
-                @if(showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!) ||
-                    showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.singlePhaseB!) ||
-                    showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.singlePhaseC!)) {
+                @if(showDiversityLabel(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase)) {
                     <div class="modus-text-input diversityproperty-input">
                         <label class="label-text-normal">{{t('distributionboard.diversity.manualDiversity')}}</label>
                     </div>
@@ -112,9 +110,7 @@
         <div *ngIf="!isManualDiversity(dbdiversity.setting)">
             <!-- Load Current -->
             <div class="common-nav-list-item diversityproperty-item">
-                @if(showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!) ||
-                    showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.singlePhaseB!) ||
-                    showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.singlePhaseC!)) {
+                @if(showDiversityLabel(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase)) {
                     <div class="modus-text-input diversityproperty-input">
                         <label class="label-text-normal">{{t('distributionboard.diversity.load')}} (A)</label>
                     </div>
@@ -200,9 +196,7 @@
         
             <!-- Power Factor -->
             <div class="common-nav-list-item diversityproperty-item">
-                @if(showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!) ||
-                    showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.singlePhaseB!) ||
-                    showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.singlePhaseC!)) {
+                @if(showDiversityLabel(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase)) {
                     <div class="modus-text-input diversityproperty-input">
                         <label class="label-text-normal">{{t('distributionboard.diversity.powerFactor')}}</label>
                     </div>
@@ -282,9 +276,7 @@
         
             <!-- 3rd Harmonic-->
             <div class="common-nav-list-item diversityproperty-item">
-                @if(showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!) ||
-                    showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.singlePhaseB!) ||
-                    showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.singlePhaseC!)) {
+                @if(showDiversityLabel(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase)) {
                     <div class="modus-text-input diversityproperty-input">
                         <label class="label-text-normal">{{t('distributionboard.diversity.3rdHarmonic')}} (%)</label>
                     </div>
