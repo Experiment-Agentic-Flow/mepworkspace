@@ -13,10 +13,6 @@ export class ContactUsService {
     @Inject(CONTENT_BASE_URI) private baseUri: string
   ) {}
 
-  getChallengeUrl(): string {
-    return this.baseUri + '/challenge';
-  }
-
   sendContactUs(contactUs: ContactUs): Observable<HttpResponse<{ status: number }>> {
     const url = `${this.baseUri}/contactus`;
     return this.httpClient.post<{ status: number }>(url, contactUs, { observe: 'response' });
