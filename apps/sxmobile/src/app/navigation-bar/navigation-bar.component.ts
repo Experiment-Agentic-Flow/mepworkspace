@@ -17,6 +17,10 @@ export class NavigationBarComponent {
   get isQuickListRoute(): boolean {
     return this.router.url === `/quick-list/${this.selectedProjectId}`;
   }
+  
+  get isRequisitionsRoute(): boolean {
+    return this.router.url.includes('requisitions');
+  }
 
   get isProjectDetailsRoute(): boolean {
     return this.router.url === `/projects/${this.selectedProjectId}`;
