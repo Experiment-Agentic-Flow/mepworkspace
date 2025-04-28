@@ -432,8 +432,10 @@ export class TakeoffOrchestratorEffects {
           case ActionType.addPoint:
           case ActionType.includeCount:
           case ActionType.excludeCount:
+            return TakeoffOrchestratorActions.excludeCount({ updateTakeoffInformation: action.updateTakeoffInformation });
           case ActionType.includeLength:
           case ActionType.excludeLength:
+            return TakeoffOrchestratorActions.excludeLength({ updateTakeoffInformation: action.updateTakeoffInformation });
           case ActionType.deleteAnnotations:
           case ActionType.modifyAnnotations:
             return TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation: action.updateTakeoffInformation });
@@ -463,6 +465,60 @@ export class TakeoffOrchestratorEffects {
   addToRunFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.addToRunFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  excludeCount$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.excludeCount),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .excludeAnnotation(action.updateTakeoffInformation, this.takeoffOrchastratorApi.getTransactionId())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.excludeCountFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  excludeCountFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.excludeCountFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  excludeLength$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.excludeLength),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .excludeAnnotation(action.updateTakeoffInformation, this.takeoffOrchastratorApi.getTransactionId())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.excludeLengthFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  excludeLengthFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.excludeLengthFailed),
       switchMap((action) => {
         return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
       })
