@@ -19,6 +19,18 @@
   .dx-column-indicators {
     padding-top: 13px;
   }
+  .filter-indicator{
+    width: 12px;
+    height: 12px;
+    background-color: $col_trimble_brand_blue;
+    border-radius: 50%;   
+    float: right;
+    
+    color: white;
+    position: relative;
+    top: -6px;
+    left: -6px;
+  }
 }
 
 :host ::ng-deep #resultsView:not(.enable-custom-filter-panel) .dx-datagrid .dx-column-indicators {
