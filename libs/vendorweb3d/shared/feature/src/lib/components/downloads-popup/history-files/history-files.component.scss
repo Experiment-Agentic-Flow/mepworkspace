@@ -51,8 +51,9 @@
       background-color: $blue-prog-dark;
     }
 
-    .add-img {
-        cursor: pointer;
+    .add-img,
+    .report-fitting-issues-img {
+      cursor: pointer;
     }
 
     &::-webkit-scrollbar {
