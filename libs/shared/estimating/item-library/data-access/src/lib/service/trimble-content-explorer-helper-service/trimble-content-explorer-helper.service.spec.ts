@@ -164,7 +164,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           priceOrigin: PriceOrigin.CompanyDefined,
           discountMultiplier: 1.5,
           laborOrigin: LaborOrigin.CompanyDefined,
-          laborValues: { 'NECA Normal': 33, 'Custom Labor': 6, 'Labor 2': 6 * 1.25, 'Labor 3': 6 * 1.5 },
+          laborValues: { 'NECA Normal': 33, 'Custom Labor': 6 },
         },
         {
           itemId: '531467',
@@ -194,8 +194,6 @@ describe('TrimbleContentExplorerHelperService', () => {
     }));
 
     [
-      LaborUnits.Labor2,
-      LaborUnits.Labor3,
       LaborUnits.MCAALabor,
       LaborUnits.NECANormal,
       LaborUnits.NECADifficult,
@@ -234,9 +232,75 @@ describe('TrimbleContentExplorerHelperService', () => {
           },
         ] as TrimbleContentListItem[]);
 
+        const laborValues = { 'NECA Normal': 33, 'Custom Labor': 6 };
+        const expectedContentItems: ContentItem[] = [
+          {
+            itemId: '548730',
+            itemDescription: 'testItem',
+            quantity: 1,
+            unitPrice: 50,
+            catalogNumber: '123',
+            manufacturerName: 'testManufacturer',
+            measureType: ItemMeasureType.Count,
+            size: '1',
+            priceQuantity: 1,
+            laborQuantity: 1,
+            catalog: '123',
+            laborHours: 30,
+            laborType: testLaborUnit,
+            netPrice: 75,
+            priceOrigin: PriceOrigin.CompanyDefined,
+            discountMultiplier: 1.5,
+            laborOrigin: null,
+            laborValues: laborValues,
+          },
+        ];
+
+        const result = await service.updateContentItemsWithCustomProperties(contentItems, testLaborUnit);
+
+        expect(result).toEqual(expectedContentItems);
+      }));
+    });
+
+    [
+      LaborUnits.Labor2,
+      LaborUnits.Labor3,
+    ].forEach((testLaborUnit) => {
+      it(`should return contentItems updated correctly with custom properties and calculate labor2 and labor3 when laborUnit=${testLaborUnit}`, fakeAsync(async () => {
+        const contentItems: ContentItem[] = [
+          {
+            itemId: '548730',
+            itemDescription: 'testItem',
+            quantity: 1,
+            unitPrice: 50,
+            laborHours: 30,
+            laborType: LaborUnits.TrimbleLabor,
+            laborValues: { 'NECA Normal': 33 },
+            catalogNumber: '123',
+            manufacturerName: 'testManufacturer',
+            measureType: ItemMeasureType.Count,
+            size: '1',
+            priceQuantity: 1,
+            laborQuantity: 1,
+            catalog: '123',
+          },
+        ];
+        const customLabor = 6;
+        trimbleContentExplorerFacade.extendedData$ = of([
+          {
+            id: '21757',
+            itemProps: {
+              netPrice: 75,
+              customLabor: customLabor,
+            },
+            sourceIdentifier: '548730',
+          },
+        ] as TrimbleContentListItem[]);
+
         let laborHours = testLaborUnit === LaborUnits.Labor2 ? customLabor * 1.25 : 30;
         laborHours = testLaborUnit === LaborUnits.Labor3 ? customLabor * 1.5 : laborHours;
 
+        const laborValues = { 'NECA Normal': 33, 'Custom Labor': 6, 'Labor 2': customLabor * 1.25, 'Labor 3': customLabor * 1.5 };
         const expectedContentItems: ContentItem[] = [
           {
             itemId: '548730',
@@ -255,8 +319,8 @@ describe('TrimbleContentExplorerHelperService', () => {
             netPrice: 75,
             priceOrigin: PriceOrigin.CompanyDefined,
             discountMultiplier: 1.5,
-            laborOrigin: null,
-            laborValues: { 'NECA Normal': 33, 'Custom Labor': 6, 'Labor 2': 6 * 1.25, 'Labor 3': 6 * 1.5 },
+            laborOrigin: LaborOrigin.CompanyDefined,
+            laborValues: laborValues,
           },
         ];
 
@@ -875,7 +939,7 @@ describe('TrimbleContentExplorerHelperService', () => {
         };
         trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
-        
+
         let result;
         service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
         tick(100);
