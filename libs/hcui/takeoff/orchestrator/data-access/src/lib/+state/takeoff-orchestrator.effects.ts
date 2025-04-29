@@ -434,12 +434,14 @@ export class TakeoffOrchestratorEffects {
           case ActionType.excludeCount:
           case ActionType.includeLength:
           case ActionType.excludeLength:
+          case ActionType.modifyAnnotations:
+            return TakeoffOrchestratorActions.addToRun({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
           case ActionType.deleteAnnotations:
             return TakeoffOrchestratorActions.deleteAnnotations({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
-          case ActionType.modifyAnnotations:
-            return TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation: action.updateTakeoffInformation });
         }
       })
     )
