@@ -205,6 +205,7 @@ const routes: Routes = [
         isGainsightHidden: false,
         isUserSettingsHidden: false,
       },
+      navigationBar: true
     },
   },
 ];

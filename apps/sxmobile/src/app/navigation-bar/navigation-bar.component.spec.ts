@@ -30,6 +30,7 @@ describe('NavigationBarComponent', () => {
     } as unknown as jest.Mocked<SxmobileQuickListFacade>);
 
     router = {
+      url: '',
       navigate: jest.fn(),
       events: of(new NavigationEnd(0, 'url', '/url')).pipe(filter((event) => event instanceof NavigationEnd)),
     } as any;

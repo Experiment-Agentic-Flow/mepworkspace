@@ -115,6 +115,10 @@ body {
   background-image: url('./assets/icons/icon-navbar-clipboard.svg');
 }
 
+.icon-navbar-clipboard-active {
+  background-image: url('./assets/icons/icon-navbar-clipboard-active.svg');
+}
+
 .icon-close {
   background-image: url('assets/icons/icon-close.svg');
 }
@@ -149,6 +153,10 @@ body {
 
 .icon-calendar-outline {
   background-image: url('assets/icons/icon-calendar-outline.svg');
+}
+
+.icon-cancel-circle-outline{
+  background-image: url('assets/icons/icon-cancel-circle-outline.svg');
 }
 
 .icon-checkbox-checked {

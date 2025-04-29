@@ -25,10 +25,11 @@
   <div class="navigation-bar-item" (click)="requisitionsIconClick()">
     <div class="navigation-bar-item-inner">
       <div>
-        <i class="icon icon-navbar-clipboard d-flex no-data-icon"></i>
+        <i class="icon d-flex no-data-icon"
+        [ngClass]="{'icon-navbar-clipboard-active':isRequisitionsRoute, 'icon-navbar-clipboard': !isRequisitionsRoute}"></i>
       </div>
       <div class="navigation-bar-item-inner-text">
-        <span>Requisitions</span>
+        <span [ngClass]="{'active-route-text':isRequisitionsRoute}">Requisitions</span>
       </div>
     </div>
   </div>
