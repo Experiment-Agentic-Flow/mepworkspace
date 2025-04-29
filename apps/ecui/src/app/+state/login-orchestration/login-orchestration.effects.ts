@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
   GetSession,
   MepAuthenticateActionTypes,
@@ -33,6 +34,7 @@ export class LoginOrchestrationEffects {
     private customerFacade: CustomerFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
+    private estimatesFacade: EstimatesFacade,
     private aptrinsicService: AptrinsicService,
     private tokenParserService: TokenParserService
   ) {}
@@ -69,6 +71,7 @@ export class LoginOrchestrationEffects {
       ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
+        this.estimatesFacade.clearEstimatesState();
         return LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType });
       })
     )
