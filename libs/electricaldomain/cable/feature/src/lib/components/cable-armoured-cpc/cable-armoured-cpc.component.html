@@ -1,11 +1,11 @@
 <ng-container *ngIf="{val: armouredCpc$ | async, opts: armouredCpcOpts$ | async } as amCpc">
     <ng-container *ngIf="amCpc.val && amCpc.opts && amCpc.opts.isUsed.available">
         <div *transloco="let t">
-            <modus-checkbox id="armouredCpcId" #armouredCpcVar
+            <modus-switch id="armouredCpcId" #armouredCpcVar
                 [label]="t('cable.cpc.armouredConductor')"
                 [checked]="amCpc.val.isUsed"
                 (checkboxClick)="updateArmouredCpc(amCpc.val, armouredCpcVar.checked)">
-            </modus-checkbox>
+            </modus-switch>
         </div>
     </ng-container>
 </ng-container>

@@ -3,11 +3,11 @@
 
 @if (intCpc.val && intCpc.opts && intCpc.opts.isUsed.available) {
     <div *transloco="let t">
-        <modus-checkbox id="integralCpcId" #integralCpcVar
+        <modus-switch id="integralCpcId" #integralCpcVar
             [label]="t('cable.cpc.integralConductor')"
             [checked]="intCpc.val.isUsed && intCpc.opts.isInteractable"
             (checkboxClick)="updateIntegralCpc(intCpc.val, integralCpcVar.checked)">
-        </modus-checkbox>
+        </modus-switch>
     </div>
 }
 @else {
