@@ -112,6 +112,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
       value: `${capitalizedKey}: ${item.value}`,
     }));
 
+    data.sort((a, b) => a.field.localeCompare(b.field));
+    
     data.unshift({
       key: DEFAULT_FILTER_VALUE,
       field: `All ${capitalizedKey}`,

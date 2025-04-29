@@ -182,9 +182,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       totalItems: [
         {
           column: 'id',
-          summaryType: 'count'
-        }
-      ]
+          summaryType: 'count',
+        },
+      ],
     };
 
     this.gridOptions.editing.mode = 'cell';
@@ -366,7 +366,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip');
           })
         ),
-        visible: this.isChangeWorkBreakdowns(),
+        visible: this.isChangeWorkBreakdowns() === true,
         imageSrc: 'assets//images/menu/icon-filter-list.svg',
       },
       {
