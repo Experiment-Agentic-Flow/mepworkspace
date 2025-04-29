@@ -1185,7 +1185,7 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('updateTakeoff$', () => {
-    it('should dispatch deleteAnnotations when there the ActionType is addToRun', () => {
+    it('should dispatch addToRun when there the ActionType is addToRun', () => {
       const updateTakeoffInformation = {
         estimateId: 'estimateId',
         estimateLineItemQuantityUpdates: [
@@ -1205,6 +1205,40 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       const actionType = ActionType.addToRun;
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation }),
+        })
+      );
+    });
+
+    it('should dispatch deleteAnnotations when there the ActionType is deleteAnnotations', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const actionType = ActionType.deleteAnnotations;
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
