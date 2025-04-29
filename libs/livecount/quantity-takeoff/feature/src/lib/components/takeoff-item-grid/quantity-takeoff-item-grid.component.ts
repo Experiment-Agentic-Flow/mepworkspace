@@ -90,7 +90,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   activeColumnsList: PropertyInfo[] = [];
   inactiveColumnsList: PropertyInfo[] = [];
   areManagePropertyChangesPending: boolean;
-  updatedActiveColumnsList: PropertyInfo[] = [];
+  previousActiveColumnsList: PropertyInfo[] = [];
   private activeColumnsListChange$ = new Subject<PropertyInfo[]>();
   selectedEstimateId: string;
   loaderEnabled: boolean;
@@ -352,6 +352,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
           this.updateActiveAndInactiveList();
+          this.updatePreviousActiveColumnsList(this.activeColumnsList);
         }
       });
   }
@@ -664,13 +665,21 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   onApplyChanges(activeColumnList: PropertyInfo[]) {
-    this.activeColumnsList = activeColumnList;
+    this.activeColumnsList = activeColumnList.slice();
 
     if (this.isManagePropertyChangesValid()) {
-      this.updatedActiveColumnsList = activeColumnList;
+      this.updatePreviousActiveColumnsList(activeColumnList);
       this.areManagePropertyChangesPending = true;
-      this.activeColumnsListChange$.next(this.updatedActiveColumnsList);
+      this.activeColumnsListChange$.next(this.activeColumnsList);
     }
+  }
+
+  onManagePropertiesCancel(){
+    this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
+  }
+
+  private updatePreviousActiveColumnsList(activeColumnList: PropertyInfo[]) {
+    this.previousActiveColumnsList = JSON.parse(JSON.stringify(activeColumnList));
   }
 
   private isManagePropertyChangesValid(): boolean {
@@ -686,15 +695,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private handleManagePropertiesChanges() {
-    let columnList = this.updatedActiveColumnsList.map((col) => col.id);
+    let columnList = this.activeColumnsList.map((col) => col.id);
     let currentActiveColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
     this.handlePropertiesColumnConfigurations(currentActiveColumns, columnList);
-    this.handleColumnVisibilityAndOrder(this.getVisibleColumnIds(this.updatedActiveColumnsList));
+    this.handleColumnVisibilityAndOrder(this.getVisibleColumnIds(this.activeColumnsList));
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
-    this.updatedActiveColumnsList = [];
     this.areManagePropertyChangesPending = false;
   }
 

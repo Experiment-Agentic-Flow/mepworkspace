@@ -59,6 +59,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
   enableCustomFilterPanel = false;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
@@ -76,6 +77,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() filterCategories: Array<ResultFilterCategory> = [];
   @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
   @Input() resultFilterCategoriesLoading: boolean = true;
+
+  currentFilterCategory: ResultFilterCategory = null;
 
   constructor(
     private translocoService: TranslocoService,
@@ -202,6 +205,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
+  onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
+    this.resultFiltersApplied.emit(filterCategories);
+  }
+
   onCellPrepared(e) {
     if (e.rowType === "header" && !!e.column.customFilterKey) {
       //Only use the custom filter component if the column has a custom filter key
@@ -214,10 +221,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         old?.parentNode.replaceChild(newEl, old);
 
         newEl?.addEventListener("click", (x) => {
-          if (this.currentTarget === x.target) {
-            // if the same target is clicked again, dont reset values
-            
-          }
+          this.currentFilterCategory = this.filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
           this.currentTarget = x.target;
           setTimeout(() => {
             
