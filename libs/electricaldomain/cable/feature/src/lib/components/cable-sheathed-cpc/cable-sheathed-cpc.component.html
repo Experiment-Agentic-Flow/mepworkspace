@@ -2,11 +2,11 @@
 
 @if (shCpc.val  && shCpc.opts && shCpc.opts.isUsed.available) {
     <div *transloco="let t">
-        <modus-checkbox id="sheathedCpcId" #sheathedCpcVar
+        <modus-switch id="sheathedCpcId" #sheathedCpcVar
             [label]="t('cable.cpc.sheathedConductor')"
             [checked]="shCpc.val.isUsed"
             (checkboxClick)="updateSheathedCpc(shCpc.val, sheathedCpcVar.checked)">
-        </modus-checkbox>
+        </modus-switch>
     </div>
 }
 @else {
