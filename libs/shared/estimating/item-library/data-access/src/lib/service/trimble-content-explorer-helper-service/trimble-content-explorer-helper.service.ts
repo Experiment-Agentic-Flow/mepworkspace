@@ -71,23 +71,12 @@ export class TrimbleContentExplorerHelperService {
       extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor] = extendedDiscoveryItem.customLabor;
     }
 
-    const isCompanyDefinedLabor = hasCustomLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
+    const isCompanyDefinedLabor = hasCustomLaborManuallyChanged && (laborUnit === LaborUnits.TrimbleLabor || laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3);
     const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
     let laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
 
-    if (hasCustomLaborManuallyChanged) {
-      discoveryItemMapper.updateLabor2And3WithFixedFactors(
-        extendedDiscoveryItem.laborValues,
-        extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor]
-      );
-
-      laborHours = laborUnit === LaborUnits.Labor2
-        ? extendedDiscoveryItem.laborValues[LaborUnits.Labor2]
-        : laborHours;
-
-      laborHours = laborUnit === LaborUnits.Labor3
-        ? extendedDiscoveryItem.laborValues[LaborUnits.Labor3]
-        : laborHours;
+    if (extendedDiscoveryItem.customLaborManuallyChanged && (laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3)) {
+      laborHours = this.calculateLaborHoursForUnit(extendedDiscoveryItem, laborUnit);
     }
 
     const item: ContentItem = {
@@ -156,18 +145,8 @@ export class TrimbleContentExplorerHelperService {
 
         let laborHours = laborUnit === LaborUnits.TrimbleLabor ? clonedItem.customLabor : clonedItem.laborHours;
 
-        if (item.customLaborManuallyChanged) {
-          discoveryItemMapper.updateLabor2And3WithFixedFactors(clonedItem.laborValues, clonedItem.customLabor);
-
-          laborHours =
-            laborUnit === LaborUnits.Labor2
-              ? clonedItem.laborValues[LaborUnits.Labor2]
-              : laborHours;
-
-          laborHours =
-            laborUnit === LaborUnits.Labor3
-              ? clonedItem.laborValues[LaborUnits.Labor3]
-              : laborHours;
+        if (clonedItem.customLaborManuallyChanged && (laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3)) {
+          laborHours = this.calculateLaborHoursForUnit(clonedItem, laborUnit);
         }
 
         clonedItem.laborHours = laborHours;
@@ -175,6 +154,8 @@ export class TrimbleContentExplorerHelperService {
       });
     });
   }
+
+
 
   extendDiscoveryItemsWithCustomProperties(
     topazData: DiscoveryItem[],
@@ -218,5 +199,13 @@ export class TrimbleContentExplorerHelperService {
       map.set(item.sourceIdentifier, item);
     });
     return map;
+  }
+
+  private calculateLaborHoursForUnit(extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits) {
+
+    discoveryItemMapper.updateLabor2And3WithFixedFactors(extendedDiscoveryItem.laborValues, extendedDiscoveryItem.customLabor);
+
+    return extendedDiscoveryItem.laborValues[laborUnit]
+
   }
 }
