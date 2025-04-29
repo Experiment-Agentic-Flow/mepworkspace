@@ -14,11 +14,10 @@ import {
   MEPGridOptions,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
+import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   QuantityTakeoffItem,
-  StandardColumns,
   ConnectFilePsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
@@ -32,7 +31,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, first, map, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -52,7 +51,7 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -309,30 +308,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       if (models.length > 0) {
         const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
         this.quantityTakeoffService.getPsetDefinitions(uniqueConnectFileIds).subscribe((response) => {
-          const propertyInfoArray: PropertyInfo[] = [];
-
+          let propertyInfoArray: PropertyInfo[] = [];
           models.forEach((model) => {
-            const connectFileId = String(model.connectFileId);
-            const modelId = model.id;
-            const modelName = model.name;
-
-            const psetDefinitionsForModel = response.find(
-              (psetDef) => psetDef.connectFileId === connectFileId
-            );
-
-            if (psetDefinitionsForModel && psetDefinitionsForModel.pSetDefinitions) {
-              psetDefinitionsForModel.pSetDefinitions.forEach((def) => {
-                const id = `${def.propertyName},${def.pSetName}`;
-                propertyInfoArray.push({
-                  id: id,
-                  name: def.propertyName,
-                  setName: def.pSetName,
-                  type: def.propertyType,
-                  modelId: modelId,
-                  modelName: modelName,
-                });
-              });
-            }
+            propertyInfoArray = propertyInfoArray.concat(this.convertModelPSetToPropertyInfo(response, model));
           });
 
           this.inactiveColumnsList = propertyInfoArray;
@@ -883,25 +861,29 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.isOnlyRemainingElement = event;
   }
 
-  convertPSetToPropertyInfo(psetDefinitionsResponse: ConnectFilePsetDefinition[]): PropertyInfo[] {
-    if (!psetDefinitionsResponse || !psetDefinitionsResponse.length) {
+  convertModelPSetToPropertyInfo(psetDefinitionsResponse: ConnectFilePsetDefinition[], model: Model3D): PropertyInfo[] {
+    if (!psetDefinitionsResponse || !psetDefinitionsResponse.length || !model) {
       return [];
     }
     const properties3D: PropertyInfo[] = [];
-    psetDefinitionsResponse.forEach((connectFileDef) => {
-      if (connectFileDef.pSetDefinitions && connectFileDef.pSetDefinitions.length > 0) {
-        // Process each pset definition in this connect file
-        connectFileDef.pSetDefinitions.forEach((def) => {
-          const id = `${def.propertyName},${def.pSetName}`;
-          properties3D.push({
-            id: id,
-            name: def.propertyName,
-            setName: def.pSetName,
-            type: def.propertyType,
-          });
+    const connectFileId = String(model.connectFileId);
+    const modelId = model.id;
+    const modelName = model.name;
+
+    const psetDefinitionsForModel = psetDefinitionsResponse.find((psetDef) => psetDef.connectFileId === connectFileId);
+
+    if (psetDefinitionsForModel && psetDefinitionsForModel.pSetDefinitions) {
+      psetDefinitionsForModel.pSetDefinitions.forEach((def) => {
+        const id = `${modelId},${def.propertyName},${def.pSetName}`;
+        properties3D.push({
+          id: id,
+          name: def.propertyName,
+          setName: def.pSetName,
+          type: def.propertyType,
+          modelName: modelName,
         });
-      }
-    });
+      });
+    }
 
     return properties3D;
   }
