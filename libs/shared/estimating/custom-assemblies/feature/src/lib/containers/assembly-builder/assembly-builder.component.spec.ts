@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AssembliesFacade, AssemblyCategory, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
   AssemblyItemUi,
@@ -9,6 +9,7 @@ import {
   ItemSourceType,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 

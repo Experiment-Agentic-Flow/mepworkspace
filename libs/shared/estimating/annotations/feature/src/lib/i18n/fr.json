@@ -11,7 +11,9 @@
     "nonTakeoff": "Non saisie",
     "linked": "Associé",
     "unlinked": "Dissocié",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "takeoff": "Saisie",
+    "workspaces": "Espaces de travail"
   },
   "views": {
     "views": "Vues"
@@ -37,6 +39,7 @@
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
     "style": "Style",
+    "layer": "Calque",
     "highlighter": "Surligneur à main levée",
     "highlighterLine": "Surligneur de ligne",
     "pen": "Stylo",
@@ -80,12 +83,9 @@
     "customDescription": "Description des annotations",
     "enterDescription": "Entrer une description",
     "sourceName": "[Source Name]",
-    "enterSourceName": "[Enter source name]"
-  },
-  "sidebar": {
+    "enterSourceName": "[Enter source name]",
     "annotationDetails": "Détails de l'annotation",
-    "apply": "Appliquer",
-    "close": "Fermer",
+    "autoOpen": "Ouverture automatique",
     "fill-label": "Remplissage",
     "outline-label": "Contour",
     "line-label": "Ligne",

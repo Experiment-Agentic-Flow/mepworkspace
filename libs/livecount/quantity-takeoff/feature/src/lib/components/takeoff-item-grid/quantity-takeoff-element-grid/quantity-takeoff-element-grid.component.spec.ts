@@ -143,6 +143,15 @@ describe('TakeoffElementGridComponent', () => {
       allowFiltering: true,
     });
 
+    takeoffItemGridColumnDefinition['count'] = createColumnOptions({
+      dataField: 'count',
+      name: 'count',
+      caption: 'Count',
+      allowSorting: true,
+      allowFiltering: true,
+      allowSearch: true,
+    });
+
     fixture = TestBed.createComponent(TakeoffElementGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -155,8 +164,11 @@ describe('TakeoffElementGridComponent', () => {
         deselectAll: jest.fn(),
         deselectRows: jest.fn(),
         getScrollable: jest.fn(() => ({
-          scrollTo: jest.fn()
+          scrollTo: jest.fn(),
         })),
+        updateDimensions: jest.fn(),
+        beginUpdate: jest.fn(),
+        endUpdate: jest.fn(),
       },
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -165,24 +177,6 @@ describe('TakeoffElementGridComponent', () => {
         }),
       }),
     };
-
-    component.gridState = {
-      columns: [
-        {
-          visibleIndex: 2,
-          dataField: 'itemType',
-          name: 'itemType',
-          dataType: 'string',
-          visible: true,
-          fixed: true,
-          visibleWidth: undefined,
-        },
-      ],
-      filterValue: null,
-      pageIndex: 0,
-      pageSize: 50,
-      searchText: '',
-    } as any;
   }
 
   it('should create', () => {
@@ -255,9 +249,20 @@ describe('TakeoffElementGridComponent', () => {
 
   describe('onGridRowSelectionChange', () => {
     let rowSelectedSpy: jest.SpyInstance;
+    const itemsMock = jest.fn();
+    const selectionEventComponentMock = {
+      getDataSource: () => ({ items: itemsMock }),
+    };
+    let event;
+
     beforeEach(() => {
       rowSelectedSpy = jest.spyOn(TestBed.inject(QuantityTakeoffManagerFacade), 'rowSelected');
       rowSelectedSpy.mockClear();
+      event = {
+        selectedRowsData: [],
+        currentDeselectedRowKeys: [],
+        component: selectionEventComponentMock,
+      };
     });
 
     it('should update the selected row data on change', () => {
@@ -265,15 +270,19 @@ describe('TakeoffElementGridComponent', () => {
       component.isRowSelected = true;
       fixture.detectChanges();
 
-      let row = {
+      const row = {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
         origin: OriginType.manual,
         estimateId: '1',
       };
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [row] } as any);
 
+      itemsMock.mockReturnValue([row]);
+      event.selectedRowsData = [row];
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(rowSelectedSpy).toHaveBeenCalledWith(row);
       expect(component.isRowSelected).toBeFalsy();
     });
@@ -282,7 +291,9 @@ describe('TakeoffElementGridComponent', () => {
       createComponent();
       component.isRowSelected = false;
       fixture.detectChanges();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(rowSelectedSpy).toHaveBeenCalledTimes(0);
     });
 
@@ -291,7 +302,8 @@ describe('TakeoffElementGridComponent', () => {
       component.isRowSelected = false;
       component.isItemRowSelected = false;
       fixture.detectChanges();
-      let row = {
+
+      const row = {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
@@ -299,12 +311,11 @@ describe('TakeoffElementGridComponent', () => {
         estimateId: '1',
       };
 
-      // Simulate row deselection event
-      const event = {
-        selectedRowsData: [],
-        currentDeselectedRowKeys: [row.id],
-      };
-      component.gridOptions.onSelectionChanged(event as any);
+      itemsMock.mockReturnValue([row]);
+      event.currentDeselectedRowKeys = [row.id];
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(rowSelectedSpy).toHaveBeenCalledWith(undefined);
       expect(component.isRowSelected).toBeFalsy();
     });
@@ -315,21 +326,91 @@ describe('TakeoffElementGridComponent', () => {
       component.isItemRowSelected = false;
       component.doNotTriggerOnSelectionChanged = true;
       fixture.detectChanges();
-      let row = {
+
+      const row = {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
         origin: OriginType.manual,
         estimateId: '1',
       };
-
-      // Simulate row deselection event
-      const event = {
-        selectedRowsData: [],
-        currentDeselectedRowKeys: [row.id],
-      };
-      component.gridOptions.onSelectionChanged(event as any);
+  
+      event.currentDeselectedRowKeys = [row.id];
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(rowSelectedSpy).not.toHaveBeenCalled();
+    });
+  
+    it('should emit isOnlyRemainingChild as true when only one item exists in the data source', () => {
+      createComponent();
+      component.isRowSelected = true;
+      fixture.detectChanges();
+      
+      const mockDataSource = {
+        items: jest.fn().mockReturnValue([{ id: '1', parentId: 'parent' }]),
+      };
+    
+      const mockGridInstance = {
+        getDataSource: jest.fn().mockReturnValue(mockDataSource),
+      };
+    
+      const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
+    
+      const mockEvent = {
+        component: mockGridInstance,
+        selectedRowsData: [{ id: '1', parentId: 'parent' }],
+      };
+      
+      component.gridOptions.onSelectionChanged(mockEvent as any);
+      fixture.detectChanges(); 
+      
+      expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit isOnlyRemainingChild as false when multiple items exist in the data source', () => {
+      createComponent();
+      component.isRowSelected = true;
+      fixture.detectChanges();
+      
+      const mockDataSource = {
+        items: jest.fn().mockReturnValue([
+          { id: '1', parentId: 'parent' },
+          { id: '2', parentId: 'parent' }
+        ]),
+      };
+    
+      const mockGridInstance = {
+        getDataSource: jest.fn().mockReturnValue(mockDataSource),
+      };
+    
+      const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
+    
+      const mockEvent = {
+        component: mockGridInstance,
+        selectedRowsData: [{ id: '1', parentId: 'parent' }],
+      };
+      
+      component.gridOptions.onSelectionChanged(mockEvent as any);
+      fixture.detectChanges(); 
+      
+      expect(childDeletionStatusSpy).toHaveBeenCalledWith(false);
+    });
+    
+
+  
+    it('should emit childDeletionStatus when selection changes with empty selectedRowsData array', () => {
+      createComponent();
+      component.isRowSelected = true;
+      fixture.detectChanges();
+  
+      itemsMock.mockReturnValue([{ id: '1', parentId: 'parent' }]);
+  
+      const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
+  
+      component.gridOptions.onSelectionChanged(event);
+  
+      expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
     });
   });
 
@@ -434,67 +515,91 @@ describe('TakeoffElementGridComponent', () => {
     });
   });
 
-  it('should set the grid state', () => {
-    createComponent();
-    component.gridState = {
-      columns: [
-        {
-          visibleIndex: 2,
-          dataField: 'itemType',
-          name: 'itemType',
-          dataType: 'string',
-          visible: true,
-          fixed: true,
-          visibleWidth: undefined,
-        },
-      ],
-      filterValue: null,
-      pageIndex: 0,
-      pageSize: 50,
-      searchText: '',
-    } as any;
-
-    component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
-    expect(component.gridState).toEqual(component.gridState);
-    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
-  });
-
-  it('should set the grid state if visibleWidth is auto', () => {
-    createComponent();
-    component.gridState = {
-      columns: [
-        {
-          visibleIndex: 2,
-          dataField: 'itemType',
-          name: 'itemType',
-          dataType: 'string',
-          visible: true,
-          fixed: true,
-          width: '30px',
-          visibleWidth: 'auto',
-        },
-      ],
-      filterValue: null,
-      pageIndex: 0,
-      pageSize: 50,
-      searchText: '',
-    } as any;
-    component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
-    expect(component.gridState).toEqual(component.gridState);
-    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);    
-  });
-
   describe('scrollLeft', () => {
     it('grid should scroll according to the master grid scroll', () => {
       createComponent();
       fixture.detectChanges();
       component.scrollLeft = 10;
       const scrollSpy = jest.fn();
-      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValueOnce({ scrollTo: scrollSpy } as any)
+      jest
+        .spyOn(component.elementGrid.dxGrid.instance, 'getScrollable')
+        .mockReturnValueOnce({ scrollTo: scrollSpy } as any);
 
       component.elementGrid.gridOptions.onContentReady({} as any);
 
       expect(scrollSpy).toHaveBeenCalledWith({ left: 10 });
+    });
+
+
+  });
+
+  describe('onChanges', () => {
+    const mockGridState = {
+      columns: [
+        { dataField: 'column1', visibleWidth: 'auto', width: 100, visibleIndex: 0, visible: true },
+      ],
+    };
+    let changes = {
+      gridState: {
+        currentValue: mockGridState,
+        previousValue: null,
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    };
+    it('should call updateDimensions and setGridState when gridState changes', () => {
+      createComponent();
+      const updateDimensionsSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'updateDimensions');
+      const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+  
+      component.ngOnChanges(changes);
+  
+      expect(updateDimensionsSpy).toHaveBeenCalled();
+      expect(setGridStateSpy).toHaveBeenCalled();
+    });
+
+    it('should not call setGridState if gridState has not changed', () => {
+      createComponent();
+      const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+      component['_gridState'] = mockGridState;
+      changes.gridState.previousValue = mockGridState;
+  
+      component.ngOnChanges(changes);
+  
+      expect(setGridStateSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setGridState', () => {
+    it('should update grid column options in setGridState', () => {
+      createComponent();
+      component.gridState = {
+        columns: [
+          {
+            dataField: 'column1',
+            visibleWidth: 'auto',
+            width: 100,
+            visibleIndex: 0,
+            visible: true,
+          },
+          {
+            dataField: 'column2',
+            visibleWidth: 200,
+            visible: false,
+          },
+        ],
+      };
+  
+      component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
+  
+      expect(component.elementGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+      expect(component.elementGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'width', 100);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'visibleIndex', 0);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'visible', true);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'width', 200);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'visibleIndex', 1);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'visible', false);
     });
   });
 });

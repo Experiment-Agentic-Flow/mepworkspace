@@ -54,9 +54,10 @@
   </dx-popup>
 </div>
 
-<mep-drawing-compare-side-panel
-  [isOpen]="showDrawingCompareSidePanel()"
-  (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
-  (compareDrawingClicked)="onCompareDrawingClicked()"
-  (realignClicked)="realignDrawings()"
-></mep-drawing-compare-side-panel>
+<ng-template #rightCanvasPanelTemplate>
+  <mep-drawing-compare-side-panel
+    (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+    (compareDrawingClicked)="onCompareDrawingClicked()"
+    (realignClicked)="realignDrawings()"
+  ></mep-drawing-compare-side-panel>
+</ng-template>

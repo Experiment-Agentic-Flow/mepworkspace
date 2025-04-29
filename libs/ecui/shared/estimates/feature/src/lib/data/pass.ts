@@ -1,8 +1,3 @@
-export enum OldPassType {
-    Add = 0,
-    Subtract = 1
-}
-
 export enum PassType {
     Add = "add",
     Subtract = "subtract",
@@ -72,12 +67,13 @@ export class Pass {
     }
 
     static clone(cloneFrom: Pass): Pass {
-      //const cloneFrom = this;
       const pass = new Pass(cloneFrom.type, cloneFrom.passNumber);
       pass.remark = cloneFrom.remark;
-      cloneFrom.values.forEach(v => {
-        pass.values.push(new PassValue(v.name, v.unit, v.value, v.valueName, v.drawingId, v.annotationId))
-      });
+      if (cloneFrom.values) {
+        cloneFrom.values.forEach(v => {
+          pass.values.push(new PassValue(v.name, v.unit, v.value, v.valueName, v.drawingId, v.annotationId))
+        });
+      } 
 
       pass.result = new PassValue(cloneFrom.result.name, cloneFrom.result.unit, cloneFrom.result.value, cloneFrom.result.valueName, cloneFrom.result.drawingId, cloneFrom.result.annotationId);
 

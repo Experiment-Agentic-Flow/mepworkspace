@@ -1,23 +1,34 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
+import { MockService } from 'ng-mocks';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingUpdateOrchestratorEffects } from './split-window-drawing-update.orchestrator.effects';
 
 describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowDrawingUpdateOrchestratorEffects;
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [SplitWindowDrawingUpdateOrchestratorEffects, provideMockActions(() => actions$)],
+      providers: [
+        SplitWindowDrawingUpdateOrchestratorEffects,
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideMockActions(() => actions$),
+      ],
     });
 
     effects = TestBed.inject(SplitWindowDrawingUpdateOrchestratorEffects);
@@ -28,24 +39,70 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   });
 
   describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
-    it('should call GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action ', () => {
+    it('should call GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when update fault tolerance is disabled', () => {
+      const actionType = ActionType.addToRun;
+      effects.isUpdateFaultToleranceEnabled = signal(false);
+
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
           itemIds: [],
           annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          actionType: actionType,
         }),
       });
 
-      const expected = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
-          itemIds: [],
-          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(
+        hot('a', {
+          a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+            itemIds: [],
+            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          },
+        ),
+        })
+      );
+    });
+
+    it('should call GraphicalTakeoffActions.updateTakeoff on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when update fault tolerance is enabled', () => {
+      effects.isUpdateFaultToleranceEnabled = signal(true);
+
+      const annotationGroup = {
+        estimateId: 'test-estimate-id',
+        estimateLineItemId: 'test-line-item-id',
+        id: 'test-annotation-id',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+      } as AnnotationGroup;
+
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
+          itemIds: ['test-item-id'],
+          annotationDetails: {
+            annotationGroup: annotationGroup,
+            countedCount: 10,
+            countedLength: 20,
+          },
+          actionType: ActionType.addToRun,
         }),
       });
 
-      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(expected);
-      });
+      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(
+        hot('a', {
+          a: GraphicalTakeoffActions.updateTakeoff({
+            updateTakeoffInformation: {
+              estimateId: 'test-estimate-id',
+              estimateLineItemQuantityUpdates: [
+                {
+                  estimateLineItemId: 'test-line-item-id',
+                  length: 20,
+                  count: 10,
+                },
+              ],
+              annotationGroups: [annotationGroup],
+            },
+            actionType: ActionType.addToRun,
+          }),
+        })
+      );
     });
   });
 

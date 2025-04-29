@@ -23,6 +23,7 @@ import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
+import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -45,6 +46,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showDataLoadError = false;
 
   private _selectedItems: Array<{ id: string }>;
+  filterKey: string = '';
   get selectedItems(): Array<{ id: string }> {
     return this._selectedItems;
   }
@@ -57,7 +59,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
+  enableCustomFilterPanel = false;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
@@ -67,11 +71,19 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private contentReadySubject = new BehaviorSubject<boolean>(false);
   private contentReady$ = this.contentReadySubject.asObservable();
   private readonly noDataText: '';
+  showFilterPanel = false;
+  filterPanelPosition: any = null;
+  currentTarget: any = null;
+  @Input() filterCategories: Array<ResultFilterCategory> = [];
+  @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
+  @Input() resultFilterCategoriesLoading: boolean = true;
+
+  currentFilterCategory: ResultFilterCategory = null;
 
   constructor(
     private translocoService: TranslocoService,
     private viewContainerRef: ViewContainerRef,
-    private mepGridHelperService: MEPGridHelperService
+    private mepGridHelperService: MEPGridHelperService,
   ) {
     this.contentReady$
       .pipe(
@@ -93,6 +105,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   ngOnInit(): void {
+   
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
     this.gridDataSource = new DataSource(
@@ -166,6 +179,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       allowSearch: true,
       visible: this.enableColumnFilter,
     };
+            
     this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.dataSource = this.gridDataSource;
@@ -180,12 +194,48 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.onRowDblClick = () => this.onRowDblClicked();
     this.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
     this.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
 
     if (this.enableMultiSelect) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         showCheckBoxesMode: 'always',
         selectAllMode: 'page',
+      });
+    }
+  }
+
+  onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
+    this.resultFiltersApplied.emit(filterCategories);
+  }
+
+  onCellPrepared(e) {
+    if (e.rowType === "header" && !!e.column.customFilterKey) {
+      //Only use the custom filter component if the column has a custom filter key
+      this.enableCustomFilterPanel = true;
+      setTimeout(() => {
+        let ele = e.cellElement.querySelector(".dx-header-filter");
+
+        let old = ele;
+        let newEl = old?.cloneNode(true);
+        old?.parentNode.replaceChild(newEl, old);
+
+        newEl?.addEventListener("click", (x) => {
+          this.currentFilterCategory = this.filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
+          this.currentTarget = x.target;
+          setTimeout(() => {
+            
+            this.showFilterPanel = !this.showFilterPanel;
+            this.filterPanelPosition = {
+              of: x.target,
+              offset: {x: -110, y: 148},
+              collision: 'fit',
+            };
+            this.filterKey = e.column.customFilterKey;
+
+            x.stopPropagation();
+          });
+        });
       });
     }
   }

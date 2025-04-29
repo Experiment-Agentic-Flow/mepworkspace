@@ -20,7 +20,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { AssemblyCategory } from '../util/assembly-category.enum';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('AssembliesFacade', () => {
@@ -394,20 +394,34 @@ describe('AssembliesFacade', () => {
   });
 
   describe('moveAssembly', () => {
-    it(`should dispatch an action to move Assembly`, () => {
+    it('should dispatch an action containing the assembly header id, lower bound id, upper bound id and destination list id', () => {
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
       const subject = TestBed.inject(AssembliesFacade);
-      const moveRequest = {
-        listId: 'newListId',
-      } as ReplaceAssemblyRequest;
 
-      subject.moveAssembly('assemblyId', moveRequest);
+      subject.moveAssembly('assembly-id', 'lower-bound-id', 'upper-bound-id', 'destination-list-id');
 
-      expect(store.dispatch).toHaveBeenCalledWith(
+      expect(dispatchSpy).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
-          assemblyId: 'assemblyId',
-          moveRequest,
+          assemblyId: 'assembly-id',
+          lowerBoundId: 'lower-bound-id',
+          upperBoundId: 'upper-bound-id',
+          destinationListId: 'destination-list-id',
         })
       );
+    });
+
+    it('should dispatch a moveAssemblySuccess action when assembly was successfully moved', () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const emits = [];
+      subject.assemblyMovedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssembliesActions.moveAssemblySuccess());
+
+      // Assert
+      expect(emits.length).toEqual(1);
     });
   });
 
@@ -520,37 +534,6 @@ describe('AssembliesFacade', () => {
       const emits = [];
       subject.searchForItemsFailed$.subscribe((assemblyItemsLoaded) => emits.push(assemblyItemsLoaded));
       expect(emits[0]).toEqual(expectedValue);
-    });
-  });
-
-  describe('moveAssemblyHeader', () => {
-    it('should dispatch an action containing the assembly header id, lower bound id and upper bound id ', () => {
-      const store = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      const subject = TestBed.inject(AssembliesFacade);
-
-      subject.moveAssemblyHeader('assembly-header-id', 'lower-bound-id', 'upper-bound-id');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssembliesActions.moveAssemblyHeader({
-          assemblyHeaderId: 'assembly-header-id',
-          lowerBoundId: 'lower-bound-id',
-          upperBoundId: 'upper-bound-id',
-        })
-      );
-    });
-
-    it('should expose a success stream that emits the assembly header that was successfully moved', () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const emits = [];
-      subject.assemblyHeaderMovedSuccess$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssembliesActions.moveAssemblyHeaderSuccess());
-
-      // Assert
-      expect(emits.length).toEqual(1);
     });
   });
 

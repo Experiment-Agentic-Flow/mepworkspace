@@ -85,8 +85,9 @@ describe('DownloadFilesFacade', () => {
 
     it('should dispatch downloadFiles action', () => {
       const params = [{ productId: 1, fileTypes: ['itm'] }];
-      downloadFilesFacade.downloadFiles(params);
-      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.downloadFiles({ params }));
+      const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
+      downloadFilesFacade.downloadFiles(params, challenge);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.downloadFiles({ params, challenge }));
     });
 
     it('should dispatch downloadCSV action', () => {
@@ -97,6 +98,21 @@ describe('DownloadFilesFacade', () => {
     it('should dispatch clearDownloadCSV action', () => {
       downloadFilesFacade.clearDownloadCSV();
       expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.clearDownloadCSV());
+    });
+
+    it('should dispatch reportFittingIssueProductInfo action', () => {
+      const productId = 1;
+      const fileType = 'itm';
+      downloadFilesFacade.reportFittingIssueProductInfo(productId, fileType);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DownloadFilesActions.reportFittingIssueProductInfo({ productId, fileType })
+      );
+    });
+
+    it('should dispatch reportFittingIssueProductInfo action', () => {
+      const formData = new FormData();
+      downloadFilesFacade.reportFittingIssue(formData);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.reportFittingIssue({ formData }));
     });
   });
 });

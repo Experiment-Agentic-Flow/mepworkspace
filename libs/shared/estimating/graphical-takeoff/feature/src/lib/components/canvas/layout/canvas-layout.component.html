@@ -1,4 +1,11 @@
-<as-split class="left-horizontal-split" unit="pixel" direction="horizontal" (dragEnd)="onHorizontalDragEnd($event)">
+<as-split
+  class="horizontal-split"
+  unit="pixel"
+  direction="horizontal"
+  (dragEnd)="onHorizontalDragEnd($event)"
+  [class.left-panel-open]="leftPanelTitle()"
+  [class.right-panel-open]="rightPanelTitle()"
+>
   @if (leftPanelTitle(); as leftPanelTitle) {
     <as-split-area class="left-split-area" [order]="0" [size]="horizontalSizes[0]" [minSize]="225" [maxSize]="675">
       <aside>
@@ -21,7 +28,7 @@
   }
 
   <as-split-area [order]="1" [size]="horizontalSizes[1]">
-    <as-split class="bottom-vertical-split" unit="pixel" direction="vertical" (dragEnd)="onVerticalDragEnd($event)">
+    <as-split class="vertical-split" unit="pixel" direction="vertical" (dragEnd)="onVerticalDragEnd($event)">
       <as-split-area [order]="0" [size]="verticalSizes[0]">
         <div id="mep-canvas-layout">
           <ng-content>
@@ -36,4 +43,26 @@
       }
     </as-split>
   </as-split-area>
+
+  @if (rightPanelTitle(); as rightPanelTitle) {
+    <as-split-area class="right-split-area" [order]="2" [size]="horizontalSizes[2]" [minSize]="382" [maxSize]="675">
+      <aside>
+        <header class="right">
+          <h3>{{ rightPanelTitle }}</h3>
+          <ng-content select="[rightCanvasPanelHeader]"></ng-content>
+          <i
+            *ngIf="rightPanelClose.observers.length > 0"
+            id="closeRightCanvasPanelBtn"
+            class="modus-icons"
+            role="button"
+            (click)="onRightPanelCloseClick()"
+            >close</i
+          >
+        </header>
+        <div id="rightCanvasPanelContent">
+          <ng-content select="[rightCanvasPanel]"></ng-content>
+        </div>
+      </aside>
+    </as-split-area>
+  }
 </as-split>

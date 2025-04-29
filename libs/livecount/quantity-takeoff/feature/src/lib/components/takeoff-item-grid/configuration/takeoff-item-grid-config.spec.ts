@@ -65,6 +65,7 @@ describe('TakeoffItemGridConfig', () => {
       'itemType',
       'origin',
       'documentName',
+      'count',
     ];
     const config = TestBed.inject(TakeoffItemGridConfig);
 

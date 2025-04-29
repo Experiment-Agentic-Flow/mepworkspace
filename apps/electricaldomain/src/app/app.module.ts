@@ -47,7 +47,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     AppEndpointModule,
     BrowserModule,
     BrowserAnimationsModule,
-    RouterModule.forRoot(appRoutes, { initialNavigation: 'enabledBlocking' }),
+    RouterModule.forRoot(appRoutes, { initialNavigation: 'enabledBlocking', bindToComponentInputs: true }),
     ElectricaldomainSupplyDataAccessModule.forRoot(supplyConfig),
     ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
     ElectricaldomainCableDataAccessModule.forRoot(cableConfig),

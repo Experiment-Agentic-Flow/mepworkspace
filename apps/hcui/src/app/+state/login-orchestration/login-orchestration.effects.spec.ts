@@ -307,6 +307,7 @@ describe('LoginOrchestrationEffects', () => {
     describe('saveApplicationSettingsSuccess', () => {
       it(`should dispatch
             SendGainsightInfo,
+            authenticateMcaaTokenOnLogin,
             LoadFeatureFlagsByGroups,
             UpdateCompanySettingsLoading`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
@@ -326,13 +327,14 @@ describe('LoginOrchestrationEffects', () => {
         const subject = TestBed.inject(LoginOrchestrationEffects);
 
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-          hot('(abc)', {
+          hot('(abcd)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: FeatureFlagsActions.loadFeatureFlagsByGroups({
+            b: McaaActions.authenticateMcaaTokenOnLogin(),
+            c: FeatureFlagsActions.loadFeatureFlagsByGroups({
               groups: [payload, trimbleLicense.accountId],
               applicationSpecificFeatureFlags: null,
             }),
-            c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            d: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           })
         );
       });
@@ -341,6 +343,7 @@ describe('LoginOrchestrationEffects', () => {
     describe('loadApplicationSettingsSuccess', () => {
       it(`should dispatch
             SendGainsightInfo,
+            authenticateMcaaTokenOnLogin,
             LoadFeatureFlagsByGroups,
             UpdateCompanySettingsLoading`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
@@ -360,13 +363,14 @@ describe('LoginOrchestrationEffects', () => {
         const subject = TestBed.inject(LoginOrchestrationEffects);
 
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-          hot('(abc)', {
+          hot('(abcd)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: FeatureFlagsActions.loadFeatureFlagsByGroups({
+            b: McaaActions.authenticateMcaaTokenOnLogin(),
+            c: FeatureFlagsActions.loadFeatureFlagsByGroups({
               groups: [payload, trimbleLicense.accountId],
               applicationSpecificFeatureFlags: null,
             }),
-            c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            d: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           })
         );
       });

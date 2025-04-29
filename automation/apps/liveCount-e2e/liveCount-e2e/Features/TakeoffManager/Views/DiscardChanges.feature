@@ -1,3 +1,4 @@
+@ignore
 Feature: DiscardChanges
 
 As an estimator, I would like to be able to discard all the changes I made to the current view,

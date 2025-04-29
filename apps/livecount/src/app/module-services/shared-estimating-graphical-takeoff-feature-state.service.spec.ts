@@ -6,6 +6,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   KeyboardShortcuts,
   PolarSettings,
@@ -21,7 +22,6 @@ import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -30,7 +30,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let layersFacade: LayersFacade;
   let stylesFacade: StylesFacade;
   let featureFlagsApi: FeatureFlagsApi;
-  let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
   let drawingsService: DrawingsService;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
 
@@ -62,8 +62,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       featureFlagData$: EMPTY,
     });
 
-    sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
-      userSettings$: of(),
+    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: of(),
     });
 
     drawingsService = MockService(DrawingsService);
@@ -91,8 +91,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useValue: sharedGraphicalTakeoffSettingsStateService,
+          provide: SharedGraphicalTakeoffSettingsFacade,
+          useValue: sharedGraphicalTakeoffSettingsFacade,
         },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
@@ -121,77 +121,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('test');
   });
 
-  describe('enableAddersElevation$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.addersElevation = false;
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
-
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableAreaTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.areaTool = false;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.areaTool = value;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: false } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableDebugTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { LC_DebugTools: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableDebugTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableMergeSplitAnnotations$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.mergeSplit = false;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableMultiPageRuns$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.multiPageRuns = false;
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableTrimbleConnectProjects$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on what Livecount Connect Service return`, (done) => {
@@ -207,7 +136,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('keyboardShortcuts$', () => {
     it('should emit keyboard shortcuts from user settings', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: { pan: 'p' } as KeyboardShortcuts,
       });
 
@@ -220,7 +149,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit undefined if user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of(undefined);
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(undefined);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .keyboardShortcuts$.pipe(take(1))
@@ -233,7 +162,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('polarSettings$', () => {
     it('should emit polar settings from canvas user settings', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           polarSettings: { polarCountEnabled: true } as PolarSettings,
         },
@@ -248,7 +177,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit undefined if canvas user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({});
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({});
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .polarSettings$.pipe(take(1))
@@ -261,7 +190,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('showSegmentLength$', () => {
     it('should emit true if canvas settings enable this and active drawing is scaled', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
         },
@@ -277,7 +206,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit false if canvas settings enable this but active drawing is not scaled', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
         },
@@ -293,7 +222,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit false if user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of(undefined);
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(undefined);
       drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)

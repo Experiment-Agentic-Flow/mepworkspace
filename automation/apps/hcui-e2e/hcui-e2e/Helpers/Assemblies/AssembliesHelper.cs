@@ -31,11 +31,11 @@ namespace hcui_e2e.Helpers.Assemblies
     public void AddAssembly(int index)
     {
       _waitHelper.PowerNap("large");
-      // Bug: https://jira.trimble.tools/browse/HON-29820
-      //_webDriverManager.WebDriver.Navigate().Refresh();
+      _webDriverManager.WebDriver.Navigate().Refresh();
       _waitHelper.PowerNap("large");
       _assembliesPage.SelectFolderByIndex(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap();
       _assembliesPage.ClickCreateAssembly();
     }
 
@@ -46,7 +46,6 @@ namespace hcui_e2e.Helpers.Assemblies
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
     }
 
     public void AddSubFolder(string folderName)

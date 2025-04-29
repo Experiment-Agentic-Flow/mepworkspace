@@ -1,6 +1,8 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
+import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.models';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
@@ -67,12 +69,24 @@ export const unlinkLineItemAnnotationCompleted = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[TakeoffOrchestrator] Start Delete Takeoff',
-  props<{ deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
+  props<{
+    deleteItems: {
+      estimateLineItemIdList: string[];
+      annotationGroupIdList: string[];
+      estimateId: string;
+    };
+  }>()
 );
 
 export const deleteTakeoff = createAction(
   '[TakeoffOrchestrator] Delete Takeoff',
-  props<{ deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
+  props<{
+    deleteItems: {
+      estimateLineItemIdList: string[];
+      annotationGroupIdList: string[];
+      estimateId: string;
+    };
+  }>()
 );
 
 export const deleteTakeoffSuccess = createAction(
@@ -137,7 +151,41 @@ export const updateScaleFailure = createAction(
   props<{ message: any }>()
 );
 
+export const updateTakeoffByScaleChange = createAction(
+  '[TakeoffOrchestrator] Update Takeoff By Scale Change',
+  props<{ updateByScaleChange: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number } }>()
+);
+
+export const updateTakeoffByScaleChangeSuccess = createAction(
+  '[TakeoffOrchestrator] Update Takeoff By Scale Change Success',
+  props<{
+    updateInformation: {
+      drawingId: string;
+    };
+  }>()
+);
+
+export const updateTakeoffByScaleChangeFailed = createAction(
+  '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed',
+  props<{ errorMessage: any }>()
+);
+
 export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
+
+export const updateTakeoff = createAction(
+  '[TakeoffOrchestrator] Update Takeoff',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest; actionType: ActionType }>()
+);
+
+export const addToRun = createAction(
+  '[TakeoffOrchestrator] Add to run',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const addToRunFailed = createAction(
+  '[TakeoffOrchestrator] Add to run failed',
+  props<{ errorMessage: string }>()
+);
 
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
@@ -160,6 +208,12 @@ const takeoffOrchestratorActions = union({
   updateScaleSuccess,
   updateScaleFailure,
   updateScaleCompleted,
+  updateTakeoff,
+  addToRun,
+  addToRunFailed,
+  updateTakeoffByScaleChange,
+  updateTakeoffByScaleChangeSuccess,
+  updateTakeoffByScaleChangeFailed,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

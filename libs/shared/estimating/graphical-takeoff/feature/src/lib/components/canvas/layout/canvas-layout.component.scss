@@ -6,10 +6,9 @@
 }
 
 :host ::ng-deep {
-  #sidePanelToolbar {
-    .side-bar {
-      z-index: 3;
-    }
+  #canvasNavigationToolbar,
+  #canvasWorkflowToolbar {
+    z-index: 4;
   }
 
   --side-panel-header-color: #{$col_neutral_gray_0};
@@ -26,8 +25,9 @@
     box-shadow: 0px 0px 8px 0px #3635454d;
   }
 
-  .left-horizontal-split {
-    .left-split-area {
+  .horizontal-split {
+    .left-split-area,
+    .right-split-area {
       z-index: 4;
       background-color: white;
     }
@@ -42,10 +42,19 @@
       ) !important;
 
       z-index: 3;
+    }
 
+    &.left-panel-open > .as-split-gutter:nth-child(1 of .as-split-gutter) {
       &:hover,
       &.as-dragged {
         border-right: 2px solid #019aeb !important;
+      }
+    }
+
+    &.right-panel-open > .as-split-gutter:nth-last-child(1 of .as-split-gutter) {
+      &:hover,
+      &.as-dragged {
+        border-left: 2px solid #019aeb !important;
       }
     }
 
@@ -54,7 +63,7 @@
     }
   }
 
-  .bottom-vertical-split {
+  .vertical-split {
     .bottom-split-area {
       z-index: 2;
       background-color: white;
@@ -94,11 +103,10 @@ aside {
 
   > header {
     display: flex;
+    gap: 16px;
 
     padding-top: 12px;
-    padding-right: calc(16px - var(--canvas-container-split-gutter-width));
     padding-bottom: 12px;
-    padding-left: 16px;
 
     background-color: var(--side-panel-header-color);
     height: var(--side-panel-header-height);
@@ -108,16 +116,13 @@ aside {
       margin: 0;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-wrap: nowrap;
     }
   }
 
   > div {
     flex: 1 1 0;
     overflow: auto;
-
-    padding-top: 8px;
-    padding-left: 16px;
-    padding-right: calc(20px - var(--canvas-container-split-gutter-width));
 
     &::-webkit-scrollbar {
       width: 5px;
@@ -128,6 +133,26 @@ aside {
       background-color: $col_gray_11;
       border-radius: 3px;
     }
+  }
+}
+
+.left-split-area aside {
+  > header {
+    padding-left: 16px;
+    padding-right: calc(16px - var(--canvas-container-split-gutter-width));
+  }
+
+  > div {
+    padding-top: 8px;
+    padding-left: 16px;
+    padding-right: calc(20px - var(--canvas-container-split-gutter-width));
+  }
+}
+
+.right-split-area aside {
+  > header {
+    padding-left: calc(16px - var(--canvas-container-split-gutter-width));
+    padding-right: 16px;
   }
 }
 

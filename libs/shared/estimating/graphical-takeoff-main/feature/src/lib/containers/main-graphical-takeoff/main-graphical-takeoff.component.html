@@ -2,6 +2,7 @@
   <div id="drawing-tabs-container">
     <mep-drawing-tab
       #drawingTab
+      data-product-id="currentDrawingCanvasDropdown"
       [selectedDrawing]="activeDrawing"
       (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
@@ -25,41 +26,43 @@
     </mep-main-graphical-takeoff-toolbar>
   </div>
 
-  <mep-annotation-properties
-    *ngIf="isAnnotationPropertiesVisible"
-    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
-    [showPointText]="showPointText$ | async"
-    [isIsometric]="isIsometric"
-    [customPanel]="customAnnotationPropertiesPanel"
-  >
-  </mep-annotation-properties>
-
   <mep-canvas-layout
     [leftPanelTitle]="leftCanvasPanelTitleText()"
     (leftPanelClose)="closeLeftCanvasPanel()"
+    [rightPanelTitle]="rightCanvasPanelData()?.title"
+    (rightPanelClose)="closeRightCanvasPanel()"
     [isBottomPanelOpen]="isMeasurementSummaryOpen()"
   >
     <mep-drawings-list-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.Drawings"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Drawings"
       [activeDrawing]="activeDrawing"
     ></mep-drawings-list-panel>
     <mep-annotation-filters-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.AnnotationFilters"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.AnnotationFilters"
     >
     </mep-annotation-filters-panel>
     <mep-views-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.Views"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Views"
       [drawingId]="activeDrawing.id"
       [estimateJobId]="selectedEstimateId"
     >
     </mep-views-panel>
     <mep-debug-tool-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.Debug"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Debug"
     ></mep-debug-tool-panel>
+
+    <ng-container
+      *ngTemplateOutlet="rightCanvasPanelData()?.templateRef"
+      ngProjectAs="[rightCanvasPanel]"
+    ></ng-container>
+    <ng-container
+      *ngTemplateOutlet="rightCanvasPanelData()?.headerTemplateRef"
+      ngProjectAs="[rightCanvasPanelHeader]"
+    ></ng-container>
 
     <mep-found-scale-ai-notification [activeDrawing]="activeDrawing"> </mep-found-scale-ai-notification>
 
@@ -74,14 +77,15 @@
       <mep-canvas-alert *ngIf="takeoffEditingDisabled()" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
     </div>
 
+    @if (isManualDrawingRenamePopupOpen()) {
+      <mep-rename-drawing></mep-rename-drawing>
+    }
+
     <div>
       <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
     </div>
 
-    <div
-      id="annotation-flyout-container"
-      [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''"
-    >
+    <div id="annotation-flyout-container">
       <mep-annotation-flyout></mep-annotation-flyout>
     </div>
 
@@ -110,12 +114,13 @@
     >
     </mep-infographic>
 
-    <mep-canvas-navigation-toolbar id="sidePanelToolbar"></mep-canvas-navigation-toolbar>
+    <mep-canvas-navigation-toolbar id="canvasNavigationToolbar"></mep-canvas-navigation-toolbar>
+    <mep-canvas-workflow-toolbar id="canvasWorkflowToolbar"></mep-canvas-workflow-toolbar>
 
     <mep-hover-panel
       [display]="displayHoverPanel"
       [position]="hoverPanelPosition"
-      [selection]="hoverInfo"
+      [links]="hoverInfo"
       (hoverPanelEvent)="onHoverPanelEvent($event)"
     >
     </mep-hover-panel>
@@ -133,7 +138,19 @@
   (popups, dx side panels, snackbars, etc.).
 -->
 <ng-container>
-  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource$ | async"></mep-gt-keyboard-shortcuts>
+  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()"></mep-gt-keyboard-shortcuts>
+
+  <mep-annotation-properties
+    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && enableAddersElevation()"
+    [showPointText]="showPointText$ | async"
+    [isIsometric]="isIsometric"
+    [customPanel]="customAnnotationPropertiesPanel"
+  >
+  </mep-annotation-properties>
+
+  <ng-template #manageLayersPanelTemplate>
+    <mep-manage-annotation-layer></mep-manage-annotation-layer>
+  </ng-template>
 
   <mep-rename-drawing-popup
     containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"

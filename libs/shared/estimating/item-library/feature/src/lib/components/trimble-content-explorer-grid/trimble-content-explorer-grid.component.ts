@@ -42,7 +42,7 @@ import { BehaviorSubject, Observable, filter, first, map, raceWith, withLatestFr
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
-
+import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -71,11 +71,21 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
+  @Input() filterCategories: Array<ResultFilterCategory> = [];
+  @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
+  @Input() resultFilterCategoriesLoading: boolean = true;
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
+  currentFilterCategory: ResultFilterCategory = null;
+  enableCustomFilterPanel = false;
+  filterKey: string = '';
+  showFilterPanel = false;
+  filterPanelPosition: any = null;
+  currentTarget: any = null;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
@@ -118,7 +128,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         withLatestFrom(this.unableLoadData$),
         filter(([contentReady, unableLoadData]) => contentReady && unableLoadData)
       )
-      .subscribe(() => {        
+      .subscribe(() => {
         this.mepGridHelperService.replaceNoDataElement(
           this.resultsGrid.dxGrid.instance,
           this.viewContainerRef,
@@ -135,7 +145,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     );
 
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
-    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns, this.LABOR_HOURS_COLUMN);
+    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -232,6 +242,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
   }
 
   clearSearchResults() {
@@ -272,11 +283,45 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
+  onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
+    this.resultFiltersApplied.emit(filterCategories);
+  }
+
+  onCellPrepared(e) {
+    if (e.rowType === "header" && !!e.column.customFilterKey) {
+      this.enableCustomFilterPanel = true;
+      setTimeout(() => {
+        let ele = e.cellElement.querySelector(".dx-header-filter");
+
+        let old = ele;
+        let newEl = old?.cloneNode(true);
+        old?.parentNode.replaceChild(newEl, old);
+
+        newEl?.addEventListener("click", (x) => {
+          this.currentFilterCategory = this.filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
+          this.currentTarget = x.target;
+          setTimeout(() => {
+            
+            this.showFilterPanel = !this.showFilterPanel;
+            this.filterPanelPosition = {
+              of: x.target,
+              offset: {x: -110, y: 148},
+              collision: 'fit',
+            };
+            this.filterKey = e.column.customFilterKey;
+
+            x.stopPropagation();
+          });
+        });
+      });
+    }
+  }
+
   gridContentReady(_) {
     this.contentReadySubject.next(true);
     this.emitComponentBusy(false);
   }
-
+  
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
       this.componentBusyChange.emit(isBusy);
@@ -325,8 +370,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
-  private setTranslationForLaborColumn(columns: MEPColumnOptions[], dataField: string): MEPColumnOptions[] {
-    const index = columns.findIndex((column) => column.dataField === dataField);
+  private setTranslationForLaborColumn(columns: MEPColumnOptions[]): MEPColumnOptions[] {
+    const index = columns.findIndex((column) => column.dataField === this.LABOR_HOURS_COLUMN);
     if (index !== -1) {
       columns[index].caption = this.translocoService.translateObject(
         'itemLibrary.trimbleContentExplorer.gridColumns.laborHours'
@@ -476,7 +521,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       const observer = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),
-        complete: () => {},
+        complete: () => { },
       };
       const failureWithError$ = failure$.pipe(
         map(() => {

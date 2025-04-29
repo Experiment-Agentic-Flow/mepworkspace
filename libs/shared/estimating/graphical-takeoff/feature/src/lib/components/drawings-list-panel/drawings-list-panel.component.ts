@@ -45,9 +45,10 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
             if (!filterText) {
               filtered = currentActiveDrawings;
             } else {
-              filtered = currentActiveDrawings.filter((drawing) =>
-                drawing.name.toLowerCase().includes(filterText.toLowerCase())
-              );
+                filtered = currentActiveDrawings.filter((drawing) =>
+                  drawing.name.toLowerCase().includes(filterText.toLowerCase())
+                  || drawing.numberText?.toLowerCase().includes(filterText.toLowerCase())
+                );
             }
           }
 

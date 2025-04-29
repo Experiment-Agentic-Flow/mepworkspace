@@ -51,3 +51,15 @@
 <ng-template #unableLoadDataTemplate>
   <mep-data-load-error></mep-data-load-error>
 </ng-template>
+
+@if(enableCustomFilterPanel){
+  <mep-results-grid-column-filter
+    [(visible)]="showFilterPanel"
+    [position]="filterPanelPosition"
+    [filterKey]="filterKey"
+    [filterCategory]="currentFilterCategory"
+    [selectedFilterCategories]="selectedFilterCategories"
+    [resultFilterCategoriesLoading]="resultFilterCategoriesLoading"
+    (resultFiltersApplied)="onResultFiltersApplied($event)"
+  ></mep-results-grid-column-filter>
+}

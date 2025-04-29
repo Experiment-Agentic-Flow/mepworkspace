@@ -7,7 +7,6 @@ import {
 import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
-import config from 'devextreme/core/config';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
@@ -26,22 +25,13 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
   groupInfo: string[];
-  hiddenColumnsInfo: string[];
+  inactiveColumnsInfo: string[];
 
   constructor(
     public quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService
   ) {
-    config({
-      floatingActionButtonConfig: {
-        position: {
-          my: 'right top',
-          at: 'right top',
-          offset: '-50 120',
-        },
-      },
-    });
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
     this.stateService.checkApplicationSettingsGroupExists();
   }
@@ -78,7 +68,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     this.selectedRow = takeoffItem;
   }
 
-  updateHiddenColumnInfo(event: { hiddenColumnInfo?: string[] }) {
-    this.hiddenColumnsInfo = event.hiddenColumnInfo;
+  updateInactiveColumnInfo(event: { inactiveColumnInfo?: string[] }) {
+    this.inactiveColumnsInfo = event.inactiveColumnInfo;
   }
 }
