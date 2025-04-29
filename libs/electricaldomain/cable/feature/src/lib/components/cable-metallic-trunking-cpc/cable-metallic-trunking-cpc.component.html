@@ -1,6 +1,6 @@
 <ng-container *ngIf="{val: metallicTrunkingCpc$ | async, opts: metallicTrunkingCpcOpts$ | async } as mttCpc">
     <ng-container *ngIf="mttCpc.val && mttCpc.opts && mttCpc.opts.isUsed.available">
-        <div *transloco="let t">
+        <div *transloco="let t" class="cpc-switch">
             <modus-switch id="metallicTrunkingCpcId" #metallicTrunkingCpcVar
                 [label]="t('cable.cpc.metallicTrunkingConductor')"
                 [checked]="mttCpc.val.isUsed"

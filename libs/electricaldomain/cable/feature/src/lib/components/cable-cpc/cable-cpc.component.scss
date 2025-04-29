@@ -26,6 +26,10 @@
 
 .cpc-sub-container {}
 
+.cpc-switch{
+    padding-bottom: 16px;
+}
+
 .cpc-sub-container.error {
     @extend .cpc-error;
 }
