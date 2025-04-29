@@ -1,33 +1,21 @@
 <div class="connvltg-content-area" *transloco="let t">
   <mep-supply-connection-type></mep-supply-connection-type>
   <mep-supply-specific-phase></mep-supply-specific-phase>
-  <div class="frequency-section">
-    <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.supplyFrequency')}} (Hz)</label>
-    <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null">
-      <mat-chip id="frequency" class="common-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true"
-        [highlighted]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
-        {{freqOpt.displayValue}}
-      </mat-chip>
-    </mat-chip-listbox>
-  </div>
-  <div class="frequency-section">
-    <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.supplyVoltage')}} (V)</label>
-    <mep-supply-voltage></mep-supply-voltage>
-  </div>
 
-  <div class="frequency-section">
-    <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.phaseConductorAutoSizing')}}</label>
-    <mep-supply-phase-conductor-sizing></mep-supply-phase-conductor-sizing>
-  </div>
+  @if(frequencyOptions) {
+    <div class="common-content-area-section">
+      <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.supplyFrequency')}} (Hz)</label>
+      <mat-chip-listbox class="chips-section">
+        <mat-chip id="frequency" class="common-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true"
+          [highlighted]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
+          {{freqOpt.displayValue}}
+        </mat-chip>
+      </mat-chip-listbox>
+    </div>
+  }
 
-  <div class="frequency-section">
-    <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.voltageDropSettings')}}</label>
-
-    <mep-supply-voltagedrop-setting></mep-supply-voltagedrop-setting>
-  </div>
-
-  <div class="frequency-section">
-    <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.parallelSupplies')}}</label>
-      <mep-supply-parallel-supplies></mep-supply-parallel-supplies>
-  </div>
+  <mep-supply-voltage></mep-supply-voltage>
+  <mep-supply-phase-conductor-sizing></mep-supply-phase-conductor-sizing>
+  <mep-supply-voltagedrop-setting></mep-supply-voltagedrop-setting>
+  <mep-supply-parallel-supplies></mep-supply-parallel-supplies>
 </div>

@@ -8,7 +8,7 @@ import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/l
 import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
-import { BoardDiversityOptions, Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
+import { BoardDiversityOptions, Diversity, DiversityBreakdownByPhaseOptions, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -309,6 +309,16 @@ export class DistributionboardDiversityComponent {
       return true;
     }
     return false;
+  }
+
+  showDiversityLabel(diversityMode: DiversityMode, diversityBreakdownByPhaseOptions: DiversityBreakdownByPhaseOptions | undefined) {
+    if (!diversityBreakdownByPhaseOptions) {
+      return false;
+    }
+
+    return Object.values(diversityBreakdownByPhaseOptions).some(
+      phaseOption => phaseOption && this.showL1L2L3(diversityMode, phaseOption)
+    );
   }
 
   setManualDiversityForL1L2L3(diversityValue: number): void {

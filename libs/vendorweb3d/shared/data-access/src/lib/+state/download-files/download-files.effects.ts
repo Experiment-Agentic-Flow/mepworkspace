@@ -13,6 +13,7 @@ import {
   downloadFilesInitialState,
   Vendorweb3dDownloadFilesState,
 } from './download-files.reducer';
+import { FittingIssuesService } from '../../services/fitting-issues/fitting-issues.service';
 
 @Injectable()
 export class Vendorweb3dDownloadFilesEffects {
@@ -21,7 +22,8 @@ export class Vendorweb3dDownloadFilesEffects {
     protected downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     protected downloadFilesService: DownloadService,
     protected stateRestoreService: StateRestoreService,
-    protected store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>
+    protected store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>,
+    protected fittingIssuesService: FittingIssuesService
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -94,6 +96,17 @@ export class Vendorweb3dDownloadFilesEffects {
           }),
           catchError((error) => of(DownloadFilesActions.downloadCSVFailure({ errorMessage: error })))
         )
+      )
+    )
+  );
+
+  reportFittingIssue$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DownloadFilesActions.reportFittingIssue),
+      switchMap((action) =>
+        this.fittingIssuesService
+          .reportFittingIssue(action.formData)
+          .pipe(map(() => DownloadFilesActions.reportFittingIssueSuccess()))
       )
     )
   );

@@ -1,3 +1,4 @@
+import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -11,7 +12,6 @@ import {
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Action } from '@ngrx/store';
@@ -25,8 +25,12 @@ import { AnnotationDetailsComponent } from '../annotation-details/annotation-det
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import {
+  ANNOTATION_PROPERTIES_SECTION_ID,
+  annotationDetailsSectionsOrder_settingsKey,
   AnnotationPropertiesComponent,
   autoOpenAnnotationDetails_settingsKey,
+  LAYER_SECTION_ID,
+  STYLE_SECTION_ID,
 } from './annotation-properties.component';
 
 describe('AnnotationPropertiesComponent', () => {
@@ -113,7 +117,7 @@ describe('AnnotationPropertiesComponent', () => {
       toggleAnnotationDetailsPanel.next({ type: '[Annotations] Toggle Annotation Details Panel' });
       expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
         id: annotationDetailsCanvasPanelId,
-        title: 'sharedAnnotations.sidebar.annotationDetails',
+        title: 'sharedAnnotations.annotationDetails.annotationDetails',
         templateRef: expect.any(TemplateRef),
         headerTemplateRef: expect.any(TemplateRef),
         onClose: expect.any(Function),
@@ -146,7 +150,7 @@ describe('AnnotationPropertiesComponent', () => {
 
         expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
           id: annotationDetailsCanvasPanelId,
-          title: 'sharedAnnotations.sidebar.annotationDetails',
+          title: 'sharedAnnotations.annotationDetails.annotationDetails',
           templateRef: expect.any(TemplateRef),
           headerTemplateRef: expect.any(TemplateRef),
           onClose: expect.any(Function),
@@ -193,7 +197,7 @@ describe('AnnotationPropertiesComponent', () => {
 
           expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
             id: annotationDetailsCanvasPanelId,
-            title: 'sharedAnnotations.sidebar.annotationDetails',
+            title: 'sharedAnnotations.annotationDetails.annotationDetails',
             templateRef: expect.any(TemplateRef),
             headerTemplateRef: expect.any(TemplateRef),
             onClose: expect.any(Function),
@@ -307,25 +311,31 @@ describe('AnnotationPropertiesComponent', () => {
 
   describe('getLineLabel$', () => {
     [
-      { groupType: AnnotationGroupType.rectangularWorkspace, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.areaTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.polygon, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.rectangle, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.arrow, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.dimension, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.circle, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.linkedView, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.note, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
-      { groupType: AnnotationGroupType.pen, expected: 'sharedAnnotations.sidebar.line-label' },
+      {
+        groupType: AnnotationGroupType.rectangularWorkspace,
+        expected: 'sharedAnnotations.annotationDetails.line-label',
+      },
+      { groupType: AnnotationGroupType.polygonWorkspace, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.polygon, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.rectangle, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.lengthTakeoff, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.arrow, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.dimension, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.circle, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.linkedView, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.note, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'sharedAnnotations.annotationDetails.line-label' },
+      { groupType: AnnotationGroupType.pen, expected: 'sharedAnnotations.annotationDetails.line-label' },
       {
         groupType: AnnotationGroupType.freehandHighlighter,
-        expected: 'sharedAnnotations.sidebar.highlighter-label',
+        expected: 'sharedAnnotations.annotationDetails.highlighter-label',
       },
-      { groupType: AnnotationGroupType.lineHighlighter, expected: 'sharedAnnotations.sidebar.highlighter-label' },
+      {
+        groupType: AnnotationGroupType.lineHighlighter,
+        expected: 'sharedAnnotations.annotationDetails.highlighter-label',
+      },
     ].forEach((testCase) => {
       it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
         annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
@@ -335,22 +345,128 @@ describe('AnnotationPropertiesComponent', () => {
         expect(component.getLineLabel$).toBeObservable(hot('b', { b: testCase.expected }));
       });
     });
+  });
 
-    describe('setAutoOpen()', () => {
-      [true, false].forEach((value) => {
-        it(`should set autoOpen to ${value}`, () => {
-          createComponent().setAutoOpen({ value });
+  describe('setAutoOpen()', () => {
+    [true, false].forEach((value) => {
+      it(`should set autoOpen to ${value}`, () => {
+        createComponent().setAutoOpen({ value });
 
-          expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(autoOpenAnnotationDetails_settingsKey, value);
-        });
+        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(autoOpenAnnotationDetails_settingsKey, value);
       });
     });
+  });
 
-    describe('annotationIconSrc', () => {
-      it('should be the correct url', () => {
-        createComponent();
-        expect(component.annotationIconSrc).toBe(`/assets/estimation/images/annotation-graphical.svg`);
-      });
+  describe('drop()', () => {
+    it('should save the annotation details sections order', () => {
+      createComponent().drop({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<CdkDropList>);
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(annotationDetailsSectionsOrder_settingsKey, [
+        LAYER_SECTION_ID,
+        STYLE_SECTION_ID,
+        ANNOTATION_PROPERTIES_SECTION_ID,
+      ]);
+
+      component.drop({ previousIndex: 1, currentIndex: 2 } as CdkDragDrop<CdkDropList>);
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(annotationDetailsSectionsOrder_settingsKey, [
+        LAYER_SECTION_ID,
+        ANNOTATION_PROPERTIES_SECTION_ID,
+        STYLE_SECTION_ID,
+      ]);
+    });
+  });
+
+  describe('toggleCollapse()', () => {
+    it('should toggle the annotation details section collapsed state', () => {
+      createComponent().toggleCollapse(STYLE_SECTION_ID);
+
+      const updatedSection1 = component.annotationDetailsSections().find((section) => section.id === STYLE_SECTION_ID);
+      expect(updatedSection1.collapsed).toBe(true);
+
+      component.toggleCollapse(STYLE_SECTION_ID);
+
+      const updatedSection2 = component.annotationDetailsSections().find((section) => section.id === STYLE_SECTION_ID);
+      expect(updatedSection2.collapsed).toBe(false);
+    });
+  });
+
+  describe('annotationDetailsSections', () => {
+    it('should contains the annotation details sections', () => {
+      createComponent();
+
+      // Default order
+      expect(component.annotationDetailsSections()).toEqual([
+        {
+          id: STYLE_SECTION_ID,
+          headerTitle: 'style',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: LAYER_SECTION_ID,
+          headerTitle: 'layer',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitle: 'annotationProperties',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+
+      component.drop({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<CdkDropList>);
+      // Updated order
+      expect(component.annotationDetailsSections()).toEqual([
+        {
+          id: LAYER_SECTION_ID,
+          headerTitle: 'layer',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: STYLE_SECTION_ID,
+          headerTitle: 'style',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitle: 'annotationProperties',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+
+      component.toggleCollapse(STYLE_SECTION_ID);
+      // Updated collapsed state
+      expect(component.annotationDetailsSections()).toEqual([
+        {
+          id: LAYER_SECTION_ID,
+          headerTitle: 'layer',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+        {
+          id: STYLE_SECTION_ID,
+          headerTitle: 'style',
+          templateRef: expect.any(TemplateRef),
+          collapsed: true,
+        },
+        {
+          id: ANNOTATION_PROPERTIES_SECTION_ID,
+          headerTitle: 'annotationProperties',
+          templateRef: expect.any(TemplateRef),
+          collapsed: false,
+        },
+      ]);
+    });
+  });
+
+  describe('annotationIconSrc', () => {
+    it('should be the correct url', () => {
+      createComponent();
+      expect(component.annotationIconSrc).toBe(`/assets/estimation/images/annotation-graphical.svg`);
     });
   });
 });
