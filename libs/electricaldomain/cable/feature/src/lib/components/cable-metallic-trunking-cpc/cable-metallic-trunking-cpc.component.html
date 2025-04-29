@@ -4,7 +4,7 @@
             <modus-switch id="metallicTrunkingCpcId" #metallicTrunkingCpcVar
                 [label]="t('cable.cpc.metallicTrunkingConductor')"
                 [checked]="mttCpc.val.isUsed"
-                (checkboxClick)="updateMetallicTrunkingCpc(mttCpc.val, metallicTrunkingCpcVar.checked)">
+                (switchClick)="updateMetallicTrunkingCpc(mttCpc.val, metallicTrunkingCpcVar.checked)">
             </modus-switch>
         </div>
     </ng-container>

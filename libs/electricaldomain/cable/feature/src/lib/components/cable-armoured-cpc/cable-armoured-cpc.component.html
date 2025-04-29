@@ -4,7 +4,7 @@
             <modus-switch id="armouredCpcId" #armouredCpcVar
                 [label]="t('cable.cpc.armouredConductor')"
                 [checked]="amCpc.val.isUsed"
-                (checkboxClick)="updateArmouredCpc(amCpc.val, armouredCpcVar.checked)">
+                (switchClick)="updateArmouredCpc(amCpc.val, armouredCpcVar.checked)">
             </modus-switch>
         </div>
     </ng-container>

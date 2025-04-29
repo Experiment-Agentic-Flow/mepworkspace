@@ -6,7 +6,7 @@
         <modus-switch id="integralCpcId" #integralCpcVar
             [label]="t('cable.cpc.integralConductor')"
             [checked]="intCpc.val.isUsed && intCpc.opts.isInteractable"
-            (checkboxClick)="updateIntegralCpc(intCpc.val, integralCpcVar.checked)">
+            (switchClick)="updateIntegralCpc(intCpc.val, integralCpcVar.checked)">
         </modus-switch>
     </div>
 }
