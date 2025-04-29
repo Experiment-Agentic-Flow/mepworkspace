@@ -9,6 +9,7 @@ import {
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { filter, map, take, withLatestFrom } from 'rxjs';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 @Injectable({
   providedIn: 'root',
@@ -60,22 +61,41 @@ export class TrimbleContentExplorerHelperService {
   ): ContentItem {
     const netPrice = extendedDiscoveryItem.netPrice;
     const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-    const priceOrigin = this.setPriceOrigin(extendedDiscoveryItem.netPriceManuallyChanged, extendedDiscoveryItem.discountMultiplierManuallyChanged);  
+    const priceOrigin = this.setPriceOrigin(
+      extendedDiscoveryItem.netPriceManuallyChanged,
+      extendedDiscoveryItem.discountMultiplierManuallyChanged
+    );
     const laborType = laborUnit;
     const hasCustomLaborManuallyChanged = extendedDiscoveryItem.customLaborManuallyChanged;
     if (hasCustomLaborManuallyChanged) {
       extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor] = extendedDiscoveryItem.customLabor;
     }
+
     const isCompanyDefinedLabor = hasCustomLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
     const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
-    const laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
+    let laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
+
+    discoveryItemMapper.updateLabor2And3WithFixedFactors(
+      extendedDiscoveryItem.laborValues,
+      extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor]
+    );
+
+    laborHours =
+      hasCustomLaborManuallyChanged && laborUnit === LaborUnits.Labor2
+        ? extendedDiscoveryItem.laborValues[LaborUnits.Labor2]
+        : laborHours;
+
+    laborHours =
+      hasCustomLaborManuallyChanged && laborUnit === LaborUnits.Labor3
+        ? extendedDiscoveryItem.laborValues[LaborUnits.Labor3]
+        : laborHours;
 
     const item: ContentItem = {
       ...baseContentItem,
       netPrice,
       priceOrigin,
       discountMultiplier,
-      laborHours,
+      laborHours: laborHours,
       laborType,
       laborOrigin,
       laborValues: extendedDiscoveryItem.laborValues,
@@ -83,15 +103,15 @@ export class TrimbleContentExplorerHelperService {
     return item;
   }
 
-  setPriceOrigin(netPriceManuallyChanged : boolean, discountMultiplierManuallyChanged: boolean) {
+  setPriceOrigin(netPriceManuallyChanged: boolean, discountMultiplierManuallyChanged: boolean) {
     if (discountMultiplierManuallyChanged) {
       return PriceOrigin.CompanyDiscounted;
     }
-    
-    if(netPriceManuallyChanged) {
-        return PriceOrigin.CompanyDefined;
+
+    if (netPriceManuallyChanged) {
+      return PriceOrigin.CompanyDefined;
     }
-    
+
     return PriceOrigin.None;
   }
 
@@ -107,7 +127,7 @@ export class TrimbleContentExplorerHelperService {
           take(1)
         )
         .subscribe(([extendedData, extendedDataLoadedSuccessfully]) => {
-          if(!extendedDataLoadedSuccessfully){
+          if (!extendedDataLoadedSuccessfully) {
             return reject();
           }
           const contentItemsWithExtendedDataMap = this.createMapOfCustomItems(extendedData);
@@ -133,7 +153,21 @@ export class TrimbleContentExplorerHelperService {
       return updatedItems.map((item) => {
         const clonedItem = { ...item };
         clonedItem.unitPrice = clonedItem.netPrice;
-        clonedItem.laborHours = laborUnit === LaborUnits.TrimbleLabor ? clonedItem.customLabor : clonedItem.laborHours;
+
+        let laborHours = laborUnit === LaborUnits.TrimbleLabor ? clonedItem.customLabor : clonedItem.laborHours;
+        discoveryItemMapper.updateLabor2And3WithFixedFactors(clonedItem.laborValues, clonedItem.customLabor);
+
+        laborHours =
+          item.customLaborManuallyChanged && laborUnit === LaborUnits.Labor2
+            ? clonedItem.laborValues[LaborUnits.Labor2]
+            :laborHours;
+
+        laborHours =
+          item.customLaborManuallyChanged && laborUnit === LaborUnits.Labor3
+            ? clonedItem.laborValues[LaborUnits.Labor3]
+            : laborHours;
+
+        clonedItem.laborHours = laborHours;
         return clonedItem as DiscoveryItem;
       });
     });
