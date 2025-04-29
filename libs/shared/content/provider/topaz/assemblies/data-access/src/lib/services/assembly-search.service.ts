@@ -52,7 +52,7 @@ export class AssemblySearchService {
     pageSize = pageSize > 50 ? 50 : pageSize;
     const url = `${this.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
 
-    return this.httpClient.post<SearchResponse<LengthCountAssemblyDetail> | null>(url, searchOptions).pipe(
+    return this.httpClient.post<SearchResponse<LengthCountAssemblyDetail>>(url, searchOptions).pipe(
       map((response) => {
         const searchResponse: SearchResponse<LengthCountAssemblyDetail> = {
           pageNumber: pageNumber,
