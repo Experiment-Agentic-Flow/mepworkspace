@@ -25,6 +25,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { MockService } from 'ng-mocks';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('ProductPopupComponent', () => {
   let component: ProductPopupComponent;
@@ -104,6 +105,7 @@ describe('ProductPopupComponent', () => {
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        { provide: ENVIRONMENT_TYPE, useValue: 'dev' }, 
         DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
