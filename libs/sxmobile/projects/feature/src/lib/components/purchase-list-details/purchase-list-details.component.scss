@@ -16,6 +16,10 @@
 }
 
 ::ng-deep {
+  .subheader-container{
+    border-bottom: none !important;
+  }
+
   #filtersPopupContent {
     padding: 0;
   }

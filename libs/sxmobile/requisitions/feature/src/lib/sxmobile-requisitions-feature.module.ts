@@ -20,6 +20,12 @@ export const requisitionsRoutes: Route[] = [
     path: 'requisitions/:requisitionId',
     canActivate: [canActivateWithValidAuthentication],
     component: RequisitionDetailsComponent,
+    data: {
+      headerDropdown: true,
+      search: true,
+      keepSearchValue: true,
+      navigationBar: true,
+    },
   },
 ];
 
