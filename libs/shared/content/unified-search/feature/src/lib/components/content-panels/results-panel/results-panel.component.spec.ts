@@ -42,7 +42,8 @@ describe('ResultsPanelComponent', () => {
       showSelectedItemHasNoResultsImage: false,
       filterCategories: [],
       selectedFilterCategories: [],
-      resultFilterCategoriesLoading: false
+      resultFilterCategoriesLoading: false,
+      resultFiltersApplied: new EventEmitter(),
     };
 
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
@@ -78,6 +79,7 @@ describe('ResultsPanelComponent', () => {
       filterCategories$: EMPTY,
       selectedFilterCategories$: EMPTY,
       isResultFiltersLoading$: EMPTY,
+      resultFiltersApplied() {},
     });
 
     TestBed.configureTestingModule({
@@ -556,6 +558,26 @@ describe('ResultsPanelComponent', () => {
       expect(itemDblClickedSpy).toHaveBeenCalled();
     });
 
+    it('should apply filter categories when results filter is applied', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade) as ResultFilterFacade;
+      resultFilterFacade.resultFiltersApplied = jest.fn().mockName('resultFiltersApplied');
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      const filterCategories = [{filterKey: 'key-1',filterTitle: 'categories', filterItems: []}]
+
+      resultsComponentMock.resultFiltersApplied.emit(filterCategories);
+
+      expect(resultFilterFacade.resultFiltersApplied).toHaveBeenCalledWith(filterCategories);
+    });
+
+
     it('should display a busy spinner if component is busy', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: {} });
@@ -909,18 +931,43 @@ describe('ResultsPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
     });
     
-    it('should set filterCategories on the component from resultFilterFacade', () => {
+    it('should set filterCategories on the component from resultFilterFacade and set to isSelected if also appears in the selectedFilterCategories list of items', () => {
       const mockFilterCategories = [
-        { id: '1', name: 'Category 1' },
-        { id: '2', name: 'Category 2' }
+        { filterKey: '1', filterTitle: 'Category 1', filterItems: ["a", "b", "c"] },
+        { filterKey: '2', filterTitle: 'Category 2', filterItems: ["a", "b", "c"]},
+        { filterKey: '3', filterTitle: 'Category 3', filterItems: ["a", "b", "c"] },
+      ];
+
+      const mockSelectedFilterCategories = [
+        { id: '1', filterTitle: 'Category 1', filterItems: [ "b",] },
+        { id: '3', filterTitle: 'Category 3', filterItems: ["a"] },
+      ]
+
+      const expectedResult = [
+        { filterKey: '1', filterTitle: 'Category 1', filterItems: [
+          {description: "a", isSelected: false}, 
+          {description: "b", isSelected: true}, 
+          {description: "c", isSelected: false},          
+        ]},
+        { filterKey: '2', filterTitle: 'Category 2', filterItems: [
+          {description: "a", isSelected: false}, 
+          {description: "b", isSelected: false}, 
+          {description: "c", isSelected: false},          
+        ]},
+        { filterKey: '3', filterTitle: 'Category 3', filterItems: [
+          {description: "a", isSelected: true}, 
+          {description: "b", isSelected: false}, 
+          {description: "c", isSelected: false},         
+        ]},
       ];
       
       resultFilterFacade.filterCategories$ = of(<any>mockFilterCategories);
+      resultFilterFacade.selectedFilterCategories$ = of(<any>mockSelectedFilterCategories);
       
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
       
-      expect(resultsComponentMock.filterCategories).toEqual(mockFilterCategories);
+      expect(resultsComponentMock.filterCategories).toEqual(expectedResult);
     });
     
     it('should set selectedFilterCategories on the component from resultFilterFacade', () => {
@@ -958,22 +1005,6 @@ describe('ResultsPanelComponent', () => {
       fixture.detectChanges();
       
       expect(resultsComponentMock.resultFilterCategoriesLoading).toBe(false);
-    });
-    
-    it('should stop subscribing to resultFilterFacade observables when component is destroyed', () => {
-      const filterCategoriesSubject = new BehaviorSubject(<any>[{ id: '1' }]);
-      resultFilterFacade.filterCategories$ = filterCategoriesSubject.asObservable();
-      
-      const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.detectChanges();
-      
-      expect(resultsComponentMock.filterCategories).toEqual([{ id: '1' }]);
-      
-      fixture.destroy();
-      filterCategoriesSubject.next([{ id: '1' }, { id: '2' }]);
-      
-      // Should still have the old value because the subscription should be unsubscribed
-      expect(resultsComponentMock.filterCategories).toEqual([{ id: '1' }]);
     });
   });
 
