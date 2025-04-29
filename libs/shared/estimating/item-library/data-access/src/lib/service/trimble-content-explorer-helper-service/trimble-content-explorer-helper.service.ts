@@ -75,27 +75,27 @@ export class TrimbleContentExplorerHelperService {
     const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
     let laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
 
-    discoveryItemMapper.updateLabor2And3WithFixedFactors(
-      extendedDiscoveryItem.laborValues,
-      extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor]
-    );
+    if (hasCustomLaborManuallyChanged) {
+      discoveryItemMapper.updateLabor2And3WithFixedFactors(
+        extendedDiscoveryItem.laborValues,
+        extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor]
+      );
 
-    laborHours =
-      hasCustomLaborManuallyChanged && laborUnit === LaborUnits.Labor2
+      laborHours = laborUnit === LaborUnits.Labor2
         ? extendedDiscoveryItem.laborValues[LaborUnits.Labor2]
         : laborHours;
 
-    laborHours =
-      hasCustomLaborManuallyChanged && laborUnit === LaborUnits.Labor3
+      laborHours = laborUnit === LaborUnits.Labor3
         ? extendedDiscoveryItem.laborValues[LaborUnits.Labor3]
         : laborHours;
+    }
 
     const item: ContentItem = {
       ...baseContentItem,
       netPrice,
       priceOrigin,
       discountMultiplier,
-      laborHours: laborHours,
+      laborHours,
       laborType,
       laborOrigin,
       laborValues: extendedDiscoveryItem.laborValues,
@@ -155,17 +155,20 @@ export class TrimbleContentExplorerHelperService {
         clonedItem.unitPrice = clonedItem.netPrice;
 
         let laborHours = laborUnit === LaborUnits.TrimbleLabor ? clonedItem.customLabor : clonedItem.laborHours;
-        discoveryItemMapper.updateLabor2And3WithFixedFactors(clonedItem.laborValues, clonedItem.customLabor);
 
-        laborHours =
-          item.customLaborManuallyChanged && laborUnit === LaborUnits.Labor2
-            ? clonedItem.laborValues[LaborUnits.Labor2]
-            :laborHours;
+        if (item.customLaborManuallyChanged) {
+          discoveryItemMapper.updateLabor2And3WithFixedFactors(clonedItem.laborValues, clonedItem.customLabor);
 
-        laborHours =
-          item.customLaborManuallyChanged && laborUnit === LaborUnits.Labor3
-            ? clonedItem.laborValues[LaborUnits.Labor3]
-            : laborHours;
+          laborHours =
+            laborUnit === LaborUnits.Labor2
+              ? clonedItem.laborValues[LaborUnits.Labor2]
+              : laborHours;
+
+          laborHours =
+            laborUnit === LaborUnits.Labor3
+              ? clonedItem.laborValues[LaborUnits.Labor3]
+              : laborHours;
+        }
 
         clonedItem.laborHours = laborHours;
         return clonedItem as DiscoveryItem;
