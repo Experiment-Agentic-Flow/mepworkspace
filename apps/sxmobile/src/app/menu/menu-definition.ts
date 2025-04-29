@@ -16,6 +16,7 @@ export class MenuDefinition {
       link: '/projects',
       icon: 'icon-project.svg',
       items: [],
+      dataProductId: 'projectsTab',
     };
   }
 }

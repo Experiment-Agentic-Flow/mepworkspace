@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MultiDownloadToolbarComponent } from './multi-download-toolbar.component';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, take } from 'rxjs';
 import {
   ConfirmDownloadPopupDescription,
   DownloadScreenType,
@@ -15,9 +15,9 @@ import {
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { DxDropDownBoxModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 describe('MultiDownloadToolbarComponent', () => {
   let component: MultiDownloadToolbarComponent;
@@ -26,8 +26,14 @@ describe('MultiDownloadToolbarComponent', () => {
   let searchFacade: Vendorweb3dSearchFacade;
   let popupService: PopupControlService;
   let downloadFilesService: DownloadFilesService;
+  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
 
   beforeEach(async () => {
+    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
+      isVisible: false,
+      screenType: '',
+    });
+
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
     };
@@ -50,16 +56,19 @@ describe('MultiDownloadToolbarComponent', () => {
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
+      challenge: new Subject<string>(),
     };
 
     await TestBed.configureTestingModule({
       declarations: [MultiDownloadToolbarComponent],
-      imports: [MockModule(DxDropDownBoxModule)],
+      imports: [HttpClientTestingModule],
       providers: [
         { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         { provide: PopupControlService, useValue: mockPopupControlService },
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -191,13 +200,21 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {
     component.downloadOption = MultiDownloadOptions.ITM;
+    const mockElement = {
+      verify: jest.fn(),
+      reset: jest.fn(),
+    };
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
 
     component.ngOnInit();
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
       [{ productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' }],
-      DownloadScreenType.ProductView
+      DownloadScreenType.ProductView,
+      component.altchaWidget
     );
   });
 
@@ -219,11 +236,14 @@ describe('MultiDownloadToolbarComponent', () => {
   describe('download', () => {
     it('should show route folder popup if hideRoutePopup is false', async () => {
       popupService.hideRoutePopup = new BehaviorSubject<boolean>(false);
+
       const showRouteFolderPopupSpy = jest.spyOn(
         component as unknown as { showRouteFolderPopup: () => void },
         'showRouteFolderPopup'
       );
+
       await component.download(MultiDownloadOptions.ALL);
+
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
       expect(showRouteFolderPopupSpy).toHaveBeenCalled();
@@ -295,6 +315,52 @@ describe('MultiDownloadToolbarComponent', () => {
       await component.download(ProductFileTypeEnum.RFA);
 
       expect(component.rfaSelectedCount).toBe(10);
+    });
+  });
+
+  describe('Altcha Complete', () => {
+    it('should set altcha status and challenge id when captcha verified', () => {
+      const mockElement = {
+        verify: jest.fn(),
+        reset: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      const mockEvent = new CustomEvent('altchaComplete', {
+        detail: {
+          state: 'verified',
+        },
+      });
+
+      component.download(MultiDownloadOptions.ALL);
+      component.onAltchaComplete(mockEvent);
+
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
+    });
+
+    it('should reset capthca when captha unverified', () => {
+      const mockElement = {
+        verify: jest.fn(),
+        reset: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      const mockEvent = new CustomEvent('altchaComplete', {
+        detail: {
+          state: 'unverified',
+          payload: 'payload',
+        },
+      });
+
+      component.onAltchaComplete(mockEvent);
+
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
   });
 
@@ -445,6 +511,29 @@ describe('MultiDownloadToolbarComponent', () => {
       const response = await component['showConfirmDownloadPopup'](fileType, filesCount);
 
       expect(response).toBe(PopupResponse.Cancel);
+    });
+  });
+
+  describe('isAltchaStatusVisible$', () => {
+    it('should emit true when screenType is ProductView and isVisible is true', () => {
+      altchaVisibilitySubject.next({
+        isVisible: true,
+        screenType: DownloadScreenType.ProductView,
+      });
+      component.ngOnInit();
+      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+
+    it('should emit false when screenType is missing and isVisible is false', () => {
+      altchaVisibilitySubject.next({
+        isVisible: false,
+        screenType: null,
+      });
+      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(false);
+      });
     });
   });
 });

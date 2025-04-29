@@ -1,205 +1,233 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep .autoCountSidePanelContainer #autoCountSlider {
-  #sidePanel {
-    .header {
-      background-color: $col_gray_light;
-      height: 48px;
-    }
+:host {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
 
-    #closePanel {
-      background-color: $col_gray_light;
-      padding: 8px;
-      margin: 0px;
-      font-size: $font-size-20;
-    }
+details {
+  border-bottom: 1px solid #cbcdd6;
 
-    .title {
-      font-size: $font-size-18;
-      color: $col_gray_8;
-      padding: 8px;
-      margin: 4px 0 0 0;
-    }
+  > summary {
+    display: flex;
+    align-items: center;
 
-    .search-results-category {
-      margin: $spacing-03 0;
-    }
+    min-height: 40px;
+    padding: 8px;
 
-    .search-results-category-description {
-      font-family: $primary-font;
-      font-weight: $font-weight-bold;
-      font-size: $font-size-14;
-      color: $col_gray_8;
-      padding: $spacing-02 $spacing-01;
-      display: flex;
-      align-items: center;
-    }
+    > .details-summary-marker {
+      width: 10px;
+      height: 6px;
 
-    .beta-title {
-      background-color: black;
-      color: white;
-      border-radius: 3px;
-      font-size: $font-size-12;
-      font-weight: $font-weight-semi-bold;
-      padding: 0 6px;
-      margin: 0 6px;
-      display: flex;
-      align-items: center;
-    }
-
-    .searchItemContainer {
-      display: flex;
-      flex: 1;
-      flex-flow: row nowrap;
-      cursor: pointer;
-      padding-left: 12px;
-      padding-right: $spacing-04;
-
-      .nameContainer {
-        justify-content: flex-start;
-        align-items: center;
-        display: flex;
-        flex-grow: 1;
-        font-family: $primary-font;
-        font-style: normal;
-        font-weight: $font-weight-bold;
-        font-size: $font-size-12;
-        line-height: 21px;
-        color: $col_gray_8;
-      }
-      .actionsContainer {
-        justify-content: flex-end;
-        display: flex;
-        align-items: center;
-
-        .mep-spinner-background {
-          visibility: hidden;
-        }
-
-        .searchItemSpinner {
-          > .mep-spinner {
-            position: relative;
-            left: 0 !important;
-            top: 0 !important;
-            transform: translate(0, 0) !important;
-
-            div {
-              border-width: 3px;
-            }
-          }
-        }
-
-        .searchItemMatches {
-          font-family: $primary-font;
-          font-style: normal;
-          font-weight: $font-weight-semi-bold;
-          font-size: $font-size-12;
-          line-height: 21px;
-          color: $col_trimble_blue_mid;
-          margin-left: 4px;
-        }
-
-        .searchItemDelete {
-          border-width: 0;
-          background: transparent;
-        }
-      }
-    }
-
-    #subSearchesList {
-      list-style-type: none;
-      padding-inline-start: $space;
-      padding-inline-end: $space;
-      margin-bottom: 0;
-
-      li {
-        border-bottom: solid 1px #c4c4c4;
-        padding: $spacing-02 $spacing-02 $spacing-02 $spacing-04;
-      }
-
-      li:last-child {
-        border-bottom: 0;
-      }
-    }
-
-    .automated-search-icon {
-      color: $col_yellow;
-
-      .modus-icons {
-        display: flex;
-        width: 24px;
-        height: 24px;
-      }
-    }
-
-    .help-icon {
-      .modus-icons {
-        display: flex;
-        font-size: $font-size-18;
-      }
-    }
-
-    .suggest-symbol-container {
-      width: 100%;
-      position: absolute;
-      bottom: 62px;
-      z-index: 1;
-    }
-
-    .suggest-symbol {
-      display: flex;
-      align-items: center;
-      background-color: $col_blue_pale;
-      border-radius: 8px;
-      margin: $spacing-03;
-      padding: $spacing-02;
-      cursor: pointer;
-
-      .suggest-symbol-text {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 1;
-      }
-    }
-
-    .panel-footer {
-      padding: 0;
-      border-top: 1px solid $col_neutral_gray_4;
-
-      .footer-buttons-section {
-        display: flex;
-        justify-content: flex-end;
-        padding: $spacing-03;
-        gap: $spacing-02;
-      }
-    }
-
-    .dx-accordion-item-title {
-      padding-left: $spacing-01;
-    }
-
-    .dx-accordion-item-body {
-      padding: 0;
-    }
-
-    .search-pattern-image {
-      background: $col_gray_0;
-      display: flex;
-      height: 90px;
-
-      img {
-        padding: 5px;
-        max-height: 88px;
-        max-width: 100%;
-        margin: auto;
-      }
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 10 6'%3E%3Cpath fill='%23252A2E' d='M7.91.967 5 3.877 2.09.967a.747.747 0 1 0-1.058 1.058l3.443 3.442a.747.747 0 0 0 1.057 0l3.443-3.442a.747.747 0 0 0 0-1.058.763.763 0 0 0-1.065 0Z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
     }
   }
+}
 
-  // overrides for Chrome 67 used in Classic 15 - see HON-28460
-  .dx-accordion-item-title::before {
-    right: 12px;
+details[open] > summary > .details-summary-marker {
+  transform: rotate(180deg);
+}
+
+.panel-content-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_gray_11;
+    border-radius: 3px;
+  }
+}
+
+.header {
+  background-color: $col_gray_light;
+  height: 48px;
+}
+
+#closePanel {
+  background-color: $col_gray_light;
+  padding: 8px;
+  margin: 0px;
+  font-size: $font-size-20;
+}
+
+.title {
+  font-size: $font-size-18;
+  color: $col_gray_8;
+  padding: 8px;
+  margin: 4px 0 0 0;
+}
+
+.search-results-category {
+  margin: $spacing-03 0;
+}
+
+.search-results-category-description {
+  font-family: $primary-font;
+  font-weight: $font-weight-bold;
+  font-size: $font-size-14;
+  color: $col_gray_8;
+  padding: $spacing-02 $spacing-01;
+  display: flex;
+  align-items: center;
+}
+
+.beta-title {
+  background-color: black;
+  color: white;
+  border-radius: 3px;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semi-bold;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+}
+
+.searchItemContainer {
+  display: flex;
+  flex: 1;
+  flex-flow: row nowrap;
+  cursor: pointer;
+  padding-left: 12px;
+  padding-right: $spacing-01;
+
+  .nameContainer {
+    justify-content: flex-start;
+    align-items: center;
+    display: flex;
+    flex-grow: 1;
+    font-family: $primary-font;
+    font-style: normal;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-12;
+    line-height: 21px;
+    color: $col_gray_8;
+  }
+  .actionsContainer {
+    justify-content: flex-end;
+    display: flex;
+    align-items: center;
+
+    .mep-spinner-background {
+      visibility: hidden;
+    }
+
+    .searchItemSpinner {
+      > .mep-spinner {
+        position: relative;
+        left: 0 !important;
+        top: 0 !important;
+        transform: translate(0, 0) !important;
+
+        div {
+          border-width: 3px;
+        }
+      }
+    }
+
+    .searchItemMatches {
+      font-family: $primary-font;
+      font-style: normal;
+      font-weight: $font-weight-semi-bold;
+      font-size: $font-size-12;
+      line-height: 21px;
+      color: $col_trimble_blue_mid;
+      margin-left: 4px;
+    }
+
+    .searchItemDelete {
+      border-width: 0;
+      background: transparent;
+    }
+  }
+}
+
+#subSearchesList {
+  list-style-type: none;
+  padding-inline-start: $space;
+  padding-inline-end: $space;
+  margin-bottom: 0;
+
+  li {
+    border-bottom: solid 1px #c4c4c4;
+    padding: $spacing-02 $spacing-02 $spacing-02 $spacing-04;
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+}
+
+.automated-search-icon {
+  color: $col_yellow;
+  padding-left: 3px;
+
+  .modus-icons {
+    display: flex;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.help-icon {
+  .modus-icons {
+    display: flex;
+    font-size: $font-size-18;
+  }
+}
+
+.suggest-symbol-container {
+  width: 100%;
+  position: absolute;
+  bottom: 62px;
+  z-index: 1;
+}
+
+.suggest-symbol {
+  display: flex;
+  align-items: center;
+  background-color: $col_blue_pale;
+  border-radius: 8px;
+  margin: $spacing-03;
+  padding: $spacing-02;
+  cursor: pointer;
+
+  .suggest-symbol-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+  }
+}
+
+footer {
+  border-top: 1px solid $col_neutral_gray_4;
+
+  display: flex;
+  justify-content: flex-end;
+  padding: $spacing-03;
+  gap: $spacing-02;
+}
+
+.search-pattern-image {
+  background: $col_gray_0;
+  display: flex;
+  height: 90px;
+
+  img {
+    padding: 5px;
+    max-height: 88px;
+    max-width: 100%;
+    margin: auto;
   }
 }
 

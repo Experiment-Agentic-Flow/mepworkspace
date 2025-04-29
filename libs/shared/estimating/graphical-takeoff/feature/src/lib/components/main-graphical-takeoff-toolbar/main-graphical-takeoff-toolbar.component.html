@@ -12,6 +12,7 @@
   <div class="control-section right-separator">
     <mep-layer-selector
       #layerSelector
+      data-product-id="activeLayerSelector"
       [selectedLayer]="this.stateService.activeLayerId$ | async"
       (layerSelectionChanged)="setActiveLayerAndStyle($event)"
     ></mep-layer-selector>
@@ -19,6 +20,7 @@
   <div class="control-section right-separator styles-container">
     <mep-style-selector
       #styleSelector
+      data-product-id="activeStyleSelector"
       [selectedStyle]="this.stateService.activeStyleId$ | async"
       (styleSelectionChanged)="this.stateService.setActiveStyle($event)"
     ></mep-style-selector>

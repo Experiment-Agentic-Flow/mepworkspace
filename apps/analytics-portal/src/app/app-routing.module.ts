@@ -18,11 +18,11 @@
 
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { AlertsComponent } from 'apps/analytics-portal/src/app/alerts/alerts.component';
+import { AlertsComponent } from './alerts/alerts.component';
 import { DataSharingWrapperComponent } from 'apps/analytics-portal/src/app/data-sharing-wrapper/data-sharing-wrapper.component';
 import { LoginComponent } from './auth/components/login/login.component';
 import { AuthenticationGuard } from './auth/guards/authentication-guard';
-import { ForecastComponent } from './forecast/forecast.component';
+//import { ForecastComponent } from './forecast/forecast.component';
 import { HelpComponent } from './help/help.component';
 import { TermsComponent } from './home/components/terms/terms.component';
 import { HomeComponent } from './home/home.component';
@@ -44,9 +44,9 @@ const routes: Routes = [
   },
   { path: 'contractor/:name', component: ContractorReportsComponent
   },
-  { path: 'forecast', component: ForecastComponent,
-    canActivate: [AuthenticationGuard]
-  },
+  // { path: 'forecast', component: ForecastComponent,
+  //   canActivate: [AuthenticationGuard]
+  // },
   { path: 'help', component: HelpComponent, canActivate: [AuthenticationGuard] },
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },
   { path: 'alerts', component: AlertsComponent, canActivate: [AuthenticationGuard]},

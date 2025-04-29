@@ -5,6 +5,8 @@ import {
   DOWNLOAD_HISTORY_EMPTY_STATE,
   MOCK_DOWNLOAD_FILES,
   ScreenDownloads,
+  REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE,
+  REPORT_FITTING_ISSUE_EMPTY_STATE,
 } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Download Files Selectors', () => {
@@ -28,6 +30,8 @@ describe('Download Files Selectors', () => {
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
         downloadFiles: MOCK_DOWNLOAD_FILES,
         downloadCSV: '',
+        reportFittingIssueProductInfo: REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE,
+        reportFittingIssue: REPORT_FITTING_ISSUE_EMPTY_STATE,
       },
     };
   });
@@ -39,6 +43,8 @@ describe('Download Files Selectors', () => {
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
         downloadFiles: MOCK_DOWNLOAD_FILES,
         downloadCSV: '',
+        reportFittingIssueProductInfo: REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE,
+        reportFittingIssue: REPORT_FITTING_ISSUE_EMPTY_STATE,
       };
       const state = {
         [DOWNLOAD_FILES_FEATURE_KEY]: mockDownloadFilesState,
@@ -114,6 +120,20 @@ describe('Download Files Selectors', () => {
     it('should return the loading state', () => {
       const result = downloadFilesQuery.getDownloadHistoryLoading(storeState);
       expect(result).toEqual(false);
+    });
+  });
+
+  describe('getReportFittingIssueProductInfo', () => {
+    it('should return report fitting issue product info', () => {
+      const result = downloadFilesQuery.getReportFittingIssueProductInfo(storeState);
+      expect(result).toEqual(REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE);
+    });
+  });
+
+  describe('getIsReportIssueSuccess', () => {
+    it('should return report issue success', () => {
+      const result = downloadFilesQuery.getIsReportIssueSuccess(storeState);
+      expect(result).toEqual(null);
     });
   });
 });

@@ -23,7 +23,6 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
@@ -46,6 +45,8 @@ import {
   editDrawingMatrix,
   editDrawingName,
   editDrawingNameError,
+  editDrawingNumberText,
+  editDrawingNumberTextError,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -92,9 +93,12 @@ import {
   updateCustomerForDrawingsOfEstimateSuccess,
   updateDrawingOverlay,
   updateDrawingOverlayError,
+  editDrawingNumberTextSuccess,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -103,10 +107,11 @@ describe('DrawingsEffects', () => {
   let trimbleConversionService: TrimbleConversionService;
   let trimbleConversionPageReviewer: TrimbleConversionPageReviewer;
   let notificationsDotnetCoreService: NotificationsDotnetCoreService;
-  let stateService: StateService;
+  let estimatesApi: EstimatesApi;
   let isometricScaleService: IsometricScalesService;
   let spyResult: any;
   let drawingsFacade: DrawingsFacade;
+  let config: any;
 
   beforeEach(() => {
     drawingsFacade = MockService(DrawingsFacade, {
@@ -124,9 +129,13 @@ describe('DrawingsEffects', () => {
       drawingOverlays$: of([]),
     });
 
-    stateService = MockService(StateService);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.isNoDrawingRequired$ = of(true);
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: of('estimate-id')
+    });
+
+    config = {
+      isNoDrawingRequired$: of(true),
+    };
 
     drawingsService = MockService(DrawingsService);
     const toastService = MockService(ToastService);
@@ -190,7 +199,8 @@ describe('DrawingsEffects', () => {
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: TrimbleConversionPageReviewer, useValue: trimbleConversionPageReviewer },
         { provide: NotificationsDotnetCoreService, useValue: notificationsDotnetCoreService },
-        { provide: StateService, useValue: stateService },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, useValue: config },
         provideMockStore(),
         provideMockActions(() => actions$),
         { provide: IsometricScalesService, useValue: isometricScaleService },
@@ -304,7 +314,7 @@ describe('DrawingsEffects', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jest.fn().mockName('dispatch');
 
-        stateService.selectedEstimateId$ = of('eid1');
+        estimatesApi.selectedEstimateId$ = of('eid1');
 
         const drawingsEffects = TestBed.inject(DrawingsEffects);
         drawingsEffects.ngrxOnInitEffects();
@@ -320,7 +330,7 @@ describe('DrawingsEffects', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jest.fn().mockName('dispatch');
 
-        stateService.selectedEstimateId$ = of('currentEstimateId');
+        estimatesApi.selectedEstimateId$ = of('currentEstimateId');
 
         const drawingsEffects = TestBed.inject(DrawingsEffects);
         drawingsEffects.ngrxOnInitEffects();
@@ -352,8 +362,9 @@ describe('DrawingsEffects', () => {
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
+      const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
+      config.isNoDrawingRequired$ = of(false)
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      stateService.isNoDrawingRequired$ = of(false);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -371,8 +382,9 @@ describe('DrawingsEffects', () => {
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
+      const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
+      config.isNoDrawingRequired$ = of(true)
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -392,8 +404,9 @@ describe('DrawingsEffects', () => {
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
+      const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
+      config.isNoDrawingRequired$ = of(true)
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      stateService.isNoDrawingRequired$ = of(true);
 
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
@@ -872,6 +885,90 @@ describe('DrawingsEffects', () => {
 
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('editDrawingNumberText$', () => {
+    it('should call updateDrawing with correct params', () => {
+      actions$ = hot('a', {
+        a: editDrawingNumberText({
+          drawingId: 'drawingId',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNumberText$).toSatisfyOnFlush(() => {
+        expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new numberText');
+      });
+    });
+
+    it('should dispatch editDrawingNumberTextSuccess action on successful update', () => {
+      actions$ = hot('a', {
+        a: editDrawingNumberText({
+          drawingId: 'drawingId',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText'
+        })
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNumberText$).toBeObservable(
+        hot('a', { a: editDrawingNumberTextSuccess() })
+      );
+    });
+
+    it('should return a RevertDrawingNumberText action on error', () => {
+      actions$ = hot('a', {
+        a: editDrawingNumberText({
+          drawingId: 'drawingId',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('#|', 'error'));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNumberText$).toBeObservable(
+        hot('a', { a: editDrawingNumberTextError({ drawingId: 'drawingId', oldNumberText: 'old numberText' }) })
+      );
+    });
+
+    it('should call the toast service on failure', () => {
+      actions$ = hot('a', {
+        a: editDrawingNumberText({
+          drawingId: 'drawing-id',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('#|', 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNumberText$).toSatisfyOnFlush(() => {
+        expect(toastServiceSpy).toHaveBeenCalled();
+        expect(translocoSpy).toHaveBeenCalledTimes(1);
+      });
     });
   });
 

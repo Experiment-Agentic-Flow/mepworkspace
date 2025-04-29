@@ -5,7 +5,7 @@ import * as DownloadFilesActions from './download-files.actions';
 import { catchError, map, switchMap, tap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { DownloadHistory, Paginated } from '@hcworkspace/vendorweb3d/shared/model';
-import { DownloadFilesService } from '../../services/download-files/download-files.services';
+import { DownloadService } from '../../services/download/download.service';
 import { Action, Store } from '@ngrx/store';
 import { StateRestoreService } from '../../services/state-restore/state-restore.service';
 import {
@@ -13,15 +13,17 @@ import {
   downloadFilesInitialState,
   Vendorweb3dDownloadFilesState,
 } from './download-files.reducer';
+import { FittingIssuesService } from '../../services/fitting-issues/fitting-issues.service';
 
 @Injectable()
 export class Vendorweb3dDownloadFilesEffects {
   constructor(
     protected actions$: Actions,
     protected downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    protected downloadFilesService: DownloadFilesService,
+    protected downloadFilesService: DownloadService,
     protected stateRestoreService: StateRestoreService,
-    protected store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>
+    protected store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>,
+    protected fittingIssuesService: FittingIssuesService
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -78,7 +80,7 @@ export class Vendorweb3dDownloadFilesEffects {
       ofType(DownloadFilesActions.downloadFiles),
       switchMap((action) =>
         this.downloadFilesService
-          .downloadFiles(action.params)
+          .downloadFiles(action.params, action.challenge)
           .pipe(map((downloadFiles) => DownloadFilesActions.downloadFilesSuccess({ downloadFiles })))
       )
     )
@@ -94,6 +96,17 @@ export class Vendorweb3dDownloadFilesEffects {
           }),
           catchError((error) => of(DownloadFilesActions.downloadCSVFailure({ errorMessage: error })))
         )
+      )
+    )
+  );
+
+  reportFittingIssue$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DownloadFilesActions.reportFittingIssue),
+      switchMap((action) =>
+        this.fittingIssuesService
+          .reportFittingIssue(action.formData)
+          .pipe(map(() => DownloadFilesActions.reportFittingIssueSuccess()))
       )
     )
   );

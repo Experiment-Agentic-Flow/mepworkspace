@@ -2,22 +2,38 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RecommendedItemsSearchService } from './recommended-items-search.service';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../../../application-services/state.service';
 import { of } from 'rxjs';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('RecommendedItemsSearchService', () => {
+  const mockAnotation1 = <any>{ id: 'abc123', sourceName: 'Duplex 456', annotations: [{ item: 1 }, { item: 2 }], estimateLineItemId: null };
+      const mockAnotation2 = <any>{ id: 'abc456', sourceName: null, annotations: [{ item: 1 }], estimateLineItemId: undefined };
+      const mockAnotation3 = <any>{ id: 'abc789', sourceName: undefined, annotations: [{ item: 1 }], estimateLineItemId: '' };
+      const mockAnotation4 = <any>{ id: 'abc1011', sourceName: "", annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: null};
+      const mockAnotation5 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: undefined};
+      const mockAnotation6 = <any>{ id: 'abc1415', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }], estimateLineItemId: ''};
+      const mockAnotation7 = <any>{ id: 'abc1012', sourceName: "", annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: '123' };
+      const mockAnotation8 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: '567'};
+      const mockAnotation9 = <any>{ id: 'abc1416', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }], estimateLineItemId: '8910'  };
 
-  const stateService = MockService(StateService);
+  const mockAnnotationList = [
+    mockAnotation7, mockAnotation8, mockAnotation9,
+    mockAnotation5, mockAnotation2, mockAnotation3,
+    mockAnotation6, mockAnotation4, mockAnotation1
+  ];
 
+  const annotationsApi = MockService(AnnotationsApi, {
+    annotationGroups$: of(mockAnnotationList),
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         RecommendedItemsSearchService,
-        { provide: StateService, useFactory: () => stateService },
+        { provide: AnnotationsApi, useFactory: () => annotationsApi },
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' }
       ],
     });
@@ -30,26 +46,6 @@ describe('RecommendedItemsSearchService', () => {
 
   describe('getAnnotationSourceNames()', () => {
     it('should return a sorted array of unlinked annotations by sourcename a- z and then count from state', () => {
-      const mockAnotation1 = <any>{ id: 'abc123', sourceName: 'Duplex 456', annotations: [{ item: 1 }, { item: 2 }], estimateLineItemId: null };
-      const mockAnotation2 = <any>{ id: 'abc456', sourceName: null, annotations: [{ item: 1 }], estimateLineItemId: undefined };
-      const mockAnotation3 = <any>{ id: 'abc789', sourceName: undefined, annotations: [{ item: 1 }], estimateLineItemId: '' };
-      const mockAnotation4 = <any>{ id: 'abc1011', sourceName: "", annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: null};
-      const mockAnotation5 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: undefined};
-      const mockAnotation6 = <any>{ id: 'abc1415', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }], estimateLineItemId: ''};
-      const mockAnotation7 = <any>{ id: 'abc1012', sourceName: "", annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: '123' };
-      const mockAnotation8 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: '567'};
-      const mockAnotation9 = <any>{ id: 'abc1416', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }], estimateLineItemId: '8910'  };
-
-      const mockAnnotationList = [
-        mockAnotation7, mockAnotation8, mockAnotation9,
-        mockAnotation5, mockAnotation2, mockAnotation3,
-        mockAnotation6, mockAnotation4, mockAnotation1
-      ];
-
-      const stateService = TestBed.inject(StateService);
-      stateService.annotationGroups$ = of(mockAnnotationList);
-
-
       const subject = TestBed.inject(RecommendedItemsSearchService);
       let emits = [];
 

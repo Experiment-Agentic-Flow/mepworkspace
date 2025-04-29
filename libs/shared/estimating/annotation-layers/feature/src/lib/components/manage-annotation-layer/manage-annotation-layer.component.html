@@ -1,46 +1,17 @@
-<mep-slider-panel
-  id="manageLayerSlider"
-  direction="right"
-  [canTrapFocus]="true"
-  [isFooterHidden]="false"
-  [isHeaderHidden]="false"
-  [isOpen]="isSliderOpened"
-  [panelHeight]="'calc(100% - 119px)'"
-  [panelTopPosition]="'119px'"
-  [panelWidth]="382"
-  [showCloseBtn]="true"
-  (close)="onClose()"
-  [showMepBusy]="isBusy$ | async"
->
-  <ng-template #headerTitleTemplate *transloco="let t; read: 'layersFeature.layerSection'">
-    <h2 class="title">
-      {{ t('manageLayer') }}
-    </h2>
-  </ng-template>
+<div class="manage-layer-grid-container mep-grid mep-grid-compact">
+  <mep-toolbar
+    id="manageWbsActionToolBar"
+    class="mep-toolbar-compact"
+    [toolbarItems]="toolbarItems"
+    [toolbarHeight]="'32'"
+    (actionItemClicked)="onActionItemClicked($event)"
+  >
+  </mep-toolbar>
 
-  <ng-template #panelContent>
-    <div class="manage-layer-grid-container mep-grid mep-grid-compact">
-      <mep-toolbar
-        id="manageWbsActionToolBar"
-        class="mep-toolbar-compact"
-        [toolbarItems]="toolbarItems"
-        [toolbarHeight]="32"
-        (actionItemClicked)="onActionItemClicked($event)"
-      >
-      </mep-toolbar>
+  <mep-grid id="manageLayerGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+</div>
 
-      <mep-grid id="manageLayerGrid" [gridOptions]="gridOptions"> </mep-grid>
-    </div>
-  </ng-template>
-
-  <ng-template #panelFooter *transloco="let t">
-    <button id="btnCloseManageLayer" type="button" class="theme-button-secondary cancel-button" (click)="onClose()">
-      {{ t('close') }}
-    </button>
-  </ng-template>
-</mep-slider-panel>
-
-<div *transloco="let t; read: 'layersFeature.manageLayer'">
+<ng-container *transloco="let t; read: 'layersFeature.manageLayer'">
   <dx-popup
     *ngIf="isCreateOrEditLayerPopupVisible$ | async"
     [width]="420"
@@ -59,9 +30,9 @@
   >
     <mep-new-layer [layer]="layer"></mep-new-layer>
   </dx-popup>
-</div>
+</ng-container>
 
-<div *transloco="let t; read: 'layersFeature.importLayerTemplate'">
+<ng-container *transloco="let t; read: 'layersFeature.importLayerTemplate'">
   <dx-popup
     *ngIf="isImportLayerTemplatePopupVisible$ | async"
     [width]="420"
@@ -78,4 +49,4 @@
   >
     <mep-import-layers-from-layer-template></mep-import-layers-from-layer-template>
   </dx-popup>
-</div>
+</ng-container>

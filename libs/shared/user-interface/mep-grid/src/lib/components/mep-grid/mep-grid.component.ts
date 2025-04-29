@@ -20,6 +20,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultLabelToolbarItem,
   getDefaultCustomButtonToolbarItem,
   MEPToolbarItem,
@@ -63,6 +64,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ViewChild('columnGroupingPopupTemplate') columnGroupingTemplate: TemplateRef<any>;
+  @ViewChild('itemsCountTemplate', { static: true }) itemsCountTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
   @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
@@ -84,6 +86,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isRowSelected = false;
   isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
+
+  totalItemsCount = signal(0);
+  selectedItemsCount = signal(0);
 
   private isDataGridEmpty$ = new BehaviorSubject(false);
   private isRowOrderingActive = signal(false);
@@ -159,6 +164,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isRowDirty: this.mepGridRowEditingService.isRowDirty,
       isRowEditing: this.mepGridRowEditingService.isRowEditing,
       focusLastEditedCell: this.focusLastEditedCell.bind(this),
+      deactivateReordering: () => {
+        this.isRowOrderingActive.set(false);
+      }
     });
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -277,9 +285,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
-    if (this.gridOptions.showSelectedItemsCount) {
-      this.updateSelectedItemsCountLabel(event?.selectedRowKeys?.length);
-    }
+
+    this.selectedItemsCount.set(event?.selectedRowKeys?.length)
 
     if (event?.selectedRowKeys?.length) {
       this.isRowSelected = true;
@@ -312,6 +319,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
+    
+    if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
+      this.totalItemsCount.set(event.component.getTotalSummaryValue('count'))
+    }
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
@@ -673,22 +684,14 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    const selectedItemsCount = this.dxGrid.instance.getSelectedRowKeys().length;
 
     gridToolbarItems.unshift({
-      ...defaultLabelToolbarItem,
+      ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.SELECTED_ITEMS_COUNT_ID,
-      text: `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`,
+      htmlTemplateRef: this.itemsCountTemplate,
       visible: true,
     } as MEPToolbarItem);
-  }
-
-  private updateSelectedItemsCountLabel(selectedItemsCount: number) {
-    const toolbarItems = this.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
-    const selectedItemsCountItem = toolbarItems.find((item) => item.id === this.SELECTED_ITEMS_COUNT_ID);
-    selectedItemsCountItem.text = `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`;
-    this.dxGrid.instance.option('toolbar.items', toolbarItems);
   }
 
   ngOnDestroy(): void {

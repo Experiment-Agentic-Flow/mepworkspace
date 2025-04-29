@@ -68,8 +68,8 @@
       "selectTemplate": "Select template...",
       "templateEdited": "Edited"
     },
-    "addModelTakeoffItemsCompleted": "3D Takeoff completed",
-    "addModelTakeoffItemsFailed": "3D Takeoff failed"
+    "addModelSuccessMessage": "The Takeoff Items have successfully been created",
+    "addModelFailureMessage": "Failed to create Takeoff Items"
   },
   "saveTemplate": {
     "title": "Save Template",

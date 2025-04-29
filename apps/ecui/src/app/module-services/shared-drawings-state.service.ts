@@ -1,96 +1,15 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
-import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  enableMultiSelection$: Observable<boolean> = of(false);
-  enableReordering$: Observable<boolean> = of(false);
-  userId$: Observable<string>;
-  accessToken$: Observable<string>;
-  selectedEstimateId$: Observable<string>;
-  physicalDrawings$: Observable<PhysicalDrawing[]>;
-  featureFlags$: Observable<any>;
-  selectedEstimate$: Observable<Estimate>;
-  selectedEstimateLoaded$: Observable<boolean>;
-  selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
-  selectedPhysicalDrawingId$: Observable<string>;
-  isMetric$: Observable<boolean>;
-  enableTrimbleConnectProjects$ = of(false);
-  selectedProject$ = of(undefined);
-  filesAndFolders$ = of([]);
-  documentManagerRouteLink = undefined;
-
   constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private annotationsFacade: AnnotationsFacade,
-    private estimatesFacade: EstimatesFacade,
-    private exportService: ExportService,
-    private router: Router,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
-    this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.accessToken$ = this.mepAuthenticateFacade.token$;
-
-    let estimateId = this.router.getCurrentNavigation()?.extractedUrl?.queryParams?.estimateId;
-    this.selectedEstimateId$ = estimateId ? of(estimateId) : this.estimatesFacade.selectedEstimateId$;
-
-    this.selectedEstimate$ = estimateId
-      ? this.estimatesFacade.allEstimates$.pipe(
-          map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
-        )
-      : this.estimatesFacade.selectedEstimate$;
-
-    this.featureFlags$ = this.featureFlagsApi.featureFlagData$;
-    this.isMetric$ = of(false);
-  }
-
-  canDeleteDrawing(id: string): Observable<boolean> {
-    return of(false);
-  }
-
-  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
-  }
-
-  clearSession() {
-    this.mepAuthenticateFacade.clearSession();
-  }
-
-  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
-    return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 
   updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
     // this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
    }
-
-  saveEstimate(estimate: MEPEstimateDto) {
-    // this.estimatesFacade.updateEstimate(estimate);
-  }
-
-  selectEstimate(id: string) {
-    //this.estimatesFacade.loadEstimate(id);
-  }
-
-  selectPhysicalDrawing(drawingId: string) {
-    // this.estimatesFacade.selectPhysicalDrawing(drawingId);
-  }
-
-  getProject(projectId: string) {
-    console.warn(`getProject(${projectId}) is not implemented`);
-  }
-
-  getFilesAndFolders() {
-    console.warn('getFilesAndFolders is not implemented');
-  }
 }

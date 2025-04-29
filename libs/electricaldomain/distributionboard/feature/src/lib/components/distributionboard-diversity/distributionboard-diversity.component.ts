@@ -1,16 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
-
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
-import { BoardDiversityOptions, Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BoardDiversityOptions, Diversity, DiversityBreakdownByPhaseOptions, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-db-diversity',
@@ -310,6 +309,16 @@ export class DistributionboardDiversityComponent {
       return true;
     }
     return false;
+  }
+
+  showDiversityLabel(diversityMode: DiversityMode, diversityBreakdownByPhaseOptions: DiversityBreakdownByPhaseOptions | undefined) {
+    if (!diversityBreakdownByPhaseOptions) {
+      return false;
+    }
+
+    return Object.values(diversityBreakdownByPhaseOptions).some(
+      phaseOption => phaseOption && this.showL1L2L3(diversityMode, phaseOption)
+    );
   }
 
   setManualDiversityForL1L2L3(diversityValue: number): void {

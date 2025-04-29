@@ -3,7 +3,7 @@ import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, take } from 'rxjs';
 import {
   ActionType,
   DownloadFilesData,
@@ -14,8 +14,9 @@ import {
   ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import {
+  DownloadService,
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -24,6 +25,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { MockService } from 'ng-mocks';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('ProductPopupComponent', () => {
   let component: ProductPopupComponent;
@@ -36,8 +38,14 @@ describe('ProductPopupComponent', () => {
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
   let licenseFacade: LicenseFacade;
+  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
 
   beforeEach(() => {
+    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
+      isVisible: false,
+      screenType: '',
+    });
+
     const mockPopupService = {
       data: new Subject<ProductDetails>(),
       switchPopup: jest.fn(),
@@ -55,6 +63,7 @@ describe('ProductPopupComponent', () => {
       openHistoryTab: {
         next: jest.fn(),
       },
+      challenge: new Subject<string>(),
     };
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
@@ -96,6 +105,8 @@ describe('ProductPopupComponent', () => {
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        { provide: ENVIRONMENT_TYPE, useValue: 'dev' }, 
+        DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -111,6 +122,7 @@ describe('ProductPopupComponent', () => {
     guestTermsFacade = TestBed.inject(Vendorweb3dGuestTermsFacade);
     guestTermsService = TestBed.inject(GuestTermsService);
     licenseFacade = TestBed.inject(LicenseFacade);
+    fixture.detectChanges();
   });
 
   afterEach(() => {
@@ -211,6 +223,15 @@ describe('ProductPopupComponent', () => {
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
       component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      const mockElement = {
+        verify: jest.fn(),
+        reset: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
       component.ngOnInit();
       downloadFilesService.downloadFilesInit.next({
         screenType: DownloadScreenType.ProductPopup,
@@ -219,7 +240,8 @@ describe('ProductPopupComponent', () => {
 
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
-        DownloadScreenType.ProductPopup
+        DownloadScreenType.ProductPopup,
+        component.altchaWidget
       );
     });
 
@@ -236,6 +258,7 @@ describe('ProductPopupComponent', () => {
     it('should initiate file download and call hideRoutePopupResolver', () => {
       component.hasExtendedAccess = true;
       const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
@@ -371,6 +394,50 @@ describe('ProductPopupComponent', () => {
     expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
   });
 
+  it('should set altcha status and challenge id when captcha verified', () => {
+    const mockElement = {
+      verify: jest.fn(),
+      reset: jest.fn(),
+    };
+
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
+
+    const mockEvent = new CustomEvent('altchaComplete', {
+      detail: {
+        state: 'verified',
+      },
+    });
+
+    component.initiateFileDownload();
+    component.onAltchaComplete(mockEvent);
+
+    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
+  });
+
+  it('should reset capthca when captha unverified', () => {
+    const mockElement = {
+      verify: jest.fn(),
+      reset: jest.fn(),
+    };
+
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
+
+    const mockEvent = new CustomEvent('altchaComplete', {
+      detail: {
+        state: 'unverified',
+        payload: 'payload',
+      },
+    });
+
+    component.onAltchaComplete(mockEvent);
+
+    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
+  });
+
   it('should update showToastNotification to false', () => {
     component.showToastNotification = true;
 
@@ -395,5 +462,28 @@ describe('ProductPopupComponent', () => {
     });
 
     expect(component.downloading).toBe(false);
+  });
+
+  describe('isAltchaStatusVisible$', () => {
+    it('should emit true when screenType is ProductView and isVisible is true', () => {
+      altchaVisibilitySubject.next({
+        isVisible: true,
+        screenType: DownloadScreenType.ProductPopup,
+      });
+      component.ngOnInit();
+      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+
+    it('should emit false when screenType is missing and isVisible is false', () => {
+      altchaVisibilitySubject.next({
+        isVisible: false,
+        screenType: null,
+      });
+      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(false);
+      });
+    });
   });
 });

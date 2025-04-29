@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -30,10 +30,11 @@ import {
   CanvasTooltipInfo,
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
-  LeftNavigationType,
+  LeftCanvasPanelType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
+  RightCanvasPanelData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -354,10 +355,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.selectAnnotationsByTakeoffIds(['1', '2']);
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false })
+      subject.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false, drawingId: 'drawing-id' });
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
+        SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({
+          takeoffIds: ['1', '2'],
+          isExternal: false,
+          drawingId: 'drawing-id',
+        })
       );
     });
   });
@@ -410,21 +414,26 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('getExistingCounts', () => {
     it('should dispatch action to get existing counts and return the result', async () => {
       const store = TestBed.inject(Store);
-      const actionsSubject = new Subject<any>();
-      actions$ = actionsSubject.asObservable();
-      const expectedResult = { counts: [{ centerX: 5 }] } as { counts: Count[] };
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      actions$ = new Subject();
+
       const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
-      jest
-        .spyOn(store, 'dispatch')
-        .mockImplementation((arg) => SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }))
-        .mockImplementation(() => {
-          actionsSubject.next(SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts(expectedResult));
-        });
+
+      const expectedCounts = [{ centerX: 5 }] as Count[];
+
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const resultPromise = subject.getExistingCounts(countableAnnotations);
 
-      const result = await subject.getExistingCounts(countableAnnotations);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations })
+      );
+      (actions$ as Subject<any>).next(
+        SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts({ counts: expectedCounts })
+      );
 
-      expect(result).toEqual(expectedResult.counts);
+      const result = await resultPromise;
+
+      expect(result).toEqual(expectedCounts);
     });
   });
 
@@ -667,7 +676,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
       );
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
@@ -701,7 +710,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
       );
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
@@ -1740,24 +1749,100 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('toggleLeftNavigation()', () => {
+  describe('toggleLeftCanvasPanel()', () => {
     it('should reset left navigation context for the same value', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.Drawings });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
     });
 
     it('should set left navigation context for different value', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.Drawings });
+    });
+  });
+
+  describe('setRightCanvasPanel()', () => {
+    it('should set right canvas panel', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const panelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+      const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
+
+      facade.setRightCanvasPanel(panelData);
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(facade.rightCanvasPanelData()).toEqual(panelData);
+    });
+  });
+
+  describe('closeRightCanvasPanel()', () => {
+    it('should close right canvas panel', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+      const id = 'test-panel';
+      facade.setRightCanvasPanel(initialPanelData);
+      const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
+
+      facade.closeRightCanvasPanel(id);
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(facade.rightCanvasPanelData()).toBeUndefined();
+    });
+
+    it('should close right canvas panel without id', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+      facade.setRightCanvasPanel(initialPanelData);
+      const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
+
+      facade.closeRightCanvasPanel();
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(facade.rightCanvasPanelData()).toBeUndefined();
+    });
+
+    it('should not close right canvas panel if the id does not match', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+      const id = 'test-panel-wrong';
+      facade.setRightCanvasPanel(initialPanelData);
+      const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
+
+      facade.closeRightCanvasPanel(id);
+
+      expect(facade.rightCanvasPanelData()).toBe(initialPanelData);
     });
   });
 });

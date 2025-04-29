@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from 'apps/analytics-portal/src/environments/environment';
+import { environment } from '../../environments/environment';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { map, publishReplay, refCount } from 'rxjs/operators';
 import { RegionalFiltersViewModel } from '../models/regional-filters-view-model';

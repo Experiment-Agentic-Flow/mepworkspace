@@ -249,6 +249,15 @@ namespace liveCount_e2e.Helper
       Assert.Equal(noteData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
+    public void PenToolAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string transparency)
+    {
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(commonAnnotationData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+    }
+
     public void PointPropertiesAssertHelper(CommonAnnotationData commonAnnotationData)
     {
       Assert.Equal(commonAnnotationData.pointStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointStyleField());

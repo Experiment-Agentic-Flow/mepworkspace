@@ -73,15 +73,15 @@ import { ChooseCompanyComponent } from './shared/profile/choose-company/choose-c
 import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
-import { dataSharingConfig } from 'apps/analytics-portal/src/app/module-configs/data-sharing.config';
+import { dataSharingConfig } from './module-configs/data-sharing.config';
 import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing-wrapper.component';
 import { AlertsComponent } from './alerts/alerts.component';
-import { SortAlerts } from 'apps/analytics-portal/src/app/pipes/sort-alerts.pipe';
+import { SortAlerts } from './pipes/sort-alerts.pipe';
 import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component';
 import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-report.component';
-import { ForecastComponent } from './forecast/forecast.component';
-import { ForecastSelectionComponent } from './forecast/selection/forecast-selection.component';
-import { ForecastReportComponent } from './forecast/report/forecast-report.component';
+// import { ForecastComponent } from './forecast/forecast.component';
+// import { ForecastSelectionComponent } from './forecast/selection/forecast-selection.component';
+// import { ForecastReportComponent } from './forecast/report/forecast-report.component';
 import { ContractorReportsComponent } from './reports/contractor-reports.component';
 import { CustomerSelectComponent } from './reports/contractor/customer-select.component';
 
@@ -120,10 +120,10 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     DataSharingWrapperComponent,
     AlertsComponent,
     AlertSetupComponent,
-    AlertsReportComponent,
-    ForecastComponent,
-    ForecastSelectionComponent,
-    ForecastReportComponent,
+    AlertsReportComponent
+    // ForecastComponent,
+    // ForecastSelectionComponent,
+    // ForecastReportComponent,
   ],
   imports: [
     AccordionModule.forRoot(),

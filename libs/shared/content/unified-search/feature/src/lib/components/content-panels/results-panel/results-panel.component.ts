@@ -8,6 +8,8 @@ import {
   SearchFacade,
   SearchFilterFacade,
   SearchProviderFacade,
+  ResultFilterFacade,
+  ResultFilterCategory,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SearchResultOptions } from './results-panel.options';
@@ -36,6 +38,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     private searchProviderFacade: SearchProviderFacade,
     private searchFilterFacade: SearchFilterFacade,
     private searchFacade: SearchFacade,
+    private resultFilterFacade: ResultFilterFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -112,6 +115,31 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         }
       });
 
+    
+      combineLatest([this.resultFilterFacade.filterCategories$, this.resultFilterFacade.selectedFilterCategories$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([filterCategories, selectFilterCategories]) => {
+        component.filterCategories = filterCategories.map((filterCategory) => ({
+          filterKey: filterCategory.filterKey,
+          filterTitle: filterCategory.filterTitle,
+          filterItems: filterCategory.filterItems.map((filterItem) =>
+            this.setFilterItems(selectFilterCategories, filterCategory.filterTitle, filterItem)
+          ),
+        }));
+      });
+
+    this.resultFilterFacade.selectedFilterCategories$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((selectedFilterCategories) => {
+      component.selectedFilterCategories = selectedFilterCategories;
+    });
+
+    this.resultFilterFacade.isResultFiltersLoading$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((isResultFiltersLoading) => {
+      component.resultFilterCategoriesLoading = isResultFiltersLoading;
+    });
+
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(takeUntil(this.componentSubscriptionActive), withLatestFrom(this.searchFacade.pageSize$))
       .subscribe(([provider, currentPageSize]) => {
@@ -162,6 +190,11 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
+    component.resultFiltersApplied.pipe(takeUntil(this.unsubscribe))
+    .subscribe((filterCategories) => {
+      this.resultFilterFacade.resultFiltersApplied(filterCategories);
+    });
+
     component.pageChanged
       .pipe(
         takeUntil(this.componentSubscriptionActive),
@@ -188,6 +221,14 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
   componentBeforeInit() {
     this.componentSubscriptionActive = new Subject<void>();
+  }
+
+  private setFilterItems(selectFilterCategories: ResultFilterCategory[], filterTitle: string, filterItem: string) {
+    const selectedFilter = selectFilterCategories.find((selectedFilter) => selectedFilter.filterTitle === filterTitle);
+    if (!selectedFilter) {
+      return { description: filterItem, isSelected: false };
+    }
+    return { description: filterItem, isSelected: selectedFilter.filterItems.includes(filterItem) };
   }
 
   ngOnDestroy() {

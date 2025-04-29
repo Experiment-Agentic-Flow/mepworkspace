@@ -29,6 +29,9 @@ import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('TakeoffContainerComponent', () => {
   let annotationsApi: AnnotationsApi;
@@ -41,6 +44,7 @@ describe('TakeoffContainerComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(async () => {
     const newItem = {
@@ -107,8 +111,15 @@ describe('TakeoffContainerComponent', () => {
 
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
       isDrawingSelected$: of(true),
+      show3DView$: of(true),
+      set3DView: jest.fn(),
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
+
+    drawingsApi = MockService(DrawingsApi, {
+      scaleChangeRequested$: new Subject<({ changeScaleRequest: { scale: Scale, drawing: Drawing, scaleMultiplier: number } })>(),
+      setScaleOnDrawing: jest.fn(),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -136,6 +147,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -500,17 +512,17 @@ describe('TakeoffContainerComponent', () => {
     expect(component.showIframeHider).toBeTruthy();
   });
 
-  it('should set show3DViewer to false when isDrawingSelected is true', () => {
+  it('should set show3DView to false when isDrawingSelected is true', () => {
     createComponent();
     component.ngOnInit();
-    expect(component.show3DViewer).toBeFalse();
+    expect(component.show3DView).toBeFalse();
   });
-  it('should set show3DViewer to true when isDrawingSelected is false', () => {
+  it('should set show3DView to true when isDrawingSelected is false', () => {
     createComponent();
     quantityTakeoffManagerFacade.isDrawingSelected$ = of(false);
     component.ngOnInit();
     fixture.detectChanges();
-    expect(component.show3DViewer).toBeTrue();
+    expect(component.show3DView).toBeTrue();
   });
 
   it('should dispatch clearSelection action on ngOnDestroy', () => {
@@ -519,19 +531,42 @@ describe('TakeoffContainerComponent', () => {
     expect(quantityTakeoffManagerFacade.clearDrawingSelection).toHaveBeenCalled();
   });
 
-  it('should toggle from 2D to 3D view', () => {
-    createComponent();
-    component.show3DViewer = false;
-    component.floatingButtonClicked();
-    expect(component.show3DViewer).toBeTrue();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
+  describe('scaleChangeRequested$', () => {
+    it('should call setScaleOnDrawing() method method from drawingsApi', () => {
+      const scaleChangeRequestData = {
+        changeScaleRequest: {
+          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
+          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          scaleMultiplier: 2,
+        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+      };
+
+      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
+      }>;
+
+      createComponent();
+
+      scaleChangeRequested$.next(scaleChangeRequestData);
+
+      expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
+        scaleChangeRequestData.changeScaleRequest.scale,
+        scaleChangeRequestData.changeScaleRequest.drawing,
+        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
+      );
+    });
   });
 
-  it('should toggle from 3D to 2D view', () => {
-    createComponent();
-    component.show3DViewer = true;
-    component.floatingButtonClicked();
-    expect(component.show3DViewer).toBeFalse();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
+  describe('show3DView$', () => {
+    it('should return false when show3DView is false', () => {
+      quantityTakeoffManagerFacade.show3DView$ = of(false);
+
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.show3DView).toBeFalsy();
+    });
   });
+    
+
 });

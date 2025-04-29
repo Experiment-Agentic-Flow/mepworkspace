@@ -1,10 +1,13 @@
 {
-    "columnOptions":{
-      "columnOptions": "Options de colonne",
-      "description": "Faites glisser ou bascule les colonnes pour changer leur visibilité et leur commande. Les modifications ne sont pas apportées tant que vous les appliquez.",
-      "visibleSectionHeader": "Visible",
-      "hiddenSectionHeader": "Caché",
+    "manageProperty":{
+      "managePropertiesColumns": "Gérer les propriétés et les colonnes",
+      "description": "Activez et désactivez les propriétés, ou réorganisez et masquez les colonnes. Les propriétés actives sont représentées par des colonnes dans votre gestionnaire de métrés.",
+      "activeSectionHeader": "Actif",
+      "inactiveSectionHeader": "Inactif",
+      "activateInstruction":"Réorganisez les colonnes de propriété et masquez toute colonne de la vue.",
       "cancel": "Annuler",
-      "applyChanges": "Appliquer les modifications"
+      "applyChanges": "Appliquer les modifications",
+      "questionMarkTooltipMessage": "Les propriétés sont affichées sous forme de colonnes dans votre métré. Il est recommandé de n'activer que les propriétés nécessaires pour réduire la charge du serveur et améliorer les performances.",
+      "hideColumn": "Masquer la colonne"
     }
 }

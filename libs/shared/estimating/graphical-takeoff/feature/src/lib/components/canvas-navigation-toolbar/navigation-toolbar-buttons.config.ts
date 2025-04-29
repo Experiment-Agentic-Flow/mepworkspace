@@ -5,7 +5,7 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftNavigationType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftCanvasPanelType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -53,6 +53,7 @@ export class NavigationToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.select')),
     icon$: of({ svgSrc: this.assetPath('select.svg') }),
     dataTestId: 'canvasToolSelect',
+    dataProductId: 'selectToolbarButton',
     keyboardShortcut: {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.select)),
       description: this.translocoService.translate('takeoff.footer.select'),
@@ -68,6 +69,7 @@ export class NavigationToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.pan')),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     dataTestId: 'canvasToolPan',
+    dataProductId: 'panToolbarButton',
     keyboardShortcut: {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.pan)),
       description: this.translocoService.translate('takeoff.footer.pan'),
@@ -83,6 +85,7 @@ export class NavigationToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.zoomIn')),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
     dataTestId: 'canvasToolZoomIn',
+    dataProductId: 'zoomInToolbarButton',
   };
 
   readonly zoomOut: ToolbarButtonData = {
@@ -94,6 +97,7 @@ export class NavigationToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.zoomOut')),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     dataTestId: 'canvasToolZoomOut',
+    dataProductId: 'zoomOutToolbarButton',
   };
 
   readonly actualSize: ToolbarButtonData = {
@@ -105,6 +109,7 @@ export class NavigationToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.actualSize')),
     icon$: of({ svgSrc: this.assetPath('actual-size.svg') }),
     dataTestId: 'canvasToolZoomActualSize',
+    dataProductId: 'actualSizeToolbarButton',
   };
 
   readonly fitToWindow: ToolbarButtonData = {
@@ -116,6 +121,7 @@ export class NavigationToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.fitToWindow')),
     icon$: of({ svgSrc: this.assetPath('fitToWindow.svg') }),
     dataTestId: 'canvasToolFitToWindow',
+    dataProductId: 'fitToWindowToolbarButton',
     keyboardShortcut: {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.fitToWindow)),
       description: this.translocoService.translate('takeoff.footer.fitToWindow'),
@@ -154,6 +160,7 @@ export class NavigationToolbarButtonsConfig {
     ),
     icon$: of({ svgSrc: this.assetPath('rotate-left.svg') }),
     dataTestId: 'rotateDrawingLeft',
+    dataProductId: 'rotateDrawingLeftToolbarButton',
   };
 
   readonly rotateDrawingRight: ToolbarButtonData = {
@@ -173,47 +180,51 @@ export class NavigationToolbarButtonsConfig {
     ),
     icon$: of({ svgSrc: this.assetPath('rotate-right.svg') }),
     dataTestId: 'rotateDrawingRight',
+    dataProductId: 'rotateDrawingRightToolbarButton',
   };
 
   readonly drawingsPanel: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
     },
     isActive$: toObservable(
-      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Drawings)
+      computed(() => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.Drawings)
     ),
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings')),
     icon$: of({ svgSrc: this.assetPath('select-drawings.svg') }),
     dataTestId: 'drawingsList',
+    dataProductId: 'drawingsPanelToolbarButton',
   };
 
   readonly viewsPanel: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Views });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Views });
     },
     isActive$: toObservable(
-      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Views)
+      computed(() => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.Views)
     ),
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.views.views')),
     icon$: of({ svgSrc: this.assetPath('views.svg') }),
     dataTestId: 'views',
+    dataProductId: 'viewsPanelToolbarButton',
   };
 
   readonly annotationFiltersPanel: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.AnnotationFilters });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.AnnotationFilters });
     },
     isActive$: toObservable(
       computed(
-        () => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.AnnotationFilters
+        () => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.AnnotationFilters
       )
     ),
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.filters.annotationFilters')),
     icon$: of({ svgSrc: this.assetPath('filter.svg') }),
     dataTestId: 'filterAnnotations',
+    dataProductId: 'annotationFiltersPanelToolbarButton',
   };
 
   private assetPath(fileName: string) {

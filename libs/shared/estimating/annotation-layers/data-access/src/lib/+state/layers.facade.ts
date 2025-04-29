@@ -1,5 +1,5 @@
 import { effect, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   LayerTemplateToCreate,
@@ -23,7 +23,8 @@ export class LayersFacade {
   activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
   layers$ = this.store.pipe(select(layersQuery.getAllSortedLayers));
   isCreateOrEditLayerPopupVisible$ = this.store.select(layersQuery.isCreateOrEditLayerPopupVisible);
-  isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
+  isManageLayersVisible = this.store.selectSignal(layersQuery.isManageLayersVisible);
+  isManageLayersVisible$ = toObservable(this.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
   isBusy$ = this.store.select(layersQuery.isBusy);
   IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);
@@ -46,6 +47,10 @@ export class LayersFacade {
     private defaultLayersProvider: DefaultLayersProvider,
     private annotationStylesApi: AnnotationStylesApi
   ) {
+    this.createDefaultLayerTemplates();
+  }
+
+  private createDefaultLayerTemplates() {
     effect(
       async () => {
         const licenseAccountId = this.licenseApi.licenseAccountId();
@@ -74,10 +79,22 @@ export class LayersFacade {
           return;
         }
 
-        const layerTemplatesWithMappedStyles = this.mapStyleIdsToLayers(companyStyles, defaultLayerTemplates);
+        defaultLayerTemplates.forEach((template) => {
+          const layerTemplateToCreate = {
+            ...template,
+            layers: template.layers.map((layer) => {
+              const style = companyStyles.find((style) => style.name === layer.nodeName);
+              return {
+                ...layer,
+                metadata: {
+                  ...layer.metadata,
+                  styleReferenceId: style.id,
+                },
+              };
+            }),
+          };
 
-        layerTemplatesWithMappedStyles.forEach((layerTemplate) => {
-          this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplate }));
+          this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate }));
         });
       },
       { allowSignalWrites: true }
@@ -149,26 +166,5 @@ export class LayersFacade {
 
   importLayersFromLayerTemplate(layersToImport: LayerToImport[]) {
     this.store.dispatch(LayersActions.importLayersFromLayerTemplate({ layersToImport }));
-  }
-
-  private mapStyleIdsToLayers(
-    companyStyles: Style[],
-    defaultLayerTemplatesByRegion: LayerTemplateToCreate[]
-  ): LayerTemplateToCreate[] {
-    return defaultLayerTemplatesByRegion.map((template) => ({
-      ...template,
-      layers: template.layers.map((layerNode) => {
-        const style = companyStyles.find((style) => style.name === layerNode.nodeName);
-        return style
-          ? {
-              ...layerNode,
-              metadata: {
-                ...layerNode.metadata,
-                styleReferenceId: style.id,
-              },
-            }
-          : layerNode;
-      }),
-    }));
   }
 }

@@ -50,6 +50,7 @@
       "@hcworkspace/ecui/shared/cost-types/feature": ["libs/ecui/shared/cost-types/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/data-access": ["libs/ecui/shared/estimates/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/feature": ["libs/ecui/shared/estimates/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/estimates/model": ["libs/ecui/shared/estimates/model/src/index.ts"],
       "@hcworkspace/ecui/shared/formula-engine/data-access": [
         "libs/ecui/shared/formula-engine/data-access/src/index.ts"
       ],
@@ -203,6 +204,7 @@
       "@hcworkspace/hcui/takeoff/hvac/feature": ["libs/hcui/takeoff/hvac/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/data-access": ["libs/hcui/takeoff/library/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/orchestrator/api": ["libs/hcui/takeoff/orchestrator/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/recommended/feature": ["libs/hcui/takeoff/recommended/feature/src/index.ts"],
@@ -510,6 +512,9 @@
       "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": [
         "libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access": [
+        "libs/shared/estimating/graphical-takeoff-settings/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
         "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
       ],
@@ -554,6 +559,7 @@
       "@hcworkspace/shared/estimating/user-interface/content": [
         "libs/shared/estimating/user-interface/content/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/user-interface/directives": ["libs/shared/estimating/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/estimating/user-interface/industry-toolbar": [
         "libs/shared/estimating/user-interface/industry-toolbar/src/index.ts"
       ],
@@ -606,6 +612,7 @@
       "@hcworkspace/shared/platform/terms-of-service/tokens": ["libs/shared/platform/terms-of-service/tokens.ts"],
       "@hcworkspace/shared/platform/terms-of-service/ui": ["libs/shared/platform/terms-of-service/ui/src/index.ts"],
       "@hcworkspace/shared/platform/tokens": ["libs/shared/platform/tokens.ts"],
+      "@hcworkspace/shared/platform/user-settings/api": ["libs/shared/platform/user-settings/api/src/index.ts"],
       "@hcworkspace/shared/platform/user-settings-data-access": [
         "libs/shared/platform/user-settings/data-access/src/index.ts"
       ],
@@ -640,6 +647,9 @@
       "@hcworkspace/shared/user-interface/mep-last-edit": ["libs/shared/user-interface/mep-last-edit/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
         "libs/shared/user-interface/mep-navigation-breadcrumbs/src/index.ts"
+      ],
+      "@hcworkspace/shared/user-interface/mep-no-data-placeholder": [
+        "libs/shared/user-interface/mep-no-data-placeholder/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-notification-card": [
         "libs/shared/user-interface/mep-notification-card/src/index.ts"
@@ -751,6 +761,7 @@
       "electricaldomain-common-directives": ["libs/electricaldomain/common/directives/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],
+      "wijmo-validator": ["wijmo-license-validator.ts"],
       "electricaldomain/common/components/device": ["libs/electricaldomain/common/components/device/src/index.ts"],
       "electricaldomain/common/components/page-not-found": [
         "libs/electricaldomain/common/components/page-not-found/src/index.ts"
