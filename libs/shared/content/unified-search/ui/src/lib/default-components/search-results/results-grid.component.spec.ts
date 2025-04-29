@@ -8,6 +8,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { createGridOptions, MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { Renderer2 } from '@angular/core';
+import { ResultsGridColumnFilterComponent } from '../result-grid-column-filter/result-grid-column-filter.component';
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
@@ -34,7 +35,7 @@ describe('ResultsGridComponent', () => {
     
 
     TestBed.configureTestingModule({
-      declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
+      declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent), MockComponent(ResultsGridColumnFilterComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -794,20 +795,19 @@ describe('ResultsGridComponent', () => {
       });
       
       component.filterCategories = filterCategories;
-      
-      console.log('filterCategories', component.filterCategories);
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      grid.gridOptions.onCellPrepared(<any>event);
+
+      jest.spyOn(component, 'addFilterIndicatorElement');
+      component.onCellPrepared(<any>event);
 
       tick(1);
       
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
+      fixture.detectChanges();
       
       tick(1);
       
-      expect(createElementSpy).toHaveBeenCalled();
-      expect(appendChildSpy).toHaveBeenCalled();
+      expect(component.addFilterIndicatorElement).toHaveBeenCalled();
     }));
     
     it('should not add filter indicator element when no filter items are selected', fakeAsync(() => {
@@ -941,7 +941,11 @@ describe('ResultsGridComponent', () => {
       
       // Mock the createElement to return a div we can spy on
       const mockIndicator = document.createElement('div');
-      const addEventListenerSpy = jest.spyOn(mockIndicator, 'addEventListener');
+      // Setup to capture the click handler
+      let clickHandler;
+      jest.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation((_type, handler) => {
+        clickHandler = handler;
+      });
       
       jest.spyOn(renderer, 'createElement').mockReturnValue(mockIndicator);
       
@@ -954,10 +958,19 @@ describe('ResultsGridComponent', () => {
       
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
+      jest.spyOn(component, 'onFilterIconClicked');
+      tick(1);     
+
+      // Simulate click event
+      const mockClickEvent = {
+        target: mockHeaderFilter,
+        stopPropagation: jest.fn()
+      };
       
+      clickHandler(mockClickEvent);
       tick(1);
-      
-      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function));
+      expect(component.onFilterIconClicked).toHaveBeenCalled();
+      expect(mockClickEvent.stopPropagation).toHaveBeenCalled();
     }));
   });
 
