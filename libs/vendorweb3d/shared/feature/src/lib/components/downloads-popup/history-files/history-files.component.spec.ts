@@ -86,6 +86,12 @@ describe('HistoryFilesComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith('1');
   });
 
+  it('should emit the report fitting issues file ID', () => {
+    const emitSpy = jest.spyOn(component.reportFittingIssues, 'emit');
+    component.onReportFittingIssues(rowClickEvent);
+    expect(emitSpy).toHaveBeenCalledWith('1');
+  });
+
   it('should handle selection correctly when adding a file', () => {
     jest.spyOn(component, 'handleSelection');
     component.onAdd(rowClickEvent);

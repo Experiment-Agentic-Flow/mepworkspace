@@ -39,6 +39,7 @@ describe('DownloadsPopupComponent', () => {
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
   let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
+  let storeStub: Partial<jest.Mocked<Store>>;
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
@@ -82,14 +83,15 @@ describe('DownloadsPopupComponent', () => {
       removeDownload: jest.fn(),
       clearDownloadsList: jest.fn(),
       addDownloads: jest.fn(),
+      reportFittingIssueProductInfo: jest.fn(),
       downloadCSV: jest.fn(),
       loadDownloadHistory: jest.fn(),
       clearDownloadCSV: jest.fn(),
       clearDownloadsHistory: jest.fn(),
     };
 
-    const storeStub = {
-      select() {},
+    storeStub = {
+      select: jest.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -377,7 +379,7 @@ describe('DownloadsPopupComponent', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.DownloadPopup, filesIds: [] });
       expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
-      expect(component.toastConfig).toBeUndefined();
+      expect(component.toastConfig).toEqual({});
     });
 
     it('should handle browser not supported error', () => {
@@ -569,6 +571,52 @@ describe('DownloadsPopupComponent', () => {
       component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
         expect(value).toBe(false);
       });
+    });
+  });
+
+  describe('reportFittingIssue', () => {
+    it('should open the report fitting issue popup', () => {
+      component.historyFiles = [
+        {
+          id: '1itm',
+          fileName: 'file1',
+          fileType: 'itm',
+          image: '',
+          productId: 2,
+          downloadedAt: '',
+          isUpdateAvailable: true,
+        },
+        {
+          id: '2itm',
+          fileName: 'file2',
+          fileType: 'itm',
+          image: '',
+          productId: 2,
+          downloadedAt: '',
+          isUpdateAvailable: true,
+        },
+      ];
+
+      component.openReportFittingIssuesPopup('2itm');
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
+      expect(downloadFilesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm');
+    });
+
+    it('should display toast when report fitting issue success', () => {
+      const mockSelect$ = of(true);
+      jest.spyOn(storeStub, 'select').mockReturnValue(mockSelect$);
+
+      component.ngOnInit();
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.ReportFittingIssues);
+      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+        ActionType.ReportFittingIssue,
+        null,
+        '700px',
+        true
+      );
+      expect(component.showToastNotification).toBe(true);
     });
   });
 });
