@@ -71,7 +71,7 @@ export class LoginOrchestrationEffects {
       ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        this.estimatesFacade.clearEstimatesState();
+        this.clearCustomerData();
         return LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType });
       })
     )
@@ -162,4 +162,9 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
+
+ private clearCustomerData(){
+    this.estimatesFacade.clearEstimatesState();
+  }
+
 }
