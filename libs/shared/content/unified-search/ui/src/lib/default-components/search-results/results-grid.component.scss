@@ -11,6 +11,9 @@
 }
 
 ::ng-deep #resultsView .dx-datagrid {
+  td[role="columnheader"]{
+    padding-right: 7px;
+  }
   .dx-header-filter-indicator {
     display: inline-block;
     padding-top: 13px;
