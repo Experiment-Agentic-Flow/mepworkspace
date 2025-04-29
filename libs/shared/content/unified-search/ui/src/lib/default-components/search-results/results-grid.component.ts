@@ -1,9 +1,8 @@
 import {
   Component,
-  effect,
   EventEmitter,
-  input,
   Input,
+  OnDestroy,
   OnInit,
   Output,
   Renderer2,
@@ -20,8 +19,8 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject } from 'rxjs';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
@@ -34,7 +33,7 @@ import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search
   styleUrls: ['./results-grid.component.scss'],
   standalone: false
 })
-export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit {
+export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
@@ -64,9 +63,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
   @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
-  
-
-
+  private readonly unsubscribe$ = new Subject<void>();
   private filterCategoriesSubject = new BehaviorSubject<Array<ResultFilterCategory>>([]);
   enableCustomFilterPanel = false;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
@@ -244,12 +241,22 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         old?.parentNode.replaceChild(newEl, old);
 
         this.filterCategoriesSubject.pipe(
-          filter((filterCategories) => filterCategories.length > 0),
-          
+          takeUntil(this.unsubscribe$)
         ).subscribe((filterCategories) => {
           const filterCategory = filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
-          if (newEl?.parentNode && filterCategory?.filterItems?.some((item) => item.isSelected)) {
-            this.addFilterIndicatorElement(newEl.parentNode, e.column.customFilterKey);
+          if (newEl?.parentNode) {
+            // Remove the old filter indicator element if it exists
+            const oldIndicator = newEl.parentNode.querySelector('.filter-indicator');
+            if (oldIndicator) {
+              oldIndicator.remove();
+            }
+           
+            //check if the filter category is selected and add the filter indicator element accordingly
+            if (filterCategory && filterCategory.filterItems.some((item) => item.isSelected)) {
+              // Add the filter indicator element to the parent element 
+              this.addFilterIndicatorElement(newEl.parentNode, e.column.customFilterKey);
+            }
+
           }
         });
         
@@ -359,5 +366,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     if (!this.showBeginYourSearchImage) {
       this.componentBusyChange.emit(isBusy);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
