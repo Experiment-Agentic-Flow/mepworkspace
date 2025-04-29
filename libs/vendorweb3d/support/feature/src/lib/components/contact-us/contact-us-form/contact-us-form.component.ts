@@ -5,6 +5,7 @@ import { ContactUsService } from '../../../services/contact-us/contact-us.servic
 import { ContactUs } from '@hcworkspace/vendorweb3d/support/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Location } from '@angular/common';
+import { ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-contact-us-form',
@@ -45,11 +46,12 @@ export class ContactUsFormComponent implements OnInit {
     private formBuilder: FormBuilder,
     private contactUsService: ContactUsService,
     private toastService: MepToastService,
-    private location: Location
+    private location: Location,
+    private challengeService: ChallengeService
   ) {}
 
   ngOnInit() {
-    this.challengeUrl = this.contactUsService.getChallengeUrl();
+    this.challengeUrl = this.challengeService.getChallengeUrl();
     this.contactUsForm = this.formBuilder.group({
       fullName: ['', [Validators.required, Validators.maxLength(128)]],
       email: ['', [Validators.required, Validators.maxLength(256), Validators.pattern(EMAIL_PATTERN)]],
