@@ -13,7 +13,11 @@ import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/take
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { ChangeDetectorRef } from '@angular/core';
 import { of, Subject, take } from 'rxjs';
-import { OriginType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -31,7 +35,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -126,7 +130,7 @@ describe(TakeoffItemGridComponent.name, () => {
           versionId: '1',
         },
       ]),
-    }
+    };
     toastService = {
       success: jest.fn(),
       error: jest.fn(),
@@ -195,12 +199,12 @@ describe(TakeoffItemGridComponent.name, () => {
       });
 
       describe('models$', () => {
-        it('should call getPsetDefinitions and update inactiveColumnsList when models are available', () => {
+        it('should call getPsetDefinitions and update inactiveColumnsList when models are available and should convert every model properties to info array', () => {
           // Arrange
           const mockModels = [
-            { id: 'model1', connectFileId: '1001' },
-            { id: 'model2', connectFileId: '1002' },
-            { id: 'model3', connectFileId: '1001' } // Duplicate connectFileId
+            { id: 'model1', connectFileId: '1001', name: 'Model 1' },
+            { id: 'model2', connectFileId: '1002', name: 'Model 2' },
+            { id: 'model3', connectFileId: '1001', name: 'Model 3' }, // Duplicate connectFileId
           ];
           const mockResponse = [
             {
@@ -209,9 +213,9 @@ describe(TakeoffItemGridComponent.name, () => {
                 {
                   propertyName: 'Length',
                   pSetName: 'Dimensions',
-                  propertyType: 'number'
-                }
-              ]
+                  propertyType: 'number',
+                },
+              ],
             },
             {
               connectFileId: '1002',
@@ -219,38 +223,49 @@ describe(TakeoffItemGridComponent.name, () => {
                 {
                   propertyName: 'Material',
                   pSetName: 'Properties',
-                  propertyType: 'string'
-                }
-              ]
-            }
+                  propertyType: 'string',
+                },
+              ],
+            },
           ];
           const expectedPropertyInfo = [
             {
-              id: 'Length,Dimensions',
+              id: 'model1,Length,Dimensions',
               name: 'Length',
               setName: 'Dimensions',
-              type: 'number'
+              type: 'number',
+              modelName: 'Model 1',
             },
             {
-              id: 'Material,Properties',
+              id: 'model2,Material,Properties',
               name: 'Material',
               setName: 'Properties',
-              type: 'string'
-            }
+              type: 'string',
+              modelName: 'Model 2',
+            },
+            {
+              id: 'model3,Length,Dimensions',
+              name: 'Length',
+              setName: 'Dimensions',
+              type: 'number',
+              modelName: 'Model 3',
+            },
           ];
           const modelsSubject = new Subject<any>();
           modelsFacade.models$ = modelsSubject.asObservable();
           quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
-          const convertSpy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+          const convertSpy = jest.spyOn(component, 'convertModelPSetToPropertyInfo');
           component['initializeSubscriptions']();
           modelsSubject.next(mockModels);
-          
+
           expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(['1001', '1002']);
-          expect(convertSpy).toHaveBeenCalledWith(mockResponse);
+          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[0]);
+          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[1]);
+          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[2]);
           expect(component.inactiveColumnsList).toEqual(expectedPropertyInfo);
         });
-      });   
-      describe('convertPSetToPropertyInfo', () => {
+      });
+      describe('convertModelPSetToPropertyInfo', () => {
         it('should convert the psetDefinitions to the PropertyInfo array', () => {
           const psetDefinitionsResponse = [
             {
@@ -259,55 +274,64 @@ describe(TakeoffItemGridComponent.name, () => {
                 {
                   pSetName: 'IfcRectangleProfile',
                   propertyName: 'ProfileName',
-                  propertyType: 5
+                  propertyType: 5,
                 },
                 {
                   pSetName: 'IfcRectangleProfile',
                   propertyName: 'XDim',
-                  propertyType: 0
-                }
-              ]
-            }
+                  propertyType: 0,
+                },
+              ],
+            },
           ];
           const expectedResult = [
             {
-              id: 'ProfileName,IfcRectangleProfile',
+              id: 'model1,ProfileName,IfcRectangleProfile',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
-              type: 5
+              type: 5,
+              modelName: 'Model 1',
             },
             {
-              id: 'XDim,IfcRectangleProfile',
+              id: 'model1,XDim,IfcRectangleProfile',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
-              type: 0
-            }
+              type: 0,
+              modelName: 'Model 1',
+            },
           ];
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
-      
+          const result = component.convertModelPSetToPropertyInfo(psetDefinitionsResponse, {
+            id: 'model1',
+            connectFileId: 'file-1',
+            name: 'Model 1',
+          } as Model3D);
+
           expect(result).toEqual(expectedResult);
         });
         it('should return empty array if psetDefinitions is empty', () => {
           const psetDefinitions = [];
-      
-          const result = component.convertPSetToPropertyInfo(psetDefinitions);
-      
+
+          const result = component.convertModelPSetToPropertyInfo(psetDefinitions, null);
+
           expect(result).toEqual([]);
         });
         it('should return empty array if psetDefinitions is null or undefined', () => {
+          const model = { id: 'model1', connectFileId: '1001', name: 'Model 1' } as Model3D;
+
           // Test with null
-          let result = component.convertPSetToPropertyInfo(null);
+          let result = component.convertModelPSetToPropertyInfo(null, model);
           expect(result).toEqual([]);
-      
+
           // Test with undefined
-          result = component.convertPSetToPropertyInfo(undefined);
+          result = component.convertModelPSetToPropertyInfo(undefined, model);
           expect(result).toEqual([]);
         });
         it('should handle connect file definitions with no pSetDefinitions', () => {
+          const model = { id: 'model1', connectFileId: 'file-2', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
-              pSetDefinitions: []
+              pSetDefinitions: [],
             },
             {
               connectFileId: 'file-2',
@@ -315,28 +339,30 @@ describe(TakeoffItemGridComponent.name, () => {
                 {
                   pSetName: 'IfcMaterial',
                   propertyName: 'Material',
-                  propertyType: PropertyType.StringValue
-                }
-              ]
-            }
+                  propertyType: PropertyType.StringValue,
+                },
+              ],
+            },
           ];
-      
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
-      
+
+          const result = component.convertModelPSetToPropertyInfo(psetDefinitionsResponse, model);
+
           expect(result).toEqual([
             {
-              id: 'Material,IfcMaterial',
+              id: 'model1,Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
-              type: PropertyType.StringValue
-            }
+              type: PropertyType.StringValue,
+              modelName: 'Model 1',
+            },
           ]);
         });
         it('should handle connect file definitions with undefined pSetDefinitions', () => {
+          const model = { id: 'model1', connectFileId: 'file-2', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
-              pSetDefinitions: undefined
+              pSetDefinitions: undefined,
             },
             {
               connectFileId: 'file-2',
@@ -344,25 +370,27 @@ describe(TakeoffItemGridComponent.name, () => {
                 {
                   pSetName: 'IfcMaterial',
                   propertyName: 'Material',
-                  propertyType: PropertyType.StringValue
-                }
-              ]
-            }
+                  propertyType: PropertyType.StringValue,
+                },
+              ],
+            },
           ];
-      
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
-      
+
+          const result = component.convertModelPSetToPropertyInfo(psetDefinitionsResponse, model);
+
           expect(result).toEqual([
             {
-              id: 'Material,IfcMaterial',
+              id: 'model1,Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
-              type: PropertyType.StringValue
-            }
+              type: PropertyType.StringValue,
+              modelName: 'Model 1',
+            },
           ]);
         });
-      
+
         it('should handle different property types (string and number)', () => {
+          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -370,38 +398,41 @@ describe(TakeoffItemGridComponent.name, () => {
                 {
                   pSetName: 'IfcMaterial',
                   propertyName: 'Material',
-                  propertyType: PropertyType.StringValue
+                  propertyType: PropertyType.StringValue,
                 },
                 {
                   pSetName: 'IfcDimensions',
                   propertyName: 'Width',
-                  propertyType: PropertyType.IntValue
-                }
-              ]
-            }
+                  propertyType: PropertyType.IntValue,
+                },
+              ],
+            },
           ];
-      
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
-      
+
+          const result = component.convertModelPSetToPropertyInfo(psetDefinitionsResponse, model);
+
           expect(result).toEqual([
             {
-              id: 'Material,IfcMaterial',
+              id: 'model1,Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
-              type: PropertyType.StringValue
+              type: PropertyType.StringValue,
+              modelName: 'Model 1',
             },
             {
-              id: 'Width,IfcDimensions',
+              id: 'model1,Width,IfcDimensions',
               name: 'Width',
               setName: 'IfcDimensions',
-              type: PropertyType.IntValue
-            }
+              type: PropertyType.IntValue,
+              modelName: 'Model 1',
+            },
           ]);
         });
       });
 
-      describe('convertPSetToPropertyInfoType', () => {
+      describe('convertModelPSetToPropertyInfoType', () => {
         it('should convert the psetDefinitions to the PropertyInfoType', () => {
+          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -409,31 +440,33 @@ describe(TakeoffItemGridComponent.name, () => {
                 {
                   pSetName: 'IfcRectangleProfile',
                   propertyName: 'ProfileName',
-                  propertyType: 5
+                  propertyType: 5,
                 },
                 {
                   pSetName: 'IfcRectangleProfile',
                   propertyName: 'XDim',
-                  propertyType: 0
-                }
-              ]
-            }
+                  propertyType: 0,
+                },
+              ],
+            },
           ];
           const expectedResult = [
             {
-              id: 'ProfileName,IfcRectangleProfile',
+              id: 'model1,ProfileName,IfcRectangleProfile',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
-              type: 5
+              type: 5,
+              modelName: 'Model 1',
             },
             {
-              id: 'XDim,IfcRectangleProfile',
+              id: 'model1,XDim,IfcRectangleProfile',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
-              type: 0
-            }
-          ]
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+              type: 0,
+              modelName: 'Model 1',
+            },
+          ];
+          const result = component.convertModelPSetToPropertyInfo(psetDefinitionsResponse, model);
 
           expect(result).toEqual(expectedResult);
         });
@@ -441,19 +474,45 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should return empty array if psetDefinitions is empty', () => {
           const psetDefinitions = [];
 
-          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+          const result = component.convertModelPSetToPropertyInfo(psetDefinitions, null);
 
+          expect(result).toEqual([]);
+        });
+
+        it('should return empty array if model is null or undefined', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue,
+                },
+                {
+                  pSetName: 'IfcDimensions',
+                  propertyName: 'Width',
+                  propertyType: PropertyType.IntValue,
+                },
+              ],
+            },
+          ];
+          // Test with null
+          let result = component.convertModelPSetToPropertyInfo(psetDefinitionsResponse, null);
+          expect(result).toEqual([]);
+
+          // Test with undefined
+          result = component.convertModelPSetToPropertyInfo(psetDefinitionsResponse, undefined);
           expect(result).toEqual([]);
         });
       });
 
       it('should make a call to initialize grid configuration', async () => {
-        const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+        const spy = jest.spyOn(component, 'convertModelPSetToPropertyInfo');
 
         await component[`runInitialization`]();
 
         expect(spy).not.toHaveBeenCalled();
-
       });
 
       it('should make a call to configure data source for the grid', async () => {
@@ -506,13 +565,16 @@ describe(TakeoffItemGridComponent.name, () => {
 
       describe('Default view', () => {
         const columnsAlwaysToShow = ['A', 'B', 'C'];
-        const columnOptions = [...columnsAlwaysToShow].map((x, i) => ({
-          dataField: x,
-          name: x,
-          dataType: 'string',
-          width: 20 + i,
-          fixed: true,
-        } as MEPColumnOptions));
+        const columnOptions = [...columnsAlwaysToShow].map(
+          (x, i) =>
+            ({
+              dataField: x,
+              name: x,
+              dataType: 'string',
+              width: 20 + i,
+              fixed: true,
+            }) as MEPColumnOptions
+        );
 
         beforeEach(() => {
           component[`gridConfig`].quantityTakeoffItemDetailColumns = columnsAlwaysToShow;
@@ -520,29 +582,29 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should set active to only the columns that are always intended to be shown', async () => {
-            await component[`runInitialization`]();
+          await component[`runInitialization`]();
 
-            const expectedDefaultView = {
-              id: 'QUANTITY_TAKEOFF_DEFAULT_VIEW',
-              isDefaultView: true,
-              gridConfig: {
-                columns: [
-                  ...columnOptions
-                    .filter((x) => columnsAlwaysToShow.includes(x.name))
-                    .map((x, i) => ({ ...x, visible: true, visibleIndex: i + 1 })),
+          const expectedDefaultView = {
+            id: 'QUANTITY_TAKEOFF_DEFAULT_VIEW',
+            isDefaultView: true,
+            gridConfig: {
+              columns: [
+                ...columnOptions
+                  .filter((x) => columnsAlwaysToShow.includes(x.name))
+                  .map((x, i) => ({ ...x, visible: true, visibleIndex: i + 1 })),
 
-                  ...columnOptions
-                    .filter((x) => !columnsAlwaysToShow.includes(x.name))
-                    .map((x, i) => ({ ...x, visible: false })),
-                ],
-              },
-            } as View;
+                ...columnOptions
+                  .filter((x) => !columnsAlwaysToShow.includes(x.name))
+                  .map((x, i) => ({ ...x, visible: false })),
+              ],
+            },
+          } as View;
 
-            expect(component.defaultView).toEqual(expect.objectContaining(expectedDefaultView));
-            expect(mepGridViewsApiService.setDefaultView).toHaveBeenCalledWith(
-              expect.objectContaining(expectedDefaultView)
-            );
-          });
+          expect(component.defaultView).toEqual(expect.objectContaining(expectedDefaultView));
+          expect(mepGridViewsApiService.setDefaultView).toHaveBeenCalledWith(
+            expect.objectContaining(expectedDefaultView)
+          );
+        });
       });
 
       describe('Other tests', () => {
@@ -670,7 +732,7 @@ describe(TakeoffItemGridComponent.name, () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
             component.isOnlyRemainingElement = false;
-        
+
             component.deleteTakeoffItem();
 
             expect(dialogService.customDialog).toHaveBeenCalledWith({
@@ -683,11 +745,9 @@ describe(TakeoffItemGridComponent.name, () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
             component.isOnlyRemainingElement = true;
-        
-            component.takeoffItems.items = jest.fn().mockReturnValue([
-              { id: '123456', parentId: 'parent' },
-            ]);
-        
+
+            component.takeoffItems.items = jest.fn().mockReturnValue([{ id: '123456', parentId: 'parent' }]);
+
             component.deleteTakeoffItem();
 
             expect(dialogService.customDialog).toHaveBeenCalledWith({
@@ -765,21 +825,21 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should delete annotation group and show success toast when deleted takeoff item has no annotation', fakeAsync(() => {
           const successMessage = 'Success';
           translocoService.translate.mockReturnValueOnce(successMessage);
-          
+
           // Mock the reload method to return a resolved promise
           const reloadPromise = Promise.resolve();
           component.takeoffItems = {
             reload: jest.fn().mockReturnValue(reloadPromise),
-            items: jest.fn().mockReturnValue([])
+            items: jest.fn().mockReturnValue([]),
           } as any;
-          
+
           // Trigger the events in the correct order
           (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
           (quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ as Subject<string[]>).next([]);
-          
+
           // Wait for the promise to resolve
           tick();
-          
+
           // Verify expectations
           expect(component.hasQuantityTakeoffIds).toBeFalsy();
           expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).not.toHaveBeenCalled();
@@ -1009,7 +1069,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(component[`isColumnFilterActive`]).toBeTrue();
           });
-
         });
 
         it('should save the current grid state on save changes', () => {
@@ -1037,7 +1096,7 @@ describe(TakeoffItemGridComponent.name, () => {
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             component.inactiveColumnsList = undefined;
 
-            const activeColumnList= [{ id: 'itemDescription', name: 'Item Description'  }] as PropertyInfo[];
+            const activeColumnList = [{ id: 'itemDescription', name: 'Item Description' }] as PropertyInfo[];
             component.onApplyChanges(activeColumnList);
 
             expect(component.updatedActiveColumnsList).toEqual(activeColumnList);
@@ -1075,13 +1134,13 @@ describe(TakeoffItemGridComponent.name, () => {
             (gridConfig.getGridColumns as jest.Mock).mockReturnValueOnce(columns);
 
             component.updateActiveAndInactiveList();
-        
+
             expect(component.activeColumnsList).toEqual([
               { name: 'Column 1', id: 'Column 1' } as PropertyInfo,
               { name: 'Column 2', id: 'Column 2' } as PropertyInfo,
             ]);
           });
-        
+
           it('should handle property column option changes correctly', () => {
             const updatedColumns = [
               { id: 'Column 1', isHidden: false } as PropertyInfo,
@@ -1089,9 +1148,9 @@ describe(TakeoffItemGridComponent.name, () => {
             ];
             component.updatedActiveColumnsList = updatedColumns;
             const handleColumnVisibilityAndOrderSpy = jest.spyOn(component as any, 'handleColumnVisibilityAndOrder');
-        
+
             component['handleManagePropertiesChanges']();
-        
+
             expect(handleColumnVisibilityAndOrderSpy).toHaveBeenCalledWith(['Column 1']);
             expect(component.updatedActiveColumnsList).toEqual([]);
             expect(component.areManagePropertyChangesPending).toBe(false);
@@ -1111,7 +1170,7 @@ describe(TakeoffItemGridComponent.name, () => {
             columns.map((x) => x.name)
           );
           component.gridOptions.columns = columns as any;
-          (gridConfig.getGridColumns).mockReturnValueOnce(columns as any);
+          gridConfig.getGridColumns.mockReturnValueOnce(columns as any);
 
           component.updateActiveAndInactiveList();
 
@@ -1659,17 +1718,17 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should reload takeoff items when quantityTakeoffCommitted$ emits', fakeAsync(() => {
           // Setup
           const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve())
+            reload: jest.fn().mockReturnValue(Promise.resolve()),
           } as any;
           component.takeoffItems = dataSource;
-          
+
           // Trigger the emission
           (quantityTakeoffFacade.quantityTakeoffCommitted$ as Subject<any>).next({
             payload: { id: '123' } as QuantityTakeoffItem,
-            type: 'committed'
+            type: 'committed',
           });
           tick();
-          
+
           // Verify the reload was called
           expect(dataSource.reload).toHaveBeenCalledTimes(1);
         }));
@@ -1678,9 +1737,9 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should call viewToggleButtonClicked when itemClicked is called', () => {
             const viewToggleButtonClickedSpy = jest.spyOn(component, 'viewToggleButtonClicked');
             const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'toggle3DViewButton');
-            
+
             item.itemClicked({});
-            
+
             expect(viewToggleButtonClickedSpy).toHaveBeenCalledTimes(1);
           });
         });
@@ -1688,7 +1747,7 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should return correct image path based on show3DView value', () => {
           component.show3DView = true;
           expect(component.getViewToggleButtonImage()).toBe('assets/images/SegmentedSwitch_3D.svg');
-          
+
           component.show3DView = false;
           expect(component.getViewToggleButtonImage()).toBe('assets/images/SegmentedSwitch_2D.svg');
         });
@@ -1696,18 +1755,18 @@ describe(TakeoffItemGridComponent.name, () => {
         describe('viewToggleButtonClicked', () => {
           it('should toggle show3DView value when viewToggleButtonClicked is called', () => {
             component.show3DView = true;
-            
+
             component.viewToggleButtonClicked();
-            
+
             expect(component.show3DView).toBe(false);
           });
-  
+
           it('should dispatch set3DView action and update toolbar button image when viewToggleButtonClicked is called', () => {
             const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
             component.show3DView = true;
 
             component.viewToggleButtonClicked();
-            
+
             // Assert action dispatched
             expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(false);
             expect(setImageSpy).toHaveBeenCalledTimes(1);
@@ -1717,7 +1776,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
             component.show3DView = false;
             component.viewToggleButtonClicked();
-            
+
             // Assert action dispatched
             expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(true);
           });
@@ -1726,13 +1785,13 @@ describe(TakeoffItemGridComponent.name, () => {
         describe('isDrawingSelected$', () => {
           it('should update toolbar button image with correct image source', () => {
             component.show3DView = true;
-            
+
             component.setUpdtatedImageinToolbar();
-            
+
             const toggleButton = component.gridOptions.toolbarOptions.items.find(
-              item => item.id === 'toggle3DViewButton'
+              (item) => item.id === 'toggle3DViewButton'
             );
-            
+
             expect(toggleButton.imageSrc).toBe('assets/images/SegmentedSwitch_3D.svg');
           });
 
@@ -1740,15 +1799,14 @@ describe(TakeoffItemGridComponent.name, () => {
             // Setup the spy
             const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
             (quantityTakeoffManagerFacade.isDrawingSelected$ as Subject<boolean>).next(true);
-  
+
             // Call the method
             component.setViewToggleButtonImage();
-            
+
             // Since isDrawingSelected$ returns false, show3DView should be true
             expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(false);
             expect(component.show3DView).toBe(false);
             expect(setImageSpy).toHaveBeenCalledTimes(1);
-
 
             setImageSpy.mockClear();
             quantityTakeoffManagerFacade.set3DView.mockClear();
