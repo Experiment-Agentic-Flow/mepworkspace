@@ -1,4 +1,4 @@
-@import '../../../../../../../../apps/hcui/src/styles/colors';
+@use '../../../../../../../../apps/hcui/src/styles/colors' as *;
 
 .sub-contractor-holder {
   background-color: $col_gray_half;

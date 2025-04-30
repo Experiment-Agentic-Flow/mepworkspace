@@ -1,4 +1,4 @@
-@import '../cable/cable.component.scss';
+@use '../cable/cable.component.scss' as *;
 
 .section-header-text {
     // @extend .length-section-header;

@@ -24,13 +24,13 @@
   ></mep-view-options>
 </ng-template>
 
-<ng-template #columnOptionsButton>
-  <mep-property-column-options-button
+<ng-template #managePropertiesButton>
+  <mep-manage-property-button
     [activeColumnsList]="activeColumnsList"
     [inactiveColumnsList]="inactiveColumnsList"
-    (columnOptionsApplyChanges)="onApplyChanges($event)"
-    (columnOptionsPanelClosed)="updateActiveAndInactiveList()"
-  ></mep-property-column-options-button>
+    (managePropertyApplyChanges)="onApplyChanges($event)"
+    (managePropertyPanelClosed)="onManagePropertiesCancel()"
+  ></mep-manage-property-button>
 </ng-template>
 
 <ng-template #dividerTemplate>

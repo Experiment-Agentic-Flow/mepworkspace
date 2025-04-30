@@ -1,5 +1,5 @@
-@import 'trimbleThemes/theme.scss';
-@import 'ferguson-colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 
 .grid-container {
   p {
@@ -51,8 +51,9 @@
       background-color: $blue-prog-dark;
     }
 
-    .add-img {
-        cursor: pointer;
+    .add-img,
+    .report-fitting-issues-img {
+      cursor: pointer;
     }
 
     &::-webkit-scrollbar {

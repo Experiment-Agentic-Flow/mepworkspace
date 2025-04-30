@@ -78,7 +78,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
+  currentFilterCategory: ResultFilterCategory = null;
   enableCustomFilterPanel = false;
   filterKey: string = '';
   showFilterPanel = false;
@@ -281,6 +283,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
+  onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
+    this.resultFiltersApplied.emit(filterCategories);
+  }
+
   onCellPrepared(e) {
     if (e.rowType === "header" && !!e.column.customFilterKey) {
       this.enableCustomFilterPanel = true;
@@ -292,10 +298,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         old?.parentNode.replaceChild(newEl, old);
 
         newEl?.addEventListener("click", (x) => {
-          if (this.currentTarget === x.target) {
-            // if the same target is clicked again, dont reset values
-            
-          }
+          this.currentFilterCategory = this.filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
           this.currentTarget = x.target;
           setTimeout(() => {
             

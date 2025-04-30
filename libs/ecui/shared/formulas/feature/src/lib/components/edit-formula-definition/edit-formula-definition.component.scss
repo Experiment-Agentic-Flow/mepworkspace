@@ -1,4 +1,4 @@
-@import "trimbleThemes/core/colors.scss";
+@use 'trimbleThemes/core/colors.scss' as *;
 
 .edit-member-title {
     font-size: 19px;

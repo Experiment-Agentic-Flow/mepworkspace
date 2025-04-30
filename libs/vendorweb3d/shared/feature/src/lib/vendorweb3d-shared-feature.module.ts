@@ -13,6 +13,9 @@ import {
   DxLoadIndicatorModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxTagBoxModule,
+  DxTextAreaModule,
+  DxFileUploaderModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -66,6 +69,9 @@ import {
   ConfirmDownloadPopupTitleComponent
  } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
 import { AltchaStatusComponent } from './components/altcha-status/altcha-status.component';
+import { ReportFittingIssuesPopupComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup.component';
+import { ReportFittingIssuesPopupTitleComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup-title/report-fitting-issues-popup-title.component';
+import { ReportFittingIssuesPopupFormComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup-form/report-fitting-issues-popup-form.component';
 
 @NgModule({
   imports: [
@@ -88,6 +94,9 @@ import { AltchaStatusComponent } from './components/altcha-status/altcha-status.
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
     DxTooltipModule,
+    DxTagBoxModule,
+    DxTextAreaModule,
+    DxFileUploaderModule
   ],
   declarations: [
     ProductTileComponent,
@@ -126,7 +135,10 @@ import { AltchaStatusComponent } from './components/altcha-status/altcha-status.
     ConfirmDownloadPopupComponent,
     ConfirmDownloadPopupActionsComponent,
     ConfirmDownloadPopupTitleComponent,
-    AltchaStatusComponent
+    AltchaStatusComponent,
+    ReportFittingIssuesPopupComponent,
+    ReportFittingIssuesPopupFormComponent,
+    ReportFittingIssuesPopupTitleComponent
   ],
   exports: [
     ProductTileComponent,
@@ -148,7 +160,8 @@ import { AltchaStatusComponent } from './components/altcha-status/altcha-status.
     NavbarIconComponent,
     ToastComponent,
     ConfirmDownloadPopupComponent,
-    AltchaStatusComponent
+    AltchaStatusComponent,
+    ReportFittingIssuesPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
