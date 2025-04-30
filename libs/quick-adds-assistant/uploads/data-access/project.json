@@ -15,16 +15,16 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/uick-adds-assistant/uploads/data-access/**/*.ts",
-          "libs/uick-adds-assistant/uploads/data-access/**/*.html"
+          "libs/quick-adds-assistant/uploads/data-access/**/*.ts",
+          "libs/quick-adds-assistant/uploads/data-access/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/uick-adds-assistant/uploads/data-access/jest.config.ts",
-        "tsConfig": "libs/uick-adds-assistant/uploads/data-access/tsconfig.spec.json"
+        "jestConfig": "libs/quick-adds-assistant/uploads/data-access/jest.config.ts",
+        "tsConfig": "libs/quick-adds-assistant/uploads/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/quick-adds-assistant-uploads-data-access"]
     }
