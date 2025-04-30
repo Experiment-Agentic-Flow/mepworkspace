@@ -7,9 +7,7 @@ describe('UploadsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UploadsComponent],
-      declarations: [],
-      providers: [],
+      declarations: [UploadsComponent],
     }).compileComponents();
   });
 
