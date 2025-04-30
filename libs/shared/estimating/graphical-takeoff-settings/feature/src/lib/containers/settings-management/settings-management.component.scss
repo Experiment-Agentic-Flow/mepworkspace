@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme';
+@use 'trimbleThemes/theme.scss' as *;
 
 .settings-header {
   background-color: $col_trimble_blue_mid;
