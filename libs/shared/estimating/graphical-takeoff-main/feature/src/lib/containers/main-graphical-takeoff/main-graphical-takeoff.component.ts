@@ -716,6 +716,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+
+    this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
   onMultiPageRunCancelled(): void {
