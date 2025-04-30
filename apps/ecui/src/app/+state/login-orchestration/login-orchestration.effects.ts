@@ -70,8 +70,10 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => {
+      tap((_) => {
         this.clearCustomerData();
+      }),
+      map(([_, customer]) => {
         return LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType });
       })
     )
