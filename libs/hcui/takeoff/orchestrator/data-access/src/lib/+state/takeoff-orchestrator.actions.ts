@@ -69,12 +69,24 @@ export const unlinkLineItemAnnotationCompleted = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[TakeoffOrchestrator] Start Delete Takeoff',
-  props<{ deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
+  props<{
+    deleteItems: {
+      estimateLineItemIdList: string[];
+      annotationGroupIdList: string[];
+      estimateId: string;
+    };
+  }>()
 );
 
 export const deleteTakeoff = createAction(
   '[TakeoffOrchestrator] Delete Takeoff',
-  props<{ deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
+  props<{
+    deleteItems: {
+      estimateLineItemIdList: string[];
+      annotationGroupIdList: string[];
+      estimateId: string;
+    };
+  }>()
 );
 
 export const deleteTakeoffSuccess = createAction(
@@ -141,7 +153,7 @@ export const updateScaleFailure = createAction(
 
 export const updateTakeoffByScaleChange = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change',
-  props<{ updateByScaleChange: { newScale: Scale, drawingId: string; scaleMultiplierRatio: number; } }>()
+  props<{ updateByScaleChange: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number } }>()
 );
 
 export const updateTakeoffByScaleChangeSuccess = createAction(
@@ -162,16 +174,26 @@ export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update E
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator] Update Takeoff',
-  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest, actionType: ActionType }>()
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest; actionType: ActionType }>()
 );
 
 export const addToRun = createAction(
-  '[TakeoffOrchestrator] Add to run',
+  '[TakeoffOrchestrator] Add To Run',
   props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
 );
 
 export const addToRunFailed = createAction(
-  '[TakeoffOrchestrator] Add to run failed',
+  '[TakeoffOrchestrator] Add To Run Failed',
+  props<{ errorMessage: string }>()
+);
+
+export const deleteAnnotations = createAction(
+  '[TakeoffOrchestrator] Delete Annotations',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const deleteAnnotationsFailed = createAction(
+  '[TakeoffOrchestrator] Delete Annotations Failed',
   props<{ errorMessage: string }>()
 );
 
@@ -199,9 +221,11 @@ const takeoffOrchestratorActions = union({
   updateTakeoff,
   addToRun,
   addToRunFailed,
+  deleteAnnotations,
+  deleteAnnotationsFailed,
   updateTakeoffByScaleChange,
   updateTakeoffByScaleChangeSuccess,
-  updateTakeoffByScaleChangeFailed
+  updateTakeoffByScaleChangeFailed,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

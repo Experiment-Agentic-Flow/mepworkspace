@@ -1,4 +1,4 @@
-@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+@use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 .custom-select-system-icon {
     color: rgba(0, 0, 0, 0.61);

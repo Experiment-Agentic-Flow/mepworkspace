@@ -20,5 +20,10 @@
 <mep-product-popup *ngIf="isProductPopupVisible$ | async"></mep-product-popup>
 <mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
 <mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
+<mep-route-folder-popup
+  *ngIf="routePopupData.visible"
+  [screenType]="routePopupData.screenType"
+></mep-route-folder-popup>
 <mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>
 <mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>
+<mep-report-fitting-issues-popup *ngIf="isReportFittingIssuesPopupVisible$ | async"></mep-report-fitting-issues-popup>

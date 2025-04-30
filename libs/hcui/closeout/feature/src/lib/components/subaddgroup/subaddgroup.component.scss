@@ -1,4 +1,4 @@
-@import '../../../../../../../../apps/hcui/src/styles/colors';
+@use '../../../../../../../../apps/hcui/src/styles/colors' as *;
 
 :host ::ng-deep #btnAddSubContractorGroup {
   border-radius: 8px;
