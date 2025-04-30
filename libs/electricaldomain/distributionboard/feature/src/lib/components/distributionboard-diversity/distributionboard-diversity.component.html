@@ -29,9 +29,11 @@
         <!-- Manual Diversity -->
         <div *ngIf="isManualDiversity(dbdiversity.setting)">
             <div class="common-nav-list-item manualdiversity-item">
-                <div class="modus-text-input diversityproperty-input">
-                    <label class="label-text-normal">{{t('distributionboard.diversity.manualDiversity')}}</label>
-                </div>
+                @if(showDiversityLabel(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase)) {
+                    <div class="modus-text-input diversityproperty-input">
+                        <label class="label-text-normal">{{t('distributionboard.diversity.manualDiversity')}}</label>
+                    </div>
+                }
     
                 <!--L1-->
                 <div *ngIf="showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!)"
@@ -108,9 +110,11 @@
         <div *ngIf="!isManualDiversity(dbdiversity.setting)">
             <!-- Load Current -->
             <div class="common-nav-list-item diversityproperty-item">
-                <div class="modus-text-input diversityproperty-input">
-                    <label class="label-text-normal">{{t('distributionboard.diversity.load')}} (A)</label>
-                </div>
+                @if(showDiversityLabel(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase)) {
+                    <div class="modus-text-input diversityproperty-input">
+                        <label class="label-text-normal">{{t('distributionboard.diversity.load')}} (A)</label>
+                    </div>
+                }
         
                 <!--L1-->
                 <div class="modus-text-input" [ngClass]="{'disabled': !isInputEnabledSignal()}" style="width:170px;" 
@@ -192,9 +196,11 @@
         
             <!-- Power Factor -->
             <div class="common-nav-list-item diversityproperty-item">
-                <div class="modus-text-input diversityproperty-input">
-                    <label class="label-text-normal">{{t('distributionboard.diversity.powerFactor')}}</label>
-                </div>
+                @if(showDiversityLabel(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase)) {
+                    <div class="modus-text-input diversityproperty-input">
+                        <label class="label-text-normal">{{t('distributionboard.diversity.powerFactor')}}</label>
+                    </div>
+                }
         
                 <!--L1-->
                 <div class="modus-text-input" [ngClass]="{'disabled': !isInputEnabledSignal()}" style="width:170px;" 
@@ -270,9 +276,11 @@
         
             <!-- 3rd Harmonic-->
             <div class="common-nav-list-item diversityproperty-item">
-                <div class="modus-text-input diversityproperty-input">
-                    <label class="label-text-normal">{{t('distributionboard.diversity.3rdHarmonic')}} (%)</label>
-                </div>
+                @if(showDiversityLabel(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase)) {
+                    <div class="modus-text-input diversityproperty-input">
+                        <label class="label-text-normal">{{t('distributionboard.diversity.3rdHarmonic')}} (%)</label>
+                    </div>
+                }
         
                 <!--L1-->
                 <div class="modus-text-input" [ngClass]="{'disabled': !isInputEnabledSignal()}" style="width:170px;" 

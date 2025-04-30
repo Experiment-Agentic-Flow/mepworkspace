@@ -2001,4 +2001,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(keyboardShortcutsDataSource).not.toContain(keyboardShortcutConfig.toggleAddersAndElevations);
     });
   });
+
+  describe('onDestroy', () => {
+    it('should close the right canvas panel when component is destroyed', () => {
+      createComponent().ngOnDestroy();
+
+      expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
+    });
+  });
 });

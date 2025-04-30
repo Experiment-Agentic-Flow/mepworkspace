@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 ::ng-deep .upload-popup-wrapper {
   .price-file-upload-details-wrapper {
     margin-bottom: 16px;
