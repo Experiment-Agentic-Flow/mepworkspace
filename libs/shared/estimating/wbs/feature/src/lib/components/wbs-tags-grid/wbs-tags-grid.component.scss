@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host #wbsTagsGrid ::ng-deep {
   .dx-datagrid-header-panel {

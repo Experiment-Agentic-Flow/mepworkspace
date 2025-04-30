@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .quantity-form {
   margin-bottom: 16px;

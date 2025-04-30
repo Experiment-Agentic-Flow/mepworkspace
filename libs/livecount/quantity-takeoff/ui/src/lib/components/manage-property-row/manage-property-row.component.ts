@@ -1,22 +1,24 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
 @Component({
-  selector: 'mep-property-column-options-row',
-  templateUrl: './property-column-options-row.component.html',
-  styleUrls: ['./property-column-options-row.component.scss'],
-  standalone: false
+  selector: 'mep-manage-property-row',
+  templateUrl: './manage-property-row.component.html',
+  styleUrls: ['./manage-property-row.component.scss'],
+  standalone: false,
 })
-export class PropertyColumnOptionsRowComponent implements OnInit {
+export class ManagePropertyRowComponent implements OnInit {
   @Input() dataSource: PropertyInfo[];
   @Input() enableDragging: boolean;
+  @Input() showHideColumnCheckbox: boolean;
   @Input() imageSrc: string;
 
   @Output() onItemButtonClick = new EventEmitter<string>();
-  @Output() reorderedColumns = new EventEmitter<{ List: PropertyInfo[] }>();
+  @Output() reorderedColumns = new EventEmitter<PropertyInfo[]>();
+  @Output() hideColumn = new EventEmitter<PropertyInfo>();
   constructor() {}
 
   ngOnInit() {}
@@ -41,9 +43,12 @@ export class PropertyColumnOptionsRowComponent implements OnInit {
     this.onRemove(e as DxSortableTypes.RemoveEvent);
     this.onAdd(e as DxSortableTypes.AddEvent);
     if (this.enableDragging) {
-      this.reorderedColumns.emit({
-        List: this.dataSource
-      });
+      this.reorderedColumns.emit(this.dataSource);
     }
   };
+
+  onHideCheckboxClick(property: PropertyInfo) {
+    property.isHidden = !property.isHidden;
+    this.hideColumn.emit(property);
+  }
 }

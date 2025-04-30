@@ -272,6 +272,16 @@ export function estimatesTakeoffReducer(
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
         auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
       }
+      else{
+        //Check if part of a typical
+        auditTrailExpandedDetails.forEach((item) => {
+          if (item.lineItems.some((lineItem) => lineItem.id === action.lineItemId)) {
+            const index = auditTrailExpandedDetails.findIndex((row) => row.lineItemId === item.lineItemId);
+            const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
+            auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+          }
+        });
+      }
       state = {
         ...state,
         isLineItemQuantitiesUpdated: true,

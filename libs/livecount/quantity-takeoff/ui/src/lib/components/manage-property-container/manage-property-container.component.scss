@@ -1,6 +1,6 @@
 .description-container {
   display: flex;
-  align-items: center; 
+  align-items: center;
   gap: 8px;
 }
 .description {
@@ -12,7 +12,7 @@
 }
 .question-mark-icon {
   position: relative;
-  top: -4px; 
+  top: -4px;
 }
 
 .inactive-active-sections {
@@ -31,7 +31,7 @@
   width: 100%;
 }
 
-.property-column-options-footer {
+.manage-property-footer {
   display: flex;
   padding: 10px 20px;
   justify-content: flex-end;
@@ -42,11 +42,27 @@
   box-shadow: none;
 }
 
-::ng-deep dx-scroll-view mep-property-column-options-row.fixed-active-column dx-list .property-column-option-template label {
-  padding-left: 49px;
+::ng-deep dx-scroll-view mep-manage-property-row.fixed-active-column dx-list .manage-property-template {
+  .item-wrapper {
+    label {
+      padding-left: 49px;
+    }
+
+    .checkbox-container {
+      padding: 13px;
+
+      label {
+        padding-left: 0px;
+      }
+    }
+
+    .img-button {
+      margin-left: 3.5px;
+    }
+  }
 }
 #activeSectionHeader {
-  margin-bottom: 0px; 
+  margin-bottom: 0px;
 }
 .activateInstruction {
   font-family: 'Open Sans', sans-serif;
@@ -54,7 +70,7 @@
   font-weight: 400;
   font-size: 12px;
   line-height: 18px;
-  color: #464B52;
-  margin-bottom: 40px; 
+  color: #464b52;
+  margin-bottom: 40px;
   margin-top: 0;
 }
