@@ -7,7 +7,6 @@ describe('App Reducer', () => {
       const result = {
         mepauthenticate: undefined,
         terms: undefined,
-        workBreakdownStructures: undefined,
         orchestration: undefined,
         estimateTakeoff: undefined,
         scales: undefined,
@@ -28,7 +27,6 @@ describe('App Reducer', () => {
       const originalState = {
         mepauthenticate: true,
         terms: true,
-        workBreakdownStructures: true,
         orchestration: true,
         estimateTakeoff: true,
         scales: true,
