@@ -26,8 +26,4 @@ export class DownloadService {
   downloadCSV(): Observable<string> {
     return this.httpClient.get(`${this.baseUri}/filedownloads/productinformation`, { responseType: 'text' });
   }
-
-  getChallengeUrl(): string {
-    return this.baseUri + '/challenge';
-  }
 }
