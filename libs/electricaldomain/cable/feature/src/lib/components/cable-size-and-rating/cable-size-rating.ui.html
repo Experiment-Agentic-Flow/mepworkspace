@@ -2,7 +2,7 @@
     @if(cableSize.setting && cableSize.opts) {
         <div class="size-rating-label-icon-container">
             <ng-container *transloco="let t">
-                <label class="cable-label-text" style="width: 200px;">{{t('cable.details.sizeRating')}}</label>
+                <label class="size-rating-section-label-text" style="width: 200px;">{{t('cable.details.sizeRating')}}</label>
                 <div class="override-button-container">
                     <mep-electricaldomain-override-button [shouldOverride]="!cableSize.setting.isAuto"
                         (updateOverride)="onUpdateAuto($event)">

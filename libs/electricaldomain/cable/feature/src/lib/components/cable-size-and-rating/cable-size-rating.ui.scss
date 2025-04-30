@@ -3,7 +3,7 @@
 .size-rating-container {
     display: flex;
     width: 240px;
-    padding-left: 16px;
+    padding: 0px 0px 5px 16px;
     flex-direction: column;
     align-items: flex-start;
 }
@@ -14,6 +14,20 @@
     align-items: center;
     gap: 8px;
     align-self: stretch;
+}
+
+.size-rating-section-label-text {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 0.021px;
 }
 
 
