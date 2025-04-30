@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 body {
   background-color: $col_white;

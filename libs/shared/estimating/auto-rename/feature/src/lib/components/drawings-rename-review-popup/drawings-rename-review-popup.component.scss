@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep .drawings-rename-review-content {
   height: 400px;

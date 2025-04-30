@@ -1,4 +1,4 @@
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/core/colors.scss' as *;
 
 #resultsView {
   width: 100%;
@@ -18,8 +18,11 @@
 
   .dx-column-indicators {
     padding-top: 13px;
-    float: left !important;
   }
+}
+
+:host ::ng-deep #resultsView:not(.enable-custom-filter-panel) .dx-datagrid .dx-column-indicators {
+  float: left !important;
 }
 
 ::ng-deep .dx-header-filter-menu .dx-button {

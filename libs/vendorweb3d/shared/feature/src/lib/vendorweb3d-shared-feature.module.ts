@@ -100,7 +100,6 @@ import { RequestStatusPopupGridComponent } from './components/request-status-pop
     DxTooltipModule,
     DxTagBoxModule,
     DxTextAreaModule,
-    DxFileUploaderModule,
     DxDateRangeBoxModule,
   ],
   declarations: [
@@ -174,7 +173,8 @@ import { RequestStatusPopupGridComponent } from './components/request-status-pop
     ReportFittingIssuesPopupTitleComponent,
     RequestStatusPopupComponent,
     RequestStatusPopupTitleComponent,
-    RequestStatusPopupGridComponent
+    RequestStatusPopupGridComponent,
+    ReportFittingIssuesPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

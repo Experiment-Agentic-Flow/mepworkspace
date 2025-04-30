@@ -14,12 +14,12 @@ export const environment = {
   productId: '92295166-2d31-4d61-a8df-c3d62793c311',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  projectURI: 'https://dev-services.trimbleplatform.ninja/projects',
+  projectURI: 'https://dev-services.mepdevelopment.net/projects',
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries',
   laborEquipDatabasesURI: 'https://dev-services.mepdevelopment.net/ratestable',
-  unitURI: 'https://dev-services.trimbleplatform.ninja/units',
+  unitURI: 'https://dev-services.mepdevelopment.net/units',
   wbsURI: 'https://dev-services.mepdevelopment.net/workbreakdowns',
-  formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas',
+  formulaEngineURI: 'https://dev-services.mepdevelopment.net/formulas',
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
   get drawingCompareSettings() {
@@ -39,8 +39,6 @@ export const environment = {
   // To enable logrocket in dev, uncomment the below line
   // logRocketProjectId: 'nrtgow/estimationconstructdev',
   useWijmo: true,
-  wijmoLIC:
-    'dev-ecui.trimbleplatform.ninja|stg-ecui.trimbleplatform.ninja,273519269422978#B0VYLZzL6Q7TxkDNsRHO9MWWPpGVnFTbTVVYmJUM7RESClmVFFjVzgleBx6aYR5KBJ7dldkbJNGSapVaUBXRNJHU8InVxRUQ6dXeidzLxJ7LTpVYvQTboBDTYV4KJVHTmFVdzAVT9JlQWJmdtdkR7EXaB54ShR7L0pXOzEkT82UdrIVSsh6ZGt6NMZGc9FnWNBTMxZzdwoEMC96cRB7Rrl5VzJ7MapVYWpXWv44NLdkZXVnbPlncBNzVa94MSNEZvwkesJka996MkRFUmBzSV5kcTJ5YhFHWn9WdQFXOUZDcq3iNCdUZSdnMFB5NrpnUxFjNvkTMHJnSxN6NvFlcRt4VLJGdyhEdydTMzFUQiojITJCLiYDN7QTR4U4NiojIIJCL8cjM8cTM4IzN0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsISN5kzM5ADI9AjNwIjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLpV7Yl5yZ4NHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjVWL6VGZiojIz5GRiwiIuMmbJBCLlxmYtlmcUJiOiEmTDJCLigzN9IjM4kjNykTM5MzNyIiOiQWSiwSfdtlOicGbmJCLiEjdyIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TPRFHcHxUcVdlMxcVZFNHTylEax9mQ4VXZnhDewtkeLp7UY3iWHZmdGBlQVJ6KTJHZl96LPtWRrcjUahDarJzcUN6SpRVd44XNwA',
   storeInLocal: true,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
@@ -48,6 +46,7 @@ export const environment = {
   applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   features: {
     settings: true,
     craftTableAssemblyTakeoff: false,

@@ -5,9 +5,10 @@ import { Router } from '@angular/router';
 import {
   DEFAULT_RECORD_COUNT,
   DEFAULT_SEARCH_PLACEHOLDER,
+  PopupState,
   SearchViewModes,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -16,9 +17,10 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
   selector: 'mep-manufacturers',
   templateUrl: './manufacturers.component.html',
   styleUrls: ['./manufacturers.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManufacturersComponent implements OnInit {
+  private unsubscribe$ = new Subject<void>();
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
   areManufacturersLoading$: Observable<boolean>;
@@ -32,6 +34,7 @@ export class ManufacturersComponent implements OnInit {
   redirectLink = '/search';
   manufacturersPageNum = 1;
   manufacturersPageSize = 100;
+  routePopupData: PopupState;
 
   constructor(
     private router: Router,
@@ -41,6 +44,7 @@ export class ManufacturersComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.subscribeToRouteFolderPopup();
     this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
 
     this.manufacturersItems$ = this.manufacturersFacade.manufacturersItems$;
@@ -61,5 +65,15 @@ export class ManufacturersComponent implements OnInit {
 
       this.router.navigateByUrl(`/search?searchKey=${searchQuery}&mode=${SearchViewModes.Filter}`);
     }
+  }
+
+  subscribeToRouteFolderPopup(): void {
+    this.popupControlService.showRouteFolderPopup
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((data) => (this.routePopupData = data));
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

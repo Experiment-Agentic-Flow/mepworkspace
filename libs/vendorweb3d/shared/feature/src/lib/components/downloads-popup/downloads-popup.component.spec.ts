@@ -39,6 +39,7 @@ describe('DownloadsPopupComponent', () => {
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
   let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
+  let storeStub: Partial<jest.Mocked<Store>>;
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
@@ -66,6 +67,7 @@ describe('DownloadsPopupComponent', () => {
       browserNotSupportError: new Subject<string>(),
       stopDownloading: jest.fn(),
       saveCSV: jest.fn(),
+      challenge: new Subject<string>(),
     };
 
     const mockToastControlService = {
@@ -81,14 +83,15 @@ describe('DownloadsPopupComponent', () => {
       removeDownload: jest.fn(),
       clearDownloadsList: jest.fn(),
       addDownloads: jest.fn(),
+      reportFittingIssueProductInfo: jest.fn(),
       downloadCSV: jest.fn(),
       loadDownloadHistory: jest.fn(),
       clearDownloadCSV: jest.fn(),
       clearDownloadsHistory: jest.fn(),
     };
 
-    const storeStub = {
-      select() {},
+    storeStub = {
+      select: jest.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -272,51 +275,31 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('initiate download', () => {
-    it('should verify captcha', async () => {
-      const mockElement = {
-        verify: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      component.initiateFileDownload();
-
-      expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
-    });
-
-    it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true and captcha verified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-        },
-      });
-
+    it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
       popupControlService.hideRoutePopup.next(true);
       component.initiateFileDownload();
-      component.onAltchaComplete(mockEvent);
 
       expect(downloadFilesInitSpy).toHaveBeenCalledWith({
         initDownload: true,
         screenType: DownloadScreenType.DownloadPopup,
       });
       expect(component.selectedFileId).toBeUndefined();
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
-    it('should open the popup when hideRoutePopup is false and captcha verified', () => {
+    it('should open the popup when hideRoutePopup is false', () => {
+      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
+      popupControlService.hideRoutePopup.next(false);
+      component.initiateFileDownload('test-file-id');
+
+      expect(component.selectedFileId).toBe('test-file-id');
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
+    });
+  });
+
+  describe('Altcha Complete', () => {
+    it('should set altcha status and challenge id when captcha verified', () => {
       const mockElement = {
         verify: jest.fn(),
         reset: jest.fn(),
@@ -329,18 +312,12 @@ describe('DownloadsPopupComponent', () => {
       const mockEvent = new CustomEvent('altchaComplete', {
         detail: {
           state: 'verified',
-          payload: 'payload',
         },
       });
 
-      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
-      popupControlService.hideRoutePopup.next(false);
-      component.initiateFileDownload('test-file-id');
+      component.initiateFileDownload();
       component.onAltchaComplete(mockEvent);
 
-      expect(component.selectedFileId).toBe('test-file-id');
-      expect(component.challenge).toBe('payload');
-      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
       expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
@@ -402,7 +379,7 @@ describe('DownloadsPopupComponent', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.DownloadPopup, filesIds: [] });
       expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
-      expect(component.toastConfig).toBeUndefined();
+      expect(component.toastConfig).toEqual({});
     });
 
     it('should handle browser not supported error', () => {
@@ -594,6 +571,52 @@ describe('DownloadsPopupComponent', () => {
       component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
         expect(value).toBe(false);
       });
+    });
+  });
+
+  describe('reportFittingIssue', () => {
+    it('should open the report fitting issue popup', () => {
+      component.historyFiles = [
+        {
+          id: '1itm',
+          fileName: 'file1',
+          fileType: 'itm',
+          image: '',
+          productId: 2,
+          downloadedAt: '',
+          isUpdateAvailable: true,
+        },
+        {
+          id: '2itm',
+          fileName: 'file2',
+          fileType: 'itm',
+          image: '',
+          productId: 2,
+          downloadedAt: '',
+          isUpdateAvailable: true,
+        },
+      ];
+
+      component.openReportFittingIssuesPopup('2itm');
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
+      expect(downloadFilesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm');
+    });
+
+    it('should display toast when report fitting issue success', () => {
+      const mockSelect$ = of(true);
+      jest.spyOn(storeStub, 'select').mockReturnValue(mockSelect$);
+
+      component.ngOnInit();
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.ReportFittingIssues);
+      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+        ActionType.ReportFittingIssue,
+        null,
+        '700px',
+        true
+      );
+      expect(component.showToastNotification).toBe(true);
     });
   });
 });

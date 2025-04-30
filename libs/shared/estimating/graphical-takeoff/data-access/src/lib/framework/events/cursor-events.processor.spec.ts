@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   DecorationSpecialTypes,
@@ -98,6 +98,7 @@ describe('CursorEventsProcessor', () => {
         notify: true,
         context: null,
         runEnded: false,
+        actionType: ActionType.includeCount,
       });
     });
 

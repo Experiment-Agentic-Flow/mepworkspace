@@ -50,6 +50,7 @@ import { BsConfirmModalComponent } from './components/modals/bs-confirm-modal.co
 import { MoreMenuComponent } from './components/more-menu/more-menu.component';
 import { PanelToolbarComponent } from './components/panel-toolbar/panel-toolbar.component';
 import { PlusMinusTextInputComponent } from './components/plus-minus-textinput/plus-minus-textinput.component';
+import { SearchbarComponent } from './components/searchbar/searchbar.component';
 import { SearchComponent } from './components/search/search.component';
 import { SectionHeaderComponent } from './components/section-header/section-header.component';
 import { ButtonGroupComponent } from './components/button-group/button-group.component';
@@ -138,6 +139,7 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     MoreMenuComponent,
     PlusMinusTextInputComponent,
     SearchComponent,
+    SearchbarComponent,
     SectionHeaderComponent,
     ButtonGroupComponent,
     SidePanelComponent,
@@ -211,6 +213,7 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     MoreMenuComponent,
     PlusMinusTextInputComponent,
     SearchComponent,
+    SearchbarComponent,
     SectionHeaderComponent,
     ButtonGroupComponent,
     SidePanelComponent,

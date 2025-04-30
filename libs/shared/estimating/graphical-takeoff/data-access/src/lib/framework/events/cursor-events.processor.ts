@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasTooltipInfo,
@@ -43,6 +43,7 @@ export class CursorEventsProcessor {
         notify: true,
         context: null,
         runEnded: false,
+        actionType: target.counted ? ActionType.includeCount : ActionType.excludeCount,
       });
     }
   }

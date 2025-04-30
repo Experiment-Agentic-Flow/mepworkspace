@@ -20,6 +20,7 @@ export class SearchBarComponent {
 
   clearSearch() {
     this.searchQuery = '';
+    this.startSearch.emit(this.searchQuery);
   }
 }
 

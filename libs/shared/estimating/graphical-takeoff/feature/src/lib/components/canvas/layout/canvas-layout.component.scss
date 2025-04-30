@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host {
   display: block;
@@ -103,6 +103,7 @@ aside {
 
   > header {
     display: flex;
+    gap: 16px;
 
     padding-top: 12px;
     padding-bottom: 12px;
@@ -115,10 +116,7 @@ aside {
       margin: 0;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    #closeRightCanvasPanelBtn {
-      padding-right: 24px; /* avoid overlap with the pin until HON-31120 */
+      text-wrap: nowrap;
     }
   }
 

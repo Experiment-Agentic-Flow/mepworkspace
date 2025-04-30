@@ -716,6 +716,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
       expect(mepGrid.gridOptions.syncLookupFilterValues).toEqual(false);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
+      expect(mepGrid.gridOptions.summary).toBeDefined();
+      expect(mepGrid.gridOptions.summary.totalItems).toBeDefined();
+      expect(mepGrid.gridOptions.summary.totalItems).toContainEqual({
+        column: 'id',
+        summaryType: 'count'
+      });
     });
 
     [
@@ -3944,6 +3950,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       {
         isChangeWorkBreakdownsEnabled: false,
+        expectedVisibility: false,
+      },
+
+      {
+        isChangeWorkBreakdownsEnabled: undefined,
+        expectedVisibility: false,
+      },
+      {
+        isChangeWorkBreakdownsEnabled: null,
         expectedVisibility: false,
       },
     ].forEach((testcase) => {

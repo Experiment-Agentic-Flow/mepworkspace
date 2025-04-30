@@ -364,6 +364,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       setScaleOnDrawing: jest.fn(),
       saveCalibratedDrawingScale: jest.fn(),
       setRenameDrawingContext: jest.fn(),
+      requestScaleChange: jest.fn(),
     });
 
     toastService = MockService(MepToastService);
@@ -414,7 +415,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           description: shortcuts.map((a) => a.description).join(' + '),
         } as KeyboardShortcutData;
       });
-
     @Directive({
       selector: '[mepSpinner]',
       standalone: false,
@@ -1062,14 +1062,14 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('canvas toolbar', () => {
       describe('onScaleChanged', () => {
-        it('should set scale on drawing', () => {
+        it('should call requestScaleChange from drawingApi', () => {
           createComponent();
           component.activeDrawing = <any>{ id: 'drawing1' };
-          jest.spyOn(drawingsApi, 'setScaleOnDrawing').mockClear();
+          jest.spyOn(drawingsApi, 'requestScaleChange').mockClear();
 
           component.onScaleChanged(<any>{ id: 'test-scale' });
 
-          expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
+          expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
         });
       });
 
@@ -1999,6 +1999,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       const keyboardShortcutsDataSource = component.keyboardShortcutsDataSource();
 
       expect(keyboardShortcutsDataSource).not.toContain(keyboardShortcutConfig.toggleAddersAndElevations);
+    });
+  });
+
+  describe('onDestroy', () => {
+    it('should close the right canvas panel when component is destroyed', () => {
+      createComponent().ngOnDestroy();
+
+      expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
     });
   });
 });

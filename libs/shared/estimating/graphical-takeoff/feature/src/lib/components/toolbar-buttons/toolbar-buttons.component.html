@@ -5,6 +5,7 @@
   [title]="buttonData.tooltipText$ | async"
   [disabled]="buttonData.isDisabled$ | async"
   [attr.data-test-id]="buttonData.dataTestId"
+  [attr.data-product-id]="buttonData.dataProductId"
 >
   <svg-icon class="canvas-toolbar-svg-icon" [src]="(buttonData.icon$ | async).svgSrc"></svg-icon>
 </button>
