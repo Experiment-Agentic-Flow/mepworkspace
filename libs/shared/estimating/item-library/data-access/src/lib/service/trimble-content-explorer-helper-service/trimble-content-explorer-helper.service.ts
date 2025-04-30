@@ -59,37 +59,66 @@ export class TrimbleContentExplorerHelperService {
     extendedDiscoveryItem: ExtendedDiscoveryItem,
     laborUnit: LaborUnits
   ): ContentItem {
-    const netPrice = extendedDiscoveryItem.netPrice;
-    const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
+    // Apply price properties from extended item
     const priceOrigin = this.setPriceOrigin(
       extendedDiscoveryItem.netPriceManuallyChanged,
       extendedDiscoveryItem.discountMultiplierManuallyChanged
     );
-    const laborType = laborUnit;
-    const hasCustomLaborManuallyChanged = extendedDiscoveryItem.customLaborManuallyChanged;
-    if (hasCustomLaborManuallyChanged) {
-      extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor] = extendedDiscoveryItem.customLabor;
+
+    let laborHours = baseContentItem.laborHours;
+    let laborOrigin = null;
+
+    // Handle custom labor configuration if it's been manually changed
+    if (extendedDiscoveryItem.customLaborManuallyChanged) {
+      // Set custom labor value and update labor values
+      this.updateLaborValues(extendedDiscoveryItem);
+
+      // If using a supported labor unit, update labor hours and origin
+      if (this.isSupportedCompanyDefinedLaborUnit(laborUnit)) {
+        laborOrigin = LaborOrigin.CompanyDefined;
+        laborHours = this.getLaborValueForUnit(extendedDiscoveryItem, laborUnit);
+      }
     }
 
-    const isCompanyDefinedLabor = hasCustomLaborManuallyChanged && (laborUnit === LaborUnits.TrimbleLabor || laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3);
-    const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
-    let laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
-
-    if (extendedDiscoveryItem.customLaborManuallyChanged && (laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3)) {
-      laborHours = this.calculateLaborHoursForUnit(extendedDiscoveryItem, laborUnit);
-    }
-
-    const item: ContentItem = {
+    // Create and return the configured content item
+    return {
       ...baseContentItem,
-      netPrice,
+      netPrice: extendedDiscoveryItem.netPrice,
+      discountMultiplier: extendedDiscoveryItem.discountMultiplier,
       priceOrigin,
-      discountMultiplier,
       laborHours,
-      laborType,
+      laborType: laborUnit,
       laborOrigin,
       laborValues: extendedDiscoveryItem.laborValues,
     };
-    return item;
+  }
+
+  /**
+   * Updates labor values based on custom labor
+   */
+  private updateLaborValues(item: ExtendedDiscoveryItem): void {
+    item.laborValues[LaborUnits.CustomLabor] = item.customLabor;
+    discoveryItemMapper.updateLabor2And3WithFixedFactors(item.laborValues, item.customLabor);
+  }
+
+  /**
+   * Checks if the labor unit is supported for company-defined labor
+   */
+  isSupportedCompanyDefinedLaborUnit(laborUnit: LaborUnits): boolean {
+    return [
+      LaborUnits.TrimbleLabor,
+      LaborUnits.Labor2,
+      LaborUnits.Labor3
+    ].includes(laborUnit);
+  }
+
+  /**
+   * Gets the appropriate labor value for the specified labor unit
+   */
+  getLaborValueForUnit(extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits): number {
+    return laborUnit === LaborUnits.TrimbleLabor
+      ? extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor]
+      : extendedDiscoveryItem.laborValues[laborUnit];
   }
 
   setPriceOrigin(netPriceManuallyChanged: boolean, discountMultiplierManuallyChanged: boolean) {
@@ -143,10 +172,14 @@ export class TrimbleContentExplorerHelperService {
         const clonedItem = { ...item };
         clonedItem.unitPrice = clonedItem.netPrice;
 
-        let laborHours = laborUnit === LaborUnits.TrimbleLabor ? clonedItem.customLabor : clonedItem.laborHours;
+        let laborHours = clonedItem.laborHours;
+        if (clonedItem.customLaborManuallyChanged) {
+          clonedItem.laborValues[LaborUnits.CustomLabor] = clonedItem.customLabor;
+          discoveryItemMapper.updateLabor2And3WithFixedFactors(clonedItem.laborValues, clonedItem.customLabor);
 
-        if (clonedItem.customLaborManuallyChanged && (laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3)) {
-          laborHours = this.calculateLaborHoursForUnit(clonedItem, laborUnit);
+          if (this.isSupportedCompanyDefinedLaborUnit(laborUnit)) {
+            laborHours = this.getLaborValueForUnit(clonedItem, laborUnit);
+          }
         }
 
         clonedItem.laborHours = laborHours;
@@ -201,11 +234,11 @@ export class TrimbleContentExplorerHelperService {
     return map;
   }
 
-  private calculateLaborHoursForUnit(extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits) {
+  // private calculateLaborHoursForUnit(extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits) {
 
-    discoveryItemMapper.updateLabor2And3WithFixedFactors(extendedDiscoveryItem.laborValues, extendedDiscoveryItem.customLabor);
+  //   discoveryItemMapper.updateLabor2And3WithFixedFactors(extendedDiscoveryItem.laborValues, extendedDiscoveryItem.customLabor);
 
-    return extendedDiscoveryItem.laborValues[laborUnit]
+  //   return extendedDiscoveryItem.laborValues[laborUnit]
 
-  }
+  // }
 }
