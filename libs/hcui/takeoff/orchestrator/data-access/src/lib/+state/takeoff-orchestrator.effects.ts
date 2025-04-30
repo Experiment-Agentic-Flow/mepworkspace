@@ -43,7 +43,7 @@ export class TakeoffOrchestratorEffects {
     private takeoffOrchestratorService: TakeoffOrchestratorService,
     private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
-    private takeoffOrchastratorApi: TakeoffOrchestratorApi,
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub
   ) {}
 
@@ -257,7 +257,7 @@ export class TakeoffOrchestratorEffects {
           .createLineItemsAnotations(
             action.lineItems,
             action.annotationGroup,
-            this.takeoffOrchastratorApi.getTransactionId()
+            this.takeoffOrchestratorApi.transactionIdSignal()
           )
           .pipe(
             switchMap(() => {
@@ -291,7 +291,7 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotation),
       switchMap((action) =>
         this.takeoffOrchestratorService
-          .unlinkLineItemAnnotation(action.unlinkItem, this.takeoffOrchastratorApi.getTransactionId())
+          .unlinkLineItemAnnotation(action.unlinkItem, this.takeoffOrchestratorApi.transactionIdSignal())
           .pipe(
             switchMap(() => {
               return EMPTY;
@@ -345,7 +345,7 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.deleteTakeoff),
       switchMap((action) =>
         this.takeoffOrchestratorService
-          .deleteTakeoff(action.deleteItems, this.takeoffOrchastratorApi.getTransactionId())
+          .deleteTakeoff(action.deleteItems, this.takeoffOrchestratorApi.transactionIdSignal())
           .pipe(
             switchMap(() => {
               return EMPTY;
@@ -395,7 +395,7 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotation),
       switchMap((action) =>
         this.takeoffOrchestratorService
-          .linkLineItemAnnotation(action.linkItem, this.takeoffOrchastratorApi.getTransactionId())
+          .linkLineItemAnnotation(action.linkItem, this.takeoffOrchestratorApi.transactionIdSignal())
           .pipe(
             switchMap(() => {
               return EMPTY;
@@ -431,14 +431,23 @@ export class TakeoffOrchestratorEffects {
           case ActionType.addToRun:
           case ActionType.addPoint:
           case ActionType.includeCount:
-          case ActionType.excludeCount:
-            return TakeoffOrchestratorActions.excludeCount({ updateTakeoffInformation: action.updateTakeoffInformation });
           case ActionType.includeLength:
+          case ActionType.excludeCount:
+            return TakeoffOrchestratorActions.excludeCount({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
           case ActionType.excludeLength:
-            return TakeoffOrchestratorActions.excludeLength({ updateTakeoffInformation: action.updateTakeoffInformation });
-          case ActionType.deleteAnnotations:
+            return TakeoffOrchestratorActions.excludeLength({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
           case ActionType.modifyAnnotations:
-            return TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation: action.updateTakeoffInformation });
+            return TakeoffOrchestratorActions.addToRun({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+          case ActionType.deleteAnnotations:
+            return TakeoffOrchestratorActions.deleteAnnotations({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
         }
       })
     )
@@ -449,7 +458,7 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.addToRun),
       switchMap((action) =>
         this.takeoffOrchestratorService
-          .addToRun(action.updateTakeoffInformation, this.takeoffOrchastratorApi.getTransactionId())
+          .addToRun(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
           .pipe(
             switchMap(() => {
               return EMPTY;
@@ -465,6 +474,33 @@ export class TakeoffOrchestratorEffects {
   addToRunFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.addToRunFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  deleteAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteAnnotations),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .deleteAnnotations(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.deleteAnnotationsFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+  
+  deleteAnnotationsFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteAnnotationsFailed),
       switchMap((action) => {
         return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
       })
@@ -530,7 +566,7 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChange),
       switchMap((action) =>
         this.takeoffOrchestratorService
-          .updateTakeoffByScaleChange(action.updateByScaleChange, this.takeoffOrchastratorApi.getTransactionId())
+          .updateTakeoffByScaleChange(action.updateByScaleChange, this.takeoffOrchestratorApi.transactionIdSignal())
           .pipe(
             switchMap(() => {
               return EMPTY;

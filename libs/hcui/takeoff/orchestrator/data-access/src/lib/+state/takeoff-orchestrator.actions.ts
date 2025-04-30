@@ -178,12 +178,22 @@ export const updateTakeoff = createAction(
 );
 
 export const addToRun = createAction(
-  '[TakeoffOrchestrator] Add to run',
+  '[TakeoffOrchestrator] Add To Run',
   props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
 );
 
 export const addToRunFailed = createAction(
-  '[TakeoffOrchestrator] Add to run failed',
+  '[TakeoffOrchestrator] Add To Run Failed',
+  props<{ errorMessage: string }>()
+);
+
+export const deleteAnnotations = createAction(
+  '[TakeoffOrchestrator] Delete Annotations',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const deleteAnnotationsFailed = createAction(
+  '[TakeoffOrchestrator] Delete Annotations Failed',
   props<{ errorMessage: string }>()
 );
 
@@ -231,6 +241,8 @@ const takeoffOrchestratorActions = union({
   updateTakeoff,
   addToRun,
   addToRunFailed,
+  deleteAnnotations,
+  deleteAnnotationsFailed,
   updateTakeoffByScaleChange,
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,

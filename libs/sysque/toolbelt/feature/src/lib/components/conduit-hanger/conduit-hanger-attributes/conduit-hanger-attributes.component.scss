@@ -1,7 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-@import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+@use '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 .hanger-scope {
   width: 100%;

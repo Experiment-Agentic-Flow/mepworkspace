@@ -1542,6 +1542,22 @@ describe('TrimbleContentExplorerGridComponent', () => {
     });
   });
 
+  describe('onResultFiltersApplied', () => {
+    it('should emit the resultFiltersApplied event with the filter categories', () => {
+      jest.spyOn(component.resultFiltersApplied, 'emit');
+
+      const filterCategories = [
+        { filterKey: '1', filterTitle: 'Category 1', filterItems: [] },
+        { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
+      ];
+
+      component.onResultFiltersApplied(filterCategories);
+      
+      expect(component.resultFiltersApplied.emit).toHaveBeenCalledWith(filterCategories);
+    });
+
+  });
+
   describe('onCellPrepared', () => {
     it('should enable custom filter panel when column has customFilterKey', () => {
       component.enableCustomFilterPanel = false;
@@ -1618,7 +1634,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function));
     }));
 
-    it('should toggle filter panel and set position when filter element is clicked', fakeAsync(() => {
+    it('should toggle filter panel and set position and set the current filter category when the filter element is clicked', fakeAsync(() => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
@@ -1630,6 +1646,11 @@ describe('TrimbleContentExplorerGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
+
+      const filterCategories = [
+        { filterKey: 'testKey', filterTitle: 'Category 1', filterItems: [] },
+        { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
+      ];
       
       // Setup to capture the click handler
       let clickHandler;
@@ -1639,6 +1660,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       component.showFilterPanel = false;
       component.filterKey = '';
+      component.filterCategories = filterCategories;
       
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
@@ -1655,6 +1677,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       
       expect(component.showFilterPanel).toBe(true);
       expect(component.filterKey).toBe('testKey');
+      expect(component.currentFilterCategory).toEqual(filterCategories[0]);
       expect(component.filterPanelPosition).toEqual({
         of: mockClickEvent.target,
         offset: {x: -110, y: 148},

@@ -28,4 +28,8 @@ export class ToastComponent implements OnInit {
   reviewDownloadHistory() {
     this.reviewHistory.emit();
   }
+
+  reviewRequestStatus() {
+   //TODO in scope of status issue popup//
+  }
 }
