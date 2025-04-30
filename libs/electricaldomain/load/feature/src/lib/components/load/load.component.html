@@ -5,7 +5,6 @@
       <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
   </div>
-  @if (isLoaded$ | async) {
   <div class="common-contentarea" style="width:100%">
     <mat-sidenav-container  class="common-side-nav-container">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
@@ -44,7 +43,6 @@
       </mat-sidenav-content>
     </mat-sidenav-container>
   </div>
-  }
   <div class="common-footer">
     <div class="common-footer-button-container">
       <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" 
