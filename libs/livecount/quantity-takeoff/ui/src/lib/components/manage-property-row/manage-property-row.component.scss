@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep .dx-list.dx-empty-collection {
   border-top: none;
@@ -49,10 +49,13 @@
   margin-right: 20px;
 }
 
-.image-button {
+.img-button {
   @include trimble-toolbar-icon-wrapper;
+  margin-right: -40px;
 }
-
+.modus-icons.add-circle {
+  margin-left: -50px;
+}
 .setNameStyle {
   font-size: 10px;
   color: black;
@@ -77,13 +80,19 @@
 .checkbox-container {
   opacity: 0;
   transition: opacity 0.2s ease-in-out;
-  display: flex; align-items: center
+  display: flex;
+  align-items: center;
 }
 
 .item-wrapper:hover .checkbox-container {
   opacity: 1;
 }
 
-.hide-column-checkbox-label{
-  margin: 5px
+.hide-column-checkbox-label {
+  margin: 5px;
+}
+.summation img {
+  width: 12px;
+  height: 12px;
+  margin-left: 30px;
 }

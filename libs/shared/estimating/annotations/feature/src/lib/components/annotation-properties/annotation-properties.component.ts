@@ -1,3 +1,4 @@
+import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -12,7 +13,24 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 
+type AnnotationDetailsSection = {
+  id: string;
+  headerTitle: string;
+  templateRef: TemplateRef<any>;
+  collapsed: boolean;
+};
+
+type AnnotationDetailsSectionCollapsed = {
+  id: string;
+  collapsed: boolean;
+};
+
 export const autoOpenAnnotationDetails_settingsKey = 'autoOpenAnnotationDetails';
+export const annotationDetailsSectionsOrder_settingsKey = 'annotationDetailsSectionsOrder';
+
+export const STYLE_SECTION_ID = 'annotation-details-style-section';
+export const LAYER_SECTION_ID = 'annotation-details-layer-section';
+export const ANNOTATION_PROPERTIES_SECTION_ID = 'annotation-details-properties-section';
 
 @Component({
   selector: 'mep-annotation-properties',
@@ -29,6 +47,9 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
   @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
+  @ViewChild('annotationDetailsStyleTemplate') annotationDetailsStyleTemplate: TemplateRef<any>;
+  @ViewChild('annotationDetailsLayerTemplate') annotationDetailsLayerTemplate: TemplateRef<any>;
+  @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -47,6 +68,54 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   readonly autoOpenEnabled = computed(() => {
     const userSettings = this.userSettingsApi.userSettings();
     return signal<boolean>(userSettings?.[autoOpenAnnotationDetails_settingsKey] ?? true);
+  });
+
+  private readonly defaultAnnotationDetailsSectionsOrder = [
+    STYLE_SECTION_ID,
+    LAYER_SECTION_ID,
+    ANNOTATION_PROPERTIES_SECTION_ID,
+  ];
+  private readonly annotationDetailsSectionsOrder = computed(() => {
+    const userSettings = this.userSettingsApi.userSettings();
+    return signal<string[]>(
+      userSettings?.[annotationDetailsSectionsOrder_settingsKey] ?? this.defaultAnnotationDetailsSectionsOrder
+    );
+  });
+
+  private readonly annotationDetailsSectionsCollapsed = signal<AnnotationDetailsSectionCollapsed[]>([
+    { id: STYLE_SECTION_ID, collapsed: false },
+    { id: LAYER_SECTION_ID, collapsed: false },
+    { id: ANNOTATION_PROPERTIES_SECTION_ID, collapsed: false },
+  ]);
+
+  readonly annotationDetailsSections = computed(() => {
+    return this.annotationDetailsSectionsOrder()().map((sectionId): AnnotationDetailsSection => {
+      const section = this.annotationDetailsSectionsCollapsed().find((s) => s.id === sectionId);
+
+      switch (sectionId) {
+        case STYLE_SECTION_ID:
+          return {
+            id: sectionId,
+            headerTitle: 'style',
+            templateRef: this.annotationDetailsStyleTemplate,
+            collapsed: section.collapsed,
+          };
+        case LAYER_SECTION_ID:
+          return {
+            id: sectionId,
+            headerTitle: 'layer',
+            templateRef: this.annotationDetailsLayerTemplate,
+            collapsed: section.collapsed,
+          };
+        case ANNOTATION_PROPERTIES_SECTION_ID:
+          return {
+            id: sectionId,
+            headerTitle: 'annotationProperties',
+            templateRef: this.annotationDetailsPropertiesTemplate,
+            collapsed: section.collapsed,
+          };
+      }
+    });
   });
 
   constructor(
@@ -82,7 +151,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     if (isAnnotationDetailsPanelOpen) {
       this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
         id: annotationDetailsCanvasPanelId,
-        title: this.translocoService.translate('sharedAnnotations.sidebar.annotationDetails'),
+        title: this.translocoService.translate('sharedAnnotations.annotationDetails.annotationDetails'),
         templateRef: this.rightCanvasPanelTemplate,
         headerTemplateRef: this.rightCanvasPanelHeaderTemplate,
         onClose: () => {},
@@ -146,10 +215,10 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
     map((groupType) => {
-      let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
+      let label = this.translocoService.translate('sharedAnnotations.annotationDetails.line-label');
 
       if ([AnnotationGroupType.freehandHighlighter, AnnotationGroupType.lineHighlighter].includes(groupType)) {
-        label = this.translocoService.translate('sharedAnnotations.sidebar.highlighter-label');
+        label = this.translocoService.translate('sharedAnnotations.annotationDetails.highlighter-label');
       }
 
       return label;
@@ -163,6 +232,25 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   setAutoOpen(e: { value?: boolean }) {
     this.autoOpenEnabled().set(e.value);
     this.userSettingsApi.updateUserSettings(autoOpenAnnotationDetails_settingsKey, e.value);
+  }
+
+  drop(event: CdkDragDrop<CdkDropList>) {
+    this.annotationDetailsSectionsOrder().update((order) => {
+      const updatedOrder = [...order];
+      moveItemInArray(updatedOrder, event.previousIndex, event.currentIndex);
+
+      this.userSettingsApi.updateUserSettings(annotationDetailsSectionsOrder_settingsKey, updatedOrder);
+      return updatedOrder;
+    });
+  }
+
+  toggleCollapse(annotationDetailsSectionId: string) {
+    this.annotationDetailsSectionsCollapsed.update((sections) => {
+      const updatedSections = [...sections];
+      const updatedSection = updatedSections.find((section) => section.id === annotationDetailsSectionId);
+      updatedSection.collapsed = !updatedSection.collapsed;
+      return updatedSections;
+    });
   }
 
   private assetPath(fileName: string) {

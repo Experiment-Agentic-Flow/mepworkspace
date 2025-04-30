@@ -39,6 +39,7 @@
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
     "style": "Style",
+    "layer": "Calque",
     "highlighter": "Surligneur à main levée",
     "highlighterLine": "Surligneur de ligne",
     "pen": "Stylo",
@@ -82,13 +83,9 @@
     "customDescription": "Description des annotations",
     "enterDescription": "Entrer une description",
     "sourceName": "[Source Name]",
-    "enterSourceName": "[Enter source name]"
-  },
-  "sidebar": {
+    "enterSourceName": "[Enter source name]",
     "annotationDetails": "Détails de l'annotation",
     "autoOpen": "Ouverture automatique",
-    "apply": "Appliquer",
-    "close": "Fermer",
     "fill-label": "Remplissage",
     "outline-label": "Contour",
     "line-label": "Ligne",
