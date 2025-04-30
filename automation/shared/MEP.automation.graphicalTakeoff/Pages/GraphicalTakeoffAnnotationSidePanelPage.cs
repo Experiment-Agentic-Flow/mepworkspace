@@ -25,7 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationAdderValues = By.CssSelector("div.annotation-details ul li");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
-    private By _byAnnotationDetailsSidePanel = By.Id("headerTitle");
+    private By _byAnnotationDetailsSidePanel = By.Id("rightCanvasPanelContent");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byAnnotationPropertiesHeaderText = By.Id("annotation-title");
