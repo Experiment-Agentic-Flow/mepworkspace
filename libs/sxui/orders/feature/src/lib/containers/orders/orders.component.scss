@@ -1,4 +1,4 @@
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/core/colors.scss' as *;
 
 .orders-navigation-breadcrumbs {
   padding: 16px 16px 0 16px;

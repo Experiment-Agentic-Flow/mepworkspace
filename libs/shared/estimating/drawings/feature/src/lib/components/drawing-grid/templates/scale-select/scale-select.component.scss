@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme';
+@use 'trimbleThemes/theme.scss' as *;
 
 .scale-label {
   display: flex;

@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 #mapQuantitiesContainer {
   height: calc(100vh - 265px);
 
