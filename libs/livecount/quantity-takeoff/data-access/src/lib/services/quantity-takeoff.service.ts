@@ -13,7 +13,7 @@ import {
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { firstValueFrom, Observable } from 'rxjs';
-import { Apply3DProperties, ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ApplyActivatedProperties, ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -93,10 +93,10 @@ export class QuantityTakeoffService {
     );
   }
 
-  apply3DProperties(apply3DProperties: Apply3DProperties) {
+  applyActivatedProperties(applyActivatedProperties: ApplyActivatedProperties) {
     return this.httpClient.put<boolean>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/Apply3DProperties`,
-      apply3DProperties
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ApplyActivatedProperties`,
+      applyActivatedProperties
     );
   }
 
