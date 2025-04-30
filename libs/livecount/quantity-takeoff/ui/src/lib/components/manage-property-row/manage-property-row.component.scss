@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep .dx-list.dx-empty-collection {
   border-top: none;
@@ -53,7 +53,7 @@
   @include trimble-toolbar-icon-wrapper;
 }
 
-.output {
+.setNameStyle {
   font-size: 10px;
   color: black;
   border: 1px solid #ccc;
@@ -82,4 +82,8 @@
 
 .item-wrapper:hover .checkbox-container {
   opacity: 1;
+}
+
+.hide-column-checkbox-label{
+  margin: 5px
 }

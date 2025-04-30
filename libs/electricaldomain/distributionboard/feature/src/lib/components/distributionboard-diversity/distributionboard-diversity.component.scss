@@ -1,4 +1,4 @@
-@import '../distributionboard-details/distributionboard-details.component.scss';
+@use '../distributionboard-details/distributionboard-details.component.scss' as *;
 
 .diversitymode-section {
     display: flex;

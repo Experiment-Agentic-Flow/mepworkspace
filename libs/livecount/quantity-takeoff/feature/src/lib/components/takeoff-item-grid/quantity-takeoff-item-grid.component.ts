@@ -69,6 +69,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
   @ViewChild('manageProperties', { static: true }) managePropertiesTemplate: TemplateRef<any>;
   @ViewChild('managePropertiesButton', { static: true }) managePropertiesButtonTemplate: TemplateRef<any>;
+  @ViewChild('dividerTemplate', { static: true }) dividerTemplate: TemplateRef<any>;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -89,8 +90,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   currentGridStateInfo: any;
   activeColumnsList: PropertyInfo[] = [];
   inactiveColumnsList: PropertyInfo[] = [];
-  ismanagePropertiesChangesPending: boolean;
-  updatedActiveColumnsList: PropertyInfo[] = [];
+  areManagePropertyChangesPending: boolean;
+  previousActiveColumnsList: PropertyInfo[] = [];
   private activeColumnsListChange$ = new Subject<PropertyInfo[]>();
   selectedEstimateId: string;
   loaderEnabled: boolean;
@@ -108,6 +109,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
   connectFileIds: Set<string>;
+  imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
+  show3DView: any = true;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -147,6 +150,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.changeDetectorRef.detectChanges();
     this.mepGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
     this.initializeSubscriptions();
+    this.setViewToggleButtonImage();
   }
 
   private initializeSubscriptions(): void {
@@ -327,7 +331,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        if (this.ismanagePropertiesChangesPending) {
+        if (this.areManagePropertyChangesPending) {
           this.handleManagePropertiesChanges();
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
@@ -345,6 +349,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
           this.updateActiveAndInactiveList();
+          this.updatePreviousActiveColumnsList(this.activeColumnsList);
         }
       });
   }
@@ -505,10 +510,30 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomHtmlToolbarItem,
+        id: 'viewDivider',
+        location: 'before',
+        htmlTemplateRef: this.dividerTemplate,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
         id: 'manageProperties',
         location: 'before',
         htmlTemplateRef: this.managePropertiesButtonTemplate,
         tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'viewDivider',
+        location: 'before',
+        htmlTemplateRef: this.dividerTemplate,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'toggle3DViewButton',
+        imageSrc: this.getViewToggleButtonImage(),
+        location: 'before',
+        templateCssClass: 'toggle-view-button',
+        itemClicked: () => this.viewToggleButtonClicked(),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -548,7 +573,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
     ];
   }
-
   downloadTakeoffItems() {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
@@ -688,21 +712,50 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       this.ismanagePropertiesChangesPending = true;
       this.activeColumnsListChange$.next(this.updatedActiveColumnsList);
     }
+  onApplyChanges(activeColumnList: PropertyInfo[]) {
+    this.activeColumnsList = activeColumnList.slice();
+
+    if (this.isManagePropertyChangesValid()) {
+      this.updatePreviousActiveColumnsList(activeColumnList);
+      this.areManagePropertyChangesPending = true;
+      this.activeColumnsListChange$.next(this.activeColumnsList);
+    }
+  }
+
+  onManagePropertiesCancel(){
+    this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
+  }
+
+  private updatePreviousActiveColumnsList(activeColumnList: PropertyInfo[]) {
+    this.previousActiveColumnsList = JSON.parse(JSON.stringify(activeColumnList));
+  }
+
+  private isManagePropertyChangesValid(): boolean {
+    const currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
+      return col.name;
+    });
+    const visibleActiveColumnsList = this.getVisibleColumnIds(this.activeColumnsList);
+
+    return !(
+      currentVisibleColumns.length === visibleActiveColumnsList.length &&
+      currentVisibleColumns.every((column, index) => column === visibleActiveColumnsList[index])
+    );
   }
 
   private handleManagePropertiesChanges() {
-    let columnList = this.updatedActiveColumnsList.map((col) => col.id);
+    let columnList = this.activeColumnsList.map((col) => col.id);
     let currentActiveColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
     this.handlePropertiesColumnConfigurations(currentActiveColumns, columnList);
-    this.handleColumnVisibilityAndOrder(
-      this.updatedActiveColumnsList.filter((col) => !col.isHidden).map((col) => col.id)
-    );
+    this.handleColumnVisibilityAndOrder(this.getVisibleColumnIds(this.activeColumnsList));
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
-    this.updatedActiveColumnsList = [];
-    this.ismanagePropertiesChangesPending = false;
+    this.areManagePropertyChangesPending = false;
+  }
+
+  private getVisibleColumnIds(columns: PropertyInfo[]): string[] {
+    return columns.filter((col) => !col.isHidden).map((col) => col.id);
   }
 
   getDefaultViewColumns(): MEPColumnOptions[] {
@@ -885,6 +938,38 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
 
     return properties3D;
+  }
+
+  getViewToggleButtonImage(): string {
+    return this.show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
+  }
+
+  viewToggleButtonClicked() {
+    this.show3DView = !this.show3DView;
+    this.quantityTakeoffManagerFacade.set3DView(this.show3DView);
+    this.setUpdtatedImageinToolbar();
+  }
+
+  setViewToggleButtonImage() {
+    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      this.quantityTakeoffManagerFacade.set3DView(!isDrawingSelected);
+      this.show3DView = !isDrawingSelected;
+      this.setUpdtatedImageinToolbar();
+    });
+  }
+
+  setUpdtatedImageinToolbar() {
+    const toggleButton = this.gridOptions.toolbarOptions.items.find((item) => item.id === 'toggle3DViewButton');
+    if (toggleButton) {
+      toggleButton.imageSrc = this.getViewToggleButtonImage();
+    }
+    this.repaintGrid();
+  }
+
+  repaintGrid() {
+    if (this.mepGrid && this.mepGrid.dxGrid) {
+      this.mepGrid.dxGrid.instance.repaint();
+    }
   }
 }
 

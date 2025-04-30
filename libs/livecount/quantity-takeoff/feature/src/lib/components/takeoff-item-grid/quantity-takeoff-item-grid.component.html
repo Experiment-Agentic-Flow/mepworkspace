@@ -28,7 +28,12 @@
   <mep-manage-property-button
     [activeColumnsList]="activeColumnsList"
     [inactiveColumnsList]="inactiveColumnsList"
-    (columnConfigApplied)="onApplyChanges($event)"
-    (managePropertyPopupClosed)="updateActiveAndInactiveList()"
+    (managePropertyApplyChanges)="onApplyChanges($event)"
+    (managePropertyPanelClosed)="onManagePropertiesCancel()"
   ></mep-manage-property-button>
 </ng-template>
+
+<ng-template #dividerTemplate>
+  <img src="assets/shared/images/divider.svg" class="view-divider" alt="" />
+</ng-template>
+

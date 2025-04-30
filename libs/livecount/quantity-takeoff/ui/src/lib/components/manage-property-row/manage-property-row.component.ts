@@ -13,7 +13,7 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
 export class ManagePropertyRowComponent implements OnInit {
   @Input() dataSource: PropertyInfo[];
   @Input() allowItemReordering: boolean;
-  @Input() enableHideColumn: boolean;
+  @Input() showHideColumnCheckbox: boolean;
   @Input() imageSrc: string;
 
   @Output() itemStateChanged = new EventEmitter<string>();

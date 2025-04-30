@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep .manage-property-dialog {
   .dx-overlay-content {
@@ -37,5 +37,4 @@
 .manage-property-wrapper {
   display: flex;
   align-items: center;
-  gap: 10px;
 }

@@ -1,4 +1,4 @@
-@import './../../libraries/sysque-themes.scss';
+@use './../../libraries/sysque-themes.scss' as *;
 
 .pb-container {
   width: 100%;

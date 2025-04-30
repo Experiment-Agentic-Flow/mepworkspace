@@ -5,7 +5,7 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
   selector: 'mep-manage-property-button',
   templateUrl: './manage-property-button.component.html',
   styleUrls: ['./manage-property-button.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManagePropertyButtonComponent {
   @Input() activeColumnsList: PropertyInfo[];
@@ -13,6 +13,8 @@ export class ManagePropertyButtonComponent {
 
   @Output() columnConfigApplied = new EventEmitter<{ activeList: PropertyInfo[] }>();
   @Output() managePropertyPopupClosed = new EventEmitter<void>();
+  @Output() managePropertyApplyChanges = new EventEmitter<PropertyInfo[]>();
+  @Output() managePropertyPanelClosed = new EventEmitter<void>();
 
   showManagePropertyModal = false;
 
@@ -27,8 +29,10 @@ export class ManagePropertyButtonComponent {
     this.managePropertyPopupClosed.emit();
   }
 
+  onManagePropertyApplyChanges(activeList: PropertyInfo[]) {
   applyAndClosePropertyPopup(changes: { activeList: PropertyInfo[] }) {
     this.showManagePropertyModal = false;
+    this.managePropertyApplyChanges.emit(activeList);
     this.columnConfigApplied.emit(changes);
   }
 }
