@@ -5,7 +5,7 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
   selector: 'mep-manage-property-container',
   templateUrl: './manage-property-container.component.html',
   styleUrls: ['./manage-property-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManagePropertyContainerComponent implements OnInit {
   @Input() activeColumnsList: PropertyInfo[] = [];
@@ -15,6 +15,8 @@ export class ManagePropertyContainerComponent implements OnInit {
   @Output() columnConfigApplied = new EventEmitter<{
     activeColumnList: PropertyInfo[];
   }>();
+  @Output() managePropertyPanelClosed = new EventEmitter<void>();
+  @Output() managePropertyApplyChanges = new EventEmitter<PropertyInfo[]>();
 
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
@@ -75,6 +77,8 @@ export class ManagePropertyContainerComponent implements OnInit {
     }
   }
 
+  onApplyChanges() {
+    this.managePropertyApplyChanges.emit([...this.activeColumnsList]);
   applyColumnChanges() {
     this.columnConfigApplied.emit({
       activeColumnList: [...this.activeColumnsList]
@@ -88,5 +92,4 @@ export class ManagePropertyContainerComponent implements OnInit {
   handleColumnVisibilityChange(property: PropertyInfo) {
     this.activeColumnsList.find((col) => col.name === property.name).isHidden = property.isHidden;
   }
-
 }

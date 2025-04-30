@@ -14,8 +14,8 @@ describe('ManagePropertyButtonComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
     }).compileComponents();
@@ -50,7 +50,7 @@ describe('ManagePropertyButtonComponent', () => {
     let applyChangesSpy = jest.spyOn(component.columnConfigApplied, 'emit');
     component.applyAndClosePropertyPopup({ activeList: [{id:'itemType', name:'Item Type'}] });
 
-    expect(applyChangesSpy).toHaveBeenCalledWith({ activeList: [{id:'itemType', name:'Item Type'}] });
+    expect(applyChangesSpy).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
     expect(component.showManagePropertyModal).toBeFalsy();
   });
 });

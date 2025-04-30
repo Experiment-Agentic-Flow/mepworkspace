@@ -145,12 +145,18 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
     }
 
-    public void SetWBSTag(string wbsTagName, EstimateLineItemData wbsType = null)
+    public void SetWBSTag(string wbsTagName, EstimateLineItemData wbsType = null, bool companyWBS = false)
     {
       if (wbsType == null || (string.IsNullOrEmpty(wbsType.Area) && string.IsNullOrEmpty(wbsType.Phase)))
       {
-        _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
-        return;
+        if(companyWBS)
+        {
+          TrySelectWbsAreaTagFromCombo(wbsTagName);
+        }
+        else
+        {
+          _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
+        }
       }
 
       if (!string.IsNullOrEmpty(wbsType.Area))

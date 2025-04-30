@@ -150,14 +150,12 @@ describe('ManagePropertyContainerComponent', () => {
     let applyChangesSpy = jest.spyOn(component.columnConfigApplied, 'emit');
     component.applyColumnChanges();
 
-    expect(applyChangesSpy).toHaveBeenCalledWith({
-      "activeColumnList": [
-          {
-            "id": "itemType",
-            "name": "Item Type",
-          },
-        ]
-    });
+    expect(applyChangesSpy).toHaveBeenCalledWith([
+      {
+        id: 'itemType',
+        name: 'Item Type',
+      },
+    ]);
   });
 
   it('should update active columns by combining fixed and reordered columns', () => {

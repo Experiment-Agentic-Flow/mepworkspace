@@ -179,7 +179,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
 
     it('should have the correct tooltip', async () => {
       expect(await firstValueFrom(config().annotationDetails.tooltipText$)).toBe(
-        'sharedAnnotations.sidebar.annotationDetails'
+        'sharedAnnotations.annotationDetails.annotationDetails'
       );
     });
 
