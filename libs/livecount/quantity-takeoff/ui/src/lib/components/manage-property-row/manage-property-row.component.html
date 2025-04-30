@@ -1,9 +1,10 @@
 <dx-list
-  [ngClass]="{ 'allowItemReordering': allowItemReordering }"
+  [ngClass]="{ allowItemReordering: allowItemReordering }"
   #PropertyList
   [dataSource]="dataSource"
   keyExpr="id"
-  pageLoadMode="scrollBottom">
+  pageLoadMode="scrollBottom"
+>
   <div class="row col-12 column-option-row">
     <dxo-item-dragging
       *ngIf="allowItemReordering"
@@ -13,7 +14,8 @@
       [onDragStart]="captureItemForDrag"
       [onAdd]="insertItemAtPosition"
       [onRemove]="removeItemFromSource"
-      [onReorder]="handleColumnReordering">
+      [onReorder]="handleColumnReordering"
+    >
     </dxo-item-dragging>
     <div *dxTemplate="let item of 'item'" class="manage-property-template">
       <div class="item-wrapper">
@@ -25,24 +27,21 @@
             {{ item.setName }}
           </span>
         </label>
-        
+
         <div class="col-3">
           <div class="checkbox-container" *ngIf="showHideColumnCheckbox">
             <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-              <input 
-                type="checkbox" 
-                id="hideColumn-{{ item.id }}" 
-                [checked]="item.isHidden" 
-                (click)="toggleColumnVisibility(item)" />
-              <label for="hideColumn-{{ item.id }}" style="margin: 5px">
-                {{ t('hideColumn') }}
-              </label>
-              <input type="checkbox" id="hideColumn-{{ item.id }}" [checked]="item.isHidden" (click)="onHideCheckboxClick(item)"  />
+              <input
+                type="checkbox"
+                id="hideColumn-{{ item.id }}"
+                [checked]="item.isHidden"
+                (click)="toggleColumnVisibility(item)"
+              />
               <label for="hideColumn-{{ item.id }}" class="hide-column-checkbox-label">{{ t('hideColumn') }}</label>
             </div>
           </div>
         </div>
-        
+
         <div class="col-1 btn img-button" (click)="notifyItemStateChange(item.id)">
           <i class="modus-icons">{{ imageSrc }}</i>
         </div>
