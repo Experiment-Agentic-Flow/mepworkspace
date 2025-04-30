@@ -12,11 +12,7 @@ export class ManagePropertyContainerComponent implements OnInit {
   @Input() inactiveColumnsList: PropertyInfo[] = [];
 
   @Output() managePropertyPopupClosed = new EventEmitter<void>();
-  @Output() columnConfigApplied = new EventEmitter<{
-    activeColumnList: PropertyInfo[];
-  }>();
-  @Output() managePropertyPanelClosed = new EventEmitter<void>();
-  @Output() managePropertyApplyChanges = new EventEmitter<PropertyInfo[]>();
+  @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
 
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
@@ -76,13 +72,9 @@ export class ManagePropertyContainerComponent implements OnInit {
       );
     }
   }
-
-  onApplyChanges() {
-    this.managePropertyApplyChanges.emit([...this.activeColumnsList]);
+  
   applyColumnChanges() {
-    this.columnConfigApplied.emit({
-      activeColumnList: [...this.activeColumnsList]
-    });
+    this.columnConfigApplied.emit([...this.activeColumnsList]);
   }
 
   updateColumnOrder(columns: PropertyInfo[]) {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, OnDestroy, AfterViewInit, Input, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, OnDestroy, AfterViewInit, Input, ViewChild } from '@angular/core';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -19,7 +19,7 @@ import { clearSelectedAnnotation } from '../../../constants/constants';
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
   standalone: false
 })
-export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDestroy, OnChanges {
+export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
@@ -70,55 +70,19 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     });
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.gridState && !changes.gridState.firstChange) {
-      const currentValue = changes.gridState.currentValue;
-      const previousValue = changes.gridState.previousValue;
-      
-      // Only update if we have a value and it's different from previous
-      if (currentValue && this.hasGridStateChanged(currentValue, previousValue)) {
-        this.setGridState();
-      }
+  ngOnChanges(changes: any) {
+    if (
+      changes.gridState &&
+      changes.gridState.currentValue &&
+      !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
+    ) {
+      this.setGridState();
     }
   }
 
-  /**
-   * Efficiently checks if grid state has changed by comparing key properties
-   * Rather than using JSON.stringify which is expensive for large objects
-   */
-  private hasGridStateChanged(current: any, previous: any): boolean {
-    // If either is null/undefined but not both, they're different
-    if ((!current && previous) || (current && !previous)) {
-      return true;
-    }
-
-    // Check column states which are most likely to change
-    if (current.columns?.length !== previous.columns?.length) {
-      return true;
-    }
-
-    // Compare critical column properties only
-    if (current.columns) {
-      for (let i = 0; i < current.columns.length; i++) {
-        const currentCol = current.columns[i];
-        const previousCol = previous.columns[i];
-        
-        if (currentCol.dataField !== previousCol.dataField ||
-            currentCol.visibleWidth !== previousCol.visibleWidth ||
-            currentCol.width !== previousCol.width ||
-            currentCol.visible !== previousCol.visible) {
-          return true;
-        }
-      }
-    }
-    
-    // Check other critical grid state properties
-    if (current.filterValue !== previous.filterValue ||
-        current.searchText !== previous.searchText) {
-      return true;
-    }
-    
-    return false;
+  // Utility function to deep compare objects
+  private isEqual(obj1: any, obj2: any): boolean {
+    return JSON.stringify(obj1) === JSON.stringify(obj2);
   }
 
   ngAfterViewInit(): void {
