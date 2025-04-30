@@ -68,7 +68,9 @@ export class GraphicalTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
             );
-            return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
+            return of(
+              GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup: action.annotationGroup })
+            );
           }),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
@@ -125,7 +127,9 @@ export class GraphicalTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
             );
-            return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
+            return of(
+              GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup: action.annotationGroup })
+            );
           }),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
@@ -184,6 +188,7 @@ export class GraphicalTakeoffEffects {
       map((action) => {
         return TakeoffOrchestratorCommands.updateTakeoff({
           updateTakeoffInformation: action.updateTakeoffInformation,
+          actionType: action.actionType,
         });
       })
     )
@@ -192,9 +197,13 @@ export class GraphicalTakeoffEffects {
   updateTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
-      map(() => {
-        this.toastService.success(this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess'));
-        return GraphicalTakeoffActions.updateTakeoffSuccess();
+      map((action) => {
+        this.toastService.success(
+          this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
+        );
+        return GraphicalTakeoffActions.updateTakeoffSuccess({
+          annotationGroupSaveObjects: action.annotationGroupSaveObjects,
+        });
       })
     )
   );

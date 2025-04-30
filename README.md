@@ -37,6 +37,36 @@ The license key can be found at [DevExpress Download Manager](https://www.devexp
 
 To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
 
+## Wijmo license
+
+To use Wijmo, each developer must obtain a license key and validate it using the `config` function in the application entry point. This is accomplished by calling the `validateWijmoLicense` helper function within the `app.component.ts` file of every application which use Wijmo components.
+
+Sample code for adding validation:
+```ts
+import { validateWijmoLicense } from 'wijmo-validator';
+import { environment } from '../environments/environment';
+
+validateWijmoLicense(environment);import { validateWijmoLicense } from 'wijmo-validator';
+import { environment } from '../environments/environment';
+
+validateWijmoLicense(environment);
+```
+
+The `wijmo-license.ts` file is generated automatically as a post install command but you can also run it directly in your terminal.
+```bash
+npm run setup-wijmo
+```
+
+Before running it, make sure you have your Wijmo license key added in environment variables with `WIJMO_LICENSE_KEY` as the variable name and the license key as the variable value. Keep in mind that a Visual Studio Code or terminal window restart is required for the changes to take effect. For more details about how to set environment variables, see [Environment variables](#environment-variables).
+You can verify the value of the environment variable in the terminal by using the node command.
+```bash
+node -e "console.log(process.env.WIJMO_LICENSE_KEY)"
+```
+
+To generate a Wijmo distribution license key obtain the necessary serial license key from your manager. Then access the Mescius developer portal at https://developer.mescius.com/my-account and create an account with your work email as needed. Generate your designated distribution key by using the host name of the application. The generated distribution key will be used within environment variables for validation.
+
+To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
+
 ## Helpful Links
 
 NgRx site: [https://ngrx.io/](https://ngrx.io/)

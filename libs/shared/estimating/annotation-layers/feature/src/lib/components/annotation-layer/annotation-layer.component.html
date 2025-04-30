@@ -1,10 +1,8 @@
 <div>
-  <div id="layer-section" *transloco="let t; read: 'layersFeature.layerSection'">
-    <div id="section-header">
-      <h3 id="layer-title">{{ t('layer') }}</h3>
-    </div>
+  <div id="layer-section">
     <div class="form-group">
       <mep-layer-selector
+        data-product-id="annotationDetailsLayerSelector"
         [selectedLayer]="selectedAnnotationLayerId$ | async"
         (layerSelectionChanged)="onSelectedAnnotationLayerChanged($event)"
       ></mep-layer-selector>

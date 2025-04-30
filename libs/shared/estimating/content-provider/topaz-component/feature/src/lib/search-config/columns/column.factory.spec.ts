@@ -7,10 +7,11 @@ import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
-    const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
 
@@ -27,7 +28,7 @@ describe('ColumnFactory', () => {
         }),
       ],
       providers: [
-        ColumnFactory, 
+        ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
@@ -54,6 +55,7 @@ describe('ColumnFactory', () => {
     {
       dataField: 'manufacturerName',
       caption: 'e',
+      customFilterKey: 'manufacturerName'
     },
     { dataField: 'material', caption: 'material' },
     { dataField: 'color', caption: 'color' },
@@ -65,17 +67,13 @@ describe('ColumnFactory', () => {
       caption: 'e',
     },
     {
-      dataField: 'laborHours',
-      cellTemplate: 'precisionThreeCell',
-      caption: 'f',
-    },
-    {
       dataField: 'priceQuantity',
       caption: 'g',
     },
     {
       dataField: 'installationType',
       caption: 'h',
+      customFilterKey: 'installType'
     },
   ].forEach((expectedColumn) => {
     it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {
@@ -97,20 +95,38 @@ describe('ColumnFactory', () => {
     });
   });
 
+  it('should check the customCellTemplate definition for laborHours column', () => {
+    const subject = TestBed.inject(ColumnFactory);
+    let columns: MEPColumnOptions[];
+    subject.getColumns().subscribe((result) => (columns = result));
+
+    const column = columns.filter((c) => c.dataField === 'laborHours');
+    expect(column).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          customCellTemplate: {
+            templateName: 'mepTimeFormattedTooltip',
+            component: TimeFormattedTooltipCellTemplateComponent
+          },
+        })
+      ])
+    );
+  });
+
   it(`should allow filtering on the manufacturer column if TruEst_DEV_FilterTopazResults is enabled`, () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_DEV_FilterTopazResults') {
         return signal(true);
-      }   
-      return signal(false);   
+      }
+      return signal(false);
     });
     const subject = TestBed.inject(ColumnFactory);
     let columns: MEPColumnOptions[];
 
     // Act
     subject.getColumns().subscribe((result) => (columns = result));
-    
+
     // Assert
     const manufacturerColumn = columns.find((c) => c.dataField === 'manufacturerName');
     expect(manufacturerColumn.allowFiltering).toEqual(true);

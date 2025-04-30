@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep .canvas-toolbar-controls.toolbar-disabled * {
   pointer-events: none !important;

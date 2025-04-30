@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host {
   height: 100%;
@@ -88,7 +88,6 @@ details[open] > summary > .details-summary-marker {
   font-size: $font-size-12;
   font-weight: $font-weight-semi-bold;
   padding: 0 6px;
-  margin: 0 6px;
   display: flex;
   align-items: center;
 }
@@ -99,7 +98,7 @@ details[open] > summary > .details-summary-marker {
   flex-flow: row nowrap;
   cursor: pointer;
   padding-left: 12px;
-  padding-right: $spacing-04;
+  padding-right: $spacing-01;
 
   .nameContainer {
     justify-content: flex-start;
@@ -170,6 +169,7 @@ details[open] > summary > .details-summary-marker {
 
 .automated-search-icon {
   color: $col_yellow;
+  padding-left: 3px;
 
   .modus-icons {
     display: flex;

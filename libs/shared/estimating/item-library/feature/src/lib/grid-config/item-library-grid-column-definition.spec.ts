@@ -2,6 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { signal, WritableSignal } from '@angular/core';
@@ -434,11 +435,14 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should display numbers in the cell as 3dp when not editing', () => {
+    it('should check the customCellTemplate definition for laborHours column', () => {
       const column = getColumn(laborHours);
       expect(column).toEqual(
         expect.objectContaining({
-          cellTemplate: 'precisionThreeCell',
+          customCellTemplate: {
+            templateName: 'mepTimeFormattedTooltip',
+            component: TimeFormattedTooltipCellTemplateComponent
+          },
         })
       );
     });
@@ -523,11 +527,14 @@ describe('ItemLibraryGridColumnDefinition', () => {
         );
       });
 
-      it(`should display numbers in the cell as 3dp when not editing for ${testCase.column}`, () => {
+      it(`${testCase.column} should have mepTimeFormattedTooltip custom cell template `, () => {
         const column = getColumn(testCase.column);
         expect(column).toEqual(
           expect.objectContaining({
-            cellTemplate: 'precisionThreeCell',
+            customCellTemplate: {
+              templateName: 'mepTimeFormattedTooltip',
+              component: TimeFormattedTooltipCellTemplateComponent
+            },
           })
         );
       });

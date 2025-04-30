@@ -14,12 +14,12 @@ export const environment = {
   productId: '16045d19-774b-472d-b029-aa5492dc0212',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  projectURI: 'https://services.trimbleplatform.com/projects',
+  projectURI: 'https://services.trimbleplatform.net/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',
   laborEquipDatabasesURI: 'https://services.trimbleplatform.net/ratestable',
-  unitURI: 'https://services.trimbleplatform.com/units',
+  unitURI: 'https://services.trimbleplatform.net/units',
   wbsURI: 'https://services.trimbleplatform.net/workbreakdowns',
-  formulaEngineURI: 'https://services.trimbleplatform.com/formulas',
+  formulaEngineURI: 'https://services.trimbleplatform.net/formulas',
   estimateTotalsURI: 'https://services.trimbleplatform.com/estimatetotals',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',
 
@@ -38,9 +38,6 @@ export const environment = {
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
   useWijmo: true,
-  wijmoLIC:
-    'trimble|estimationconstruct.trimble.com,945544433573373#B0vBXRyRzdLJ6N45GMKJFRPFzRK5EZ7d7Qnd7YuFFRndVb9xWS9NTdilETKVHWhZ5aIhnZylUexFmQPF4RThjUBhEax3WZX5EbXJ4YQJkUiVlYLxkZvcVbkdlZqVXVCp4QRNzR6VkMQtmUyEDbYZHSnl5dxpmS53WZEh4YnhGMIpkNMFDcqJjcRR7b6ZncVtGVtJXVERHRzYnd4BzaLh7MUZVOHdWdSV6Zy84SUxWOohUWrQzYE3kZzEmYvMTRLlET9ATN7V6Yw3UUGZmUiJTSKlFM5tmN8Q4TNtyQrl6c5kTQI9mULhla7FXUyg7cMtyVt34V8klQVZ7attEdR5kW0BlTiojITJCLiQURyQjQwgTNiojIIJCL9EjMyIDOzcTO0IicfJye#4Xfd5nIzMEMCJiOiMkIsISZy36Qg2Wbql6ViojIOJyebpjIkJHUiwiIwQzNyYDMggTMwETMyAjMiojI4J7QiwiIt36YuUGbi5WayRnL4NWdyR7cu36Yu3Wa4FWbpR7clxSZsJWbpJHdiojIz5GRiwiIuMmbJBCLlxmYtlmcUJiOiEmTDJCLiMzNzMzN5MzM4QDN5UDN9IiOiQWSiwSfdtlOicGbmJCLiIjdxIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TP73SZ8dkcI5EZwxWdVlWQDh6VqJFa4hDNi3CUIVFclNXW7EzTYRXZxNmUu96bDhEOlR7NZJ5LPFTSjR6L0VlSvF7R64UWC3CWVdXS82SY8RnTZNXc',
-  // 'estimationconstruct.trimble.com,189333918686117#B0gZ5ZsVUc5lDRxlVellFMn3kSoRGVZVnQnFnRmBTWYp5botGSkp6Yn5GbldzVKhVU4gEWGF7LzYWauRzQyAjaNJTTHJ5cDhEc9gUcOR4aGFzQyFmSOFlcClUUIRmRvV4SshjcNBlZwYEcrsSRsh6aUB7MjVHVyh4S796YpZDewc6YmlEUwUmMvc7YD9Ga6kzcDllYu5WcTVTT42GdEhmcCpEV5BjRzETdTRmWrRzYwkGRzYkbtRmYWRmUW5EMBFjRFlHewpHN8RTVhRDdBN6TpRHa4dVdEd7ZWVDSwUVTldTdy5WMEV6d8djQhZUbmVGeyNUarJkTiojITJCLiYTQxkDNzEENiojIIJCL6UTN8ETOyYTO0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsIiMyITN6ADIzEDMxEjMwIjI0ICdyNkIsISbvNmLlxmYtlmc49CdjVnc4NnbvNmbvlGdh5Wa4NXZiojIz5GRiwiIlxmYtlmcUJiOiEmTDJCLicTMxYDO6gTM9MzMzkDOxIiOiQWSiwSfiEjdwIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TPRFHeDFkQMFVWsplU8wWT68maOlDOrJnWrVlYhl4UIFWM8UWbXdXNvEkTYdWZv54Y4glU5pmTodjY4cDZ0dTToNkawcXRYlHa8RjcEZnTxcEeypFdr4WM526QxVHNxd5O',
   storeInLocal: false,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
@@ -48,6 +45,7 @@ export const environment = {
   applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   features: {
     settings: true,
     craftTableAssemblyTakeoff: false,

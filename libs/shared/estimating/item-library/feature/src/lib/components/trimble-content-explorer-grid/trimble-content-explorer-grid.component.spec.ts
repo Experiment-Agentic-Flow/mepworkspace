@@ -1136,7 +1136,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
         gridDataSource.items().push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4 });
 
-        const deleteExtendedDataItemFailurePromise = gridDataSource.store().update('1', { customLabor: 3 });
+        const deleteExtendedDataItemFailurePromise = gridDataSource.store().update('1', { customLabor: 2 });
         tick(100);
 
         await expect(deleteExtendedDataItemFailurePromise).rejects.toThrow('Failure');
@@ -1541,6 +1541,193 @@ describe('TrimbleContentExplorerGridComponent', () => {
       });
     });
   });
+
+  describe('onResultFiltersApplied', () => {
+    it('should emit the resultFiltersApplied event with the filter categories', () => {
+      jest.spyOn(component.resultFiltersApplied, 'emit');
+
+      const filterCategories = [
+        { filterKey: '1', filterTitle: 'Category 1', filterItems: [] },
+        { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
+      ];
+
+      component.onResultFiltersApplied(filterCategories);
+      
+      expect(component.resultFiltersApplied.emit).toHaveBeenCalledWith(filterCategories);
+    });
+
+  });
+
+  describe('onCellPrepared', () => {
+    it('should enable custom filter panel when column has customFilterKey', () => {
+      component.enableCustomFilterPanel = false;
+      const event = {
+        rowType: 'header',
+        column: { customFilterKey: 'testKey' },
+        cellElement: {
+          querySelector: jest.fn().mockReturnValue({})
+        }
+      };
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onCellPrepared(<any>event);
+
+      expect(component.enableCustomFilterPanel).toBe(true);
+    });
+
+    it('should not enable custom filter panel when column does not have customFilterKey', () => {
+      component.enableCustomFilterPanel = false;
+      const event = {
+        rowType: 'header',
+        column: {},
+        cellElement: {
+          querySelector: jest.fn()
+        }
+      };
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onCellPrepared(<any>event);
+
+      expect(component.enableCustomFilterPanel).toBe(false);
+    });
+
+    it('should not enable custom filter panel when row type is not header', () => {
+      component.enableCustomFilterPanel = false;
+      const event = {
+        rowType: 'data',
+        column: { customFilterKey: 'testKey' },
+        cellElement: {
+          querySelector: jest.fn()
+        }
+      };
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onCellPrepared(<any>event);
+
+      expect(component.enableCustomFilterPanel).toBe(false);
+    });
+
+    it('should replace header filter element with a clone and attach click event listener', fakeAsync(() => {
+      const mockHeaderFilter = document.createElement('div');
+      const mockParent = document.createElement('div');
+      mockParent.appendChild(mockHeaderFilter);
+      
+      const event = {
+        rowType: 'header',
+        column: { customFilterKey: 'testKey' },
+        cellElement: {
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
+        }
+      };
+      
+      const replaceChildSpy = jest.spyOn(mockParent, 'replaceChild');
+      const cloneNodeSpy = jest.spyOn(mockHeaderFilter, 'cloneNode');
+      const addEventListenerSpy = jest.spyOn(HTMLElement.prototype, 'addEventListener');
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onCellPrepared(<any>event);
+      tick(1);
+
+      expect(event.cellElement.querySelector).toHaveBeenCalledWith('.dx-header-filter');
+      expect(cloneNodeSpy).toHaveBeenCalledWith(true);
+      expect(replaceChildSpy).toHaveBeenCalled();
+      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function));
+    }));
+
+    it('should toggle filter panel and set position and set the current filter category when the filter element is clicked', fakeAsync(() => {
+      const mockHeaderFilter = document.createElement('div');
+      const mockParent = document.createElement('div');
+      mockParent.appendChild(mockHeaderFilter);
+      
+      const event = {
+        rowType: 'header',
+        column: { customFilterKey: 'testKey' },
+        cellElement: {
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
+        }
+      };
+
+      const filterCategories = [
+        { filterKey: 'testKey', filterTitle: 'Category 1', filterItems: [] },
+        { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
+      ];
+      
+      // Setup to capture the click handler
+      let clickHandler;
+      jest.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation((_type, handler) => {
+        clickHandler = handler;
+      });
+
+      component.showFilterPanel = false;
+      component.filterKey = '';
+      component.filterCategories = filterCategories;
+      
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onCellPrepared(<any>event);
+      tick(1);
+      
+      // Simulate click event
+      const mockClickEvent = {
+        target: mockHeaderFilter,
+        stopPropagation: jest.fn()
+      };
+      
+      clickHandler(mockClickEvent);
+      tick(1);
+      
+      expect(component.showFilterPanel).toBe(true);
+      expect(component.filterKey).toBe('testKey');
+      expect(component.currentFilterCategory).toEqual(filterCategories[0]);
+      expect(component.filterPanelPosition).toEqual({
+        of: mockClickEvent.target,
+        offset: {x: -110, y: 148},
+        collision: 'fit'
+      });
+      expect(mockClickEvent.stopPropagation).toHaveBeenCalled();
+    }));
+
+    it('should handle current target properly when same element is clicked multiple times', fakeAsync(() => {
+      const mockHeaderFilter = document.createElement('div');
+      const mockParent = document.createElement('div');
+      mockParent.appendChild(mockHeaderFilter);
+      
+      const event = {
+        rowType: 'header',
+        column: { customFilterKey: 'testKey' },
+        cellElement: {
+          querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
+        }
+      };
+      
+      // Setup to capture the click handler
+      let clickHandler;
+      jest.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation((_type, handler) => {
+        clickHandler = handler;
+      });
+
+      // Set currentTarget to mock element to simulate multiple clicks
+      component.currentTarget = mockHeaderFilter;
+      component.showFilterPanel = true;
+      
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.onCellPrepared(<any>event);
+      tick(1);
+      
+      // Simulate click event with same target
+      const mockClickEvent = {
+        target: mockHeaderFilter,
+        stopPropagation: jest.fn()
+      };
+      
+      clickHandler(mockClickEvent);
+      tick(1);
+      
+      // Should toggle the filter panel but maintain the same target
+      expect(component.showFilterPanel).toBe(false);
+      expect(component.currentTarget).toBe(mockHeaderFilter);
+    }));
+  });
+
   [
     { region: 'UK', expected: '£' },
     { region: 'US', expected: '$' },

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -308,6 +308,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       notify: true,
       context: null,
       runEnded: true,
+      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
     });
     this.resetToolState();
   }

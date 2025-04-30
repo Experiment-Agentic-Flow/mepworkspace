@@ -3,26 +3,21 @@ import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { ScalesService } from './scales.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('ScalesService', () => {
   let storage: Partial<Storage>;
-
   let scalesFacade: ScalesFacade;
-
-  let estimatesFacade: EstimatesFacade;
-
-  let stateService: StateService;
-
+  let estimatesApi: EstimatesApi;
+  let authenticateApi: AuthenticateApi;
   let isometricScaleService: IsometricScalesService;
-
   let drawingsFacade: DrawingsFacade;
 
   beforeEach(() => {
@@ -36,12 +31,12 @@ describe('ScalesService', () => {
       scales$: of([]),
     });
 
-    estimatesFacade = MockService(EstimatesFacade, {
+    estimatesApi = MockService(EstimatesApi, {
       selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
+      isMetric$: of(false),
     });
 
-    stateService = MockService(StateService, {
-      isMetric$: of(false),
+    authenticateApi = MockService(AuthenticateApi, {
       userId$: of('user-id'),
     });
 
@@ -89,8 +84,8 @@ describe('ScalesService', () => {
       ],
       providers: [
         { provide: ScalesFacade, useValue: scalesFacade },
-        { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: StateService, useValue: stateService },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: IsometricScalesService, useValue: isometricScaleService },
         { provide: DrawingsFacade, useValue: drawingsFacade },
       ],
@@ -128,9 +123,9 @@ describe('ScalesService', () => {
 
     it('should return only Imperial Scales when US Scale system is selected', () => {
       scalesFacade.scales$ = of(mockScales);
-      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
-      stateService.isMetric$ = of(true);
-      stateService.userId$ = of('user-id');
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      estimatesApi.isMetric$ = of(true);
+      authenticateApi.userId$ = of('user-id');
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -142,9 +137,9 @@ describe('ScalesService', () => {
 
     it('should return only Metric Scales when UK Scale system is selected', () => {
       scalesFacade.scales$ = of(mockScales);
-      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
-      stateService.isMetric$ = of(false);
-      stateService.userId$ = of('user-id');
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
+      estimatesApi.isMetric$ = of(false);
+      authenticateApi.userId$ = of('user-id');
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -155,9 +150,9 @@ describe('ScalesService', () => {
 
     it('should return scales with deleted scale from active drawings', () => {
       scalesFacade.scales$ = of(mockScales);
-      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
-      stateService.isMetric$ = of(false);
-      stateService.userId$ = of('user-id');
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      estimatesApi.isMetric$ = of(false);
+      authenticateApi.userId$ = of('user-id');
 
       const deletedScaleOfDrawing = {
         id: 'scale_id',
@@ -190,9 +185,9 @@ describe('ScalesService', () => {
 
     it('should not return duplicated iso scales when the drawing has set an iso scale', () => {
       scalesFacade.scales$ = of(mockScales);
-      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
-      stateService.isMetric$ = of(false);
-      stateService.userId$ = of('user-id');
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      estimatesApi.isMetric$ = of(false);
+      authenticateApi.userId$ = of('user-id');
 
       const isoScale = isometricScaleService.getIsoScale();
       const drawingWithIsoScale = {
@@ -215,9 +210,10 @@ describe('ScalesService', () => {
 
     it('should return only the calibrated scales when the drawing has a calibrated scale', () => {
       scalesFacade.scales$ = of(mockScales);
-      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
-      stateService.isMetric$ = of(false);
-      stateService.userId$ = of('user-id');
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      estimatesApi.isMetric$ = of(false);
+      authenticateApi
+      .userId$ = of('user-id');
 
       const calibratedScale = {
         id: 'calibrated_scale_id',
@@ -250,9 +246,9 @@ describe('ScalesService', () => {
 
     it('should not return "undefined" scale into scales list if the drawing has not set a scale', () => {
       scalesFacade.scales$ = of(mockScales);
-      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
-      stateService.isMetric$ = of(false);
-      stateService.userId$ = of('user-id');
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      estimatesApi.isMetric$ = of(false);
+      authenticateApi.userId$ = of('user-id');
 
       drawingsFacade.allCalibratedDrawingScales$ = of([]);
       drawingsFacade.allActiveDrawings$ = of([
@@ -334,10 +330,10 @@ describe('ScalesService', () => {
 
     beforeEach(() => {
       scalesFacade.scales$ = of(testScalesSortMock);
-      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
       drawingsFacade.allCalibratedDrawingScales$ = of(testCalibratedScalesMock);
-      stateService.isMetric$ = of(false);
-      stateService.userId$ = of('user-id');
+      estimatesApi.isMetric$ = of(false);
+      authenticateApi.userId$ = of('user-id');
     });
 
     it('should sort by ascending name if no user customization is found', () => {
@@ -585,13 +581,13 @@ describe('ScalesService', () => {
 
     beforeEach(() => {
       scalesFacade.scales$ = of(testScalesSortMock);
-      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
       drawingsFacade.allCalibratedDrawingScales$ = of(testCalibratedScalesMock);
     });
 
     it('should return only the metric scales', () => {
-      stateService.isMetric$ = of(true);
-      stateService.userId$ = of('user-id');
+      estimatesApi.isMetric$ = of(true);
+      authenticateApi.userId$ = of('user-id');
 
       (storage.getItem as jest.Mock).mockReturnValue(undefined);
 
@@ -607,9 +603,9 @@ describe('ScalesService', () => {
     });
 
     it('should return only the imperial scales', () => {
-      stateService.isMetric$ = of(false);
-      stateService.userId$ = of('user-id');
-
+      estimatesApi.isMetric$ = of(false);
+      authenticateApi.userId$ = of('user-id');
+      
       (storage.getItem as jest.Mock).mockReturnValue(undefined);
 
       const subject = TestBed.inject(ScalesService);

@@ -35,6 +35,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../estimates-flags';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { Guid } from 'guid-typescript';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 
 export const ngrxSignalr = {
@@ -358,7 +359,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
         return [
           ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
-          HcuiEstimateActions.clearEstimateToCreate(),     
+          HcuiEstimateActions.clearEstimateToCreate(),
         ];
       })
     )
@@ -386,15 +387,16 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  private createEstimateToCopy(selectedEstimate: Estimate, transactionId: string): EstimateToCreate {
+  private createEstimateToCopy(selectedEstimate: HcuiEstimate, transactionId: string): EstimateToCreate {
     return {
       transactionId: transactionId,
       estimateViewModel: {
         id: selectedEstimate.id,
         name: selectedEstimate.name,
-        industry: selectedEstimate.industry,
         region: selectedEstimate.region,
-      } as Estimate,
+        industry: selectedEstimate.industry,
+        workBreakdownTreeList: selectedEstimate.workBreakdownTreeList,
+      } as HcuiEstimate,
       projectInfo: { projectName: selectedEstimate.projectName, projectId: selectedEstimate.projectId },
       generateNewProject: false,
       customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,

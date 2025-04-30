@@ -124,16 +124,19 @@ export type CommonContinuationPointProps = CommonAnnotationProps & {
 };
 
 export type MultiDrawingLink = {
+  /** drawing id */
   linkRevisionId: string;
   linkDrawingName: string;
   linkPointId: string;
   linkGroupId: string;
+  /** drawing id */
   thisRevisionId: string;
   thisDrawingName: string;
   allCounts: DrawingCount[];
 };
 
 export type DrawingCount = {
+  /** drawing id */
   revisionId: string;
   linkPointId: string;
   groupId: string;

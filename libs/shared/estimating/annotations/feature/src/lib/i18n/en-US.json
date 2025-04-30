@@ -13,7 +13,9 @@
     "unlinked": "Unlinked",
     "unknown": "Unknown",
     "estimatingFilters": "Estimating Filters",
-    "estimatingFiltersEnabledWarning": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off."
+    "estimatingFiltersEnabledWarning": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off.",
+    "takeoff": "Takeoff",
+    "workspaces": "Workspaces"
   },
   "views": {
     "views": "Views"
@@ -39,6 +41,7 @@
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
     "style": "Style",
+    "layer": "Layer",
     "highlighter": "Freehand Highlighter",
     "highlighterLine": "Line Highlighter",
     "pen": "Pen",
@@ -82,12 +85,9 @@
     "itemDescription": "Item Description",
     "enterDescription": "Enter description",
     "sourceName": "Source Name",
-    "enterSourceName": "Enter source name"
-  },
-  "sidebar": {
+    "enterSourceName": "Enter source name",
     "annotationDetails": "Annotation Details",
-    "apply": "Apply",
-    "close": "Close",
+    "autoOpen": "Auto-open",
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line",

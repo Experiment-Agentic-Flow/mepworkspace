@@ -76,7 +76,11 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
-    public void ClickCustomLibraryTab() => ActionsHelper.Click(_byCustomLibraryTab);
+    public void ClickCustomLibraryTab()
+    {
+      ActionsHelper.MoveToElement(_byCustomLibraryTab);
+      ActionsHelper.Click(_byCustomLibraryTab);
+    }
 
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
@@ -189,6 +193,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
 
     public void WaitForTopazViewerGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
+
     #endregion methods
   }
 }

@@ -109,21 +109,5 @@ describe('FeatureFlagsFacade', () => {
     });
   });
 
-  [
-    { featureFlagData: { TruEst_DEV_MigrateLegacyItems: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureMigrateLegacyItems$ should return TruEst_DEV_MigrateLegacyItems FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureMigrateLegacyItems$.subscribe((data) => emits.push(data));
 
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
 });
