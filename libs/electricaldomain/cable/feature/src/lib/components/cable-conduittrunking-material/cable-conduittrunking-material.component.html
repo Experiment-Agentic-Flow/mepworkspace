@@ -1,9 +1,9 @@
 <ng-container *ngIf="{val: conduitTrunkingMat$ | async, opts: conduitTrunkingMatOpts$ | async} as cndTrnkMat">
     <ng-container
         *ngIf="cndTrnkMat.val !== undefined && cndTrnkMat.opts !== undefined && cndTrnkMat.opts.available">
-        <div *transloco="let t" style="padding: 0px 16px">
+        <div *transloco="let t" style="padding-top: 7px">
             <div class="dropdown-container" style="width: 240px; line-height: 32px;">
-                    <label class="cable-label-text" style="line-height: 36px;">
+                    <label class="conduittrunking-section-dropdown-header-label-text">
                         {{cndTrnkMat.opts.isConduitInstMethod ? t('cable.details.conduit') : t('cable.details.trunking')}}
                         </label>
                     <div class="dropdown-input-container" style="width: 240px;"> <!--height was 16px-->
