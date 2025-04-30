@@ -15,6 +15,10 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
   readonly allWbsNodesList$: Observable<WbsNode[]>;
   readonly selectedTags: Signal<WbsNodeExtended[]>;
   readonly suggestedTags: Signal<WbsNodeExtended[]>;
+  readonly wbsTreesLoadedForCustomerForestId: (forestId: string, treeIds: string[]) => boolean = (
+    forestId,
+    treeIds
+  ) => this.wbsFacade.wbsTreesLoadedForCustomerForestId(forestId, treeIds);
 
   constructor(private wbsFacade: WbsFacade) {
     this.wbsNodesList$ = this.wbsFacade.wbsNodes$;
