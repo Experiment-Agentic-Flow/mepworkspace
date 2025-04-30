@@ -44,7 +44,6 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
 import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
-
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
   standalone: true,
@@ -79,7 +78,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
+  currentFilterCategory: ResultFilterCategory = null;
   enableCustomFilterPanel = false;
   filterKey: string = '';
   showFilterPanel = false;
@@ -127,7 +128,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         withLatestFrom(this.unableLoadData$),
         filter(([contentReady, unableLoadData]) => contentReady && unableLoadData)
       )
-      .subscribe(() => {        
+      .subscribe(() => {
         this.mepGridHelperService.replaceNoDataElement(
           this.resultsGrid.dxGrid.instance,
           this.viewContainerRef,
@@ -144,7 +145,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     );
 
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
-    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns, this.LABOR_HOURS_COLUMN);
+    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -282,6 +283,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
+  onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
+    this.resultFiltersApplied.emit(filterCategories);
+  }
+
   onCellPrepared(e) {
     if (e.rowType === "header" && !!e.column.customFilterKey) {
       this.enableCustomFilterPanel = true;
@@ -293,10 +298,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         old?.parentNode.replaceChild(newEl, old);
 
         newEl?.addEventListener("click", (x) => {
-          if (this.currentTarget === x.target) {
-            // if the same target is clicked again, dont reset values
-            
-          }
+          this.currentFilterCategory = this.filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
           this.currentTarget = x.target;
           setTimeout(() => {
             
@@ -319,7 +321,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.contentReadySubject.next(true);
     this.emitComponentBusy(false);
   }
-
+  
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
       this.componentBusyChange.emit(isBusy);
@@ -368,8 +370,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
-  private setTranslationForLaborColumn(columns: MEPColumnOptions[], dataField: string): MEPColumnOptions[] {
-    const index = columns.findIndex((column) => column.dataField === dataField);
+  private setTranslationForLaborColumn(columns: MEPColumnOptions[]): MEPColumnOptions[] {
+    const index = columns.findIndex((column) => column.dataField === this.LABOR_HOURS_COLUMN);
     if (index !== -1) {
       columns[index].caption = this.translocoService.translateObject(
         'itemLibrary.trimbleContentExplorer.gridColumns.laborHours'
@@ -519,7 +521,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       const observer = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),
-        complete: () => {},
+        complete: () => { },
       };
       const failureWithError$ = failure$.pipe(
         map(() => {
