@@ -593,8 +593,25 @@ describe('ResultsGridComponent', () => {
     }));
   });
 
+
+  describe('onResultFiltersApplied', () => {
+    it('should emit the resultFiltersApplied event with the filter categories', () => {
+      jest.spyOn(component.resultFiltersApplied, 'emit');
+
+      const filterCategories = [
+        { filterKey: '1', filterTitle: 'Category 1', filterItems: [] },
+        { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
+      ];
+
+      component.onResultFiltersApplied(filterCategories);
+      
+      expect(component.resultFiltersApplied.emit).toHaveBeenCalledWith(filterCategories);
+    });
+
+  });
+
   describe('onCellPrepared', () => {
-    it('should enable custom filter panel when column has customFilterKey', () => {
+    it('should enable custom filter panel when column has customFilterKey and set the current filter category', () => {
       component.enableCustomFilterPanel = false;
       const event = {
         rowType: 'header',
@@ -603,7 +620,6 @@ describe('ResultsGridComponent', () => {
           querySelector: jest.fn().mockReturnValue({})
         }
       };
-
       
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
@@ -672,7 +688,7 @@ describe('ResultsGridComponent', () => {
       expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function));
     }));
 
-    it('should toggle filter panel and set position when filter element is clicked', fakeAsync(() => {
+    it('should toggle filter panel and set position and set the current filter category when the filter element is clicked', fakeAsync(() => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
@@ -684,6 +700,13 @@ describe('ResultsGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
+
+      const filterCategories = [
+        { filterKey: 'testKey', filterTitle: 'Category 1', filterItems: [] },
+        { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
+      ];
+
+      component.filterCategories = filterCategories;
       
       // Setup to capture the click handler
       let clickHandler;
@@ -716,6 +739,7 @@ describe('ResultsGridComponent', () => {
         collision: 'fit'
       });
       expect(mockClickEvent.stopPropagation).toHaveBeenCalled();
+      expect(component.currentFilterCategory).toEqual(filterCategories[0]);
     }));
 
     it('should not reset currentTarget when same element is clicked again', fakeAsync(() => {
