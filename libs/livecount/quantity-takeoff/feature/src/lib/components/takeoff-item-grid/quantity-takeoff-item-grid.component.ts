@@ -14,11 +14,10 @@ import {
   MEPGridOptions,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
+import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   QuantityTakeoffItem,
-  StandardColumns,
   ConnectFilePsetDefinition,
   PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -33,7 +32,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, first, map, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -638,50 +637,54 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
-  private transformColumnsToPsetDefinitions(columnIds: string[], propertyInfoList: PropertyInfo[]): PsetDefinition[] {
-    return columnIds
-      .filter(column => is3DProperty(column))
-      .map(column => {
+  private convertActivated3DPropertiesToPsetDefinitions(
+    newlyActivatedColumnIds: string[],
+    activeColumnsList: PropertyInfo[]
+  ): PsetDefinition[] {
+    return newlyActivatedColumnIds
+      .filter((column) => is3DProperty(column))
+      .map((column) => {
         const [propertyName, pSetName] = column.split(',');
         return {
           propertyName,
           pSetName,
-          // Find the property type from the original PropertyInfo list
-          propertyType: propertyInfoList.find(col => col.id === column)?.type
+          propertyType: activeColumnsList.find((col) => col.id === column)?.type,
         };
       });
   }
 
   onApplyChanges(changes: { activeColumnList: PropertyInfo[] }) {
     // Store the current state of visible columns to compare with new changes
-    const currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map(col => col.name);
-    
+    const currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => col.name);
+
     // Process the new active columns list from changes
     this.activeColumnsList = changes.activeColumnList;
-    let visibleActiveColumnsList = changes.activeColumnList.filter((col) => !col.isHidden).map((col) => col.id);
-    
+    const visibleActiveColumnsList = this.activeColumnsList.filter((col) => !col.isHidden).map((col) => col.id);
+
     // Find newly activated columns by comparing the new list with current visible columns
-    const newlyActivatedColumns = visibleActiveColumnsList.filter(column => !currentVisibleColumns.includes(column));
-    
+    const newlyActivatedColumns = visibleActiveColumnsList.filter((column) => !currentVisibleColumns.includes(column));
+
     // Transform newly activated columns into PsetDefinition objects
-    const activatedPsetDefinitions = this.transformColumnsToPsetDefinitions(newlyActivatedColumns, changes.activeColumnList);
-    
-    // Dispatch action to apply 3D properties if any were activated
+    const activatedPsetDefinitions = this.convertActivated3DPropertiesToPsetDefinitions(
+      newlyActivatedColumns,
+      this.activeColumnsList
+    );
+
+    // Dispatch action to apply activated 3D properties if any were activated
     if (activatedPsetDefinitions.length > 0) {
-      this.quantityTakeoffManagerFacade.apply3DProperties({
+      this.quantityTakeoffManagerFacade.applyActivatedProperties({
         estimateId: this.selectedEstimateId,
-        activated3DProperties: activatedPsetDefinitions
+        activatedProperties: activatedPsetDefinitions,
       });
     }
-    
-    // Continue with existing logic
+
     if (
       !(
         currentVisibleColumns.length === visibleActiveColumnsList.length &&
         currentVisibleColumns.every((column, index) => column === visibleActiveColumnsList[index])
       )
     ) {
-      this.updatedActiveColumnsList = changes.activeColumnList;
+      this.updatedActiveColumnsList = this.activeColumnsList;
       this.ismanagePropertiesChangesPending = true;
       this.activeColumnsListChange$.next(this.updatedActiveColumnsList);
     }

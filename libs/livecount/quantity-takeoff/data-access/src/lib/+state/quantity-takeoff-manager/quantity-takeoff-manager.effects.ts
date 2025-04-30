@@ -81,10 +81,10 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  apply3DProperties$ = createEffect(() =>
+  applyActivatedProperties$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.apply3DProperties),
-      switchMap((action) => this.quantityTakeoffService.apply3DProperties(action.apply3DProperties))
+      ofType(QuantityTakeoffManagerAction.applyActivatedProperties),
+      switchMap((action) => this.quantityTakeoffService.applyActivatedProperties(action.applyActivatedProperties))
     ),
     { dispatch: false } // This effect doesn't dispatch any actions
   );

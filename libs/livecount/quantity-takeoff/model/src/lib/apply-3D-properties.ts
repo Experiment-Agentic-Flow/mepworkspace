@@ -1,6 +1,6 @@
 import { PsetDefinition } from "./connect-file-pset-definition-type";
 
-export interface Apply3DProperties {
+export interface ApplyActivatedProperties {
     estimateId: string;
-    activated3DProperties: PsetDefinition[];
+    activatedProperties: PsetDefinition[];
 }

@@ -131,7 +131,7 @@ export class TakeoffItemGridColumnDefinition {
       dataType: 'string',
       visible: true,
       caption: columnName.split(',')[0], // to show only propertyName
-      allowEditing: false,
+      allowEditing: true,
       allowSorting: true,
       allowSearch: true,
       allowFiltering: true,
