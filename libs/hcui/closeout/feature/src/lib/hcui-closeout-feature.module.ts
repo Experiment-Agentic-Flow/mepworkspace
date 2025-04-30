@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRouteSnapshot, Route, RouterModule } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterModule } from '@angular/router';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { canActivateWithFeatureFlag, SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -63,6 +63,7 @@ import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-in
 import { featureScopeFactory } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimateCloseoutQuotesComponent } from './components/estimate-closeout/estimate-closeout-quotes/estimate-closeout-quotes.component';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -166,6 +167,37 @@ export const estimateCloseoutRoutes = (menuType) => [
         },
       },
       {
+        path: 'quotes',
+        canActivate: [
+          canActivateWithFeatureFlag,
+        ],
+        children: [
+          {
+            path: '',
+            component: EstimateCloseoutQuotesComponent,
+          },
+        ],
+        data: {
+          breadcrumb: {
+            label: (_breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
+            },
+          },
+          routeTranslationKey: 'quotes',
+          estimatesGuard: { redirectTo: '' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuQuotes', 'menuCloseout'],
+          featureFlagGuard: {
+            name: 'DEV_TruEst_Quotes',
+            redirectTo: '',
+            useDefaultRedirect: false,
+          },
+        },
+        resolve: {
+          breadcrumbData: CloseoutBreadcrumbResolver
+        },
+      },
+      {
         path: 'final-pricing',
         children: [
           {
@@ -255,6 +287,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutLaborComponent,
     EstimateCloseoutRentalEquipmentComponent,
     EstimateCloseoutGeneralExpensesComponent,
+    EstimateCloseoutQuotesComponent,
     EstimateCloseoutSubContractorsComponent,
     EstimateCloseoutFinalPricingComponent,
     WorkBreakdownCategoryColorDirective,
