@@ -3,8 +3,8 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
-  applicationId: 'vendorweb3d',
-  applicationName: 'VendorWeb3D',
+  applicationId: 'quickaddsassistant',
+  applicationName: 'QuickAddsAssistant',
   aptrinsicKey: 'AP-BG5ZNKRFUZHX-2',
   clientIdQ: '&client_id=',
   consumerKey: 'f0266020-50af-4341-abe2-d8bbfc82ad6b',
@@ -13,11 +13,11 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   productId: '00a6eb6d-aa76-460b-9afa-c57a8f8250bd',
   production: true,
-  redirectUrl: 'https://buildablecontent.com/login',
+  redirectUrl: 'https:/quick-adds-assistant-na.trimbleplatform.net/login',
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
-    'https://id.trimble.com/oauth/authorize?scope=openid%20mep_vendorweb3d_prod&response_type=code&redirect_uri=',
+    'https://id.trimble.com/oauth/authorize?scope=openid%20mep_quick-adds-assistant_prod&response_type=code&redirect_uri=',
   type: 'prod',
   features: {
     showBreadcrumbs: false,
