@@ -1,4 +1,5 @@
-import { Component, input,  } from '@angular/core';
+import { Component, computed, input, SecurityContext, Signal,  } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-no-data-placeholder',
@@ -6,7 +7,15 @@ import { Component, input,  } from '@angular/core';
   styleUrls: ['./mep-no-data-placeholder.component.scss'],
   standalone: true
 })
-export class MepNoDataPlaceholderComponent{
+export class MepNoDataPlaceholderComponent  {
   readonly title = input<string>('');
   readonly message = input<string>('');
+  safeMessage: Signal<SafeHtml> = computed(() => this.sanitizeContent(this.message()));
+
+  constructor(private sanitizer: DomSanitizer) {}
+
+  sanitizeContent(content: string): SafeHtml {
+    return this.sanitizer.sanitize(SecurityContext.HTML, content) || '';
+  }
+
 }

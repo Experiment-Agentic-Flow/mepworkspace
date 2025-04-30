@@ -41,6 +41,19 @@ export const selectEstimateFailure = createAction('[Estimates] Select Estimate F
 
 export const selectNextEstimate = createAction('[Estimates] Select Next Estimate');
 
+export const applyPendingChangesForSelectedEstimate = createAction(
+  '[Estimates] Apply Pending Changes For Selected Estimate'
+);
+
+export const applyPendingChangesForSelectedEstimateSuccess = createAction(
+  '[Estimates] Apply Pending Changes For Selected Estimate Success',
+  props<{ estimate: Estimate }>()
+);
+
+export const applyPendingChangesForSelectedEstimateFailure = createAction(
+  '[Estimates] Apply Pending Changes For Selected Estimate Failure'
+);
+
 export const deleteEstimate = createAction('[Estimates] Delete Estimate', props<{ id: string }>());
 
 export const deleteEstimateSuccess = createAction('[Estimates] Delete Estimate Success', props<{ id: string }>());
@@ -51,7 +64,10 @@ export const updateEstimate = createAction('[Estimates] Update Estimate', props<
 
 export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ estimate: Estimate }>());
 
-export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate, showSuccessToast: boolean }>());
+export const editEstimateSuccess = createAction(
+  '[Estimates] Edit Estimate Success',
+  props<{ estimate: Estimate; showSuccessToast: boolean }>()
+);
 
 export const editEstimateFailure = createAction('[Estimates] Edit Estimate Failure', props<{ error: any }>());
 
