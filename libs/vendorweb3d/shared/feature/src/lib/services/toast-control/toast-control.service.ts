@@ -14,10 +14,18 @@ import {
 export class ToastControlService {
   constructor() {}
 
-  private getToastMessage(text: string, downloadedFilesCount: number): string {
+  private getToastMessage(actionType: ActionType, downloadedFilesCount: number): string {
     const itemWord = downloadedFilesCount === 1 ? 'item' : 'items';
     const verb = downloadedFilesCount === 1 ? 'has' : 'have';
-    return `${itemWord} ${verb} ${text}`;
+
+    switch (actionType) {
+      case ActionType.Download:
+        return `${itemWord} ${verb} ${ToastMessage.DownloadHistory}`;
+      case ActionType.AddToDownload:
+        return `${itemWord} ${verb} ${ToastMessage.DownloadList}`;
+      case ActionType.ReportFittingIssue:
+        return ToastMessage.ReportIssue;
+    }
   }
 
   getSuccessToastConfig(
@@ -31,10 +39,7 @@ export class ToastControlService {
       mode: ToastMode.Success,
       linkMessage: this.getLinkMessage(actionType, isUserAuthenticated),
       filesCount: downloadedFilesCount,
-      message: this.getToastMessage(
-        actionType === ActionType.Download ? ToastMessage.DownloadHistory : ToastMessage.DownloadList,
-        downloadedFilesCount
-      ),
+      message: this.getToastMessage(actionType, downloadedFilesCount),
       icon: '/assets/images/icons/icon-check.svg',
     };
   }
@@ -69,10 +74,17 @@ export class ToastControlService {
   }
 
   private getLinkMessage(actionType: ActionType, isUserAuthenticated: boolean): LinkMessage | null {
-    return isUserAuthenticated
-      ? actionType === ActionType.Download
-        ? LinkMessage.ReviewDownloadHistory
-        : LinkMessage.ReviewDownloadList
-      : null;
+    if (!isUserAuthenticated) {
+      return null;
+    }
+
+    switch (actionType) {
+      case ActionType.Download:
+        return LinkMessage.ReviewDownloadHistory;
+      case ActionType.AddToDownload:
+        return LinkMessage.ReviewDownloadList;
+      case ActionType.ReportFittingIssue:
+        return LinkMessage.ReviewRequestStatus;
+    }
   }
 }

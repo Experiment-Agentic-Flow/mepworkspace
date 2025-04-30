@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { provideMockStore } from '@ngrx/store/testing';
-import { SupplyPhaseConductorSizingComponent } from './supply-phase-conductor-sizing.component';
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
+import { PhaseConductorSizingMode, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { PhaseConductorSizingMode, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyPhaseConductorSizingComponent } from './supply-phase-conductor-sizing.component';
 
 describe('SupplyPhaseConductorSizingComponent', () => {
   let component: SupplyPhaseConductorSizingComponent;
@@ -23,7 +23,15 @@ describe('SupplyPhaseConductorSizingComponent', () => {
     supplyFacade.fetchedPhaseConductorSizingModeOptions$ = of(phaseConductorSizingOpts);
 
     await TestBed.configureTestingModule({
-      imports: [SupplyPhaseConductorSizingComponent],
+      imports: [
+        SupplyPhaseConductorSizingComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })],
       providers: [provideMockStore({}), { provide: SupplyFacade, useValue: supplyFacade }]
     }).compileComponents();
 
