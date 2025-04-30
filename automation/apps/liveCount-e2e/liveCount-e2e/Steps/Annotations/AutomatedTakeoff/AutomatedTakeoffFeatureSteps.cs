@@ -109,8 +109,8 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _waitHelper.PowerNap("large");
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("Receptacle - Duplex - Standard", "44/44", 0);
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("Receptacle - Quadruplex - Standard", "1/1", 1);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("Duplex receptacle", "44/44", 0);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("Quadruplex receptacle", "1/1", 1);
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
     }

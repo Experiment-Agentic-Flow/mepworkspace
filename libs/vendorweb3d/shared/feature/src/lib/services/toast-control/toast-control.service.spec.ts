@@ -92,6 +92,25 @@ describe('ToastControlService', () => {
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
       expect(result).toEqual(expectedConfig);
     });
+
+    it('should return success toast config for ReportFittingIssue action when user is authenticated', () => {
+      const actionType = ActionType.ReportFittingIssue;
+      const downloadedFilesCount = null;
+      const isUserAuthenticated = true;
+      const width = '560px';
+
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: ToastMode.Success,
+        linkMessage: LinkMessage.ReviewRequestStatus,
+        filesCount: downloadedFilesCount,
+        message: 'Issue report submitted successfully',
+        icon: '/assets/images/icons/icon-check.svg',
+      };
+
+      const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
+      expect(result).toEqual(expectedConfig);
+    });
   });
 
   describe('getBrowserNotSupportToastConfig', () => {
@@ -158,6 +177,14 @@ describe('ToastControlService', () => {
 
       const result = service['getLinkMessage'](actionType, isUserAuthenticated);
       expect(result).toEqual(LinkMessage.ReviewDownloadList);
+    });
+
+    it('should return ReviewRequestStatus when action is ReportFittingIssue and user is authenticated', () => {
+      const actionType = ActionType.ReportFittingIssue;
+      const isUserAuthenticated = true;
+
+      const result = service['getLinkMessage'](actionType, isUserAuthenticated);
+      expect(result).toEqual(LinkMessage.ReviewRequestStatus);
     });
 
     it('should return null when user is not authenticated', () => {
