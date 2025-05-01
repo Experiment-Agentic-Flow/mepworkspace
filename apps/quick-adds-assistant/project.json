@@ -1,0 +1,214 @@
+{
+  "name": "quick-adds-assistant",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/quick-adds-assistant/src",
+  "projectType": "application",
+  "prefix": "mep",
+  "tags": [],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/quick-adds-assistant",
+        "index": "apps/quick-adds-assistant/src/index.html",
+        "main": "apps/quick-adds-assistant/src/main.ts",
+        "polyfills": "apps/quick-adds-assistant/src/polyfills.ts",
+        "tsConfig": "apps/quick-adds-assistant/tsconfig.app.json",
+        "assets": [
+          "apps/quick-adds-assistant/src/favicon.ico",
+          "apps/quick-adds-assistant/src/assets",
+          "apps/quick-adds-assistant/src/index",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.js",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets",
+            "output": "/assets/"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/quick-adds-assistant/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": [
+            "apps/quick-adds-assistant/src/styles"
+          ]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true,
+        "serviceWorker": false
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/quick-adds-assistant/src/environments/environment.ts",
+              "with": "apps/quick-adds-assistant/src/environments/environment.dev.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/quick-adds-assistant/src/environments/environment.ts",
+              "with": "apps/quick-adds-assistant/src/environments/environment.stg.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/quick-adds-assistant/src/environments/environment.ts",
+              "with": "apps/quick-adds-assistant/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/quick-adds-assistant/src/environments/environment.ts",
+              "with": "apps/quick-adds-assistant/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "buildTarget": "quick-adds-assistant:build"
+      },
+      "configurations": {
+        "dev": {
+          "buildTarget": "quick-adds-assistant:build:dev"
+        },
+        "stg": {
+          "buildTarget": "quick-adds-assistant:build:stg"
+        },
+        "prod-eu": {
+          "buildTarget": "quick-adds-assistant:build:prod-eu"
+        },
+        "prod": {
+          "buildTarget": "quick-adds-assistant:build:prod"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "buildTarget": "quick-adds-assistant:build"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "apps/quick-adds-assistant/jest.config.ts",
+        "tsConfig": "apps/quick-adds-assistant/tsconfig.app.json",
+        "assets": [
+          "apps/quick-adds-assistant/src/favicon.ico",
+          "apps/quick-adds-assistant/src/assets"
+        ]
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/quick-adds-assistant"
+      ]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "apps/quick-adds-assistant/**/*.ts",
+          "apps/quick-adds-assistant/**/*.html"
+        ]
+      }
+    }
+  }
+}
