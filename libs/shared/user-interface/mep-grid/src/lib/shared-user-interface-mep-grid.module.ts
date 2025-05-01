@@ -36,7 +36,7 @@ import { GridItemsCountTemplateComponent } from './components/mep-grid/templates
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepToolbarModule,
-    DxContextMenuModule,
+  DxContextMenuModule,
     DxCheckBoxModule,
     DxScrollViewModule,
     SharedUserInterfaceMepInfographicModule,
