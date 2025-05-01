@@ -1056,19 +1056,17 @@ describe('TakeoffCalculatorComponent', () => {
       component.formulaSelectSearchProvider.setItems(component.allFormulas, true);
 
       let selected = new SuggestionSelection();
-
+      component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
+      component.takeoffCalculatorEstimateItem.takeoffUnit = "sqft";
+      component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
+      
       selected.suggestion = new FormulaSearchType(formula1, formula1.name);
-      component.formulaSelectedOverride = undefined;
+      component.formulaSelectedOverride = false;
       component.onFormulaSelectSelected(selected);
       expect(component.formulaSelectedOverride).toBe(true);
 
       selected.suggestion = new FormulaSearchType(formula3, formula3.name);
-      component.formulaSelectedOverride = undefined;
-      component.onFormulaSelectSelected(selected);
-      expect(component.formulaSelectedOverride).toBeUndefined();
-
-      component.allFormulas = [formula1, formula2, formula3];
-      component.formulaSelectedOverride = undefined;
+      component.formulaSelectedOverride = true;
       component.onFormulaSelectSelected(selected);
       expect(component.formulaSelectedOverride).toBe(false);
     });
@@ -1077,15 +1075,19 @@ describe('TakeoffCalculatorComponent', () => {
     it('should onFormulaSelectEntered', () => {
       component.allFormulas = [formula1, formula2, formula3];
       
-      component.formulaSelectSearchProvider.setItems(component.allFormulas, true);
+      component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
+      component.takeoffCalculatorEstimateItem.takeoffUnit = "sqft";
+      component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
+
+      component.updateFormulaSelect(formula1, component.createAutoFormulaFromEstItem(component.takeoffCalculatorEstimateItem));
 
       component.formulaSelectLogic.setInitialValue(formula1.name);
-      component.formulaSelectedOverride = undefined;
+      component.formulaSelectedOverride = false;
       component.onFormulaSelectEntered();
-      expect(component.formulaSelectedOverride).toBe(true);
+      expect(component.formulaSelectedOverride).toBe(false);
 
       component.formulaSelectLogic.setInitialValue(formula3.name);
-      component.formulaSelectedOverride = undefined;
+      component.formulaSelectedOverride = false;
       component.onFormulaSelectEntered();
       expect(component.formulaSelectedOverride).toBe(false);
 

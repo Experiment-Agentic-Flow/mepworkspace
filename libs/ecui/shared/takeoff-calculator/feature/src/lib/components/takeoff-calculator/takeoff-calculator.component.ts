@@ -98,6 +98,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   resultUnit: string;
 
   @Input("formula") set set_formula(formula: Formula) {
+    this.setFormula(formula);
+  }
+
+  setFormula(formula: Formula) {
     this.formula = formula;
     if (formula) {
       this.takeoffCalculatorState.prepareForLoad(formula.name, formula.unit ?? "");
@@ -1083,20 +1087,23 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return true;
   }
 
+  formulaSelectionChanged(formula:  Formula) {
+    this.formulaSelectedOverride = false;
+    if (this.takeoffCalculatorEstimateItem.formulaId) {
+      this.formulaSelectedOverride = this.takeoffCalculatorEstimateItem.formulaId === formula.id;
+    } else {
+      this.formulaSelectedOverride = Formula.isAutoFormulaId(formula.id);
+    }
+
+    this.setFormula(formula);
+    const lastPass = this.passTable.passes.last();
+    lastPass.formulaId = Formula.isAutoFormulaId(formula.id) ? "" : formula.id;      
+
+  }
+
   onFormulaSelectSelected(selected: SuggestionSelection): void {
     const formula = this.formulaSelectSearchProvider.getSelectedObject(selected);
-    let match = this.allFormulas.firstOrDefault(f => f.id === formula?.id);
-    if (match) {
-      if (Formula.isAutoFormulaId(match.id)) {
-        this.formulaSelectedOverride = false;
-      } else {
-        this.formulaSelectedOverride = true;
-        this.set_formula = match;
-      }
-
-      const lastPass = this.passTable.passes.last();
-      lastPass.formulaId = match.id;      
-    }
+    this.formulaSelectionChanged(formula);
   }
 
 
@@ -1104,24 +1111,15 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (this.formulaSelectLogic.hasValue) {
       const formulaName = this.formulaSelectLogic.value;
       if (formulaName) {
-        let match = this.allFormulas.firstOrDefault(f => f.name === formulaName);
+        let match = this.formulasForSelect.firstOrDefault(f => f.name === formulaName);
         if (match) {
-          if (Formula.isAutoFormulaId(match.id)) {
-            this.formulaSelectedOverride = false;
-          } else {          
-            this.formulaSelectedOverride = true;
-            this.set_formula = match;
-          }
-
-          const lastPass = this.passTable.passes.last();
-          lastPass.formulaId = match.id;      
-
+          this.formulaSelectionChanged(match);
         } else {
           this.formulaSelectLogic.errorCode = "noMatchesFound";
         }
       }
     } 
-  };
+  }
 
 
   public getDrawingAreaUnit(): string {
