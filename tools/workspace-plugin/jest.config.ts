@@ -1,10 +1,12 @@
-/* eslint-disable */
-export default {
-  displayName: 'workspace-plugin',
-  preset: '../../jest.preset.js',
-  transform: {
-    '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
+import jestConfigBuilder from '../../jest.config-builder';
+
+export default jestConfigBuilder('tools/workspace-plugin', {
+  coverageThreshold: {
+    global: {
+      statements: 100,
+      branches: 100,
+      functions: 100,
+      lines: 100,
+    },
   },
-  moduleFileExtensions: ['ts', 'js', 'html'],
-  coverageDirectory: '../../coverage/tools/workspace-plugin',
-};
+});

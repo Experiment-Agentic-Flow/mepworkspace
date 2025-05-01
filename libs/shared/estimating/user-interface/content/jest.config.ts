@@ -1,18 +1,6 @@
-import baseConfig from '../../../../../jest.config';
+import jestConfigBuilder from '../../../../../jest.config-builder';
 
-const libName = 'shared-estimating-user-interface-content';
-const workspacePath = '../../../../../'; // Same as baseConfig
-const jestJunitPath = '../../';
-
-const { pathsToModuleNameMapper } = require('ts-jest');
-const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
-
-export default {
-  ...baseConfig,
-  displayName: 'shared/estimating/user-interface/content',
-  setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
-  coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
+export default jestConfigBuilder('shared/estimating/user-interface/content', {
   coverageThreshold: {
     global: {
       statements: 100,
@@ -21,21 +9,4 @@ export default {
       lines: 100,
     },
   },
-
-  reporters: [
-    'default',
-    [
-      'jest-html-reporter',
-      {
-        outputPath: `<rootDir>${workspacePath}testreports/${libName}/${libName}.html`,
-      },
-    ],
-    [
-      'jest-junit',
-      {
-        outputDirectory: `<rootDir>${jestJunitPath}testreports/${libName}`,
-        outputName: `${libName}.xml`,
-      },
-    ],
-  ],
-};
+});
