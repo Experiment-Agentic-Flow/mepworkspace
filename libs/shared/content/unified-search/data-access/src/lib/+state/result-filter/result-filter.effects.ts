@@ -10,6 +10,7 @@ import * as SearchActions from '../search/search.actions';
 import * as ResultFilterActions from '../result-filter/result-filter.actions';
 import { ResultFilterFacade } from './result-filter.facade';
 import { SearchFilterFacade } from '../filters/search-filter.facade';
+import { SearchFilterCategory } from '../../models/search-filter-category';
 
 @Injectable()
 export class ResultFilterEffects extends ScopedEffects {
@@ -33,7 +34,7 @@ export class ResultFilterEffects extends ScopedEffects {
       withLatestFrom(
         this.searchProviderFacade.selectedSearchProvider$,
         this.searchFacade.searchTerm$,
-        this.searchFilterFacade.selectedFilterCategories$
+        this.resultFilterFacade.selectedFilterCategories$
       ),
       switchMap(([_, selectedProvider, searchTerm, selectedFilterCategories]) => {
         return race(
@@ -41,7 +42,10 @@ export class ResultFilterEffects extends ScopedEffects {
             ofType(ResultFilterActions.closeResultFilterPanel),
             mapTo(ResultFilterActions.loadResultFiltersCancelled())
           ),
-          selectedProvider.searchAdapter.loadResultFilters(searchTerm, selectedFilterCategories).pipe(
+          selectedProvider.searchAdapter.loadResultFilters(searchTerm, selectedFilterCategories.map((category) =>({
+            filterKey: category.filterKey,
+            filterValue: category.filterItems
+          } as SearchFilterCategory))).pipe(
             map((filterCategories) => {
               return ResultFilterActions.loadResultFiltersSuccess({ filterCategories });
             }),
