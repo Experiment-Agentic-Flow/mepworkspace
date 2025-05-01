@@ -1,4 +1,4 @@
-import { ReplaySubject, of, throwError } from 'rxjs';
+import { EMPTY, ReplaySubject, of, throwError } from 'rxjs';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -34,6 +34,7 @@ describe('Result Filter Effects', () => {
     });
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: of(true),
+      selectedFilterCategories$: EMPTY,
     });
     const searchFilterFacade = MockService(SearchFilterFacade);
 
@@ -63,9 +64,9 @@ describe('Result Filter Effects', () => {
       it(`should emit an event when the action ${actionType.type} emits`, () => {
         const searchFacade = TestBed.inject(SearchFacade);
         searchFacade.searchTerm$ = of('steel');
-        const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-        searchFilterFacade.selectedFilterCategories$ = of([
-          { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
+        const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+        resultFilterFacade.selectedFilterCategories$ = of([
+          { filterKey: 'productClass', filterItems: ['product-class-1'] } as ResultFilterCategory,
         ]);
         const searchProviderFacade = TestBed.inject(SearchProviderFacade);
         const provider = {
@@ -83,7 +84,7 @@ describe('Result Filter Effects', () => {
             if (
               searchText === 'steel' &&
               categoryFilters[0].filterKey === 'productClass' &&
-              categoryFilters[0].filterValue === 'product-class-1'
+              categoryFilters[0].filterValue[0] === 'product-class-1'
             ) {
               return of(resultFilters);
             }
@@ -108,9 +109,9 @@ describe('Result Filter Effects', () => {
     it('should emit an event when load result filters got failed', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
-      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = of([
-        { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'productClass', filterItems: ['product-class-1'] } as ResultFilterCategory,
       ]);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       const provider = {
@@ -127,7 +128,7 @@ describe('Result Filter Effects', () => {
           if (
             searchText === 'steel' &&
             categoryFilters[0].filterKey === 'productClass' &&
-            categoryFilters[0].filterValue === 'product-class-1'
+            categoryFilters[0].filterValue[0] === 'product-class-1'
           ) {
             return throwError('error');
           }
@@ -145,9 +146,9 @@ describe('Result Filter Effects', () => {
     it('should cancel load result filters when result filter panel is closed', fakeAsync(() => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
-      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = of([
-        { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'productClass', filterItems: ['product-class-1'] } as ResultFilterCategory,
       ]);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       const provider = {
@@ -165,7 +166,7 @@ describe('Result Filter Effects', () => {
           if (
             searchText === 'steel' &&
             categoryFilters[0].filterKey === 'productClass' &&
-            categoryFilters[0].filterValue === 'product-class-1'
+            categoryFilters[0].filterValue[0] === 'product-class-1'
           ) {
             return of(resultFilters).pipe(delay(100));
           }
