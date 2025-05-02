@@ -129,19 +129,23 @@ export class TakeoffItemGridColumnDefinition {
       dataField: columnName,
       name: columnName,
       dataType: 'string',
-      visible: false,
+      visible: true,
       caption: columnName.split(',')[0], // to show only propertyName
-      allowEditing: false,
+      allowEditing: true,
       allowSorting: true,
       allowSearch: true,
       allowFiltering: true,
-      cellTemplate: 'customCellTemplate' as any, //For dynamic columns, the Custom cell templates are not rendered properly so defining cellTemplate explicitly
       customCellTemplate: {
-        templateName: 'customCellTemplate',
-        component: CustomCellTemplateComponent,
+        templateName: 'cellValidationTemplate',
+        component: CellValidationComponent,
+      },
+      customEditCellTemplate: {
+        templateName: 'cellValidationEditTemplate',
+        component: CellValidationEditTemplateComponent,
       },
     });
   }
+
 
   documentNameFilterExpression(value) {
     // a blank text is not checked against the document names
