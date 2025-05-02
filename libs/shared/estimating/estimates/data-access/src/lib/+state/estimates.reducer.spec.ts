@@ -1,68 +1,65 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  Estimate,
-  MeasurementSystem,
   DRAFT,
-  SubJob,
+  Estimate,
+  EstimateInfo,
   EstimateWithCustomerId,
   LaborUnits,
-  EstimateInfo,
+  MeasurementSystem,
+  SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesState, initialState, reducer } from './estimates.reducer';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('Estimates Reducer', () => {
-  let createEstimates;
-  let createEstimatesInfo;
+  function createEstimates(
+    id: string, //uniqueid
+    name: string,
+    isDeleted: boolean,
+    measurementSystem: MeasurementSystem,
+    estimateId: string,
+    estimatorName: string,
+    laborUnits: LaborUnits,
+    dueDate: Date,
+    isModelBased: boolean = true
+  ): Estimate {
+    return {
+      id,
+      name: name || `name-${id}`,
+      isDeleted: isDeleted,
+      measurementSystem: measurementSystem,
+      estimateid: estimateId,
+      estimatorName: estimatorName,
+      dueDate: dueDate,
+      createdDate: new Date(),
+      laborUnits: laborUnits,
+      availableLaborUnits: [],
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: false,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: DRAFT,
+      contentLanguage: 'en',
+      isModelBased: isModelBased,
+      projectId: undefined,
+    } as Estimate;
+  }
 
-  beforeEach(() => {
-    createEstimates = (
-      id: string, //uniqueid
-      name: string,
-      isDeleted: boolean,
-      measurementSystem: MeasurementSystem,
-      estimateid: string,
-      estimatorName: string,
-      laborUnits: LaborUnits,
-      dueDate: Date,
-      isModelBased: boolean = true
-    ): Estimate =>
-      ({
-        id,
-        name: name || `name-${id}`,
-        isDeleted: isDeleted,
-        measurementSystem: measurementSystem,
-        estimateid: estimateid,
-        estimatorName: estimatorName,
-        dueDate: dueDate,
-        createdDate: new Date(),
-        laborUnits: laborUnits,
-        availableLaborUnits: [],
-        priceUpdateAvailable: null,
-        datePriceUpdateAvailable: new Date(),
-        physicalDrawings: [],
-        currency: Currency.USD,
-        mcaaLaborChosen: false,
-        region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
-        status: DRAFT,
-        contentLanguage: 'en',
-        isModelBased: isModelBased,
-        projectId: undefined,
-      } as Estimate);
-
-    createEstimatesInfo = (
-      id: string, //uniqueid
-      name: string
-    ): EstimateInfo =>
-      ({
-        id,
-        name: name || `name-${id}`,
-      } as EstimateInfo);
-  });
+  function createEstimatesInfo(
+    id: string, //uniqueid
+    name: string
+  ): EstimateInfo {
+    return {
+      id,
+      name: name || `name-${id}`,
+    } as EstimateInfo;
+  }
 
   describe('estimatesEffectsInit', () => {
     it('should set missing properties to initial state, but not ones that already have values', () => {
@@ -75,6 +72,7 @@ describe('Estimates Reducer', () => {
         MeasurementSystem.UsScale,
         'estimateid',
         'estimatorname',
+        LaborUnits.CustomLabor,
         new Date()
       );
 
@@ -126,10 +124,7 @@ describe('Estimates Reducer', () => {
     });
 
     it('loadAllEstimatesInfoSuccess should return the list of known EstimatesInfo', () => {
-      const estimates = [
-        createEstimatesInfo('PRODUCT-AAA', 'name', 'projectId'),
-        createEstimatesInfo('PRODUCT-BBB', 'name', 'projectId'),
-      ];
+      const estimates = [createEstimatesInfo('PRODUCT-AAA', 'name'), createEstimatesInfo('PRODUCT-BBB', 'name')];
 
       const action = EstimateActions.loadAllEstimatesInfoSuccess({ estimates });
       const result: EstimatesState = reducer(initialState, action);
@@ -140,10 +135,7 @@ describe('Estimates Reducer', () => {
     });
 
     it('loadAllEstimatesInfoSuccess should set loaded to true', () => {
-      const allEstimatesInfo = [
-        createEstimatesInfo('PRODUCT-AAA', 'name', 'projectId'),
-        createEstimatesInfo('PRODUCT-BBB', 'name', 'projectId'),
-      ];
+      const allEstimatesInfo = [createEstimatesInfo('PRODUCT-AAA', 'name'), createEstimatesInfo('PRODUCT-BBB', 'name')];
       const state = {
         loaded: false,
       } as EstimatesState;
@@ -229,6 +221,7 @@ describe('Estimates Reducer', () => {
             MeasurementSystem.UsScale,
             'estimateid',
             'estimatorname',
+            LaborUnits.CustomLabor,
             new Date()
           ),
         })
@@ -251,6 +244,7 @@ describe('Estimates Reducer', () => {
           MeasurementSystem.UsScale,
           'estimateid',
           'estimatorname',
+          LaborUnits.CustomLabor,
           new Date()
         );
         const expectedAllEstimatesInfo = [{ id: 'id1', name: 'estimate1' }, newEstimate];
@@ -274,8 +268,8 @@ describe('Estimates Reducer', () => {
           MeasurementSystem.UsScale,
           'estimateid',
           'estimatorname',
-          new Date(),
-          LaborUnits.TrimbleLabor
+          LaborUnits.TrimbleLabor,
+          new Date()
         );
 
         const result = reducer(initialState, EstimateActions.createEstimateSuccess({ estimate }));
@@ -365,74 +359,6 @@ describe('Estimates Reducer', () => {
         expect(result.loaded).toBe(true);
         expect(result.selectedEstimateLoaded).toBe(true);
       });
-
-      it('should apply pending update to next estimate and rename an existing subJob', () => {
-        const anotherEstimate = { id: 'not-next-id', name: 'Another Name' } as Estimate;
-        const nextEstimate = {
-          id: 'next-id',
-          name: 'Next Name',
-          subJobs: [{ id: 'existing-subJob-id', name: 'Updated SubJob Name' }],
-        } as Estimate;
-        const state = {
-          nextEstimate,
-          allEstimatesInfo: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
-          loaded: false,
-          selectedEstimateLoaded: false,
-          selectedEstimate: null,
-          pendingUpdate: {
-            estimateId: 'next-id',
-            subJobs: [
-              { id: 'subJob-id', name: 'SubJob Name' },
-              { id: 'existing-subJob-id', name: 'Renamed SubJob' },
-            ],
-            systemOfMeasurement: MeasurementSystem.MetricScale,
-            industry: null,
-          },
-        } as EstimatesState;
-
-        const expectedNextEstimate = {
-          id: 'next-id',
-          name: 'Next Name',
-          measurementSystem: MeasurementSystem.MetricScale,
-          industry: null,
-          subJobs: [
-            { id: 'existing-subJob-id', name: 'Renamed SubJob' },
-            { id: 'subJob-id', name: 'SubJob Name' },
-          ],
-        } as Estimate;
-        const result = reducer(state, EstimateActions.selectNextEstimate());
-
-        expect(result.allEstimatesInfo).toEqual([anotherEstimate, expectedNextEstimate]);
-        expect(result.selectedEstimate).toEqual(expectedNextEstimate);
-      });
-
-      it('should apply pending update to next estimate and insert subJob', () => {
-        const anotherEstimate = { id: 'not-next-id', name: 'Another Name' } as Estimate;
-        const nextEstimate = {
-          id: 'next-id',
-          name: 'Next Name',
-        } as Estimate;
-        const state = {
-          nextEstimate,
-          allEstimatesInfo: [{ ...anotherEstimate }, { id: 'next-id', name: 'Existing Next Name' }],
-          loaded: false,
-          selectedEstimateLoaded: false,
-          selectedEstimate: null,
-          pendingUpdate: {
-            estimateId: 'next-id',
-            subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-          },
-        } as EstimatesState;
-
-        const expectedNextEstimate = {
-          id: 'next-id',
-          name: 'Next Name',
-          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
-        } as Estimate;
-        const result = reducer(state, EstimateActions.selectNextEstimate());
-
-        expect(result.allEstimatesInfo).toEqual([anotherEstimate, expectedNextEstimate]);
-      });
     });
 
     it('deleteEstimateSuccess should set selectedEstimate to null and delete the selected estimate from allEstimatesInfo', () => {
@@ -467,6 +393,7 @@ describe('Estimates Reducer', () => {
             MeasurementSystem.UsScale,
             'estimateid',
             'estimatorname',
+            LaborUnits.CustomLabor,
             new Date()
           ),
         })
@@ -491,52 +418,22 @@ describe('Estimates Reducer', () => {
           MeasurementSystem.UsScale,
           'estimateid',
           'estimatorname',
+          LaborUnits.CustomLabor,
           new Date()
         );
         updatedEstimate.projectId = 'new-project-id';
         updatedEstimate.projectName = 'new project name';
         const expectedEstimatesInfo = [updatedEstimate, { id: 'id2', name: 'estimate2', projectId: 'project-id' }];
 
-        const result = reducer(state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, showSuccessToast: true }));
+        const result = reducer(
+          state,
+          EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, showSuccessToast: true })
+        );
 
         expect(result.allEstimatesInfo).toEqual(expectedEstimatesInfo);
         expect(result.isSpinnerVisible).toBeFalsy();
         expect(result.isActionResultSuccessfull).toBeTruthy();
         expect(result.selectedEstimate).toEqual(updatedEstimate);
-      });
-
-      it('should reset pending update for edited estimate', () => {
-        const state = {
-          pendingUpdate: { estimateId: 'estimate-id' },
-          allEstimatesInfo: [{ id: 'estimate-id' }],
-        } as EstimatesState;
-
-        const result = reducer(
-          state,
-          EstimateActions.editEstimateSuccess({
-            estimate: { id: 'estimate-id', projectId: 'project-id' } as Estimate,
-            showSuccessToast: true,
-          })
-        );
-
-        expect(result.pendingUpdate).toBeNull();
-      });
-
-      it('should NOT reset pending update for different edited estimate', () => {
-        const state = {
-          pendingUpdate: { estimateId: 'not-estimate-id' },
-          allEstimatesInfo: [{ id: 'estimate-id' }],
-        } as EstimatesState;
-
-        const result = reducer(
-          state,
-          EstimateActions.editEstimateSuccess({
-            estimate: { id: 'estimate-id', projectId: 'project-id' } as Estimate,
-            showSuccessToast: true,
-          })
-        );
-
-        expect(result.pendingUpdate).toEqual({ estimateId: 'not-estimate-id' });
       });
     });
 
@@ -674,6 +571,77 @@ describe('Estimates Reducer', () => {
       const result = reducer(state, EstimateActions.setNextEstimate({ estimate: expectedNextSelectedEstimate }));
 
       expect(result.nextEstimate).toEqual(expectedNextSelectedEstimate);
+    });
+
+    describe('applyPendingChangesForSelectedEstimateSuccess', () => {
+      it('should updated selectedEstimate, the all estimates list, and remove pendingUpdate if estimateId matches', () => {
+        const estimate = createEstimates(
+          'estimate-id',
+          'name',
+          false,
+          MeasurementSystem.UsScale,
+          'PRODUCT-AAA',
+          'estimatorname',
+          LaborUnits.CustomLabor,
+          new Date()
+        );
+        const state = {
+          allEstimatesInfo: [],
+          selectedEstimate: { id: 'estimate-id' } as Estimate,
+          pendingUpdate: { estimateId: 'estimate-id' },
+        } as EstimatesState;
+
+        const result = reducer(state, EstimateActions.applyPendingChangesForSelectedEstimateSuccess({ estimate }));
+
+        expect(result.allEstimatesInfo).toEqual([estimate]);
+        expect(result.selectedEstimate).toEqual(estimate);
+        expect(result.pendingUpdate).toBeNull();
+        expect(result.selectedPhysicalDrawingId).toBeNull();
+      });
+
+      it('should add estimate to all estimates list if not already present', () => {
+        const estimate = createEstimates(
+          'estimate-id',
+          'name',
+          false,
+          MeasurementSystem.UsScale,
+          'PRODUCT-AAA',
+          'estimatorname',
+          LaborUnits.CustomLabor,
+          new Date()
+        );
+        const state = {
+          allEstimatesInfo: [{ id: 'other-estimate-id' } as EstimateInfo],
+          selectedEstimate: { id: 'estimate-id' } as Estimate,
+          pendingUpdate: { estimateId: 'estimate-id' },
+        } as EstimatesState;
+
+        const result = reducer(state, EstimateActions.applyPendingChangesForSelectedEstimateSuccess({ estimate }));
+
+        expect(result.allEstimatesInfo).toEqual([{ id: 'other-estimate-id' }, estimate]);
+      });
+
+      it('should replace estimate in all estimates list if already present', () => {
+        const estimate = createEstimates(
+          'estimate-id',
+          'name',
+          false,
+          MeasurementSystem.UsScale,
+          'PRODUCT-AAA',
+          'estimatorname',
+          LaborUnits.CustomLabor,
+          new Date()
+        );
+        const state = {
+          allEstimatesInfo: [{ id: 'estimate-id' } as EstimateInfo],
+          selectedEstimate: { id: 'estimate-id' } as Estimate,
+          pendingUpdate: { estimateId: 'estimate-id' },
+        } as EstimatesState;
+
+        const result = reducer(state, EstimateActions.applyPendingChangesForSelectedEstimateSuccess({ estimate }));
+
+        expect(result.allEstimatesInfo).toEqual([estimate]);
+      });
     });
   });
 });

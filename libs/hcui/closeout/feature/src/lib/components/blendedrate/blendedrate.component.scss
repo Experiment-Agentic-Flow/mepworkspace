@@ -1,4 +1,4 @@
-@import '../closeout-devextreme-overrides/closeout-overrides.scss';
+@use '../closeout-devextreme-overrides/closeout-overrides.scss' as *;
 
 /*https://www.devexpress.com/Support/Center/Question/Details/T594957/text-alignment-within-devextreme-numberbox*/
 :host ::ng-deep .numberAlign input {
