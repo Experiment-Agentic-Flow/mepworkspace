@@ -3,8 +3,10 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnDestroy,
   OnInit,
   Output,
+  Renderer2,
   TemplateRef,
   ViewChild,
   ViewContainerRef,
@@ -38,7 +40,7 @@ import {
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { cloneDeep } from 'lodash';
 import isEqual from 'lodash/isEqual';
-import { BehaviorSubject, Observable, filter, first, map, raceWith, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, filter, first, map, raceWith, takeUntil, withLatestFrom } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -60,7 +62,7 @@ import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search
   styleUrl: './trimble-content-explorer-grid.component.scss',
   providers: [TrimbleContentExplorerGridColumnDefinition],
 })
-export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit {
+export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
@@ -71,21 +73,28 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
-  @Input() filterCategories: Array<ResultFilterCategory> = [];
   @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
   @Input() resultFilterCategoriesLoading: boolean = true;
+  
+  _filterCategories: Array<ResultFilterCategory> = [];
+  @Input() set filterCategories(value: Array<ResultFilterCategory>){
+    this.filterCategoriesSubject.next(value);
+    this._filterCategories = value;
+  }
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
   @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
+  private readonly unsubscribe$ = new Subject<void>();
+  private filterCategoriesSubject = new BehaviorSubject<Array<ResultFilterCategory>>([]);
+
   currentFilterCategory: ResultFilterCategory = null;
   enableCustomFilterPanel = false;
   filterKey: string = '';
   showFilterPanel = false;
   filterPanelPosition: any = null;
-  currentTarget: any = null;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
@@ -113,6 +122,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService,
+    private renderer: Renderer2
   ) {
     this.noDataText = this.translocoService.translateObject(
       'itemLibrary.trimbleContentExplorer.searchResults.noResultsText'
@@ -287,8 +297,20 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.resultFiltersApplied.emit(filterCategories);
   }
 
+  addFilterIndicatorElement(filterIconParent,customFilterKey ) {
+    // Create a new element
+    const indicatorElement = this.renderer.createElement('div');
+    indicatorElement.classList.add('filter-indicator');      
+
+    indicatorElement.addEventListener("click", (event) => this.onFilterIconClicked(event, customFilterKey));
+
+    // Append the new element to the parent element
+    this.renderer.appendChild(filterIconParent, indicatorElement);
+  }
+
   onCellPrepared(e) {
     if (e.rowType === "header" && !!e.column.customFilterKey) {
+      //Only use the custom filter component if the column has a custom filter key
       this.enableCustomFilterPanel = true;
       setTimeout(() => {
         let ele = e.cellElement.querySelector(".dx-header-filter");
@@ -297,24 +319,46 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         let newEl = old?.cloneNode(true);
         old?.parentNode.replaceChild(newEl, old);
 
-        newEl?.addEventListener("click", (x) => {
-          this.currentFilterCategory = this.filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
-          this.currentTarget = x.target;
-          setTimeout(() => {
-            
-            this.showFilterPanel = !this.showFilterPanel;
-            this.filterPanelPosition = {
-              of: x.target,
-              offset: {x: -110, y: 148},
-              collision: 'fit',
-            };
-            this.filterKey = e.column.customFilterKey;
+        this.filterCategoriesSubject.pipe(
+          takeUntil(this.unsubscribe$)
+        ).subscribe((filterCategories) => {
+          const filterCategory = filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
+          if (newEl?.parentNode) {
+            // Remove the old filter indicator element if it exists
+            const oldIndicator = newEl.parentNode.querySelector('.filter-indicator');
+            if (oldIndicator) {
+              oldIndicator.remove();
+            }
+           
+            //check if the filter category is selected and add the filter indicator element accordingly
+            if (filterCategory && filterCategory.filterItems.some((item) => item.isSelected)) {
+              // Add the filter indicator element to the parent element 
+              this.addFilterIndicatorElement(newEl.parentNode, e.column.customFilterKey);
+            }
 
-            x.stopPropagation();
-          });
+          }
         });
+        
+
+        newEl?.addEventListener("click", (event) => this.onFilterIconClicked(event, e.column.customFilterKey));
       });
     }
+  }
+
+  onFilterIconClicked(e, customFilterKey) {
+    this.currentFilterCategory = this._filterCategories?.find((filterCategory) => filterCategory.filterKey === customFilterKey);
+
+    setTimeout(() => {
+      this.showFilterPanel = !this.showFilterPanel;
+      this.filterPanelPosition = {
+        of: e.target,
+        offset: {x: -110, y: 148},
+        collision: 'fit',
+      };
+      this.filterKey = customFilterKey;
+
+      e.stopPropagation();
+    });
   }
 
   gridContentReady(_) {
@@ -530,5 +574,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       );
       success$.pipe(raceWith(failureWithError$), first()).subscribe(observer);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
