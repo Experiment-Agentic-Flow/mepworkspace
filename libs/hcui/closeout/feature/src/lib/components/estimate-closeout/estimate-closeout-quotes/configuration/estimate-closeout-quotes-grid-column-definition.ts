@@ -11,8 +11,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
   description = createColumnOptions({
     dataField: 'description',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.description'),
-    allowSorting: false,
-    allowSearch: true,
+    allowSorting: false,    
     allowFiltering: false,
     width: '30%',
   });
@@ -21,7 +20,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     dataField: 'supplier',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.supplier'),
     allowSorting: false,
-    allowSearch: true,
     allowFiltering: false,
     width: '15%',
   });
