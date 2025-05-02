@@ -2,8 +2,8 @@ using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
 using ecui_e2e.TestData.Common;
-using MEP.automation.core.Configuration;
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 
 namespace ecui_e2e.Helper.CostLibraries
@@ -60,10 +60,11 @@ namespace ecui_e2e.Helper.CostLibraries
         AddItemCode(item.Code);
         _itemsPage.EnterItemDescription(0, item.Description);
         SelectCostType(item.CostType);
-        SelectTakeoffUnit(item.TakeOffUnit);
+        SelectTakeoffUnit();
         SelectFormulaName(item.FormulaName);
         SelectTaxable(item.Taxable);
         CostsTab(item.Costs.Productivity, item.Costs.Rate);
+        _waitHelper.PowerNap("large");
         WorkBreakdownStructuresTab();
         AddItemImage(item.MemoImage.Image);
       }
@@ -116,9 +117,10 @@ namespace ecui_e2e.Helper.CostLibraries
       _itemsPage.ClickFormulaDropdownButton();
       _itemsPage.ClickFormulaAreaOption();
     }
-    public void SelectTakeoffUnit(string unitValue)
+    public void SelectTakeoffUnit()
     {
       _itemsPage.ClickTakeoffUnitDropdownButton();
+      _itemsPage.ClickTakeoffUnitDropdownList();
       _itemsPage.ClickTakeoffUnitAcreOption();
     }
     public void SelectTaxable(string taxableValue)
@@ -129,8 +131,11 @@ namespace ecui_e2e.Helper.CostLibraries
     public void WorkBreakdownStructuresTab()
     {
       _costLibraryItemTabsPage.ClickWBSTabHeader();
+      _waitHelper.PowerNap("medium");
       _costLibraryItemTabsPage.SelectWbsDivision();
-      _costLibraryItemTabsPage.SelectWbsDivision2();
+      _waitHelper.PowerNap("large");
+      _costLibraryItemTabsPage.SelectWbsDivisionItem();
+      _waitHelper.PowerNap("large");
     }
   }
 }

@@ -53,7 +53,7 @@ namespace ecui_e2e.Steps.CostLibraries
     {
       _costLibrariesHelper.CommonStepsForDeleteOrDuplicateItem(costLibraryItems);
       _itemsPage.ClickMoreDelete(0);
-      _waitHelper.PowerNap("small");
+      _itemsPage.WaitUntilGreenMessageIsNotVisible();
     }
 
     [When(@"the user clicks the item to duplicate")]
@@ -81,8 +81,7 @@ namespace ecui_e2e.Steps.CostLibraries
     [Then(@"the item is removed from the cost library")]
     public void ThenTheItemIsRemovedFromTheCostLibrary()
     {
-      _waitHelper.PowerNap("small");
-      Assert.True(_itemsPage.IsGreenMessageDisplayed());
+      Assert.Equal(0, _itemsPage.ReturnCountOfItemRow());
     }
 
     [Then(@"the item is duplicated in the cost library")]

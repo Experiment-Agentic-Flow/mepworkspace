@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace ecui_e2e.Pages.CostLibraries
@@ -12,19 +13,21 @@ namespace ecui_e2e.Pages.CostLibraries
     #region // By Locators
     private By _byAddButton = By.Id("add-itemButton");
     private By _byCostLibraryBreadcrumb = By.Id("bcrumb1");
-    private By _byCostTypeDropdownButton = By.CssSelector("button[id*=':costTypes']");
-    private By _byCostTypeDropdownList = By.CssSelector("ul[id*=':costTypesList']");
-    private By _byFormulaDropdownButton = By.CssSelector($"div[id*=':formulaIdBar']");
-    private By _byFormulaAreaOption = By.CssSelector("li[title=\"Area of Length x Height\"][tabindex=\"-1\"][class*=\"dropdown-item\"]");
+    private By _byCostTypeDropdownButton = By.Id("item::costTypes");
+    private By _byCostTypeDropdownList = By.Id("item::costTypesList");
+    private By _byFormulaDropdownButton = By.Id("item::formulaIdBar");
+    private By _byFormulaAreaOption = By.Id("item::formulaIdSuggestion0");
     private By _byGreenMessage = By.CssSelector("div.cdk-virtual-scroll-spacer");
     private By _byItemCode = By.Id("item::code");
-    private By _byItemDescriptionTextInput = By.CssSelector("input[id*=':description']");
-    private By _byLaborCheckboxLabel = By.XPath("//span[@title='Labor']");
-    private By _byMoreButton = By.CssSelector("button[id='Button']");
+    private By _byItemDescriptionTextInput = By.Id("item::description");
+    private By _byItemRowSelection = By.CssSelector(".cdk-virtual-scroll-content-wrapper .item-row.item-table-row");
+    private By _byLaborCheckboxLabel = By.CssSelector("span[title='Labor']");
+    private By _byMoreButton = By.Id("Button");
     private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
     private By _byMoreDuplicate = By.Id("bsdropdown-noroute-item-Duplicate");
-    private By _byTakeoffUnitDropdownButton = By.CssSelector($"div[id*=':takeoffUnitButton']");
-    private By _byTakeoffUnitAcreOption = By.CssSelector("li[title=\"acre\"][tabindex=\"-1\"][class*=\"dropdown-item\"]");
+    private By _byTakeoffUnitDropdownButton = By.Id("item::takeoffUnitButton");
+    private By _byTakeoffUnitDropdownList = By.Id("item::takeoffUnitLabel");
+    private By _byTakeoffUnitAcreOption = By.Id("item::takeoffUnitSuggestion1");
     private By _byTaxableDropdownButton = By.CssSelector("div[id*=':isTaxable'] span");
     private By _byTaxableOption = By.CssSelector("a[name='dropdownitem'][title='Yes']");
 
@@ -42,6 +45,7 @@ namespace ecui_e2e.Pages.CostLibraries
     public void ClickMoreDelete(int index) => ActionsHelper.Click(_byMoreDelete, index);
     public void ClickMoreDuplicate(int index) => ActionsHelper.Click(_byMoreDuplicate, index);
     public void ClickTakeoffUnitDropdownButton() => ActionsHelper.Click(_byTakeoffUnitDropdownButton);
+    public void ClickTakeoffUnitDropdownList() => ActionsHelper.Click(_byTakeoffUnitDropdownList);
     public void ClickTakeoffUnitAcreOption() => ActionsHelper.Click(_byTakeoffUnitAcreOption);
     public void ClickTaxableDropdownButton() => ActionsHelper.Click(_byTaxableDropdownButton);
     public void ClickTaxableOption() => ActionsHelper.Click(_byTaxableOption);
@@ -49,7 +53,9 @@ namespace ecui_e2e.Pages.CostLibraries
     public void EnterItemDescription(int index, string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description, index);
     public bool IsGreenMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byGreenMessage, 10);
     public void PressEnterOnItemCode(string code) => ActionsHelper.SendKeys(_byItemCode, Keys.Enter);
+    public int ReturnCountOfItemRow() => ActionsHelper.ReturnCount(_byItemRowSelection, Times.TEN_SECONDS);
     public void WaitUntilCostTypeDropdownListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byCostTypeDropdownList);
+    public void WaitUntilGreenMessageIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenMessage);
 
     #endregion // Methods
   }
