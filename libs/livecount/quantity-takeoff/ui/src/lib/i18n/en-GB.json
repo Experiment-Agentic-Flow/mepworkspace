@@ -1,5 +1,5 @@
-﻿{
-  "manageProperty":{
+{
+  "manageProperty": {
     "managePropertiesHeader": "Manage properties and columns",
     "description": "Activate and deactivate properties, or reorder and hide columns. Active properties are represented by columns in your takeoff manager.",
     "activeSectionHeader": "Active",
@@ -8,7 +8,7 @@
     "cancel": "Cancel",
     "applyChanges": "Apply Changes",
     "questionMarkTooltipMessage": "Properties are displayed as columns in your takeoff. It is recommended to only activate properties that are necessary to reduce server load and improve performance.",
-    "hideColumn": "Hide Column"
+    "hideColumn": "Hide Column",
+    "summationTooltip": "Quantity-based value"
   }
- 
 }
