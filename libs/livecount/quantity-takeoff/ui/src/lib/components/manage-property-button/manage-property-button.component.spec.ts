@@ -48,7 +48,7 @@ describe('ManagePropertyButtonComponent', () => {
 
   it('should close popup and emit column configuration when changes are applied', () => {
     let applyChangesSpy = jest.spyOn(component.columnConfigApplied, 'emit');
-    component.applyAndClosePropertyPopup({ activeList: [{id:'itemType', name:'Item Type'}] });
+    component.applyAndClosePropertyPopup([{id:'itemType', name:'Item Type'}]);
 
     expect(applyChangesSpy).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
     expect(component.showManagePropertyModal).toBeFalsy();

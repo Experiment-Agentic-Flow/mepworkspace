@@ -342,7 +342,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;
         } else {
-          // rowselector column needs to be fixed in order to sh ow up as a first column
+          // rowselector column needs to be fixed in order to show up as a first column
           this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
           //on grid setup, all collumns are not available so do this after populating columns
           this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
@@ -691,14 +691,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   // comparing the new active columns list with the value of the grid config's getAllApplicableColumns method
   onColumnConfigurationApplied(activeColumnsList: PropertyInfo[]) {
     // Store the current state of visible columns to compare with new changes
-    const currentVisibleColumns = this.getCurrentApplicableVisibleColumnNamesInTheGrid();
+    const currentVisibleColumnNames = this.getCurrentApplicableVisibleColumnNamesInTheGrid();
 
     // Process the new active columns list from changes
     this.activeColumnsList = activeColumnsList.slice();
-    const visibleActiveColumnsList = this.activeColumnsList.filter((col) => !col.isHidden).map((col) => col.id);
+    const activeColumnIds = this.activeColumnsList.map((col) => col.id);
 
     // Find newly activated columns by comparing the new list with current visible columns
-    const newlyActivatedColumns = visibleActiveColumnsList.filter((column) => !currentVisibleColumns.includes(column));
+    const newlyActivatedColumns = activeColumnIds.filter((column) => !currentVisibleColumnNames.includes(column));
 
     // To Do: Once HON-32052 is completed, 
     // add the newly activated columns to the grid config's active3DProperties list
@@ -832,11 +832,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
 
     // set the visible index of the column as per the visible list
-    let column = this.mepGrid.dxGrid?.instance
+    let visibleColumns = this.mepGrid.dxGrid?.instance
       .getVisibleColumns()
       .filter((column) => column.groupIndex === undefined)
       .map((col) => col.name);
-    column.forEach((columnName) => {
+    visibleColumns.forEach((columnName) => {
       this.mepGrid.dxGrid.instance.columnOption(
         columnName,
         'visibleIndex',
