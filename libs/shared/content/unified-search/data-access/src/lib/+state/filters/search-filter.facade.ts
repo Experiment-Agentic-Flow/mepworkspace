@@ -11,29 +11,29 @@ export class SearchFilterFacade {
   isLoadingfilters$ = this.store.select(SearchFilterQuery.getIsLoadingFilters);
   filterCategories$ = this.store.select(SearchFilterQuery.getFilterCategories);
   selectedFilterCategories$ = this.store.select(SearchFilterQuery.getSelectedFilterCategories);
-  combinedFilterCategories$: Observable<SearchFilterCategory[]>;
+  combinedSelectedFilterCategories$: Observable<SearchFilterCategory[]>;
 
   constructor(private store: ScopedStore, private resultFilterFacade: ResultFilterFacade, ) {
-    this.combinedFilterCategories$ = combineLatest([this.selectedFilterCategories$, this.resultFilterFacade.selectedFilterCategories$]).pipe(      
-          map(([selectedFilterCategories, resultFilterCategories]) => {
-            const combinedFilterCategories: SearchFilterCategory[] = [];
-    
-            if (selectedFilterCategories) {
-              const filterCategories: SearchFilterCategory[] = [...selectedFilterCategories] as SearchFilterCategory[];
-              combinedFilterCategories.push(...filterCategories);
-            }
-    
-            if (resultFilterCategories) {
-              const resultFilterCategoriesAsSearchFilterCategories =
-                resultFilterCategories.map((filterCategory) => ({
-                  filterKey: filterCategory.filterKey,
-                  filterValue: filterCategory.filterItems
-                } as SearchFilterCategory));
-    
-              combinedFilterCategories.push(...resultFilterCategoriesAsSearchFilterCategories);
-            }
-            return combinedFilterCategories;
-          }));
+    this.combinedSelectedFilterCategories$ = combineLatest([this.selectedFilterCategories$, this.resultFilterFacade.selectedFilterCategories$]).pipe(      
+      map(([selectedFilterCategories, resultFilterCategories]) => {
+        const combinedFilterCategories: SearchFilterCategory[] = [];
+
+        if (selectedFilterCategories) {
+          const filterCategories: SearchFilterCategory[] = [...selectedFilterCategories] as SearchFilterCategory[];
+          combinedFilterCategories.push(...filterCategories);
+        }
+
+        if (resultFilterCategories) {
+          const resultFilterCategoriesAsSearchFilterCategories =
+            resultFilterCategories.map((filterCategory) => ({
+              filterKey: filterCategory.filterKey,
+              filterValue: filterCategory.filterItems
+            } as SearchFilterCategory));
+
+          combinedFilterCategories.push(...resultFilterCategoriesAsSearchFilterCategories);
+        }
+        return combinedFilterCategories;
+    }));
   }
 
   
