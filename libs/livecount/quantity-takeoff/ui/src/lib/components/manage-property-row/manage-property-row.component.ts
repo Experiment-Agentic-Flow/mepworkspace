@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
@@ -11,10 +11,21 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   standalone: false,
 })
 export class ManagePropertyRowComponent implements OnInit {
+  quantityTypes = [
+    PropertyType.LengthMeasure,
+    PropertyType.AreaMeasure,
+    PropertyType.VolumeMeasure,
+    PropertyType.Number,
+    PropertyType.AngleMeasure,
+    PropertyType.MassMeasure,
+    PropertyType.IntValue,
+    PropertyType.DoubleValue,
+  ];
+
   @Input() dataSource: PropertyInfo[];
   @Input() enableDragging: boolean;
   @Input() showHideColumnCheckbox: boolean;
-  @Input() imageSrc: string;
+  @Input() isActiveList: boolean;
 
   @Output() onItemButtonClick = new EventEmitter<string>();
   @Output() reorderedColumns = new EventEmitter<PropertyInfo[]>();

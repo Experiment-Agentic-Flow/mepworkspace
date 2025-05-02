@@ -1,4 +1,4 @@
-@import '../../../../../../common/styles/common.modus.scss';
+@use '../../../../../../common/styles/common.modus.scss' as *;
 
 .euro-class-container {
     display: flex;

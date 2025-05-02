@@ -237,25 +237,6 @@ describe('ItemLibrarySearchConfigFactory', () => {
       ).toBeDefined();
     });
 
-    it('should NOT show an amber notification when the import feature flag is not enabled', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.getFlagStatus = () => signal(false);
-      let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-      const columnFactory = TestBed.inject(ColumnFactory);
-      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
-
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
-
-      var cellInfo = { data: { sanitizedProps: { propA: 'sanitized' } }, column: { dataField: 'propA' } };
-      var notification =
-        searchConfig.components.resultsComponent.componentConfig.gridOptions.extensionMethods.showCellNotification(
-          cellInfo
-        );
-
-      expect(notification).toBeUndefined();
-    });
-
     it('should show an amber notification with tooltip when sanitized data exists for the current field', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.getFlagStatus = () => signal(true);

@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme';
+@use 'trimbleThemes/theme.scss' as *;
 
 .items-container {
   width: 312px;

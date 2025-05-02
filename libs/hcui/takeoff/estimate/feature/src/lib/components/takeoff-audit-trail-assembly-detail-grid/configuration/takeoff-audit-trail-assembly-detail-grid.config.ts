@@ -26,6 +26,7 @@ export class TakeoffAuditTrailAssemblyDetailGridConfig {
       this.columnDefinitions.finish,
       this.columnDefinitions.length,
       this.columnDefinitions.count,
+      this.columnDefinitions.source
     ];
 
     return columns;

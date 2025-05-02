@@ -1,4 +1,4 @@
-@import '../cable-cpc/cable-cpc.component.scss';
+@use '../cable-cpc/cable-cpc.component.scss' as *;
 
 .conduittrunking-section-dropdown-header-label-text {
     color: var(--neutral-gray-8, #464B52);
