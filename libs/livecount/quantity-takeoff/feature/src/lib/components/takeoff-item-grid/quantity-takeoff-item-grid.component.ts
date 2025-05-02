@@ -32,7 +32,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, first, map, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, finalize, first, map, skip, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -137,7 +137,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private async runInitialization(): Promise<void> {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = estimate.id;
-    this.fetchActiveProperties();
+    await this.fetchActiveProperties();
+    this.gridConfig.activePropertiesList(this.activePropertiesList);
     await this.gridConfig.initializeConfigurations();
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
     this.setUpGridOptions();
@@ -356,17 +357,31 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  fetchActiveProperties() {
-    this.quantityTakeoffManagerFacade
-      .getActiveProperties(this.selectedEstimateId)
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((activeProperties) => {
-        if (activeProperties) {
-          this.activePropertiesList = this.convertactivePropertiesToPropertyInfo(activeProperties);
-        }
-      });
+  fetchActiveProperties(): Promise<void> {
+    return new Promise((resolve) => {
+      if (!this.selectedEstimateId) {
+        resolve(); // Resolve immediately if no estimate ID
+        return;
+      }
+      
+      this.quantityTakeoffManagerFacade
+        .getActiveProperties(this.selectedEstimateId)
+        .pipe(
+          takeUntil(this.unsubscribe$),
+          finalize(() => resolve()) // Always resolve, even on error
+        )
+        .subscribe({
+          next: (activeProperties) => {
+            if (activeProperties) {
+              this.activePropertiesList = activeProperties;
+            }
+          },
+          error: (err) => {
+            console.error('Error fetching active properties:', err);
+            resolve(); // Resolve even on error to continue initialization
+          }
+        });
+    });
   }
 
   private fetchTakeoffItemDetails() {
@@ -842,13 +857,18 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private getDefaultActiveColumnsList() {
     let defaultColumns = this.gridConfig.getGridColumns();
-    let defaultColumnsList = defaultColumns.map((column) => {
+    this.activeColumnsList = defaultColumns.map((column) => {
       if (column.name === 'count') {
         return { name: column.caption, id: column.name, type: PropertyType.Number };
       }
+      else if (is3DProperty(column.dataField)) {
+        const item = this.activePropertiesList['activeProperties'].find((item) => this.createPropertyId(item.propertyName, item.pSetName) === column.dataField);
+        const activatedPropInfo = this.createPropertyInfoFromDef(item);
+        activatedPropInfo['isHidden'] = true;
+        return activatedPropInfo
+      }
       return { name: column.caption, id: column.name };
     });
-    this.activeColumnsList = [...defaultColumnsList,...this.activePropertiesList];
   }
 
   getCurrentApplicableVisibleColumns() {
@@ -905,22 +925,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     return properties3D;
   }
 
-  convertactivePropertiesToPropertyInfo(psetDefinitionsResponse): PropertyInfo[] {
-    const properties3D: PropertyInfo[] = [];
-    if (psetDefinitionsResponse.activeProperties?.length > 0) {
-      psetDefinitionsResponse.activeProperties.forEach((def) => {
-        const propertyInfo = this.createPropertyInfoFromDef(def);
-        if (propertyInfo) {
-          propertyInfo['isHidden'] = true;
-          properties3D.push(propertyInfo);
-        }
-      });
-    }
-    return properties3D;
-  }
 
   createPropertyInfoFromDef(def): PropertyInfo {
-    const id = `${def.propertyName},${def.pSetName}`;
+    const id = this.createPropertyId(def.propertyName, def.pSetName);
     return {
       id: id,
       name: def.propertyName,
@@ -959,6 +966,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (this.mepGrid && this.mepGrid.dxGrid) {
       this.mepGrid.dxGrid.instance.repaint();
     }
+  }
+
+  createPropertyId(propertyName: string, pSetName: string): string {
+    return `${propertyName},${pSetName}`;
   }
 }
 
