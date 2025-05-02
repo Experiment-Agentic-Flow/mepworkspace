@@ -7,13 +7,15 @@
   >
     <img src="/assets/images/takeoff-item.svg" alt="Define Takeoff Itemss" />
   </button>
-  <div >
+  <div>
     <dx-popup
       *ngIf="showDefineTakeoffItemsModal"
       id="defineTakeoffItemsModal"
       title="{{ t('defineTakeoffItemsHeader') }}"
       [visible]="showDefineTakeoffItemsModal"
       [height]="'auto'"
+      [width]="'800px'"
+      [maxHeight]="'1016px'"
       [position]="{ my: 'center', at: 'center' }"
       [dragEnabled]="false"
       [showCloseButton]="true"
@@ -31,8 +33,7 @@
         <div class="model-field">
           <h3>{{ selectedModelName }}</h3>
 
-          <dx-tag-box valueExpr="id" displayExpr="name" >
-          </dx-tag-box>
+          <dx-tag-box valueExpr="id" displayExpr="name"> </dx-tag-box>
         </div>
       </div>
       <div class="define-takeoff-items-footer">
