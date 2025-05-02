@@ -31,6 +31,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -53,6 +54,10 @@ describe('LoginOrchestrationEffects', () => {
       get featureFlagData$() {
         return EMPTY;
       },
+    };
+
+    const estimatesFacadeStub: EstimatesFacade = <any>{
+      clearEstimatesState() {},
     };
 
     const aptrinsicServiceStub = {
@@ -78,6 +83,7 @@ describe('LoginOrchestrationEffects', () => {
         provideMockStore({ initialState }),
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
