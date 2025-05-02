@@ -13,7 +13,7 @@
     "columns": {
       "description": "Description",
       "cost": "Coût",
-      "costAdjAmount": "Montant ajusté des coûts",
+      "costAdjAmount": "d'ajustement du coût",
       "costAdjPercent": "% d'ajustement du coût",
       "netCost": "Coût net",
       "tax": "% de taxe",
@@ -23,6 +23,7 @@
       "supplier": "Fournisseur"
     },
     "noQuotesPlaceholderTitle": "Pas de devis",
-    "noQuotesPlaceholderMessage": "Cliquez sur « Ajouter un devis » pour ajouter un nouveau devis."
+    "noQuotesPlaceholderMessage": "Cliquez sur « Ajouter un devis » pour ajouter un nouveau devis.",
+    "addQuote": "Ajouter un devis"
   }
 }
