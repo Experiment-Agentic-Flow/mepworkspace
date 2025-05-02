@@ -44,6 +44,15 @@
       "addTakeoffElement": "Add Takeoff Element"
     }
   },
+  "defineTakeoffItems": {
+    "defineTakeoffItemsTooltip": "Define Takeoff Items",
+    "defineTakeoffItemsHeader": "Define Takeoff Items",
+    "description": "Group model elements by their shared property values.",
+    "propertiesMustBeActivated": "Properties must be activated",
+    "descriptionContinued": "at Manage properties and columns before they can be used to define takeoff items.",
+    "cancel": "Cancel",
+    "applyChanges": "Apply Changes"
+  },
   "deleteTakeoff": {
     "deleteItem": "Delete Item",
     "deleteSuccessful": "Successfully deleted",

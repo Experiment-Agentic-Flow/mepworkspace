@@ -1,0 +1,39 @@
+.define-takeoff-items-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 1016px;
+  width: 700px;
+  height: fit-content;
+  overflow-y: visible;
+  border-radius: 8px;
+  box-sizing: border-box;
+  padding: 10px;
+}
+
+.define-takeoff-items-content {
+  flex-grow: 1;
+  overflow-y: visible;
+  padding: 10px;
+  margin-top: -10px;
+}
+
+.define-takeoff-items-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20px;
+  margin-top: 10px;
+  border-top: 1px solid var(--neutral-gray-0, #e0e1e9);
+  gap: 10px;
+}
+
+.description {
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: 0.15%;
+}
+
+.description strong {
+  font-weight: 700;
+}

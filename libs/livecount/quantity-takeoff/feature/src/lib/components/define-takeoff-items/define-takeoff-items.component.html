@@ -1,0 +1,53 @@
+<div #defineTakeoffItemsButtonTemplate *transloco="let t; read: 'quantityTakeoffFeature.defineTakeoffItems'">
+  <button
+    id="defineTakeoffItemsButtonTemplate"
+    class="btn image-button"
+    type="button"
+    (click)="openDefineTakeoffItemsModal()"
+  >
+    <img src="/assets/images/takeoff-item.svg" alt="Define Takeoff Itemss" />
+  </button>
+  <div >
+    <dx-popup
+      *ngIf="showDefineTakeoffItemsModal"
+      id="defineTakeoffItemsModal"
+      title="{{ t('defineTakeoffItemsHeader') }}"
+      [visible]="showDefineTakeoffItemsModal"
+      [height]="'auto'"
+      [position]="{ my: 'center', at: 'center' }"
+      [dragEnabled]="false"
+      [showCloseButton]="true"
+      [hideOnOutsideClick]="true"
+      [showTitle]="true"
+      [wrapperAttr]="{ class: 'define-takeoff-items-dialog' }"
+      (onHiding)="closeDefineTakeoffItemsModal()"
+    >
+      <div class="define-takeoff-items-content">
+        <p class="description">
+          {{ t('description') }}
+          <strong>{{ t('propertiesMustBeActivated') }}</strong>
+          {{ t('descriptionContinued') }}
+        </p>
+        <div class="model-field">
+          <h3>{{ selectedModelName }}</h3>
+
+          <dx-tag-box valueExpr="id" displayExpr="name" >
+          </dx-tag-box>
+        </div>
+      </div>
+      <div class="define-takeoff-items-footer">
+        <button
+          id="cancelButton"
+          type="button"
+          class="theme-button-secondary cancel-button"
+          (click)="closeDefineTakeoffItemsModal()"
+        >
+          {{ t('cancel') }}
+        </button>
+        <button id="submitButton" type="submit" class="theme-button-primary submit-button">
+          {{ t('applyChanges') }}
+        </button>
+      </div>
+    </dx-popup>
+  </div>
+</div>

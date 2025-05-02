@@ -70,6 +70,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild('manageProperties', { static: true }) managePropertiesTemplate: TemplateRef<any>;
   @ViewChild('managePropertiesButton', { static: true }) managePropertiesButtonTemplate: TemplateRef<any>;
   @ViewChild('dividerTemplate', { static: true }) dividerTemplate: TemplateRef<any>;
+  @ViewChild('defineTakeoffItemsButton', { static: true }) defineTakeoffItemsButtonTemplate: TemplateRef<any>;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -520,6 +521,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         location: 'before',
         htmlTemplateRef: this.managePropertiesButtonTemplate,
         tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'defineTakeoffItemsButton',
+        location: 'before',
+        htmlTemplateRef: this.defineTakeoffItemsButtonTemplate,
+        tooltipText: this.translocoService.translate(featureScopeName + '.defineTakeoffItems.defineTakeoffItemsTooltip'),
       },
       {
         ...defaultCustomHtmlToolbarItem,
