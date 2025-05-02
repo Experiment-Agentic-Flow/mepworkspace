@@ -65,7 +65,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public formulaName = "";
   public formulaSelectLogic = new TextInputLogic();
   public formulaSelectSearchProvider = new FormulaSearchProvider();
-  public formulaSelectedOverride = false;
+  public useSelectedFormula = false;
 
   // This appears to be the last linked variable, not sure why we keep track of this
   // Multiple variables can be linked to different annotations or even the same annotation
@@ -170,7 +170,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     if (newItem) {
       this.formulaSelectLogic.errorCode = "";
-      this.formulaSelectedOverride = false;      
+      this.useSelectedFormula = false;      
       this.takeoffCalculatorState.clear();
       this.takeoffCalculatorEstimateItem = estimateItem;
       this.initialPassIndex = -1;
@@ -832,7 +832,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         formulaId = estimateItem.formulaId;
         
       result = this.formulaRepository.getById(formulaId);
-    } else if (this.formulaSelectedOverride) {
+    } else if (this.useSelectedFormula) {
       result = of(this.formula);
     } else if (estimateItem.formulaId) {
       result = this.formulaRepository.getById(estimateItem.formulaId);
@@ -1088,11 +1088,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   formulaSelectionChanged(formula:  Formula) {
-    this.formulaSelectedOverride = false;
+    this.useSelectedFormula = false;
     if (this.takeoffCalculatorEstimateItem.formulaId) {
-      this.formulaSelectedOverride = this.takeoffCalculatorEstimateItem.formulaId === formula.id;
+      this.useSelectedFormula = this.takeoffCalculatorEstimateItem.formulaId === formula.id;
     } else {
-      this.formulaSelectedOverride = Formula.isAutoFormulaId(formula.id);
+      this.useSelectedFormula = Formula.isAutoFormulaId(formula.id);
     }
 
     this.setFormula(formula);
