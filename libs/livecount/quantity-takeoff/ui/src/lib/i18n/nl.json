@@ -4,7 +4,7 @@
     "description": "Activeer en deactiveer eigenschappen, of herschik en verberg kolommen. Actieve eigenschappen worden weergegeven als kolommen in de tabel.",
     "activeSectionHeader": "Actief",
     "inactiveSectionHeader": "Inactief",
-    "activeSectionDescription":"Herschik eigenschapskolommen en verberg kolommen.",
+    "activeSectionDescription": "Herschik eigenschapskolommen en verberg kolommen.",
     "cancel": "Annuleren",
     "applyChanges": "Wijzigingen toepassen",
     "questionMarkTooltipMessage": "Eigenschappen worden weergegeven als kolommen in de tabel. Het is raadzaam om alleen eigenschappen te activeren die nodig zijn om de serverbelasting te verminderen en de prestaties te verbeteren.",

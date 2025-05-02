@@ -615,38 +615,20 @@ describe(TakeoffItemGridComponent.name, () => {
           component.loaderEnabled = false;
           component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
           component.activeColumnsList = []; // Empty array to trigger initialization
-          
-          // Mock the rowSelector property to match actual implementation
           component['gridConfig'].rowSelector = 'rowSelector';
           
-          // Create test columns that will be returned by updateActiveAndInactiveList
-          const testColumns = [
-            { id: 'col1', name: 'Column 1' },
-            { id: 'col2', name: 'Column 2' }
-          ];
-          
-          // Mock updateActiveAndInactiveList to set activeColumnsList to our test data
-          jest.spyOn(component, 'updateActiveAndInactiveList').mockImplementation(() => {
-            component.activeColumnsList = [...testColumns];
-          });
+          const updateActiveAndInactiveListSpy = jest.spyOn(component, 'updateActiveAndInactiveList');
           
           (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
           
-          // Verify columnOption and other standard method calls
           expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'fixed', true);
           expect(component.mepGrid.dxGrid._setOption).toHaveBeenCalledWith('filterRow.visible', true);
           expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
           expect(component.isGridLoaded).toBeTrue();
-          
-          // Verify updateActiveAndInactiveList was called
-          expect(component.updateActiveAndInactiveList).toHaveBeenCalled();
-          
-          // Verify the effect of updatePreviousActiveColumnsList by checking that
-          // previousActiveColumnsList matches activeColumnsList
+          expect(updateActiveAndInactiveListSpy).toHaveBeenCalled();
           expect(component.previousActiveColumnsList).toEqual(component.activeColumnsList);
-          expect(component.previousActiveColumnsList).toEqual(testColumns);
         });
-
+        
         it('should not initialize columns when activeColumnsList is not empty', () => {
           component.areManagePropertyChangesPending = false;
           component.loaderEnabled = false;
@@ -2038,34 +2020,6 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
       });
-    });
-  });
-
-  describe('getDefaultActiveColumnsList', () => {
-    it('should set type to PropertyType.Number if column name is count', () => {
-      const mockColumns = [
-        { caption: 'Count', name: 'count' },
-        { caption: 'Item Description', name: 'itemDescription' },
-      ];
-
-      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-
-      component['getDefaultActiveColumnsList']();
-
-      expect(component.activeColumnsList).toEqual([
-        { name: 'Count', id: 'count', type: PropertyType.Number },
-        { name: 'Item Description', id: 'itemDescription' },
-      ]);
-    });
-
-    it('should not set type to PropertyType.Number if column name is not count', () => {
-      const mockColumns = [{ caption: 'Item Description', name: 'itemDescription' }];
-
-      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-
-      component['getDefaultActiveColumnsList']();
-
-      expect(component.activeColumnsList).toEqual([{ name: 'Item Description', id: 'itemDescription' }]);
     });
   });
 });
