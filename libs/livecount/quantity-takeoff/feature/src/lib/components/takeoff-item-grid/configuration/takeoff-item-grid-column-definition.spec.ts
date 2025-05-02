@@ -7,6 +7,8 @@ import { MockService } from 'ng-mocks';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
 import { InvisibleUnicode, invisibleUnicodeText, stripInvisibleUnicodeCharacters } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
+import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   let stateService: StateService;
@@ -120,22 +122,40 @@ describe('TakeoffItemGridColumnDefinition', () => {
     });
   });
 
-  it('should return the column configurations for the specified Property column name', () => {
-    const columnName = 'Family Name, other';
-    const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-    const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName);
+  describe('getPropertiesColumnConfigurations', () => {
+    it('should return the column configurations for the specified Property column name', () => {
+      const columnName = 'Family Name, other';
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName);
 
-    expect(columnConfigurations.width).toEqual(85);
-    expect(columnConfigurations.dataField).toEqual(columnName);
-    expect(columnConfigurations.name).toEqual(columnName);
-    expect(columnConfigurations.dataType).toEqual('string');
-    expect(columnConfigurations.caption).toEqual('Family Name');
-    expect(columnConfigurations.allowEditing).toBeFalsy();
-    expect(columnConfigurations.allowFiltering).toBeTrue();
-    expect(columnConfigurations.allowSorting).toBeTrue();
-    expect(columnConfigurations.allowSearch).toBeTrue();
-    expect(columnConfigurations.customCellTemplate.templateName).toEqual('customCellTemplate');
-    expect(columnConfigurations.customCellTemplate.component).toEqual(CustomCellTemplateComponent);
+      expect(columnConfigurations.width).toEqual(85);
+      expect(columnConfigurations.dataField).toEqual(columnName);
+      expect(columnConfigurations.name).toEqual(columnName);
+      expect(columnConfigurations.dataType).toEqual('string');
+      expect(columnConfigurations.caption).toEqual('Family Name');
+      expect(columnConfigurations.allowEditing).toBeTrue();
+      expect(columnConfigurations.allowFiltering).toBeTrue();
+      expect(columnConfigurations.allowSorting).toBeTrue();
+      expect(columnConfigurations.allowSearch).toBeTrue();
+      expect(columnConfigurations.customCellTemplate.templateName).toEqual('cellValidationTemplate');
+      expect(columnConfigurations.customCellTemplate.component).toEqual(CellValidationComponent);
+      expect(columnConfigurations.customEditCellTemplate.templateName).toEqual('cellValidationEditTemplate');
+      expect(columnConfigurations.customEditCellTemplate.component).toEqual(CellValidationEditTemplateComponent);
+    });
+
+    it('should extract only the property name for caption when comma-separated', () => {
+      const testCases = [
+        { input: 'Height, Dimensions', expected: 'Height' },
+        { input: 'Description with no comma', expected: 'Description with no comma' }
+      ];
+
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      
+      testCases.forEach(testCase => {
+        const columnConfigurations = definitions.getPropertiesColumnConfigurations(testCase.input);
+        expect(columnConfigurations.caption).toEqual(testCase.expected);
+      });
+    });
   });
 
   describe(TakeoffItemGridColumnDefinition.descriptionCustomValidation.name, () => {
