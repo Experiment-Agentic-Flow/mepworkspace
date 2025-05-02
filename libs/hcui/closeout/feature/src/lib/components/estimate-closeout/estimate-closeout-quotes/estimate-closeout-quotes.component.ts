@@ -1,5 +1,5 @@
 import { Component, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridHelperService, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,6 +19,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private viewContainerRef: ViewContainerRef,
     private translocoService: TranslocoService,
+    private mepGridHelperService: MEPGridHelperService
   ) {
     this.gridOptions = this.gridConfig.options;
    
@@ -26,7 +27,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
 
   ngOnInit() {
     this.configureGridOptions();
-    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
+    window.onresize = () => this.mepGridHelperService.replaceNoDataElement(this.mepGrid?.dxGrid?.instance, this.viewContainerRef, this.noDataTextTemplate);
   }
 
   private configureGridOptions() {
@@ -50,20 +51,10 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
       },
     ];
 
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    };
+    this.gridOptions.onContentReady = (event) => this.onContentReady(event);
   }
 
-  private addNoDataText(event: any) {
-    const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
-
-    this.viewContainerRef.clear();
-    const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
-
-    view.rootNodes.forEach((node) => {
-      noDataSpan.appendChild(node);
-    });
+  onContentReady(event: any) {
+    this.mepGridHelperService.replaceNoDataElement(this.mepGrid?.dxGrid?.instance, this.viewContainerRef, this.noDataTextTemplate);
   }
-
 }
