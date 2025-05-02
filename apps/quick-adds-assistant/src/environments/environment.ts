@@ -3,11 +3,11 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
-  applicationId: 'quickaddsassistant',
+  applicationId: 'quick-adds-assistant',
   applicationName: 'QuickAddsAssistant',
   aptrinsicKey: 'AP-BG5ZNKRFUZHX-2-3',
   clientIdQ: '&client_id=',
-  consumerKey: '52f2b230-d317-4ef2-9870-e864d2945161',
+  consumerKey: 'ca4ee63b-08ee-4117-b7c1-d352f43d45c6',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-3D-FERG-C-SU', licenseType: LicenseType.EmsNamed }],
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
