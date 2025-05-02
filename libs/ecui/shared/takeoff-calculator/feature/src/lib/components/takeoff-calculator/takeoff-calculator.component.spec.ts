@@ -1061,14 +1061,14 @@ describe('TakeoffCalculatorComponent', () => {
       component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
       
       selected.suggestion = new FormulaSearchType(formula1, formula1.name);
-      component.formulaSelectedOverride = false;
+      component.useSelectedFormula = false;
       component.onFormulaSelectSelected(selected);
-      expect(component.formulaSelectedOverride).toBe(true);
+      expect(component.useSelectedFormula).toBe(true);
 
       selected.suggestion = new FormulaSearchType(formula3, formula3.name);
-      component.formulaSelectedOverride = true;
+      component.useSelectedFormula = true;
       component.onFormulaSelectSelected(selected);
-      expect(component.formulaSelectedOverride).toBe(false);
+      expect(component.useSelectedFormula).toBe(false);
     });
 
 
@@ -1082,14 +1082,14 @@ describe('TakeoffCalculatorComponent', () => {
       component.updateFormulaSelect(formula1, component.createAutoFormulaFromEstItem(component.takeoffCalculatorEstimateItem));
 
       component.formulaSelectLogic.setInitialValue(formula1.name);
-      component.formulaSelectedOverride = false;
+      component.useSelectedFormula = false;
       component.onFormulaSelectEntered();
-      expect(component.formulaSelectedOverride).toBe(false);
+      expect(component.useSelectedFormula).toBe(false);
 
       component.formulaSelectLogic.setInitialValue(formula3.name);
-      component.formulaSelectedOverride = false;
+      component.useSelectedFormula = false;
       component.onFormulaSelectEntered();
-      expect(component.formulaSelectedOverride).toBe(false);
+      expect(component.useSelectedFormula).toBe(false);
 
       component.formulaSelectLogic.setInitialValue("not a name");
       component.onFormulaSelectEntered();

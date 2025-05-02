@@ -94,7 +94,10 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Input() leftIconColor: string;
   // Keep this in order to bump out class's
   @Input() backgroundColor: string;
-  @Input() staticText = false; // make a text-input that is just static text, so effecttively readonly and disabled but without colors like readonly and disabled
+
+  // Allow the display the autocomplete as static text, so it behaves like a readonly/disabled autocomplete but without 
+  // the ugly coloring of those states. This is handy for when the autocomplete acts as a framed label.
+  @Input() staticText = false; 
 
   //right text
   @Input() rightPlaceholder: string;
