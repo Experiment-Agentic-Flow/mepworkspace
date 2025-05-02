@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { of, race } from 'rxjs';
+import { combineLatest, Observable, of, race } from 'rxjs';
 import { catchError, filter, map, mapTo, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { ScopeService } from '../scope/scope.service';
@@ -11,6 +11,7 @@ import * as ResultFilterActions from '../result-filter/result-filter.actions';
 import { ResultFilterFacade } from './result-filter.facade';
 import { SearchFilterFacade } from '../filters/search-filter.facade';
 import { SearchFilterCategory } from '../../models/search-filter-category';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class ResultFilterEffects extends ScopedEffects {
@@ -34,18 +35,15 @@ export class ResultFilterEffects extends ScopedEffects {
       withLatestFrom(
         this.searchProviderFacade.selectedSearchProvider$,
         this.searchFacade.searchTerm$,
-        this.resultFilterFacade.selectedFilterCategories$
+        this.searchFilterFacade.combinedFilterCategories$
       ),
-      switchMap(([_, selectedProvider, searchTerm, selectedFilterCategories]) => {
+      switchMap(([_, selectedProvider, searchTerm, combinedFilterCategories]) => {
         return race(
           this.scopeActions$.pipe(
             ofType(ResultFilterActions.closeResultFilterPanel),
             mapTo(ResultFilterActions.loadResultFiltersCancelled())
           ),
-          selectedProvider.searchAdapter.loadResultFilters(searchTerm, selectedFilterCategories.map((category) =>({
-            filterKey: category.filterKey,
-            filterValue: category.filterItems
-          } as SearchFilterCategory))).pipe(
+          selectedProvider.searchAdapter.loadResultFilters(searchTerm, combinedFilterCategories).pipe(
             map((filterCategories) => {
               return ResultFilterActions.loadResultFiltersSuccess({ filterCategories });
             }),
