@@ -35,15 +35,15 @@ export class ResultFilterEffects extends ScopedEffects {
       withLatestFrom(
         this.searchProviderFacade.selectedSearchProvider$,
         this.searchFacade.searchTerm$,
-        this.searchFilterFacade.combinedFilterCategories$
+        this.searchFilterFacade.combinedSelectedFilterCategories$
       ),
-      switchMap(([_, selectedProvider, searchTerm, combinedFilterCategories]) => {
+      switchMap(([_, selectedProvider, searchTerm, combinedSelectedFilterCategories]) => {
         return race(
           this.scopeActions$.pipe(
             ofType(ResultFilterActions.closeResultFilterPanel),
             mapTo(ResultFilterActions.loadResultFiltersCancelled())
           ),
-          selectedProvider.searchAdapter.loadResultFilters(searchTerm, combinedFilterCategories).pipe(
+          selectedProvider.searchAdapter.loadResultFilters(searchTerm, combinedSelectedFilterCategories).pipe(
             map((filterCategories) => {
               return ResultFilterActions.loadResultFiltersSuccess({ filterCategories });
             }),
