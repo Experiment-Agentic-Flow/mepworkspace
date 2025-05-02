@@ -4,6 +4,7 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 using System.Collections;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
@@ -86,43 +87,35 @@ namespace ecui_e2e.Hooks
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
-    [AfterScenario()]
-    public void Cleanup()
+    [AfterScenario]
+    public void OnError()
     {
-      _createEstimateHelper.DeleteAllEstimates();
+      if (_scenarioContext.TestError != null)
+      {
+        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+        var fileName = Path.ChangeExtension(scenarioTitle, "png");
+        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+        ss.SaveAsFile(fileName);
+        _specFlowOutputHelper.AddAttachment(fileName);
+        _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
+        _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
+      }
     }
 
-    //[AfterScenario]
-    //public void OnError()
-    //{
-    //  if (_scenarioContext.TestError != null)
-    //  {
-    //    string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
-    //    scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
-    //    var fileName = Path.ChangeExtension(scenarioTitle, "png");
-    //    Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
-    //    ss.SaveAsFile(fileName);
-    //    _specFlowOutputHelper.AddAttachment(fileName);
-    //    _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
-    //    _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
-    //  }
-    //}
-
-
-
-    //[AfterScenario]
-    //public void CloseExtraBrowserWindowsOnError()
-    //{
-    //  IList<string> windowsCount = new List<string>(_webDriverManager.WebDriver.WindowHandles);
-    //  if (windowsCount.Count > 1)
-    //  {
-    //    for (int i = windowsCount.Count - 1; i >= 1; i--)
-    //    {
-    //      _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
-    //    }
-    //    _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
-    //  }
-    //}
+    [AfterScenario]
+    public void CloseExtraBrowserWindowsOnError()
+    {
+      IList<string> windowsCount = new List<string>(_webDriverManager.WebDriver.WindowHandles);
+      if (windowsCount.Count > 1)
+      {
+        for (int i = windowsCount.Count - 1; i >= 1; i--)
+        {
+          _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
+        }
+        _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
+      }
+    }
 
     [AfterFeature]
     public static void AfterFeatureRun(WebDriverManager webDriverManager)
