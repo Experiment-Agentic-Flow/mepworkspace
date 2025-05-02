@@ -92,6 +92,7 @@ describe(TakeoffItemGridComponent.name, () => {
       deleteQuantityTakeoffItem: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
       set3DView: jest.fn(),
+      getActiveProperties: jest.fn().mockReturnValue(of([])),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -108,6 +109,7 @@ describe(TakeoffItemGridComponent.name, () => {
     };
     quantityTakeoffServiceMock = {
       getPsetDefinitions: jest.fn(),
+      getActiveProperties: jest.fn()
     } as unknown as jest.Mocked<QuantityTakeoffService>;
     quantityTakeoffFacade = {
       quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
@@ -451,6 +453,48 @@ describe(TakeoffItemGridComponent.name, () => {
         });
       });
 
+      describe("convertactivePropertiesToPropertyInfo", () => {
+        it("should convert the activeProperties to the PropertyInfo array", () => {
+          const input = {
+            activeProperties: [
+              {
+                pSetName: 'Product',
+                propertyName: 'Product Name',
+                propertyType: 5
+              },
+              {
+                pSetName: 'Construction',
+                propertyName: 'Material',
+                propertyType: 3
+              }
+            ]
+          };
+          const expectedResult = [
+            {
+              id: 'Product Name,Product',
+              name: 'Product Name',
+              setName: 'Product',
+              type: 5,
+              isHidden: true,
+            },
+            {
+              id: 'Material,Construction',
+              name: 'Material',
+              setName: 'Construction',
+              type: 3,
+              isHidden: true,
+            }
+          ]
+
+          const createPropertyInfoSpy = jest.spyOn(component, 'createPropertyInfoFromDef');
+          
+          const result = component.convertactivePropertiesToPropertyInfo(input);
+
+          expect(createPropertyInfoSpy).toHaveBeenCalled();
+          expect(result).toEqual(expectedResult);
+        });
+      });
+
       it('should make a call to initialize grid configuration', async () => {
         const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
 
@@ -548,6 +592,41 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(mepGridViewsApiService.setDefaultView).toHaveBeenCalledWith(
             expect.objectContaining(expectedDefaultView)
           );
+        });
+      });
+
+      describe('getActiveProperties', () => {
+        const estimate = { id: 'Estimate' } as Estimate;
+        it('should return active properties with correct id and name', async () => {
+          component.selectedEstimateId = estimate.id;
+          const mockResponse = {
+            id: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
+            activeProperties: {
+              pSetName: 'Product',
+              propertyName: 'Product Name',
+              propertyType: 5,
+            },
+          };
+          const getActivePropertiesSpy = jest
+            .spyOn(quantityTakeoffManagerFacade, 'getActiveProperties')
+            .mockReturnValue(of(mockResponse));
+          // quantityTakeoffServiceMock.getActiveProperties.mockReturnValueOnce(of(mockResponse));
+
+          await component[`runInitialization`]();
+
+          expect(getActivePropertiesSpy).toHaveBeenCalledWith(estimate.id);
+        });
+
+        it('should return empty array if no active properties is available for given estimation id', async () => {
+          component.selectedEstimateId = estimate.id;
+          const getActivePropertiesSpy = jest
+            .spyOn(quantityTakeoffManagerFacade, 'getActiveProperties')
+            .mockReturnValue(of([]));
+          // quantityTakeoffServiceMock.getActiveProperties.mockReturnValueOnce(of([]));
+
+          await component[`runInitialization`]();
+
+          expect(getActivePropertiesSpy).toHaveBeenCalledWith(estimate.id);
         });
       });
 
@@ -1812,6 +1891,8 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.activeColumnsList).toEqual([{ name: 'Item Description', id: 'itemDescription' }]);
     });
   });
+
+
 });
 function getBareMinimumGridConfig(): TakeoffItemGridConfig {
   return {

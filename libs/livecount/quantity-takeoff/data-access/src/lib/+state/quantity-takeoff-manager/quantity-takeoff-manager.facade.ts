@@ -7,6 +7,8 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
+import { Observable } from 'rxjs';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -25,6 +27,7 @@ export class QuantityTakeoffManagerFacade {
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
   constructor(
     private store: Store<any>,
+    private quantityTakeoffService: QuantityTakeoffService,
     actions$: Actions
   ) {}
 
@@ -70,5 +73,9 @@ export class QuantityTakeoffManagerFacade {
 
   set3DView(value: boolean) {
     this.store.dispatch(quantityTakeoffManagerAction.set3DView({ value }));
+  }
+
+  getActiveProperties(estimateId: string): Observable<any> {
+    return this.quantityTakeoffService.getActiveProperties(estimateId);
   }
 }

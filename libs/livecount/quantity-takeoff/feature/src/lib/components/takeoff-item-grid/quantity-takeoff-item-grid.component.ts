@@ -111,6 +111,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   connectFileIds: Set<string>;
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
   show3DView: any = true;
+  activePropertiesList: PropertyInfo[] = [];
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -136,6 +137,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private async runInitialization(): Promise<void> {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = estimate.id;
+    this.fetchActiveProperties();
     await this.gridConfig.initializeConfigurations();
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
     this.setUpGridOptions();
@@ -350,6 +352,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
           this.updateActiveAndInactiveList();
           this.updatePreviousActiveColumnsList(this.activeColumnsList);
+        }
+      });
+  }
+
+  fetchActiveProperties() {
+    this.quantityTakeoffManagerFacade
+      .getActiveProperties(this.selectedEstimateId)
+      .pipe(
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((activeProperties) => {
+        if (activeProperties) {
+          this.activePropertiesList = this.convertactivePropertiesToPropertyInfo(activeProperties);
         }
       });
   }
@@ -827,12 +842,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private getDefaultActiveColumnsList() {
     let defaultColumns = this.gridConfig.getGridColumns();
-    this.activeColumnsList = defaultColumns.map((column) => {
+    let defaultColumnsList = defaultColumns.map((column) => {
       if (column.name === 'count') {
         return { name: column.caption, id: column.name, type: PropertyType.Number };
       }
       return { name: column.caption, id: column.name };
     });
+    this.activeColumnsList = [...defaultColumnsList,...this.activePropertiesList];
   }
 
   getCurrentApplicableVisibleColumns() {
@@ -872,26 +888,45 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   convertPSetToPropertyInfo(psetDefinitionsResponse: ConnectFilePsetDefinition[]): PropertyInfo[] {
-    if (!psetDefinitionsResponse || !psetDefinitionsResponse.length) {
+    if (!psetDefinitionsResponse?.length) {
       return [];
     }
     const properties3D: PropertyInfo[] = [];
     psetDefinitionsResponse.forEach((connectFileDef) => {
-      if (connectFileDef.pSetDefinitions && connectFileDef.pSetDefinitions.length > 0) {
-        // Process each pset definition in this connect file
+      if (connectFileDef.pSetDefinitions?.length > 0) {
         connectFileDef.pSetDefinitions.forEach((def) => {
-          const id = `${def.propertyName},${def.pSetName}`;
-          properties3D.push({
-            id: id,
-            name: def.propertyName,
-            setName: def.pSetName,
-            type: def.propertyType,
-          });
+          const propertyInfo = this.createPropertyInfoFromDef(def);
+          if (propertyInfo) {
+            properties3D.push(propertyInfo);
+          }
         });
       }
     });
-
     return properties3D;
+  }
+
+  convertactivePropertiesToPropertyInfo(psetDefinitionsResponse): PropertyInfo[] {
+    const properties3D: PropertyInfo[] = [];
+    if (psetDefinitionsResponse.activeProperties?.length > 0) {
+      psetDefinitionsResponse.activeProperties.forEach((def) => {
+        const propertyInfo = this.createPropertyInfoFromDef(def);
+        if (propertyInfo) {
+          propertyInfo['isHidden'] = true;
+          properties3D.push(propertyInfo);
+        }
+      });
+    }
+    return properties3D;
+  }
+
+  createPropertyInfoFromDef(def): PropertyInfo {
+    const id = `${def.propertyName},${def.pSetName}`;
+    return {
+      id: id,
+      name: def.propertyName,
+      setName: def.pSetName,
+      type: def.propertyType,
+    };
   }
 
   getViewToggleButtonImage(): string {

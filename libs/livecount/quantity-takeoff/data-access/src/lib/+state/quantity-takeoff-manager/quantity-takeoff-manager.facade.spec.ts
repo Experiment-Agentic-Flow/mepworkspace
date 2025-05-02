@@ -1,21 +1,28 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
   let facade: QuantityTakeoffManagerFacade;
+  let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
+    quantityTakeoffServiceMock = {
+      getActiveProperties: jest.fn().mockReturnValue(of([]))
+    } as unknown as jest.Mocked<QuantityTakeoffService>;
     TestBed.configureTestingModule({
       imports: [],
-      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)
+      providers: [QuantityTakeoffManagerFacade, provideMockStore({}),
+      provideMockActions(() => actions$,),
+      {provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock},
       ],
     });
   });
@@ -178,6 +185,18 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.set3DView(value);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.set3DView({ value }));
+    });
+  });
+
+  describe('getActiveProperties', () => {
+    it('should call getActiveProperties from QuantityTakeoffService', () => {
+      const getActivePropertiesSpy = jest.spyOn(quantityTakeoffServiceMock, 'getActiveProperties');
+      const estimateId = '123';
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.getActiveProperties(estimateId);
+
+      expect(getActivePropertiesSpy).toHaveBeenCalledWith(estimateId);
     });
   });
 
