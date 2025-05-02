@@ -1,0 +1,74 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DefineTakeoffItemsComponent } from './define-takeoff-items.component';
+import { of } from 'rxjs';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+
+describe('DefineTakeoffItemsComponent', () => {
+  let component: DefineTakeoffItemsComponent;
+  let fixture: ComponentFixture<DefineTakeoffItemsComponent>;
+  let mockModelsFacade: Partial<jest.Mocked<ModelsFacade>>;
+
+  beforeEach(async () => {
+    mockModelsFacade = {
+      models$: of([
+        { name: 'Model1' } as Model3D,
+        { name: 'Model2' } as Model3D,
+      ]),
+    } as Partial<jest.Mocked<ModelsFacade>>;
+
+    await TestBed.configureTestingModule({
+      declarations: [DefineTakeoffItemsComponent],
+      providers: [{ provide: ModelsFacade, useValue: mockModelsFacade }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(DefineTakeoffItemsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should initialize models$ and set selectedModelName on ngOnInit', (done) => {
+    component.ngOnInit();
+    component.models$.subscribe((models) => {
+      expect(models.length).toBe(2);
+      expect(component.selectedModelName).toBe('Model1');
+      done();
+    });
+  });
+
+  it('should open the define takeoff items modal', () => {
+    component.openDefineTakeoffItemsModal();
+    expect(component.showDefineTakeoffItemsModal).toBe(true);
+  });
+
+  it('should close the define takeoff items modal', () => {
+    component.closeDefineTakeoffItemsModal();
+    expect(component.showDefineTakeoffItemsModal).toBe(false);
+  });
+
+  it('should set selectedModelName to the 0th model name if models length is > 0', (done) => {
+    mockModelsFacade.models$ = of([
+      { name: 'Element test 1.ifc' } as Model3D,
+      { name: 'Tekla One Slab.ifc' } as Model3D,
+    ]);
+
+    component.ngOnInit();
+    component.models$.subscribe((models) => {
+      if (models.length > 0) {
+        expect(component.selectedModelName).toBe(models[0].name);
+        expect(component.selectedModelName).toBe('Element test 1.ifc');
+      }
+      done();
+    });
+  });
+
+  it('should update selectedModelName when onModelSelect is called', () => {
+    const model = { name: 'Test Model.ifc' } as Model3D;
+    component.onModelSelect(model);
+    expect(component.selectedModelName).toBe('Test Model.ifc');
+  });
+});
