@@ -52,7 +52,7 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -905,7 +905,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private getDefaultActiveColumnsList() {
     let defaultColumns = this.gridConfig.getGridColumns();
-    this.activeColumnsList = defaultColumns.map((column) => ({ name: column.caption, id: column.name }));
+    this.activeColumnsList = defaultColumns.map((column) => {
+      if (column.name === 'count') {
+        return { name: column.caption, id: column.name, type: PropertyType.Number };
+      }
+      return { name: column.caption, id: column.name };
+    });
   }
 
   getCurrentApplicableVisibleColumnsInTheGrid() {

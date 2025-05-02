@@ -25,7 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationAdderValues = By.CssSelector("div.annotation-details ul li");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
-    private By _byAnnotationDetailsSidePanel = By.Id("headerTitle");
+    private By _byAnnotationDetailsSidePanel = By.Id("rightCanvasPanelContent");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byAnnotationPropertiesHeaderText = By.Id("annotation-title");
@@ -70,7 +70,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byStyleDropdown = By.CssSelector("#rightCanvasPanelContent #style-selector");
+    private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] span:nth-of-type(2)");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byStyleHeaderText = By.Id("style-sub-title");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
@@ -78,8 +78,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
-    //private By _byTransparency = By.CssSelector("[data-test-id='annotationStyleTransparencyValue']");
-    private By _byTransparency = By.CssSelector(".properties-container > :nth-child(2).label-font");
+    private By _byTransparency = By.CssSelector("[data-test-id='annotationStyleTransparencyValue']");
     private By _byTransparencySlider = By.CssSelector("[formcontrolname=\"transparency\"]");
     private By _byUserName = By.CssSelector("#annotation-content > .annotation-details > .annotation-detail-value");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
