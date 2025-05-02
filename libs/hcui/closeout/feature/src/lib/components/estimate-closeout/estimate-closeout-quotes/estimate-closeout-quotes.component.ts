@@ -2,6 +2,7 @@ import { Component, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@an
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -17,6 +18,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   constructor(
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private viewContainerRef: ViewContainerRef,
+    private translocoService: TranslocoService,
   ) {
     this.gridOptions = this.gridConfig.options;
    
@@ -44,7 +46,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
       {
         ...defaultCreateToolbarItem,
         id: 'createQuote',
-        text: 'Create Quote',
+        text: this.translocoService.translate('closeoutFeature.quotesGrid.addQuote'),
       },
     ];
 

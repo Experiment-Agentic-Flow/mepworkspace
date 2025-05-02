@@ -23,6 +23,7 @@
       "supplier": "Supplier"
     },
     "noQuotesPlaceholderTitle": "No Quotes",
-    "noQuotesPlaceholderMessage": "Click \"Add Quote\" to add a new quote."
+    "noQuotesPlaceholderMessage": "Click \"Add Quote\" to add a new quote.",
+    "addQuote": "Add Quote"
   }
 }
