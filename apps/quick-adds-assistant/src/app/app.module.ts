@@ -1,51 +1,47 @@
-import { CommonModule } from '@angular/common';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
-import { QuickAddsAssistantUploadsDataAccessModule } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
-import { QuickAddsAssistantUploadsFeatureModule } from '@hcworkspace/quick-adds-assistant/uploads/feature';
+import { AppComponent } from './app.component';
+import { AppRoutingModule } from './app-routing.module';
+import { CommonModule } from '@angular/common';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { provideTransloco, TranslocoModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import * as env from '../environments/environment';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { metaReducers, reducers } from './+state/app.reducer';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import { navigationConfig } from './module-configs/navigation.config';
+import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { provideTransloco, TranslocoModule } from '@ngneat/transloco';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
-import { DxToastModule } from 'devextreme-angular';
-import LogRocket from 'logrocket';
-import * as env from '../environments/environment';
-import { metaReducers, reducers } from './+state/app.reducer';
-import { AppRoutingModule } from './app-routing.module';
-import { AppComponent } from './app.component';
-import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { featureFlagsConfig } from './module-configs/feature-flags.config';
-import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { navigationConfig } from './module-configs/navigation.config';
-import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
-import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
+import { DxToastModule } from 'devextreme-angular';
+import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
+import LogRocket from 'logrocket';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -55,7 +51,7 @@ import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], {}),
+    RouterModule.forRoot([], { scrollPositionRestoration: 'enabled' }),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
@@ -65,20 +61,19 @@ import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedApplicationNavigationFeatureModule,
-    SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
     TranslocoModule,
     TranslocoLocaleModule,
-    DxToastModule,
-    QuickAddsAssistantUploadsDataAccessModule,
-    QuickAddsAssistantUploadsFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
+    DxToastModule,
   ],
   providers: [
     {
@@ -104,6 +99,10 @@ import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module
       multi: true,
     },
     {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
+    {
       provide: LOGGER_CONFIG,
       useFactory: () => ({
         error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
@@ -126,11 +125,6 @@ import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module
         },
       }),
     },
-    {
-      provide: NAVIGATION_STATE_SERVICE,
-      useExisting: NavigationStateService,
-    },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     provideTransloco({
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,

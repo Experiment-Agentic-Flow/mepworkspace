@@ -7,7 +7,6 @@ import {
   LoginComponent,
   LogoutComponent,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 
 const routes: Routes = [
@@ -18,12 +17,6 @@ const routes: Routes = [
   {
     path: 'logout',
     component: LogoutComponent,
-  },
-  {
-    path: 'customers',
-    canActivate: [canActivateWithValidAuthentication],
-    component: MepCustomerComponent,
-    resolve: { CustomerResolverService },
   },
   {
     path: 'uploads',
