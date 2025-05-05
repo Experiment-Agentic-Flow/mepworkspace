@@ -197,23 +197,13 @@ export const deleteAnnotationsFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
-export const excludeCount = createAction(
-  '[TakeoffOrchestrator] Exclude Count',
+export const excludeAnnotation = createAction(
+  '[TakeoffOrchestrator] Exclude Annotation',
   props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
 );
 
-export const excludeCountFailed = createAction(
-  '[TakeoffOrchestrator] Exclude Count failed',
-  props<{ errorMessage: string }>()
-);
-
-export const excludeLength = createAction(
-  '[TakeoffOrchestrator] Exclude Length',
-  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
-);
-
-export const excludeLengthFailed = createAction(
-  '[TakeoffOrchestrator] Exclude Length failed',
+export const excludeAnnotationFailed = createAction(
+  '[TakeoffOrchestrator] Exclude Annotation Failed',
   props<{ errorMessage: string }>()
 );
 
