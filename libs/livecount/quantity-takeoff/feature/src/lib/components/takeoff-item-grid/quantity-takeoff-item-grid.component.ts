@@ -52,7 +52,7 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { activePropertiesInfo, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -111,7 +111,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   connectFileIds: Set<string>;
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
   show3DView: any = true;
-  activePropertiesList: PropertyInfo[] = [];
+  activePropertiesList: activePropertiesInfo[] = [];
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
