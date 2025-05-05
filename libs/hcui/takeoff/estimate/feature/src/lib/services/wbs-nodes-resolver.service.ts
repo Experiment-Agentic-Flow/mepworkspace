@@ -19,13 +19,13 @@ export class WbsNodesResolverService {
   ) {}
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
-    return combineLatest([this.stateService.customerForest$, this.stateService.estimateWbsTrees$]).pipe(
+    return combineLatest([this.wbsApi.customerForestId$, this.stateService.estimateWbsTrees$]).pipe(
       take(1),
-      filter(([customerForest]) => customerForest != null),
-      switchMap(([customerForest, estimateWbsTrees]) => {
+      filter(([customerForestId]) => customerForestId != null),
+      switchMap(([customerForestId, estimateWbsTrees]) => {
         const treeIds = estimateWbsTrees.map((tree) => tree.id);
         // Check if all trees are already loaded
-        if (this.wbsApi.wbsTreesLoadedForCustomerForestId(customerForest, treeIds)) {
+        if (this.wbsApi.isForestTreeDataLoaded(customerForestId, treeIds)) {
           return of(true);
         }
 
@@ -34,7 +34,7 @@ export class WbsNodesResolverService {
         treeInformationList = estimateWbsTrees.map(
           (estimateTree) =>
             <{ forestId: string; treeId: string; deletedNodes: boolean }>{
-              forestId: customerForest,
+              forestId: customerForestId,
               treeId: estimateTree.id,
               deletedNodes: true,
             }
