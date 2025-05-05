@@ -13,7 +13,7 @@
     "columns": {
       "description": "Description",
       "cost": "Cost",
-      "costAdjAmount": "Cost Adj",
+      "costAdjAmount": "Cost Adj Amount",
       "costAdjPercent": "Cost Adj %",
       "netCost": "Net Cost",
       "tax": "Tax %",
