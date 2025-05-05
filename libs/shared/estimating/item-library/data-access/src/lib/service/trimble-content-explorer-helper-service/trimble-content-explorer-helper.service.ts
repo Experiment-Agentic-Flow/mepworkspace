@@ -233,12 +233,4 @@ export class TrimbleContentExplorerHelperService {
     });
     return map;
   }
-
-  // private calculateLaborHoursForUnit(extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits) {
-
-  //   discoveryItemMapper.updateLabor2And3WithFixedFactors(extendedDiscoveryItem.laborValues, extendedDiscoveryItem.customLabor);
-
-  //   return extendedDiscoveryItem.laborValues[laborUnit]
-
-  // }
 }
