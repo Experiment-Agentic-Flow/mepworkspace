@@ -39,6 +39,7 @@
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
     "style": "Stil",
+    "layer": "[Layer]",
     "highlighter": "Freihand-Textmarker",
     "highlighterLine": "Linienmarker",
     "pen": "[Pen]",
@@ -81,12 +82,9 @@
     "customDescription": "Bezeichnung",
     "enterDescription": "Beschreibung eingeben",
     "sourceName": "[Source Name]",
-    "enterSourceName": "[Enter source name]"
-  },
-  "sidebar": {
+    "enterSourceName": "[Enter source name]",
     "annotationDetails": "Details zur Kommentierung",
-    "apply": "Anwenden",
-    "close": "Schliessen",
+    "autoOpen": "[Auto-open]",
     "fill-label": "Füllung",
     "outline-label": "Umriss",
     "line-label": "Linie",

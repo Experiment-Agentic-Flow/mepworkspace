@@ -10,6 +10,7 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupType,
   DescriptionByTakeoffIds,
@@ -222,10 +223,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     drawingsApi = MockService(DrawingsApi, {
-      scaleChangeRequested$: new Subject<({ changeScaleRequest: { scale: Scale, drawing: Drawing, scaleMultiplier: number } })>(),
+      scaleChangeRequested$: new Subject<{
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
+      }>(),
       setScaleOnDrawing: jest.fn(),
     });
-
 
     await TestBed.configureTestingModule({
       imports: [
@@ -1454,18 +1456,20 @@ describe('GraphicalTakeoffComponent', () => {
         });
       });
 
-      it('should update line items for linked annotations groups when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
+      it('should update line items for linked annotations groups when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
         const linkedAnnotationGroupToUpdate = {
           id: 'annotationGroup1Id',
           estimateId: 'estimate1Id',
           estimateLineItemId: 'estimateLineItemId',
         } as AnnotationGroup;
 
+        const actionType = ActionType.addToRun;
         const annotationGroupPersistenceData = {
           groupsToCreate: [],
           groupsToUpdate: [linkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
+          actionType: actionType,
         } as AnnotationGroupPersistenceData;
 
         const quantities = { countedCount: 1, countedLength: 2 } as Quantities;
@@ -1497,6 +1501,7 @@ describe('GraphicalTakeoffComponent', () => {
             estimateLineItemQuantityUpdates: [{ estimateLineItemId: 'estimateLineItemId', length: 2, count: 1 }],
             annotationGroups: [linkedAnnotationGroupToUpdate],
           },
+          actionType,
         ]);
       });
     });
@@ -1532,35 +1537,47 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should call createTakeoffHubConnection with the selectedEstimateId and userId', () => {
+  it('should call createTakeoffHubConnection with the selectedEstimateId, userId and transactionId', () => {
     const selectedEstimateId = 'estimate112';
     const userId = 'userId1';
+    const transactionId = 'transactionId1';
     stateService.selectedEstimateId$ = of(selectedEstimateId);
     stateService.userId$ = of(userId);
     jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    fixture.componentInstance.transactionId = transactionId;
     fixture.detectChanges();
 
     expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledTimes(1);
-    expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(selectedEstimateId, userId);
+    expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
+      selectedEstimateId,
+      userId,
+      transactionId
+    );
   });
 
   describe('onDestroy', () => {
-    it('should call disconnectTakeoffHub with the selectedEstimateId and userId', () => {
+    it('should call disconnectTakeoffHub with the selectedEstimateId, userId and transactionId', () => {
       const selectedEstimateId = 'estimate112';
       const userId = 'userId1';
+      const transactionId = 'transactionId1';
       stateService.selectedEstimateId$ = of(selectedEstimateId);
       stateService.userId$ = of(userId);
       jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
+      component.transactionId = transactionId;
       fixture.detectChanges();
 
       component.ngOnDestroy();
 
       expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledTimes(1);
-      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith(selectedEstimateId, userId);
+      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith(
+        selectedEstimateId,
+        userId,
+        transactionId
+      );
     });
   });
 
@@ -1910,11 +1927,10 @@ describe('GraphicalTakeoffComponent', () => {
         results.push(result);
       });
 
-      expect(component.isAnnotationDetailsPanelOpen).toBe(false);
       expect(results[0]).toBe(true);
     });
 
-    it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when nextTakeoff is undefined', () => {
+    it('should set disableBottomPanel$ with false when nextTakeoff is undefined', () => {
       const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
       jest
         .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
@@ -1931,7 +1947,6 @@ describe('GraphicalTakeoffComponent', () => {
         results.push(result);
       });
 
-      expect(component.isAnnotationDetailsPanelOpen).toBe(true);
       expect(results[0]).toBe(false);
     });
   });

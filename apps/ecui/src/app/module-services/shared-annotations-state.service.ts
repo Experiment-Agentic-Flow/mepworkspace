@@ -11,12 +11,12 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -53,7 +53,7 @@ export class SharedAnnotationStateService extends StateService {
     private layersFacade: LayersFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private scalesFacade: ScalesFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private viewsFacade: ViewsFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {
@@ -77,8 +77,8 @@ export class SharedAnnotationStateService extends StateService {
     this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_ShowSourceName)
     );
-    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((userSettings) => this.ensureCanvasSettings(userSettings?.canvasSettings))
+    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+      map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
     this.canvasSettings = toSignal(this.canvasSettings$);
     this.isMetric$ = of(false);
@@ -107,14 +107,5 @@ export class SharedAnnotationStateService extends StateService {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
-  }
-
-  ensureCanvasSettings(canvasSettings: CanvasSettings): CanvasSettings {
-    if ( ! canvasSettings) {
-      canvasSettings = defaultData.canvasSettings;
-    } else if ( ! canvasSettings.polarSettings) {
-      canvasSettings.polarSettings = defaultData.canvasSettings.polarSettings;
-    }
-    return canvasSettings;
   }
 }

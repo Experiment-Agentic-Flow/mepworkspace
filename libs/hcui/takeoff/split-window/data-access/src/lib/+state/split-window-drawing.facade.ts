@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -46,7 +47,10 @@ export class SplitWindowDrawingFacade {
     isWindowDrawingLoaded: boolean;
   }>;
 
-  constructor(private store: Store<WindowDrawingPartialState>, private actions$: Actions) {
+  constructor(
+    private store: Store<WindowDrawingPartialState>,
+    private actions$: Actions
+  ) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
       ofType(SplitWindowActions.linkLineItemAnnotationCompleted)
     );
@@ -111,7 +115,9 @@ export class SplitWindowDrawingFacade {
   }
 
   startDeleteTakeoff(estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string) {
-    this.store.dispatch(SplitWindowActions.startDeleteTakeoff({ estimateLineItemIdList, annotationGroupIdList, estimateId }));
+    this.store.dispatch(
+      SplitWindowActions.startDeleteTakeoff({ estimateLineItemIdList, annotationGroupIdList, estimateId })
+    );
   }
 
   updateLineItemByChangingAnnotationGroup(
@@ -120,9 +126,12 @@ export class SplitWindowDrawingFacade {
       annotationGroup: AnnotationGroup;
       countedCount: number;
       countedLength: number;
-    }
+    },
+    actionType: ActionType
   ) {
-    this.store.dispatch(SplitWindowActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails }));
+    this.store.dispatch(
+      SplitWindowActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails, actionType })
+    );
   }
 
   commitTakeoff() {

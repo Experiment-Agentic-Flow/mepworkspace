@@ -265,16 +265,16 @@ describe('DistributionComponent', () => {
 
   it('should dispatch UpdateTableId', () => {
     const spyDispatch = jest.spyOn(store, 'dispatch');
-
+  
     const e = {
       value: '2'
     };
     component.onPresetChange(e);
-
+  
     const actionArgs = spyDispatch.mock.calls[0][0];
-
-    expect(actionArgs.type).toEqual(initializeActions.UpdateTableId.type);
-    expect(actionArgs['tableId']).toEqual('2');
+    const expectedAction = initializeActions.UpdateTableId({ tableId: '2' });
+  
+    expect(actionArgs).toEqual(expectedAction);
   });
 
   it('should not create menu', () => {

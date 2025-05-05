@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .graphical-takeoff-layout {
   display: flex;
@@ -40,10 +40,6 @@ mep-found-scale-ai-notification {
   z-index: 1500;
   top: 0;
   right: 50px;
-}
-
-.properties-panel-open {
-  right: 432px !important;
 }
 
 ::ng-deep .graphical-takeoff-dialog {

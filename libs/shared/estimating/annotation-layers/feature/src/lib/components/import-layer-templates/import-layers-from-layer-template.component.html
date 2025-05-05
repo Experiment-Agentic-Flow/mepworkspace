@@ -19,7 +19,12 @@
     <button class="btn btn-secondary" (click)="onClose()">
       {{ t('cancel') }}
     </button>
-    <button class="btn btn-primary" [disabled]="!selectedLayerTemplate" (click)="onImportLayerTemplate()">
+    <button
+      data-product-id="importLayerTemplateImportButton"
+      class="btn btn-primary"
+      [disabled]="!selectedLayerTemplate"
+      (click)="onImportLayerTemplate()"
+    >
       {{ t('import') }}
     </button>
   </div>

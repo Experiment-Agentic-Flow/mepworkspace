@@ -5,6 +5,7 @@ import {
   AnnotationGroup,
   OrderDirection,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
 export interface AnnotationGroupPersistenceData {
@@ -163,7 +164,10 @@ export abstract class AnnotationsApi {
   abstract clearSelectedAnnotations(): void;
 
   abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
-
-  abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number): void;
   
+  abstract updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void;
+  
+  abstract toggleAnnotationDetailsPanel(): void;
+
+  abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
 }

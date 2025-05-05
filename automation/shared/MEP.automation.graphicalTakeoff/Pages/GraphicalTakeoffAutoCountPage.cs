@@ -75,7 +75,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAddMissedSymbolsToggle() => ActionsHelper.Click(_byAddMissedSymbolsToggle);
 
-    public void ClickAutoCountLayerDropdown() => ActionsHelper.Click(_byAutoCountLayerDropdown, index: 7);
+    public void ClickAutoCountLayerDropdown() => ActionsHelper.Click(_byAutoCountLayerDropdown, index: 5);
 
     public void ClickCloseAutoCountModalReviewOnDrawing() => ActionsHelper.Click(_byClickCloseAutoCountModalReviewOnDrawing, index: 1);
 

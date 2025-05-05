@@ -1,4 +1,6 @@
+using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.WBS;
+using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using System;
 using Xunit;
@@ -9,11 +11,13 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
   {
     private Spinners _spinner;
     private WBSComboAndSliderPage _wbsComboAndSliderPage;
+    private AuditTrailPage _auditTrailPage;
 
-    public WBSHelper(Spinners spinner, WBSComboAndSliderPage wbsComboAndSliderPage)
+    public WBSHelper(AuditTrailPage auditTrailPage, Spinners spinner, WBSComboAndSliderPage wbsComboAndSliderPage)
     {
       _spinner = spinner;
       _wbsComboAndSliderPage = wbsComboAndSliderPage;
+      _auditTrailPage = auditTrailPage;
     }
 
     public void AddWBSTag(string wbsTagName)
@@ -38,7 +42,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     {
       if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
       {
-        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+        _wbsComboAndSliderPage.WaitForWbsAreaDropDownListToBeVisible();
         _wbsComboAndSliderPage.ClickWbsDropDownList();
         _wbsComboAndSliderPage.ClickManageWbsButton();
         DeleteAllWBSTagsFromSlider();
@@ -95,7 +99,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       {
         if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
         {
-          _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+          _wbsComboAndSliderPage.WaitForWbsAreaDropDownListToBeVisible();
           _wbsComboAndSliderPage.ClickWbsDropDownList();
           Assert.Equal(tagName, _wbsComboAndSliderPage.ReturnTagNameFromComboBox(tagName));
           isDisplayed = true;
@@ -136,37 +140,72 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
 
     public void SelectWbsTag(string wbsTag)
     {
-      _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+      _wbsComboAndSliderPage.WaitForWbsAreaDropDownListToBeVisible();
       _wbsComboAndSliderPage.ClickWbsDropDownList();
       _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
     }
 
-    public void SelectWbsTagOnDuplicatePanel(string wbsTag)
+    public void SetWBSTag(string wbsTagName, EstimateLineItemData wbsType = null, bool companyWBS = false)
     {
-      _wbsComboAndSliderPage.WaitForWbsDropDownListDuplicatePanelToBeVisible();
-      _wbsComboAndSliderPage.ClickWbsDropDownListOnDuplicatePanel();
-      _wbsComboAndSliderPage.SelectWbsTagFromComboOnDuplicatePanel(wbsTag);
+      if (wbsType == null || (string.IsNullOrEmpty(wbsType?.Area) && string.IsNullOrEmpty(wbsType?.Phase)))
+      {
+        if (companyWBS)
+        {
+          TrySelectWbsAreaTagFromCombo(wbsTagName);
+        }
+        else
+        {
+          _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
+        }
+        return;
+      }
+      if (!string.IsNullOrEmpty(wbsType.Area))
+      {
+        if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
+        {
+          TrySelectWbsAreaTagFromCombo(wbsTagName);
+        }
+        else
+        {
+          _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
+        }
+      }
+      // Handle the case where Phase is not null or empty
+      else if (!string.IsNullOrEmpty(wbsType.Phase))
+      {
+        if (_wbsComboAndSliderPage.IsWbsPhaseComboBoxDisplayed())
+        {
+          TrySelectWbsPhaseTagFromCombo(wbsTagName);
+        }
+        else
+        {
+          _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
+        }
+      }
     }
 
-    public void SetWBSTag(string wbsTagName)
-    {
-      if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
-      {
-        TrySelectWbsTagFromCombo(wbsTagName);
-      }
-      else
-      {
-        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
-        AddEnterAndSelectWbsTag(wbsTagName);
-      }
-    }
-
-    public bool TrySelectWbsTagFromCombo(string tagName)
+    public bool TrySelectWbsAreaTagFromCombo(string tagName)
     {
       try
       {
-        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+        _wbsComboAndSliderPage.WaitForWbsAreaDropDownListToBeVisible();
         _wbsComboAndSliderPage.ClickWbsDropDownList();
+        _wbsComboAndSliderPage.ClickTagNameFromComboBox(tagName);
+        return true;
+      }
+      catch (Exception)
+      {
+        SetWbsTagFromManageButton(tagName);
+        return false;
+      }
+    }
+
+    public bool TrySelectWbsPhaseTagFromCombo(string tagName)
+    {
+      try
+      {
+        _wbsComboAndSliderPage.WaitForWbsPhaseDropDownToBeVisible();
+        _wbsComboAndSliderPage.ClickWbsPhaseDropDownList();
         _wbsComboAndSliderPage.ClickTagNameFromComboBox(tagName);
         return true;
       }

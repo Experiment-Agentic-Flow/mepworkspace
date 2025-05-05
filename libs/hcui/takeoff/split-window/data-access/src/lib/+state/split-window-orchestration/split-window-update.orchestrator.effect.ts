@@ -16,19 +16,47 @@ export class SplitWindowUpdateOrchestratorEffects {
     private splitWindowDrawingFacade: SplitWindowDrawingFacade
   ) {}
 
-  updateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
+  updateAnnotationGroupSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(
-          EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess,
-          GraphicalTakeoffActions.updateAnnotationGroupSuccess,
-          GraphicalTakeoffActions.updateTakeoffSuccess
-        ),
+        ofType(GraphicalTakeoffActions.updateAnnotationGroupSuccess),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
+        map(([action]) => {
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess({
+              annotationGroup: action.annotationGroup,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  updateTakeoffSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(GraphicalTakeoffActions.updateTakeoffSuccess),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
+        map(([action]) => {
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess(action.annotationGroupSaveObjects)
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteLineItemsByAnnotationsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
+            SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess()
           );
         })
       ),

@@ -122,10 +122,10 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.isAnnotationGroupUpdated$ = of(true);
 
       jest.spyOn(estimateTakeoffFacade, 'updateLineItemQuantity');
-
+      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          annotationGroup,
           quantity: 89461.52,
         }),
       });
@@ -134,7 +134,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateAnnotationGroup$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
         })
       );
 
@@ -150,9 +150,10 @@ describe('GraphicalTakeoffEffects', () => {
 
       jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
 
+      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          annotationGroup,
           quantity: 89461.52,
         }),
       });
@@ -161,7 +162,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateAnnotationGroup$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
         })
       );
 
@@ -213,9 +214,10 @@ describe('GraphicalTakeoffEffects', () => {
       jest.spyOn(toastService, 'success');
       jest.spyOn(toastService, 'error');
 
+      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          annotationGroup,
           quantity: 89461.52,
         }),
       });
@@ -224,7 +226,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateAnnotationGroup$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
         })
       );
 
@@ -309,9 +311,10 @@ describe('GraphicalTakeoffEffects', () => {
 
       jest.spyOn(estimateTakeoffFacade, 'updateLineItemQuantities');
 
+      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          annotationGroup,
           count: 12.3,
           length: 45.6,
         }),
@@ -321,7 +324,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
         })
       );
 
@@ -337,9 +340,10 @@ describe('GraphicalTakeoffEffects', () => {
 
       jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
 
+      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          annotationGroup,
           count: 12.3,
           length: 45.6,
         }),
@@ -349,7 +353,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
         })
       );
 
@@ -402,9 +406,10 @@ describe('GraphicalTakeoffEffects', () => {
       jest.spyOn(toastService, 'success');
       jest.spyOn(toastService, 'error');
 
+      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
+          annotationGroup,
           count: 12.3,
           length: 45.6,
         }),
@@ -414,7 +419,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess(),
+          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
         })
       );
 
@@ -622,9 +627,12 @@ describe('GraphicalTakeoffEffects', () => {
         ],
       };
 
+      const actionType = ActionType.addToRun;
+
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateTakeoff({
           updateTakeoffInformation,
+          actionType,
         }),
       });
 
@@ -633,6 +641,7 @@ describe('GraphicalTakeoffEffects', () => {
         hot('(a)', {
           a: TakeoffOrchestratorCommands.updateTakeoff({
             updateTakeoffInformation,
+            actionType,
           }),
         })
       );
@@ -642,14 +651,32 @@ describe('GraphicalTakeoffEffects', () => {
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jest.fn(() => 'success');
 
+      const annotationGroup = {
+        id: 'test-group-id',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        estimateLineItemId: 'test-line-item-id',
+        order: 1,
+      } as AnnotationGroup;
+      const annotationGroups = [annotationGroup];
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
+      annotationGroups.forEach((annotationGroup) => {
+        annotationGroupSaveObjects.push({
+          annotationGroup: annotationGroup,
+          crudOperation: CrudOperation.save,
+        } as AnnotationGroupSaveObject);
+      });
+
       actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffSuccess(),
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
       expect(effects.updateTakeoffSuccess$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateTakeoffSuccess(),
+          a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
         })
       );
       expect(toastService.success).toHaveBeenCalledTimes(1);

@@ -1,11 +1,14 @@
+@use '../../core/colors.scss' as colors;
+@use '../../core/font.scss' as font;
+
 // Layout & nav
 .card {
   max-width: 672px;
 }
 
 .nav {
-  background-color: $col_trimble_blue_mid;
-  color: $col_white;
+  background-color: colors.$col_trimble_blue_mid;
+  color: colors.$col_white;
   height: 48px;
 }
 
@@ -23,17 +26,17 @@
 
 // Typography
 .text-white {
-  color: $col_white;
+  color: colors.$col_white;
 }
 
 .h4,
 h4 {
-  font-size: $font-size-large;
-  font-weight: $font-weight-bold;
+  font-size: font.$font-size-large;
+  font-weight: font.$font-weight-bold;
 }
 
 .h5,
 h5 {
-  color: $col_gray_6;
-  font-size: $font-size-small;
+  color: colors.$col_gray_6;
+  font-size: font.$font-size-small;
 }

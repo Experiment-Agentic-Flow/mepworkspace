@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -87,7 +87,7 @@ describe('ModelsFeatureStateService', () => {
 
   it('model3DProperties should provide value from ModelsFacade', () => {
     const propInfo: PropertyInfo[] = [
-      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
+      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue },
     ];
     modelsFacade.model3DProperties$ = of(propInfo);
     const subject = TestBed.inject(ModelsFeatureStateService);

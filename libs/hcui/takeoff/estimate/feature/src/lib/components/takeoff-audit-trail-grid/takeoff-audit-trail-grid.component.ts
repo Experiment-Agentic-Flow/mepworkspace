@@ -31,7 +31,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, filter, map, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -54,7 +54,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 @Component({
@@ -84,7 +84,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  readonly isChangeWorkBreakdowns:  Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+  readonly isChangeWorkBreakdowns: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
   );
 
@@ -103,7 +103,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
-
 
   private readonly isTruEst_DEV_ImproveWBS_TakeoffPanel = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
@@ -146,7 +145,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private authenticateApi: AuthenticateApi,
     private estimatesApi: EstimatesApi,
     private hcuiWbsApi: HcuiWbsApi,
-    private takeoffWbsBuilderService: TakeoffWbsBuilderService
+    private takeoffWbsBuilderService: TakeoffWbsBuilderService,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -177,6 +177,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.masterDetail = {
       enabled: true,
       template: 'expandedRowTemplate',
+    };
+
+    this.gridOptions.summary = {
+      totalItems: [
+        {
+          column: 'id',
+          summaryType: 'count',
+        },
+      ],
     };
 
     this.gridOptions.editing.mode = 'cell';
@@ -213,11 +222,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.showSelectedItemsCount = true;
-    this.gridOptions.syncLookupFilterValues = false,
-
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    };
+    (this.gridOptions.syncLookupFilterValues = false),
+      (this.gridOptions.onContentReady = (event) => {
+        this.addNoDataText(event);
+      });
 
     this.gridOptions.filterRow.visible = true;
 
@@ -262,9 +270,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onRowPrepared(e) {
     //To remove the expand/collapse icon for non assembly rows
-    if (e.rowType === "data" && !this.isExpandableRow(e.data)) {
-      e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");
-      e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");
+    if (e.rowType === 'data' && !this.isExpandableRow(e.data)) {
+      e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
+      e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
     }
   }
 
@@ -336,9 +344,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'changeWorkBreakdowns',
-        disableItem$: this.selectedRows
-        .asObservable()
-        .pipe(
+        disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
             if (rows.length === 0) {
               return true;
@@ -346,20 +352,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             return false;
           })
         ),
-          tooltipText$:this.selectedRows.asObservable().pipe(
-            map((rows) => {
-              if(this.isTypicalsEnabled()) {
-                if (rows.some((row) => row.catalog === Catalog.Typical)) {
-                  return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip');
-                }
+        tooltipText$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            if (this.isTypicalsEnabled()) {
+              if (rows.some((row) => row.catalog === Catalog.Typical)) {
+                return this.translocoService.translate(
+                  'estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip'
+                );
               }
-              if (rows.length === 0) {
-                return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
-              }
-              return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip');
-            })
-          ),
-        visible: this.isChangeWorkBreakdowns(),
+            }
+            if (rows.length === 0) {
+              return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
+            }
+            return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip');
+          })
+        ),
+        visible: this.isChangeWorkBreakdowns() === true,
         imageSrc: 'assets//images/menu/icon-filter-list.svg',
       },
       {
@@ -492,7 +500,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.duplicateMultipleItems()
+          this.duplicateMultipleItems();
         },
         visible: true,
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -570,6 +578,32 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.typicalsApi.addItemsToTypicalSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       this.estimateTakeoffFacade.auditTrailRowUpdated(result.typicalHeaderId);
     });
+
+    this.takeoffOrchestratorFacade.deleteTakeoffInformation$.pipe(
+      withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
+      takeUntil(this.unsubscribe$))
+      .subscribe(([result,auditTrailExpandedRowDetails]) => {
+        if (result?.success) {
+          auditTrailExpandedRowDetails.forEach((item) => {
+            if (item.lineItems.some((lineItem) => result.annotationGroupIdList.includes(lineItem.annotationGroupId))) {
+                this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+              }
+            });       
+        }
+      });
+
+      this.takeoffOrchestratorFacade.updateScaleInformation$.pipe(
+        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
+        takeUntil(this.unsubscribe$))
+        .subscribe(([result,auditTrailExpandedRowDetails]) => {
+          if (result?.success) {
+            auditTrailExpandedRowDetails.forEach((item) => {
+              if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
+                  this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+              }
+            });       
+          }
+        });
 
     this.gridOptions.dataSource = this.dataSource;
 
@@ -672,15 +706,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private addNoDataText(event: any) {
-    const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
+    if (!this.dataSource || this.dataSource.items().length === 0 ) {
+      const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
 
-    this.viewContainerRef.clear();
-    const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
+      this.viewContainerRef.clear();
+      const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
 
-    //Append the template content to the specified element
-    view.rootNodes.forEach((node) => {
-      noDataSpan.appendChild(node);
-    });
+      //Append the template content to the specified element
+      view.rootNodes.forEach((node) => {
+        noDataSpan.appendChild(node);
+      });
+    }
   }
 
   ngAfterViewInit() {

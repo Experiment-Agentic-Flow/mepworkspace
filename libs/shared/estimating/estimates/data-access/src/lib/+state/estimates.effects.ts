@@ -10,12 +10,14 @@ import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projec
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
+import { cloneDeep } from 'lodash';
 import { Subject, of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { aptrinsicConstants } from '../constants/aptrinsic-constants';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
+import { EstimatesState } from './estimates.reducer';
 
 @Injectable()
 export class EstimatesEffects implements OnInitEffects, OnDestroy {
@@ -118,17 +120,28 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   selectNextEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectNextEstimate),
+      map(() => EstimateActions.applyPendingChangesForSelectedEstimate())
+    )
+  );
+
+  applyPendingChangesForSelectedEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.applyPendingChangesForSelectedEstimate),
       withLatestFrom(this.estimatesFacade.selectedEstimate$),
-      switchMap(([_action, selectedEstimate]) => {
-        return this.estimateDataService.updateEstimate(selectedEstimate).pipe(
+      switchMap(([action, selectedEstimate]) => {
+        const selectedEstimateWithChanges = this.applyPendingUpdate(
+          selectedEstimate,
+          this.estimatesFacade.pendingUpdate()
+        );
+
+        return this.estimateDataService.updateEstimate(selectedEstimateWithChanges).pipe(
           map((estimate: Estimate) => {
-            return EstimateActions.editEstimateSuccess({ estimate, showSuccessToast: false });
+            return EstimateActions.applyPendingChangesForSelectedEstimateSuccess({ estimate });
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
             console.log('Error', error);
 
-            return of(EstimateActions.editEstimateFailure({ error }));
+            return of(EstimateActions.applyPendingChangesForSelectedEstimateFailure());
           })
         );
       })
@@ -244,5 +257,31 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  private applyPendingUpdate(estimateToUpdate: Estimate, pendingUpdate: EstimatesState['pendingUpdate']): Estimate {
+    if (estimateToUpdate.id !== pendingUpdate?.estimateId) {
+      return estimateToUpdate;
+    }
+
+    const estimate = cloneDeep(estimateToUpdate);
+    if (pendingUpdate.subJobs) {
+      estimate.subJobs ||= [];
+      pendingUpdate.subJobs.forEach((subJob) => {
+        const existingIndex = estimate.subJobs.findIndex((s) => s.id === subJob.id);
+        if (existingIndex < 0) {
+          estimate.subJobs.push(subJob);
+        } else {
+          estimate.subJobs[existingIndex].name = subJob.name;
+        }
+      });
+    }
+
+    if (pendingUpdate.industry || pendingUpdate.systemOfMeasurement) {
+      estimate.measurementSystem = pendingUpdate.systemOfMeasurement;
+      estimate.industry = pendingUpdate.industry;
+    }
+
+    return estimate;
   }
 }

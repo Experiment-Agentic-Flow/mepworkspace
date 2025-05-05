@@ -87,6 +87,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickAssembliesLink();
       _contentSearchPage.ClickRow1Drilldown();
+      _contentSearchPage.ClickLevel2Drilldown();
       _contentSearchPage.ClickLevel3Row5Drilldown();
     }
 

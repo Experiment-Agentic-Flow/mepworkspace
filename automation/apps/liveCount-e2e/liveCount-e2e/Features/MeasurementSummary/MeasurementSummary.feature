@@ -7,6 +7,8 @@ Scenario: Download Measurement Summary
   When the estimator downloads the measurement summary with annotations
   Then the estimator validates the measurement summary is downloaded
   And the estimator validates the excel file contents
+  And the estimator finds item in measurement summary
+  And the estimator finds annotation on drawing
 
 
   @InAppMeasurementSummary
@@ -55,12 +57,84 @@ Scenario: Download Measurement Summary
     When the estimator links an unlinked annotation
     Then the estimator validates the link status of the length run
 
+    When the estimator updates the scale on canvas
+    Then the estimator validates the updated quantities in the measurement summary
+
     Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      |
     | Metric (centimeters, meters) |
 
 
+  @InAppMeasurementSummary
+  Scenario: Validate Area Quantities for In App Measurement Summary
+    Given the estimator for LcSelenium has logged in
 
+    When the estimator draws an unlinked area with annotation description
+    Then the estimator validates the unlinked area in the measurement summary
+
+    When the estimator updates the annotation description for the unlinked area
+    Then the estimator validates the updated annotation description for the unlinked area
+
+    When the estimator resizes the unlinked area
+    Then the estimator validates the quantities of resized unlinked area
+
+    When the estimator draws a linked area with item description on custom layer
+    Then the estimator validates linked area in the measuremement summary
+
+    When the estimator updates the layer for the linked area
+    Then the estimator validates linked area layer in the measuremement summary
+
+    When the estimator updates the drawing name
+    Then the estimator validates drawing name in the measuremement summary
+
+    When the estimator links an unlinked area annotation
+    Then the estimator validates the link status of the area run
+
+    When the estimator updates the scale on canvas
+    Then the estimator validates the updated area quantities in the measurement summary
+
+        Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      |
+    | Metric (centimeters, meters) |
+
+      @InAppMeasurementSummary
+  Scenario: Validate Manual Count Quantities for In App Measurement Summary
+    Given the estimator for LcSelenium has logged in
+
+    When the estimator draws an unlinked manual count with annotation description
+    Then the estimator validates the unlinked manual count in the measurement summary
+
+    When the estimator performs an add to run on the unlinked manual count
+    Then the estimator validates the manual count quantities increased by add to run
+
+    When the estimator deletes a point in the unlinked point group
+    Then the estimator validates the quantities of the group with deleted point
+
+    When the estimator updates the annotation description for the unlinked point group
+    Then the estimator validates the updated annotation description for the unlinked point group
+
+    When the estimator draws a linked point group with item description on custom layer
+    Then the estimator validates linked point group in the measuremement summary
+
+    When the estimator updates the layer for the linked point group
+    Then the estimator validates linked point group layer in the measuremement summary
+
+    When the estimator updates the drawing name
+    Then the estimator validates drawing name in the measuremement summary
+
+    When the estimator splits the point group
+    Then the estimator validates the linked and unlinked groups
+
+    When the estimator merges a linked and unlinked linked point group
+    Then the estimator validates the quantities of the merged groups
+
+    When the estimator links an unlinked point group
+    Then the estimator validates the link status of the point group
+
+            Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      |
 
 

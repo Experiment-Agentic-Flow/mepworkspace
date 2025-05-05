@@ -7,7 +7,6 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -23,6 +22,7 @@ export class QuantityTakeoffManagerFacade {
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
+  show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
   constructor(
     private store: Store<any>,
     actions$: Actions
@@ -66,5 +66,9 @@ export class QuantityTakeoffManagerFacade {
   
   clearDrawingSelection() {
     this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
+  }
+
+  set3DView(value: boolean) {
+    this.store.dispatch(quantityTakeoffManagerAction.set3DView({ value }));
   }
 }

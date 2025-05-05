@@ -1,6 +1,13 @@
 import { createReducer, on } from '@ngrx/store';
 import * as downloadFilesActions from './download-files.actions';
-import { DownloadFile, DownloadHistory, Paginated, ScreenDownloads } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadFile,
+  DownloadHistory,
+  Paginated,
+  ReportFittingIssue,
+  ReportFittingIssueProductInfo,
+  ScreenDownloads,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { uniqBy } from 'lodash';
 
 export const DOWNLOAD_FILES_FEATURE_KEY = 'downloadFiles';
@@ -10,6 +17,8 @@ export interface Vendorweb3dDownloadFilesState {
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
   downloadCSV: string;
+  reportFittingIssueProductInfo: ReportFittingIssueProductInfo;
+  reportFittingIssue: ReportFittingIssue;
 }
 
 export interface DownloadFilesPartialState {
@@ -34,6 +43,13 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
   },
   downloadFiles: [],
   downloadCSV: null,
+  reportFittingIssueProductInfo: {
+    productId: null,
+    fileType: null,
+  },
+  reportFittingIssue: {
+    success: null,
+  },
 };
 
 const emptyStateCopy: Vendorweb3dDownloadFilesState = {
@@ -54,6 +70,13 @@ const emptyStateCopy: Vendorweb3dDownloadFilesState = {
   },
   downloadFiles: [],
   downloadCSV: null,
+  reportFittingIssueProductInfo: {
+    productId: null,
+    fileType: null,
+  },
+  reportFittingIssue: {
+    success: null,
+  },
 };
 
 export const downloadFilesReducer = createReducer(
@@ -135,6 +158,25 @@ export const downloadFilesReducer = createReducer(
       downloadCSV: null,
     };
   }),
+  on(downloadFilesActions.reportFittingIssueProductInfo, (state, { productId, fileType }) => ({
+    ...state,
+    reportFittingIssueProductInfo: {
+      productId: productId,
+      fileType: fileType,
+    },
+  })),
+  on(downloadFilesActions.reportFittingIssueSuccess, (state) => ({
+    ...state,
+    reportFittingIssue: {
+      success: true,
+    },
+  })),
+  on(downloadFilesActions.reportFittingIssue, (state) => ({
+    ...state,
+    reportFittingIssue: {
+      success: false,
+    },
+  })),
   on(downloadFilesActions.resetState, () => {
     return emptyStateCopy;
   })
