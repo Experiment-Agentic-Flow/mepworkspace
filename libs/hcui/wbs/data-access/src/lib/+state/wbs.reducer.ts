@@ -184,8 +184,8 @@ export const reducer = createReducer(
     actualDeletedNodes.push(...deletedNodes);
 
     const actualSuggestedTags = cloneDeep(state.suggestedTags);
-    const updatedSuggestedTags = actualSuggestedTags.filter(
-      (tag) => !actualDeletedNodes.some((deletedNode) => deletedNode.treeId=== tag.treeId && deletedNode.id === tag.id)
+    const updatedSuggestedTags = actualSuggestedTags?.filter(
+      (tag) => !actualDeletedNodes.some((deletedNode) => deletedNode.treeId === tag.treeId && deletedNode.id === tag.id)
     );
 
     //replace the updated node that is a copy of a default node in state.defaultNodeCopies

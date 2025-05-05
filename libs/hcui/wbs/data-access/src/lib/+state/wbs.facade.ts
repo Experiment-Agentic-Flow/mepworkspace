@@ -150,7 +150,7 @@ export class WbsFacade {
     );
   }
 
-  wbsTreesLoadedForCustomerForestId(forestId: string, treeIds: string[]): boolean {
+  isForestTreeDataLoaded(forestId: string, treeIds: string[]): boolean {
     const wbsActiveNodes = this.wbsNodes();
 
     // No nodes loaded at all, return false
