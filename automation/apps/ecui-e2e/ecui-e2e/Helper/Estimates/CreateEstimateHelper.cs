@@ -1,8 +1,7 @@
-using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.Estimates;
-using MEP.automation.core.Configuration;
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 
 namespace ecui_e2e.Helper.Estimates
@@ -11,17 +10,15 @@ namespace ecui_e2e.Helper.Estimates
   {
     private CreateEstimatePage _createEstimatePage;
     private EstimatesPage _estimatesPage;
-    private NavigationMenuHelper _navigationMenuHelper;
     private SpinnerContainerPage _spinnerContainerPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     public CreateEstimateHelper(CreateEstimatePage createEstimatePage, EstimatesPage estimatesPage,
-      NavigationMenuHelper navigationMenuHelper, SpinnerContainerPage spinnerContainerPage, WaitHelper waitHelper, WebDriverManager webDriverManager)
+     SpinnerContainerPage spinnerContainerPage, WaitHelper waitHelper, WebDriverManager webDriverManager)
     {
       _createEstimatePage = createEstimatePage;
       _estimatesPage = estimatesPage;
-      _navigationMenuHelper = navigationMenuHelper;
       _spinnerContainerPage = spinnerContainerPage;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
@@ -31,7 +28,7 @@ namespace ecui_e2e.Helper.Estimates
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _createEstimatePage.ClickOnEstimateDefaultName();
       _createEstimatePage.ClearEstimateDefaultName();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _createEstimatePage.SendKeysEstimateName("Test Estimate");
       _createEstimatePage.ClickCreateButton();
     }
