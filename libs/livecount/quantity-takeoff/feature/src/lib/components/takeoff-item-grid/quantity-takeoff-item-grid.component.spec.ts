@@ -1840,6 +1840,34 @@ describe(TakeoffItemGridComponent.name, () => {
       });
     });
   });
+
+  describe('getDefaultActiveColumnsList', () => {
+    it('should set type to PropertyType.Number if column name is count', () => {
+      const mockColumns = [
+        { caption: 'Count', name: 'count' },
+        { caption: 'Item Description', name: 'itemDescription' },
+      ];
+
+      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
+
+      component['getDefaultActiveColumnsList']();
+
+      expect(component.activeColumnsList).toEqual([
+        { name: 'Count', id: 'count', type: PropertyType.Number },
+        { name: 'Item Description', id: 'itemDescription' },
+      ]);
+    });
+
+    it('should not set type to PropertyType.Number if column name is not count', () => {
+      const mockColumns = [{ caption: 'Item Description', name: 'itemDescription' }];
+
+      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
+
+      component['getDefaultActiveColumnsList']();
+
+      expect(component.activeColumnsList).toEqual([{ name: 'Item Description', id: 'itemDescription' }]);
+    });
+  });
 });
 function getBareMinimumGridConfig(): TakeoffItemGridConfig {
   return {

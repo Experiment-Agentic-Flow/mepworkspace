@@ -1,4 +1,4 @@
-@import '../../../../../../cable/feature/src/lib/components/cable/cable.component.scss';
+@use '../../../../../../cable/feature/src/lib/components/cable/cable.component.scss' as *;
 
 .grouping-container {
     display: flex;

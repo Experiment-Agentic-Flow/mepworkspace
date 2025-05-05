@@ -7,7 +7,6 @@ import {
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import { cloneDeep } from 'lodash';
 import * as EstimateActions from './estimates.actions';
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -122,7 +121,7 @@ const estimatesReducer = createReducer(
       return state;
     }
 
-    const estimate = applyPendingUpdate(state.nextEstimate, state.pendingUpdate);
+    const estimate = state.nextEstimate;
 
     const loadedEstimates = [...state.allEstimatesInfo];
     const indexOfNext = loadedEstimates.findIndex((x) => x.id === estimate.id);
@@ -140,6 +139,25 @@ const estimatesReducer = createReducer(
       nextEstimate: null,
       selectedEstimate: estimate,
       selectedPhysicalDrawingId: null,
+    };
+  }),
+  on(EstimateActions.applyPendingChangesForSelectedEstimateSuccess, (state, action) => {
+    const loadedEstimates = [...state.allEstimatesInfo];
+    const indexOf = loadedEstimates.findIndex((x) => x.id === action.estimate.id);
+    if (indexOf < 0) {
+      loadedEstimates.push(action.estimate);
+    } else {
+      loadedEstimates[indexOf] = action.estimate;
+    }
+
+    const pendingUpdate = state.pendingUpdate?.estimateId === action.estimate.id ? null : state.pendingUpdate;
+
+    return {
+      ...state,
+      allEstimatesInfo: loadedEstimates,
+      selectedEstimate: action.estimate,
+      selectedPhysicalDrawingId: null,
+      pendingUpdate,
     };
   }),
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
@@ -169,7 +187,6 @@ const estimatesReducer = createReducer(
 
     const loadedEstimates = [...state.allEstimatesInfo];
     loadedEstimates[targetEstimateIndex] = updatedEstimate;
-    const pendingUpdate = state.pendingUpdate?.estimateId === action.estimate.id ? null : state.pendingUpdate;
 
     return {
       ...state,
@@ -177,7 +194,6 @@ const estimatesReducer = createReducer(
       allEstimatesInfo: loadedEstimates,
       isSpinnerVisible: false,
       isActionResultSuccessfull: true,
-      pendingUpdate,
     };
   }),
   on(EstimateActions.editEstimateFailure, (state) => ({
@@ -224,30 +240,4 @@ const estimatesReducer = createReducer(
 
 export function reducer(state: EstimatesState | undefined, action: Action) {
   return estimatesReducer(state, action);
-}
-
-function applyPendingUpdate(nextEstimate: Estimate, pendingUpdate: EstimatesState['pendingUpdate']): Estimate {
-  if (nextEstimate.id !== pendingUpdate?.estimateId) {
-    return nextEstimate;
-  }
-
-  const estimate = cloneDeep(nextEstimate);
-  if (pendingUpdate.subJobs) {
-    estimate.subJobs ||= [];
-    pendingUpdate.subJobs.forEach((subJob) => {
-      const existingIndex = estimate.subJobs.findIndex((s) => s.id === subJob.id);
-      if (existingIndex < 0) {
-        estimate.subJobs.push(subJob);
-      } else {
-        estimate.subJobs[existingIndex].name = subJob.name;
-      }
-    });
-  }
-
-  if (pendingUpdate.industry || pendingUpdate.systemOfMeasurement) {
-    estimate.measurementSystem = pendingUpdate.systemOfMeasurement;
-    estimate.industry = pendingUpdate.industry;
-  }
-
-  return estimate;
 }
