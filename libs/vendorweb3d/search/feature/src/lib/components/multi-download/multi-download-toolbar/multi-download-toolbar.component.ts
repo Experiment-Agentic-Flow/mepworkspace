@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
-import { Vendorweb3dDownloadFilesFacade, DownloadService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Vendorweb3dDownloadFilesFacade, ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { DownloadFilesService, PopupControlService, AltchaVerificationService } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
   AltchaState,
@@ -56,13 +56,12 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   itmSelectedCount: number;
   rfaSelectedCount: number;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
-  challenge: string;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
   altchaStatusConfig: AltchaStatusConfig = {
     top: '35px',
     left: '0',
-    arrowPosition: 'top'
+    arrowPosition: 'top',
   };
 
   constructor(
@@ -70,7 +69,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     private searchFacade: Vendorweb3dSearchFacade,
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
-    private downloadService: DownloadService,
+    private challengeService: ChallengeService,
     private altchaVerificationService: AltchaVerificationService
   ) {}
 
@@ -79,10 +78,13 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   ngOnInit(): void {
-    this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
-      filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductView || !altchaStatusVisibility.screenType),
-      map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
+      filter(
+        (altchaStatusVisibility) =>
+          altchaStatusVisibility.screenType === DownloadScreenType.ProductView || !altchaStatusVisibility.screenType
+      ),
+      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
@@ -125,15 +127,10 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     this.altchaVerificationService.setStatus(event?.detail?.state);
     const eventState = event?.detail?.state;
     if (eventState === AltchaState.VERIFIED) {
-      this.challenge = event.detail.payload;
-      if (!this.hideRoutePopup) {
-        this.showRouteFolderPopup();
-      } else {
-        this.triggerFileDownload();
-      }
+      this.fileDownloadService.challenge.next(event.detail.payload);
     }
 
-    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
       const element = this.altchaWidget.nativeElement;
       element.reset();
     }
@@ -216,7 +213,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
           this.fileDownloadService.initDownloadFiles(
             this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
             DownloadScreenType.ProductView,
-            this.challenge
+            this.altchaWidget
           );
         }
       });
@@ -275,7 +272,11 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   private handleDownloadOption(downloadOption: string): void {
     this.downloadOption = downloadOption;
-    this.verifyCaptcha();
+    if (!this.hideRoutePopup) {
+      this.showRouteFolderPopup();
+    } else {
+      this.triggerFileDownload();
+    }
   }
 
   private triggerFileDownload(): void {
@@ -283,11 +284,5 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       screenType: DownloadScreenType.ProductView,
       initDownload: true,
     });
-  }
-
-  private verifyCaptcha(): void {
-    const element = this.altchaWidget.nativeElement;
-    this.altchaVerificationService.setAltchaStatusVisibility(true, DownloadScreenType.ProductView);
-    element.verify();
   }
 }

@@ -41,6 +41,7 @@
   "annotationDetails": {
     "annotationProperties": "Annotatie eigenschappen",
     "style": "Stijl",
+    "layer": "Laag",
     "highlighter": "Vrije hand markeerstift",
     "highlighterLine": "Lijn markeerstift",
     "pen": "Pen",
@@ -84,13 +85,9 @@
     "customDescription": "Annotatie Beschrijving",
     "enterDescription": "Beschrijving invoeren",
     "sourceName": "Bronnaam",
-    "enterSourceName": "Voer de bronnaam in"
-  },
-  "sidebar": {
+    "enterSourceName": "Voer de bronnaam in",
     "annotationDetails": "Annotatiegegevens",
     "autoOpen": "Automatisch openen",
-    "apply": "Toepassen",
-    "close": "Sluiten",
     "fill-label": "Opvul",
     "outline-label": "Omtrek",
     "line-label": "Lijn",

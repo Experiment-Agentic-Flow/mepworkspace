@@ -13,7 +13,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     private WBSComboAndSliderPage _wbsComboAndSliderPage;
     private AuditTrailPage _auditTrailPage;
 
-    public WBSHelper(AuditTrailPage auditTrailPage,Spinners spinner, WBSComboAndSliderPage wbsComboAndSliderPage)
+    public WBSHelper(AuditTrailPage auditTrailPage, Spinners spinner, WBSComboAndSliderPage wbsComboAndSliderPage)
     {
       _spinner = spinner;
       _wbsComboAndSliderPage = wbsComboAndSliderPage;
@@ -145,37 +145,43 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
     }
 
-    public void SelectWbsTagOnDuplicatePanel(string wbsTag)
+    public void SetWBSTag(string wbsTagName, EstimateLineItemData wbsType = null, bool companyWBS = false)
     {
-      _wbsComboAndSliderPage.WaitForWbsDropDownListDuplicatePanelToBeVisible();
-      _wbsComboAndSliderPage.ClickWbsDropDownListOnDuplicatePanel();
-      _wbsComboAndSliderPage.SelectWbsTagFromComboOnDuplicatePanel(wbsTag);
-    }
-
-    public void SetWBSTag(string wbsTagName, EstimateLineItemData wbsType = null)
-    { 
-        if (!string.IsNullOrEmpty(wbsType.Area))
+      if (wbsType == null || (string.IsNullOrEmpty(wbsType?.Area) && string.IsNullOrEmpty(wbsType?.Phase)))
+      {
+        if (companyWBS)
         {
-          if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
-          {
-            TrySelectWbsAreaTagFromCombo(wbsTagName);
-          }
-          else
-          {
-            _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
-          }
+          TrySelectWbsAreaTagFromCombo(wbsTagName);
         }
-        else if (!string.IsNullOrEmpty(wbsType.Phase))
+        else
         {
-          if (_wbsComboAndSliderPage.IsWbsPhaseComboBoxDisplayed())
-          {
-            TrySelectWbsPhaseTagFromCombo(wbsTagName);
-          }
-          else
-          {
-            _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
-          }
+          _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
         }
+        return;
+      }
+      if (!string.IsNullOrEmpty(wbsType.Area))
+      {
+        if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
+        {
+          TrySelectWbsAreaTagFromCombo(wbsTagName);
+        }
+        else
+        {
+          _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
+        }
+      }
+      // Handle the case where Phase is not null or empty
+      else if (!string.IsNullOrEmpty(wbsType.Phase))
+      {
+        if (_wbsComboAndSliderPage.IsWbsPhaseComboBoxDisplayed())
+        {
+          TrySelectWbsPhaseTagFromCombo(wbsTagName);
+        }
+        else
+        {
+          _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
+        }
+      }
     }
 
     public bool TrySelectWbsAreaTagFromCombo(string tagName)

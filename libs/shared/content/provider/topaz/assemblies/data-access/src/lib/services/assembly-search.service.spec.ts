@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblySearchService } from '../services/assembly-search.service';
-import { ClassificationsResponse, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { ClassificationsResponse, LengthCountAssemblyDetail, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
@@ -31,7 +31,7 @@ describe('AssemblySearchService', () => {
   });
 
   describe('Search Length Count Assemblies', () => {
-    it('should make a request to the assemblies endpoint with the correct paramaters', () => {
+    it('should make a request to the assemblies endpoint with the correct parameters', () => {
       const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const pageNumber = 1;
       const pageSize = 50;
@@ -82,6 +82,94 @@ describe('AssemblySearchService', () => {
       const expectedUrl = `${topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=50&api-version=3`;
       httpTestingController.expectOne(expectedUrl);
     });
+
+    it('should map the response correctly to SearchResponse', () => {
+      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
+      const pageNumber = 1;
+      const pageSize = 50;
+      const searchOptions = {
+        filters: [
+          {
+            property: 'TradeDiscipline',
+            values: ['electrical'],
+          },
+        ],
+        search: {
+          mode: 'end',
+          text: 'search-word',
+        },
+      };
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(AssemblySearchService);
+      const mockResponse = {
+        sort: ['name'],
+        itemCount: 10,
+        totalItems: 30,
+        totalPages: 2,
+        items: [{ id: 1, name: 'Assembly 1' }, { id: 2, name: 'Assembly 2' }],
+      };
+
+      let actualResponse: SearchResponse<LengthCountAssemblyDetail> | undefined;
+
+      subject.searchLengthCountAssemblies(pageNumber, pageSize, searchOptions).subscribe((response) => {
+        actualResponse = response;
+      });
+
+      const expectedUrl = `${topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+      const requestWrapper = httpTestingController.expectOne(expectedUrl);
+      requestWrapper.flush(mockResponse);
+
+      expect(actualResponse).toBeDefined();
+      expect(actualResponse!.pageNumber).toEqual(pageNumber);
+      expect(actualResponse!.pageSize).toEqual(pageSize);
+      expect(actualResponse!.sort).toEqual(mockResponse.sort);
+      expect(actualResponse!.itemCount).toEqual(mockResponse.itemCount);
+      expect(actualResponse!.totalPages).toEqual(mockResponse.totalPages);
+      expect(actualResponse!.totalItems).toEqual(mockResponse.totalItems);
+      expect(actualResponse!.items).toEqual(mockResponse.items);
+    });
+
+    it('should map the response correctly to SearchResponse, when null', () => {
+      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
+      const pageNumber = 1;
+      const pageSize = 50;
+      const searchOptions = {
+        filters: [
+          {
+            property: 'TradeDiscipline',
+            values: ['electrical'],
+          },
+        ],
+        search: {
+          mode: 'end',
+          text: 'search-word',
+        },
+      };
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(AssemblySearchService);
+
+      let actualResponse: SearchResponse<LengthCountAssemblyDetail> | undefined;
+
+      subject.searchLengthCountAssemblies(pageNumber, pageSize, searchOptions).subscribe((response) => {
+        actualResponse = response;
+      });
+
+      const expectedUrl = `${topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+      const requestWrapper = httpTestingController.expectOne(expectedUrl);
+      requestWrapper.flush(null);
+
+      expect(actualResponse).toBeDefined();
+      expect(actualResponse!.pageNumber).toEqual(pageNumber);
+      expect(actualResponse!.pageSize).toEqual(pageSize);
+      expect(actualResponse!.sort).toEqual([]);
+      expect(actualResponse!.itemCount).toEqual(0);
+      expect(actualResponse!.totalPages).toEqual(0);
+      expect(actualResponse!.totalItems).toEqual(0);
+      expect(actualResponse!.items).toEqual([]);
+    });
+
   });
 
   describe('Search Length Count Assembly', () => {

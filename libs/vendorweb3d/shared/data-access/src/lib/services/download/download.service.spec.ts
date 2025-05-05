@@ -131,11 +131,4 @@ describe('DownloadFilesService', () => {
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
-
-  describe('challengeURL', () => {
-    it('should get challenge url', () => {
-      const expectedUrl = baseUri + '/challenge';
-      expect(downloadFilesService.getChallengeUrl()).toBe(expectedUrl);
-    });
-  });
 });

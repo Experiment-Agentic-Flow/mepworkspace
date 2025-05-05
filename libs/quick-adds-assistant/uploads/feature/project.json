@@ -1,0 +1,29 @@
+{
+  "name": "quick-adds-assistant-uploads-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/quick-adds-assistant/uploads/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:quick-adds-assistant", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/quick-adds-assistant/uploads/feature/**/*.ts", "libs/quick-adds-assistant/uploads/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/quick-adds-assistant/uploads/feature/jest.config.ts",
+        "tsConfig": "libs/quick-adds-assistant/uploads/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/quick-adds-assistant-uploads-feature"]
+    }
+  }
+}

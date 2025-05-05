@@ -52,8 +52,8 @@ export class WorkflowToolbarButtonsConfig {
       this.annotationsApi.toggleAnnotationDetailsPanel();
     },
     isActive$: this.isAnnotationDetailsPanelOpen$,
-    isDisabled$: of(false),
-    tooltipText$: of(this.translocoService.translate('sharedAnnotations.sidebar.annotationDetails')),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('sharedAnnotations.annotationDetails.annotationDetails')),
     icon$: of({ svgSrc: this.assetPath('annotation-details.svg') }),
     dataTestId: 'annotationDetails',
     dataProductId: 'annotationDetailsToolbarButton',
