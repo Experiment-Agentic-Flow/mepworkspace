@@ -1,5 +1,5 @@
 import { Component, ViewChild, TemplateRef } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 @Component({
@@ -9,6 +9,7 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
   standalone: false,
 })
 export class DefineTakeoffItemsComponent {
+  private unsubscribe$ = new Subject<void>();
   showDefineTakeoffItemsModal = false;
   models$: Observable<Model3D[]>;
   selectedModelName: string;
@@ -16,12 +17,15 @@ export class DefineTakeoffItemsComponent {
   constructor(private modelFacade: ModelsFacade) {}
 
   ngOnInit(): void {
-    this.models$ = this.modelFacade.models$;
-    this.models$.subscribe((models) => {
+    this.modelFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       if (models.length > 0) {
         this.selectedModelName = models[0].name;
       }
     });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 
   openDefineTakeoffItemsModal() {

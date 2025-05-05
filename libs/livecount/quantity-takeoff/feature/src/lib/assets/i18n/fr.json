@@ -47,9 +47,7 @@
   "defineTakeoffItems": {
     "defineTakeoffItemsTooltip": "Définir les éléments de métré",
     "defineTakeoffItemsHeader": "Définir les éléments de métré",
-    "description": "Grouper les éléments du modèle par leurs valeurs de propriétés communes.",
-    "propertiesMustBeActivated": "Les propriétés doivent être activées",
-    "descriptionContinued": "dans 'Gérer les propriétés et les colonnes' avant de pouvoir être utilisées pour définir les éléments de métré.",
+    "description": "Grouper les éléments du modèle par leurs valeurs de propriétés communes. <b>Les propriétés doivent être activées</b> dans 'Gérer les propriétés et les colonnes' avant de pouvoir être utilisées pour définir les éléments de métré.",
     "cancel": "Annuler",
     "applyChanges": "Appliquer les modifications"
   },

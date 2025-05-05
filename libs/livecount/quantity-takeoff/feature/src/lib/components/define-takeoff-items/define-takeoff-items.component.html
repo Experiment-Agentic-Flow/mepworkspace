@@ -25,11 +25,7 @@
       (onHiding)="closeDefineTakeoffItemsModal()"
     >
       <div class="define-takeoff-items-content">
-        <p class="description">
-          {{ t('description') }}
-          <strong>{{ t('propertiesMustBeActivated') }}</strong>
-          {{ t('descriptionContinued') }}
-        </p>
+        <p class="description" [innerHTML]="t('description')"></p>
         <div class="model-field">
           <h3>{{ selectedModelName }}</h3>
 
