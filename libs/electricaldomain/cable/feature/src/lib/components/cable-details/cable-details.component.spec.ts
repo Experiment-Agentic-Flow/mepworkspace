@@ -17,6 +17,8 @@ import {
   CableThermalPropertiesOptions,
   CableTypeOptions,
   ComplianceRuleOptions,
+  ConduitTrunkingMaterial,
+  ConduitTrunkingMaterialOptions,
   Cpc,
   CpcOptions,
   GenericCpcConductor,
@@ -297,6 +299,12 @@ describe('CableDetailsComponent', () => {
     calculatedCs: 0,
     showSoilResistivityDropDown: false
   };
+  let cndTrnkMatOpts : ConduitTrunkingMaterialOptions = {
+    available: true,
+    conduitTrunkingMaterial: {available: true, availableOptions: [], notAvailableReason: ''},
+    isConduitInstMethod: true,
+    notAvailableReason: ''
+  };
 
   let sepCpc: SeparateCpcConductor = { isAuto: true, isUsed: true, sizeId: 1 };
   let sepCpcOpts: SeparateCpcConductorOptions = {
@@ -393,6 +401,8 @@ describe('CableDetailsComponent', () => {
     overrideCgOpts$: undefined,
     spacing$: undefined,
     spacingOpts$: undefined,
+    conduitTrunkingMaterial$: of(ConduitTrunkingMaterial.Metal),
+    conduitTrunkingMaterialOpts$: of(cndTrnkMatOpts),
     distanceWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     noInParallelWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     overrideCiWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
