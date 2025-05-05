@@ -2,7 +2,7 @@
     <div *ngIf="{typeId: cableTypeId$ | async, opt: cableTypeIdOpts$ | async} as cblType">
         @if(cblType.typeId && cblType.opt) {
             <div class="cable-type-container">
-                <label class="cable-type-label cable-type-label-text" style="flex: none;">{{t('cable.details.cableType')}}</label>
+                <label class="cable-type-label cable-type-label-text">{{t('cable.details.cableType')}}</label>
             </div>
             <div class="cable-type-input-and-button-container">
                 <div style="padding-bottom: 10px;">
