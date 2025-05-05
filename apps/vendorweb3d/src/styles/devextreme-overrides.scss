@@ -26,6 +26,21 @@
   margin-bottom: 16px;
 }
 
+.dx-datagrid-header-panel {
+  border-bottom: none;
+
+  .dx-toolbar-after {
+    right: 0;
+    padding: 0;
+  }
+}
+
+.dx-column-indicators {
+  margin-top: 12px;
+  margin-right: 8px;
+  color: #464b52;
+}
+
 .dx-overlay-wrapper {
   font-family: $sans-serif;
   color: $trimble_gray;
@@ -76,6 +91,11 @@
 .dx-datagrid {
   color: $trimble_gray;
 
+  .dx-template-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
   tr.dx-header-row td {
     background: $white !important;
 
@@ -85,6 +105,8 @@
       color: $buildable-content-primary !important;
       line-height: 18px;
     }
+
+    
   }
 
   div.dx-datagrid-headers, .dx-datagrid-table .dx-row > td, &.dx-gridbase-container div.dx-datagrid-headers {
