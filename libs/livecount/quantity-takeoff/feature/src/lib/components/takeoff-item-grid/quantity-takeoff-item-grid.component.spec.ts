@@ -1924,7 +1924,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { caption: 'Product Name', name: 'Product Name', dataField: 'Product Name,Product' }
       ];
       jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);      
-      component.activePropertiesList = {
+      component.activePropertiesList = [{
         activeProperties: [
           {
             propertyName: 'Product Name',
@@ -1932,7 +1932,7 @@ describe(TakeoffItemGridComponent.name, () => {
             propertyType: PropertyType.StringValue
           }
         ]
-      } as any;
+      }] as any;
       
       jest.spyOn(component, 'createPropertyId').mockReturnValue('Product Name,Product');
       

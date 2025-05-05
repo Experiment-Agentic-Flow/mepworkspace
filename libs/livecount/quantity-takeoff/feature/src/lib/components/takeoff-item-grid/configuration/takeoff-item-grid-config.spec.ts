@@ -90,7 +90,7 @@ describe('TakeoffItemGridConfig', () => {
   it('should affect the output of getGridColumns() after setting active3DPropertiesList', () => {
     // Arrange
     const service = TestBed.inject(TakeoffItemGridConfig);
-    const mockPropertyInfos = {
+    const mockPropertyInfos = [{
       activeProperties: [
         {
           propertyName: 'Width',
@@ -98,7 +98,7 @@ describe('TakeoffItemGridConfig', () => {
           propertyType: PropertyType.Number
         }
       ]
-    };
+    }];
     
     // Act
     service.activePropertiesList(mockPropertyInfos as any);

@@ -85,16 +85,18 @@ export class TakeoffItemGridConfig {
 
   getGridColumns() {
     let active3DProperties = [];
-    if (
-      this.active3DPropertiesList &&
-      this.active3DPropertiesList['activeProperties'])
-     {
-      active3DProperties = this.active3DPropertiesList['activeProperties'].map((property) => {
-        return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(
-          `${property.propertyName},${property.pSetName}`
-        );
+    if (this.active3DPropertiesList && Array.isArray(this.active3DPropertiesList)) {
+      this.active3DPropertiesList.forEach(propInfoItem => {
+        if (propInfoItem && propInfoItem.activeProperties && Array.isArray(propInfoItem.activeProperties)) {
+          const properties = propInfoItem.activeProperties.map(property => {
+            return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(
+              `${property.propertyName},${property.pSetName}`
+            );
+          });
+          active3DProperties = [...active3DProperties, ...properties];
+        }
       });
-    }
+    } 
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
