@@ -105,11 +105,7 @@ export class TrimbleContentExplorerHelperService {
    * Checks if the labor unit is supported for company-defined labor
    */
   isSupportedCompanyDefinedLaborUnit(laborUnit: LaborUnits): boolean {
-    return [
-      LaborUnits.TrimbleLabor,
-      LaborUnits.Labor2,
-      LaborUnits.Labor3
-    ].includes(laborUnit);
+    return [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3].includes(laborUnit);
   }
 
   /**
@@ -174,8 +170,8 @@ export class TrimbleContentExplorerHelperService {
 
         let laborHours = clonedItem.laborHours;
         if (clonedItem.customLaborManuallyChanged) {
-          clonedItem.laborValues[LaborUnits.CustomLabor] = clonedItem.customLabor;
-          discoveryItemMapper.updateLabor2And3WithFixedFactors(clonedItem.laborValues, clonedItem.customLabor);
+          // Set custom labor value and update labor values
+          this.updateLaborValues(clonedItem);
 
           if (this.isSupportedCompanyDefinedLaborUnit(laborUnit)) {
             laborHours = this.getLaborValueForUnit(clonedItem, laborUnit);
@@ -187,8 +183,6 @@ export class TrimbleContentExplorerHelperService {
       });
     });
   }
-
-
 
   extendDiscoveryItemsWithCustomProperties(
     topazData: DiscoveryItem[],
