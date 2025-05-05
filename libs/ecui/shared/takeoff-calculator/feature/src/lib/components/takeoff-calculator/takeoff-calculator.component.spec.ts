@@ -938,7 +938,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.passTable.currentPassIndex = 0;
     component.passNextPrev(true);
-    expect(component.formulaId).toBe(formula1.id);
+    expect(component.formula.id).toBe(formula2.id);
   });
 
 
@@ -1079,7 +1079,7 @@ describe('TakeoffCalculatorComponent', () => {
       component.takeoffCalculatorEstimateItem.takeoffUnit = "sqft";
       component.takeoffCalculatorEstimateItem.formulaId = formula1.id;
 
-      component.updateFormulaSelect(formula1, component.createAutoFormulaFromEstItem(component.takeoffCalculatorEstimateItem));
+      component.updateFormulaSelect(formula1, component.createAutoFormulaFromEstItem(component.takeoffCalculatorEstimateItem), false);
 
       component.formulaSelectLogic.setInitialValue(formula1.name);
       component.useSelectedFormula = false;
@@ -1099,14 +1099,14 @@ describe('TakeoffCalculatorComponent', () => {
     it('should updateFormulaSelect', () => {
       component.allFormulas = [formula1, formula2];
       
-      component.updateFormulaSelect(formula3, undefined);
+      component.updateFormulaSelect(formula3, undefined, false);
   
       expect(component.formulasForSelect.length).toBe(3);
       expect(component.formulasForSelect[0].id).toBe(formula3.id);
 
       component.allFormulas = [formula1];
       
-      component.updateFormulaSelect(formula2, formula3);
+      component.updateFormulaSelect(formula2, formula3, false);
   
       expect(component.formulasForSelect.length).toBe(2);
       expect(component.formulasForSelect[0].id).toBe(formula3.id);
