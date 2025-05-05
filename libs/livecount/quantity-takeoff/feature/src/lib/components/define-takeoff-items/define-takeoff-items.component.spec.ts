@@ -3,6 +3,7 @@ import { DefineTakeoffItemsComponent } from './define-takeoff-items.component';
 import { of } from 'rxjs';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('DefineTakeoffItemsComponent', () => {
   let component: DefineTakeoffItemsComponent;
@@ -11,15 +12,13 @@ describe('DefineTakeoffItemsComponent', () => {
 
   beforeEach(async () => {
     mockModelsFacade = {
-      models$: of([
-        { name: 'Model1' } as Model3D,
-        { name: 'Model2' } as Model3D,
-      ]),
+      models$: of([{ name: 'Model1' } as Model3D, { name: 'Model2' } as Model3D]),
     } as Partial<jest.Mocked<ModelsFacade>>;
 
     await TestBed.configureTestingModule({
       declarations: [DefineTakeoffItemsComponent],
       providers: [{ provide: ModelsFacade, useValue: mockModelsFacade }],
+      schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();
 
     fixture = TestBed.createComponent(DefineTakeoffItemsComponent);
@@ -32,8 +31,10 @@ describe('DefineTakeoffItemsComponent', () => {
   });
 
   it('should initialize models$ and set selectedModelName on ngOnInit', (done) => {
+    mockModelsFacade.models$ = of([{ name: 'Model1' } as Model3D, { name: 'Model2' } as Model3D]);
+
     component.ngOnInit();
-    component.models$.subscribe((models) => {
+    mockModelsFacade.models$.subscribe((models) => {
       expect(models.length).toBe(2);
       expect(component.selectedModelName).toBe('Model1');
       done();
@@ -57,7 +58,7 @@ describe('DefineTakeoffItemsComponent', () => {
     ]);
 
     component.ngOnInit();
-    component.models$.subscribe((models) => {
+    mockModelsFacade.models$.subscribe((models) => {
       if (models.length > 0) {
         expect(component.selectedModelName).toBe(models[0].name);
         expect(component.selectedModelName).toBe('Element test 1.ifc');
@@ -70,5 +71,13 @@ describe('DefineTakeoffItemsComponent', () => {
     const model = { name: 'Test Model.ifc' } as Model3D;
     component.onModelSelect(model);
     expect(component.selectedModelName).toBe('Test Model.ifc');
+  });
+
+  it('should clean up subscriptions on ngOnDestroy', () => {
+    const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
+
+    component.ngOnDestroy();
+
+    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 });
