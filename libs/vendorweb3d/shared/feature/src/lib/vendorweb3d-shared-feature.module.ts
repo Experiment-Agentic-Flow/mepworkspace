@@ -15,7 +15,6 @@ import {
   DxTooltipModule,
   DxTagBoxModule,
   DxTextAreaModule,
-  DxFileUploaderModule,
   DxDateRangeBoxModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
@@ -76,6 +75,9 @@ import { ReportFittingIssuesPopupFormComponent } from './components/report-fitti
 import { RequestStatusPopupComponent } from './components/request-status-popup/request-status-popup.component';
 import { RequestStatusPopupTitleComponent } from './components/request-status-popup/request-status-popup-title/request-status-popup-title.component';
 import { RequestStatusPopupGridComponent } from './components/request-status-popup/request-status-popup-grid/request-status-popup-grid.component';
+import { FittingIssueStatusIconPipe } from './pipes/fitting-issue-status-icon.pipe';
+import { FittingIssueStatusClassPipe } from './pipes/fitting-issue-status-class.pipe';
+import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
 
 @NgModule({
   imports: [
@@ -97,6 +99,9 @@ import { RequestStatusPopupGridComponent } from './components/request-status-pop
     DxTextBoxModule,
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
+    FittingIssueStatusIconPipe,
+    FittingIssueStatusClassPipe,
+    FittingIssueTypesPipe,
     DxTooltipModule,
     DxTagBoxModule,
     DxTextAreaModule,

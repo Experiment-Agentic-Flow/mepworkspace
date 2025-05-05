@@ -3,6 +3,7 @@
 
 .grid-container ::ng-deep {
   margin: 18px 24px 0 24px;
+  position: relative;
   .grid-table {
     padding: 16px;
     overflow-y: auto;
@@ -10,24 +11,92 @@
     .dx-scrollable-wrapper {
       min-height: 40vh;
     }
+
+    .status-data-row {
+      height: 20px;
+      width: fit-content;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: $font-size-10;
+      font-weight: $font-weight-semi-bold;
+      border-radius: 16px;
+      padding: 2px 8px;
+      line-height: 15px;
+    }
+
+    .under-review {
+      border: 1px solid $col_trimble_brand_yellow;
+      color: $col_trimble_brand_yellow;
+    }
+
+    .submitted {
+      border: 1px solid $col_trimble_brand_blue;
+      color: $col_trimble_brand_blue;
+    }
+
+    .completed {
+      border: 1px solid $col_trimble_brand_neutral_green;
+      color: $col_trimble_brand_neutral_green;
+    }
+
+    .denied {
+      border: 1px solid $col_trimble_brand_neutral_red;
+      color: $col_trimble_brand_neutral_red;
+    }
+
+    .request-date-data-row {
+      font-size: $font-size-12;
+      line-height: 18px;
+    }
+
+    .truncate {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .issue-type {
+      height: 24px;
+      width: fit-content;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 18px;
+      font-size: $font-size-12;
+      font-weight: $font-weight-semi-bold;
+    }
+
+    .issue-type-chips {
+      padding: 3px 12px;
+      background-color: $secondary-prog-grey0_5;
+      border-radius: 12px;
+    }
+
+    .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
+      width: 281px !important;
+      height: 40px;
+    }
   }
 
   .date-range {
     width: 250px;
+    margin-bottom: 2px;
   }
 
   .top-bar-container {
+    z-index: 1;
+    width: 600px;
+    height: 40px;
     display: flex;
+    position: absolute;
     justify-content: space-between;
-    align-items: center;
+    top: 20px;
+    align-items: end;
   }
 }
 
 .requests-counter-container {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
   p {
     font-size: $font-size-16;
     font-weight: $font-weight-semi-bold;

@@ -1,45 +1,75 @@
 <div class="grid-container">
   <div class="top-bar-container">
     <div class="requests-counter-container">
-      <p>Requests ({{ dataSource.length }})</p>
+      <p>Requests ({{ visibleCount }})</p>
     </div>
-  
-    <dx-date-range-box [multiView]="false" labelMode="hidden" class="date-range" showClearButton="true"> </dx-date-range-box>
+    <div class="date-range-container">
+      <dx-date-range-box
+        [multiView]="false"
+        labelMode="hidden"
+        class="date-range"
+        showClearButton="true"
+        (onValueChanged)="dateChanged($event)"
+      >
+      </dx-date-range-box>
+    </div>
   </div>
 
-
   <div id="grid" class="grid-table">
-    <dx-data-grid #dataGrid [dataSource]="dataSource" keyExpr="id" [showBorders]="false">
-      <dxo-filter-row [visible]="true"></dxo-filter-row>
+    <dx-data-grid
+      #dataGrid
+      [height]="400"
+      [dataSource]="dataSource"
+      keyExpr="id"
+      [noDataText]="'No results matched your criteria.'"
+      [showBorders]="false"
+      (onContentReady)="onContentReady($event)"
+      [scrolling]="{ mode: 'virtual' }"
+      [paging]="{ pageSize: 50 }"
+    >
       <dxo-header-filter [visible]="true"></dxo-header-filter>
+      <dxo-search-panel [visible]="true"></dxo-search-panel>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="status"
+        dataType="string"
         cellTemplate="status"
+        alignment="center"
         caption="Status"
-        [width]="130"
+        [width]="140"
       >
         <div *dxTemplate="let mkc of 'status'">
-          <div class="product-data-row">
-            <div class="file-name">{{ mkc.data.status }}</div>
+          <div class="status-data-row" [ngClass]="mkc.data.status | fittingIssueStatusClass">
+            <img [src]="mkc.data.status | fittingIssueStatusIcon" alt="Status Image" />
+            <span>{{ mkc.data.status }}</span>
           </div>
         </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
-        dataField="requestDate"
+        [format]="'MM/dd/yyyy'"
+        dataField="submissionDate"
         caption="Request Date"
+        dataType="date"
+        cellTemplate="submissionDate"
         alignment="left"
         [width]="120"
       >
+        <div *dxTemplate="let mkc of 'submissionDate'">
+          <div class="request-date-data-row">
+            <span>{{ mkc.data.submissionDate | date: 'MM/dd/yyyy' }}</span>
+          </div>
+        </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="manufacturer"
         caption="Manufacturer"
+        dataType="string"
+        cssClass="truncate"
         alignment="left"
         [width]="115"
       >
@@ -47,7 +77,9 @@
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
-        dataField="requestor"
+        dataField="userEmail"
+        dataType="string"
+        cssClass="truncate"
         caption="Requestor"
         alignment="left"
         [width]="160"
@@ -56,46 +88,45 @@
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
-        dataField="issueType"
-        cellTemplate="issueType"
+        dataField="issueTypes"
+        dataType="string"
+        cellTemplate="issueTypes"
         caption="Issue Type"
         alignment="left"
         [width]="150"
       >
-        <!-- <div *dxTemplate="let mkc of 'download'" class="download">
-        <img
-          id="download-file-icon-{{ mkc.data.id }}"
-          class="action"
-          [src]="'/assets/images/icons/download-line.svg'"
-          alt="Download"
-          (click)="onLoad(mkc)"
-        />
-        <dx-tooltip
-          target="#download-file-icon-{{ mkc.data.id }}"
-          showEvent="mouseenter"
-          hideEvent="mouseleave"
-          [position]="{
-            my: 'center',
-            at: 'bottom',
-            offset: '0 10',
-          }"
-          [hideOnOutsideClick]="false"
-        >
-          <div *dxTemplate="let data = data of 'content'">Download</div>
-        </dx-tooltip>
-        <mep-altcha-status
-          *ngIf="isAltchaStatusVisible && mkc.data.id === selectedFileId"
-          [altchaStatusConfig]="altchaStatusConfig"
-        ></mep-altcha-status>
-      </div> -->
+        <div *dxTemplate="let mkc of 'issueTypes'">
+          <div class="issue-type">
+            <span class="issue-type-chips">{{ mkc.data.issueTypes[0] | fittingIssueTypes }}</span>
+            <span *ngIf="mkc.data.issueTypes.length > 1" id="issue-types-count-{{ mkc.data.id }}">
+              + {{ mkc.data.issueTypes.length - 1 }}
+            </span>
+          </div>
+          <dx-tooltip
+            target="#issue-types-count-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 10',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">{{ mkc.data.issueTypes | fittingIssueTypes }}</div>
+          </dx-tooltip>
+        </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="description"
+        dataType="string"
+        cssClass="truncate"
         caption="Description"
         alignment="left"
         [width]="200"
+        [allowHeaderFiltering]="false"
       >
       </dxi-column>
     </dx-data-grid>

@@ -15,4 +15,8 @@ export class FittingIssuesService {
   reportFittingIssue(formData: FormData): Observable<FormData> {
     return this.httpClient.post<FormData>(`${this.baseUri}/issueReports`, formData);
   }
+
+  getIssueReports(): Observable<void> {
+    return this.httpClient.get<void>(`${this.baseUri}/issueReports`);
+  }
 }
