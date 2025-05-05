@@ -1,13 +1,19 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
+import { FeatureFlags } from '../../hcui-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MenuDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  readonly quotesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.DEV_TruEst_Quotes);
+
+  constructor(
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
+  ) {}
 
   estimates(): Menu {
     return {
@@ -207,6 +213,17 @@ export class MenuDefinition {
     };
   }
 
+  quotes(): Menu {
+    return {
+      id: 'menuQuotes',
+      text: this.translocoService.translate('leftNavigation.quotes'),
+      link: '/estimate-closeout/quotes',
+      icon: 'icon-submenu.svg',
+      items: [],
+      dataProductId: 'quotesTab',
+    };
+  }
+
   finalPricing(): Menu {
     return {
       id: 'menuFinalPricing',
@@ -224,7 +241,9 @@ export class MenuDefinition {
       text: this.translocoService.translate('leftNavigation.closeout'),
       link: '/estimate-closeout',
       icon: 'icon-closeout.svg',
-      items: [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()],
+      items: !this.quotesEnabled() 
+      ? [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()] 
+      : [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.quotes(), this.finalPricing()],
       dataProductId: 'closeoutTab',
     };
   }

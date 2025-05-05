@@ -108,8 +108,13 @@ describe('LayersFacade', () => {
   });
 
   describe('constructor', () => {
-    it('should dispatch loadCompanyStyles action when initialized', async () => {
+    beforeEach(() => {
       jest.useFakeTimers();
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+    it('should dispatch loadCompanyStyles action when initialized', async () => {
       licenseAccountIdSignal.set('test');
       regionSignal.set('NL');
       companyStylesSignal.set([{ name: 'Electrical 1', id: 'style-id-1' } as Style]);
@@ -146,12 +151,9 @@ describe('LayersFacade', () => {
       await jest.runAllTimersAsync();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-
-      jest.useRealTimers();
     });
 
     it('should dispatch loadCompanyStyles action when initialized with empty layerTemplates', async () => {
-      jest.useFakeTimers();
       licenseAccountIdSignal.set('test');
       regionSignal.set('NL');
       companyStylesSignal.set([{ name: 'Electrical 1', id: 'style-id-1' } as Style]);
@@ -188,12 +190,9 @@ describe('LayersFacade', () => {
       await jest.runAllTimersAsync();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-
-      jest.useRealTimers();
     });
 
     it('should dispatch an action for each layer template to create', async () => {
-      jest.useFakeTimers();
       licenseAccountIdSignal.set('test');
       regionSignal.set('NL');
       companyStylesSignal.set([
@@ -248,12 +247,9 @@ describe('LayersFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplatesToCreate[1] })
       );
-
-      jest.useRealTimers();
     });
 
     it('should not dispatch createLayerTemplate action when customer already has templates created', async () => {
-      jest.useFakeTimers();
       licenseAccountIdSignal.set('test');
       regionSignal.set('NL');
       companyStylesSignal.set([{ name: 'Electrical 1', id: 'style-id-1' } as Style]);
@@ -310,12 +306,9 @@ describe('LayersFacade', () => {
       await jest.runAllTimersAsync();
 
       expect(mockStore.dispatch).not.toHaveBeenCalled();
-
-      jest.useRealTimers();
     });
 
     it('should not dispatch createLayerTemplate action when customer already has styles created', async () => {
-      jest.useFakeTimers();
       licenseAccountIdSignal.set('test');
       regionSignal.set('NL');
       companyStylesSignal.set([{ name: 'Custom User Style', id: 'style-id-custom' } as Style]);
@@ -361,12 +354,9 @@ describe('LayersFacade', () => {
       await jest.runAllTimersAsync();
 
       expect(mockStore.dispatch).not.toHaveBeenCalled();
-
-      jest.useRealTimers();
     });
 
     it('should filter out default, annotations & notes and annotaties en notities styles', async () => {
-      jest.useFakeTimers();
       licenseAccountIdSignal.set('test');
       regionSignal.set('NL');
       companyStylesSignal.set([
@@ -422,12 +412,9 @@ describe('LayersFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplatesToCreate[1] })
       );
-
-      jest.useRealTimers();
     });
 
     it('should not dispatch createLayerTemplate action when layerTemplates are already loaded', async () => {
-      jest.useFakeTimers();
       licenseAccountIdSignal.set('test');
       regionSignal.set('NL');
       companyStylesSignal.set([{ name: 'Electrical 1', id: 'style-id-1' } as Style]);
@@ -463,8 +450,6 @@ describe('LayersFacade', () => {
       await jest.runAllTimersAsync();
 
       expect(mockStore.dispatch).not.toHaveBeenCalled();
-
-      jest.useRealTimers();
     });
 
     it('should not dispatch createLayerTemplate action when layerTemplateSaveInProgress is true', async () => {
@@ -500,6 +485,7 @@ describe('LayersFacade', () => {
       jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
       TestBed.inject(LayersFacade);
+      await jest.runAllTimersAsync();
 
       expect(mockStore.dispatch).not.toHaveBeenCalled();
     });
@@ -513,6 +499,7 @@ describe('LayersFacade', () => {
       jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
       TestBed.inject(LayersFacade);
+      await jest.runAllTimersAsync();
 
       expect(mockStore.dispatch).not.toHaveBeenCalled();
     });
@@ -524,6 +511,7 @@ describe('LayersFacade', () => {
 
       const mockStore = TestBed.inject(Store);
       jest.spyOn(mockStore, 'dispatch').mockImplementation();
+      await jest.runAllTimersAsync();
 
       TestBed.inject(LayersFacade);
 
@@ -693,8 +681,15 @@ describe('LayersFacade', () => {
           name: 'Layer template',
         },
       ];
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(layersQuery.getLayerTemplates, mockLayerTemplates);
+
+      // Fix: Use select spy instead of overrideSelector which causes the TypeError
+      const mockStore = TestBed.inject(Store);
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
+        if (selector === layersQuery.getLayerTemplates) {
+          return of(mockLayerTemplates);
+        }
+        return EMPTY;
+      });
 
       const subject = TestBed.inject(LayersFacade);
 

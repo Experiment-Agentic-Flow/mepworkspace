@@ -3,9 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { RequestLicenseService } from './request-license.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
-import { MockModule } from 'ng-mocks';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { Vendorweb3dRequestLicenseFeatureModule } from '../vendorweb3d-request-license-feature.module';
 
 describe('RequestLicenseService', () => {
   let httpTestingController: HttpTestingController;
@@ -14,7 +12,7 @@ describe('RequestLicenseService', () => {
 
   const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MockModule(Vendorweb3dRequestLicenseFeatureModule)],
+      imports: [HttpClientTestingModule],
       providers: [
         RequestLicenseService,
         { provide: CONTENT_BASE_URI, useValue: baseUri },

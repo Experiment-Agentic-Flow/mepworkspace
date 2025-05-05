@@ -1,4 +1,4 @@
-@import '../../../../../../common/styles/common.styles.scss';
+@use '../../../../../../common/styles/common.styles.scss' as *;
 
 .details-container {
     display: flex;

@@ -1,3 +1,6 @@
+@use '../../core/colors.scss' as colors;
+@use '../../core/theme-variables.scss' as theme-variables;
+
 // The placeholder vendor-selector mixin used for input field placeholders
 @mixin placeholder {
   ::-webkit-input-placeholder {
@@ -15,7 +18,7 @@
 }
 
 @include placeholder {
-  color: $col_gray_3;
+  color: colors.$col_gray_3;
   font-size: 12px;
   font-style: italic;
 }
@@ -23,13 +26,13 @@
 // Form and form element styling
 form {
   label {
-    color: $col_gray_6;
+    color: colors.$col_gray_6;
     font-size: 10px;
-    margin-bottom: $space * 0.5;
+    margin-bottom: theme-variables.$space * 0.5;
   }
 
   & .form-row {
-    margin-bottom: $space * 3;
+    margin-bottom: theme-variables.$space * 3;
     padding: 0;
 
     & .btn {
@@ -41,53 +44,53 @@ form {
 //Input fields and associate labels/validation errors
 .form-control {
   border-radius: 0;
-  border: 1px solid $col_gray_1;
-  height: $space * 4;
-  padding-left: $space;
+  border: 1px solid colors.$col_gray_1;
+  height: theme-variables.$space * 4;
+  padding-left: theme-variables.$space;
 
   @include placeholder;
 
   &:focus {
-    color: $col_trimble_gray;
-    background-color: $col_white;
+    color: colors.$col_trimble_gray;
+    background-color: colors.$col_white;
     outline: 0;
     box-shadow: none;
-    border-bottom: 2px solid $col_blue_light;
+    border-bottom: 2px solid colors.$col_blue_light;
   }
 
   &:invalid {
-    color: $col_trimble_gray;
-    border: 1px solid $col_gray_1;
-    border-bottom: 2px solid $col_red;
+    color: colors.$col_trimble_gray;
+    border: 1px solid colors.$col_gray_1;
+    border-bottom: 2px solid colors.$col_red;
     background-image: none;
 
     &:focus {
-      color: $col_trimble_gray;
-      background-color: $col_white;
+      color: colors.$col_trimble_gray;
+      background-color: colors.$col_white;
       outline: 0;
       box-shadow: none;
-      border: 1px solid $col_gray_1;
-      border-bottom: 2px solid $col_red;
+      border: 1px solid colors.$col_gray_1;
+      border-bottom: 2px solid colors.$col_red;
     }
   }
 
   &:valid {
-    color: $col_trimble_gray;
-    border: 1px solid $col_gray_1;
+    color: colors.$col_trimble_gray;
+    border: 1px solid colors.$col_gray_1;
     background-image: none;
 
     &:focus {
-      color: $col_trimble_gray;
-      background-color: $col_white;
+      color: colors.$col_trimble_gray;
+      background-color: colors.$col_white;
       outline: 0;
       box-shadow: none;
-      border: 1px solid $col_gray_1;
-      border-bottom: 2px solid $col_blue_light;
+      border: 1px solid colors.$col_gray_1;
+      border-bottom: 2px solid colors.$col_blue_light;
     }
   }
 
   & ~ .invalid-feedback {
-    color: $col_red;
+    color: colors.$col_red;
     font-size: 10px;
     margin-bottom: 0px;
   }

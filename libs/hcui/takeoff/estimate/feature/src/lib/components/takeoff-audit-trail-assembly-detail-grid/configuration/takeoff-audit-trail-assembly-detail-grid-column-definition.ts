@@ -4,6 +4,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 
 @Injectable()
 export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
@@ -97,6 +98,18 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     allowSorting: false,
     allowFiltering: false,     
     calculateDisplayValue: this.countCalculateDisplayValue.bind(this),
+  });
+
+  source = createColumnOptions({
+    dataField: 'catalog',
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.source'),
+    customCellTemplate: {
+      templateName: 'sourceTemplate',
+      component: SourceCellTemplateComponent,
+    },
+    allowSorting: false,
+    allowFiltering: false,
+    width: 150,
   });
 
   countCalculateDisplayValue(lineItem) {

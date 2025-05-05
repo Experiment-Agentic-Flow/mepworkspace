@@ -1,0 +1,150 @@
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  padding: 12px 20px;
+  border-top: 1px solid $col_neutral_gray_1;
+  gap: 8px;
+}
+
+.report-fitting-issue-form {
+  .input-container {
+    margin: 0 20px;
+    label {
+      margin-bottom: 2px;
+      font-size: $font-size-12;
+      font-weight: $font-weight-bold;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: $neutral-prog-grey8;
+    }
+  }
+
+  .description {
+    ::ng-deep .dx-widget textarea {
+      color: $buildable-content-primary;
+    }
+    label {
+      margin-top: 14px;
+    }
+  }
+
+  .btn {
+    height: 40px;
+    background: $col_neutral_gray_10;
+    border-radius: 4px;
+    padding-left: 0;
+    padding-right: 0;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+
+    &.outlined {
+      background: white;
+      border: 1px solid $col_neutral_gray_10;
+      border-radius: 4px;
+      color: $col_neutral_gray_10;
+    }
+  }
+
+  .upload-button {
+    font-size: $font-size-12;
+    height: 32px;
+    margin-top: 6px;
+    line-height: 16px;
+  }
+
+  ::ng-deep {
+    .dx-button-has-text {
+      .dx-button-content {
+        padding: 8px;
+      }
+
+      .dx-icon {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .dx-button.dx-state-disabled {
+      background-color: $primary-prog-grey7 !important;
+    }
+  }
+}
+
+.fileuploader-container {
+  margin: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+
+  .fileuploader-text {
+    font-weight: $font-weight-semi-bold;
+  }
+
+  .selected-file {
+    height: 32px;
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 10px 15px;
+    border-radius: 20px;
+    background-color: $secondary-prog-grey0_5;
+    span {
+      font-weight: $font-weight-semi-bold;
+      max-width: 100px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    ::ng-deep .remove-file-button {
+      border-color: transparent;
+      background-color: transparent;
+      &.dx-button-has-icon .dx-button-content {
+        padding-inline-start: 0;
+        padding-inline-end: 0;
+      }
+    }
+  }
+}
+
+:host ::ng-deep {
+  .dx-placeholder::before {
+    color: $neutral-prog-grey4;
+    font-style: normal;
+  }
+
+  .dx-texteditor.dx-editor-outlined {
+    border: 1px solid $neutral-prog-grey6;
+    border-radius: 4px;
+  }
+
+  .dx-invalid.dx-texteditor {
+    border: 1px solid $red-prog-red;
+  }
+
+  .altcha {
+    bottom: 0 !important;
+    left: 0 !important;
+    top: auto !important;
+
+    .altcha-anchor-arrow {
+      left: 455px !important;
+    }
+  }
+
+  .dx-dropdowneditor-icon {
+    border: none;
+  }
+
+  .dx-checkbox-checked .dx-checkbox-icon {
+    color: $primaty-prog-white;
+  }
+}
