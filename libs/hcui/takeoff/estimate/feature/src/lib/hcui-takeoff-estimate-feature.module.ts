@@ -58,6 +58,7 @@ import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-dup
 import { TakeoffAuditTrailMasterDetailFactoryComponent } from './components/takeoff-audit-trail-master-detail-factory/takeoff-audit-trail-master-detail-factory.component';
 import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';
 import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeoff-audit-trail-typical-detail-grid/takeoff-audit-trail-typical-detail-grid.component';
+import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 
 @NgModule({
   imports: [
@@ -105,7 +106,8 @@ import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeof
     HcuiTakeoffRecommendedFeatureModule,
     TypicalDropdownComponent,
     TakeoffDuplicateMultipleItemsComponent,
-    WbsTagSelectCellTemplateComponent
+    WbsTagSelectCellTemplateComponent,
+    MepNoDataPlaceholderComponent
   ],
   declarations: [
     EstimateTakeoffComponent,

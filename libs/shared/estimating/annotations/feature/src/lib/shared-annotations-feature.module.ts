@@ -1,3 +1,4 @@
+import { CdkDrag, CdkDragHandle, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -56,6 +57,10 @@ import { featureScopeFactory } from './transloco.scope';
     ReactiveFormsModule,
     NgSelectModule,
     ScrollingModule,
+    CdkDrag,
+    CdkDragHandle,
+    CdkDropList,
+    CdkDragPreview,
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
     TranslocoModule,

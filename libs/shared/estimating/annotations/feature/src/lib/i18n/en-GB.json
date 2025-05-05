@@ -41,6 +41,7 @@
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
     "style": "Style",
+    "layer": "Layer",
     "highlighter": "Freehand Highlighter",
     "highlighterLine": "Line Highlighter",
     "pen": "Pen",
@@ -84,13 +85,9 @@
     "itemDescription": "Item Description",
     "enterDescription": "Enter description",
     "sourceName": "Source Name",
-    "enterSourceName": "Enter source name"
-  },
-  "sidebar": {
+    "enterSourceName": "Enter source name",
     "annotationDetails": "Annotation Details",
     "autoOpen": "Auto-open",
-    "apply": "Apply",
-    "close": "Close",
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line",

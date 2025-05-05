@@ -97,7 +97,6 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheFreehandHighlighterOnTheSameDrawing()
     {
       PointCoords[] deselectFreehandHighlighterCoords = { new(400, 400) };
-      PointCoords[] selectPastedFreehandHighlighterCoords = { new(330, 330) };
       PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
@@ -105,7 +104,6 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
       _waitHelper.PowerNap("medium");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedFreehandHighlighterCoords);
       _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "35", "40%");
     }
 

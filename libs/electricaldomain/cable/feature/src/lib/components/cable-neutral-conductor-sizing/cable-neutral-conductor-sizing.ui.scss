@@ -1,4 +1,4 @@
-@import '../cable-details/cable-details.component.scss';
+@use '../cable-details/cable-details.component.scss' as *;
 
 .neutral-size-container {
     display: flex;
