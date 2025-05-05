@@ -9,7 +9,7 @@
 </div>
 <div class="page-container">
   <div class="requisition-tabs-container position-relative">
-    <div class="tab-content">
+    <div class="tab-content" (scroll)="onScroll($event.target)">
       <ng-container *ngIf="!showSpinner && (requisitionItems$ | async)?.items?.length; else noData">
         <div class="items-header">
           Total Items: {{ (requisitionItems$ | async)?.totalItems || 0 }}

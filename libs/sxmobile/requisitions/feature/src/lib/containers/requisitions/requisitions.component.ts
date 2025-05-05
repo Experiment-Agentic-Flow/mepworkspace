@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import {  concat, concatMap, filter, from, map, mergeMap, Observable, of, Subject, take, takeUntil, tap } from 'rxjs';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Observable, of, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -17,6 +17,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   private tabChange$ = new Subject<void>();
   protected readonly RequisitionStatuses = RequisitionStatuses;
   showSpinner: boolean;
+  currentPage: number = 1;
   tabs = [
     {
       id: requisitionTabsConst.All.id,
@@ -46,13 +47,13 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   productImageLoadStateMap = {};
   projects: ProcurementProject[];
   totalItems: number = 0;
+  currentTab: string = RequisitionStatuses.All;
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
     private projectFacade: SxmobileProjectsFacade,
     private router: Router
   ) {
-    this.requisitionItems$ = this.requisitionsFacade.getRequisitionItems$;
   }
 
   ngOnInit() {
@@ -82,24 +83,37 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       this.activeTabId = tabId ?? requisitionTabsConst.All.id;
       this.setActiveTab(this.activeTabId);
       this.showSpinner = true;
-      this.loadRequisitionsHandler(this.activeTabId);
+      this.loadRequisitionsHandler();
     });
   }
 
-  
 
+  @HostListener('scroll', ['$event.target'])
+  onScroll(target: HTMLElement) {
+    if (this.isUserNearBottom(target) && !this.showSpinner) {
+      this.loadRequisitionsHandler();
+    }
+  }
+
+
+private isUserNearBottom(target: HTMLElement): boolean {
+  const threshold = 150;
+  const position = target.scrollTop + target.clientHeight; // <- Measure position differently
+  const height = target.scrollHeight; // <- Measure height differently
+  return position > height - threshold;
+}
 
   onTabChange(event: any) {
 
-    if(this.activeTabId !== event.detail) {
-      this.totalItems = 0;
+    if (this.activeTabId !== event.detail) {
+      // Complete the current tabChange$ subject to unsubscribe from previous observables
+      this.tabChange$.next();
 
+      this.totalItems = 0;
       this.setActiveTab(event.detail);
-  
       this.requisitionsFacade.setActiveTabId(event.detail);
       this.requisitionsFacade.resetRequisitionSummary();
       this.clearProductImageLoadStateMap();
-
     }
   }
 
@@ -111,47 +125,23 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   }
 
 
-  loadRequisitionsHandler(index: number) {
+  loadRequisitionsHandler() {
 
-    //when changing tabs, reset the requisition items and unsubscribe from existing observables
-    this.tabChange$.next();
-  
-    if (this.activeTabName === RequisitionStatuses.All) {
 
-        this.tabs.forEach((tab) => {
-          if (tab.label !== RequisitionStatuses.All) {
-            this.loadAllPagesForRequisitions(tab.label.toLowerCase());
-          }
-        })
-  
-    } else {
-      // Load a single status
-      this.loadAllPagesForRequisitions(this.activeTabName.toLowerCase())
-      
+    //is the users changes the tab, we need to begin from the first page
+    if(this.currentTab !== this.activeTabName) {
+      this.currentPage = 1;
+      this.currentTab = this.activeTabName;
     }
-  }
 
+    this.showSpinner = true;
+    this.requisitionsFacade.loadRequisitions(this.activeTabName as RequisitionStatuses, this.paginationDetails.pageSize, this.currentPage);
 
-  loadAllPagesForRequisitions(tabName: string){
-
-    this.getRequisitions(1, this.paginationDetails.pageSize, tabName).pipe(take(1)).subscribe((response) => {
-      console.log('response', response);
-      for (let pageIndex = 2; pageIndex <= response.totalPages; pageIndex++) {
-        this.getRequisitions(pageIndex, this.paginationDetails.pageSize, tabName).pipe(takeUntil(this.tabChange$)).subscribe();
-      }
-    });
-    
-  }
-
-
-  getRequisitions(pageNumber: number, pageSize: number, requisitionStatus: string): Observable<{ totalPages: number }>{
-    console.log('getRequisitions', requisitionStatus);
-    this.requisitionsFacade.loadRequisitions(requisitionStatus as RequisitionStatuses, pageSize, pageNumber);
-
-    return this.requisitionsFacade.getRequisitionItems$.pipe(
-        take(1), // Automatically unsubscribe after the first emission
-         map((response) => ({ totalPages: response?.totalPages || 0 }))
-       );
+    this.requisitionsFacade.isRequisitionsLoadSuccess$.pipe(take(1), withLatestFrom(this.requisitionsFacade.getRequisitionItems$)).subscribe(([response, requisitionItems]) => {
+      this.showSpinner = false;
+      this.currentPage++;
+      this.requisitionItems$ = of(requisitionItems);
+    })
   }
 
   onItemClick(requisitionId: string) {
