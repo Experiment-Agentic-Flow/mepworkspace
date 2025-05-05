@@ -1053,7 +1053,7 @@ describe('TakeoffCalculatorComponent', () => {
 
       component.allFormulas = [formula1, formula2];
       
-      component.formulaSelectSearchProvider.setItems(component.allFormulas, true);
+      component.formulaSelectSearchProvider.setItems(component.allFormulas, false);
 
       let selected = new SuggestionSelection();
       component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
