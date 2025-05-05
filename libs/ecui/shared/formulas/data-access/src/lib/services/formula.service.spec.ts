@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { FormulaService } from './formula.service';
 import { FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
