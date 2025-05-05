@@ -1,0 +1,38 @@
+@use 'trimbleThemes/theme.scss' as *;
+@use 'variables.scss' as *;
+
+$margin: 24px;
+
+.page-header {
+  height: 60px;
+  background: $blue_dark;
+}
+
+.container-wrapper {
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-text-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.trimble-logo {
+  margin-right: $margin;
+}
+
+.header-text {
+  margin-left: $margin;
+  font-size: $font-size-18;
+  line-height: 27px;
+  color: $white;
+}
+
+.vertical-divider {
+  width: 1px;
+  height: 16px;
+  border-right: 1px solid $white;
+}

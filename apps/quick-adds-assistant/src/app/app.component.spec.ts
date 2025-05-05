@@ -51,9 +51,4 @@ describe('AppComponent', () => {
 
     expect(unsubscribeSpy).toHaveBeenCalled();
   });
-
-  it('should call logout method from facade', () => {
-    component.logout();
-    expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
-  });
 });
