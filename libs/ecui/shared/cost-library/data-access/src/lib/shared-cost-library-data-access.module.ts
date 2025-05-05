@@ -19,7 +19,7 @@ import {
 } from './+state/costlibraries/costlibraries.reducer';
 import { CostLibrariesEffects } from './+state/costlibraries/costlibraries.effects';
 import { CostLibrariesFacade } from './+state/costlibraries/costlibraries.facade';
-import { CostLibraryConfig } from './config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { HttpClientModule } from '@angular/common/http';
 
 @NgModule({
