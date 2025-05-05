@@ -2,6 +2,7 @@
   <div id="drawing-tabs-container">
     <mep-drawing-tab
       #drawingTab
+      data-product-id="currentDrawingCanvasDropdown"
       [selectedDrawing]="activeDrawing"
       (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
@@ -24,15 +25,6 @@
     >
     </mep-main-graphical-takeoff-toolbar>
   </div>
-
-  <mep-annotation-properties
-    *ngIf="isAnnotationPropertiesVisible"
-    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && enableAddersElevation()"
-    [showPointText]="showPointText$ | async"
-    [isIsometric]="isIsometric"
-    [customPanel]="customAnnotationPropertiesPanel"
-  >
-  </mep-annotation-properties>
 
   <mep-canvas-layout
     [leftPanelTitle]="leftCanvasPanelTitleText()"
@@ -67,6 +59,10 @@
       *ngTemplateOutlet="rightCanvasPanelData()?.templateRef"
       ngProjectAs="[rightCanvasPanel]"
     ></ng-container>
+    <ng-container
+      *ngTemplateOutlet="rightCanvasPanelData()?.headerTemplateRef"
+      ngProjectAs="[rightCanvasPanelHeader]"
+    ></ng-container>
 
     <mep-found-scale-ai-notification [activeDrawing]="activeDrawing"> </mep-found-scale-ai-notification>
 
@@ -89,10 +85,7 @@
       <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
     </div>
 
-    <div
-      id="annotation-flyout-container"
-      [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''"
-    >
+    <div id="annotation-flyout-container">
       <mep-annotation-flyout></mep-annotation-flyout>
     </div>
 
@@ -146,6 +139,14 @@
 -->
 <ng-container>
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()"></mep-gt-keyboard-shortcuts>
+
+  <mep-annotation-properties
+    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && enableAddersElevation()"
+    [showPointText]="showPointText$ | async"
+    [isIsometric]="isIsometric"
+    [customPanel]="customAnnotationPropertiesPanel"
+  >
+  </mep-annotation-properties>
 
   <ng-template #manageLayersPanelTemplate>
     <mep-manage-annotation-layer></mep-manage-annotation-layer>

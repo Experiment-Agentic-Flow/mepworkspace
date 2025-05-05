@@ -1,4 +1,4 @@
-@import '../../../../../../common/styles/common.styles.scss';
+@use '../../../../../../common/styles/common.styles.scss' as *;
 
 .selection-filter-title {
     color: var(--Primary-Palette-Trimble-Gray, #252A2E);

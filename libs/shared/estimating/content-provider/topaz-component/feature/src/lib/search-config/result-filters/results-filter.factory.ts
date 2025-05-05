@@ -1,14 +1,21 @@
-import { Inject, Injectable } from '@angular/core';
+import { Inject, Injectable, Signal } from '@angular/core';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../topaz-component-flags';
 
 @Injectable({ providedIn: 'root' })
 export class ResultFilterFactory {
   translationScope: ProviderScope | undefined;
-  constructor(private translocoService: TranslocoService, @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]) {
+  readonly newTopazResultsFilterEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_FilterTopazResults);
+  constructor(
+    private translocoService: TranslocoService, 
+    private featureFlagsApi: FeatureFlagsApi,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+  ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
@@ -19,8 +26,14 @@ export class ResultFilterFactory {
       case TopazComponentProvider.ElectricalNA:
       case TopazComponentProvider.MechanicalNA:
       case TopazComponentProvider.UK:
-      case TopazComponentProvider.NA:
-        return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName', 'installType']);
+      case TopazComponentProvider.NA:{
+        if (this.newTopazResultsFilterEnabled()) {
+          return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName', 'installType', 'material', 'color', 'finish']);
+        }
+        else {
+          return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName', 'installType']);
+        }
+      }
       default:
         throw new Error(`No configured result filters for the specified provider: ${provider}`);
     }

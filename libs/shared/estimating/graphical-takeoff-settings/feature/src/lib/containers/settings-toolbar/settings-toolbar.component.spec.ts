@@ -20,8 +20,8 @@ describe('SettingsToolbarComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         DevextremeTestDoublesModule,
@@ -34,16 +34,16 @@ describe('SettingsToolbarComponent', () => {
     {
       name: 'canvasSettings.userSettings',
       links: [
-        { template: 'takeoff', name: 'takeoff' },
-        { template: 'scales', name: 'scales' },
+        { template: 'takeoff', name: 'takeoff', dataProductId: 'userSettingsTakeoffLink' },
+        { template: 'scales', name: 'scales', dataProductId: 'userSettingsScalesLink' },
       ],
     },
     {
       name: 'canvasSettings.companySettings',
       links: [
-        { template: 'takeoff', name: 'takeoff' },
-        { template: 'scales', name: 'scales' },
-        { template: 'styles', name: 'styles' },
+        { template: 'takeoff', name: 'takeoff', dataProductId: 'companySettingsTakeoffLink' },
+        { template: 'scales', name: 'scales', dataProductId: 'companySettingsScalesLink' },
+        { template: 'styles', name: 'styles', dataProductId: 'companySettingsStylesLink' },
       ],
     },
   ];

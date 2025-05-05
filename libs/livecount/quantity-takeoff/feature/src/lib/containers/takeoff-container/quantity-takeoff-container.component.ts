@@ -20,7 +20,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
@@ -51,7 +51,6 @@ export class TakeoffContainerComponent implements OnInit {
   private activeQuantityTakeoffId: string;
   isAnnotationTypeChanged: boolean;
   quantitiesResolvedWithAnnotation = false;
-  show3DViewer = true;
   selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   showIframeHider: boolean;
   showBottomPanel$ = this.autocountFacade.activeContextRequiresCanvas$.pipe(
@@ -59,8 +58,8 @@ export class TakeoffContainerComponent implements OnInit {
       return !autocountContextRequiresCanvas;
     })
   );
-  imageURL: string;
   newGridHeight: number;
+  show3DView: boolean;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -109,6 +108,10 @@ export class TakeoffContainerComponent implements OnInit {
         .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
           this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         });
+
+    this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
+      this.show3DView = show3DViewer;
+    });
   }
 
   ngOnInit(): void {
@@ -312,16 +315,7 @@ export class TakeoffContainerComponent implements OnInit {
 
   private set3DViewerStatus() {
     this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
-      this.show3DViewer = !isDrawingSelected;
-      this.getImageURL();
+      this.show3DView = !isDrawingSelected;
     });
-  }
-  floatingButtonClicked() {
-    this.show3DViewer = !this.show3DViewer;
-    this.getImageURL();
-  }
-
-  getImageURL() {
-    this.imageURL = this.show3DViewer ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
   }
 }

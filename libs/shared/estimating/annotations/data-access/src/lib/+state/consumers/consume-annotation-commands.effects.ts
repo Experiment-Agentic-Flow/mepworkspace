@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { StateService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -12,8 +11,7 @@ export class ConsumeAnnotationCommandsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private translocoService: TranslocoService,
-    private toastService: MepToastService,
-    private stateService: StateService
+    private toastService: MepToastService
   ) {}
 
   syncDeletedAnnotationGroups$ = createEffect(
@@ -79,7 +77,6 @@ export class ConsumeAnnotationCommandsEffects {
     return this.actions$.pipe(
       ofType(AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess),
       map((action) => {
-        this.stateService.notifyActiveAnnotationsUpdated();
         return AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload);
       })
     );

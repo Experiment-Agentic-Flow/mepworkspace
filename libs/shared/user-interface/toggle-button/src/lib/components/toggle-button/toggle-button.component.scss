@@ -1,5 +1,4 @@
-@import 'trimbleThemes/core/colors.scss';
-@import 'trimbleThemes/core/font.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .dx-field-value {
   display: flex;

@@ -7,13 +7,14 @@ import { UserAppSettingsLabEqDb } from './user-app-settings-lab-eq-db';
 import { UserAppSettingsApplication } from './user-app-settings-application';
 import { UserAppSettingsReprice } from './user-app-settings-reprice';
 import { UserAppChooseWbsItem } from './user-app-choose-wbs-item';
+import { UserAppSettingsEstimates } from './user-app-settings-estimates';
 
 export interface UserDataModelValue {
   labEqRateTablePage: UserAppSettingsLabEqRateTablePage;
   addItemsToEstimateBrowser: UserAppSettingsAddItemsToEstimateBrowser;
   views: UserAppSettingsViews;
   itemsOrAssembliesSelections: UserAppSettingsCostLibraryItemsOrAssemblies[];
-
+  estimates: UserAppSettingsEstimates;
   gridSettings: UserAppSettingsGridSettings;
   labEqDbTables: UserAppSettingsLabEqDb;
   application: UserAppSettingsApplication;

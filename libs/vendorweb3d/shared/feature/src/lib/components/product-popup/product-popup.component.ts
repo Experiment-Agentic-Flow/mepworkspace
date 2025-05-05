@@ -19,7 +19,7 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
-  DownloadService,
+  ChallengeService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
@@ -41,7 +41,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   toastConfig: ToastConfig;
   downloading: boolean;
   hideRoutePopup: boolean;
-  challenge: string;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
 
@@ -67,7 +66,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
     private licenseFacade: LicenseFacade,
-    private downloadService: DownloadService,
+    private challengeService: ChallengeService,
     private altchaVerificationService: AltchaVerificationService
   ) {}
 
@@ -78,7 +77,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToHideRoutePopup();
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
-    this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
       filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType),
       map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
@@ -108,7 +107,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
         this.popupService.switchPopup(true, PopupType.Guest);
       } else {
-        this.verifyCaptcha();
+        this.hideRoutePopupResolver(this.hideRoutePopup);
       }
     });
   }
@@ -137,12 +136,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
     const eventState = event?.detail?.state;
-    if (event?.detail?.state === AltchaState.VERIFIED) {
-      this.challenge = event.detail.payload;
-      this.hideRoutePopupResolver(this.hideRoutePopup);
+    if (eventState=== AltchaState.VERIFIED) {
+      this.fileDownloadService.challenge.next(event.detail.payload);
     }
 
-    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
       const element = this.altchaWidget.nativeElement;
       element.reset();
     }
@@ -179,7 +177,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([termsPopupType, guestTermsComplete]) => {
         if (guestTermsComplete && termsPopupType === PopupType.Product) {
-          this.verifyCaptcha();
+          this.hideRoutePopupResolver(this.hideRoutePopup);
         }
       });
   }
@@ -253,7 +251,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
-            this.challenge
+            this.altchaWidget
           );
         }
       });
@@ -317,12 +315,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       .subscribe((downloadState: DownloadState) => {
         this.downloading = downloadState.isDownloading;
       });
-  }
-
-  private verifyCaptcha(): void {
-    const element = this.altchaWidget.nativeElement;
-    this.altchaVerificationService.setAltchaStatusVisibility(true, DownloadScreenType.ProductPopup);
-    element.verify();
   }
 
   ngOnDestroy(): void {

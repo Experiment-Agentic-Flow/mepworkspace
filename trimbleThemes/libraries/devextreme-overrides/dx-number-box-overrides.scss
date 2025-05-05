@@ -1,38 +1,42 @@
+@use '../../core/colors.scss' as colors;
+@use '../../core/theme-variables.scss' as theme-variables;
+@use '../../core/font.scss' as font;
+
 :host ::ng-deep .dx-number-input {
   border-radius: 0;
   outline: none;
-  border: 1px solid $col_gray_1;
-  height: $spacing-05;
+  border: 1px solid colors.$col_gray_1;
+  height: theme-variables.$spacing-05;
 
   & div.dx-texteditor-container {
-    height: $spacing-05;
+    height: theme-variables.$spacing-05;
   }
 
   & div.dx-texteditor-input-container {
-    height: $spacing-05;
+    height: theme-variables.$spacing-05;
     width: 100%;
     & input {
-      height: $spacing-05;
-      min-height: $spacing-05;
+      height: theme-variables.$spacing-05;
+      min-height: theme-variables.$spacing-05;
       width: 100%;
       border-radius: 0px;
-      font-weight: $font-weight-regular;
-      font-size: $font-size-14;
-      color: $col_trimble_gray;
+      font-weight: font.$font-weight-regular;
+      font-size: font.$font-size-14;
+      color: colors.$col_trimble_gray;
     }
   }
 
   & div.dx-placeholder {
-    color: $col_gray_5;
-    font-size: $font-size-14;
-    font-style: $font-style-italic;
-    font-weight: $font-weight-regular;
+    color: colors.$col_gray_5;
+    font-size: font.$font-size-14;
+    font-style: font.$font-style-italic;
+    font-weight: font.$font-weight-regular;
   }
 }
 
 :host ::ng-deep .dx-number-input.dx-state-focused {
-  border: 1px solid $col_gray_1;
-  border-bottom: 2px solid $col_trimble_blue;
+  border: 1px solid colors.$col_gray_1;
+  border-bottom: 2px solid colors.$col_trimble_blue;
 }
 
 :host ::ng-deep .dx-number-input div.dx-placeholder::before {
@@ -40,5 +44,5 @@
 }
 
 :host ::ng-deep .dx-number-input.invalid {
-  border-bottom: 2px solid $col_red;
+  border-bottom: 2px solid colors.$col_red;
 }

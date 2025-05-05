@@ -1,5 +1,4 @@
-@import 'trimbleThemes/theme.scss';
-@import 'trimbleStyles/font.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host {
   width: 100%;

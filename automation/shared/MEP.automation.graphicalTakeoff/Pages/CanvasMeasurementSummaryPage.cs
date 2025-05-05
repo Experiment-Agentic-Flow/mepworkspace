@@ -1,19 +1,23 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class CanvasMeasurementSummaryPage : BasePageModel
   {
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
-    public CanvasMeasurementSummaryPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    public CanvasMeasurementSummaryPage(WebDriverManager WebDriverManager, WaitHelper waitHelper) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
+      _waitHelper = waitHelper;
     }
 
     #region By Locators
 
+    private By _byFindOnDrawing = By.XPath("//div[@class='dx-item-content dx-menu-item-content']/div[.='Find on drawing']");
     private By _byFirstRow = By.CssSelector("div[data-test-row='0']");
 
     private By _byAnnotationDescriptionText(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='annotationDescription']");
@@ -34,6 +38,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byLengthText(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='length']");
 
+    private By _byRow(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}']");
+
+    private By _bySelectedRowByRowIndex(int rowIndex) => By.CssSelector($"tr.dx-data-row[aria-selected='true'][aria-rowindex='{rowIndex}']");
+
     private By _byUom(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='uom']");
 
     private By _byUserName(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='userName']");
@@ -42,7 +50,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region Methods
 
+    public void ClickFindOnDrawing() => ActionsHelper.Click(_byFindOnDrawing);
+
+    public IWebElement GetRowByIndex(int rowIndex)
+    {
+      return _waitHelper.WaitUntilElementIsVisible(_byRow(rowIndex));
+    }
+
     public void IsInAppMeasurementSummaryVisible() => ActionsHelper.IsElementVisible(_byFirstRow);
+
+    public bool IsRowSelected(int rowIndex) => ActionsHelper.IsElementVisible(_bySelectedRowByRowIndex(rowIndex));
+
+    public void MoveToRowByIndex(int rowIndex) => ActionsHelper.MoveToElement(_byRow(rowIndex));
 
     public string ReturnAnnotationDescriptionValue(int rowIndex) => ActionsHelper.ReturnAttributeValue(_byAnnotationDescriptionText(rowIndex), "title");
 

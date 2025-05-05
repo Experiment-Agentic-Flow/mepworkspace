@@ -20,12 +20,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _annotationPropertiesSidePanel = By.Id("style-title");
+    private By _annotationPropertiesSidePanel = By.Id("style-sub-title");
     private By _byAdderValueField = By.CssSelector("[formcontrolname=\"editAdderOrElevationValue\"]");
     private By _byAnnotationAdderValues = By.CssSelector("div.annotation-details ul li");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
-    private By _byAnnotationDetailsSidePanel = By.Id("headerTitle");
+    private By _byAnnotationDetailsSidePanel = By.Id("rightCanvasPanelContent");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byAnnotationPropertiesHeaderText = By.Id("annotation-title");
@@ -38,7 +38,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
     private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
-    private By _byLayerDropdown = By.CssSelector("#annotationPropertiesSlider #layer-selector");
+    private By _byLayerDropdown = By.CssSelector("#rightCanvasPanelContent #layer-selector");
     private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
     private By _byLengthWithoutAdders = By.CssSelector("[class=\"annotation-details\"]");
     private By _byLineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Line')]//input");
@@ -70,15 +70,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byStyleDropdown = By.CssSelector("#annotationPropertiesSlider #style-selector");
+    private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] span:nth-of-type(2)");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
-    private By _byStyleHeaderText = By.Id("style-header");
+    private By _byStyleHeaderText = By.Id("style-sub-title");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
-    private By _byTransparency = By.CssSelector(".label-font");
+    private By _byTransparency = By.CssSelector("[data-test-id='annotationStyleTransparencyValue']");
     private By _byTransparencySlider = By.CssSelector("[formcontrolname=\"transparency\"]");
     private By _byUserName = By.CssSelector("#annotation-content > .annotation-details > .annotation-detail-value");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");

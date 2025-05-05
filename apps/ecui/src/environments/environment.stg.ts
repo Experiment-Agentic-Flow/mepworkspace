@@ -14,12 +14,12 @@ export const environment = {
   productId: 'd78c884b-4f40-421a-a542-6b36d7e13ba8',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  projectURI: 'https://stg-services.trimbleplatform.ninja/projects',
+  projectURI: 'https://stg-services.mepdevelopment.net/projects',
   costLibraryURI: 'https://stg-services.trimbleplatform.ninja/costlibraries',
   laborEquipDatabasesURI: 'https://stg-services.mepdevelopment.net/ratestable',
-  unitURI: 'https://stg-services.trimbleplatform.ninja/units',
+  unitURI: 'https://stg-services.mepdevelopment.net/units',
   wbsURI: 'https://stg-services.mepdevelopment.net/workbreakdowns',
-  formulaEngineURI: 'https://stg-services.trimbleplatform.ninja/formulas',
+  formulaEngineURI: 'https://stg-services.mepdevelopment.net/formulas',
   estimateTotalsURI: 'https://stg-services.trimbleplatform.ninja/estimatetotals',
   estimateItemURI: 'https://stg-services.trimbleplatform.ninja/constructestimateitem',
   get drawingCompareSettings() {
@@ -44,6 +44,7 @@ export const environment = {
   applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
+  mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
   features: {
     settings: true,
     craftTableAssemblyTakeoff: false,

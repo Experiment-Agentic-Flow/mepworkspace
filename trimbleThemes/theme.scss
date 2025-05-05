@@ -1,35 +1,35 @@
 // ONLY IMPORT FROM WITHIN TRIMBLE THEMES
 
-@import './core/theme-variables.scss';
-@import './core/trimble-icons.scss';
-@import './core/colors.scss';
-@import './core/font.scss';
-@import './core/mixins.scss';
-@import './core/inputs.scss';
-@import './core/buttons.scss';
-@import './core/forms.scss';
-@import './core/table.scss';
+@forward './core/theme-variables.scss';
+@forward './core/trimble-icons.scss';
+@forward './core/colors.scss';
+@forward './core/font.scss';
+@forward './core/mixins.scss';
+@forward './core/inputs.scss';
+@forward './core/buttons.scss';
+@forward './core/forms.scss';
+@forward './core/table.scss';
 
-@import './libraries/ngselect-overrides/ng-select-filterable.scss';
+@forward './libraries/ngselect-overrides/ng-select-filterable.scss';
 
-@import './libraries/devextreme-overrides/dx-datagrid-overrides.scss';
-@import './libraries/devextreme-overrides/dx-common-grid-overrides.scss';
-@import './libraries/devextreme-overrides/dx-compact-grid-overrides.scss';
-@import './libraries/devextreme-overrides/dx-list-grid-overrides.scss';
-@import './libraries/devextreme-overrides/dx-expanded-grid-overrides.scss';
-@import './libraries/devextreme-overrides/dx-context-menu-overrides.scss';
-@import './libraries/devextreme-overrides/dx-tooltip-overrides.scss';
-@import './libraries/devextreme-overrides/dx-date-box-overrides.scss';
-@import './libraries/devextreme-overrides/dx-number-box-overrides.scss';
-@import './libraries/devextreme-overrides/dx-compact-toolbar-overrides.scss';
-@import './libraries/devextreme-overrides/dx-toolbar-overrides.scss';
-@import './libraries/devextreme-overrides/dx-checkbox-overrides.scss';
-@import './libraries/devextreme-overrides/dx-toast-overrides.scss';
-@import './libraries/devextreme-overrides/dx-drag-and-drop-overrides.scss';
-@import './libraries/devextreme-overrides/dx-progress-bar-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-datagrid-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-common-grid-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-compact-grid-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-list-grid-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-expanded-grid-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-context-menu-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-tooltip-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-date-box-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-number-box-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-compact-toolbar-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-toolbar-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-checkbox-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-toast-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-drag-and-drop-overrides.scss';
+@forward './libraries/devextreme-overrides/dx-progress-bar-overrides.scss';
 
-@import './libraries/bootstrap-overrides/buttons.scss';
-@import './libraries/directives/mep-spinner.scss';
+@forward './libraries/bootstrap-overrides/buttons.scss';
+@forward './libraries/directives/mep-spinner.scss';
 
-@import '../assets/shared/icons/trimble-icons.scss';
-@import './libraries/flex-layout.scss';
+@forward '../assets/shared/icons/trimble-icons.scss';
+@forward './libraries/flex-layout.scss';

@@ -1,4 +1,4 @@
-@import 'ferguson-colors.scss';
+@use 'ferguson-colors.scss' as *;
 
 :host {
   min-height: 100vh;

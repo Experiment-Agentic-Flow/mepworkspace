@@ -1,4 +1,4 @@
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/core/colors.scss' as *;
 
 #resultsView {
   width: 100%;
@@ -11,6 +11,9 @@
 }
 
 ::ng-deep #resultsView .dx-datagrid {
+  td[role="columnheader"]{
+    padding-right: 7px;
+  }
   .dx-header-filter-indicator {
     display: inline-block;
     padding-top: 13px;
@@ -18,8 +21,23 @@
 
   .dx-column-indicators {
     padding-top: 13px;
-    float: left !important;
   }
+  .filter-indicator{
+    width: 12px;
+    height: 12px;
+    background-color: $col_trimble_brand_blue;
+    border-radius: 50%;   
+    float: right;
+    
+    color: white;
+    position: relative;
+    top: -6px;
+    left: -6px;
+  }
+}
+
+:host ::ng-deep #resultsView:not(.enable-custom-filter-panel) .dx-datagrid .dx-column-indicators {
+  float: left !important;
 }
 
 ::ng-deep .dx-header-filter-menu .dx-button {

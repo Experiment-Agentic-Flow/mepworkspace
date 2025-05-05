@@ -22,9 +22,7 @@ import { FeatureFlags } from '../../../../item-library-flags';
 export class ItemLibrarySearchConfigFactory {
   private translationScope: ProviderScope | undefined;
   private readonly ITEM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary';
-  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_MigrateLegacyItems
-  );
+
   private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_UserDefinedOrder
   );
@@ -88,9 +86,6 @@ export class ItemLibrarySearchConfigFactory {
   }
 
   private showSanitizedDataCellNotification = (cell: { data?: any; column?: Column }) => {
-    if (!this.featureMigrateLegacyItems()) {
-      return;
-    }
 
     if (Object.keys(cell.data.sanitizedProps || {}).length > 0) {
       const propertyName = cell.column.dataField.replace('itemProps.', '');

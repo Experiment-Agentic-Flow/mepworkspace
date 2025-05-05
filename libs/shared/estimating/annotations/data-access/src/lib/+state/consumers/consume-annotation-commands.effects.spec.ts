@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { StateService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   AnnotationGroup,
@@ -27,7 +26,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   let mepToastServiceStub: MepToastService;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
-  let stateService: StateService;
 
   beforeEach(() => {
     broadcastServiceStub = MockService(BroadcastService);
@@ -37,10 +35,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     spyOnAllFunctions(mepToastServiceStub);
 
     translocoServiceStub = MockService(TranslocoService);
-
-    stateService = MockService(StateService);
-    stateService.notifyActiveAnnotationsUpdated = jest.fn();
-    spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -57,7 +51,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: StateService, useValue: stateService },
         provideMockStore({}),
         provideMockActions(() => actions$),
       ],
@@ -182,7 +175,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
             order: 0,
           } as AnnotationGroup,
           crudOperation: CrudOperation.save,
-          actionType: ActionType.linkedViewUpdate,
+          actionType: ActionType.updateLinkedView,
         },
       ];
 
@@ -191,7 +184,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       });
 
       expect(effects.updateAnnotationGroupsUpdateTakeoffSagaSuccess$).toSatisfyOnFlush(() => {
-        expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalledTimes(1);
         expect(effects.updateAnnotationGroupsUpdateTakeoffSagaSuccess$).toBeObservable(
           hot('a', {
             a: AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(payload),

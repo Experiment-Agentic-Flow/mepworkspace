@@ -1,6 +1,6 @@
 import { InjectionToken, inject } from '@angular/core';
 import { PLATFORM_SERVICES_URI } from '@hcworkspace/shared/platform/tokens';
-import { SharedEstimatingDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Observable } from 'rxjs';
 
 export const DRAWINGS_BASE_URI = new InjectionToken<string>('DRAWINGS_BASE_URI', {
   providedIn: 'root',
@@ -77,3 +77,9 @@ export const VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE = new InjectionToken<st
 export const SHARED_ESTIMATING_DRAWINGS_CONFIG = new InjectionToken<SharedEstimatingDrawingsConfig>(
   'SHARED_ESTIMATING_DRAWINGS_CONFIG' 
 );
+
+export interface SharedEstimatingDrawingsConfig {
+  isNoDrawingRequired$: Observable<boolean>;
+  documentManagerRouteLink: string | undefined;
+  enableTrimbleConnectProjects$: Observable<boolean>;
+}
