@@ -862,10 +862,22 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         return { name: column.caption, id: column.name, type: PropertyType.Number };
       }
       else if (is3DProperty(column.dataField)) {
-        const item = this.activePropertiesList['activeProperties'].find((item) => this.createPropertyId(item.propertyName, item.pSetName) === column.dataField);
-        const activatedPropInfo = this.createPropertyInfoFromDef(item);
-        activatedPropInfo['isHidden'] = true;
-        return activatedPropInfo
+        let matchingProperty: any = null;
+        if (Array.isArray(this.activePropertiesList)) {
+          for (const propInfo of this.activePropertiesList) {
+            if (propInfo.activeProperties && Array.isArray(propInfo.activeProperties)) {
+              matchingProperty = propInfo.activeProperties.find(item => 
+                this.createPropertyId(item.propertyName, item.pSetName) === column.dataField
+              );
+              if (matchingProperty) break;
+            }
+          }
+        }
+        if (matchingProperty) {
+          const activatedPropInfo = this.createPropertyInfoFromDef(matchingProperty);
+          activatedPropInfo['isHidden'] = true;
+          return activatedPropInfo;
+        }
       }
       return { name: column.caption, id: column.name };
     });
