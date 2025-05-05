@@ -1,4 +1,4 @@
-@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+@use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 .frame-container {
   border-right: 0.01px solid #e7e7e7 !important;

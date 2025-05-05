@@ -47,10 +47,6 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
     this.store.dispatch(stopSignalRHub(hub));
   }
 
-  getTransactionId(): string {
-    return this.transactionIdSignal();
-  }
-
   updateTakeoffByScaleChange(newScale: Scale, drawingId: string, scaleMultiplierRatio: number) {
     return this.takeoffOrchestratorFacade.updateTakeoffByScaleChange({ newScale, drawingId, scaleMultiplierRatio });
   }

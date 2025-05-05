@@ -33,6 +33,12 @@ export const initialEstimatesState: EstimatesState = {
   estimateList: [],
   loaded: false,
   selectedId: null,
+  selectedEstimate: null,
+  deletedEstimateId: null,
+  createdEstimateId: null,
+  updated: null,
+  error: null,
+  isCanvasTabOpening: false
 };
 
 export function estimatesReducer(state: EstimatesState = initialEstimatesState, action: EstimatesAction): EstimatesState {
