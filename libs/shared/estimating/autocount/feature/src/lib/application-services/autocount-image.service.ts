@@ -8,29 +8,23 @@ import { ImageService } from '@hcworkspace/shared/utilities/image';
 export class AutocountImageService {
   constructor(private imageService: ImageService) {}
 
-  async generatePatternDataUrl(search: SearchResult, subSearchId?: string, rotation: number = 0): Promise<string> {
+  async generatePatternDataUrl(search: SearchResult, rotation: number = 0): Promise<string> {
     if (!search || !search.url || !search.matches || search.matches.length < 1) {
       return;
     }
 
-    const targetSearch = subSearchId ? search.subSearches.find((s) => s.searchId === subSearchId) : search;
-
-    if (targetSearch.matches.length < 1) {
-      return;
-    }
-
-    const match = targetSearch.matches.reduce((maxConfidenceMatch, currentMatch) => {
+    const match = search.matches.reduce((maxConfidenceMatch, currentMatch) => {
       return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
     });
 
     const area = <PatternSearchArea>{
-      patternWidth: targetSearch.isAutomated ? match.width : targetSearch.width,
-      patternHeight: targetSearch.isAutomated ? match.height : targetSearch.height,
+      patternWidth: search.isAutomated ? match.width : search.width,
+      patternHeight: search.isAutomated ? match.height : search.height,
       patternX: match.centerX,
       patternY: match.centerY,
     };
 
-    const imageUrls = await this.getCroppedImageDataURLs([area], targetSearch.url, 0, rotation);
+    const imageUrls = await this.getCroppedImageDataURLs([area], search.url, 0, rotation);
 
     return imageUrls[0];
   }
