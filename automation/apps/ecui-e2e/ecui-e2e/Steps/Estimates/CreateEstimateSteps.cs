@@ -35,7 +35,6 @@ namespace ecui_e2e.Steps.Estimates
     public void ThenAnEstimateIsCreated()
     {
       Assert.Equal("Test Estimate", _applicationHeaderPage.GetHeaderTitle());
-      _createEstimateHelper.DeleteAllEstimates();
     }
   }
 }
