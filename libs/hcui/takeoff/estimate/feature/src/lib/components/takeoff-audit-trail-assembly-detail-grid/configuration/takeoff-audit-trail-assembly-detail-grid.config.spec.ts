@@ -23,6 +23,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridConfig', () => {
       finish: { dataField: 'finish', name: 'finish'},
       length: { dataField: length, name: 'length' },
       count: { dataField: 'count', name: 'count' },
+      source: {dataField: 'catalog', name: 'source'},       
     };
 
     TestBed.configureTestingModule({
@@ -54,6 +55,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridConfig', () => {
       'finish',
       'length',
       'count',
+      'source',
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridConfig);
