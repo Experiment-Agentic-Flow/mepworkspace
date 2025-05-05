@@ -890,26 +890,30 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return result;
   }
 
-  updateFormulaSelect(formula: Formula, autoFormula: Formula) {
-    const isAutoFormula = Formula.isAutoFormulaId(formula.id);
-
-    if (this.takeoffCalculatorEstimateItem?.takeoffUnit) {
-      this.formulasForSelect = this.allFormulas.filter((formula) => this.canConvertUnits(formula.unit, this.takeoffCalculatorEstimateItem.takeoffUnit));
+  updateFormulaSelect(formula: Formula, autoFormula: Formula, isAssembly: boolean) {
+    if (isAssembly) {
+      this.formulasForSelect = [formula];
     } else {
-      this.formulasForSelect = [...this.allFormulas];
+      const isAutoFormula = Formula.isAutoFormulaId(formula.id);
+
+      if (this.takeoffCalculatorEstimateItem?.takeoffUnit) {
+        this.formulasForSelect = this.allFormulas.filter((formula) => this.canConvertUnits(formula.unit, this.takeoffCalculatorEstimateItem.takeoffUnit));
+      } else {
+        this.formulasForSelect = [...this.allFormulas];
+      }
+
+      this.formulasForSelect.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+
+      if (isAutoFormula) {
+        this.formulasForSelect.splice(0, 0, formula);    
+      } else {
+        this.formulasForSelect.splice(0, 0, autoFormula);    
+      }
+
+      const index = this.formulasForSelect.indexOf(formula);
+      if (index >= 0)
+        this.formulaDropListSelectedIndex = index;
     }
-
-    this.formulasForSelect.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
-
-    if (isAutoFormula) {
-      this.formulasForSelect.splice(0, 0, formula);    
-    } else {
-      this.formulasForSelect.splice(0, 0, autoFormula);    
-    }
-
-    const index = this.formulasForSelect.indexOf(formula);
-    if (index >= 0)
-      this.formulaDropListSelectedIndex = index;
 
     this.formulaSelectSearchProvider.setItems(this.formulasForSelect, true);    
   }
@@ -935,7 +939,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
             }
 
             if (formula) {
-              this.updateFormulaSelect(formula, this.createAutoFormulaFromEstItem(estimateItem));
+              this.updateFormulaSelect(formula, this.createAutoFormulaFromEstItem(estimateItem), estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember);
               this.initializeFromFormula(formula);
               this.passesLoaded(PassTable.loadPassesByNumber(estimateItem?.passesByNumber));
   
@@ -999,15 +1003,17 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       
       if (this.takeoffCalculatorEstimateItem) {
         this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
-        this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe(
-          (formulas) => {
-            this.checkAndCalculateQuantityResult(formulas, values);
-          },
-          (error) => {
-            this.takeoffCalculatorState.setErrorMessage(JSON.stringify(error));
-            this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-          }
-        );
+        this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe({
+          next:
+            (formulas) => {
+              this.checkAndCalculateQuantityResult(formulas, values);
+            },
+          error: 
+            (error) => {
+              this.takeoffCalculatorState.setErrorMessage(JSON.stringify(error));
+              this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+            }
+        });
       } else if (this.formula) {
         this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
         this.checkAndCalculateQuantityResult([this.formula], values);
@@ -1092,7 +1098,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (this.takeoffCalculatorEstimateItem.formulaId) {
       this.useSelectedFormula = this.takeoffCalculatorEstimateItem.formulaId === formula.id;
     } else {
-      this.useSelectedFormula = Formula.isAutoFormulaId(formula.id);
+      this.useSelectedFormula = !Formula.isAutoFormulaId(formula.id);
     }
 
     this.setFormula(formula);
@@ -1259,7 +1265,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     pass = this.passTable.currentPass;
 
-    if (!pass.formulaId || this.formulaId === pass.formulaId) {
+    if (pass.type === PassType.New)
+      this.setupTakeoffCalculatorOnEstimateItem(this.takeoffCalculatorEstimateItem);
+    else if (!pass.formulaId || this.formula?.id === pass.formulaId) {
       this.changedCurrentPass();
     } else {
       this.getFormulaForPass(pass.formulaId).subscribe((formula) => {
