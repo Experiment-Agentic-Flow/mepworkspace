@@ -6,15 +6,17 @@
     
         <div class="common-nav-list-item" style="padding: 16px 0px 0px 0px;">
             <!--Design Current-->
-            <div id="designCurrentBlock" class="modus-text-input">
+            <div id="designCurrentBlock" class="modus-text-input" style="width:170px;">
                 <div>
                     <label class="label-text-normal">{{t('load.loading.designCurrent')}} (A)</label>
-                    <mat-icon *ngIf="showDesignCurrentAdditionalInfo()" id="designCurrentAdditionalInfo" class="modus-icons help-icon"
-                        style="padding-left:8px;" matTooltip="{{loadingOptions!.current.additionalInfo}}"
-                        matTooltipClass="large-tooltip">help
-                    </mat-icon>
+                    @if (showDesignCurrentAdditionalInfo()) {
+                        <mat-icon id="designCurrentAdditionalInfo" class="modus-icons help-icon"
+                            style="padding-left:8px;" matTooltip="{{loadingOptions!.current.additionalInfo}}"
+                            matTooltipClass="large-tooltip">help
+                        </mat-icon>
+                    }
                 </div>
-                <div class="input-container medium" [ngClass]="{'error' : !isValidDesignCurrent }">
+                <div class="input-container medium" [class.error]="!isValidDesignCurrent">
 
                     <input id="designCurrentA" 
                         name="{{designCurrentInputName}}" 
@@ -34,11 +36,9 @@
             </div>
     
             <!--True Power-->
-            <div id="truePowerBlock" class="modus-text-input" [ngClass]="{'disabled': !hasVoltage()}">
-                <div>
-                    <label class="label-text-normal">{{t('load.loading.truePower')}} (W)</label>
-                </div>
-                <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower && hasVoltage()}">
+            <div id="truePowerBlock" class="modus-text-input" style="width:170px;" [class.disabled]="!hasVoltage()">
+                <label class="label-text-normal">{{t('load.loading.truePower')}} (W)</label>
+                <div class="input-container medium" [class.error]="!isValidTruePower && hasVoltage()">
 
                     <input id="truePower" 
                         name="{{truePowerInputName}}" 
@@ -59,10 +59,8 @@
     
             <!--Power Factor-->
             <div class="modus-text-input" style="width:170px;">
-                <div>
-                    <label class="label-text-normal">{{t('load.loading.powerFactor')}}</label>
-                </div>
-                <div class="input-container medium" [ngClass]="{'error' : !isValidPowerFactor }">
+                <label class="label-text-normal">{{t('load.loading.powerFactor')}}</label>
+                <div class="input-container medium" [class.error]="!isValidPowerFactor">
 
                     <input id="powerFactor" 
                         name="{{powerFactorInputName}}"
@@ -84,10 +82,8 @@
     
             <!--Third Harmonic-->
             <div class="modus-text-input" style="width:170px;">
-                <div>
-                    <label class="label-text-normal">{{t('load.loading.thirdHarmonic')}} (%)</label>
-                </div>
-                <div class="input-container medium" [ngClass]="{'error' : !isValidThirdHarmonic }">
+                <label class="label-text-normal">{{t('load.loading.thirdHarmonic')}} (%)</label>
+                <div class="input-container medium" [class.error]="!isValidThirdHarmonic">
 
                     <input id="thirdHarmonicPercentage" 
                         name="{{thirdHarmonicInputName}}" 

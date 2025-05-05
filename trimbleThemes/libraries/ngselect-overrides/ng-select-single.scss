@@ -1,4 +1,4 @@
-@import '../../core/colors.scss';
+@use '../../core/colors.scss' as colors;
 
 .ng-select.ng-select-single:not(.ignore-overrides){
 
@@ -6,8 +6,8 @@
         white-space: normal;
     
         &.ng-option-selected {
-            background-color: $col_white;
-            color: $col_blue;
+            background-color: colors.$col_white;
+            color: colors.$col_blue;
             font-weight: bold;
 
             &::before {
@@ -20,7 +20,7 @@
         }
 
         &.ng-option-marked:not(.ng-option-selected) {
-            background-color: $col_blue_pale_2;
+            background-color: colors.$col_blue_pale_2;
             font-weight: 600;
         }
     }

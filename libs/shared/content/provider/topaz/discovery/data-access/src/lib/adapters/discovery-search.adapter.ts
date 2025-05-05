@@ -96,7 +96,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         const resultFilters: Array<ResultFilterCategory> = response.items.map((item) => ({
           filterKey: item.identifier,
           filterTitle: this.resultFilters.find((field) => field.filterProperty === item.identifier).filterHeading,
-          filterItems: item.item.valueCounts
+          filterItems: !item.item.valueCounts ? [] : item.item.valueCounts
             .map((valueCount) =>
               item.identifier.toLocaleLowerCase() === 'componentname'
                 ? discoveryItemMapper.componentSize({ componentName: valueCount.value } as DiscoveryItemResponse)
