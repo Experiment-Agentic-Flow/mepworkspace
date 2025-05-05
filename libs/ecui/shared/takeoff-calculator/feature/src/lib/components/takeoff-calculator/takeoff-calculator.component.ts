@@ -915,7 +915,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         this.formulaDropListSelectedIndex = index;
     }
 
-    this.formulaSelectSearchProvider.setItems(this.formulasForSelect, true);    
+    this.formulaSelectSearchProvider.setItems(this.formulasForSelect, false);    
   }
 
   setupTakeoffCalculatorOnEstimateItem(estimateItem: EstimateItem) {
