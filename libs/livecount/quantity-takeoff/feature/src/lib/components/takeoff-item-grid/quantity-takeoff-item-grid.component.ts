@@ -16,10 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  QuantityTakeoffItem,
-  ConnectFilePsetDefinition,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -31,7 +28,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -304,19 +301,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
 
-    this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
-      if (models.length > 0) {
-        const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
-        this.quantityTakeoffService.getPsetDefinitions(uniqueConnectFileIds).subscribe((response) => {
-          let propertyInfoArray: PropertyInfo[] = [];
-          models.forEach((model) => {
-            propertyInfoArray = propertyInfoArray.concat(this.convertModelPSetToPropertyInfo(response, model));
-          });
-
-          this.inactiveColumnsList = propertyInfoArray;
-        });
-      }
-    });
+    this.modelsFacade.models$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((models) => models.length > 0),
+        switchMap((models) => {
+          const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
+          return this.quantityTakeoffService
+            .getPsetDefinitions(uniqueConnectFileIds)
+            .pipe(map((response) => ({ models, response })));
+        })
+      )
+      .subscribe(({ models, response }) => {
+        this.inactiveColumnsList = models.reduce(
+          (propertyInfoArray, model) => [
+            ...propertyInfoArray,
+            ...this.convertModelPSetDefinitionsToPropertyInfos(response, model),
+          ],
+          []
+        );
+      });
   }
 
   ngOnDestroy() {
@@ -874,31 +878,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.isOnlyRemainingElement = event;
   }
 
-  convertModelPSetToPropertyInfo(psetDefinitionsResponse: ConnectFilePsetDefinition[], model: Model3D): PropertyInfo[] {
-    if (!psetDefinitionsResponse || !psetDefinitionsResponse.length || !model) {
+  convertModelPSetDefinitionsToPropertyInfos(
+    psetDefinitionsResponse: ConnectFilePsetDefinition[],
+    model: Model3D
+  ): PropertyInfo[] {
+    if (!psetDefinitionsResponse?.length || !model) {
       return [];
     }
-    const properties3D: PropertyInfo[] = [];
     const connectFileId = String(model.connectFileId);
-    const modelId = model.id;
-    const modelName = model.name;
-
     const psetDefinitionsForModel = psetDefinitionsResponse.find((psetDef) => psetDef.connectFileId === connectFileId);
 
-    if (psetDefinitionsForModel && psetDefinitionsForModel.pSetDefinitions) {
-      psetDefinitionsForModel.pSetDefinitions.forEach((def) => {
-        const id = `${modelId},${def.propertyName},${def.pSetName}`;
-        properties3D.push({
-          id: id,
-          name: def.propertyName,
-          setName: def.pSetName,
-          type: def.propertyType,
-          modelName: modelName,
-        });
-      });
+    if (!psetDefinitionsForModel?.pSetDefinitions?.length) {
+      return [];
     }
 
-    return properties3D;
+    return psetDefinitionsForModel.pSetDefinitions.map((def) => ({
+      id: `${model.id}_${def.propertyName},${def.pSetName}`,
+      name: def.propertyName,
+      setName: def.pSetName,
+      type: def.propertyType,
+      modelName: model.name,
+    }));
   }
 
   getViewToggleButtonImage(): string {
