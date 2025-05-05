@@ -1,20 +1,20 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY, of } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
-import { StateService } from '@hcworkspace/takeoff/estimate/feature';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
-import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
-import { By } from '@angular/platform-browser';
-import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
-import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { StateService } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
+import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
+import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -37,8 +37,8 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const typicalsApiStub: TypicalsApi = {
-    editTypicalSuccess$:EMPTY,
-    addItemsToTypicalSuccess$:EMPTY,
+    editTypicalSuccess$: EMPTY,
+    addItemsToTypicalSuccess$: EMPTY,
     get isTypicalSuccessfullyCreated$() {
       return of(false);
     },
@@ -50,19 +50,21 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     getTypicalDefinition() {},
     resetTypical() {},
-    getTypicalRowDetails() {return EMPTY},
+    getTypicalRowDetails() {
+      return EMPTY;
+    },
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{
-    disconnectTakeoffHub(estimateId, userId) {},
-    createTakeoffHubConnection(estimateId, userId) {},
+    disconnectTakeoffHub(estimateId, userId, transactionId) {},
+    createTakeoffHubConnection(estimateId, userId, transactionId) {},
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
     getDataSourceConfiguration() {},
   };
 
-  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
 
@@ -329,11 +331,12 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
   });
 
-  it('should call createTakeoffHubConnection with the selectedEstimateId and userId when is not a graphical takeoff', () => {
+  it('should call createTakeoffHubConnection with the selectedEstimateI, userId and transactionId when is not a graphical takeoff', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
     const selectedEstimateId = 'estimate112';
     const userId = 'userId1';
+    const transactionId = 'transactionId1';
     jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
     jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of(userId));
 
@@ -342,9 +345,11 @@ describe('TakeoffAuditTrailComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
     component.hasGraphicalTakeoff = false;
+    component.transactionId = transactionId;
+
     fixture.detectChanges();
 
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
+    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId, transactionId);
     expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -365,11 +370,12 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('onDestroy', () => {
-    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when it is not a graphical takeoff', () => {
+    it('should call disconnectTakeoffHub with the selectedEstimateId, userId and transactionId when it is not a graphical takeoff', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       const selectedEstimateId = 'estimate112';
       const userId = 'userId1';
+      const transactionId = 'transactionId1';
       jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
       jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of(userId));
       const disconnectTakeoffHubSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
@@ -377,11 +383,12 @@ describe('TakeoffAuditTrailComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
       component.hasGraphicalTakeoff = false;
+      component.transactionId = transactionId;
       fixture.detectChanges();
 
       component.ngOnDestroy();
 
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId, transactionId);
       expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
     });
 

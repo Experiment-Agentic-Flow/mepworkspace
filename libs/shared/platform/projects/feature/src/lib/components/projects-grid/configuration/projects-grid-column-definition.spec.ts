@@ -108,7 +108,7 @@ describe('ProjectsGridColumnDefinition', () => {
         const definitions = TestBed.inject(ProjectsGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
-          if (key !== ('calculateDisplayValue' || 'calculateCellValue')) {
+          if (key !== 'calculateDisplayValue' && key !== 'calculateCellValue') {
             expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
           }
         });

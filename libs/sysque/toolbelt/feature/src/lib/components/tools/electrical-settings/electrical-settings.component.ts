@@ -6,7 +6,10 @@ import { ChangeDetectorRef, Component, EventEmitter, Inject, OnDestroy, OnInit, 
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
 import { Observable, Subject, Subscription, filter, take, takeUntil } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
-import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../../models/electrical-settings-information';
+import {
+  ElectricalSettingsInformation,
+  ElectricalSettingsObjectInformation,
+} from '../../../models/electrical-settings-information';
 import { ElectricalSettingsStatusChanges } from '../../../models/electrical-settings-return';
 import { ElectricalSettingsShortcuts } from '../../../models/electrical-settings-shortcuts';
 import {
@@ -23,7 +26,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-electrical-settings',
   templateUrl: './electrical-settings.component.html',
   styleUrls: ['./electrical-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -40,6 +43,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public isEnableTooltips: boolean;
   public isNominalSize: boolean;
   public isWorksharingAlerts: boolean;
+  public isConduitRunSelection: boolean;
   public isEditDeleteAddFitting: boolean;
   public imageDescriptionChanged: string;
   public alternateDescriptionChanged: string;
@@ -57,6 +61,8 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public isRevertButtonClicked: boolean = false;
   public dockedState = new SysqueElectricalState();
   public isAlertVisible = false;
+  public isConduitRunSelectionVisible = false;
+  public releaseVersion: string;
 
   public electricalShortcutsOptions$: Observable<ElectricalSettingsShortcuts>;
   public electricalSettingInformation$: Observable<ElectricalSettingsInformation>;
@@ -67,11 +73,12 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
   //#region Private properties
 
+  private state: SysqueElectricalState;
   private readonly closed$ = new Subject<void>();
   private alertHeight = 740;
   private nonAlertHeight = 650;
   private isSuccess = true;
-
+  
   //#endregion
 
   //#region HTML properties
@@ -80,31 +87,31 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     '',
     GlobalConstants.ModifierPlaceholder,
     GlobalConstants.KeyOnePlaceholder,
-    GlobalConstants.KeyTwoPlaceholder
+    GlobalConstants.KeyTwoPlaceholder,
   ];
   public imageDescription = [
     GlobalConstants.None,
     GlobalConstants.ImageFamilyName,
     GlobalConstants.ImageInstanceDescription,
-    GlobalConstants.ImageTypeDescription
+    GlobalConstants.ImageTypeDescription,
   ];
   public alternateDescription = [
     GlobalConstants.None,
     GlobalConstants.Both,
     GlobalConstants.DescriptionInstance,
-    GlobalConstants.DescriptionType
+    GlobalConstants.DescriptionType,
   ];
   public tabs = [
     {
       id: GlobalConstants.KeyboardShortcuts,
       active: true,
-      label: GlobalConstants.KeyboardShortcuts
+      label: GlobalConstants.KeyboardShortcuts,
     },
     {
       id: GlobalConstants.Preferences,
       label: GlobalConstants.Preferences,
-      active: false
-    }
+      active: false,
+    },
   ];
 
   //#endregion
@@ -158,6 +165,12 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       .subscribe((response) => {
         this.initializeShortcutsOptions(response.result);
       });
+
+    this.state = this.electricalSettingsFacade.getState();
+    this.releaseVersion = this.state.releaseVersion;
+    if(this.isVersionGreaterThan1201(this.releaseVersion)){
+      this.isConduitRunSelectionVisible = true;
+    }
   }
 
   /**
@@ -173,6 +186,30 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       this.electricalSettingChangesSub.unsubscribe();
     }
   }
+
+  /**
+  * Check if the release version is greater than 12.0.1
+  * @param version - the version string to check
+  * @returns - true if the version is greater than 12.0.1, otherwise false
+  */
+  public isVersionGreaterThan1201(version: string, target: string = '12.0.1'): boolean {
+    const [major, minor, patch] = version.split('.').map(Number);
+    const [targetMajor, targetMinor, targetPatch] = target.split('.').map(Number);
+
+    if (major > targetMajor) {
+      return true;
+    }
+
+    if (major === targetMajor && minor > targetMinor) {
+      return true;
+    }
+    if (major === targetMajor && minor === targetMinor && patch > targetPatch) {
+      return true;
+    }
+
+    return false;
+  }
+
 
   /**
    * Sets the modifier
@@ -191,7 +228,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
    */
   public setDefaultKeyOne(item: ElectricalSettingsShortcutInformation): string {
     item.defaultKey1 = item.key1;
-      return item.key1;
+    return item.key1;
   }
 
   /**
@@ -240,6 +277,13 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public onNominalSizeClick(): void {
     this.isNominalSize = !this.isNominalSize;
   }
+
+    /**
+   * This method is used to handle the conduit run selection change event
+   */
+    public onConduitRunSelectionClick(): void {
+      this.isConduitRunSelection = !this.isConduitRunSelection;
+    }
 
   /**
    * This method is used to handle the fitting rotation change event
@@ -353,6 +397,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       menuInfo: [],
       tooltips: false,
       worksharingNotification: false,
+      conduitRunSelection: false,
       editDeleteAddFitting: false,
       isNominalSize: false,
       imageDescription: '',
@@ -404,7 +449,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.acrylicSurfaceService.hide();
   }
 
-  //#region Private metehods
+  //#region Private methods
 
   /**
    * Save keyboard shortcuts
@@ -415,14 +460,14 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.validateSelectedValues();
 
     // If there are invalid elements, then return
-    if(this.invalidElements.length > 0) {
+    if (this.invalidElements.length > 0) {
       return;
     }
 
     // If there are no invalid elements, then apply the changes
     this.isSuccess = true;
     this.updateElectricalSettingsChanges(electricalSettingsChanges);
-    let count = 0
+    let count = 0;
     this.electricalSettingsFacade
       .getInvalidShortcuts(electricalSettingsChanges)
       .pipe(take(2))
@@ -463,6 +508,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     electricalSettingsChanges.imageDescription = this.imageDescriptionChanged;
     electricalSettingsChanges.rotationAngle = this.fittingRotation;
     electricalSettingsChanges.worksharingNotification = this.isWorksharingAlerts;
+    electricalSettingsChanges.conduitRunSelection = this.isConduitRunSelection;
     electricalSettingsChanges.isNominalSize = this.isNominalSize;
     this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
 
@@ -499,7 +545,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
           GlobalConstants.KeyCombinationAlreadyAssignedTo +
           response[item].applicationName.toLocaleLowerCase() +
           GlobalConstants.PleaseTryAnotherKeyCombination;
-          this.isSuccess = false;
+        this.isSuccess = false;
         break;
       }
       case ElectricalSettingsReturnCodes.KeyCombinationExistInRevit: {
@@ -569,13 +615,15 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
     // If there are more than one element with the same key combination, then return
     // because the key combination is still duplicated
-    if(duplicatedShortcuts.length !== 1) {
+    if (duplicatedShortcuts.length !== 1) {
       return;
     }
 
     // If there is only one element with the same key combination, then remove it from the invalid elements
     // because the key combination is not duplicated anymore
-    this.invalidElements = this.invalidElements.filter(element => element.element !== duplicatedShortcuts[0].optionMenu);
+    this.invalidElements = this.invalidElements.filter(
+      (element) => element.element !== duplicatedShortcuts[0].optionMenu
+    );
   }
 
   /**
@@ -702,6 +750,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     let result = response.result;
     this.isEnableTooltips = result.tooltips;
     this.isWorksharingAlerts = result.worksharingNotification;
+    this.isConduitRunSelection = result.conduitRunSelection;
     this.isEditDeleteAddFitting = result.editDeleteAddFitting;
     this.fittingRotation = result.rotationAngle;
     this.connectSize = result.connectSize;

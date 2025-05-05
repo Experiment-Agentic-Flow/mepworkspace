@@ -267,6 +267,7 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
@@ -553,6 +554,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingItemLibraryUtilModule,
     ReportsComponent,
     ManageTypicalsComponent,
+    SharedEstimatingUserInterfaceDirectivesModule,
   ],
   bootstrap: [AppComponent],
 })

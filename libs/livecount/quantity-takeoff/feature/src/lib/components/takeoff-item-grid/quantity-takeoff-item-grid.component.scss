@@ -1,5 +1,5 @@
-@import 'trimbleThemes/core/colors-legacy.scss';
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/core/colors-legacy.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
 
 .takeoff-item-grid-container {
   height: 100%;
@@ -81,5 +81,26 @@
   
   .dx-datagrid .dx-datagrid-headers {
     margin-top: 48px;
+  }
+}
+::ng-deep div#toggle3DViewButtonContainer {
+  padding-left: 30px;
+
+  .toggle-view-button {
+    &:hover {
+      background-color: transparent;
+    }
+    /* Active state (when being clicked) */
+    &:active,
+    &.dx-state-active,
+    &.dx-state-focused,
+    &:focus {
+      background-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  #toggle3DViewButton svg {
+    width: 96px;
   }
 }
