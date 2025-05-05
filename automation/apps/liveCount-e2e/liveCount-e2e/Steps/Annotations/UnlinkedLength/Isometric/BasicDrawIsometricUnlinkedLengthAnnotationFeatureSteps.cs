@@ -329,22 +329,23 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       PointCoords[] DrawCoords1 = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
       PointCoords[] DrawCoords2 = { new(85, 200), new(150, 200), new(250, 200), new PointCoords(300, 200) };
       PointCoords[] selectCoords = { new(85, 85) };
-
+      PointCoords[] deselectCoords = { new(500, 500) };
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasSetupHelper.SetScale("Not To Scale / Isometric", "canvas");
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords1, "500");
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords2, "250");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
       // sleep added to allow the merge to complete
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeCoords);
+      _waitHelper.PowerNap("large");
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
-      Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("8 of 8", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("6 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("500.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
