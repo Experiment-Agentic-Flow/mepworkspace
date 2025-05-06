@@ -360,5 +360,15 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _graphicalTakeOffHelper.CombineWindows();
     }
+
+    [Given("the estimator takeoff and commit a length based item with bends in Primary Drawing Window")]
+    public void GivenTheEstimatorTakeoffAndCommitALengthBasedItemWithBendsInPrimaryDrawingWindow()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInSplitWindow(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+    }
+
   }
 }
