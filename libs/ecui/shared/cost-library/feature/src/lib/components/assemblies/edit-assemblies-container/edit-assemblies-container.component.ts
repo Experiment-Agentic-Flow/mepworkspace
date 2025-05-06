@@ -43,7 +43,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   @ViewChild(TableComponent) tableComponent: TableComponent;
   @ViewChild('assemblyMemberDeleteConfirmModal') assemblyMemberDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('assemblyVariableDeleteConfirmModal') assemblyVariableDeleteConfirmModal: BsConfirmModalComponent;
-  @ViewChild("addMemberBrowserPopup") addMemberBrowserPopup: BsComponentModalComponent;
 
   @Input() assemblyToggleItem: AssemblyToggleItem;
   @Input() library: LibraryData;
@@ -64,7 +63,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   showEditVariablePanel: boolean;
   showCalculatorPanel = false;
   noAssemblyMembersSelected = true;
-  showingAddMemberBrowserPopup = false;
 
   public memberTypeTextMap: ValueToText[];
   //public variableTypeTextMap: ValueToText[];
@@ -335,28 +333,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   public translate(key: string): string {
     return this.translation.translate("costLibrary.createAssembly." + key);
   }
-
-  showAddMemberBrowserPopup() {
-    if (this.addMemberBrowserPopup) {
-      this.showingAddMemberBrowserPopup = true;
-      this.addMemberBrowserPopup.show();
-    }
-  }
-
-  closeAddMemberBrowserPopup(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
-    
-    this.showingAddMemberBrowserPopup = false;
-    if (this.addMemberBrowserPopup) {
-      // Hide it first or it'll cover busy spinner
-      this.addMemberBrowserPopup.hide();
-    }
-
-    if (confirmClicked && event?.takeoffItems?.length) {
-      const browserItem = event.takeoffItems[0];
-      this.onSetMemberItem(browserItem);
-    }
-  }
-
 
   addNewAssemblyMember() {
     this.assemblyMember = new AssemblyMember();

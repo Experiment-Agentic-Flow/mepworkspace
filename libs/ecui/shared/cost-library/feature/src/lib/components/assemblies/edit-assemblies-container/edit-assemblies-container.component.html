@@ -256,23 +256,3 @@
     [isBubbleErrorToolTip]="true"
   ></bs-confirm-modal>
 </div>
-
-<twineworkspace-bs-component-modal
-    #addMemberBrowserPopup
-    id="add-item-estimate-modal"
-    backgroundColor="#F3F3F7"
-    [class]="['h-100', 'p-4']"
-    [style]="{ width: '80%', left: '10%' }"
-  >
-    <twineworkspace-add-estimate-item
-      #addMemberBrowser
-      *ngIf="showingAddMemberBrowserPopup"
-      id="add-item-estimate"
-      [attributeWbsTypeIds]="attributeWbsTypeIds"
-      [singleSelectFromItemsOnly]="true"
-      [singleSelectOnlyTitle]="chooseItemDialogLabel"
-      [libraryId]="library.id"
-      (okClicked)="closeAddMemberBrowserPopup($event, true)"
-      (cancelClicked)="closeAddMemberBrowserPopup($event, false)"
-    ></twineworkspace-add-estimate-item>
-  </twineworkspace-bs-component-modal>
