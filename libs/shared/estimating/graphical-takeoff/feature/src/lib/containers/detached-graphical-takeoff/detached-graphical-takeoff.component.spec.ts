@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -54,8 +55,17 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let multiWindowService: MultiWindowService;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(async () => {
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal('userId');
+      },
+      userName$: of('userName'),
+    });
+    spyOnAllFunctions(authenticateApi);
+
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
     (annotationSerializer.ungroup as jest.Mock).mockReturnValue([]);
@@ -135,15 +145,16 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(ViewsPanelComponent),
       ],
       providers: [
-        { provide: StateService, useValue: stateService },
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
-        { provide: ToastService, useValue: toastService },
-        { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
+        { provide: MultiWindowService, useValue: multiWindowService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: ToastService, useValue: toastService },
       ],
     }).compileComponents();
   });
@@ -353,6 +364,17 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         { description: 'togglePolarOverride + uncount' } as KeyboardShortcutData,
         keyboardShortcutConfig.addToRun,
       ]);
+    });
+  });
+
+  describe('defaultUserSettings', () => {
+    it('should return default user settings', () => {
+      createComponent();
+
+      expect(component.defaultUserSettings).toEqual({
+        userId: 'userId',
+        userName: 'userName',
+      });
     });
   });
 });

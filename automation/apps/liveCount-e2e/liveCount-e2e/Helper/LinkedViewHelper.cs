@@ -89,9 +89,11 @@ namespace liveCount_e2e.Helper
     public void VerifyLinkedViewLinkText(PointCoords[] xyCoords, PointCoords[] xyCoords1, string linkedViewText)
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords1);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.IsDisplayedLinkedViewLinkText();
+      _waitHelper.PowerNap("large");
       Assert.Equal(linkedViewText, _graphicalTakeoffAnnotationPage.ReturnTextLinkedViewLinkText());
     }
   }

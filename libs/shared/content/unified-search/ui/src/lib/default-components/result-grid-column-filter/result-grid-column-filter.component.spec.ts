@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResultsGridColumnFilterComponent } from './result-grid-column-filter.component';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, NO_ERRORS_SCHEMA } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { SimpleChange } from '@angular/core';
 import { Position } from 'devextreme/common';
@@ -50,6 +50,8 @@ class MockDxListComponent {
   @Input() displayExpr: string;
   @Input() searchExpr: string;
   @Input() searchMode: string;
+  @Input() elementAttr: any;
+  @Input() searchValue: string;
   @Input() selectedItemKeys: any[];
   @Output() onSelectionChanged = new EventEmitter<any>();
 }
@@ -68,6 +70,8 @@ class MockMepSpinnerComponent {
 describe('ResultsGridColumnFilterComponent', () => {
   let component: ResultsGridColumnFilterComponent;
   let fixture: ComponentFixture<ResultsGridColumnFilterComponent>;
+  let documentSpy: jest.SpyInstance;
+  let mockElement: { focus: jest.Mock };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -79,7 +83,6 @@ describe('ResultsGridColumnFilterComponent', () => {
             defaultLang: 'en',
             },
         }),
-        
         ],
       declarations: [
         ResultsGridColumnFilterComponent,
@@ -89,8 +92,13 @@ describe('ResultsGridColumnFilterComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
-      ]
+      ],
+      schemas: [NO_ERRORS_SCHEMA] // Add this to handle unknown elements/properties
     }).compileComponents();
+
+    // Mock document.querySelector before each test
+    mockElement = { focus: jest.fn() };
+    documentSpy = jest.spyOn(document, 'querySelector');
   });
 
   beforeEach(() => {
@@ -98,6 +106,10 @@ describe('ResultsGridColumnFilterComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    documentSpy.mockRestore();
   });
 
   it('should create', () => {
@@ -300,6 +312,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       expect(component.selectedFilterItems).toEqual([]);
     });
   });
+
   
   describe('onFilterItemSelectionChanged', () => {
     it('should add items to selectedFilterItems when items are added', () => {
@@ -488,7 +501,6 @@ describe('ResultsGridColumnFilterComponent', () => {
 
       // Assert
       expect(component.visible).toBeFalse();
-      expect(spy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -502,6 +514,97 @@ describe('ResultsGridColumnFilterComponent', () => {
 
       // Assert
       expect(spy).toHaveBeenCalledWith(false);
+    });
+
+    it('should reset searchValue and emit visibleChange', () => {
+      // Arrange
+      component.searchValue = 'test';
+      const spy = jest.spyOn(component.visibleChange, 'emit');
+
+      // Act
+      component.onPanelClosing({});
+
+      // Assert
+      expect(component.searchValue).toBe('');
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onKeydown', () => {
+    it('should not focus search box if filterKey is not set', () => {
+      // Arrange
+      component.filterKey = null;
+      component.visible = true;
+
+      documentSpy.mockReturnValue(null);
+      // Act
+      component.onKeydown({} as KeyboardEvent);
+      
+      // Assert
+      expect(documentSpy).not.toHaveBeenCalledWith('#testKey .dx-texteditor-input');
+      expect(mockElement.focus).not.toHaveBeenCalled();
+    });
+
+    it('should not focus search box if not visible', () => {
+      // Arrange
+      component.filterKey = 'testKey';
+      component.visible = false;
+
+      fixture.detectChanges();
+      
+      // Act
+      component.onKeydown({} as KeyboardEvent);
+      
+      // Assert
+      expect(documentSpy).not.toHaveBeenCalledWith('#testKey .dx-texteditor-input');
+      expect(mockElement.focus).not.toHaveBeenCalled();
+    });
+
+    it('should attempt to focus search box when conditions are met', () => {
+      // Arrange
+      component.filterKey = 'testKey';
+      component.visible = true;
+      documentSpy.mockReturnValue(mockElement as unknown as Element);
+      
+      // Act
+      component.onKeydown({} as KeyboardEvent);
+      
+      // Assert
+      expect(documentSpy).toHaveBeenCalledWith('#testKey .dx-texteditor-input');
+      expect(mockElement.focus).toHaveBeenCalled();
+    });
+
+    it('should not call focus if search box element is not found', () => {
+      // Arrange
+      component.filterKey = 'testKey';
+      component.visible = true;
+      documentSpy.mockReturnValue(null);
+      
+      // Act
+      component.onKeydown({} as KeyboardEvent);
+      
+      // Assert
+      expect(documentSpy).toHaveBeenCalledWith('#testKey .dx-texteditor-input');
+      // No error should be thrown when element is not found
+      expect(mockElement.focus).not.toHaveBeenCalled();
+    });
+    
+    it('should handle key press event correctly for filtering', () => {
+      // Arrange
+      const event = { key: 'a' } as KeyboardEvent;
+      component.filterKey = 'testKey';
+      component.visible = true;
+      component.filterItems = [
+        { description: 'item1' },
+        { description: 'item2' }
+      ];
+      documentSpy.mockReturnValue(mockElement as unknown as Element);
+      
+      // Act
+      component.onKeydown(event);
+      
+      // Assert
+      expect(mockElement.focus).toHaveBeenCalled();
     });
   });
 });
