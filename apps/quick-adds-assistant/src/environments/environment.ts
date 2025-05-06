@@ -3,21 +3,21 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
-  applicationId: 'quickaddsassistant',
+  applicationId: 'quick-adds-assistant',
   applicationName: 'QuickAddsAssistant',
   aptrinsicKey: 'AP-BG5ZNKRFUZHX-2-3',
   clientIdQ: '&client_id=',
-  consumerKey: '52f2b230-d317-4ef2-9870-e864d2945161',
+  consumerKey: '61151e66-c13d-49a9-ad12-8a49b4113269',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-3D-FERG-C-SU', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [null],
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  productId: '99a0e847-f582-4354-854a-f56cef8d16b5',
+  productId: '0eeb69b1-4d22-465c-817c-15d067551c0d',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_quick-adds-assistant_local&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_quickaddsassistant_local&response_type=code&redirect_uri=',
   type: 'dev',
   features: {
     showBreadcrumbs: false,
