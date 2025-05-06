@@ -84,7 +84,6 @@ describe('WbsNodesResolverService', () => {
   });
 
   it('should not load the nodes if customerForest is null', () => {
-    const stateService: StateService = TestBed.inject(StateService);
     jest.spyOn(wbsApi, 'customerForestId$', 'get').mockReturnValue(of(null));
 
     const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
