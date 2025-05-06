@@ -1,11 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { AuthenticateApiService } from './authenticate-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
-import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { MockService } from 'ng-mocks';
+import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
+import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
 import { SessionToken } from '../models/session-token.model';
+import { AuthenticateApiService } from './authenticate-api.service';
 
 describe('AuthenticateApiService', () => {
   let service: AuthenticateApiService;
@@ -13,17 +14,17 @@ describe('AuthenticateApiService', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
 
   beforeEach(() => {
-    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      userEmail: signal('user-email'),
+    });
 
     TestBed.configureTestingModule({
       providers: [
-        AuthenticateApiService, 
+        AuthenticateApiService,
         provideMockStore({}),
-        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade }
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
       ],
     });
-
-
   });
 
   afterEach(() => {
@@ -38,7 +39,7 @@ describe('AuthenticateApiService', () => {
 
   describe('getUserId$', () => {
     it('should provide the user id', () => {
-      let expectedUserId ='user-id';
+      let expectedUserId = 'user-id';
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(mepAuthenticateQuery.getUserId, expectedUserId);
 
@@ -52,7 +53,7 @@ describe('AuthenticateApiService', () => {
 
   describe('accessToken$', () => {
     it('should provide the accessToken', () => {
-      let expectedToken ='expectedToken';
+      let expectedToken = 'expectedToken';
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(mepAuthenticateQuery.getAccessToken, expectedToken);
 
@@ -66,7 +67,7 @@ describe('AuthenticateApiService', () => {
 
   describe('userName$', () => {
     it('should provide the user name', () => {
-      let expectedUserName ='user-name';
+      let expectedUserName = 'user-name';
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(mepAuthenticateQuery.getUserName, expectedUserName);
 
@@ -116,26 +117,35 @@ describe('AuthenticateApiService', () => {
       jest.spyOn(mepAuthenticateFacade, 'deleteSession');
 
       const subject = TestBed.inject(AuthenticateApiService);
-     
+
       subject.deleteSession();
 
       expect(mepAuthenticateFacade.deleteSession).toHaveBeenCalled();
     });
   });
 
-  
   describe('logout', () => {
     it('should call logout on the facade', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       jest.spyOn(mepAuthenticateFacade, 'logout');
 
       const subject = TestBed.inject(AuthenticateApiService);
-     
+
       subject.logout();
 
       expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
     });
   });
 
+  describe('userEmail', () => {
+    it('should provide the user email', () => {
+      const expectedUserEmail = 'user-email';
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      jest.spyOn(mepAuthenticateFacade, 'userEmail').mockImplementation(signal(expectedUserEmail));
 
+      const subject = TestBed.inject(AuthenticateApiService);
+
+      expect(subject.userEmail()).toEqual(expectedUserEmail);
+    });
+  });
 });

@@ -1,4 +1,8 @@
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -53,6 +57,7 @@ export const updateLineItemByChangingAnnotationGroup = createAction(
   (payload: {
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    actionType: ActionType;
   }) => ({ payload })
 );
 
@@ -107,7 +112,5 @@ export const SplitWindowActions = {
   setIsWindowDrawingLoaded,
   setIsWindowDrawingDisabled,
   selectAnnotationByEstimateLineItemId,
-  updateTakeoffByScaleChange
+  updateTakeoffByScaleChange,
 };
-
-

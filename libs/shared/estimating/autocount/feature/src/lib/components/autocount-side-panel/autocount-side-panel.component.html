@@ -19,37 +19,58 @@
       </div>
     </div>
   }
+
   <div class="panel-content-list" [ngStyle]="{ 'padding-bottom.px': enableAISymbolSuggestion ? 56 : 0 }">
     @if (automatedSearchResults().length > 0) {
-      <div class="search-results-category">
-        <div class="search-results-category-description">
-          {{ t('AISymbolRecognition') }}<span class="beta-title">{{ t('beta') }}</span>
+      @for (searchGroup of automatedSearchResults(); track $index) {
+        <div class="search-results-category">
+          <div class="search-results-category-description">
+            {{ searchGroup.categoryLabel }}
+            <span class="automated-search-icon">
+              <i class="modus-icons" aria-hidden="true">stars</i>
+            </span>
+            <span class="beta-title">{{ t('beta') }}</span>
+          </div>
+          <ng-container
+            *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: searchGroup.searches }"
+          ></ng-container>
         </div>
-        <ng-container
-          *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: automatedSearchResults() }"
-        ></ng-container>
-      </div>
+      }
     }
     @if (customSearchResults().length > 0) {
       <div [ngClass]="{ 'search-results-category': automatedSearchResults().length > 0 }">
         @if (automatedSearchResults().length > 0) {
-          <div class="search-results-category-description">{{ t('customAutoCounts') }}</div>
+          @for (searchGroup of customSearchResults(); track $index) {
+            <div class="search-results-category-description">
+              {{ searchGroup.categoryLabel }}
+            </div>
+
+            <ng-container
+              *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: searchGroup.searches }"
+            ></ng-container>
+          }
+        } @else {
+          <ng-container
+            *ngTemplateOutlet="
+              searchResultsCategoryTemplate;
+              context: { searchResults: customSearchResults()[0].searches }
+            "
+          ></ng-container>
         }
-        <ng-container
-          *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: customSearchResults() }"
-        ></ng-container>
       </div>
     }
   </div>
 
   <ng-template #searchResultsCategoryTemplate let-searchResults="searchResults">
     @for (searchResult of searchResults; track searchResult.searchId; let i = $index) {
-      <details>
+      <details [class.hasSubSearches]="searchResult.subSearches?.length > 0">
         <summary>
           <div class="searchItemContainer">
-            <span class="automated-search-icon">
-              <i class="modus-icons" aria-hidden="true" *ngIf="searchResult.isAutomated">stars</i>
-            </span>
+            @if (searchResult.isDone) {
+              <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+                <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+              </div>
+            }
             <div
               id="searchItemNameContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
               class="nameContainer"
@@ -88,17 +109,18 @@
           </div>
           <i class="details-summary-marker"></i>
         </summary>
-        <div *ngIf="searchResult.isDone" class="search-pattern-image">
-          <img src="{{ patternDataUrls[searchResult.searchId] }}" />
-        </div>
         <div>
           <ul id="subSearchesList">
-            <li
-              *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index"
-              (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId)"
-              (mouseout)="generatePatternDataUrl(searchResult, undefined)"
-            >
+            <li *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index">
               <div class="searchItemContainer">
+                @if (subSearchResult.isDone) {
+                  <div
+                    class="search-pattern-image"
+                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                  >
+                    <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
+                  </div>
+                }
                 <div
                   id="subSearchItemNameContainer_{{ subIndex }}"
                   class="nameContainer"
@@ -121,12 +143,12 @@
                       subSearchResult.matches?.length
                     }}
                   </div>
-                  <i
+                  <button
                     class="ticons ticons-trash_outline searchItemDelete"
                     (click)="
                       deleteSubSearchResult(searchResult.searchId, subSearchResult.searchId); $event.stopPropagation()
                     "
-                  ></i>
+                  ></button>
                 </div>
               </div>
             </li>
@@ -139,6 +161,7 @@
   <footer>
     <button
       id="openRepeatSearchDialogButton"
+      data-product-id="autoCountRepeatSearchButton"
       type="button"
       class="theme-button-secondary"
       [disabled]="!(doneAndRepeatableSearches()?.length > 0) || !(targetDrawings()?.length > 0)"
@@ -146,7 +169,13 @@
     >
       {{ t('repeatSearch') }}
     </button>
-    <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onNewSearchClicked()">
+    <button
+      id="newSearchButton"
+      data-product-id="autoCountNewSearchButton"
+      type="button"
+      class="theme-button-primary"
+      (click)="onNewSearchClicked()"
+    >
       {{ t('newSearch') }}
     </button>
   </footer>

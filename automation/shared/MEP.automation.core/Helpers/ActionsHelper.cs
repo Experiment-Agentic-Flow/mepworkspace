@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using MEP.automation.core.Values;
+using Microsoft.Extensions.Options;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
@@ -115,6 +116,23 @@ namespace MEP.automation.core.Helpers
         {
           ele.Click();
           break;
+        }
+      }
+    }
+
+    public void ClickRowsByIndex(By locator, List<int> indices)
+    {
+      _actions.Reset();
+      _actions.KeyDown(Keys.Control).Perform();
+      foreach (int index in indices)
+      {
+        try
+        {
+          Click(locator, index);
+        }
+        catch (NoSuchElementException)
+        {
+          Console.WriteLine($"Row with index {index} not found.");
         }
       }
     }
@@ -553,6 +571,12 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
+    public void RightClick()
+    {
+      _actions.Reset();
+      _actions.ContextClick().Perform();
+    }
+
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
     //example2: ActionsHelper.Click(_byFolderName, index: index);
@@ -594,22 +618,6 @@ namespace MEP.automation.core.Helpers
     {
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
-    }
-   
-    public void ClickRowsByIndex(By locator, List<int> indices)
-    {
-      _actions.KeyDown(Keys.Control).Click().Build().Perform();
-      foreach (int index in indices)
-      {
-        try
-        {
-          Click(locator, index);
-        }
-        catch (NoSuchElementException)
-        {
-          Console.WriteLine($"Row with index {index} not found.");
-        }
-      }
     }
   }
 }

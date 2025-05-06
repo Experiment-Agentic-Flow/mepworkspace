@@ -48,7 +48,7 @@ describe('SharedUserSettingsDataAccessFacade', () => {
     subject.updateUserSettings('mock-property', null);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      sharedSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: null })
+      sharedSettingsActions.UpdateUserSettings({ propertyKey: 'mock-property', propertyValue: null })
     );
   });
 });

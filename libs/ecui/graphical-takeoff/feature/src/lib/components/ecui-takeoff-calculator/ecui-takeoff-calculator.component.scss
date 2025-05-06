@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 .colors-container {
   justify-content: center;
 }
@@ -8,7 +8,7 @@
     height: 100%;
     margin-top: 39px !important;
     z-index: 1;
-    
+
     button {
       margin: 4px;
     }
@@ -43,12 +43,6 @@
       padding-right: 5px;
       background-color: $col_white;
       border-left: 1px solid $col_gray_2;
-    }
-
-    .style-inputs-container {
-      .row {
-        margin: 0;
-      }
     }
   }
 }

@@ -1,4 +1,4 @@
-@import '../closeout-devextreme-overrides/closeout-overrides.scss';
+@use '../closeout-devextreme-overrides/closeout-overrides.scss' as *;
 
 .center-grid {
     display: flex;

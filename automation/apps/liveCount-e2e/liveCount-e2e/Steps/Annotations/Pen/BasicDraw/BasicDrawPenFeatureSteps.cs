@@ -19,10 +19,11 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
 
     private static CommonAnnotationData _defaultStyleData;
     private static CommonAnnotationData _customStyleData;
-    private static CommonAnnotationData _annotationType;
+    private static CommonAnnotationData _annotationTypeData;
     private static CommonAnnotationData _updatedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
     private ContextMenu contextMenuOption = JsonConvert.DeserializeObject<List<ContextMenu>>(File.ReadAllText(@"TestData/ContextMenu.json"))[0];
+    private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
 
     #endregion Common Annotation Data
 
@@ -34,8 +35,11 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
     private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasToasterPage _canvasToasterPage;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private PenHelper _penHelper;
     private bool _isMetric;
     private WaitHelper _waitHelper;
@@ -50,10 +54,13 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
      CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasContextMenuPage canvasContextMenuPage,
      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
-     CanvasSetupHelper canvasSetupHelper,
-     PenHelper penHelper,
-     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasToasterPage canvasToasterPage,
+     CanvasSetupHelper canvasSetupHelper,
+     CanvasLayerHelper canvasLayerHelper,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
+     PenHelper penHelper,
      LC_AssertHelper assertHelper,
      ScenarioContext scenarioContext,
      WaitHelper waitHelper
@@ -65,8 +72,11 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasContextMenuPage = canvasContextMenuPage;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _canvasLayerHelper = canvasLayerHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasToasterPage = canvasToasterPage;
       _penHelper = penHelper;
       _waitHelper = waitHelper;
       _isMetric = scenarioContext.IsMetric();
@@ -77,7 +87,7 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
     {
       _defaultStyleData = common[15];
       _customStyleData = common[16];
-      _annotationType = common[23];
+      _annotationTypeData = common[23];
       _updatedStyleData = common[21];
     }
 
@@ -93,21 +103,20 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _penHelper.DrawPenAnnotationOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPenAnnotationCoords);
-      _assertHelper.PenToolAssertHelper(_defaultStyleData, _annotationType);
+      _assertHelper.PenToolAssertHelper(_defaultStyleData, _annotationTypeData, "0%");
     }
 
     [When(@"the estimator updates the pen style properties")]
     public void WhenTheEstimatorUpdatesThePenStyleProperties()
     {
       _penHelper.UpdatePenAnnotationStyleProperties();
-      _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationType);
+      _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationTypeData, "50%");
     }
 
     [Then(@"the estimator copy and pastes the pen annotation on the same drawing")]
     public void ThenTheEstimatorCopyAndPastesThePenAnnotationOnTheSameDrawing()
     {
       PointCoords[] deselectPenAnnotationCoords = { new(400, 400) };
-      PointCoords[] selectPastedPenAnnotationCoords = { new(330, 330) };
       PointCoords[] selectPenAnnotationCoords = { new(85, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPenAnnotationCoords);
@@ -115,8 +124,7 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPenAnnotationCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
       _waitHelper.PowerNap("medium");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedPenAnnotationCoords);
-      _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationType);
+      _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationTypeData, "50%");
     }
 
     [Then(@"the estimator locks the pen annotation via the context menu")]
@@ -140,7 +148,7 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _penHelper.DrawPenAnnotationOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPenAnnotationCoords);
-      _assertHelper.PenToolAssertHelper(_customStyleData, _annotationType);
+      _assertHelper.PenToolAssertHelper(_customStyleData, _annotationTypeData, "0%");
     }
 
     [Then(@"the estimator copy and pastes the pen annotation on a different drawing")]
@@ -157,10 +165,62 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
-      _assertHelper.PenToolAssertHelper(_customStyleData, _annotationType);
+      _assertHelper.PenToolAssertHelper(_customStyleData, _annotationTypeData, "0%");
     }
 
     #endregion Scenario: Draw a pen annotation annotation on custom layer and style, copy paste on different drawing
+
+    #region Scenario: Update pen annotation Layer, Move and Delete Annotation
+
+    [When(@"the estimator updates the pen annotation layer")]
+    public void WhenTheEstimatorUpdatesThePenAnnotationLayer()
+    {
+      PointCoords[] selectPenAnnotationCoords = { new(85, 85) };
+      PointCoords[] deselectPenAnnotationCoords = { new(500, 500) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPenAnnotationCoords);
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPenAnnotationCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPenAnnotationCoords);
+      Assert.Equal(_customStyleData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(_customStyleData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(_annotationTypeData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+    }
+
+    [Then(@"the estimator moves the pen annotation to a new location")]
+    public void ThenTheEstimatorMovesThePenAnnotationToANewLocation()
+    {
+      RectangleCoords moveStartEndCoords = new(85, 85, 300, 300);
+      PointCoords[] deselectPenAnnotationCoords = { new(500, 500) };
+      PointCoords[] selectPenAnnotationMovedCoords = { new(300, 300) };
+      PointCoords[] selectPenAnnotationCoords = { new(85, 85) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPenAnnotationCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPenAnnotationCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPenAnnotationMovedCoords);
+      Assert.Equal(_customStyleData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(_customStyleData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(_annotationTypeData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+    }
+
+    [Then(@"the estimator deletes the pen annotation annotation")]
+    public void ThenTheEstimatorDeletesThePenAnnotationAnnotation()
+    {
+      PointCoords deletePenAnnotationCoords = new(250, 250);
+
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePenAnnotationCoords);
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    #endregion Scenario: Update pen annotation Layer, Move and Delete Annotation
 
   }
 }

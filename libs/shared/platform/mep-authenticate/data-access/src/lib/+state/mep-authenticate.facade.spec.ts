@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -20,6 +21,7 @@ describe('MepAuthenticateFacade', () => {
   beforeEach(() => {
     const storeStub = {
       select: () => EMPTY,
+      selectSignal: () => '',
       dispatch: () => {},
     } as any;
 
@@ -44,9 +46,11 @@ describe('MepAuthenticateFacade', () => {
   describe('userName$', () => {
     it('should provide the authenticated user name from the stored session token', () => {
       const storeStub = TestBed.inject(Store);
-      jest.spyOn(storeStub, 'select').mockImplementation((selector: any) =>
-              selector === mepAuthenticateQuery.getUserName ? hot('a', { a: 'user-name' }) : hot('-')
-            );
+      jest
+        .spyOn(storeStub, 'select')
+        .mockImplementation((selector: any) =>
+          selector === mepAuthenticateQuery.getUserName ? hot('a', { a: 'user-name' }) : hot('-')
+        );
 
       const component = TestBed.inject(MepAuthenticateFacade);
       expect(component.userName$).toBeObservable(hot('a', { a: 'user-name' }));
@@ -57,9 +61,11 @@ describe('MepAuthenticateFacade', () => {
     it('should provide the authenticated flag from state', () => {
       const storeStub = TestBed.inject(Store);
 
-      jest.spyOn(storeStub, 'select').mockImplementation((selector: any) =>
-        selector === mepAuthenticateQuery.getAuthenticated ? hot('a', { a: true }) : hot('-')
-      );
+      jest
+        .spyOn(storeStub, 'select')
+        .mockImplementation((selector: any) =>
+          selector === mepAuthenticateQuery.getAuthenticated ? hot('a', { a: true }) : hot('-')
+        );
 
       const component = TestBed.inject(MepAuthenticateFacade);
       expect(component.isAuthenticated$).toBeObservable(hot('a', { a: true }));
@@ -69,9 +75,11 @@ describe('MepAuthenticateFacade', () => {
   describe('user id', () => {
     it('should return a user id', () => {
       const storeStub = TestBed.inject(Store);
-      const spy = jest.spyOn(storeStub, 'select').mockImplementation((selector: any) =>
-        selector === mepAuthenticateQuery.getUserId ? hot('a', { a: { uuid: 'booya' } }) : hot('-')
-      );
+      const spy = jest
+        .spyOn(storeStub, 'select')
+        .mockImplementation((selector: any) =>
+          selector === mepAuthenticateQuery.getUserId ? hot('a', { a: { uuid: 'booya' } }) : hot('-')
+        );
       const component = TestBed.inject(MepAuthenticateFacade);
       const result = component.userId$;
       expect(spy).toHaveBeenCalled();
@@ -82,9 +90,13 @@ describe('MepAuthenticateFacade', () => {
   describe('token', () => {
     it('should return a token', () => {
       const storeStub = TestBed.inject(Store);
-      const spy = jest.spyOn(storeStub, 'select').mockImplementation((selector :any) =>
-        selector === mepAuthenticateQuery.getAccessToken ? hot('a', { a: { token: { accessToken: 'at' } } }) : hot('-')
-      );
+      const spy = jest
+        .spyOn(storeStub, 'select')
+        .mockImplementation((selector: any) =>
+          selector === mepAuthenticateQuery.getAccessToken
+            ? hot('a', { a: { token: { accessToken: 'at' } } })
+            : hot('-')
+        );
       const component = TestBed.inject(MepAuthenticateFacade);
       const result = component.token$;
       expect(spy).toHaveBeenCalled();
@@ -96,9 +108,11 @@ describe('MepAuthenticateFacade', () => {
     it('should return true', () => {
       const storeStub = TestBed.inject(Store);
 
-      const spy = jest.spyOn(storeStub, 'select').mockImplementation((selector: any) =>
-        selector === mepAuthenticateQuery.isTrimbleAdmin ? hot('a', { a: true }) : hot('-')
-      );
+      const spy = jest
+        .spyOn(storeStub, 'select')
+        .mockImplementation((selector: any) =>
+          selector === mepAuthenticateQuery.isTrimbleAdmin ? hot('a', { a: true }) : hot('-')
+        );
 
       const component = TestBed.inject(MepAuthenticateFacade);
       const result = component.isTrimbleAdmin$;
@@ -148,7 +162,6 @@ describe('MepAuthenticateFacade', () => {
       expect(action).toEqual(expect.any(DeleteSession));
     });
   });
-
 
   describe('setToken', () => {
     it('should dispatch a SetToken action with the current session token', () => {
@@ -224,6 +237,21 @@ describe('MepAuthenticateFacade', () => {
 
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(expect.any(AuthenticatedLogin));
+    });
+  });
+
+  describe('userEmail', () => {
+    it('should return a user email', () => {
+      const store = TestBed.inject(Store);
+      const spy = jest
+        .spyOn(store, 'selectSignal')
+        .mockImplementation((selector: any) =>
+          selector === mepAuthenticateQuery.getUserEmail ? signal('user@email.mail') : signal('-')
+        );
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      const result = mepAuthenticateFacade.userEmail();
+      expect(spy).toHaveBeenCalled();
+      expect(result).toEqual('user@email.mail');
     });
   });
 });

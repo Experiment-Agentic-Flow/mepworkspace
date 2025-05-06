@@ -25,7 +25,11 @@ export class ResultFilterEffects extends ScopedEffects {
   }
 
   loadResultFilters$ = this.createScopedEffect(() =>
-    this.scopeActions$.pipe(ofType(ResultFilterActions.loadResultFilters)).pipe(
+    this.scopeActions$.pipe(ofType(
+      ResultFilterActions.loadResultFilters,
+      SearchActions.loadSearchResultsSuccess,
+      SearchActions.loadPagedSearchResultsSuccess,
+    )).pipe(
       withLatestFrom(
         this.searchProviderFacade.selectedSearchProvider$,
         this.searchFacade.searchTerm$,

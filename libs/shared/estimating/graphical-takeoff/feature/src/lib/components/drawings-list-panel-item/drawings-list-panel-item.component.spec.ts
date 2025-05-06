@@ -1,6 +1,7 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { Pipe, PipeTransform } from '@angular/core';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
@@ -38,6 +39,23 @@ describe('DrawingsListPanelItemComponent', () => {
     },
   ]
 
+  @Pipe({
+    name: 'drawingFullName',
+    standalone: true
+  })
+  class MockDrawingFullNamePipe implements PipeTransform {
+    transform(drawing: Drawing): string {
+      if (!drawing) {
+        return '';
+      }
+      if (drawing.numberText) {
+        return `${drawing.numberText} - ${drawing.name}`;
+      } else {
+        return drawing.name;
+      }
+    }
+  }
+
   beforeEach(async () => {
 
     await TestBed.configureTestingModule({
@@ -52,6 +70,7 @@ describe('DrawingsListPanelItemComponent', () => {
         }),
         FormsModule,
         MockModule(ScrollingModule),
+        MockDrawingFullNamePipe
       ],
       declarations: [DrawingsListPanelItemComponent],
       providers: [

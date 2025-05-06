@@ -1,6 +1,7 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -100,11 +101,22 @@ export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
   (payload: {
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    actionType: ActionType;
   }) => ({ payload })
 );
 
-export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAction(
-  '[Split Window Drawing Broadcast] Update Line Item Annotation Group Success'
+export const broadcastUpdateAnnotationGroupSuccess = createAction(
+  '[Split Window Drawing Broadcast] Update Annotation Group Success',
+  (payload: { annotationGroup: AnnotationGroup }) => ({ payload })
+);
+
+export const broadcastUpdateTakeoffSuccess = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff Success',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+);
+
+export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
+  '[Split Window Drawing Broadcast] Delete Line Items By Annotations Success'
 );
 
 export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
@@ -199,7 +211,7 @@ export const SplitWindowBroadcastActions = {
   broadcastCountCleared,
   broadcastLengthCleared,
   broadcastUpdateLineItemByChangingAnnotationGroup,
-  broadcastUpdateLineItemByChangingAnnotationGroupSuccess,
+  broadcastDeleteLineItemsByAnnotationsSuccess,
   broadcastUpdateLineItemByChangingAnnotationGroupFailure,
   broadcastCancelLinkAnnotation,
   broadcastToggleTakeoffOnDrawingCompare,
@@ -216,4 +228,6 @@ export const SplitWindowBroadcastActions = {
   broadcastDeleteTakeoffSuccess,
   broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   broadcastUpdateTakeoffByScaleChange,
+  broadcastUpdateAnnotationGroupSuccess,
+  broadcastUpdateTakeoffSuccess,
 };

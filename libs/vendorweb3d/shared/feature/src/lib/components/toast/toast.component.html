@@ -27,5 +27,11 @@
       (click)="reviewDownloadHistory()"
       >{{ toastConfig.linkMessage }}</span
     >
+    <span
+      *ngIf="toastConfig.linkMessage === toastLinkMessage.ReviewRequestStatus"
+      class="review-link"
+      (click)="reviewRequestStatus()"
+      >{{ toastConfig.linkMessage }}</span
+    >
   </div>
 </div>
