@@ -13,10 +13,6 @@ export class AppComponent {
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
-  logout() {
-    this.mepAuthenticateFacade.logout();
-  }
-
   ngOnInit(): void {
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
       if (sessionToken) this.mepAuthenticateFacade.authenticatedLogin();
