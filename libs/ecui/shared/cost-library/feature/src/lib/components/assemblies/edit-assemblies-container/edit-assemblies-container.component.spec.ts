@@ -158,9 +158,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     const translocoService = TestBed.inject(TranslocoService);
     const createTypeTextMapsSpy = spyOn(component, 'createTypeTextMaps');
     component.tableComponent = new TableComponent(translocoService);
-    component.addNewAssemblyMember(AssemblyMemberType.Item);
+    component.addNewAssemblyMember();
 
     expect(component.assemblyMembers.length).toBeGreaterThan(0);
+    expect(component.assemblyMembers.last().memberType).toBe(AssemblyMemberType.Item);
     expect(component.memberTypeTextMap.length).toBe(0);
     expect(createTypeTextMapsSpy).toHaveBeenCalled();
 
