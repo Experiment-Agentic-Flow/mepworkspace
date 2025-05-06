@@ -64,7 +64,7 @@ describe('Result Filter Effects', () => {
         const searchFacade = TestBed.inject(SearchFacade);
         searchFacade.searchTerm$ = of('steel');
         const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-        searchFilterFacade.selectedFilterCategories$ = of([
+        searchFilterFacade.combinedSelectedFilterCategories$ = of([
           { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
         ]);
         const searchProviderFacade = TestBed.inject(SearchProviderFacade);
@@ -109,7 +109,7 @@ describe('Result Filter Effects', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = of([
+      searchFilterFacade.combinedSelectedFilterCategories$ = of([
         { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
       ]);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
@@ -146,7 +146,7 @@ describe('Result Filter Effects', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = of([
+      searchFilterFacade.combinedSelectedFilterCategories$ = of([
         { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
       ]);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
