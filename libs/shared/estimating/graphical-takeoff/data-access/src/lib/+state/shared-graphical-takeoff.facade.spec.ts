@@ -87,6 +87,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedSubJob$: of(null),
+      selectedSubJob: signal(null),
       selectedEstimate$: of({ id: 'estimate-id' } as Estimate),
     });
 
@@ -1653,7 +1654,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     it('should set current annotation group if there are annotations', () => {
       estimatesApi.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
-      estimatesApi.selectedSubJob$ = of({ id: 'sub-job-id' } as SubJob);
+      estimatesApi.selectedSubJob = signal({ id: 'sub-job-id' } as SubJob);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       subject.loadedDrawingId = signal('drawing-id');
