@@ -8,6 +8,7 @@
         <!-- [columnHeadersLogic]="membersColumnHeadersLogic" -->
           <twineworkspace-table
             id="assemblyMember"
+            [dataTestField]="'edit-assembly-member'"
             tableTitle="{{ tl('costLibrary.createAssembly.assemblyMembersCardTitle') }}"
             buttonText="{{ tl('costLibrary.createAssembly.addMemberButtonText') }}"
             [columnInfos]="membersColumnInfos"
@@ -35,6 +36,7 @@
           <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
           <twineworkspace-table
             id="assemblyVariable"
+            [dataTestField]="'edit-assembly-variable'"
             tableTitle="{{ tl('costLibrary.createAssembly.variablesCardTitle') }}"
             buttonText="{{ tl('costLibrary.createAssembly.addVariableButtonText') }}"
             [columnInfos]="variablesColumnInfos"

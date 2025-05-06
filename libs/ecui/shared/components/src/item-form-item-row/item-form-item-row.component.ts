@@ -291,6 +291,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
           logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
           logic.comboBoxSource = checkableItems;
+          logic.dataEntryInfo.dataTestField= 'edit-item-' + entry.fieldName;
           logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes);
         } else if (entry.fieldName === ItemFieldNames.wbsTypes) {
           if (this.itemRow.collections.wbsTypes) {
