@@ -303,9 +303,9 @@ describe('Estimates Reducer', () => {
       const clearStateAction = new ClearEstimatesState();
       const clearStateResult: EstimatesState = estimatesReducer(clearDeleteResult, clearStateAction);
 
-      expect(clearStateResult.createdEstimateId).toBeUndefined();
-      expect(clearStateResult.error).toBeUndefined();
-      expect(clearStateResult.selectedEstimate).toBeUndefined();
+      expect(clearStateResult.createdEstimateId).toBe(null);
+      expect(clearStateResult.error).toBe(null);
+      expect(clearStateResult.selectedEstimate).toBe(null);
       expect(clearStateResult.loaded).toBe(false);
       expect(clearStateResult.estimateList.length).toBe(0);
     });

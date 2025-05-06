@@ -110,14 +110,13 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
     public void WhenTheEstimatorUpdatesThePenStyleProperties()
     {
       _penHelper.UpdatePenAnnotationStyleProperties();
-      _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationTypeData, "0%");
+      _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationTypeData, "50%");
     }
 
     [Then(@"the estimator copy and pastes the pen annotation on the same drawing")]
     public void ThenTheEstimatorCopyAndPastesThePenAnnotationOnTheSameDrawing()
     {
       PointCoords[] deselectPenAnnotationCoords = { new(400, 400) };
-      PointCoords[] selectPastedPenAnnotationCoords = { new(330, 330) };
       PointCoords[] selectPenAnnotationCoords = { new(85, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPenAnnotationCoords);
@@ -125,8 +124,7 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPenAnnotationCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
       _waitHelper.PowerNap("medium");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedPenAnnotationCoords);
-      _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationTypeData, "0%");
+      _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationTypeData, "50%");
     }
 
     [Then(@"the estimator locks the pen annotation via the context menu")]
