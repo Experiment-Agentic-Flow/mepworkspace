@@ -3,7 +3,7 @@
 
 @if (sepCpc.val && sepCpc.opts && sepCpc.opts.isUsed.available) {
     <div *transloco="let t">
-        <div class="cpc-switch" [ngClass]="{'error': !sepCpc.val.isUsed}">
+        <div class="cpc-switch" [class.error]="!sepCpc.val.isUsed">
             <modus-switch [label]="t('cable.cpc.separateConductor')" #sepCpcIsUsed
                 [checked]="sepCpc.val.isUsed"
                 (switchClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)">
