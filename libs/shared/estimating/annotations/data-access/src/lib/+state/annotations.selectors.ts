@@ -346,16 +346,6 @@ export class AnnotationsSelectors {
     }
   );
 
-  readonly getIsAnnotationDetailsPanelPinned = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isDetailsPanelPinned
-  );
-
-  readonly getShowAnnotationDetailsPanel = createSelector(
-    this.getAnnotationsState,
-    (state) => state.showAnnotationDetailsPanel
-  );
-
   readonly getIsEstimatingFilteringEnabled = createSelector(
     this.getAnnotationsState,
     (state) => state.isEstimatingFilteringEnabled

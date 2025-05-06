@@ -55,4 +55,5 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
   trimbleConnectEnvironment: 'prod',
   psetsURI: 'https://pset-api.us-east-1.connect.trimble.com/v1/',
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 };

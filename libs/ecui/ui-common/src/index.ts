@@ -69,6 +69,7 @@ export * from './lib/components/panel-toolbar/panel-toolbar-helper';
 export * from './lib/components/panel-toolbar/panel-toolbar.component';
 export * from './lib/components/plus-minus-textinput/plus-minus-textinput.component';
 export * from './lib/components/search/search.component';
+export * from './lib/components/searchbar/searchbar.component';
 export * from './lib/components/section-header/section-header.component';
 export * from './lib/components/side-panel/side-panel.component';
 export * from './lib/components/simple-controls/simple-combo-box/simple-combo-box.component';

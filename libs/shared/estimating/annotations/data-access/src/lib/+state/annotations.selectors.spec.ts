@@ -53,8 +53,6 @@ describe('AnnotationsSelectors', () => {
           correlationId: '',
         },
         currentDrawingCompareMatrix: null,
-        isDetailsPanelPinned: true,
-        showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
@@ -373,20 +371,6 @@ describe('AnnotationsSelectors', () => {
       const result = annotationsSelectors.getPendingAnnotationGroupsById(state);
 
       expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById);
-    });
-  });
-
-  describe('getIsAnnotationDetailsPanelPinned', () => {
-    it('should return isAnnotationDetailsPanelPinned value', () => {
-      const result = annotationsSelectors.getIsAnnotationDetailsPanelPinned(state);
-      expect(result).toBe(true);
-    });
-  });
-
-  describe('getShowAnnotationDetailsPanel', () => {
-    it('should return showAnnotationDetailsPanel value', () => {
-      const result = annotationsSelectors.getShowAnnotationDetailsPanel(state);
-      expect(result).toBe(true);
     });
   });
 

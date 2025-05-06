@@ -8,9 +8,7 @@ import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/mode
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -21,9 +19,8 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
@@ -50,6 +47,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 @Component({
   selector: 'dx-file-uploader', template: '',
@@ -81,7 +79,6 @@ describe('DrawingGridComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let drawingsConfig: any;  
   let toastService: ToastService;
-  let stateService: StateService;
 
   const router: Router = <any>{
     navigate() {},
@@ -92,6 +89,12 @@ describe('DrawingGridComponent', () => {
   };
 
   beforeEach(async () => {
+    const configFactory: () => {
+      enableTrimbleConnectProjects$: Observable<boolean>;
+    } = () => ({
+      enableTrimbleConnectProjects$: of(false),
+    });
+
     component = undefined;
     fixture = undefined;
 
@@ -173,12 +176,6 @@ describe('DrawingGridComponent', () => {
       getFlagStatus: () => signal(false),
     });
 
-    stateService = MockService(StateService, {
-      enableTrimbleConnectProjects$: EMPTY,
-      updateEstimateItemsScale() {},
-    });
-    spyOnAllFunctions(stateService);
-
     projectsApi = MockService(ProjectsApi, {
       selectedProject$: EMPTY,
     });
@@ -238,11 +235,14 @@ describe('DrawingGridComponent', () => {
         { provide: DrawingGridConfig, useFactory: () => drawingGridConfigMock },
         { provide: TranslocoService },
         { provide: ToastService, useValue: toastService },
-        { provide: StateService, useFactory: () => stateService },
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
+        { 
+          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+          useFactory: () => configFactory(),
+        },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -309,7 +309,7 @@ describe('DrawingGridComponent', () => {
     });
 
     it('should set add drawing mode to upload if connect projects is not enabled', () => {
-      stateService.enableTrimbleConnectProjects$ = of(false);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(false);
       projectsApi.selectedProject$ = of(undefined);
       estimatesApi.selectedEstimate$ = of(undefined);
 
@@ -319,7 +319,7 @@ describe('DrawingGridComponent', () => {
     });
 
     it('should set add drawing mode to add drawings without connect when there is no selected estimate', () => {
-      stateService.enableTrimbleConnectProjects$ = of(true);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
       projectsApi.selectedProject$ = of(undefined);
       estimatesApi.selectedEstimate$ = of(undefined);
 
@@ -330,7 +330,8 @@ describe('DrawingGridComponent', () => {
 
     it('should set add drawing mode to add drawings without connect when estimate has no defined project', () => {
       const estimate = { projectId: undefined } as Estimate;
-      stateService.enableTrimbleConnectProjects$ = of(true);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
       projectsApi.selectedProject$ = of(undefined);
       estimatesApi.selectedEstimate$ = of(estimate);
 
@@ -341,7 +342,8 @@ describe('DrawingGridComponent', () => {
 
     it('should set add drawing mode to add drawings without connect when estimate has no project', () => {
       const estimate = { projectId: 'noproject' } as Estimate;
-      stateService.enableTrimbleConnectProjects$ = of(true);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
       projectsApi.selectedProject$ = of(undefined);
       estimatesApi.selectedEstimate$ = of(estimate);
 
@@ -352,7 +354,8 @@ describe('DrawingGridComponent', () => {
 
     it('should set add drawing mode to request project access if no selected project is present', () => {
       const estimate = { projectId: '123' } as Estimate;
-      stateService.enableTrimbleConnectProjects$ = of(true);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
       projectsApi.selectedProject$ = of(undefined);
       estimatesApi.selectedEstimate$ = of(estimate);
 
@@ -364,7 +367,8 @@ describe('DrawingGridComponent', () => {
     it('should set add drawing mode to add drawing if there is a selected project', () => {
       const projectResponse = { id: 'test' } as ProjectResponse;
       const estimate = { projectId: '123' } as Estimate;
-      stateService.enableTrimbleConnectProjects$ = of(true);
+      TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+      projectsApi.selectedProject$ = of(undefined);
       projectsApi.selectedProject$ = of(projectResponse);
       estimatesApi.selectedEstimate$ = of(estimate);
 
@@ -758,7 +762,8 @@ describe('DrawingGridComponent', () => {
       { connectLicense: false, message: 'messageUploadDrawings' },
     ].forEach((testCase) =>
       it('should set a translate no data infographic message', () => {
-        stateService.enableTrimbleConnectProjects$ = of(testCase.connectLicense);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(testCase.connectLicense);
+        projectsApi.selectedProject$ = of(undefined);
         projectsApi.selectedProject$ = of(undefined);
         estimatesApi.selectedEstimate$ = of(undefined);
         const translocoService = TestBed.inject(TranslocoService);
@@ -1538,7 +1543,8 @@ describe('DrawingGridComponent', () => {
 
     describe('Upload button', () => {
       it('should show the "upload drawing" button when connect projects feature is disabled', () => {
-        stateService.enableTrimbleConnectProjects$ = of(false);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(false);
+        projectsApi.selectedProject$ = of(undefined);
         projectsApi.selectedProject$ = of(undefined);
         estimatesApi.selectedEstimate$ = of(undefined);
 
@@ -1553,7 +1559,8 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should show the "add drawings" button when connect projects feature are enabled', () => {
-        stateService.enableTrimbleConnectProjects$ = of(true);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+        projectsApi.selectedProject$ = of(undefined);
 
         createComponent();
 
@@ -1566,7 +1573,8 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Add Drawings modal when click button', () => {
-        stateService.enableTrimbleConnectProjects$ = of(true);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
+        projectsApi.selectedProject$ = of(undefined);
 
         createComponent();
 

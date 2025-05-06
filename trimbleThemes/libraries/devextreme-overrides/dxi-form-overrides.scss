@@ -1,6 +1,8 @@
-@import '../../core/font.scss';
-@import '../bootstrap-overrides/form.scss';
-@import '../bootstrap-overrides/buttons.scss';
+@use '../../core/colors.scss' as colors;
+@use '../../core/font.scss' as font;
+@use '../../core/theme-variables.scss' as theme-variables;
+@use '../bootstrap-overrides/form.scss' as bootstrap-overrides-form;
+@use '../bootstrap-overrides/buttons.scss' as buttons;
 
 form dx-form {
 
@@ -18,46 +20,46 @@ form dx-form {
     }
 
     & .dx-field-item-label-text {
-      font-family: $primary-font;
-      font-size: $font-size-xsmall;
-      color: $col_gray_6;
+      font-family: font.$primary-font;
+      font-size: font.$font-size-xsmall;
+      color: colors.$col_gray_6;
     }
 
     //Text input fields
     & .dx-textbox.dx-editor-outlined {
       border-radius: 0;
-      border: 1px solid $col_gray_1;
+      border: 1px solid colors.$col_gray_1;
       height: 34px;
 
       &.dx-invalid {
-        color: $col_trimble_gray;
-        border: 1px solid $col_gray_1;
-        border-bottom: 2px solid $col_red;
+        color: colors.$col_trimble_gray;
+        border: 1px solid colors.$col_gray_1;
+        border-bottom: 2px solid colors.$col_red;
         background-image: none;
       }
 
       input {
         border-radius: 0;
         border: none;
-        height: $space * 4;
-        padding-left: $space;
+        height: theme-variables.$space * 4;
+        padding-left: theme-variables.$space;
         background-color: transparent;
 
-        @include placeholder;
+        @include bootstrap-overrides-form.placeholder;
 
         &:focus {
-          color: $col_trimble_gray;
-          background-color: $col_white;
+          color: colors.$col_trimble_gray;
+          background-color: colors.$col_white;
           outline: 0;
           box-shadow: none;
-          border-bottom: 2px solid $col_blue_light;
+          border-bottom: 2px solid colors.$col_blue_light;
         }
       }
     }
 
     //Radio buttons
     & .dx-radiobutton:not(:last-child) {
-      margin-bottom: $space;
+      margin-bottom: theme-variables.$space;
     }
 
     //Form dropdown button
@@ -68,11 +70,11 @@ form dx-form {
 
   //Makes the buttons aligned correctly within item group
   .dx-layout-manager .dx-field-item:not(.dx-last-col) {
-    padding-right: $space;
+    padding-right: theme-variables.$space;
   }
 
   .dx-layout-manager .dx-field-item:not(.dx-first-col) {
-    padding-left: $space;
+    padding-left: theme-variables.$space;
   }
 
 }

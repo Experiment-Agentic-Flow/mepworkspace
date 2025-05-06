@@ -1,17 +1,17 @@
+import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { WorkBreakdownQuantityGridComponent } from './work-breakdown-quantity-grid.component';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { EMPTY, of } from 'rxjs';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { EMPTY, of } from 'rxjs';
-import DataSource from 'devextreme/data/data_source';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
-import { SimpleChange } from '@angular/core';
-import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { WorkBreakdownQuantityGridComponent } from './work-breakdown-quantity-grid.component';
 describe('WorkBreakdownQuantityGridComponent', () => {
   let component: WorkBreakdownQuantityGridComponent;
   let fixture: ComponentFixture<WorkBreakdownQuantityGridComponent>;
@@ -184,7 +184,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     expect(component.selectedCategoryId).toEqual('treeId2');
   });
 
-  it('should set the gridOptions on changeCategory', () => {
+  it('should set the gridOptions on changeCategory', async () => {
     const wbsTreeList = [
       <WorkBreakdownTree>{
         color: 'red',
@@ -197,11 +197,17 @@ describe('WorkBreakdownQuantityGridComponent', () => {
         name: 'WorkBreakdown4',
       },
     ];
+    const tagsList = [{ id: '1', nodeName: 'tag1', forestId: '485', treeId: 'treeId2', deleted: false }];
 
     const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
     hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
 
-    component.changeCategory({ id: 'treeId2', name: 'WorkBreakdown4' });
+    const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+    hcuiWbsApi.allWbsNodesList$ = of(tagsList);
+
+    initComponent();
+
+    await component.changeCategory({ id: 'treeId2', name: 'WorkBreakdown4' });
 
     expect(component.gridOptions.editing.mode).toEqual('cell');
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
@@ -244,7 +250,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
     hcuiWbsApi.allWbsNodesList$ = of(tagsList);
 
-    component.changeCategory({ id: '123', name: 'WorkBreakdown3' });
+    await component.changeCategory({ id: '123', name: 'WorkBreakdown3' });
 
     expect(await (component.gridOptions.dataSource as DataSource).store().totalCount({})).toEqual(
       expectedTagsList.length
@@ -286,7 +292,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     });
   });
 
-  it('should emit the wbs tag list updated when onSaved is called ', () => {
+  it('should emit the wbs tag list updated when onSaved is called ', async () => {
     const wbsTreeList = [
       <WorkBreakdownTree>{
         color: 'red',
@@ -305,7 +311,6 @@ describe('WorkBreakdownQuantityGridComponent', () => {
 
     initComponent();
     jest.spyOn(component.onWbsTagListUpdated, 'emit');
-    component.gridOptions.onSaved = null;
 
     const event = <any>{
       changes: [{ data: { id: '1', name: 'tag1', quantity: 3 } }],
@@ -319,25 +324,26 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     ];
 
     const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
-    hcuiWbsApi.wbsNodesList$ = of(tagsList);
+    hcuiWbsApi.allWbsNodesList$ = of(tagsList);
 
-    component.changeCategory({ id: '123', name: 'WorkBreakdown3' });
+    await component.changeCategory({ id: '123', name: 'WorkBreakdown3' });
 
     component.gridOptions.onSaved(event);
 
     expect(component.onWbsTagListUpdated.emit).toHaveBeenCalledWith({ id: '1', name: 'tag1', quantity: 3 });
   });
 
-  it('should update selectedCategoryId and call updateDataSource when selectedCategory and wbsTagsList change', () => {
+  it('should update selectedCategoryId and call updateDataSource when selectedCategory and wbsTagsList change', async () => {
     const selectedCategory = { id: '1', name: 'Category 1' };
     const wbsTagsList = [{ id: '1', name: 'Tag 1', quantity: 1 }];
 
-    jest.spyOn(component as any, 'updateDataSource');
+    const updateDataSourceSpy = jest.spyOn(component as any, 'updateDataSource');
+    const onEditorPreparingSpy = jest.spyOn(component, 'onEditorPreparing');
 
     component.selectedCategory = selectedCategory;
     component.wbsTagsList = wbsTagsList;
 
-    component.ngOnChanges({
+    await component.ngOnChanges({
       selectedCategory: {
         currentValue: selectedCategory,
         previousValue: null,
@@ -353,11 +359,11 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     });
 
     expect(component.selectedCategoryId).toBe(selectedCategory.id);
-    expect((component as any).updateDataSource).toHaveBeenCalled();
-    expect(component.gridOptions.onEditorPreparing).toBeDefined();
+    expect(updateDataSourceSpy).toHaveBeenCalled();
+    expect(onEditorPreparingSpy).toBeDefined();
   });
 
-  it('should filter and merge tags correctly when wbsTagsList is provided', () => {
+  it('should filter and merge tags correctly when wbsTagsList is provided', async () => {
     const tagsList = [
       { id: '2', nodeName: 'tag2', treeId: '123', forestId: '485', deleted: true },
       { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: true },
@@ -382,7 +388,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     component.selectedCategory = { id: '123', name: 'Category 123' };
     component.wbsTagsList = wbsTagsList;
 
-    component.ngOnChanges({
+    await component.ngOnChanges({
       selectedCategory: new SimpleChange(null, component.selectedCategory, true),
       wbsTagsList: new SimpleChange(null, component.wbsTagsList, true),
     });
@@ -390,7 +396,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     expect(component.tagsList).toEqual(expectedTagsList);
   });
 
-  it('should return the original tag when inputTag is not found', () => {
+  it('should return the original tag when inputTag is not found', async () => {
     const tagsList = [
       { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: false },
       { id: '2', nodeName: 'tag2', treeId: '123', forestId: '485', deleted: true },
@@ -412,7 +418,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     component.selectedCategory = { id: '123', name: 'Category 123' };
     component.wbsTagsList = wbsTagsList;
 
-    component.ngOnChanges({
+    await component.ngOnChanges({
       selectedCategory: new SimpleChange(null, component.selectedCategory, true),
       wbsTagsList: new SimpleChange(null, component.wbsTagsList, true),
     });

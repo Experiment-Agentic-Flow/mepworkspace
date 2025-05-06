@@ -1,5 +1,5 @@
 
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 .grid-container {
   p {
     font-size: $font-size-16;

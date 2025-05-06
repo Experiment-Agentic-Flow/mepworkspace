@@ -74,26 +74,48 @@ describe('AutomateSearchCategoryComponent', () => {
   });
 
   describe('initialize', () => {
-    it('should initialize AICategories with switchRecognition', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
-      createComponent();
-
-      expect(component.AICategories).toEqual([
-        {
-          id: AutocountAICategory.ReceptacleRecognition,
-          name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
-          checked: true,
-        },
-        {
+    [
+      {
+        flagDescription: 'switchRecognition',
+        flagName: 'TruEst_LC_2DCanvas_AutomateTakeoffSwitches',
+        flagObject: {
           id: AutocountAICategory.SwitchRecognition,
           name: 'drawingsFeature.runAIOnDrawings.switchRecognition',
           checked: true,
         },
-      ]);
+      },
+      {
+        flagDescription: 'unsupportedClasses',
+        flagName: 'LC_2DCanvas_AutomateTakeoffInternalTesting',
+        flagObject: {
+          id: AutocountAICategory.UnsupportedClasses,
+          name: 'Unsupported Classes (Testing Only)',
+          checked: true,
+        },
+      },
+    ].forEach(({ flagDescription, flagName, flagObject }) => {
+      it(`should initialize AICategories with ${flagDescription}`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === flagName) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+
+        createComponent();
+
+        expect(component.AICategories).toEqual([
+          {
+            id: AutocountAICategory.ReceptacleRecognition,
+            name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
+            checked: true,
+          },
+          flagObject,
+        ]);
+      });
     });
 
-    it('should initialize AICategories without switchRecognition', () => {
+    it('should initialize AICategories without switchRecognition and unsupportedClasses', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
       createComponent();

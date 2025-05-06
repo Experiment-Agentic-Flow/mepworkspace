@@ -14,9 +14,9 @@ import {
   MEPGridOptions,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
+import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem, StandardColumns } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -26,8 +26,9 @@ import {
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, first, map, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -46,6 +47,8 @@ import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage
 import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -54,14 +57,16 @@ type excelExporterType = { exportDataGrid };
   selector: 'mep-quantity-takeoff-item-grid',
   templateUrl: './quantity-takeoff-item-grid.component.html',
   styleUrls: ['./quantity-takeoff-item-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
-  @ViewChild('columnOptions', { static: true }) columnOptionsTemplate: TemplateRef<any>;
-  @ViewChild('columnOptionsButton', { static: true }) columnOptionsButtonTemplate: TemplateRef<any>;
+  @ViewChild('manageProperties', { static: true }) managePropertiesTemplate: TemplateRef<any>;
+  @ViewChild('managePropertiesButton', { static: true }) managePropertiesButtonTemplate: TemplateRef<any>;
+  @ViewChild('dividerTemplate', { static: true }) dividerTemplate: TemplateRef<any>;
+  @ViewChild('defineTakeoffItemsButton', { static: true }) defineTakeoffItemsButtonTemplate: TemplateRef<any>;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -80,11 +85,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   isGridEdited: boolean;
   isGridLoaded: boolean;
   currentGridStateInfo: any;
-  activeColumnsList: { id: string; text: string }[] = [];
-  inactiveColumnsList: { id: string; text: string }[] = [];
-  isPropertyColumnOptionsChangesPending: boolean;
-  updatedActiveColumnsList: { id: string; text: string }[] = [];
-  private activeColumnsListChange$ = new Subject<{ id: string; text: string }[]>();
+  activeColumnsList: PropertyInfo[] = [];
+  inactiveColumnsList: PropertyInfo[] = [];
+  areManagePropertyChangesPending: boolean;
+  previousActiveColumnsList: PropertyInfo[] = [];
+  private activeColumnsListChange$ = new Subject<PropertyInfo[]>();
   selectedEstimateId: string;
   loaderEnabled: boolean;
   ExpandedRowKeys: string[] = [];
@@ -100,6 +105,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
+  connectFileIds: Set<string>;
+  imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
+  show3DView: any = true;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -107,12 +115,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
+    private modelsFacade: ModelsFacade,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private sessionStorage: SessionStorageService,
     private mepGridViewsApiService: MepGridViewsApi,
     private estimatesApi: EstimatesApi,
-    private readonly changeDetectorRef: ChangeDetectorRef
+    private readonly changeDetectorRef: ChangeDetectorRef,
+    private quantityTakeoffService: QuantityTakeoffService
   ) {}
 
   ngOnInit(): void {
@@ -137,6 +147,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.changeDetectorRef.detectChanges();
     this.mepGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
     this.initializeSubscriptions();
+    this.setViewToggleButtonImage();
   }
 
   private initializeSubscriptions(): void {
@@ -290,6 +301,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
+
+    this.modelsFacade.models$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((models) => models.length > 0),
+        switchMap((models) => {
+          const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
+          return this.quantityTakeoffService
+            .getPsetDefinitions(uniqueConnectFileIds)
+            .pipe(map((response) => ({ models, response })));
+        })
+      )
+      .subscribe(({ models, response }) => {
+        this.inactiveColumnsList = models.reduce(
+          (propertyInfoArray, model) => [
+            ...propertyInfoArray,
+            ...this.convertModelPSetDefinitionsToPropertyInfos(response, model),
+          ],
+          []
+        );
+      });
   }
 
   ngOnDestroy() {
@@ -307,9 +339,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        if (this.isPropertyColumnOptionsChangesPending) {
-          this.handlePropertyColumnOptionChanges();
-          this.updateActiveAndInactiveList();
+        if (this.areManagePropertyChangesPending) {
+          this.handleManagePropertiesChanges();
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
           });
@@ -326,6 +357,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
           this.updateActiveAndInactiveList();
+          this.updatePreviousActiveColumnsList(this.activeColumnsList);
         }
       });
   }
@@ -405,9 +437,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (this.isGridLoaded) this.validateIsGridEditEvent(event);
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
-    } else if (event.fullName.includes(ValidEditOperations.orderChange)) {
-      this.getActiveColumnsList();
     }
+    //this logic is to handle the case when the user drags and drops the column to change the order of the columns
+    //Must reimplment based on new requirements
+    //else if (event.fullName.includes(ValidEditOperations.orderChange)) {
+    //this.getDefaultActiveColumnsList();
+    //}
   };
 
   private onCellPrepared(e: any) {
@@ -483,10 +518,37 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomHtmlToolbarItem,
-        id: 'columnOptions',
+        id: 'viewDivider',
         location: 'before',
-        htmlTemplateRef: this.columnOptionsButtonTemplate,
+        htmlTemplateRef: this.dividerTemplate,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'manageProperties',
+        location: 'before',
+        htmlTemplateRef: this.managePropertiesButtonTemplate,
         tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'defineTakeoffItemsButton',
+        location: 'before',
+        htmlTemplateRef: this.defineTakeoffItemsButtonTemplate,
+        tooltipText: this.translocoService.translate(featureScopeName + '.defineTakeoffItems.defineTakeoffItemsTooltip'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'viewDivider',
+        location: 'before',
+        htmlTemplateRef: this.dividerTemplate,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'toggle3DViewButton',
+        imageSrc: this.getViewToggleButtonImage(),
+        location: 'before',
+        templateCssClass: 'toggle-view-button',
+        itemClicked: () => this.viewToggleButtonClicked(),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -526,7 +588,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
     ];
   }
-
   downloadTakeoffItems() {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
@@ -615,40 +676,54 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
-  onApplyChanges(changes: { visibleList: { id: string; text: string }[] }) {
-    let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
-      return col.name;
-    });
-    let visibleColumnsList = changes.visibleList.map((col) => col.id);
-    if (
-      !(
-        currentVisibleColumns.length === visibleColumnsList.length &&
-        currentVisibleColumns.every((column, index) => column === visibleColumnsList[index])
-      )
-    ) {
-      this.updatedActiveColumnsList = changes.visibleList;
-      this.isPropertyColumnOptionsChangesPending = true;
-      this.activeColumnsListChange$.next(this.updatedActiveColumnsList);
+  onApplyChanges(activeColumnList: PropertyInfo[]) {
+    this.activeColumnsList = activeColumnList.slice();
+
+    if (this.isManagePropertyChangesValid()) {
+      this.updatePreviousActiveColumnsList(activeColumnList);
+      this.areManagePropertyChangesPending = true;
+      this.activeColumnsListChange$.next(this.activeColumnsList);
     }
   }
 
-  private handlePropertyColumnOptionChanges() {
-    let columnList = this.updatedActiveColumnsList.map((col) => col.id);
+  onManagePropertiesCancel() {
+    this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
+  }
+
+  private updatePreviousActiveColumnsList(activeColumnList: PropertyInfo[]) {
+    this.previousActiveColumnsList = JSON.parse(JSON.stringify(activeColumnList));
+  }
+
+  private isManagePropertyChangesValid(): boolean {
+    const currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
+      return col.name;
+    });
+    const visibleActiveColumnsList = this.getVisibleColumnIds(this.activeColumnsList);
+
+    return !(
+      currentVisibleColumns.length === visibleActiveColumnsList.length &&
+      currentVisibleColumns.every((column, index) => column === visibleActiveColumnsList[index])
+    );
+  }
+
+  private handleManagePropertiesChanges() {
+    let columnList = this.activeColumnsList.map((col) => col.id);
     let currentActiveColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
     this.handlePropertiesColumnConfigurations(currentActiveColumns, columnList);
-    this.handleColumnVisibilityAndOrder(columnList);
+    this.handleColumnVisibilityAndOrder(this.getVisibleColumnIds(this.activeColumnsList));
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
-    this.updatedActiveColumnsList = [];
-    this.isPropertyColumnOptionsChangesPending = false;
+    this.areManagePropertyChangesPending = false;
+  }
+
+  private getVisibleColumnIds(columns: PropertyInfo[]): string[] {
+    return columns.filter((col) => !col.isHidden).map((col) => col.id);
   }
 
   getDefaultViewColumns(): MEPColumnOptions[] {
-    const currentVisibleColumns = [
-      ...this.gridConfig.quantityTakeoffItemDetailColumns
-    ];
+    const currentVisibleColumns = [...this.gridConfig.quantityTakeoffItemDetailColumns];
 
     let visibilityStartIndex = 1;
     return this.gridOptions.columns.map((column) => {
@@ -759,54 +834,20 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private mapColumnDetails(columnDetails: any) {
-    const standardColumns = new Set<string>([
-      StandardColumns.ItemDescription,
-      StandardColumns.ItemType,
-      StandardColumns.Origin,
-      StandardColumns.DocumentName,
-    ]);
-  
-    return {
-      text: standardColumns.has(columnDetails.name)
-        ? columnDetails.caption
-        : columnDetails.name,
-      id: columnDetails.name,
-    };
-  }
-
   updateActiveAndInactiveList() {
-    //update the hidden and visisble columns list on close of column options panel
-    this.getActiveColumnsList();
-    this.getInactiveColumnsList();
+    //For now, Getting only the default active columns list.
+    //In future, we will get the active columns for the Job Models from the Selected Properties data.
+    this.getDefaultActiveColumnsList();
   }
 
-  private getActiveColumnsList() {
-    let allActiveColumns = this.getCurrentApplicableVisibleColumns();
-    if (allActiveColumns) {
-      this.activeColumnsList =  allActiveColumns.map((column) => this.mapColumnDetails(column));
-    }
-  }
-
-  private getInactiveColumnsList() {
-    this.inactiveColumnsList = [];
-    let allColumnNames = this.gridConfig.getAllApplicableColumns();
-
-    if (allColumnNames) {
-      let inactiveColumnsNameList = allColumnNames.filter(
-        (column) => this.activeColumnsList.findIndex((col) => col.id === column) == -1
-      );
-
-      inactiveColumnsNameList.forEach((column) => {
-        let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
-        if (columnDetails) {
-          this.inactiveColumnsList.push(this.mapColumnDetails(columnDetails));
-        } else {
-          this.inactiveColumnsList.push({ text: column, id: column });
-        }
-      });
-      this.inactiveColumnsList.sort((a, b) => a.text.localeCompare(b.text));
-    }
+  private getDefaultActiveColumnsList() {
+    let defaultColumns = this.gridConfig.getGridColumns();
+    this.activeColumnsList = defaultColumns.map((column) => {
+      if (column.name === 'count') {
+        return { name: column.caption, id: column.name, type: PropertyType.Number };
+      }
+      return { name: column.caption, id: column.name };
+    });
   }
 
   getCurrentApplicableVisibleColumns() {
@@ -818,7 +859,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   deleteTakeoffItem() {
     let deleteItemId = this.selectedRow.id;
-  
+
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
       primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
@@ -827,24 +868,78 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       useInnerHTML: true,
     });
     dialogOptions.message = !Boolean(this.selectedRow.parentId)
-    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
-    : this.isOnlyRemainingElement
-    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
-    : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
-  
+      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
+      : this.isOnlyRemainingElement
+        ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
+        : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
+
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
-  
+
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId);
       }
     });
   }
-  
-  updateIsOnlyRemainingElement(event){
+
+  updateIsOnlyRemainingElement(event) {
     this.isOnlyRemainingElement = event;
   }
-  
+
+  convertModelPSetDefinitionsToPropertyInfos(
+    psetDefinitionsResponse: ConnectFilePsetDefinition[],
+    model: Model3D
+  ): PropertyInfo[] {
+    if (!psetDefinitionsResponse?.length || !model) {
+      return [];
+    }
+    const connectFileId = String(model.connectFileId);
+    const psetDefinitionsForModel = psetDefinitionsResponse.find((psetDef) => psetDef.connectFileId === connectFileId);
+
+    if (!psetDefinitionsForModel?.pSetDefinitions?.length) {
+      return [];
+    }
+
+    return psetDefinitionsForModel.pSetDefinitions.map((def) => ({
+      id: `${model.id}_${def.propertyName},${def.pSetName}`,
+      name: def.propertyName,
+      setName: def.pSetName,
+      type: def.propertyType,
+      modelName: model.name,
+    }));
+  }
+
+  getViewToggleButtonImage(): string {
+    return this.show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
+  }
+
+  viewToggleButtonClicked() {
+    this.show3DView = !this.show3DView;
+    this.quantityTakeoffManagerFacade.set3DView(this.show3DView);
+    this.setUpdtatedImageinToolbar();
+  }
+
+  setViewToggleButtonImage() {
+    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      this.quantityTakeoffManagerFacade.set3DView(!isDrawingSelected);
+      this.show3DView = !isDrawingSelected;
+      this.setUpdtatedImageinToolbar();
+    });
+  }
+
+  setUpdtatedImageinToolbar() {
+    const toggleButton = this.gridOptions.toolbarOptions.items.find((item) => item.id === 'toggle3DViewButton');
+    if (toggleButton) {
+      toggleButton.imageSrc = this.getViewToggleButtonImage();
+    }
+    this.repaintGrid();
+  }
+
+  repaintGrid() {
+    if (this.mepGrid && this.mepGrid.dxGrid) {
+      this.mepGrid.dxGrid.instance.repaint();
+    }
+  }
 }
 
 function is3DProperty(property?: string): boolean {

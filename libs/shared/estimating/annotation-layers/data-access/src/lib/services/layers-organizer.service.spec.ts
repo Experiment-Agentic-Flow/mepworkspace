@@ -786,6 +786,62 @@ describe('LayersOrganizerService', () => {
         fields: 'metadata',
       });
     }));
+
+    it('should update a layer template tree from Livecount Next', fakeAsync(() => {
+      layersConfig = { ...layersConfig, applicationName: 'livecount-next' };
+
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+      const forestId = 'testForest';
+      const treeId = 'testtreeId';
+
+      const expectedServiceResponse: TC.ServiceResponse<LayerTreeResponse> = <any>{
+        data: {
+          forestId: `testForest`,
+        },
+        response: {},
+      };
+
+      const orgClientUpdateTreeSpy = jest
+        .spyOn(orgClient, 'updateTree')
+        .mockReturnValue(Promise.resolve(expectedServiceResponse));
+
+      const results = [];
+      const layerTemplateTreeToUpdate: LayerTemplateTreeToUpdate = {
+        forestId: forestId,
+        treeId: treeId,
+        treeName: 'MEP Layer',
+        accountPolicyClaim: 'accountIdClaim',
+        metadata: { description: 'description', industries: ['electrical'] },
+      };
+      service.updateTree(layerTemplateTreeToUpdate).subscribe((result) => {
+        results.push(result);
+      });
+
+      tick();
+
+      expect(results[0]).toEqual(expectedServiceResponse);
+      expect(orgClientUpdateTreeSpy).toHaveBeenCalledTimes(1);
+
+      const expectedTreeRequest: TC.UpdateTreeRequest = {
+        name: layerTemplateTreeToUpdate.treeName,
+        policy: {
+          statements: [
+            {
+              effect: 'Allow',
+              principal: `*`,
+              action: '*',
+              resource: '*',
+            },
+          ],
+        },
+        metadata: { description: 'description', industries: ['electrical'] },
+      };
+      expect(orgClientUpdateTreeSpy).toHaveBeenCalledWith(forestId, treeId, expectedTreeRequest, {
+        fields: 'metadata',
+      });
+    }));
   });
 
   test.each([null, undefined])('should throw error when token is not valid', (tokenValue) => {

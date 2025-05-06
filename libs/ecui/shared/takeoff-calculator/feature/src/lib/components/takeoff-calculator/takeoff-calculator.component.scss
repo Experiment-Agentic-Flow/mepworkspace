@@ -1,4 +1,4 @@
-@import "trimbleThemes/core/colors.scss";
+@use 'trimbleThemes/core/colors.scss' as *;
 
 .textinput {
     margin-left: 10px;

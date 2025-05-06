@@ -68,6 +68,7 @@ describe('CanvasWorkflowToolbarComponent', () => {
     createComponent();
 
     expect(component.navButtonsDataSources()).toEqual([
+      [workflowToolbarButtonsConfig.annotationDetails],
       [workflowToolbarButtonsConfig.drawingCompare, workflowToolbarButtonsConfig.renameCurrentDrawing],
       [workflowToolbarButtonsConfig.manageLayers],
     ]);
@@ -75,6 +76,7 @@ describe('CanvasWorkflowToolbarComponent', () => {
     enableAutoCountTool.set(true);
 
     expect(component.navButtonsDataSources()).toEqual([
+      [workflowToolbarButtonsConfig.annotationDetails],
       [
         workflowToolbarButtonsConfig.autoCount,
         workflowToolbarButtonsConfig.drawingCompare,
