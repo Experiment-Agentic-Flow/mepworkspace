@@ -358,11 +358,11 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   }
 
 
-  addNewAssemblyMember(memberType: AssemblyMemberType) {
+  addNewAssemblyMember() {
     this.assemblyMember = new AssemblyMember();
     this.assemblyMember.updateMember =  false;
     this.assemblyMember.id = Guid.create().toString();
-    this.assemblyMember.memberType = memberType;
+    this.assemblyMember.memberType = AssemblyMemberType.Item;
     this.assemblyMember.order = this.assemblyMembers.length;
     this.memberTypeTextMap = [];
     this.selectedMemberRow = this.assemblyMember;
@@ -377,11 +377,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.selectMember(this.assemblyMember);
     this.scrollDown(this.assemblyMemberLabel);
     //this.membersColumnHeadersLogic.rows = [];
-    //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
-    //this.updateMembers();
+    //this.membersColumnHeadersLogic.rows = this.assemblyMembers;    
+    this.updateMembers();
     this.createTypeTextMaps();
-
-    this.showAddMemberBrowserPopup();
   }
 
   addNewVariable(/*variableType: AssemblyVariableType*/) {
