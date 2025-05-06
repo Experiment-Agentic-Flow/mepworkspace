@@ -106,8 +106,8 @@
       [alwaysShowLabel]="logic.alwaysShowLabel"
     ></input-label>
     <bs-check-box-combo-box
-      id="{{id}}"
-      [dataTestField]="logic.dataEntryInfo.dataTestField"
+         id="{{id}}"
+   [dataTestField]="logic.dataEntryInfo.dataTestField"
       [isSvgIcon]="false"
       icon="arrow_drop_down"
       iconSize="24px"
@@ -137,6 +137,7 @@
 <div *ngIf="isCustomCheckBox" [style.width]="logic.width" style="text-align: center; padding-left: 19px">
   <custom-checkbox
     id="{{id}}"
+    [dataTestField]="logic.dataEntryInfo.dataTestField"
     [checked]="logic.isCustomCheckBoxChecked"
     (onCheckbox)="logic.onCustomCheckbox()"
     [disabled]="disabled"
