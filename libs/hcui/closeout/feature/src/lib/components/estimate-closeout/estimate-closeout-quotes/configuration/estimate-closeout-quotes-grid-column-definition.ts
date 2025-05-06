@@ -30,7 +30,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
-    width: '6%',
   });
 
 
@@ -39,7 +38,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.costAdjPercent'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
-    width: '6%', 
   });
 
   costAdjAmount = createColumnOptions({
@@ -48,7 +46,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
-    width: '6%',   
   });
 
   netCost = createColumnOptions({
@@ -57,7 +54,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
-    width: '6%', 
   });
 
   tax = createColumnOptions({
@@ -65,7 +61,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.tax'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
-    width: '6%',   
   });
 
   overhead = createColumnOptions({
@@ -73,7 +68,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.overhead'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
-    width: '6%',   
   });
 
   markup = createColumnOptions({
@@ -81,7 +75,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.markup'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,    
-    width: '6%', 
   });
 
 
@@ -92,7 +85,6 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false, 
-    width: '10%',   
   });
 
   

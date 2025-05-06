@@ -13,7 +13,7 @@
     "columns": {
       "description": "Description",
       "cost": "Coût",
-      "costAdjAmount": "Montant ajusté des coûts",
+      "costAdjAmount": "d'ajustement du coût",
       "costAdjPercent": "% d'ajustement du coût",
       "netCost": "Coût net",
       "tax": "% de taxe",

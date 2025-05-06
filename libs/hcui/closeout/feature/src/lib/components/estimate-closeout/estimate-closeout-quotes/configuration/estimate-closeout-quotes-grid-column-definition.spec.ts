@@ -61,7 +61,6 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
           allowEditing: false,      
-          width: '6%',
         },
       },
       {
@@ -73,7 +72,6 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: false,      
-          width: '6%',
         },
       },
       {
@@ -85,7 +83,6 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
           allowEditing: false,      
-          width: '6%',
         },
       },
       {
@@ -97,7 +94,6 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
           allowEditing: false,      
-          width: '6%',
         },
       },
       {
@@ -109,7 +105,6 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: false,      
-          width: '6%',
         },
       },
       {
@@ -121,7 +116,6 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: false,      
-          width: '6%',
         },
       },
       {
@@ -133,7 +127,6 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: false,      
-          width: '6%',
         },
       },
       {
@@ -145,7 +138,6 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
           allowEditing: false,      
-          width: '10%',
         },
       },
      
