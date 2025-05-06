@@ -8,6 +8,12 @@
     align-self: stretch;
 }
 
+.length-section-container {
+    display:flex;
+    gap: 5px; 
+    padding-top: 16px;
+}
+
 .length-section-header {
     display: flex;
     flex-direction: column;

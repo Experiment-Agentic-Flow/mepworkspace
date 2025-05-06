@@ -28,6 +28,7 @@
     font-weight: 700;
     line-height: 16px;
     letter-spacing: 0.021px;
+    width: 200px;
 }
 
 
@@ -62,6 +63,7 @@
     line-height: 18px;
     /* 150% */
     letter-spacing: 0.018px;
+    width: 224px;
 }
 
 .dropdown-size-unit-container {
@@ -89,4 +91,9 @@
     line-height: 24px;
     /* 200% */
     letter-spacing: 0.018px;
+}
+
+.dropdown-label-container{
+    padding: 10px 0px; 
+    display: flex;
 }
