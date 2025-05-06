@@ -2,12 +2,10 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
-  EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
   OnInit,
-  Output,
   SimpleChanges,
   ViewChild,
   computed,
@@ -36,13 +34,12 @@ import { IntervalUtils } from './interval-utils';
   selector: 'mep-canvas',
   templateUrl: './canvas.component.html',
   styleUrls: ['./canvas.component.css'],
-  standalone: false
+  standalone: false,
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Input() userSettings: {
     userId: string;
     userName: string;
-    subJobId: string;
   };
   @Input() activeAnnotations: UngroupedAnnotation[];
   @Input() activeDrawing: Drawing;
@@ -117,7 +114,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         perimeterText: this.translocoService.translate('canvas.perimeter'),
         areaText: this.translocoService.translate('canvas.area'),
         stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
-        subJobId: this.userSettings ? this.userSettings.subJobId : '',
         maxZoomLevel: this.canvasMaxZoomLevel,
       });
 
