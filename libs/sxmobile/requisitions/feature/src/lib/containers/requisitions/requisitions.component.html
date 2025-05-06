@@ -9,17 +9,17 @@
 </div>
 <div class="page-container">
   <div class="requisition-tabs-container position-relative">
-    <div class="tab-content" (scroll)="onScroll($event.target)">
-      <ng-container *ngIf="!showSpinner && (requisitionItems$ | async)?.items?.length; else noData">
+    <div class="tab-content" (scroll)="onScroll($event)">
+      <ng-container *ngIf="requisitionItems?.items?.length; else noData">
         <div class="items-header">
-          Total Items: {{ (requisitionItems$ | async)?.totalItems || 0 }}
+          Total Items: {{ requisitionItems.totalItems  || 0}}
         </div>
         <mep-card
           [showBorders]="false"
           [navOnClick]="true"
           class="custom-card"
           [isHeaderHidden]="true"
-          *ngFor="let requisition of (requisitionItems$ | async)?.items"
+          *ngFor="let requisition of requisitionItems?.items"
         >
 
           <ng-template #bodyTemplate>
@@ -87,6 +87,8 @@
               </div>
             </div>
           </ng-template>
+
+          <div [mepSpinner]="showSmallSpinner" mepSpinnerSize="small"></div>
         </mep-card>
       </ng-container>
       <ng-template #noData>
