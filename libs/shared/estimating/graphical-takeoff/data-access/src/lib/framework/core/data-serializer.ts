@@ -25,12 +25,12 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import { LegendProcessor } from '../legend/legend.processor';
+import { FabricAction } from '../models/fabric-action.enum';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
-import { FabricAction } from '../models/fabric-action.enum';
 
 /**
  * data persistence functions
@@ -105,12 +105,12 @@ export default class DataSerializer {
       );
       return;
     }
-    
+
     const { groupsToCreate, groupsToUpdate, groupIdsToDelete } = this.parseAnnotationGroupSaveData(
       annotationGroupSaveData,
       options
     );
-    
+
     if (
       annotationGroupSaveData.length === 1 &&
       annotationGroupSaveData[0].group?.length === 1 &&
@@ -126,8 +126,8 @@ export default class DataSerializer {
         d: viewport.zoomValue,
         tx: viewport.absolutePanX,
         ty: viewport.absolutePanY,
-      }
-      
+      };
+
       this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
     } else {
       this.annotationsApi.handleGroupPersistence({
@@ -172,7 +172,7 @@ export default class DataSerializer {
             commandData.objects,
             this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
             this.estimatesApi.selectedEstimateId(),
-            ActiveCanvas.subJobId
+            this.estimatesApi.selectedSubJob()?.id
           );
           if (options.isNew) {
             groupsToCreate.push(group);
@@ -344,7 +344,7 @@ interface CanvasDataSaveOptions {
   /**
    * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
    * represents a fitting (an estimate line item that itself requires deletion).
-  */
- takeoffIdsToDelete?: string[];
- action?: FabricAction;
+   */
+  takeoffIdsToDelete?: string[];
+  action?: FabricAction;
 }

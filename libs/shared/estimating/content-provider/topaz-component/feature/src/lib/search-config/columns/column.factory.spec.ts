@@ -47,19 +47,33 @@ describe('ColumnFactory', () => {
     {
       dataField: 'size',
       caption: 'c',
+      customFilterKey: 'componentName',
     },
     {
       dataField: 'itemType',
       caption: 'd',
+      customFilterKey: 'productType', 
     },
     {
       dataField: 'manufacturerName',
       caption: 'e',
       customFilterKey: 'manufacturerName'
     },
-    { dataField: 'material', caption: 'material' },
-    { dataField: 'color', caption: 'color' },
-    { dataField: 'finish', caption: 'finish' },
+    { 
+      dataField: 'material', 
+      caption: 'material',
+      customFilterKey: 'material',  
+    },
+    { 
+      dataField: 'color', 
+      caption: 'color',
+      customFilterKey: 'color', 
+    },
+    { 
+      dataField: 'finish', 
+      caption: 'finish',
+      customFilterKey: 'finish', 
+    },
     {
       dataField: 'unitPrice',
       alignment: 'right',
@@ -113,23 +127,54 @@ describe('ColumnFactory', () => {
     );
   });
 
-  it(`should allow filtering on the manufacturer column if TruEst_DEV_FilterTopazResults is enabled`, () => {
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_FilterTopazResults') {
-        return signal(true);
-      }
-      return signal(false);
+  [
+    {
+      dataField: 'size',
+      columnName: 'Size'
+    },
+    {
+      dataField: 'itemType',
+      columnName: 'Installation Type'
+    },
+    {
+      dataField: 'itemType',
+      columnName: 'Installation Type'
+    },
+    {
+      dataField: 'manufacturerName',
+      columnName: 'Manufacturer'
+    },
+    {
+      dataField: 'material',
+      columnName: 'Material'
+    },
+    {
+      dataField: 'color',
+      columnName: 'Color'
+    },
+    {
+      dataField: 'finish',
+      columnName: 'Finish'
+    },
+  ].forEach((expectedColumn) => {
+    it(`should allow filtering on the ${expectedColumn.columnName} column if TruEst_DEV_FilterTopazResults is enabled`, () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_FilterTopazResults') {
+          return signal(true);
+        }
+        return signal(false);
+      });
+      const subject = TestBed.inject(ColumnFactory);
+      let columns: MEPColumnOptions[];
+
+      // Act
+      subject.getColumns().subscribe((result) => (columns = result));
+
+      // Assert
+      const manufacturerColumn = columns.find((c) => c.dataField === expectedColumn.dataField);
+      expect(manufacturerColumn.allowFiltering).toEqual(true);
     });
-    const subject = TestBed.inject(ColumnFactory);
-    let columns: MEPColumnOptions[];
-
-    // Act
-    subject.getColumns().subscribe((result) => (columns = result));
-
-    // Assert
-    const manufacturerColumn = columns.find((c) => c.dataField === 'manufacturerName');
-    expect(manufacturerColumn.allowFiltering).toEqual(true);
   });
 
   it(`should not leave any active translation subscriptions`, () => {

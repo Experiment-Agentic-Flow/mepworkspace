@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel, ReactiveFormsModule } from '@angular/forms';
@@ -17,7 +16,6 @@ import { loader } from '../../transloco.scope';
   templateUrl: './load-loading.component.html',
   styleUrls: ['./load-loading.component.scss', '../../../../../../common/styles/common.styles.scss'],
   imports: [
-    CommonModule,
     FormsModule,
     MatFormFieldModule,
     MatInputModule,

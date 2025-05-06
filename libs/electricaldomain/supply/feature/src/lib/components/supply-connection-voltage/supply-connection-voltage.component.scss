@@ -1,4 +1,4 @@
-@import '../../../../../../common/styles/common.styles.scss';
+@use '../../../../../../common/styles/common.styles.scss' as *;
 
 .connvltg-content-area {
     display: flex;
@@ -8,14 +8,6 @@
     gap: 40px;
     align-self: stretch;
 
-}
-
-.frequency-section {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    align-self: stretch;
 }
 
 .mat-chip.mat-standard-chip.mat-chip-selected.mat-primary {

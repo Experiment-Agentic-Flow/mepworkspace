@@ -32,6 +32,7 @@ export class SupportComponent implements OnInit {
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
+    this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
   }
 
   protected readonly defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;

@@ -23,6 +23,7 @@ export interface PropertyInfo {
   setName?: string;
   type?: PropertyType;
   isHidden?: boolean;
+  modelName?: string;
 }
 export interface SelectedQuantityFieldMapping {
   id: keyof typeof MappingQuantities;
@@ -74,5 +75,6 @@ export enum PropertyType {
   DoubleValue = 7,
   DateTime = 8,
   Logical = 9,
-  Boolean = 10
+  Boolean = 10,
+  Number = 11 
 }

@@ -1,22 +1,26 @@
+@use './colors.scss' as colors;
+@use './font.scss' as font;
+@use './theme-variables.scss' as theme-variables;
+
 input {
-  accent-color: $col_trimble_blue;
+  accent-color: colors.$col_trimble_blue;
 }
 
 .theme-input {
-  border: 1px solid $col_gray_1;
+  border: 1px solid colors.$col_gray_1;
   outline: none;
   width: 100%;
   height: 32px;
   font-weight: 400;
-  font-size: $font-size-14;
-  color: $col_trimble_gray;
-  background-color: $col_white;
+  font-size: font.$font-size-14;
+  color: colors.$col_trimble_gray;
+  background-color: colors.$col_white;
   padding: 8px;
   &::placeholder {
-    color: $col_gray_5;
-    font-size: $font-size-14;
-    font-style: $font-style-italic;
-    font-weight: $font-weight-regular;
+    color: colors.$col_gray_5;
+    font-size: font.$font-size-14;
+    font-style: font.$font-style-italic;
+    font-weight: font.$font-weight-regular;
   }
   &.input-with-icon {
     padding-left: 34px;
@@ -26,41 +30,41 @@ input {
   }
   &:focus,
   &:focus:hover {
-    border-bottom: 2px solid $col_trimble_blue;
+    border-bottom: 2px solid colors.$col_trimble_blue;
   }
   &.invalid {
-    border-bottom: 2px solid $col_red;
+    border-bottom: 2px solid colors.$col_red;
   }
   &:disabled {
     border-color: #d3d3d3;
-    background-color: $col_white;
+    background-color: colors.$col_white;
     opacity: 0.5;
   }
   &:hover {
-    border-color: $col_gray_5;
+    border-color: colors.$col_gray_5;
   }
 }
 
 label.theme-input-label {
-  color: $col_gray_8;
-  font-size: $font-size-10;
+  color: colors.$col_gray_8;
+  font-size: font.$font-size-10;
   font-weight: 600;
 }
 
 .theme-input-required-asterisk:after {
-  color: $col_red;
+  color: colors.$col_red;
   content: '*';
   margin-left: 4px;
 }
 
 form.submitted .theme-input.ng-invalid {
-  border-bottom: 2px solid $col_red;
+  border-bottom: 2px solid colors.$col_red;
 }
 
 .theme-input-error-message {
-  margin-top: $spacing-02;
-  font-size: $font-size-10;
-  color: $col_red;
+  margin-top: theme-variables.$spacing-02;
+  font-size: font.$font-size-10;
+  color: colors.$col_red;
   font-weight: 600;
 }
 
@@ -68,7 +72,7 @@ form.submitted .theme-input.ng-invalid {
   position: absolute;
   left: 5px;
   font-size: 24px;
-  color: $col_gray_8;
+  color: colors.$col_gray_8;
   text-align: center;
 }
 
@@ -78,20 +82,20 @@ button.theme-input-icon {
   padding: 0;
   background: transparent;
   outline: none;
-  color: $col_neutral_gray_6;
+  color: colors.$col_neutral_gray_6;
 
   &:hover {
-    color: $col_neutral_gray_7;
-    background-color: $col_neutral_gray_0;
+    color: colors.$col_neutral_gray_7;
+    background-color: colors.$col_neutral_gray_0;
   }
 
   &:focus {
-    color: $col_neutral_gray_7;
-    background-color: $col_neutral_gray_1;
+    color: colors.$col_neutral_gray_7;
+    background-color: colors.$col_neutral_gray_1;
   }
 
   &:disabled {
-    color: $col_neutral_gray_0;
+    color: colors.$col_neutral_gray_0;
     pointer-events: none;
   }
 
@@ -101,8 +105,8 @@ button.theme-input-icon {
   }
 
   &.selected {
-    color: $col_neutral_gray_7;
-    background-color: $col_neutral_gray_0;
+    color: colors.$col_neutral_gray_7;
+    background-color: colors.$col_neutral_gray_0;
   }
 }
 
@@ -110,7 +114,7 @@ button.theme-input-icon {
   input[type='checkbox'] {
     vertical-align: middle;
     position: relative;
-    accent-color: $col_trimble_blue_mid;
+    accent-color: colors.$col_trimble_blue_mid;
     width: 16px;
     height: 16px;
     bottom: 2px;
@@ -118,14 +122,14 @@ button.theme-input-icon {
 
   .theme-checkbox-label {
     margin: 0 0 0 8px;
-    font-size: $font-size-14;
-    font-weight: $font-weight-regular;
-    color: $col_trimble_gray;
+    font-size: font.$font-size-14;
+    font-weight: font.$font-weight-regular;
+    color: colors.$col_trimble_gray;
   }
 }
 
 .theme-radio-input {
-  margin-bottom: $spacing-02;
+  margin-bottom: theme-variables.$spacing-02;
   input[type='radio'] {
     opacity: 0;
     position: absolute;
@@ -133,29 +137,29 @@ button.theme-input-icon {
       &:before {
         content: '';
         border-radius: 100%;
-        border: 2px solid $col_gray_5;
+        border: 2px solid colors.$col_gray_5;
         display: inline-block;
         width: 12px;
         height: 12px;
-        margin-right: $spacing-02;
+        margin-right: theme-variables.$spacing-02;
       }
-      color: $col_trimble_gray;
-      font-size: $font-size-12;
-      font-weight: $font-weight-regular;
+      color: colors.$col_trimble_gray;
+      font-size: font.$font-size-12;
+      font-weight: font.$font-weight-regular;
     }
     &:checked {
       + .theme-radio-label {
         &:before {
-          background-color: $col_trimble_blue_mid;
-          border: 1px solid $col_trimble_blue_mid;
-          box-shadow: inset 0 0 0 2px $col_white;
+          background-color: colors.$col_trimble_blue_mid;
+          border: 1px solid colors.$col_trimble_blue_mid;
+          box-shadow: inset 0 0 0 2px colors.$col_white;
         }
       }
     }
     &:not(:checked):hover {
       + .theme-radio-label {
         &:before {
-          border: 2px solid $col_gray_8;
+          border: 2px solid colors.$col_gray_8;
         }
       }
     }
@@ -163,7 +167,7 @@ button.theme-input-icon {
 }
 
 .theme-radio-input-large {
-  margin-bottom: $spacing-02;
+  margin-bottom: theme-variables.$spacing-02;
   input[type='radio'] {
     opacity: 0;
     position: absolute;
@@ -171,31 +175,31 @@ button.theme-input-icon {
       &:before {
         content: '';
         border-radius: 100%;
-        border: 2px solid $col_gray_5;
+        border: 2px solid colors.$col_gray_5;
         display: inline-block;
         width: 16px;
         height: 16px;
-        margin-right: $spacing-02;
+        margin-right: theme-variables.$spacing-02;
       }
-      color: $col_trimble_gray;
-      font-size: $font-size-14;
-      font-weight: $font-weight-regular;
+      color: colors.$col_trimble_gray;
+      font-size: font.$font-size-14;
+      font-weight: font.$font-weight-regular;
       display: flex;
       align-items: center;
     }
     &:checked {
       + .theme-radio-label {
         &:before {
-          background-color: $col_trimble_blue_mid;
-          border: 2px solid $col_trimble_blue_mid;
-          box-shadow: inset 0 0 0 2px $col_white;
+          background-color: colors.$col_trimble_blue_mid;
+          border: 2px solid colors.$col_trimble_blue_mid;
+          box-shadow: inset 0 0 0 2px colors.$col_white;
         }
       }
     }
     &:not(:checked):hover {
       + .theme-radio-label {
         &:before {
-          border: 2px solid $col_gray_8;
+          border: 2px solid colors.$col_gray_8;
         }
       }
     }

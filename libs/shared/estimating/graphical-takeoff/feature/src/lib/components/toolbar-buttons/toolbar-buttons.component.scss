@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host::ng-deep .canvas-toolbar-svg-icon {
   --fill: #{$col_trimble_gray};

@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 #rename-drawing-menu-container {
   box-shadow: 0px 0px 4px rgb(54 53 69 / 40%);
