@@ -35,9 +35,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
-import { data } from 'jquery';
-import { set } from 'date-fns';
+import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -205,12 +203,12 @@ describe(TakeoffItemGridComponent.name, () => {
       });
 
       describe('models$', () => {
-        it('should call getPsetDefinitions and update inactiveColumnsList when models are available', () => {
+        it('should call getPsetDefinitions and update inactiveColumnsList when models are available and should convert every model properties to info array', () => {
           // Arrange
           const mockModels = [
-            { id: 'model1', connectFileId: '1001' },
-            { id: 'model2', connectFileId: '1002' },
-            { id: 'model3', connectFileId: '1001' }, // Duplicate connectFileId
+            { id: 'model1', connectFileId: '1001', name: 'Model 1' },
+            { id: 'model2', connectFileId: '1002', name: 'Model 2' },
+            { id: 'model3', connectFileId: '1001', name: 'Model 3' }, // Duplicate connectFileId
           ];
           const mockResponse = [
             {
@@ -236,31 +234,42 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedPropertyInfo = [
             {
-              id: 'Length,Dimensions',
+              id: 'model1_Length,Dimensions',
               name: 'Length',
               setName: 'Dimensions',
               type: 'number',
+              modelName: 'Model 1',
             },
             {
-              id: 'Material,Properties',
+              id: 'model2_Material,Properties',
               name: 'Material',
               setName: 'Properties',
               type: 'string',
+              modelName: 'Model 2',
+            },
+            {
+              id: 'model3_Length,Dimensions',
+              name: 'Length',
+              setName: 'Dimensions',
+              type: 'number',
+              modelName: 'Model 3',
             },
           ];
           const modelsSubject = new Subject<any>();
           modelsFacade.models$ = modelsSubject.asObservable();
           quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
-          const convertSpy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+          const convertSpy = jest.spyOn(component, 'convertModelPSetDefinitionsToPropertyInfos');
           component['initializeSubscriptions']();
           modelsSubject.next(mockModels);
 
           expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(['1001', '1002']);
-          expect(convertSpy).toHaveBeenCalledWith(mockResponse);
+          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[0]);
+          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[1]);
+          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[2]);
           expect(component.inactiveColumnsList).toEqual(expectedPropertyInfo);
         });
       });
-      describe('convertPSetToPropertyInfo', () => {
+      describe('convertModelPSetDefinitionsToPropertyInfos', () => {
         it('should convert the psetDefinitions to the PropertyInfo array', () => {
           const psetDefinitionsResponse = [
             {
@@ -281,39 +290,48 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedResult = [
             {
-              id: 'ProfileName,IfcRectangleProfile',
+              id: 'model1_ProfileName,IfcRectangleProfile',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
               type: 5,
+              modelName: 'Model 1',
             },
             {
-              id: 'XDim,IfcRectangleProfile',
+              id: 'model1_XDim,IfcRectangleProfile',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
               type: 0,
+              modelName: 'Model 1',
             },
           ];
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, {
+            id: 'model1',
+            connectFileId: 'file-1',
+            name: 'Model 1',
+          } as Model3D);
 
           expect(result).toEqual(expectedResult);
         });
         it('should return empty array if psetDefinitions is empty', () => {
           const psetDefinitions = [];
 
-          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitions, null);
 
           expect(result).toEqual([]);
         });
         it('should return empty array if psetDefinitions is null or undefined', () => {
+          const model = { id: 'model1', connectFileId: '1001', name: 'Model 1' } as Model3D;
+
           // Test with null
-          let result = component.convertPSetToPropertyInfo(null);
+          let result = component.convertModelPSetDefinitionsToPropertyInfos(null, model);
           expect(result).toEqual([]);
 
           // Test with undefined
-          result = component.convertPSetToPropertyInfo(undefined);
+          result = component.convertModelPSetDefinitionsToPropertyInfos(undefined, model);
           expect(result).toEqual([]);
         });
         it('should handle connect file definitions with no pSetDefinitions', () => {
+          const model = { id: 'model1', connectFileId: 'file-2', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -331,18 +349,20 @@ describe(TakeoffItemGridComponent.name, () => {
             },
           ];
 
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
 
           expect(result).toEqual([
             {
-              id: 'Material,IfcMaterial',
+              id: 'model1_Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
+              modelName: 'Model 1',
             },
           ]);
         });
         it('should handle connect file definitions with undefined pSetDefinitions', () => {
+          const model = { id: 'model1', connectFileId: 'file-2', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -360,19 +380,21 @@ describe(TakeoffItemGridComponent.name, () => {
             },
           ];
 
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
 
           expect(result).toEqual([
             {
-              id: 'Material,IfcMaterial',
+              id: 'model1_Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
+              modelName: 'Model 1',
             },
           ]);
         });
 
         it('should handle different property types (string and number)', () => {
+          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -391,27 +413,30 @@ describe(TakeoffItemGridComponent.name, () => {
             },
           ];
 
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
 
           expect(result).toEqual([
             {
-              id: 'Material,IfcMaterial',
+              id: 'model1_Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
+              modelName: 'Model 1',
             },
             {
-              id: 'Width,IfcDimensions',
+              id: 'model1_Width,IfcDimensions',
               name: 'Width',
               setName: 'IfcDimensions',
               type: PropertyType.IntValue,
+              modelName: 'Model 1',
             },
           ]);
         });
       });
 
-      describe('convertPSetToPropertyInfoType', () => {
+      describe('convertModelPSetDefinitionsToPropertyInfosType', () => {
         it('should convert the psetDefinitions to the PropertyInfoType', () => {
+          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -431,19 +456,21 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedResult = [
             {
-              id: 'ProfileName,IfcRectangleProfile',
+              id: 'model1_ProfileName,IfcRectangleProfile',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
               type: 5,
+              modelName: 'Model 1',
             },
             {
-              id: 'XDim,IfcRectangleProfile',
+              id: 'model1_XDim,IfcRectangleProfile',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
               type: 0,
+              modelName: 'Model 1',
             },
           ];
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
 
           expect(result).toEqual(expectedResult);
         });
@@ -451,19 +478,71 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should return empty array if psetDefinitions is empty', () => {
           const psetDefinitions = [];
 
-          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitions, null);
+
+          expect(result).toEqual([]);
+        });
+
+        it('should return empty array if model is null or undefined', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue,
+                },
+                {
+                  pSetName: 'IfcDimensions',
+                  propertyName: 'Width',
+                  propertyType: PropertyType.IntValue,
+                },
+              ],
+            },
+          ];
+          // Test with null
+          let result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, null);
+          expect(result).toEqual([]);
+
+          // Test with undefined
+          result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, undefined);
+          expect(result).toEqual([]);
+        });
+
+        it('should return empty array if psetDefinitions is empty', () => {
+          const psetDefinitions = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue,
+                },
+                {
+                  pSetName: 'IfcDimensions',
+                  propertyName: 'Width',
+                  propertyType: PropertyType.IntValue,
+                },
+              ],
+            },
+          ];
+          const model = { id: 'model1', connectFileId: 'file-2', name: 'Model 1' } as Model3D;
+
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitions, model);
 
           expect(result).toEqual([]);
         });
       });
 
-      // it('should make a call to initialize grid configuration', async () => {
-      //   const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+      it('should make a call to initialize grid configuration', async () => {
+        const spy = jest.spyOn(component, 'convertModelPSetDefinitionsToPropertyInfos');
 
-      //   await component[`runInitialization`]();
+        await component[`runInitialization`]();
 
-      //   expect(spy).not.toHaveBeenCalled();
-      // });
+        expect(spy).not.toHaveBeenCalled();
+      });
 
       it('should make a call to configure data source for the grid', async () => {
         await component[`runInitialization`]();
@@ -501,6 +580,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 expect.objectContaining({ id: 'viewMenus' }),
                 expect.objectContaining({ id: 'viewDivider' }),
                 expect.objectContaining({ id: 'manageProperties' }),
+                expect.objectContaining({id: 'defineTakeoffItemsButton'}),
                 expect.objectContaining({ id: 'viewDivider' }),
                 expect.objectContaining({ id: 'toggle3DViewButton' }),
                 expect.objectContaining({ id: 'addTakeoffElementButton' }),
@@ -1140,6 +1220,27 @@ describe(TakeoffItemGridComponent.name, () => {
             component['handleManagePropertiesChanges']();
 
             expect(handleColumnVisibilityAndOrderSpy).toHaveBeenCalledWith(['Column 1']);
+            expect(component.areManagePropertyChangesPending).toBe(false);
+          });
+
+          it('should handle property column option changes correctly', () => {
+            const columns = [
+              { name: 'itemDescription', caption: 'Item Description', type: '' },
+              { name: 'itemType', caption: 'Item Type', type: '' },
+            ];
+            (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(columns);
+
+            const updatedColumns = [
+              { id: 'itemDescription', isHidden: false } as PropertyInfo,
+              { id: 'itemType', isHidden: true } as PropertyInfo,
+              { id: 'property (1),prop', name: 'property (1)', isHidden: false },
+            ];
+            component.activeColumnsList = updatedColumns;
+            const handleColumnVisibilityAndOrderSpy = jest.spyOn(component as any, 'handleColumnVisibilityAndOrder');
+
+            component['handleManagePropertiesChanges']();
+
+            expect(handleColumnVisibilityAndOrderSpy).toHaveBeenCalledWith(['itemDescription', 'property (1),prop']);
             expect(component.areManagePropertyChangesPending).toBe(false);
           });
         });

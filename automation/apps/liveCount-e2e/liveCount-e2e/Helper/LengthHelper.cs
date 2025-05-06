@@ -180,7 +180,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysVerticalTakeoffValueField(elevationValue);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
     }
 
     #endregion Scaled Length Methods

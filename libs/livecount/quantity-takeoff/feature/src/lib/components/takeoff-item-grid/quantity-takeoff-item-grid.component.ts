@@ -14,13 +14,9 @@ import {
   MEPGridOptions,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
+import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  QuantityTakeoffItem,
-  StandardColumns,
-  ConnectFilePsetDefinition,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -32,7 +28,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, finalize, first, map, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, finalize, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -52,7 +48,7 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { activePropertiesInfo, ProductPsetProperties, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { activePropertiesInfo, ProductPsetProperties, Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -70,6 +66,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild('manageProperties', { static: true }) managePropertiesTemplate: TemplateRef<any>;
   @ViewChild('managePropertiesButton', { static: true }) managePropertiesButtonTemplate: TemplateRef<any>;
   @ViewChild('dividerTemplate', { static: true }) dividerTemplate: TemplateRef<any>;
+  @ViewChild('defineTakeoffItemsButton', { static: true }) defineTakeoffItemsButtonTemplate: TemplateRef<any>;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -315,15 +312,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
 
-    this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
-      if (models.length > 0) {
-        const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
-        this.quantityTakeoffService.getPsetDefinitions(uniqueConnectFileIds).subscribe((response) => {
-          const propertyInfoArray = this.convertPSetToPropertyInfo(response);
-          this.inactiveColumnsList = propertyInfoArray;
-        });
-      }
-    });
+    this.modelsFacade.models$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((models) => models.length > 0),
+        switchMap((models) => {
+          const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
+          return this.quantityTakeoffService
+            .getPsetDefinitions(uniqueConnectFileIds)
+            .pipe(map((response) => ({ models, response })));
+        })
+      )
+      .subscribe(({ models, response }) => {
+        this.inactiveColumnsList = models.reduce(
+          (propertyInfoArray, model) => [
+            ...propertyInfoArray,
+            ...this.convertModelPSetDefinitionsToPropertyInfos(response, model),
+          ],
+          []
+        );
+      });
   }
 
   ngOnDestroy() {
@@ -530,6 +538,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         location: 'before',
         htmlTemplateRef: this.managePropertiesButtonTemplate,
         tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'defineTakeoffItemsButton',
+        location: 'before',
+        htmlTemplateRef: this.defineTakeoffItemsButtonTemplate,
+        tooltipText: this.translocoService.translate(featureScopeName + '.defineTakeoffItems.defineTakeoffItemsTooltip'),
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -900,22 +915,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.isOnlyRemainingElement = event;
   }
 
-  convertPSetToPropertyInfo(psetDefinitionsResponse: ConnectFilePsetDefinition[]): PropertyInfo[] {
-    if (!psetDefinitionsResponse?.length) {
+  convertModelPSetDefinitionsToPropertyInfos(
+    psetDefinitionsResponse: ConnectFilePsetDefinition[],
+    model: Model3D
+  ): PropertyInfo[] {
+    if (!psetDefinitionsResponse?.length || !model) {
       return [];
     }
-    const properties3D: PropertyInfo[] = [];
-    psetDefinitionsResponse.forEach((connectFileDef) => {
-      if (connectFileDef.pSetDefinitions?.length > 0) {
-        connectFileDef.pSetDefinitions.forEach((def) => {
-          const propertyInfo = this.createPropertyInfoFromDefinition(def);
-          if (propertyInfo) {
-            properties3D.push(propertyInfo);
-          }
-        });
-      }
-    });
-    return properties3D;
+    const connectFileId = String(model.connectFileId);
+    const psetDefinitionsForModel = psetDefinitionsResponse.find((psetDef) => psetDef.connectFileId === connectFileId);
+
+    if (!psetDefinitionsForModel?.pSetDefinitions?.length) {
+      return [];
+    }
+
+    return psetDefinitionsForModel.pSetDefinitions.map((def) => ({
+      id: `${model.id}_${def.propertyName},${def.pSetName}`,
+      name: def.propertyName,
+      setName: def.pSetName,
+      type: def.propertyType,
+      modelName: model.name,
+    }));
   }
 
 

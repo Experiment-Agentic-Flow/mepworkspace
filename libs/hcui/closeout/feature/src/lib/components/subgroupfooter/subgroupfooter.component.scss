@@ -1,4 +1,4 @@
-@use '../../../../../../../../apps/hcui/src/styles/colors' as *;
+@use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep .numberAlign input {
   text-align: right;

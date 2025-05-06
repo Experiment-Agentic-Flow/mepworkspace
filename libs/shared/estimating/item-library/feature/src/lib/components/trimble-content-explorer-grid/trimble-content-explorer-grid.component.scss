@@ -21,6 +21,18 @@
     padding-top: 5px;
     padding-bottom: 7px;
   }
+  .filter-indicator{
+    width: 12px;
+    height: 12px;
+    background-color: $col_trimble_brand_blue;
+    border-radius: 50%;   
+    float: right;
+    
+    color: white;
+    position: relative;
+    top: -6px;
+    left: -6px;
+  }
 }
 
 ::ng-deep .dx-header-filter-menu .dx-button {
