@@ -46,16 +46,21 @@
   font-size: 14px;
   font-weight: 700;
   padding-top: 10px;
-  margin-right: 20px;
+  margin-right: 15px;
 }
-
 .img-button {
   @include trimble-toolbar-icon-wrapper;
-  margin-right: -40px;
+  margin-right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: -25px;
 }
+
 .modus-icons.add-circle {
-  margin-left: -50px;
+  margin-left: 0;
 }
+
 .setNameStyle {
   font-size: 10px;
   color: black;
