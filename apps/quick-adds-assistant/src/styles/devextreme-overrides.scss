@@ -8,7 +8,6 @@
 
 @import '../styles/variables.scss';
 
-
 .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
   border-radius: 0;
 
@@ -30,8 +29,7 @@
   font-size: $font-size-xsmall;
 }
 
-.dx-list:not(.dx-list-select-decorator-enabled)
-.dx-list-item.dx-list-item-selected {
+.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
   font-family: $primary-font;
   font-size: $font-size-small;
   color: $trimble_gray;
@@ -138,12 +136,7 @@
   .dx-progressbar-animating-container {
     background-color: $gray_1;
     border-color: $gray_1;
-    background-image: linear-gradient(
-        -90deg,
-        transparent 5%,
-        $orange_dark,
-        transparent 95%
-    );
+    background-image: linear-gradient(-90deg, transparent 5%, $orange_dark, transparent 95%);
   }
 }
 
@@ -216,7 +209,7 @@
   border: 0;
 }
 
-#drawingSelectHeader .dx-dropdowneditor-button{
+#drawingSelectHeader .dx-dropdowneditor-button {
   background-color: $trimble_blue_mid !important;
 }
 
@@ -231,3 +224,39 @@
 #categoryTreeList .dx-treelist-rowsview .dx-treelist-content {
   background: $white !important;
 }
+
+// DevExtreme Popup Override
+.dx-overlay-content,
+.dx-item-content,
+.dx-popup-content {
+  padding: 0;
+}
+.dx-popup-title.dx-toolbar {
+  padding: 24px 24px 16px 24px;
+}
+.dx-toolbar-label > div {
+  width: 471px;
+  font-size: $font-size-20;
+  font-weight: $font-weight-bold;
+  color: $col_light_gray_2;
+  line-height: 27.24px;
+}
+.dx-popup-title .dx-closebutton .dx-icon {
+  font-size: $font-size-22;
+}
+.dx-toolbar-after {
+  right: 12px;
+}
+.dx-toolbar .dx-toolbar-items-container {
+  height: 54px;
+}
+
+.dx-toolbar-label {
+  white-space: normal;
+}
+.dx-toolbar-label > div,
+.dx-toolbar-label .dx-toolbar-item-content > div {
+  overflow: unset;
+  white-space: normal;
+}
+// DevExtreme Popup Override

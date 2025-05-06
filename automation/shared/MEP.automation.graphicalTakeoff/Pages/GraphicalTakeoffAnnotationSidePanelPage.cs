@@ -22,13 +22,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _annotationPropertiesSidePanel = By.Id("style-sub-title");
     private By _byAdderValueField = By.CssSelector("[formcontrolname=\"editAdderOrElevationValue\"]");
-    private By _byAnnotationAdderValues = By.CssSelector("div.annotation-details ul li");
+    private By _byAnnotationAdderValues = By.XPath("//div[@data-test-id='annotation-details-properties-section']//label[normalize-space()='Adders:']/following-sibling::ul/li");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
     private By _byAnnotationDetailsSidePanel = By.Id("rightCanvasPanelContent");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
-    private By _byAnnotationPropertiesHeaderText = By.Id("annotation-title");
+    private By _byAnnotationPropertiesHeaderText = By.Id("style-sub-title");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.ClassName("annotation-detail-value");
@@ -40,7 +40,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
     private By _byLayerDropdown = By.CssSelector("#rightCanvasPanelContent #layer-selector");
     private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
-    private By _byLengthWithoutAdders = By.CssSelector("[class=\"annotation-details\"]");
+    private By _byLengthWithoutAdders = By.CssSelector("[class=\"annotation-detail-value\"]");
     private By _byLineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Line')]//input");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
@@ -252,7 +252,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength, index: 3);
 
-    public string ReturnTextTotalLengthWithoutAdders() => ActionsHelper.ReturnText(_byLengthWithoutAdders, 6);
+    public string ReturnTextTotalLengthWithoutAdders() => ActionsHelper.ReturnText(_byLengthWithoutAdders, 4);
 
     public string ReturnTextTotalManualCount() => ActionsHelper.ReturnText(_byTotalManualCount);
 
