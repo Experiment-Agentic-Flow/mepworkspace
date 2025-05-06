@@ -1,11 +1,12 @@
-using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Pages.Estimates;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 using System.Collections;
 using TechTalk.SpecFlow;
+using TechTalk.SpecFlow.Infrastructure;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -16,16 +17,19 @@ namespace ecui_e2e.Hooks
   [Binding]
   public class Hooks
   {
+    private readonly CreateEstimateHelper _createEstimateHelper;
     private CostLibrariesHelper _costLibrariesHelper;
     private readonly FeatureContext _featureContext;
     private readonly ScenarioContext _scenarioContext;
+    private ISpecFlowOutputHelper _specFlowOutputHelper;
     private readonly ITestOutputHelper _outputHelper;
     private readonly LoginHelper _loginHelper;
     private readonly WebDriverManager _webDriverManager;
 
-    public Hooks(CostLibrariesHelper costLibrariesHelper, FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper,
+    public Hooks(CostLibrariesHelper costLibrariesHelper,CreateEstimateHelper createEstimateHelper, FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper,
        LoginHelper loginHelper)
     {
+      _createEstimateHelper = createEstimateHelper;
       _costLibrariesHelper = costLibrariesHelper;
       _featureContext = featureContext;
       _scenarioContext = scenarioContext;
@@ -90,6 +94,22 @@ namespace ecui_e2e.Hooks
       _costLibrariesHelper.DeleteCostLibrary();
     }
 
+    [AfterScenario]
+    public void OnError()
+    {
+      if (_scenarioContext.TestError != null)
+      {
+        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+        var fileName = Path.ChangeExtension(scenarioTitle, "png");
+        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+        ss.SaveAsFile(fileName);
+        _specFlowOutputHelper.AddAttachment(fileName);
+        _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
+        _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
+      }
+      _createEstimateHelper.DeleteAllEstimates();
+    }
 
     [AfterFeature]
     public static void AfterFeatureRun(WebDriverManager webDriverManager)
