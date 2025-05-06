@@ -178,7 +178,7 @@ describe('ManagePropertyContainerComponent', () => {
     const property = { name: 'Column 1', isHidden: false } as PropertyInfo;
     component.activeColumnsList = [property];
 
-    component.handleColumnVisibilityChange({ name: 'Column 1', isHidden: true } as PropertyInfo);
+    component.toggleColumnVisibility({ name: 'Column 1', isHidden: true } as PropertyInfo);
 
     expect(component.activeColumnsList[0].isHidden).toBe(true);
   });

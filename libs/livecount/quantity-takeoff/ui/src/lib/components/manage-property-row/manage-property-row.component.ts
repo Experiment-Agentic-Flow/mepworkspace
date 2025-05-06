@@ -28,13 +28,13 @@ export class ManagePropertyRowComponent implements OnInit {
   @Input() isActiveList: boolean;
 
   @Output() itemStateChanged = new EventEmitter<string>();
-  @Output() reorderedColumns = new EventEmitter<PropertyInfo[]>();
+  @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
   constructor() {}
 
   ngOnInit() {}
 
-  notifyItemStateChange(itemId) {
+  emitItemStateChange(itemId) {
     this.itemStateChanged.emit(itemId);
   }
 
@@ -54,7 +54,7 @@ export class ManagePropertyRowComponent implements OnInit {
     this.removeItemFromSource(e as DxSortableTypes.RemoveEvent);
     this.insertItemAtPosition(e as DxSortableTypes.AddEvent);
     if (this.allowItemReordering) {
-      this.reorderedColumns.emit(this.dataSource);
+      this.columnsReordered.emit(this.dataSource);
     }
   };
 

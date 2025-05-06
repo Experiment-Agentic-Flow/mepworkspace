@@ -43,7 +43,7 @@
               [dataSource]="fixedActiveColumnsList"
               [isActiveList]="true"
               (itemStateChanged)="deactivateColumn($event)"
-              (columnVisibilityChanged)="handleColumnVisibilityChange($event)"
+              (columnVisibilityChanged)="toggleColumnVisibility($event)"
               [allowItemReordering]="false"
               [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
@@ -51,8 +51,9 @@
               [dataSource]="draggableActiveColumnsList"
               [isActiveList]="true"
               (itemStateChanged)="deactivateColumn($event)"
-              (reorderedColumns)="updateColumnOrder($event)"
-              (columnVisibilityChanged)="handleColumnVisibilityChange($event)"
+              (columnsReordered)="updateColumnOrder($event)"
+              (columnVisibilityChanged)="toggleColumnVisibility($event)"
+              [allowItemReordering]="true"
               [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
           </dx-scroll-view>

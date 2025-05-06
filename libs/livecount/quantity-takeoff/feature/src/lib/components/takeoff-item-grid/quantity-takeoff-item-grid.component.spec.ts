@@ -247,11 +247,13 @@ describe(TakeoffItemGridComponent.name, () => {
           modelsFacade.models$ = modelsSubject.asObservable();
           quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
           const convertSpy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+          const updatePreviousInactiveColumnsListSpy = jest.spyOn(component as any, 'updatePreviousInactiveColumnsList');
           component['initializeSubscriptions']();
           modelsSubject.next(mockModels);
 
           expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(['1001', '1002']);
           expect(convertSpy).toHaveBeenCalledWith(mockResponse);
+          expect(updatePreviousInactiveColumnsListSpy).toHaveBeenCalledWith(expectedPropertyInfo);
           expect(component.inactiveColumnsList).toEqual(expectedPropertyInfo);
         });
       });
@@ -1076,7 +1078,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should apply the inactive and active columns settings on Apply Changes', async () => {
             const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
-            component.inactiveColumnsList = undefined;
+            component.inactiveColumnsList = [];
 
             const activeColumnList = [{ id: 'itemDescription', name: 'Item Description' }] as PropertyInfo[];
             component.onColumnConfigurationApplied(activeColumnList);
@@ -1089,7 +1091,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should set up manage properties changes when takeoff manager is loaded with the data', () => {
             let spy = jest.spyOn(component.viewInactiveColumnInfo, 'emit');
             component.activeColumnsList = [{ id: 'itemDescription', name: 'Item Description' }];
-            jest.spyOn(component, 'getCurrentApplicableVisibleColumnsInTheGrid').mockReturnValueOnce([
+            jest.spyOn(component, 'getCurrentApplicableVisibleGridColumns').mockReturnValueOnce([
               { name: 'itemDescription', caption: 'Item Description' },
               { name: 'propertyName,pset', caption: 'propertyName,pset' },
             ]);
@@ -1128,7 +1130,7 @@ describe(TakeoffItemGridComponent.name, () => {
             ];
             
             // Mock current visible columns to check against
-            jest.spyOn(component as any, 'getCurrentApplicableVisibleColumnNamesInTheGrid')
+            jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
               .mockReturnValue(['Length,Dimensions']);
               
             const handleColumnVisibilitySpy = jest.spyOn(component as any, 'handleColumnVisibilityAndOrder');
@@ -1149,7 +1151,7 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component.areManagePropertyChangesPending).toBe(false);
           });
 
-          it('should restore previous active columns and move newly activated columns back to inactive list when dialog is closed', () => {
+          it('should restore both previous active columns list and previous inactive columns list when dialog is closed', () => {
             // Setup initial state
             component.previousActiveColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
@@ -1159,7 +1161,13 @@ describe(TakeoffItemGridComponent.name, () => {
             component.activeColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'itemType', name: 'Item Type' },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure } // New column added
+              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure }
+            ] as PropertyInfo[];
+            
+            component.previousInactiveColumnsList = [
+              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure },
+              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure },
+              { id: 'Height,Dimensions', name: 'Height', setName: 'Dimensions', type: PropertyType.LengthMeasure }
             ] as PropertyInfo[];
             
             component.inactiveColumnsList = [
@@ -1170,63 +1178,39 @@ describe(TakeoffItemGridComponent.name, () => {
             // Call the method
             component.onManagePropertiesDialogClosed();
             
-            // Verify active columns are restored
+            // Verify active columns are restored to previous value
             expect(component.activeColumnsList).toEqual(component.previousActiveColumnsList);
             
-            // Verify the moved column was added back to inactive list
-            expect(component.inactiveColumnsList.length).toBe(3);
-            expect(component.inactiveColumnsList[0].id).toBe('Length,Dimensions');
-          });
-
-          it('should not add duplicate columns to inactive list when dialog is closed', () => {
-            // Setup initial state with a column that's already in inactive list
-            component.previousActiveColumnsList = [
-              { id: 'itemDescription', name: 'Item Description' }
-            ] as PropertyInfo[];
-            
-            component.activeColumnsList = [
-              { id: 'itemDescription', name: 'Item Description' },
-              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure } // This is already in inactive list
-            ] as PropertyInfo[];
-            
-            component.inactiveColumnsList = [
-              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure }
-            ] as PropertyInfo[];
-            
-            const initialInactiveLength = component.inactiveColumnsList.length;
-            
-            // Call the method
-            component.onManagePropertiesDialogClosed();
-            
-            // Verify active columns are restored
-            expect(component.activeColumnsList).toEqual(component.previousActiveColumnsList);
-            
-            // Verify no duplicates were added to inactive list
-            expect(component.inactiveColumnsList.length).toBe(initialInactiveLength);
+            // Verify inactive columns are restored to previous value
+            expect(component.inactiveColumnsList).toEqual(component.previousInactiveColumnsList);
           });
 
           it('should handle empty inactive list when closing the dialog', () => {
-            // Setup initial state with empty inactive list
-            component.previousActiveColumnsList = [
+            const defaultRequiredColumns = [
+              { id: 'itemDescription', name: 'Item Description' },
+              { id: 'itemType', name: 'Item Type' }
+            ] as PropertyInfo[];
+            
+            component.previousActiveColumnsList = JSON.parse(JSON.stringify(defaultRequiredColumns));
+            component.previousInactiveColumnsList = [] as PropertyInfo[];
+            
+            // Current activeColumnsList has modifications from the default state
+            component.activeColumnsList = [
               { id: 'itemDescription', name: 'Item Description' }
             ] as PropertyInfo[];
             
-            component.activeColumnsList = [
-              { id: 'itemDescription', name: 'Item Description' },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure }
+            component.inactiveColumnsList = [
+              { id: 'itemType', name: 'Item Type' }
             ] as PropertyInfo[];
-            
-            component.inactiveColumnsList = [];
             
             // Call the method
             component.onManagePropertiesDialogClosed();
             
-            // Verify active columns are restored
-            expect(component.activeColumnsList).toEqual(component.previousActiveColumnsList);
+            // Verify active columns are restored to previous value (with required columns)
+            expect(component.activeColumnsList).toEqual(defaultRequiredColumns);
             
-            // Verify the inactive list now contains the moved column
-            expect(component.inactiveColumnsList.length).toBe(1);
-            expect(component.inactiveColumnsList[0].id).toBe('Length,Dimensions');
+            // Verify inactive columns are restored to empty array
+            expect(component.inactiveColumnsList).toEqual([]);
           });
         });
 
@@ -1751,7 +1735,7 @@ describe(TakeoffItemGridComponent.name, () => {
               visibleColumns.map(name => ({ name }))
             );
             
-            component.inactiveColumnsList = undefined;
+            component.inactiveColumnsList = [];
             component.selectedEstimateId = 'test-estimate-id';
 
             const activeColumnList = [
@@ -1779,9 +1763,9 @@ describe(TakeoffItemGridComponent.name, () => {
           });
 
           it('should not dispatch applyActivatedProperties when no new 3D properties are activated but still set areManagePropertyChangesPending flag when visibility changes', () => {
-            // We will spy on the private getCurrentApplicableVisibleColumnNamesInTheGrid method
+            // We will spy on the private getCurrentApplicableVisibleGridColumnNames method
             // to ensure it returns the exact data needed for the test
-            jest.spyOn(component as any, 'getCurrentApplicableVisibleColumnNamesInTheGrid')
+            jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
               .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
             
             const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
@@ -1809,9 +1793,58 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component.areManagePropertyChangesPending).toBeTrue();
             expect(spy).toHaveBeenCalledWith(activeColumnList);
           });
+
+          it('should update both previousActiveColumnsList and previousInactiveColumnsList when manage property changes are valid', () => {
+            // Setup active columns list to apply
+            const activeColumnsList = [
+              { id: 'itemDescription', name: 'Item Description' },
+              { id: 'itemType', name: 'Item Type' },
+              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure }
+            ] as PropertyInfo[];
+            
+            // Setup inactive columns list
+            const inactiveColumnsList = [
+              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure },
+              { id: 'Height,Dimensions', name: 'Height', setName: 'Dimensions', type: PropertyType.LengthMeasure }
+            ] as PropertyInfo[];
+            
+            // Initial state
+            component.inactiveColumnsList = inactiveColumnsList;
+            component.previousActiveColumnsList = [];
+            component.previousInactiveColumnsList = [];
+            component.selectedEstimateId = 'test-estimate-id';
+            
+            // Mock behavior of isManagePropertyChangesValid
+            jest.spyOn(component as any, 'isManagePropertyChangesValid').mockReturnValue(true);
+            jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames').mockReturnValue(['itemDescription']);
+            
+            // Spy on the update methods
+            const updatePreviousActiveColumnsListSpy = jest.spyOn(component as any, 'updatePreviousActiveColumnsList');
+            const updatePreviousInactiveColumnsListSpy = jest.spyOn(component as any, 'updatePreviousInactiveColumnsList');
+            const activeColumnsListChangeSpy = jest.spyOn(component['activeColumnsListChange$'], 'next');
+            
+            // Call the method
+            component.onColumnConfigurationApplied(activeColumnsList);
+            
+            // Verify both previous lists were updated
+            expect(updatePreviousActiveColumnsListSpy).toHaveBeenCalledWith(activeColumnsList);
+            expect(updatePreviousInactiveColumnsListSpy).toHaveBeenCalledWith(inactiveColumnsList);
+            
+            // Verify the component state was updated correctly
+            expect(component.areManagePropertyChangesPending).toBe(true);
+            expect(activeColumnsListChangeSpy).toHaveBeenCalledWith(activeColumnsList);
+            
+            // Verify the properties were properly deep-copied
+            expect(component.previousActiveColumnsList).toEqual(activeColumnsList);
+            expect(component.previousActiveColumnsList).not.toBe(activeColumnsList);
+            
+            expect(component.previousInactiveColumnsList).toEqual(inactiveColumnsList);
+            expect(component.previousInactiveColumnsList).not.toBe(inactiveColumnsList);
+          });
+
           it('should set areManagePropertyChangesPending to true when there is a change in the column order', () => {
-            jest.spyOn(component as any, 'getCurrentApplicableVisibleColumnNamesInTheGrid')
-              .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
+            jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
+              .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions', 'Width,Dimensions']);
             
             const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
             
@@ -1825,7 +1858,8 @@ describe(TakeoffItemGridComponent.name, () => {
             const activeColumnList = [
               { id: 'itemType', name: 'Item Type' },
               { id: 'itemDescription', name: 'Item Description' },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: true } // Already visible 3D property
+              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure },
+              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: true }
             ] as PropertyInfo[];
             
             // Call the method

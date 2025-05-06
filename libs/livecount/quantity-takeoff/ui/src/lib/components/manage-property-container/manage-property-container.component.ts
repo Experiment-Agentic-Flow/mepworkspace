@@ -51,7 +51,7 @@ export class ManagePropertyContainerComponent implements OnInit {
     }
   }
 
-  categorizeActiveColumn(columnName: string) {
+  private categorizeActiveColumn(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
       this.fixedActiveColumnsList.push(this.activeColumnsList.find((col) => col.id === columnName));
     } else {
@@ -59,7 +59,7 @@ export class ManagePropertyContainerComponent implements OnInit {
     }
   }
 
-  removeFromCategoryList(columnName: string) {
+  private removeFromCategoryList(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
       this.fixedActiveColumnsList.splice(
         this.fixedActiveColumnsList?.findIndex((col) => col.id === columnName),
@@ -81,7 +81,7 @@ export class ManagePropertyContainerComponent implements OnInit {
     this.activeColumnsList = [...this.fixedActiveColumnsList, ...columns];
   }
 
-  handleColumnVisibilityChange(property: PropertyInfo) {
+  toggleColumnVisibility(property: PropertyInfo) {
     this.activeColumnsList.find((col) => col.name === property.name).isHidden = property.isHidden;
   }
 }
