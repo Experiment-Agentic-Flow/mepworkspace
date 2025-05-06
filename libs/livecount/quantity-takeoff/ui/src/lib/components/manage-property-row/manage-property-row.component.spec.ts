@@ -32,7 +32,7 @@ describe('ManagePropertyRowComponent', () => {
 
   it('should emit item ID through itemStateChanged when notifyItemStateChange is called', () => {
     const itemStateChangedSpy = jest.spyOn(component.itemStateChanged, 'emit');
-    component.notifyItemStateChange('itemType');
+    component.emitItemStateChange('itemType');
 
     expect(itemStateChangedSpy).toHaveBeenCalledWith('itemType');
   });
@@ -67,7 +67,7 @@ describe('ManagePropertyRowComponent', () => {
       toIndex: 1,
     };
     component.allowItemReordering = true;
-    const reorderedColumnsSpy = jest.spyOn(component.reorderedColumns, 'emit');
+    const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
     component.handleColumnReordering(reorderEvent as any);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
@@ -75,7 +75,7 @@ describe('ManagePropertyRowComponent', () => {
   });
 
   it('should not emit reorderedColumns when allowItemReordering is false', () => {
-    const reorderedColumnsSpy = jest.spyOn(component.reorderedColumns, 'emit');
+    const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
     const reorderEvent = {
       itemData: 'item1',
       fromData: ['item1', 'item2', 'item3'],
