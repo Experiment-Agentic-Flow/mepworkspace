@@ -88,7 +88,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     this.requisitionsFacade.getActiveTabId$.pipe(takeUntil(this.unsubscribe$)).subscribe((tabId: number) => {
       this.activeTabId = tabId ?? requisitionTabsConst.All.id;
       this.setActiveTab(this.activeTabId);
-      this.showSpinner = true;
       this.loadRequisitionsHandler();
     });
   }
@@ -97,7 +96,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     const target = event.target as HTMLElement;
 
     if (this.isUserNearBottom(target) && !this.areSpinnersVisible() && !this.isLastPage()) {
-      this.showSmallSpinner = true;
       this.loadRequisitionsHandler();
     }
   }
@@ -121,6 +119,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   onTabChange(event: any) {
 
     if (this.activeTabId !== event.detail) {
+      this.pageToLoad = 1;
       this.totalItems = 0;
       this.requisitionItems = null;
       this.setActiveTab(event.detail);
@@ -140,13 +139,8 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   loadRequisitionsHandler() {
 
-    //is the users changes the tab, we need to begin from the first page
-    if(this.currentTab !== this.activeTabName) {
-      this.pageToLoad = 1;
-      this.currentTab = this.activeTabName;
-    }
+    this.setSpinner();
 
-    this.showSpinner = true;
     this.requisitionsFacade.loadRequisitions(this.activeTabName as RequisitionStatuses, this.paginationDetails.pageSize, this.pageToLoad);
 
     this.requisitionsFacade.isRequisitionsLoadSuccess$.pipe(take(1), withLatestFrom(this.requisitionsFacade.getRequisitionItems$)).subscribe(([response, requisitionItems]) => {
@@ -157,6 +151,14 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       } : requisitionItems;
 
     })
+  }
+
+  private setSpinner(){
+    if(this.pageToLoad === 1) {
+      this.showSpinner = true;
+    } else{
+      this.showSmallSpinner = true;
+    }
   }
 
   onItemClick(requisitionId: string) {
