@@ -23,6 +23,7 @@ export interface PropertyInfo {
   setName?: string;
   type?: PropertyType;
   isHidden?: boolean;
+  modelName?: string;
 }
 export interface SelectedQuantityFieldMapping {
   id: keyof typeof MappingQuantities;
