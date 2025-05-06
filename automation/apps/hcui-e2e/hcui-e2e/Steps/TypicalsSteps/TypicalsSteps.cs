@@ -28,6 +28,8 @@ using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
+using hcui_e2e.Helpers.GraphicalTakeOffHelper;
+using MEP.automation.graphicalTakeoff.Helper;
 
 namespace hcui_e2e.Steps.TypicalsSteps
 {
@@ -61,8 +63,9 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private EstimateItemsHelper _estimateItemsHelper;
     private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
 
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper)
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -86,6 +89,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _navigationmenupage = navigationmenupage;
       _graphicalTakeOffPage = graphicalTakeOffPage;
       _estimateItemsHelper = estimateItemsHelper;
+      _graphicalTakeOffHelper = graphicalTakeOffHelper;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -602,6 +606,26 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[31], 0, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[32], 1, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[33], 2, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Given("the estimator creates a typical and navigates to Primary Drawing Window")]
+    public void GivenTheEstimatorCreatesATypicalAndNavigatesToPrimaryDrawingWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("large");
+      List<int> index1 = new List<int> { 0 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[0], "Area 1");
+      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+    }
+
+    [Then("the typical values should updated in the audit trail")]
+    public void ThenTheTypicalValuesShouldUpdatedInTheAuditTrail()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[34], 0, typicalGraphical: true);
       _projectHelper.DeleteAllProjects();
     }
   }

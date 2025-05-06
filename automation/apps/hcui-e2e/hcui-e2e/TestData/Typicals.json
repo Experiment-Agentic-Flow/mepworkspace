@@ -823,5 +823,32 @@
     "TotalLabor": "0.000",
     "Origin": "Manual",
     "Source": "Typical"
+  },
+  // [34] To verify typicals in audit trail - After changing drawing scale in split window
+  {
+    "TypicalName": "",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "5.14",
+    "DiscountMultiplier": "",
+    "NetPrice": "5.14",
+    "PriceUnit": "",
+    "Labor": "0.084",
+    "LaborUnit": "",
+    "TotalPrice": "20.57",
+    "TotalLabor": "0.338",
+    "Origin": "Manual",
+    "Source": "Typical"
   }
 ]

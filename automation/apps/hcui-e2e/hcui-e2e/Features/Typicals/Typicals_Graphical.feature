@@ -55,3 +55,15 @@ Scenario: Edit Typicals
 Examples:
   | regionIndustry | 
   | USPro          |
+
+Scenario: Verify typicals after changing the drawing scale in split window
+   Given the estimator for <regionIndustry> has logged in
+   And the estimator creates a project, estimate and uploads a drawing
+   And the estimator takeoff and commit a length based Trade Service from context menu in Primary Drawing Window
+   And the estimator creates a typical and navigates to Primary Drawing Window
+   When the estimator changes the drawing scale in the Primary Drawing Window
+   Then the typical values should updated in the audit trail
+
+Examples:
+  | regionIndustry | 
+  | USPro          |
