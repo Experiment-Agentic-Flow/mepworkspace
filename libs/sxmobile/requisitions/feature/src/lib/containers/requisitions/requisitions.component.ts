@@ -1,5 +1,5 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { Observable, of, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -14,10 +14,10 @@ import { ProcurementProject, requisitionTabsConst } from '@hcworkspace/sxmobile/
 })
 export class RequisitionsComponent implements OnDestroy, OnInit {
   private unsubscribe$ = new Subject<void>();
-  private tabChange$ = new Subject<void>();
   protected readonly RequisitionStatuses = RequisitionStatuses;
   showSpinner: boolean;
-  currentPage: number = 1;
+  showSmallSpinner: boolean;
+  pageToLoad: number = 1;
   tabs = [
     {
       id: requisitionTabsConst.All.id,
@@ -43,7 +43,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 10 };
   activeTabId: number;
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
-  requisitionItems$: Observable<Paginated<RequisitionDetails>>;
+  requisitionItems: Paginated<RequisitionDetails>;
   productImageLoadStateMap = {};
   projects: ProcurementProject[];
   totalItems: number = 0;
@@ -64,18 +64,24 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       this.projects = projects;
     })
 
-    
     this.requisitionsFacade.isRequisitionsLoadSuccess$
       .pipe(
         takeUntil(this.unsubscribe$),
-        tap(() => (this.showSpinner = false))
+        tap(() => {
+          this.showSpinner = false;
+          this.showSmallSpinner = false;
+
+        })
       )
       .subscribe();
 
     this.requisitionsFacade.isRequisitionsLoadFailure$
       .pipe(
         takeUntil(this.unsubscribe$),
-        tap(() => (this.showSpinner = false))
+        tap(() => {
+          this.showSpinner = false;
+          this.showSmallSpinner = false;
+        })
       )
       .subscribe();
 
@@ -87,29 +93,36 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     });
   }
 
+  onScroll(event: Event) {
+    const target = event.target as HTMLElement;
 
-  @HostListener('scroll', ['$event.target'])
-  onScroll(target: HTMLElement) {
-    if (this.isUserNearBottom(target) && !this.showSpinner) {
+    if (this.isUserNearBottom(target) && !this.areSpinnersVisible() && !this.isLastPage()) {
+      this.showSmallSpinner = true;
       this.loadRequisitionsHandler();
     }
   }
 
+  private areSpinnersVisible():boolean {
+    return this.showSpinner || this.showSmallSpinner;
+  }
 
-private isUserNearBottom(target: HTMLElement): boolean {
-  const threshold = 150;
-  const position = target.scrollTop + target.clientHeight; // <- Measure position differently
-  const height = target.scrollHeight; // <- Measure height differently
-  return position > height - threshold;
-}
+  private isLastPage():boolean {
+    return this.requisitionItems?.totalPages < this.pageToLoad;
+  }
+
+
+  private isUserNearBottom(target: HTMLElement): boolean {
+    const threshold = 150;
+    const position = target.scrollTop + target.clientHeight; // <- Measure position differently
+    const height = target.scrollHeight; // <- Measure height differently
+    return position > height - threshold;
+  }
 
   onTabChange(event: any) {
 
     if (this.activeTabId !== event.detail) {
-      // Complete the current tabChange$ subject to unsubscribe from previous observables
-      this.tabChange$.next();
-
       this.totalItems = 0;
+      this.requisitionItems = null;
       this.setActiveTab(event.detail);
       this.requisitionsFacade.setActiveTabId(event.detail);
       this.requisitionsFacade.resetRequisitionSummary();
@@ -127,20 +140,22 @@ private isUserNearBottom(target: HTMLElement): boolean {
 
   loadRequisitionsHandler() {
 
-
     //is the users changes the tab, we need to begin from the first page
     if(this.currentTab !== this.activeTabName) {
-      this.currentPage = 1;
+      this.pageToLoad = 1;
       this.currentTab = this.activeTabName;
     }
 
     this.showSpinner = true;
-    this.requisitionsFacade.loadRequisitions(this.activeTabName as RequisitionStatuses, this.paginationDetails.pageSize, this.currentPage);
+    this.requisitionsFacade.loadRequisitions(this.activeTabName as RequisitionStatuses, this.paginationDetails.pageSize, this.pageToLoad);
 
     this.requisitionsFacade.isRequisitionsLoadSuccess$.pipe(take(1), withLatestFrom(this.requisitionsFacade.getRequisitionItems$)).subscribe(([response, requisitionItems]) => {
-      this.showSpinner = false;
-      this.currentPage++;
-      this.requisitionItems$ = of(requisitionItems);
+      this.pageToLoad++;
+      this.requisitionItems = this.requisitionItems ? {
+        ...this.requisitionItems,
+        items: [...this.requisitionItems.items, ...requisitionItems.items],
+      } : requisitionItems;
+
     })
   }
 
@@ -164,6 +179,5 @@ private isUserNearBottom(target: HTMLElement): boolean {
     //we need to reset the summary, so next time when we enter, to not have dublicates. Maybe we can improve in the future?????
     this.requisitionsFacade.resetRequisitionSummary();
     this.unsubscribe$.next();
-    this.tabChange$.next();
   }
 }
