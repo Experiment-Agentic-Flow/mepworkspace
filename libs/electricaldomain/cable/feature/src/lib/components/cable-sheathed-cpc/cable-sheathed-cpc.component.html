@@ -1,7 +1,7 @@
 @let shCpc = {val: sheathedCpc$ | async, opts: sheathedCpcOpts$ | async };
 
 @if (shCpc.val  && shCpc.opts && shCpc.opts.isUsed.available) {
-    <div *transloco="let t" class="cpc-switch">
+    <div *transloco="let t" class="cpc-switch" [ngClass]="{'error': !shCpc.val.isUsed }">
         <modus-switch id="sheathedCpcId" #sheathedCpcVar
             [label]="t('cable.cpc.sheathedConductor')"
             [checked]="shCpc.val.isUsed"
