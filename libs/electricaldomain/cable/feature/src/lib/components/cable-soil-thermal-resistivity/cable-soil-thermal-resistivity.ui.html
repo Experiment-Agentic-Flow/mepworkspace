@@ -10,6 +10,9 @@
                     <div class="label-container">
                         <label class="correction-factor-label-text" style="white-space: pre-wrap;">{{t('cable.details.soilThermalRes')}}</label>
                     </div>
+                    <div class="details-section-dropdown-header-container">
+                        <label class="details-section-dropdown-header-label-text">{{t('cable.details.soilThermalResMeasure')}}</label>
+                    </div>
                     <div class="input-container medium"
                         [ngClass]="{
                             'error' : !checkIfSoilThermalResistivityValid(
@@ -62,7 +65,7 @@
                 </div>
                 <!---->
                 <div class="modus-text-input correction-factor-label-inputtext-container"
-                    style="width: 240px; padding-top: 12px;">
+                    style="width: 240px; padding-top: 35px;">
                     <div class="label-container">
                         <label class="label-text-normal" style="width: 184px;">Cs</label>
                         <div class="correction-factor-override-button-container">
