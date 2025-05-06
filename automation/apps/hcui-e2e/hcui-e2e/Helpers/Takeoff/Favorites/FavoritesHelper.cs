@@ -77,11 +77,21 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       CommonStepsToAddItemToAFavoritesList(toastMessage);
     }
 
-    public void AddItemToFavoritesFromItemLibrary(EstimateLineItemData searchItem, Common.ToastMessage toastMessage)
+    public void AddItemToFavoritesFromItemLibraryOrAssemblyLibrary(EstimateLineItemData searchItem, Common.ToastMessage toastMessage, bool AssemblyLibrary = false)
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
+
       _addItemsPage.ClickFirstItemListFolder();
-      CommonStepsToClickItemToAFavoritesList(searchItem);
+
+      if (AssemblyLibrary == false)
+      {
+        CommonStepsToClickItemToAFavoritesList(searchItem);
+      }
+      else
+      {
+        CommonStepsToAssemblyLibraryToAFavoritesList(searchItem);
+      }
+
       CommonStepsToAddItemToAFavoritesList(toastMessage);
     }
 
@@ -237,6 +247,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
         try
         {
           _favoritesListsPage.ClickNameDisplayed(i);
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
           _favoritesListsPage.ClickDeleteListButton();
           _favoritesListsPage.WaitForCancelButtonToBeVisible();
           _favoritesListsPage.ClickModalSubmit();
@@ -292,6 +303,12 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
     private void CommonStepsToClickItemToAFavoritesList(EstimateLineItemData searchItem)
     {
       _addItemsPage.WaitForCatalogNumberToBeVisible();
+      _addItemsPage.ClickGrid(searchItem.ItemDescription);
+    }
+
+    private void CommonStepsToAssemblyLibraryToAFavoritesList(EstimateLineItemData searchItem)
+    {
+      _addItemsPage.WaitForAssemblyDescriptionToBeVisible();
       _addItemsPage.ClickGrid(searchItem.ItemDescription);
     }
 
