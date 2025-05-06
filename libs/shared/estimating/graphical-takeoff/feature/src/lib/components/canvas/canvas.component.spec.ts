@@ -44,9 +44,10 @@ describe('CanvasComponent', () => {
   let intervalUtils: IntervalUtils;
 
   @Component({
-  selector: 'mep-canvas-context-menu', template: '',
-  standalone: false
-})
+    selector: 'mep-canvas-context-menu',
+    template: '',
+    standalone: false,
+  })
   class ContextMenuComponentStubComponent {
     @Input() target;
     @Input() isInAdderMode;
@@ -128,7 +129,6 @@ describe('CanvasComponent', () => {
 
     component.userSettings = {
       userId: 'test-user-id',
-      subJobId: 'test-sub-job-id',
       userName: 'test-user-name',
     };
     component.detachedMode = false;
@@ -278,7 +278,6 @@ describe('CanvasComponent', () => {
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');
       expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
-      expect(options.subJobId).toBe('test-sub-job-id');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('test-user-name');
     }));
@@ -302,7 +301,6 @@ describe('CanvasComponent', () => {
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');
       expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
-      expect(options.subJobId).toBe('');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('');
     }));

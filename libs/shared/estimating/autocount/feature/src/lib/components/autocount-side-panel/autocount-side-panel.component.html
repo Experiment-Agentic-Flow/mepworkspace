@@ -63,9 +63,14 @@
 
   <ng-template #searchResultsCategoryTemplate let-searchResults="searchResults">
     @for (searchResult of searchResults; track searchResult.searchId; let i = $index) {
-      <details>
+      <details [class.hasSubSearches]="searchResult.subSearches?.length > 0">
         <summary>
           <div class="searchItemContainer">
+            @if (searchResult.isDone) {
+              <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+                <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+              </div>
+            }
             <div
               id="searchItemNameContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
               class="nameContainer"
@@ -104,17 +109,18 @@
           </div>
           <i class="details-summary-marker"></i>
         </summary>
-        <div *ngIf="searchResult.isDone" class="search-pattern-image">
-          <img src="{{ patternDataUrls[searchResult.searchId] }}" />
-        </div>
         <div>
           <ul id="subSearchesList">
-            <li
-              *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index"
-              (mouseover)="generatePatternDataUrl(searchResult, subSearchResult.searchId)"
-              (mouseout)="generatePatternDataUrl(searchResult, undefined)"
-            >
+            <li *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index">
               <div class="searchItemContainer">
+                @if (subSearchResult.isDone) {
+                  <div
+                    class="search-pattern-image"
+                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                  >
+                    <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
+                  </div>
+                }
                 <div
                   id="subSearchItemNameContainer_{{ subIndex }}"
                   class="nameContainer"
@@ -137,12 +143,12 @@
                       subSearchResult.matches?.length
                     }}
                   </div>
-                  <i
+                  <button
                     class="ticons ticons-trash_outline searchItemDelete"
                     (click)="
                       deleteSubSearchResult(searchResult.searchId, subSearchResult.searchId); $event.stopPropagation()
                     "
-                  ></i>
+                  ></button>
                 </div>
               </div>
             </li>

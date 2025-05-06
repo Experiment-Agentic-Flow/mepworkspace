@@ -94,7 +94,15 @@ export class AutoCountSidePanelComponent {
     effect(() => {
       const searches = this.searches();
       if (Array.isArray(searches) && searches.length > 0) {
-        searches.forEach((search) => this.generatePatternDataUrl(search, undefined));
+        searches.forEach((search) => {
+          this.generatePatternDataUrl(search);
+          if (search.subSearches?.length > 0) {
+            const subSearches = search.subSearches;
+            subSearches.forEach((subSearch) => {
+              this.generatePatternDataUrl(subSearch);
+            });
+          }
+        });
       }
     });
   }
@@ -131,7 +139,7 @@ export class AutoCountSidePanelComponent {
     this.repeatSearchClicked.emit();
   }
 
-  async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
+  private async generatePatternDataUrl(search: SearchResult) {
     const selectedDrawing = this.drawingsApi.selectedDrawing();
     if (!selectedDrawing) {
       return;
@@ -139,7 +147,6 @@ export class AutoCountSidePanelComponent {
 
     this.patternDataUrls[search?.searchId] = await this.autoCountImageService.generatePatternDataUrl(
       search,
-      subSearchId,
       selectedDrawing.rotation
     );
   }

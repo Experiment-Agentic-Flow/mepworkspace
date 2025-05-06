@@ -35,8 +35,8 @@ There is also a parameterized SCSS <code>@mixin</code> used to style the icons t
 The **theme.scss** file is used to encapsulate the general theme described above, so that the other applications can use it by importing this theme file in a theme file defined at the application level. These are the imports in the global theme file:
 
 <code>
-@import './core/colors.scss';</br>
-@import './core/trimble-icons.scss';
+@use './core/colors.scss' as colors;</br>
+@use './core/trimble-icons.scss' as trimble-icons;
 </code>
 
 For the moment, the colors are imported from trimbleStyles folder, but in the future, it is desirable to move all the code for colors from there to **_trimbleThemes/core/colors.scss_**.
@@ -46,13 +46,13 @@ For the moment, the colors are imported from trimbleStyles folder, but in the fu
 At the application level, a new **theme.scss** file is created inside **_src/styles_**. Here, the global theme file is imported as follows:
 
 <code>
-@import '../../../../trimbleThemes/theme.scss';
+@use '../../../../trimbleThemes/theme.scss' as theme;
 </code>
 
 After that, this newly created file can be imported in the components of the hcui application, as it is done for the takeoff-toolbar component:
 
 <code>
-@import 'theme.scss';
+@use 'theme.scss' as theme;
 </code>
 
 This simple import can be done because the **_apps/hcui/src/styles_** path is included in **angular.json** file in **stylePreprocessorOptions**. That is to say, the files inside the styles folder can be imported in components using intermediary SCSS files in **_apps/hcui/src/styles_**, as presented above.

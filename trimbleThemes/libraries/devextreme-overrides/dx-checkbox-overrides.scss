@@ -1,26 +1,29 @@
+@use '../../core/font.scss' as font;
+@use '../../core/colors.scss' as colors;
+
 @mixin checkbox-icon($name, $width, $heigth, $font-size, $font-weight: 400) {
   ::ng-deep {
     //color part
     .#{$name}-checkbox, .dx-checkbox {
       .dx-checkbox-icon {
         border-radius: 0;
-        border-color: $col_gray_4;
+        border-color: colors.$col_gray_4;
         background-color: transparent;
       }
     }
 
     .#{$name}-checkbox .dx-checkbox-checked, .dx-checkbox.dx-checkbox-checked {
       .dx-checkbox-icon {
-        color: $col_white;
-        background-color: $col_blue_light;
-        border-color: $col_trimble_blue_mid;
+        color: colors.$col_white;
+        background-color: colors.$col_blue_light;
+        border-color: colors.$col_trimble_blue_mid;
       }
     }
 
     .#{$name}-checkbox .dx-checkbox.dx-state-hover,
     .dx-checkbox.dx-state-hover {
       .dx-checkbox-icon {
-        border-color: $col_blue_light;
+        border-color: colors.$col_blue_light;
       }
     }
 
