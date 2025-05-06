@@ -114,7 +114,8 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
                 //if (this.costCenter)
                 //    textInputLabel += " (" + this.costCenter.name + ")";
 
-                const entryGrand = new DataEntryInfo(DataEntryMode.TextInput, this.nameof<GrandCostItem>("totalUnitCost"), DataType.Number, textInputLabel, this.width);
+                const entryGrand = new DataEntryInfo(DataEntryMode.TextInput, this.nameof<GrandCostItem>("totalUnitCost"), DataType.Number, textInputLabel, this.width,
+                 null,null, null, "edit-item-grand-"+ this.grandCostItem.displayNameUnitCost);
                 entryGrand.isReadOnly = !isEstimateItem;
                 entryGrand.format = "Nc" + formatExtras;
                 entries.push(entryGrand);
@@ -124,7 +125,8 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
                 // if (this.costCenter)
                 //     textInputLabel += " (" + this.costCenter.name + ")";
 
-                const entryGrand = new DataEntryInfo(DataEntryMode.TextInput, this.nameof<GrandCostItem>("total"), DataType.Number, textInputLabel, this.width);
+                const entryGrand = new DataEntryInfo(DataEntryMode.TextInput, this.nameof<GrandCostItem>("total"), DataType.Number, textInputLabel, this.width,
+                 null,null, null, "edit-item-grand-"+ this.grandCostItem.displayNameTotal);
                 entryGrand.isReadOnly = ! isEstimateItem;
                 entryGrand.format = "Nc" + formatExtras;
                 if (isEstimateItem) {

@@ -197,7 +197,9 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             //const formatExtras = ":S+:Z+"; // show seps, show 0
             const formatExtras = ":S+:Z-"; // show seps, no 0
             this.columnInfos.forEach(columnInfo => {
-                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format + formatExtras, columnInfo.rules, columnInfo.isReadOnly, columnInfo.valueToTextMap);
+                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format + formatExtras, columnInfo.rules,
+                    "edit-item-cost-"+columnInfo.fieldName, 
+                    columnInfo.isReadOnly, columnInfo.valueToTextMap);
                 entries.push(entry);
             });
 

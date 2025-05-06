@@ -61,7 +61,8 @@
                 [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px"
                 (mousewheel)="$event.stopPropagation();">
                 <li *ngFor="let item of visibleItems; let i = index;" id="{{id}}Suggestion{{i}}" tabindex="-1"
-                    class="dropdown-item dropdown-Row useEllipses" style="color: #363545" [title]="item.text"
+                [attr.data-test-field]="dataTestField + '-' + i"
+                class="dropdown-item dropdown-Row useEllipses" style="color: #363545" [title]="item.text"
                     [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
                     (click)="itemClicked(item, $event)" (mousedown)="itemClicked(item, $event)"
                     (blur)="itemBlur();" (keydown)="onKeyDownItem($event, item);"

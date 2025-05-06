@@ -29,6 +29,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
   // Optional
   @Input() placeholder: string;
+  @Input() dataTestField: string;
   // Custom class for the box
   @Input() comboClass = 'combo-outer';
   // Use it to specify color, esp. ng::deep when needed
