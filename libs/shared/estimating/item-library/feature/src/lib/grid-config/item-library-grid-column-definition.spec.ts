@@ -188,7 +188,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     it('should only allow numbers up to a maximum of 2dp', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
         })
       );
     });
