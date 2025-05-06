@@ -1,3 +1,5 @@
+using ecui_e2e.Helper.CostLibraries;
+using ecui_e2e.Helper.Estimates;
 using ecui_e2e.Pages.Estimates;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
@@ -18,7 +20,7 @@ namespace ecui_e2e.Hooks
   public class Hooks
   {
     private readonly CreateEstimateHelper _createEstimateHelper;
-    private CostLibrariesHelper _costLibrariesHelper;
+    private readonly CostLibrariesHelper _costLibrariesHelper;
     private readonly FeatureContext _featureContext;
     private readonly ScenarioContext _scenarioContext;
     private ISpecFlowOutputHelper _specFlowOutputHelper;
@@ -89,12 +91,6 @@ namespace ecui_e2e.Hooks
     }
 
     [AfterScenario]
-    public void CleanupScenario()
-    {
-      _costLibrariesHelper.DeleteCostLibrary();
-    }
-
-    [AfterScenario]
     public void OnError()
     {
       if (_scenarioContext.TestError != null)
@@ -109,6 +105,7 @@ namespace ecui_e2e.Hooks
         _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
       }
       _createEstimateHelper.DeleteAllEstimates();
+      _costLibrariesHelper.DeleteCostLibrary();
     }
 
     [AfterFeature]
