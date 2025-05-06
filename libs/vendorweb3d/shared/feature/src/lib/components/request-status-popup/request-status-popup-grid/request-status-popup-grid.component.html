@@ -18,17 +18,17 @@
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
-      [height]="400"
+      [height]="800"
       [dataSource]="dataSource"
       keyExpr="id"
       [noDataText]="'No results matched your criteria.'"
       [showBorders]="false"
       (onContentReady)="onContentReady($event)"
-      [scrolling]="{ mode: 'virtual' }"
-      [paging]="{ pageSize: 50 }"
     >
       <dxo-header-filter [visible]="true"></dxo-header-filter>
       <dxo-search-panel [visible]="true"></dxo-search-panel>
+      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" showScrollbar="always">
+      </dxo-scrolling>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
@@ -82,7 +82,7 @@
         cssClass="truncate"
         caption="Requestor"
         alignment="left"
-        [width]="160"
+        [width]="150"
       >
       </dxi-column>
       <dxi-column
@@ -93,7 +93,7 @@
         cellTemplate="issueTypes"
         caption="Issue Type"
         alignment="left"
-        [width]="150"
+        [width]="200"
       >
         <div *dxTemplate="let mkc of 'issueTypes'">
           <div class="issue-type">
@@ -113,7 +113,9 @@
             }"
             [hideOnOutsideClick]="false"
           >
-            <div *dxTemplate="let data = data of 'content'">{{ mkc.data.issueTypes | fittingIssueTypes }}</div>
+            <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+              {{ mkc.data.issueTypes | fittingIssueTypes }}
+            </div>
           </dx-tooltip>
         </div>
       </dxi-column>
@@ -125,7 +127,7 @@
         cssClass="truncate"
         caption="Description"
         alignment="left"
-        [width]="200"
+        [width]="180"
         [allowHeaderFiltering]="false"
       >
       </dxi-column>

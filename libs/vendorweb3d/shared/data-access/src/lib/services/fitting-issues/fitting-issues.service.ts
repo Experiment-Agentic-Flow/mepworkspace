@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+import { ReportFittingIssues } from '@hcworkspace/vendorweb3d/shared/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { Observable } from 'rxjs';
 
@@ -16,7 +17,7 @@ export class FittingIssuesService {
     return this.httpClient.post<FormData>(`${this.baseUri}/issueReports`, formData);
   }
 
-  getIssueReports(): Observable<void> {
-    return this.httpClient.get<void>(`${this.baseUri}/issueReports`);
+  getIssueReports(): Observable<ReportFittingIssues[]> {
+    return this.httpClient.get<ReportFittingIssues[]>(`${this.baseUri}/issueReports`);
   }
 }
