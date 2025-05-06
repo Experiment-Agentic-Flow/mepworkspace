@@ -9,6 +9,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ContactUsService } from '../../../services/contact-us/contact-us.service';
 import { ContactUsFormComponent } from './contact-us-form.component';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 const mockHttpResponse = new HttpResponse<{ status: number }>({
   body: { status: 202 },
@@ -44,6 +45,7 @@ describe('ContactUsFormComponent', () => {
       providers: [
         { provide: ContactUsService, useValue: contactUsServiceStub },
         { provide: MepToastService, useValue: mepToastService },
+        { provide: ENVIRONMENT_TYPE, useValue: 'dev' }, 
       ],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -16,8 +16,6 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
-import { DxDropDownBoxModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
@@ -63,7 +61,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [MultiDownloadToolbarComponent],
-      imports: [MockModule(DxDropDownBoxModule), HttpClientTestingModule],
+      imports: [HttpClientTestingModule],
       providers: [
         { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },

@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 $wbs-row-height: 18px;
 $wbs-group-row-height: 24px;
 

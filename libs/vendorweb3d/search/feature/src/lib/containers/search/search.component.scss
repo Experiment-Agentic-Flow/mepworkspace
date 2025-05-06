@@ -1,6 +1,6 @@
-@import 'trimbleThemes/theme.scss';
-@import 'ferguson-colors.scss';
-@import 'breakpoints.scss';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
+@use 'breakpoints.scss' as *;
 
 $pageHeaderHeight: 64px;
 $pageFooterHeight: 72px; // We don't have real footer. It is empty space, like margin

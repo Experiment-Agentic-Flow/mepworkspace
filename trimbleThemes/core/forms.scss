@@ -1,6 +1,8 @@
+@use './font.scss' as font;
+
 .theme-info-text {
-  font-size: $font-size-14;
-  font-weight: $font-weight-bold;
+  font-size: font.$font-size-14;
+  font-weight: font.$font-weight-bold;
 }
 .theme-form-group {
   margin: 8px 16px 0px 16px;

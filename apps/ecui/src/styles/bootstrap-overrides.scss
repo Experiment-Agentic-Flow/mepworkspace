@@ -1,19 +1,22 @@
 /* BOOTSTRAP OVERRIDES */
 
+@use 'trimbleThemes/core/font.scss' as font;
+@use './variables.scss' as variables;
+
 .btn-default {
-  background-color: $gray_1;
-  color: $trimble_gray;
+  background-color: variables.$gray_1;
+  color: variables.$trimble_gray;
 }
 .btn-default:hover:enabled {
-  background-color: $gray_2;
+  background-color: variables.$gray_2;
 }
 .btn-default:disabled {
   opacity: 0.5;
 }
 
 .nav{
-  background-color: $trimble_gray;
-  color: $white;
+  background-color: variables.$trimble_gray;
+  color: variables.$white;
   height: 48px;
 }
 
@@ -31,54 +34,54 @@
 }
 
 .btn-primary{
-  background-color: $blue_light;
-  color: $white;
+  background-color: variables.$blue_light;
+  color: variables.$white;
 }
 .btn-primary:hover:enabled{
-  background-color: $blue;
+  background-color: variables.$blue;
 }
 .btn-primary:disabled{
   opacity: 0.5;
 }
 
 .btn-light{
-  background-color: $white;
-  border-color: $white;
-  color: $trimble_gray;
+  background-color: variables.$white;
+  border-color: variables.$white;
+  color: variables.$trimble_gray;
 }
 
 .btn-link {
-  font-family: $primary-font;
-  font-size: $font-size-regular;
-  color: $trimble_gray;
+  font-family: font.$primary-font;
+  font-size: font.$font-size-regular;
+  color: variables.$trimble_gray;
   height: 44px;
   padding-top: 12px;
 }
 
 .text-white{
-  color: $white;
+  color: variables.$white;
 }
 
 .btn-link:hover {
-  border-bottom: 2px solid $blue_light;
-  color:$blue_light;
-  font-weight: $font-weight-bold;
+  border-bottom: 2px solid variables.$blue_light;
+  color: variables.$blue_light;
+  font-weight: font.$font-weight-bold;
   border-radius: 0;
   text-decoration: none;
 }
 
 
 .btn-link.focus, .btn-link:focus {
-  border-bottom: 2px solid $blue_light;
-  color:$blue_light;
-  font-weight: $font-weight-bold;
+  border-bottom: 2px solid variables.$blue_light;
+  color: variables.$blue_light;
+  font-weight: font.$font-weight-bold;
   border-radius: 0;
   text-decoration: none;
 }
 
 .btn-link-header{
   border-bottom: none;
-  color: $white;
+  color: variables.$white;
   padding: 0;
   text-decoration: underline;
   width: 75px;
@@ -88,8 +91,8 @@
 .btn-link-header:hover {
   border-bottom: none;
   padding: 0;
-  color:$white;
-  font-weight: $font-weight-regular;
+  color: variables.$white;
+  font-weight: font.$font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
   width: 75px;
@@ -99,20 +102,20 @@
 
 .btn-link-header.focus, .btn-link-header:focus {
   border-bottom: none;
-  color:$white;
-  font-weight: $font-weight-regular;
+  color: variables.$white;
+  font-weight: font.$font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
 }
 
 .h4, h4{
-  font-size: $font-size-large;
-  font-weight: $font-weight-bold;
+  font-size: font.$font-size-large;
+  font-weight: font.$font-weight-bold;
 }
 
 .h5, h5{
-  color: $gray_6;
-  font-size: $font-size-small;
+  color: variables.$gray_6;
+  font-size: font.$font-size-small;
 }
 
 .card {

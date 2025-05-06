@@ -1,7 +1,8 @@
-@import '../../core/theme-variables.scss';
+@use '../../core/theme-variables.scss' as theme-variables;
+@use '../../core/colors.scss' as colors;
 
 .dx-popup-normal {
-  padding: $space * 2 0;
+  padding: theme-variables.$space * 2 0;
 }
 
 .dx-popup-title .dx-closebutton {
@@ -13,7 +14,7 @@
   left: 0;
 
   &.dx-button-normal.dx-state-hover {
-    background-color: $col_gray_2;
+    background-color: colors.$col_gray_2;
   }
 
   .dx-button-content {

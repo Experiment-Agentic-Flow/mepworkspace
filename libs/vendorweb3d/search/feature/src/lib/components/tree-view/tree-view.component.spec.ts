@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxTreeViewComponent } from 'devextreme-angular';
 import { TreeViewComponent } from './tree-view.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
@@ -67,7 +66,7 @@ describe('TreeViewComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [TreeViewComponent, DxTreeViewComponent],
+      declarations: [TreeViewComponent],
       providers: [
         { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
         { provide: SearchService, useValue: searchServiceStub },

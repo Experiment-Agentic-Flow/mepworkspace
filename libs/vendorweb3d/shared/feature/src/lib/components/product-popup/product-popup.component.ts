@@ -19,7 +19,7 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
-  DownloadService,
+  ChallengeService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
@@ -66,7 +66,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
     private licenseFacade: LicenseFacade,
-    private downloadService: DownloadService,
+    private challengeService: ChallengeService,
     private altchaVerificationService: AltchaVerificationService
   ) {}
 
@@ -77,7 +77,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToHideRoutePopup();
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
-    this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
       filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType),
       map(altchaStatusVisibility => altchaStatusVisibility.isVisible)

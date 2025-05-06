@@ -18,7 +18,7 @@
         dataField="fileName"
         cellTemplate="fileName"
         caption="Name"
-        [width]="460"
+        [width]="400"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
@@ -65,6 +65,39 @@
             [src]="fileTypeIconsMap[mkc.data.fileType]"
             alt=" {{ mkc.data.fileType }} File Type"
           />
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="reportFittingIssues"
+        cellTemplate="reportFittingIssues"
+        caption=""
+        alignment="center"
+        [width]="65"
+      >
+        <div *dxTemplate="let mkc of 'reportFittingIssues'">
+          <img
+            id="report-fitting-issues-icon-{{ mkc.data.id }}"
+            class="report-fitting-issues-img"
+            [src]="'/assets/images/icons/flag-icon.svg'"
+            alt="Report fitting issues"
+            (click)="onReportFittingIssues(mkc)"
+          />
+
+          <dx-tooltip
+            target="#report-fitting-issues-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 10',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Report Fitting Issues</div>
+          </dx-tooltip>
         </div>
       </dxi-column>
       <dxi-column
