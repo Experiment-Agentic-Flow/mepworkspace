@@ -622,18 +622,18 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Given("the estimator creates a typical and navigates to Primary Drawing Window")]
-    public void GivenTheEstimatorCreatesATypicalAndNavigatesToPrimaryDrawingWindow()
+    [Given("the estimator creates a typical with length item and bends and navigates to Primary Drawing Window")]
+    public void GivenTheEstimatorCreatesATypicalWithLengthItemAndBendsAndNavigatesToPrimaryDrawingWindow()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("large");
-      List<int> index1 = new List<int> { 0 };
+      List<int> index1 = new List<int> { 0, 1, 2 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[0], "Area 1");
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
     }
 
-    [Then("the typical values should updated in the audit trail")]
+    [Then("the typical values should be updated in the audit trail")]
     public void ThenTheTypicalValuesShouldUpdatedInTheAuditTrail()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
