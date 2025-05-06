@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
-import { IssueStatus, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, ReportFittingIssues } from '@hcworkspace/vendorweb3d/shared/model';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
-import { FittingIssuesService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { getReportIssuesLoading, Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Observable, Subject, takeUntil } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 @Component({
   selector: 'mep-request-status-popup',
@@ -10,7 +12,10 @@ import { FittingIssuesService } from '@hcworkspace/vendorweb3d/shared/data-acces
   styleUrl: './request-status-popup.component.scss',
   standalone: false,
 })
-export class RequestStatusPopupComponent implements OnInit {
+export class RequestStatusPopupComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+  reportIssuesLoading$: Observable<boolean>;
+  reportIssues: ReportFittingIssues[];
   popupConfig = {
     class: 'popup',
     width: '988px',
@@ -57,11 +62,16 @@ export class RequestStatusPopupComponent implements OnInit {
 
   constructor(
     private popupControlService: PopupControlService,
-    private fittingIssuesService: FittingIssuesService
+    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
+    private store: Store
   ) {}
 
   ngOnInit(): void {
-    this.fittingIssuesService.getIssueReports().subscribe((res) => console.log(res));
+    this.reportIssuesLoading$ = this.store.select(getReportIssuesLoading);
+    this.fittingIssuesFacade.loadReportIssues();
+    this.fittingIssuesFacade.reportIssues$.pipe(takeUntil(this.unsubscribe$)).subscribe((reportIssues) => {
+      this.reportIssues = reportIssues.items;
+    });
   }
 
   closePopup(): void {
@@ -70,5 +80,9 @@ export class RequestStatusPopupComponent implements OnInit {
 
   onTabSelect(event: ItemClickEvent): void {
     this.selectedStatus = event.itemData.text;
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

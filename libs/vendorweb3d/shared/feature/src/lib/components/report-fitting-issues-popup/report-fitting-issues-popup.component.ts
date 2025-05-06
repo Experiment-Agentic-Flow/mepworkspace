@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PopupResponse, PopupType, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../../services/popup/popup-control.service';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -26,11 +26,11 @@ export class ReportFittingIssuesPopupComponent implements OnInit, OnDestroy {
 
   constructor(
     private popupControlService: PopupControlService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
+    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade
   ) {}
 
   ngOnInit(): void {
-    this.downloadFilesFacade.reportFittingIssueProductInfo$
+    this.fittingIssuesFacade.reportFittingIssueProductInfo$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((reportFittingIssueProductInfo) => {
         this.reportFittingIssueProductInfo = reportFittingIssueProductInfo;
