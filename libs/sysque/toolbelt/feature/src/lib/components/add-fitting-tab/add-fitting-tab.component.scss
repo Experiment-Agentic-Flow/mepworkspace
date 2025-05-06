@@ -1,4 +1,4 @@
-@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+@use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 .add-f-treeview{
   width:321px;
   height: 700px;

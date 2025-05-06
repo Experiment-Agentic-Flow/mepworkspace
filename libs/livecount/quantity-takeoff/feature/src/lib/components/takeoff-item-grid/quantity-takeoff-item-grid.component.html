@@ -29,8 +29,12 @@
     [activeColumnsList]="activeColumnsList"
     [inactiveColumnsList]="inactiveColumnsList"
     (managePropertyApplyChanges)="onApplyChanges($event)"
-    (managePropertyPanelClosed)="updateActiveAndInactiveList()"
+    (managePropertyPanelClosed)="onManagePropertiesCancel()"
   ></mep-manage-property-button>
+</ng-template>
+
+<ng-template #defineTakeoffItemsButton>
+  <mep-define-takeoff-items></mep-define-takeoff-items>
 </ng-template>
 
 <ng-template #dividerTemplate>

@@ -165,7 +165,7 @@ describe('AnnotationMergeProcessor', () => {
 
       boolSignal.set(false);
 
-      tick();
+      TestBed.flushEffects();
 
       expect(annotationMergeProcessor.annotationsSelectedSubscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();

@@ -1,0 +1,13 @@
+<mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="close()">
+  <div popup-title>
+    <mep-report-fitting-issues-popup-title (closePopup)="close()"></mep-report-fitting-issues-popup-title>
+  </div>
+
+  <div popup-body>
+    <p class="info-text">
+      Please <strong> supply detailed information</strong>  to clearly <strong> describe the error</strong>  that you have discovered so that our content team
+      can make the correction accurately and in a timely manner.
+    </p>
+    <mep-report-fitting-issues-popup-form [reportFittingIssueProductInfo]="reportFittingIssueProductInfo" (cancel)="close()"></mep-report-fitting-issues-popup-form>
+  </div>
+</mep-base-popup>

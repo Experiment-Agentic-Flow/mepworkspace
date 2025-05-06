@@ -135,5 +135,9 @@
     "disabledTooltip": "Pour modifier les subdivisions du travail, sélectionnez une ligne",
     "enabledTooltip": "Modifier les subdivisions",
     "invalidSelectionTooltip": "Votre sélection contient des typiques. Il n'est pas possible d'utiliser cette fonction sur des typiques."
+  },
+  "typicalItemsGrid": {
+    "noDataTitle": "Pas d'articles typiques",
+    "noDataDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans la liste d'articles et choisissez <b>Ajouter au typique existant</b>."
   }
 }

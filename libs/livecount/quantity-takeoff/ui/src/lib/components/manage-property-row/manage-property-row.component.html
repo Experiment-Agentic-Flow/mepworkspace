@@ -5,7 +5,7 @@
   keyExpr="id"
   pageLoadMode="scrollBottom"
 >
-  <div class="row col-12 column-option-row">
+  <div class="row col-12 column-option-row" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
     <dxo-item-dragging
       *ngIf="enableDragging"
       group="id"
@@ -18,6 +18,9 @@
     >
     </dxo-item-dragging>
     <div *dxTemplate="let item of 'item'" class="manage-property-template">
+      <div class="col-1 btn img-button" (click)="onRowButtonClick(item.id)" *ngIf="!isActiveList">
+        <i class="modus-icons add-circle">add_circle</i>
+      </div>
       <div class="item-wrapper">
         <label class="col-7 label-style">
           <span>
@@ -26,17 +29,29 @@
           <span *ngIf="item.setName" class="setNameStyle">
             {{ item.setName }}
           </span>
+          <span *ngIf="item.modelName" class="modelNameStyle">
+            {{ item.modelName }}
+          </span>
         </label>
         <div class="col-3">
           <div class="checkbox-container" *ngIf="showHideColumnCheckbox">
             <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-              <input type="checkbox" id="hideColumn-{{ item.id }}" [checked]="item.isHidden" (click)="onHideCheckboxClick(item)"  />
+              <input
+                type="checkbox"
+                id="hideColumn-{{ item.id }}"
+                [checked]="item.isHidden"
+                (click)="onHideCheckboxClick(item)"
+              />
               <label for="hideColumn-{{ item.id }}" class="hide-column-checkbox-label">{{ t('hideColumn') }}</label>
             </div>
           </div>
         </div>
-        <div class="col-1 btn img-button" (click)="onRowButtonClick(item.id)">
-          <i class="modus-icons">{{ imageSrc }}</i>
+        <div *ngIf="quantityTypes.includes(item.type)" class="summation" #tooltipTarget>
+          <img src="assets/images/summation.svg" />
+
+          <dx-tooltip [target]="tooltipTarget" showEvent="mouseenter" hideEvent="mouseleave" position="top">
+            {{ t('summationTooltip') }}
+          </dx-tooltip>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-@import '../../../../../../../../trimbleThemes/theme';
+@use '../../../../../../../../trimbleThemes/theme' as *;
 
 .button-container {
   display: flex;

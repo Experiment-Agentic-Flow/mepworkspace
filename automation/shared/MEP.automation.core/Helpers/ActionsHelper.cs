@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using MEP.automation.core.Values;
+using Microsoft.Extensions.Options;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
@@ -121,7 +122,8 @@ namespace MEP.automation.core.Helpers
 
     public void ClickRowsByIndex(By locator, List<int> indices)
     {
-      _actions.KeyDown(Keys.Control).Click().Build().Perform();
+      _actions.Reset();
+      _actions.KeyDown(Keys.Control).Perform();
       foreach (int index in indices)
       {
         try

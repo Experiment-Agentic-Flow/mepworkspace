@@ -1,4 +1,4 @@
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/core/colors.scss' as *;
 
 .direct-labor-container {
   border: 1px solid $col_gray_1;

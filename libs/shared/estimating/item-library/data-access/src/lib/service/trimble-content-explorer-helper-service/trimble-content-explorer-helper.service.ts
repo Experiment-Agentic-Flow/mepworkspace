@@ -9,6 +9,7 @@ import {
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { filter, map, take, withLatestFrom } from 'rxjs';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 @Injectable({
   providedIn: 'root',
@@ -58,40 +59,73 @@ export class TrimbleContentExplorerHelperService {
     extendedDiscoveryItem: ExtendedDiscoveryItem,
     laborUnit: LaborUnits
   ): ContentItem {
-    const netPrice = extendedDiscoveryItem.netPrice;
-    const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-    const priceOrigin = this.setPriceOrigin(extendedDiscoveryItem.netPriceManuallyChanged, extendedDiscoveryItem.discountMultiplierManuallyChanged);  
-    const laborType = laborUnit;
-    const hasCustomLaborManuallyChanged = extendedDiscoveryItem.customLaborManuallyChanged;
-    if (hasCustomLaborManuallyChanged) {
-      extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor] = extendedDiscoveryItem.customLabor;
-    }
-    const isCompanyDefinedLabor = hasCustomLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
-    const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
-    const laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
+    // Apply price properties from extended item
+    const priceOrigin = this.setPriceOrigin(
+      extendedDiscoveryItem.netPriceManuallyChanged,
+      extendedDiscoveryItem.discountMultiplierManuallyChanged
+    );
 
-    const item: ContentItem = {
+    let laborHours = baseContentItem.laborHours;
+    let laborOrigin = null;
+
+    // Handle custom labor configuration if it's been manually changed
+    if (extendedDiscoveryItem.customLaborManuallyChanged) {
+      // Set custom labor value and update labor values
+      this.updateLaborValues(extendedDiscoveryItem);
+
+      // If using a supported labor unit, update labor hours and origin
+      if (this.isSupportedCompanyDefinedLaborUnit(laborUnit)) {
+        laborOrigin = LaborOrigin.CompanyDefined;
+        laborHours = this.getLaborValueForUnit(extendedDiscoveryItem, laborUnit);
+      }
+    }
+
+    // Create and return the configured content item
+    return {
       ...baseContentItem,
-      netPrice,
+      netPrice: extendedDiscoveryItem.netPrice,
+      discountMultiplier: extendedDiscoveryItem.discountMultiplier,
       priceOrigin,
-      discountMultiplier,
       laborHours,
-      laborType,
+      laborType: laborUnit,
       laborOrigin,
       laborValues: extendedDiscoveryItem.laborValues,
     };
-    return item;
   }
 
-  setPriceOrigin(netPriceManuallyChanged : boolean, discountMultiplierManuallyChanged: boolean) {
+  /**
+   * Updates labor values based on custom labor
+   */
+  private updateLaborValues(item: ExtendedDiscoveryItem): void {
+    item.laborValues[LaborUnits.CustomLabor] = item.customLabor;
+    discoveryItemMapper.updateLabor2And3WithFixedFactors(item.laborValues, item.customLabor);
+  }
+
+  /**
+   * Checks if the labor unit is supported for company-defined labor
+   */
+  isSupportedCompanyDefinedLaborUnit(laborUnit: LaborUnits): boolean {
+    return [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3].includes(laborUnit);
+  }
+
+  /**
+   * Gets the appropriate labor value for the specified labor unit
+   */
+  getLaborValueForUnit(extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits): number {
+    return laborUnit === LaborUnits.TrimbleLabor
+      ? extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor]
+      : extendedDiscoveryItem.laborValues[laborUnit];
+  }
+
+  setPriceOrigin(netPriceManuallyChanged: boolean, discountMultiplierManuallyChanged: boolean) {
     if (discountMultiplierManuallyChanged) {
       return PriceOrigin.CompanyDiscounted;
     }
-    
-    if(netPriceManuallyChanged) {
-        return PriceOrigin.CompanyDefined;
+
+    if (netPriceManuallyChanged) {
+      return PriceOrigin.CompanyDefined;
     }
-    
+
     return PriceOrigin.None;
   }
 
@@ -107,7 +141,7 @@ export class TrimbleContentExplorerHelperService {
           take(1)
         )
         .subscribe(([extendedData, extendedDataLoadedSuccessfully]) => {
-          if(!extendedDataLoadedSuccessfully){
+          if (!extendedDataLoadedSuccessfully) {
             return reject();
           }
           const contentItemsWithExtendedDataMap = this.createMapOfCustomItems(extendedData);
@@ -133,7 +167,18 @@ export class TrimbleContentExplorerHelperService {
       return updatedItems.map((item) => {
         const clonedItem = { ...item };
         clonedItem.unitPrice = clonedItem.netPrice;
-        clonedItem.laborHours = laborUnit === LaborUnits.TrimbleLabor ? clonedItem.customLabor : clonedItem.laborHours;
+
+        let laborHours = clonedItem.laborHours;
+        if (clonedItem.customLaborManuallyChanged) {
+          // Set custom labor value and update labor values
+          this.updateLaborValues(clonedItem);
+
+          if (this.isSupportedCompanyDefinedLaborUnit(laborUnit)) {
+            laborHours = this.getLaborValueForUnit(clonedItem, laborUnit);
+          }
+        }
+
+        clonedItem.laborHours = laborHours;
         return clonedItem as DiscoveryItem;
       });
     });

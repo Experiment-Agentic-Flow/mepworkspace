@@ -129,6 +129,7 @@ namespace hcui_e2e.Helpers.Typicals
       {
         _typicalsPage.EditTypicalName(typicalsData.TypicalName);
       }
+      _waitHelper.PowerNap("medium");
       _typicalsPage.SelectWBSCategory(wbsCategory);
       _typicalsPage.WaitForWbsGridToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -218,7 +219,6 @@ namespace hcui_e2e.Helpers.Typicals
 
     public void DeleteItemsFromTypicalItemsGridByIndex(List<int> listOfItemIndex)
     {
-      _waitHelper.PowerNap("large");
       _typicalsPage.ClickOnMultipleLineItemByIndex(listOfItemIndex);
       _typicalsPage.ClickOnDeleteIcon();
     }

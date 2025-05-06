@@ -2,8 +2,10 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnDestroy,
   OnInit,
   Output,
+  Renderer2,
   TemplateRef,
   ViewChild,
   ViewContainerRef,
@@ -17,9 +19,9 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
@@ -31,7 +33,7 @@ import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search
   styleUrls: ['./results-grid.component.scss'],
   standalone: false
 })
-export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit {
+export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
@@ -59,7 +61,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
+  private readonly unsubscribe$ = new Subject<void>();
+  private filterCategoriesSubject = new BehaviorSubject<Array<ResultFilterCategory>>([]);
   enableCustomFilterPanel = false;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
@@ -72,15 +77,22 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private readonly noDataText: '';
   showFilterPanel = false;
   filterPanelPosition: any = null;
-  currentTarget: any = null;
-  @Input() filterCategories: Array<ResultFilterCategory> = [];
+  _filterCategories: Array<ResultFilterCategory> = [];
+  @Input() set filterCategories(value: Array<ResultFilterCategory>){
+    this.filterCategoriesSubject.next(value);
+    this._filterCategories = value;
+  }
+  
   @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
   @Input() resultFilterCategoriesLoading: boolean = true;
+
+  currentFilterCategory: ResultFilterCategory = null;
 
   constructor(
     private translocoService: TranslocoService,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService,
+    private renderer: Renderer2
   ) {
     this.contentReady$
       .pipe(
@@ -202,6 +214,21 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
+  onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
+    this.resultFiltersApplied.emit(filterCategories);
+  }
+
+  addFilterIndicatorElement(filterIconParent,customFilterKey ) {
+    // Create a new element
+    const indicatorElement = this.renderer.createElement('div');
+    indicatorElement.classList.add('filter-indicator');      
+
+    indicatorElement.addEventListener("click", (event) => this.onFilterIconClicked(event, customFilterKey));
+
+    // Append the new element to the parent element
+    this.renderer.appendChild(filterIconParent, indicatorElement);
+  }
+
   onCellPrepared(e) {
     if (e.rowType === "header" && !!e.column.customFilterKey) {
       //Only use the custom filter component if the column has a custom filter key
@@ -213,27 +240,46 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         let newEl = old?.cloneNode(true);
         old?.parentNode.replaceChild(newEl, old);
 
-        newEl?.addEventListener("click", (x) => {
-          if (this.currentTarget === x.target) {
-            // if the same target is clicked again, dont reset values
-            
-          }
-          this.currentTarget = x.target;
-          setTimeout(() => {
-            
-            this.showFilterPanel = !this.showFilterPanel;
-            this.filterPanelPosition = {
-              of: x.target,
-              offset: {x: -110, y: 148},
-              collision: 'fit',
-            };
-            this.filterKey = e.column.customFilterKey;
+        this.filterCategoriesSubject.pipe(
+          takeUntil(this.unsubscribe$)
+        ).subscribe((filterCategories) => {
+          const filterCategory = filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
+          if (newEl?.parentNode) {
+            // Remove the old filter indicator element if it exists
+            const oldIndicator = newEl.parentNode.querySelector('.filter-indicator');
+            if (oldIndicator) {
+              oldIndicator.remove();
+            }
+           
+            //check if the filter category is selected and add the filter indicator element accordingly
+            if (filterCategory && filterCategory.filterItems.some((item) => item.isSelected)) {
+              // Add the filter indicator element to the parent element 
+              this.addFilterIndicatorElement(newEl.parentNode, e.column.customFilterKey);
+            }
 
-            x.stopPropagation();
-          });
+          }
         });
+        
+
+        newEl?.addEventListener("click", (event) => this.onFilterIconClicked(event, e.column.customFilterKey));
       });
     }
+  }
+
+  onFilterIconClicked(e, customFilterKey) {
+    this.currentFilterCategory = this._filterCategories?.find((filterCategory) => filterCategory.filterKey === customFilterKey);
+
+    setTimeout(() => {
+      this.showFilterPanel = !this.showFilterPanel;
+      this.filterPanelPosition = {
+        of: e.target,
+        offset: {x: -110, y: 148},
+        collision: 'fit',
+      };
+      this.filterKey = customFilterKey;
+
+      e.stopPropagation();
+    });
   }
 
   clearSearchResults() {
@@ -320,5 +366,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     if (!this.showBeginYourSearchImage) {
       this.componentBusyChange.emit(isBusy);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

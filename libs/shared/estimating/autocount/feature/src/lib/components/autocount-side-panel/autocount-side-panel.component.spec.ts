@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountAICategory, Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -19,6 +19,7 @@ import { MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
+import { featureScopeName } from '../../transloco.scope';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
 
 describe('AutocountSidePanelComponent', () => {
@@ -220,11 +221,20 @@ describe('AutocountSidePanelComponent', () => {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_B',
         name: 'B',
+        autoDetectionCategory: AutocountAICategory.ReceptacleRecognition,
       };
       const automatedSearchResultNoName = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_C',
         name: undefined,
+        autoDetectionCategory: AutocountAICategory.SwitchRecognition,
+      };
+
+      const automatedSearchResultUndefined = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_D',
+        name: 'undefined category',
+        autoDetectionCategory: AutocountAICategory.Undefined,
       };
 
       autocountFacade.activeDrawingSearches = signal([
@@ -232,25 +242,50 @@ describe('AutocountSidePanelComponent', () => {
         automatedSearchResultB,
         automatedSearchResultNoName,
         automatedSearchResultA,
+        automatedSearchResultUndefined,
       ]);
       createComponent();
 
       expect(component.automatedSearchResults()).toEqual([
-        automatedSearchResultNoName,
-        automatedSearchResultA,
-        automatedSearchResultB,
+        {
+          category: AutocountAICategory.SwitchRecognition,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`,
+          searches: [automatedSearchResultNoName],
+        },
+        {
+          category: AutocountAICategory.OldAutomatedSearch,
+          categoryLabel: `${featureScopeName}.panel.AISymbolRecognition`,
+          searches: [automatedSearchResultA],
+        },
+        {
+          category: AutocountAICategory.ReceptacleRecognition,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`,
+          searches: [automatedSearchResultB],
+        },
+        {
+          category: AutocountAICategory.Undefined,
+          categoryLabel: ``,
+          searches: [automatedSearchResultUndefined],
+        },
       ]); // should be sorted alphabetically per ACs of HON-28064
-      expect(component.customSearchResults()).toEqual([searchResult]);
+      expect(component.customSearchResults()).toEqual([
+        {
+          category: AutocountAICategory.Undefined,
+          categoryLabel: `${featureScopeName}.panel.customAutoCounts`,
+          searches: [searchResult],
+        },
+      ]);
     });
 
     it('should not initialize lists when active drawing searches is Empty', async () => {
       autocountFacade.activeDrawingSearches = signal([]);
       createComponent();
-      jest.spyOn(component, 'generatePatternDataUrl');
+
+      const generatePatternDataUrlSpy = jest.spyOn(autocountImageService, 'generatePatternDataUrl');
 
       await fixture.whenStable();
 
-      expect(component.generatePatternDataUrl).not.toHaveBeenCalled();
+      expect(generatePatternDataUrlSpy).not.toHaveBeenCalled();
       expect(component.automatedSearchResults()).toEqual([]);
       expect(component.customSearchResults()).toEqual([]);
     });
@@ -336,7 +371,31 @@ describe('AutocountSidePanelComponent', () => {
         createComponent();
         flush();
 
-        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined, 90);
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, 90);
+      }));
+
+      it(`should call autocountImageService for pattern data URL generation with sub search`, fakeAsync(() => {
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-Url', rotation: 90 } as Drawing);
+        const searchResult = {
+          searchId: 'searchId:1',
+          url: 'test-Url',
+          width: 10,
+          height: 11,
+          matches: [
+            { centerX: 1, centerY: 2, confidence: 1 },
+            { centerX: 3, centerY: 4, confidence: 2 },
+            { centerX: 5, centerY: 6, confidence: 1 },
+          ],
+          subSearches: [{ searchId: 'subSearchId:1' } as SearchResult],
+        } as SearchResult;
+        autocountFacade.activeDrawingSearches = signal([searchResult]);
+
+        createComponent();
+        flush();
+
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledTimes(2);
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, 90);
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenLastCalledWith(searchResult.subSearches[0], 90);
       }));
 
       it(`should not call autocountImageService for pattern data URL generation when searches are for other drawing`, fakeAsync(() => {
