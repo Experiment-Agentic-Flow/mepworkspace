@@ -132,6 +132,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
     expect(columnConfigurations.name).toEqual(columnName);
     expect(columnConfigurations.dataType).toEqual('string');
     expect(columnConfigurations.caption).toEqual('Family Name');
+    expect(columnConfigurations.visible).toBeTrue();
     expect(columnConfigurations.allowEditing).toBeTrue();
     expect(columnConfigurations.allowFiltering).toBeTrue();
     expect(columnConfigurations.allowSorting).toBeTrue();

@@ -286,6 +286,35 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
+  describe('loadActiveProperties$', () => {
+    it('should load active properties', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const estimateId = '123';
+      const activeProperties = [{ id: '1', name: 'Property 1' }];
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'getActiveProperties').mockReturnValue(of(activeProperties));
+
+      effect.loadActiveProperties$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadActiveProperties({ estimateId }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesSuccess({ activeProperties }));
+    });
+
+    it('should handle error when loading active properties', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const estimateId = '123';
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'getActiveProperties').mockReturnValue(throwError('error'));
+
+      effect.loadActiveProperties$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadActiveProperties({ estimateId }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesFailure({ error: 'error' }));
+    });
+  });
+
   afterAll(() => {
     TestBed.resetTestingModule();
   });

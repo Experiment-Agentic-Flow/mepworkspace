@@ -52,7 +52,7 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { activePropertiesInfo, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { activePropertiesInfo, ProductPsetProperties, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -137,8 +137,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private async runInitialization(): Promise<void> {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = estimate.id;
-    await this.fetchActiveProperties();
-    this.gridConfig.activePropertiesList(this.activePropertiesList);
+    this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
     await this.gridConfig.initializeConfigurations();
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
     this.setUpGridOptions();
@@ -157,6 +156,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private initializeSubscriptions(): void {
+    this.quantityTakeoffManagerFacade.activeProperties$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe((activeProperties) => {
+      if (activeProperties) {
+        this.activePropertiesList = activeProperties;
+        this.gridConfig.activePropertiesList(this.activePropertiesList);
+      }
+    });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
@@ -355,33 +362,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.updatePreviousActiveColumnsList(this.activeColumnsList);
         }
       });
-  }
-
-  fetchActiveProperties(): Promise<void> {
-    return new Promise((resolve) => {
-      if (!this.selectedEstimateId) {
-        resolve(); // Resolve immediately if no estimate ID
-        return;
-      }
-      
-      this.quantityTakeoffManagerFacade
-        .getActiveProperties(this.selectedEstimateId)
-        .pipe(
-          takeUntil(this.unsubscribe$),
-          finalize(() => resolve()) // Always resolve, even on error
-        )
-        .subscribe({
-          next: (activeProperties) => {
-            if (activeProperties) {
-              this.activePropertiesList = activeProperties;
-            }
-          },
-          error: (err) => {
-            console.error('Error fetching active properties:', err);
-            resolve(); // Resolve even on error to continue initialization
-          }
-        });
-    });
   }
 
   private fetchTakeoffItemDetails() {
@@ -858,28 +838,29 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private getDefaultActiveColumnsList() {
     let defaultColumns = this.gridConfig.getGridColumns();
     this.activeColumnsList = defaultColumns.map((column) => {
-      if (column.name === 'count') {
-        return { name: column.caption, id: column.name, type: PropertyType.Number };
-      }
-      else if (is3DProperty(column.dataField)) {
-        let matchingProperty: any = null;
-        if (Array.isArray(this.activePropertiesList)) {
-          for (const propInfo of this.activePropertiesList) {
-            if (propInfo.activeProperties && Array.isArray(propInfo.activeProperties)) {
-              matchingProperty = propInfo.activeProperties.find(item => 
-                this.createPropertyId(item.propertyName, item.pSetName) === column.dataField
-              );
-              if (matchingProperty) break;
+      switch (true) {
+        case column.name === 'count':
+          return { name: column.caption, id: column.name, type: PropertyType.Number };
+        case column.caption === ProductPsetProperties.ProductName:
+          let matchingProperty: any = null;
+          if (Array.isArray(this.activePropertiesList)) {
+            for (const propInfo of this.activePropertiesList) {
+              if (propInfo.activeProperties && Array.isArray(propInfo.activeProperties)) {
+                matchingProperty = propInfo.activeProperties.find(item => 
+                  this.createPropertyId(item.propertyName, item.pSetName) === column.dataField
+                );
+                if (matchingProperty) break;
+              }
             }
           }
-        }
-        if (matchingProperty) {
-          const activatedPropInfo = this.createPropertyInfoFromDef(matchingProperty);
-          activatedPropInfo['isHidden'] = true;
-          return activatedPropInfo;
-        }
+          if (matchingProperty) {
+            const activatedPropInfo = this.createPropertyInfoFromDefinition(matchingProperty);
+            activatedPropInfo['isHidden'] = true;
+            return activatedPropInfo;
+          }
+        default:
+          return { name: column.caption, id: column.name };
       }
-      return { name: column.caption, id: column.name };
     });
   }
 
@@ -927,7 +908,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     psetDefinitionsResponse.forEach((connectFileDef) => {
       if (connectFileDef.pSetDefinitions?.length > 0) {
         connectFileDef.pSetDefinitions.forEach((def) => {
-          const propertyInfo = this.createPropertyInfoFromDef(def);
+          const propertyInfo = this.createPropertyInfoFromDefinition(def);
           if (propertyInfo) {
             properties3D.push(propertyInfo);
           }
@@ -938,7 +919,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
 
-  createPropertyInfoFromDef(def): PropertyInfo {
+  createPropertyInfoFromDefinition(def): PropertyInfo {
     const id = this.createPropertyId(def.propertyName, def.pSetName);
     return {
       id: id,
