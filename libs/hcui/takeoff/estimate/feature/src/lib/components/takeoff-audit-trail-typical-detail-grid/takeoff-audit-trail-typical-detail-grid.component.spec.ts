@@ -3,13 +3,12 @@ import { TakeoffAuditTrailTypicalDetailGridComponent } from './takeoff-audit-tra
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './configuration/takeoff-audit-trail-typical-detail-grid.config';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './configuration/takeoff-audit-trail-typical-detail-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { signal } from '@angular/core';
-import { data } from 'jquery';
+import { signal, ViewContainerRef } from '@angular/core';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
@@ -67,6 +66,10 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
     estimateWbsTreeList$: EMPTY,
   };
 
+  const mepGridHelperServiceStub = MockService(MEPGridHelperService, {
+    replaceNoDataElement: jest.fn(),
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -88,6 +91,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         { provide: TakeoffAuditTrailTypicalDetailGridConfig, useValue: takeoffAuditTrailTypicalDetailGridConfig },
         { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub},
         { provide: HcuiEstimatesApi, useValue: hcuiEstimateApiStub },
+        { provide: MEPGridHelperService, useValue: mepGridHelperServiceStub },
       ],
     })
     .overrideComponent(TakeoffAuditTrailTypicalDetailGridComponent, {
@@ -96,6 +100,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
           { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
           { provide: TakeoffAuditTrailTypicalDetailGridConfig, useValue: takeoffAuditTrailTypicalDetailGridConfig },
           { provide: TakeoffAuditTrailTypicalDetailGridColumnDefinition, useValue: columnDefinitionsStub},
+          { provide: MEPGridHelperService, useValue: mepGridHelperServiceStub },
         ],
       }
   })
@@ -130,6 +135,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         initComponent();
         component.refreshGrid = jest.fn();
         component.dataLoaded = false;
+        component.hasItems = false;
         component.typicalLineItemId = '123456';
         jest.spyOn(component, 'refreshGrid');
         jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
@@ -141,6 +147,8 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         expect(component.gridOptions.dataSource).toEqual([{ id: '2' }]);
         expect(component.refreshGrid).toHaveBeenCalled();
         expect(estimateTakeoffFacade.getTypicalLineItemsDetails).not.toHaveBeenCalled();
+        expect(component.dataLoaded).toEqual(true);
+        expect(component.hasItems).toEqual(true);
       });
      
       it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$ 
@@ -345,6 +353,23 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       const result = component.loadWbsLookUpData({ column: { name: 'workBreakdown3', dataField: 'WorkBreakdown3' } });
 
       expect(result).toEqual({ isHidden: true });
+    });
+  });
+
+  describe('onContentReady', () => {
+    it('should set grid height and call replaceNoDataElement when there are no items', () => {
+      initComponent();
+      component.hasItems = false;
+      component.typicalDetailGrid = { dxGrid: { instance: {} } } as any;
+      
+      component.onContentReady({});
+      
+      expect(component.gridOptions.height).toBe(300);
+      expect(mepGridHelperServiceStub.replaceNoDataElement).toHaveBeenCalledWith(
+        component.typicalDetailGrid.dxGrid.instance,
+        expect.any(ViewContainerRef),
+        component.noItemsTemplate
+      );
     });
   });
 });

@@ -1,4 +1,4 @@
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/core/colors.scss' as *;
 
 .subquote-holder {
   padding: 6px 6px 12px 6px;
