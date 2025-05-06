@@ -4,6 +4,7 @@ import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-l
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricLengthTakeoffCircleAnnotation,
@@ -25,6 +26,7 @@ describe('objectFactory', () => {
   let annotationStylesApi: AnnotationStylesApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(function () {
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -36,6 +38,12 @@ describe('objectFactory', () => {
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
         return signal({ lineColor: 'blue', linePattern: LinePatternType.Solid } as Style);
+      },
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      get selectedSubJob() {
+        return signal({ id: 'test-sub-job-id', name: 'test-sub-job-name' });
       },
     });
 
@@ -76,6 +84,7 @@ describe('objectFactory', () => {
       providers: [
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
@@ -102,7 +111,7 @@ describe('objectFactory', () => {
         groupType: 'linkedVew',
         left: 150,
         top: 25,
-        radius: 12.5
+        radius: 12.5,
       };
       const result = objectFactory.buildLinkedView(options);
 
@@ -360,7 +369,6 @@ describe('objectFactory', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'isElevationEnabled').mockImplementation(signal(true));
       jest.spyOn(sharedGraphicalTakeoffFacade, 'adderOrElevationValue').mockImplementation(signal(10));
 
-      const objectFactory = TestBed.inject(ObjectFactory);
       const result = objectFactory.buildCircle({}, 11, 12) as FabricLengthTakeoffCircleAnnotation;
 
       expect(result.elevation).toBe(10);
@@ -370,7 +378,6 @@ describe('objectFactory', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'isElevationEnabled').mockImplementation(signal(false));
       jest.spyOn(sharedGraphicalTakeoffFacade, 'adderOrElevationValue').mockImplementation(signal(10));
 
-      const objectFactory = TestBed.inject(ObjectFactory);
       const result = objectFactory.buildCircle({}, 11, 12) as FabricLengthTakeoffCircleAnnotation;
 
       expect(result.elevation).toBe(0);
