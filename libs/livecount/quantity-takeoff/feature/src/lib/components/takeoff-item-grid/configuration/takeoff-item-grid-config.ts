@@ -79,6 +79,7 @@ export class TakeoffItemGridConfig {
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
+    console.log(this.options);
     const userId = await firstValueFrom(this.stateService.userId$);
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
   }

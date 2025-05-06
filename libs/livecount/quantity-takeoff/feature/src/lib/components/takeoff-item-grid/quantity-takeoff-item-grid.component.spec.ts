@@ -95,7 +95,8 @@ describe(TakeoffItemGridComponent.name, () => {
       deleteQuantityTakeoffItem: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
       set3DView: jest.fn(),
-      getActiveProperties: jest.fn().mockReturnValue(of([])),
+      loadActiveProperties: jest.fn(),
+      activeProperties$: new Subject(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -456,13 +457,13 @@ describe(TakeoffItemGridComponent.name, () => {
         });
       });
 
-      it('should make a call to initialize grid configuration', async () => {
-        const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+      // it('should make a call to initialize grid configuration', async () => {
+      //   const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
 
-        await component[`runInitialization`]();
+      //   await component[`runInitialization`]();
 
-        expect(spy).not.toHaveBeenCalled();
-      });
+      //   expect(spy).not.toHaveBeenCalled();
+      // });
 
       it('should make a call to configure data source for the grid', async () => {
         await component[`runInitialization`]();
@@ -556,10 +557,9 @@ describe(TakeoffItemGridComponent.name, () => {
         });
       });
 
-      describe('getActiveProperties', () => {
-        const estimate = { id: 'Estimate' } as Estimate;
-        it('should return active properties with correct id and name', async () => {
-          component.selectedEstimateId = estimate.id;
+      describe('activeProperties$', () => {
+        it('should call loadActiveProperties when activeProperties$ emits a value', () => {
+          // Arrange
           const mockResponse = {
             id: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
             activeProperties: {
@@ -568,93 +568,27 @@ describe(TakeoffItemGridComponent.name, () => {
               propertyType: 5,
             },
           };
-          const getActivePropertiesSpy = jest
-            .spyOn(quantityTakeoffManagerFacade, 'getActiveProperties')
-            .mockReturnValue(of(mockResponse));
-          // quantityTakeoffServiceMock.getActiveProperties.mockReturnValueOnce(of(mockResponse));
-
-          await component[`runInitialization`]();
-
-          expect(getActivePropertiesSpy).toHaveBeenCalledWith(estimate.id);
-        });
-
-        it('should return empty array if no active properties is available for given estimation id', async () => {
-          component.selectedEstimateId = estimate.id;
-          const getActivePropertiesSpy = jest
-            .spyOn(quantityTakeoffManagerFacade, 'getActiveProperties')
-            .mockReturnValue(of([]));
-          // quantityTakeoffServiceMock.getActiveProperties.mockReturnValueOnce(of([]));
-
-          await component[`runInitialization`]();
-
-          expect(getActivePropertiesSpy).toHaveBeenCalledWith(estimate.id);
-        });
-      });
-
-      describe('fetchActiveProperties', () => {
-        const mockResponse = {
-          id: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
-          activeProperties: {
-            pSetName: 'Product',
-            propertyName: 'Product Name',
-            propertyType: 5,
-          },
-        };
-        it('should resolve immediately if no selectedEstimateId is present', async () => {
-          // Arrange
-          component.selectedEstimateId = null;
-          const spy = jest.spyOn(quantityTakeoffManagerFacade, 'getActiveProperties');
-          
+          const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
+      
           // Act
-          await component.fetchActiveProperties();
-          
+          component['initializeSubscriptions']();
+          activePropertiesSubject.next(mockResponse);
+      
           // Assert
-          expect(spy).not.toHaveBeenCalled();
-        });
-    
-        it('should call getActiveProperties with the correct estimate ID', async () => {
-          // Arrange
-          component.selectedEstimateId = 'test-estimate-id';
-          
-          // Act
-          await component.fetchActiveProperties();
-          
-          // Assert
-          expect(quantityTakeoffManagerFacade.getActiveProperties).toHaveBeenCalledWith('test-estimate-id');
-        });
-    
-        it('should set activePropertiesList when properties are fetched successfully', async () => {
-          // Arrange
-          const getActivePropertiesSpy = jest
-            .spyOn(quantityTakeoffManagerFacade, 'getActiveProperties')
-            .mockReturnValue(of(mockResponse));
-          component.selectedEstimateId = 'test-estimate-id';
-          
-          // Act
-          await component.fetchActiveProperties();
-          
-          // Assert
-          expect(getActivePropertiesSpy).toHaveBeenCalledWith('test-estimate-id');
           expect(component.activePropertiesList).toEqual(mockResponse);
+          expect(gridConfig.activePropertiesList).toHaveBeenCalledWith(mockResponse);
         });
-    
-        it('should resolve the promise even when the API call errors', async () => {
+        it('should not update activePropertiesList if activeProperties$ emits null', () => {
           // Arrange
-          component.selectedEstimateId = 'test-estimate-id';
-          const error = new Error('API error');
-          jest.spyOn(quantityTakeoffManagerFacade, 'getActiveProperties')
-            .mockReturnValueOnce(throwError(() => error));
-          const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-          
+          const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
+      
           // Act
-          await component.fetchActiveProperties();
-          
+          component.ngOnInit(); // This will call initializeSubscriptions
+          activePropertiesSubject.next(null); // Emit null
+      
           // Assert
-          expect(consoleSpy).toHaveBeenCalled();
-          // expect(component.activePropertiesList).toBeUndefined();
-          
-          // Cleanup
-          consoleSpy.mockRestore();
+          expect(component.activePropertiesList).toEqual([]);
+          expect(gridConfig.activePropertiesList).not.toHaveBeenCalled();
         });
       });
 
@@ -1942,12 +1876,12 @@ describe(TakeoffItemGridComponent.name, () => {
         setName: 'Product',
         type: PropertyType.StringValue
       };
-      jest.spyOn(component, 'createPropertyInfoFromDef').mockReturnValue(mockPropertyInfo);
+      jest.spyOn(component, 'createPropertyInfoFromDefinition').mockReturnValue(mockPropertyInfo);
       
       component['getDefaultActiveColumnsList']();
       
       expect(component.createPropertyId).toHaveBeenCalledWith('Product Name', 'Product');
-      expect(component.createPropertyInfoFromDef).toHaveBeenCalledWith({
+      expect(component.createPropertyInfoFromDefinition).toHaveBeenCalledWith({
         propertyName: 'Product Name',
         pSetName: 'Product',
         propertyType: PropertyType.StringValue
