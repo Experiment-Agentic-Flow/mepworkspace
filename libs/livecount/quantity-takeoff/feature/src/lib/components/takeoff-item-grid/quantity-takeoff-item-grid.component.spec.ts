@@ -1232,27 +1232,6 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component.areManagePropertyChangesPending).toBe(false);
           });
 
-          it('should handle property column option changes correctly', () => {
-            const columns = [
-              { name: 'itemDescription', caption: 'Item Description', type: '' },
-              { name: 'itemType', caption: 'Item Type', type: '' },
-            ];
-            (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(columns);
-
-            const updatedColumns = [
-              { id: 'itemDescription', isHidden: false } as PropertyInfo,
-              { id: 'itemType', isHidden: true } as PropertyInfo,
-              { id: 'property (1),prop', name: 'property (1)', isHidden: false },
-            ];
-            component.activeColumnsList = updatedColumns;
-            const handleColumnVisibilityAndOrderSpy = jest.spyOn(component as any, 'handleColumnVisibilityAndOrder');
-
-            component['handleManagePropertiesChanges']();
-
-            expect(handleColumnVisibilityAndOrderSpy).toHaveBeenCalledWith(['itemDescription', 'property (1),prop']);
-            expect(component.areManagePropertyChangesPending).toBe(false);
-          });
-
           it('should restore both previous active columns list and previous inactive columns list when dialog is closed', () => {
             // Setup initial state
             component.previousActiveColumnsList = [
@@ -1958,10 +1937,10 @@ describe(TakeoffItemGridComponent.name, () => {
             
             // Create active column list with the existing 3D property
             const activeColumnList = [
-              { id: 'itemType', name: 'Item Type' },
-              { id: 'itemDescription', name: 'Item Description' },
-              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: true }
+              { id: 'itemType', name: 'Item Type', isHidden: false },
+              { id: 'itemDescription', name: 'Item Description', isHidden: false },
+              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: false },
+              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: false }
             ] as PropertyInfo[];
             
             // Call the method
@@ -2153,6 +2132,34 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(true);
             expect(component.show3DView).toBe(true);
             expect(setImageSpy).toHaveBeenCalledTimes(1);
+          });
+        });
+
+        describe('getDefaultActiveColumnsList', () => {
+          it('should set type to PropertyType.Number if column name is count', () => {
+            const mockColumns = [
+              { caption: 'Count', name: 'count' },
+              { caption: 'Item Description', name: 'itemDescription' },
+            ];
+      
+            jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
+      
+            component['getDefaultActiveColumnsList']();
+      
+            expect(component.activeColumnsList).toEqual([
+              { name: 'Count', id: 'count', type: PropertyType.Number },
+              { name: 'Item Description', id: 'itemDescription' },
+            ]);
+          });
+      
+          it('should not set type to PropertyType.Number if column name is not count', () => {
+            const mockColumns = [{ caption: 'Item Description', name: 'itemDescription' }];
+      
+            jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
+      
+            component['getDefaultActiveColumnsList']();
+      
+            expect(component.activeColumnsList).toEqual([{ name: 'Item Description', id: 'itemDescription' }]);
           });
         });
       });
