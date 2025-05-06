@@ -152,17 +152,13 @@ export class WbsFacade {
 
   isForestTreeDataLoaded(forestId: string, treeIds: string[]): boolean {
     const wbsActiveNodes = this.wbsNodes();
-
-    // No nodes loaded at all, return false
     if (!wbsActiveNodes || wbsActiveNodes.length === 0) {
       return false;
     }
 
-    // Check if we have at least one node for each treeId with matching forestId
     const allTreeIdsExist = treeIds.every((treeId) =>
       wbsActiveNodes.some((node) => node.treeId === treeId && node.forestId === forestId)
     );
-
     return allTreeIdsExist;
   }
 }

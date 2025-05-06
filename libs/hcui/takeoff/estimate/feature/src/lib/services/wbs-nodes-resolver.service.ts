@@ -1,22 +1,19 @@
-import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { inject, Injectable } from '@angular/core';
-import { Actions, ofType } from '@ngrx/effects';
-import { filter, switchMap, take, map } from 'rxjs/operators';
-import { Observable, merge, throwError, combineLatest, of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { Actions, ofType } from '@ngrx/effects';
+import { combineLatest, merge, Observable, of, throwError } from 'rxjs';
+import { filter, map, switchMap, take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WbsNodesResolverService {
   readonly wbsApi = inject(HcuiWbsApi);
-
-  constructor(
-    private stateService: StateService,
-    private actions$: Actions
-  ) {}
+  readonly stateService = inject(StateService);
+  readonly actions$ = inject(Actions);
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
     return combineLatest([this.wbsApi.customerForestId$, this.stateService.estimateWbsTrees$]).pipe(
