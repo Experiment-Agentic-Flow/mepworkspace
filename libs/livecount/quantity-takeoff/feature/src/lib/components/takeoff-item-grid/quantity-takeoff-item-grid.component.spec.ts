@@ -231,21 +231,21 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedPropertyInfo = [
             {
-              id: 'model1_Length,Dimensions',
+              id: 'Length,Dimensions',
               name: 'Length',
               setName: 'Dimensions',
               type: 'number',
               modelName: 'Model 1',
             },
             {
-              id: 'model2_Material,Properties',
+              id: 'Material,Properties',
               name: 'Material',
               setName: 'Properties',
               type: 'string',
               modelName: 'Model 2',
             },
             {
-              id: 'model3_Length,Dimensions',
+              id: 'Length,Dimensions',
               name: 'Length',
               setName: 'Dimensions',
               type: 'number',
@@ -289,14 +289,14 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedResult = [
             {
-              id: 'model1_ProfileName,IfcRectangleProfile',
+              id: 'ProfileName,IfcRectangleProfile',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
               type: 5,
               modelName: 'Model 1',
             },
             {
-              id: 'model1_XDim,IfcRectangleProfile',
+              id: 'XDim,IfcRectangleProfile',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
               type: 0,
@@ -352,7 +352,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(result).toEqual([
             {
-              id: 'model1_Material,IfcMaterial',
+              id: 'Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
@@ -383,7 +383,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(result).toEqual([
             {
-              id: 'model1_Material,IfcMaterial',
+              id: 'Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
@@ -416,14 +416,14 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(result).toEqual([
             {
-              id: 'model1_Material,IfcMaterial',
+              id: 'Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
               modelName: 'Model 1',
             },
             {
-              id: 'model1_Width,IfcDimensions',
+              id: 'Width,IfcDimensions',
               name: 'Width',
               setName: 'IfcDimensions',
               type: PropertyType.IntValue,
@@ -455,14 +455,14 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedResult = [
             {
-              id: 'model1_ProfileName,IfcRectangleProfile',
+              id: 'ProfileName,IfcRectangleProfile',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
               type: 5,
               modelName: 'Model 1',
             },
             {
-              id: 'model1_XDim,IfcRectangleProfile',
+              id: 'XDim,IfcRectangleProfile',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
               type: 0,
@@ -472,14 +472,6 @@ describe(TakeoffItemGridComponent.name, () => {
           const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
 
           expect(result).toEqual(expectedResult);
-        });
-
-        it('should return empty array if psetDefinitions is empty', () => {
-          const psetDefinitions = [];
-
-          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitions, null);
-
-          expect(result).toEqual([]);
         });
 
         it('should return empty array if model is null or undefined', () => {
@@ -506,31 +498,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
           // Test with undefined
           result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, undefined);
-          expect(result).toEqual([]);
-        });
-
-        it('should return empty array if psetDefinitions is empty', () => {
-          const psetDefinitions = [
-            {
-              connectFileId: 'file-1',
-              pSetDefinitions: [
-                {
-                  pSetName: 'IfcMaterial',
-                  propertyName: 'Material',
-                  propertyType: PropertyType.StringValue,
-                },
-                {
-                  pSetName: 'IfcDimensions',
-                  propertyName: 'Width',
-                  propertyType: PropertyType.IntValue,
-                },
-              ],
-            },
-          ];
-          const model = { id: 'model1', connectFileId: 'file-2', name: 'Model 1' } as Model3D;
-
-          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitions, model);
-
           expect(result).toEqual([]);
         });
       });

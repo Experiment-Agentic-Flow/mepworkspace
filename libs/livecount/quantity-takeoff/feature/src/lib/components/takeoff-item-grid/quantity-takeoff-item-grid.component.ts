@@ -968,7 +968,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
 
     return psetDefinitionsForModel.pSetDefinitions.map((def) => ({
-      id: `${model.id}_${def.propertyName},${def.pSetName}`,
+      id: `${def.propertyName},${def.pSetName}`,
       name: def.propertyName,
       setName: def.pSetName,
       type: def.propertyType,
