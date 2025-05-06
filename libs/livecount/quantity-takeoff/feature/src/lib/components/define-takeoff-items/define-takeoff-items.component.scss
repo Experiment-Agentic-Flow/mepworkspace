@@ -1,0 +1,58 @@
+@import 'trimbleThemes/theme.scss';
+
+::ng-deep .define-takeoff-items-dialog {
+  .dx-popup-title.dx-toolbar .dx-toolbar-before {
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: visible;
+  }
+  .dx-popup-title.dx-toolbar .dx-closebutton {
+    top: 0;
+    left: -10px;
+  }
+
+  .dx-popup-content {
+    padding: 0px 20px 20px 20px;
+  }
+}
+
+.define-takeoff-items-content {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.define-takeoff-items-footer {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20px;
+  margin-top: 10px;
+  border-top: 1px solid var(--neutral-gray-0, #e0e1e9);
+  gap: 10px;
+  padding-right: 10px;
+}
+
+.description {
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: 0.15%;
+}
+
+.description strong {
+  font-weight: 700;
+}
+
+.model-field {
+  margin-top: 20px;
+}
+
+.image-button {
+  @include trimble-toolbar-icon-wrapper;
+}
