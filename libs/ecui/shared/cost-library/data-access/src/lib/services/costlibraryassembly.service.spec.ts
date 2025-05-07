@@ -4,7 +4,7 @@ import { CostLibraryAssemblyService } from './costlibraryassembly.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { of } from 'rxjs';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 
 const config: CostLibraryConfig = <any>{costLibraryURI : 'https://dev-costlibraryTest'};
 describe(CostLibraryAssemblyService.name, () => {
