@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '../aplication-services/state.service';
+import { StateService } from '../application-services/state.service';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -7,11 +7,15 @@ import { of } from 'rxjs';
 import { catchError, switchMap, map, withLatestFrom, take } from 'rxjs/operators';
 import { EstimateExportService } from '../services/estimate-export.service';
 import * as EstimateActions from './estimate-export.actions';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class ExportEstimateEffects {
   constructor(
     private stateService: StateService,
+    private drawingsApi: DrawingsApi,
+    private projectsApi: ProjectsApi,
     private estimateExportService: EstimateExportService,
     private actions$: Actions,
     private toastService: ToastService,
@@ -41,7 +45,7 @@ export class ExportEstimateEffects {
   exportEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.ExportEstimate),
-      withLatestFrom(this.stateService.allActiveDrawings$, this.stateService.selectedProject$),
+      withLatestFrom(this.drawingsApi.allActiveDrawings$, this.projectsApi.selectedProject$),
       switchMap(([action, allActiveDrawings, selectedProject]) => {
         return this.estimateExportService
           .exportEstimate(action.resource, action.selectedEstimate, allActiveDrawings, action.bomItems)
