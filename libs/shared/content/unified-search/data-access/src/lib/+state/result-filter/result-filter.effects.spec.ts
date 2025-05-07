@@ -142,6 +142,34 @@ describe('Result Filter Effects', () => {
       expect(emits[0]).toEqual({ scopeKey, ...ResultFilterActions.loadResultFiltersFailure() });
     });
 
+    it('should emit a failed event when load result filters is not implemented', () => {
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.searchTerm$ = of('steel');
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
+      ]);
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      const provider = {
+        id: 'provider-1',
+        key: 'provider-1',
+        name: 'provider-1',
+        searchAdapter: {} as ContentSearchAdapter,
+      };
+           
+      searchProviderFacade.selectedSearchProvider$ = of(provider);
+      const emits = [];
+      const subject = TestBed.inject(ResultFilterEffects);
+      subject.loadResultFilters$.subscribe((result) => emits.push(result));
+
+      // Create and dispatch the action
+      const action = SearchActions.loadSearchResultsSuccess(<any>{});
+      actions$.next(action);
+
+      expect(emits[0]).toEqual({ scopeKey, ...ResultFilterActions.loadResultFiltersFailure() });
+    });
+
+
     it('should cancel load result filters when result filter panel is closed', fakeAsync(() => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
