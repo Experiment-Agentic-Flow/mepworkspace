@@ -7,5 +7,23 @@
   "finalPricing": "Prix final",
   "directLabor": "Main d'œuvre directe",
   "breakdownFactoring": "Facteurs de groupe",
-  "indirectLabor": "Main d'œuvre indirecte"
+  "indirectLabor": "Main d'œuvre indirecte",
+  "quotesGrid": 
+  {
+    "columns": {
+      "description": "Description",
+      "cost": "Coût",
+      "costAdjAmount": "d'ajustement du coût",
+      "costAdjPercent": "% d'ajustement du coût",
+      "netCost": "Coût net",
+      "tax": "% de taxe",
+      "overhead": "% de frais généraux",
+      "markup": "% de majoration",
+      "total": "Total",
+      "supplier": "Fournisseur"
+    },
+    "noQuotesPlaceholderTitle": "Pas de devis",
+    "noQuotesPlaceholderMessage": "Cliquez sur « Ajouter un devis » pour ajouter un nouveau devis.",
+    "addQuote": "Ajouter un devis"
+  }
 }

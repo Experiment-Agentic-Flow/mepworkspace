@@ -1,1 +1,8 @@
-<div></div>
+<div id="estimateQuotesContainer" >
+    <mep-grid id="estimateQuotesGrid" [gridOptions]="gridOptions"></mep-grid>
+
+    <ng-template #noDataTextTemplate *transloco="let t; read: 'closeoutFeature.quotesGrid'">
+        <mep-no-data-placeholder [title]="t('noQuotesPlaceholderTitle')" [message]="t('noQuotesPlaceholderMessage')">
+        </mep-no-data-placeholder>
+    </ng-template>
+</div>
