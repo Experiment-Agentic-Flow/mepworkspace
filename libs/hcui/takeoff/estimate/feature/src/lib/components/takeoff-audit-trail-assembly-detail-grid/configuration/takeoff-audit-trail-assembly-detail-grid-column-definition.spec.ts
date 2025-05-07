@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 
 describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
   beforeEach(() => {
@@ -144,6 +145,19 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: false,
+        },
+      },
+      {
+        propertyName: 'source',
+        expected: {
+          dataField: 'catalog',
+          customCellTemplate: {
+            templateName: 'sourceTemplate',
+            component: SourceCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowFiltering: false,
+          width: 150,
         },
       },
     ];

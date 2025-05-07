@@ -49,7 +49,6 @@ import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.sel
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
-  private readonly selectedSubJob = toSignal(this.estimatesApi.selectedSubJob$);
   private readonly selectedEstimate = toSignal(this.estimatesApi.selectedEstimate$);
 
   constructor(
@@ -588,7 +587,7 @@ export class SharedGraphicalTakeoffFacade {
       serializedAnnotationObjects,
       this.loadedDrawingId(),
       this.selectedEstimate()?.id,
-      this.selectedSubJob()?.id
+      this.estimatesApi.selectedSubJob()?.id
     );
     this.annotationsApi.setCurrentAnnotationGroup(annotationGroup);
   }

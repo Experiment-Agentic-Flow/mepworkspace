@@ -3,7 +3,7 @@ import { MockCrudService } from '@hcworkspace/ecui/utils-common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 // TODO: Phase it out???
 /*
 @Injectable({

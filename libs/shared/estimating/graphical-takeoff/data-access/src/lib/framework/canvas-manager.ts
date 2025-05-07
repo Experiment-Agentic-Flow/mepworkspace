@@ -252,7 +252,6 @@ export class CanvasManager {
 
   init(options: {
     canvasId: string;
-    subJobId: string;
     activeUserId: string;
     activeUserName: string;
     snapAngles: number[];
@@ -290,7 +289,6 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas = new fabric.MepCanvas('foregroundCanvas', foregroundCanvasOptions);
 
     //moving all these to config
-    ActiveCanvas.subJobId = options.subJobId;
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
@@ -999,7 +997,12 @@ export class CanvasManager {
       const objectsToSave = this.updateLayerIdOnGroup(objectGroup, properties.layerId);
 
       ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, actionType: ActionType.updateLayer });
+      this.dataSerializer.saveObjects(objectsToSave, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        actionType: ActionType.updateLayer,
+      });
       this.bindObjectDecorations();
       objectsToSave.length = 0;
     }

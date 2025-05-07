@@ -183,6 +183,11 @@ export const reducer = createReducer(
     );
     actualDeletedNodes.push(...deletedNodes);
 
+    const actualSuggestedTags = cloneDeep(state.suggestedTags);
+    const updatedSuggestedTags = actualSuggestedTags?.filter(
+      (tag) => !actualDeletedNodes.some((deletedNode) => deletedNode.treeId === tag.treeId && deletedNode.id === tag.id)
+    );
+
     //replace the updated node that is a copy of a default node in state.defaultNodeCopies
     const oldDefaultNodeCopies = cloneDeep(state.defaultNodeCopies);
     const defaultNodeCopies = action.nodes.filter((node) => node.isDefaultNodeCopy === true);
@@ -197,6 +202,7 @@ export const reducer = createReducer(
       deletedNodes: actualDeletedNodes,
       defaultNodeCopies: actualDefaultNodeCopies,
       isWbsUpdateInProgress: false,
+      suggestedTags: updatedSuggestedTags,
     };
   }),
   on(WbsActions.categorySelected, (state, action) => {
