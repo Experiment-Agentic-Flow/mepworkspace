@@ -5,12 +5,11 @@ import { SummaryApi } from '@hcworkspace/hcui/takeoff/summary/api';
 
 @Injectable({
     providedIn: 'root',
-  })
-  export class SummaryApiService implements SummaryApi {
-    constructor(private lineItemSummaryService: EstimateLineItemSummaryService) {
-    }
-  
-    getSummary(estimateId: string): Observable<any> {
+})
+export class SummaryApiService implements SummaryApi {
+  constructor(private lineItemSummaryService: EstimateLineItemSummaryService) {}
+
+  getSummary(estimateId: string): Observable<any> {
       return this.lineItemSummaryService.getSummary(estimateId);
-    }
   }
+}
