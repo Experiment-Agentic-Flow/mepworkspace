@@ -8,6 +8,7 @@ import {
   LATEST_ANNOTATION_VERSION,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
@@ -44,6 +45,7 @@ export class ObjectFactory {
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationStylesApi: AnnotationStylesApi,
+    private estimatesApi: EstimatesApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private utilities: Utilities
@@ -105,7 +107,7 @@ export class ObjectFactory {
       userName: ActiveUser.user.name,
       drawingId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
       isIsometric: this.sharedGraphicalTakeoffFacade.isIsometric(),
-      subJobId: ActiveCanvas.subJobId,
+      subJobId: this.estimatesApi.selectedSubJob()?.id,
     };
   }
 
@@ -270,7 +272,7 @@ export class ObjectFactory {
     const properties = this.buildProperties(options);
     properties.radius = radius;
     const result = new fabric.LinkedView(properties);
-    result.linkedView = { linkedViewUseRadius : true };
+    result.linkedView = { linkedViewUseRadius: true };
     return result as FabricLinkedViewAnnotation;
   }
 
