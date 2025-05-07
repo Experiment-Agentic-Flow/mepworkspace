@@ -52,6 +52,9 @@ export class ResultFilterEffects extends ScopedEffects {
             })
           )
         );
+      }),
+      catchError(() => {
+        return of(ResultFilterActions.loadResultFiltersFailure());
       })
     )
   );
