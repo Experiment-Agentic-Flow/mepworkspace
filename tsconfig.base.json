@@ -213,6 +213,7 @@
       "@hcworkspace/hcui/takeoff/split-window/data-access": ["libs/hcui/takeoff/split-window/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/feature": ["libs/hcui/takeoff/split-window/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/summary/api": ["libs/hcui/takeoff/summary/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
