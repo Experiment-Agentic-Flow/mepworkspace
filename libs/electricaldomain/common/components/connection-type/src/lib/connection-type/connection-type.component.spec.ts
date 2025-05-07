@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectionTypeComponent } from './connection-type.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ElectricalConnectionType } from '../../../../../data-access/src/lib/common.models';
 
 describe('ConnectionTypeComponent', () => {
   let component: ConnectionTypeComponent;
@@ -22,5 +23,18 @@ describe('ConnectionTypeComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit connection type when onClickConnectionType is called', () => {
+    // Arrange
+    const testConnectionType = ElectricalConnectionType.AcThreePhaseNeutral;
+    const emitSpy = jest.spyOn(component.outConnectionType, 'emit');
+    
+    // Act
+    component.onClickConnectionType(testConnectionType);
+    
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith(testConnectionType);
+    expect(emitSpy).toHaveBeenCalledTimes(1);
   });
 });

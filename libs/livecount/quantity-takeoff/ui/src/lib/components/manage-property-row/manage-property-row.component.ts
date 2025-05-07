@@ -16,10 +16,6 @@ export class ManagePropertyRowComponent implements OnInit {
     PropertyType.AreaMeasure,
     PropertyType.VolumeMeasure,
     PropertyType.Number,
-    PropertyType.AngleMeasure,
-    PropertyType.MassMeasure,
-    PropertyType.IntValue,
-    PropertyType.DoubleValue,
   ];
 
   @Input() dataSource: PropertyInfo[];
