@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { KeyQuantityTypeDto } from '../models/dto/keyquantitytype';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with KeyQuantityTypeServiceStub (in spec)
 @Injectable({
