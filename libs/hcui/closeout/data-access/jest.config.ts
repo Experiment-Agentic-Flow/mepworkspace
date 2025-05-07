@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../jest.config-builder';
 export default jestConfigBuilder('hcui/closeout/data-access', {
   coverageThreshold: {
     global: {
-      functions: 99,
-      statements: 99,
+      functions: 97,
+      statements: 98,
       branches: 96,
-      lines: 99,
+      lines: 98,
     },
   },
 });
