@@ -489,7 +489,7 @@ export class DataEntryLogic {
 export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     fieldName: string;
     fieldDisplayName: string;
-    dataTestField?:string = "";
+    dataTestField?: string = "";
     dataType: DataType;
     align: AlignText;
     width: any;
@@ -513,14 +513,12 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
         align: AlignText = "left",
         format?: string,
         textInputRules?: TextInputRules,
-        dataTestField?: string,
         isReadOnly: boolean = false,
         valueToTextMap?: ValueToText[]) {
         //this.index = index;
         this.dataEntryMode = dataEntryMode;
         this.dataType = dataType;
         this.fieldDisplayName = fieldDisplayName;
-        this.dataTestField = dataTestField;
         this.fieldName = fieldName;
         this.width = width;
         this.align = align;

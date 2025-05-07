@@ -255,9 +255,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           column.width,
           column.align,
           column.format + formatExtras,
-          column.rules, 
-          'edit-item-' +column.fieldName
+          column.rules
         );
+        
+        entry.dataTestField = 'edit-item-' + column.fieldName;
         entry.required = column.required;
 
         entries.push(entry);
