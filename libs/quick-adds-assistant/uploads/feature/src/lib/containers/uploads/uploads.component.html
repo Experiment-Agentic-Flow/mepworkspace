@@ -1,0 +1,13 @@
+<div class="uploads-container">
+  <div [mepSpinner]="uploadsLoading$ || (uploadsLoading$ | async)" mepSpinnerSize="large"></div>
+  <div class="header-wrapper">
+    <mep-header></mep-header>
+  </div>
+
+  <h2 class="page-title">Uploads</h2>
+  <div class="uploads-view-container">
+    <div *ngIf="uploads.length; else emptyUploads"></div>
+
+    <ng-template #emptyUploads> <mep-empty-page></mep-empty-page> </ng-template>
+  </div>
+</div>

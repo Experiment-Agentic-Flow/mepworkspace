@@ -7,5 +7,23 @@
   "finalPricing": "Final Pricing",
   "directLabor": "Direct Labour",
   "breakdownFactoring": "Breakdown Factoring",
-  "indirectLabor": "Indirect Labour"
+  "indirectLabor": "Indirect Labour",
+  "quotesGrid": 
+  {
+    "columns": {
+      "description": "Description",
+      "cost": "Cost",
+      "costAdjAmount": "Cost Adj",
+      "costAdjPercent": "Cost Adj %",
+      "netCost": "Net Cost",
+      "tax": "Tax %",
+      "overhead": "Overhead %",
+      "markup": "Markup %",
+      "total": "Total",
+      "supplier": "Supplier"
+    },
+    "noQuotesPlaceholderTitle": "No Quotes",
+    "noQuotesPlaceholderMessage": "Click \"Add Quote\" to add a new quote.",
+    "addQuote": "Add Quote"
+  }
 }
