@@ -8,6 +8,7 @@ import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import {
   StateService as EstimatesStateServiceInterface,
   HcuiEstimatesFeatureModule,
@@ -168,11 +169,13 @@ import {
   StateService as EstimateTakeoffStateServiceInterface,
   HcuiTakeoffEstimateFeatureModule,
 } from '@hcworkspace/takeoff/estimate/feature';
+
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -504,6 +507,8 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
     HcuiWbsOrchestrationDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
+    HcuiEstimateExportDataAccessModule,
+    HcuiTakeoffSummaryDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
