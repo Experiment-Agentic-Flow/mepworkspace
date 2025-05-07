@@ -16,6 +16,50 @@ We also have more granular configurations:
 - `apps/hcui/.copilotrc`: HCUI app-specific configuration
 - `libs/hcui/shared/reports/feature/.copilotrc`: Reports feature library configuration
 
+## Developer Productivity Enhancements
+
+### Custom Snippets and Templates
+
+- Use `/snippet component` to generate an Angular component with our standard structure
+- Use `/snippet service` for services with proper dependency injection patterns
+- Use `/snippet test` to create component tests with common testing utilities
+
+### Common Commands
+
+- Use `/nx generate` to access NX code generation commands:
+
+  ```text
+  # Generate a new Angular library
+  npx nx g @nrwl/angular:lib {library-name}
+  
+  # Generate a component in a project
+  npx nx g @nrwl/angular:component {component-name} --project={project}
+  
+  # Other common NX commands
+  npx nx serve {app}           # Serve the specified application
+  npx nx build {app}           # Build the specified application
+  npx nx test {project}        # Run tests for the specified project
+  npx nx affected:test         # Run tests affected by changes
+  ```
+
+- Use `/review` to analyze and improve code quality in current file:
+
+  ```text
+  # Examples of review commands
+  /review                      # General code review of current file
+  /review performance          # Focus on performance improvements
+  /review security             # Check for security issues
+  /review best-practices       # Suggest Angular best practices
+  /review accessibility        # Review for accessibility issues
+  /review complexity           # Identify complex code that should be refactored
+  ```
+
+### AI-Assisted Workflows
+
+- **Code Reviews**: Use `/review security` to perform automated security reviews
+- **Refactoring**: Try `/refactor` to suggest improvements to code structure
+- **Documentation**: Use `/doc generate` to create documentation for components/services
+
 ## How to Use These Configurations
 
 1. **When creating new components/services**: Review the templates in `copilot-prompts.md`
@@ -35,9 +79,11 @@ To add configuration for additional apps or libraries:
 - Keep configurations up to date as coding patterns evolve
 - Add domain-specific terminology to help Copilot understand your context
 - Document security patterns to ensure consistent enforcement
+- Use `/commit` to generate meaningful commit messages following our conventions
 
 ## Security Notes
 
 - Ensure that no secrets or tokens are hardcoded in the source code
 - Use the security patterns defined in `copilot-security.yml`
 - Set up proper token refresh mechanisms for authentication
+- Run `/scan secrets` regularly to check for accidentally committed credentials
