@@ -1,5 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild, computed, effect } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -10,10 +12,8 @@ import {
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { Observable, Subject, combineLatest } from 'rxjs';
@@ -37,7 +37,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
   drawingChanged = false;
-  private selectedSubJob: SubJob;
 
   selectedEstimateId = null;
 
@@ -87,15 +86,21 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.keyboardShortcutConfig.nextSelectedDrawing,
   ];
 
+  readonly userName = toSignal(this.authenticateApi.userName$);
+  readonly defaultUserSettings = {
+    userId: this.authenticateApi.userId(),
+    userName: this.userName(),
+  };
+
   constructor(
     private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
     private annotationsFacade: AnnotationsFacade,
+    private authenticateApi: AuthenticateApi,
     private drawingsApi: DrawingsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private multiWindowService: MultiWindowService,
     private stateService: StateService,
-    private toastService: ToastService,
     private translocoService: TranslocoService,
     public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
@@ -137,9 +142,8 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     combineLatest([this.annotationsFacade.annotationGroups$, this.stateService.selectedSubJob$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
-        this.selectedSubJob = selectedSubJob;
-        this.annotationGroups = this.selectedSubJob
-          ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.selectedSubJob.id)
+        this.annotationGroups = selectedSubJob
+          ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === selectedSubJob.id)
           : annotationGroups;
         this.loadAnnotations();
       });

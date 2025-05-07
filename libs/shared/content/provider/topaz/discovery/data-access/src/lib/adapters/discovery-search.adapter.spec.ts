@@ -601,6 +601,68 @@ describe('DiscoverySearchAdapter', () => {
         ] as Array<ResultFilterCategory>);
       });
 
+      it('should set the filterItems to an empty array if valueCounts is null', () => {
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        subject.resultFilters = [
+          { filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' },
+          { filterProperty: 'productClass', filterHeading: 'Item Type' },
+          { filterProperty: 'componentName', filterHeading: 'Size' },
+        ];
+        const searchOptions = {
+          filters: [],
+          search: {
+            mode: 'end',
+            text: 'steel',
+          },
+        } as DiscoverySearchFilter;
+        const resultFilterResponse = {
+          items: [
+            {
+              identifier: 'manufacturerName',
+              item: { valueCounts: [{ value: 'manufacturer1' }, { value: 'manufacturer2' }] },
+            },
+            {
+              identifier: 'productClass',
+              item: { valueCounts: [{ value: 'item-type-1' }, { value: 'item-type-2' }] },
+            },
+            {
+              identifier: 'componentName',
+              item: { valueCounts: null },
+            },
+          ],
+        } as DiscoveryResultFilterResponse;
+        const discoverySearchService = TestBed.inject(DiscoverySearchService);
+        jest.spyOn(discoverySearchService, 'getResultFilters').mockImplementation((fields, searchOptions) => {
+          if (
+            expect.arrayContaining(['manufacturerName', 'productClass', 'componentName']) &&
+            searchOptions === searchOptions
+          ) {
+            return of(resultFilterResponse);
+          }
+        });
+
+        const emits = [];
+        subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
+
+        expect(emits[0]).toEqual([
+          {
+            filterKey: 'manufacturerName',
+            filterTitle: 'Manufacturer',
+            filterItems: ['manufacturer1', 'manufacturer2'],
+          },
+          {
+            filterKey: 'productClass',
+            filterTitle: 'Item Type',
+            filterItems: ['item-type-1', 'item-type-2'],
+          },
+          {
+            filterKey: 'componentName',
+            filterTitle: 'Size',
+            filterItems: [],
+          },
+        ] as Array<ResultFilterCategory>);
+      });
+
       it('should handle the size returned result filter items', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
         subject.resultFilters = [{ filterProperty: 'componentName', filterHeading: 'Size' }];

@@ -6,14 +6,14 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs';
-import { featureScopeName } from '../../transloco.scope';
 import { FeatureFlags } from '../../../../../drawings-flags';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-automate-search-category',
   templateUrl: './automate-search-category.component.html',
   styleUrl: './automate-search-category.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class AutomateSearchCategoryComponent {
   AICategories: { id: string; name: string; checked: boolean }[] = [
@@ -28,7 +28,12 @@ export class AutomateSearchCategoryComponent {
   @Output() onClose = new EventEmitter<void>();
 
   areCheckedCategories = false;
-  private readonly automateTakeoffSwitchesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffSwitches)
+  private readonly automateTakeoffSwitchesEnabled = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffSwitches
+  );
+  private readonly automateTakeoffInternalTestingEnabled = this.featureFlagsApi.getFlagStatus(
+    'LC_2DCanvas_AutomateTakeoffInternalTesting'
+  );
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -36,7 +41,6 @@ export class AutomateSearchCategoryComponent {
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService
   ) {
-    
     if (this.automateTakeoffSwitchesEnabled()) {
       this.AICategories.push({
         id: AutocountAICategory.SwitchRecognition,
@@ -44,7 +48,15 @@ export class AutomateSearchCategoryComponent {
         checked: true,
       });
     }
-      
+
+    if (this.automateTakeoffInternalTestingEnabled()) {
+      this.AICategories.push({
+        id: AutocountAICategory.UnsupportedClasses,
+        name: 'Unsupported Classes (Testing Only)',
+        checked: true,
+      });
+    }
+
     this.setCheckedCategories();
   }
 
