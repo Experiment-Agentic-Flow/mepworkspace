@@ -1,6 +1,6 @@
-<div class="size-rating-container" *ngIf="{ setting: size$ | async, opts: sizeOptions$ | async} as cableSize">
-    @if(cableSize.setting && cableSize.opts) {
-    <ng-container *transloco="let t">
+@let cableSize = { setting: size$ | async, opts: sizeOptions$ | async};
+@if(cableSize.setting && cableSize.opts) {
+    <div class="size-rating-container" *transloco="let t">
         <div class="size-rating-label-icon-container">
             <label class="size-rating-section-label-text">{{t('cable.details.sizeRating')}}</label>
         </div>
@@ -38,6 +38,5 @@
                 </mat-select>
             </div>
         </div>
-    </ng-container>
-    }
-</div>
+    </div>
+}
