@@ -9,10 +9,10 @@ import { EstimateExportService } from '../services/estimate-export.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { StateService } from '../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { SummaryApi } from '@hcworkspace/hcui/takeoff/summary/api';
 
 describe('ExportEstimateEffects', () => {
   let actions$: Observable<any>;
@@ -28,18 +28,18 @@ describe('ExportEstimateEffects', () => {
       getBomListSummary() {},
     };
 
-    const stateServiceStub: StateService = MockService(StateService, {
-      getSummary() {
-        return of(<any>{});
-      }
-    });
-
     const drawingsApiStub = MockService(DrawingsApi, {
       allActiveDrawings$: of(<any>[])
     });
 
     const projectsApiStub = MockService(ProjectsApi, {
       selectedProject$: of(<any>{ name: 'test project' })
+    });
+
+    const summaryApiStub = MockService(SummaryApi, {
+      getSummary() {
+        return of(<any>{ items: [] });
+      }
     });
 
     TestBed.configureTestingModule({
@@ -55,10 +55,10 @@ describe('ExportEstimateEffects', () => {
       providers: [
         ExportEstimateEffects,
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateExportService, useFactory: () => estimateExportService },
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
+        { provide: SummaryApi, useFactory: () => summaryApiStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -85,8 +85,6 @@ describe('ExportEstimateEffects', () => {
 
     it('should create and download estimate export and return ExportEstimateSuccess action', () => {
       const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
-      const drawingsApi: DrawingsApi = TestBed.inject(DrawingsApi);
-      const projectsApi: ProjectsApi = TestBed.inject(ProjectsApi);
       
       jest.spyOn(estimateExportService, 'exportEstimate').mockReturnValue(of(<any>{}));
       const downloadSpy = jest.spyOn(estimateExportService, 'downloadEstimateReport');
@@ -104,8 +102,6 @@ describe('ExportEstimateEffects', () => {
 
     it('should emit an ExportEstimateError action when there was an error on estimate export', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
-      const drawingsApi: DrawingsApi = TestBed.inject(DrawingsApi);
-      const projectsApi: ProjectsApi = TestBed.inject(ProjectsApi);
       const estimate: Estimate = <any>{
         id: 'estimateId',
       };
@@ -144,8 +140,8 @@ describe('ExportEstimateEffects', () => {
       const resource = <any>{};
       const selectedEstimate = <Estimate>{ id: 'id' };
 
-      const stateService: StateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'getSummary').mockReturnValue(cold('#', {}, 'error!'));
+      const summaryApi: SummaryApi = TestBed.inject(SummaryApi);
+      jest.spyOn(summaryApi, 'getSummary').mockReturnValue(cold('#', {}, 'error!'));
 
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
       actions$ = hot('a', {
