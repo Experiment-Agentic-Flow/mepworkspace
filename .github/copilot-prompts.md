@@ -58,12 +58,25 @@ import { Observable } from 'rxjs';
   // Component metadata
 })
 export class MyComponent implements OnDestroy {
-  // Use takeUntilDestroyed for auto-unsubscription
-  this.someObservable$.pipe(
-    takeUntilDestroyed()
-  ).subscribe(data => {
-    // Handle data
-  });
+  // Note: takeUntilDestroyed must be used in constructor or initialization methods
+  // to have access to the DestroyRef injection context
+  constructor() {
+    // Subscribe in constructor or initialization methods
+    this.someObservable$.pipe(
+      takeUntilDestroyed()
+    ).subscribe(data => {
+      // Handle data
+    });
+  }
+  
+  // Alternative initialization with ngOnInit
+  ngOnInit(): void {
+    this.someObservable$.pipe(
+      takeUntilDestroyed()
+    ).subscribe(data => {
+      // Handle data
+    });
+  }
 
   ngOnDestroy(): void {
     // Cleanup resources if needed
@@ -131,4 +144,3 @@ describe('{ComponentName}Component', () => {
     expect(component).toBeTruthy();
   });
 });
-```
