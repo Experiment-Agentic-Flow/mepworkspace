@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import {
+  ApplyActivatedProperties,
   QuantityTakeoffItem,
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -45,6 +46,8 @@ export const setDrawingSelected = createAction(
 );
 
 export const clearDrawingSelected = createAction('[Quantity Takeoff] Clear Drawing Selection');
+
+export const applyActivatedProperties = createAction('[Quantity Takeoff] Apply Activated Properties', props<{ applyActivatedProperties: ApplyActivatedProperties }>());
 
 export const set3DView = createAction(
   '[Quantity Takeoff Manager] Set 3D View',

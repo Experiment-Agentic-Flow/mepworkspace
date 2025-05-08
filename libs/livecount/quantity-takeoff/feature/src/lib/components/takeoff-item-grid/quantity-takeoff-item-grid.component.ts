@@ -99,6 +99,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   inactiveColumnsList: PropertyInfo[] = [];
   areManagePropertyChangesPending: boolean;
   previousActiveColumnsList: PropertyInfo[] = [];
+  previousInactiveColumnsList: PropertyInfo[] = [];
   private activeColumnsListChange$ = new Subject<PropertyInfo[]>();
   selectedEstimateId: string;
   loaderEnabled: boolean;
@@ -341,6 +342,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           ],
           []
         );
+        this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
       });
   }
 
@@ -359,6 +361,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
+        // When columns are added/removed/reordered through the Manage Properties feature, 
+        // this flag is set to true, and we need to apply those changes before continuing
         if (this.areManagePropertyChangesPending) {
           this.handleManagePropertiesChanges();
           this.viewInactiveColumnInfo.emit({
@@ -368,7 +372,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;
         } else {
-          // rowselector column needs to be fixed in order to sh ow up as a first column
+          // rowselector column needs to be fixed in order to show up as a first column
           this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
           //on grid setup, all collumns are not available so do this after populating columns
           this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
@@ -376,8 +380,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+          // Only initialize columns on first load when the list is empty
+          // This prevents resetting column configurations when the grid reloads due to other operations
+          // like expanding/collapsing rows or toggling column visibility
+          if (this.activeColumnsList.length === 0) {
           this.updateActiveAndInactiveList();
           this.updatePreviousActiveColumnsList(this.activeColumnsList);
+          }
         }
       });
   }
@@ -698,28 +707,74 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
-  onApplyChanges(activeColumnList: PropertyInfo[]) {
-    this.activeColumnsList = activeColumnList.slice();
+  private convertActivated3DPropertiesToPsetDefinitions(
+    newlyActivatedColumnIds: string[],
+    activeColumnsList: PropertyInfo[]
+  ): PsetDefinition[] {
+    return newlyActivatedColumnIds
+      .filter((column) => is3DProperty(column))
+      .map((column) => {
+        const [propertyName, pSetName] = column.split(',');
+        return {
+          propertyName,
+          pSetName,
+          propertyType: activeColumnsList.find((col) => col.id === column)?.type,
+        };
+      });
+  }
+
+  // On Apply Changes, we are identifying the newly activated columns by
+  // comparing the new active columns list with the current visible columns
+  // and then dispatching the action to apply those activated properties.
+  // Once HON-32052 is completed, we have to derive the newly activated columns by
+  // comparing the new active columns list with the value of the grid config's getAllApplicableColumns method
+  onColumnConfigurationApplied(activeColumnsList: PropertyInfo[]) {
+    // Store the current state of visible columns to compare with new changes
+    const currentVisibleColumnNames = this.getCurrentApplicableVisibleGridColumnNames();
+
+    // Process the new active columns list from changes
+    this.activeColumnsList = activeColumnsList.slice();
+    const activeColumnIds = this.activeColumnsList.map((col) => col.id);
+
+    // Find newly activated columns by comparing the new list with current visible columns
+    const newlyActivatedColumns = activeColumnIds.filter((column) => !currentVisibleColumnNames.includes(column));
+
+    // To Do: Once HON-32052 is completed, 
+    // add the newly activated columns to the grid config's active3DProperties list
+    // to ensure that the grid config is in sync with the active columns list.
+
+    // Transform newly activated columns into PsetDefinition objects
+    const activatedPsetDefinitions = this.convertActivated3DPropertiesToPsetDefinitions(
+      newlyActivatedColumns,
+      this.activeColumnsList
+    );
+
+    // Dispatch action to apply activated 3D properties if any were activated
+    if (activatedPsetDefinitions.length > 0) {
+      this.quantityTakeoffManagerFacade.applyActivatedProperties({
+        estimateId: this.selectedEstimateId,
+        activatedProperties: activatedPsetDefinitions,
+      });
+    }
 
     if (this.isManagePropertyChangesValid()) {
-      this.updatePreviousActiveColumnsList(activeColumnList);
+      this.updatePreviousActiveColumnsList(activeColumnsList);
+      this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
       this.areManagePropertyChangesPending = true;
       this.activeColumnsListChange$.next(this.activeColumnsList);
     }
   }
 
-  onManagePropertiesCancel() {
-    this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
+  private getCurrentApplicableVisibleGridColumnNames(): string[] {
+    return this.getCurrentApplicableVisibleGridColumns().map((col) => col.name);
   }
 
-  private updatePreviousActiveColumnsList(activeColumnList: PropertyInfo[]) {
-    this.previousActiveColumnsList = JSON.parse(JSON.stringify(activeColumnList));
+  private getVisibleColumnIds(columns: PropertyInfo[]): string[] {
+    return columns.filter((col) => !col.isHidden).map((col) => col.id);
   }
 
   private isManagePropertyChangesValid(): boolean {
-    const currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
-      return col.name;
-    });
+    const currentVisibleColumns = this.getCurrentApplicableVisibleGridColumnNames();
     const visibleActiveColumnsList = this.getVisibleColumnIds(this.activeColumnsList);
 
     return !(
@@ -728,20 +783,30 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     );
   }
 
+  onManagePropertiesDialogClosed() {
+    // Restore previous active columns list
+    this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
+    
+    // Restore previous inactive columns list
+    this.inactiveColumnsList = JSON.parse(JSON.stringify(this.previousInactiveColumnsList));
+  }
+
+  private updatePreviousActiveColumnsList(activeColumnsList: PropertyInfo[]) {
+    this.previousActiveColumnsList = JSON.parse(JSON.stringify(activeColumnsList));
+  }
+
+  private updatePreviousInactiveColumnsList(inactiveColumnsList: PropertyInfo[]) {
+    this.previousInactiveColumnsList = JSON.parse(JSON.stringify(inactiveColumnsList));
+  }
+
   private handleManagePropertiesChanges() {
-    let columnList = this.activeColumnsList.map((col) => col.id);
-    let currentActiveColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
-      return col.name;
-    });
-    this.handlePropertiesColumnConfigurations(currentActiveColumns, columnList);
+    const visibleActiveColumnsList = this.getVisibleColumnIds(this.activeColumnsList);
+    const currentVisibleGridColumns = this.getCurrentApplicableVisibleGridColumnNames();
+    this.handlePropertiesColumnConfigurations(currentVisibleGridColumns, visibleActiveColumnsList);
     this.handleColumnVisibilityAndOrder(this.getVisibleColumnIds(this.activeColumnsList));
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
     this.areManagePropertyChangesPending = false;
-  }
-
-  private getVisibleColumnIds(columns: PropertyInfo[]): string[] {
-    return columns.filter((col) => !col.isHidden).map((col) => col.id);
   }
 
   getDefaultViewColumns(): MEPColumnOptions[] {
@@ -765,41 +830,47 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  private handlePropertiesColumnConfigurations(currentActiveColumns: string[], activeListColumn: string[]) {
-    const propertiesToRemove = currentActiveColumns.filter(
-      (columnName) => !activeListColumn.includes(columnName) && is3DProperty(columnName)
+  private handlePropertiesColumnConfigurations(currentVisibleColumnsInTheGrid: string[], visibleActiveColumnsList: string[]) {
+    const propertiesToRemove = currentVisibleColumnsInTheGrid.filter(
+      (columnName) => !visibleActiveColumnsList.includes(columnName) && is3DProperty(columnName)
     );
     if (propertiesToRemove.length > 0) {
       this.removeColumnConfiguration(propertiesToRemove);
     }
 
-    const propertiesToAdd = activeListColumn.filter(
-      (columnName) => !currentActiveColumns.includes(columnName) && is3DProperty(columnName)
+    const propertiesToAdd = visibleActiveColumnsList.filter(
+      (columnName) => !currentVisibleColumnsInTheGrid.includes(columnName) && is3DProperty(columnName)
     );
     if (propertiesToAdd.length > 0) {
       this.addColumnConfiguration(propertiesToAdd);
     }
   }
 
-  private handleColumnVisibilityAndOrder(visibleListColumn: string[]) {
-    //set Visibility
-    this.gridConfig.getAllApplicableColumns()?.forEach((columnName) => {
+  private handleColumnVisibilityAndOrder(visibleColumnList: string[]) {
+    // set the column visibility as per the visible list
+
+    const allActiveColumns = [...this.activeColumnsList.map(col => col.id)];
+    
+    // Once HON-32052 is completed, we can fetch the active columns from the grid config's getAllApplicableColumns method
+    // instead of using the activeColumnsList property.
+    allActiveColumns?.forEach((columnName) => {
       this.mepGrid.dxGrid.instance.columnOption(
         columnName,
         'visible',
-        visibleListColumn.findIndex((col) => col === columnName) > -1
+        visibleColumnList.findIndex((col) => col === columnName) > -1
       );
     });
-    //set the column order as per the visible list
-    let column = this.mepGrid.dxGrid?.instance
+
+    // set the visible index of the column as per the visible list
+    let visibleColumns = this.mepGrid.dxGrid?.instance
       .getVisibleColumns()
       .filter((column) => column.groupIndex === undefined)
       .map((col) => col.name);
-    column.forEach((columnName) => {
+    visibleColumns.forEach((columnName) => {
       this.mepGrid.dxGrid.instance.columnOption(
         columnName,
         'visibleIndex',
-        visibleListColumn.findIndex((col) => col === columnName) + 1
+        visibleColumnList.findIndex((col) => col === columnName) + 1
       );
     });
   }
@@ -857,8 +928,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   updateActiveAndInactiveList() {
-    //For now, Getting only the default active columns list.
-    //In future, we will get the active columns for the Job Models from the Selected Properties data.
+    // For now, Getting only the default active columns list.
+    // In future, we will get the active columns for the Job Models from the Selected Properties data.
     this.getDefaultActiveColumnsList();
   }
 
@@ -909,7 +980,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     return { name, id, type };
   }
 
-  getCurrentApplicableVisibleColumns() {
+  getCurrentApplicableVisibleGridColumns() {
     //filter row selector
     return this.mepGrid.dxGrid?.instance
       .getVisibleColumns()

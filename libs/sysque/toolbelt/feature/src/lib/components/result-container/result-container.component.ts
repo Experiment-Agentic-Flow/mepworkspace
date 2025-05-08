@@ -23,7 +23,7 @@ import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electric
   selector: 'sysque-result-container',
   templateUrl: './result-container.component.html',
   styleUrls: ['./result-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ResultContainerComponent implements OnInit, OnDestroy {
   public resultsFromCurate: ResultInformation[] = [];
@@ -81,7 +81,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -171,10 +171,11 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     csvName: string;
   };
   private readonly closed$ = new Subject<void>();
-  
+
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
-    public sysqueStateService: SysQueStateService, private cd: ChangeDetectorRef
+    public sysqueStateService: SysQueStateService,
+    private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -183,14 +184,18 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     this.subscribeToLastCurateSearchQuery();
     this.subscribeToSelectorChanges();
 
-   
     this.resultContainerFacade.notifySelectorChange$.subscribe((data) => {
       this.selectedTab = data;
       if (data === GlobalConstants.SELECTED_TAB_CURATE_SEARCH) {
         this.resultContainerFacade.selectCurateSearchResult().subscribe((data) => {
           this.resultsFromCurate = data ?? [];
-          this.resultInformation = this.resultsFromCurate.length > 100 ? this.resultsFromCurate.slice(0, 100) : data ?? [];
-          this.resultsFromCurate.splice(0, 100);
+          if (this.resultsFromCurate.length > 100) {
+            this.resultInformation = this.resultsFromCurate.slice(0, 100);
+            this.resultsFromCurate.splice(0, 100);
+          } else {
+            this.resultInformation = [...this.resultInformation, ...this.resultsFromCurate];
+            this.resultsFromCurate = [];
+          }
         });
       }
       if (data === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
@@ -254,7 +259,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   getNext() {
-    if(this.resultsFromCurate.length > 0){
+    if (this.resultsFromCurate.length > 0) {
       this.resultInformation = this.resultInformation.concat(this.resultsFromCurate.slice(0, 100));
       this.resultsFromCurate.splice(0, 100);
       this.cd.detectChanges();
@@ -262,7 +267,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   itemClick(event: any, item: ResultInformation) {
-    if(event.itemData.text === "Sizes") {
+    if (event.itemData.text === 'Sizes') {
       return;
     }
 
@@ -371,7 +376,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     return itemAdedd;
   }

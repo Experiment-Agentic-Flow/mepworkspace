@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { CostLibraryService } from './costlibrary.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { CostLibrary } from '../+state/costlibraries/costlibraries.reducer';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
