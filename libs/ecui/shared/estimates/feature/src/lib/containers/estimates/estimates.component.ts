@@ -52,10 +52,13 @@ import {
   SortingColumnHeadersLogic,
   TitleBarMode,
   TitleBarService,
-  UserAppSettingManager
+  UserAppSettingManager,
+  BaseModalData,
+  BsSimpleModalComponent
 } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { UserAppSettingsEstimates, UserAppSettingsEstimatesList, UserAppSettingsSearch, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { HttpErrorResponse } from '@angular/common/http';
 
 class DuplicatingEstimate {
   errorCode: string;
@@ -64,7 +67,32 @@ class DuplicatingEstimate {
   }
 }
 
+export class EstimateRow extends MEPEstimateDto {
+  focused: boolean;
+  loadingProjectName: boolean;
+  get displayProjectName(): string { return this.projectId && this.loadingProjectName ? "Loading Project Names..." : this.projectName};
+  constructor() {
+    super();
+    this.focused = false;  
+    this.loadingProjectName = false; 
+  }
+}
+
+// this is what projectService.getConfigAndProjects returns
+class ConfigAndProjects {
+  item1: {
+    isDisabled: boolean;
+  };
+  item2: ProjectDto[];
+}
+
+
 class WbsHierarchiesRequiredOperation {
+  commandKey: string;
+  estimateId: string; 
+}
+
+class ProjectsRequiredOperation {
   commandKey: string;
   estimateId: string; 
 }
@@ -76,20 +104,20 @@ class WbsHierarchiesRequiredOperation {
   standalone: false
 })
 export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
-  @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+  @ViewChild('confirmDeleteModal', { static: true }) confirmDeleteModal: BsConfirmModalComponent;
   @ViewChild('importModal') importModal: BsComponentModalComponent;
+  @ViewChild('nowhereToMoveToModal') nowhereToMoveToModal: BsSimpleModalComponent;
   @ViewChild('importPopup') importPopup: ImportEstimateComponent;
   @ViewChild('duplicateModal') duplicateModal: BsComponentModalComponent;
   @ViewChild('duplicatePopup') duplicatePopup: DuplicateEstimateComponent;
 
-  readonly breadcrumbItems: BreadcrumbItem[] = [];
+  breadcrumbItems: BreadcrumbItem[] = [];
   menuItems: DropdownItem[] = [];
   addMenuItems: DropdownItem[] = [];
-  estimates: MEPEstimateDto[] = [];
-  displayedEstimates: MEPEstimateDto[] = [];
+  estimates: EstimateRow[] = [];
+  displayedEstimates: EstimateRow[] = [];
   projects: ProjectDto[] = [];
   projectId: string;
-  projectDetails: ProjectDetails;
 
   estimatesLoaded = false;
   loadingProjects = false;
@@ -107,10 +135,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     allWbses: WbsItemDto[];
   } = { allHierarchyWbsTypes: undefined, allWbses: undefined };
 
-  focused = false;
-  columnHeadersLogic: SortingColumnHeadersLogic<MEPEstimateDto>;
-
-  confirmWhat: string;
+  columnHeadersLogic: SortingColumnHeadersLogic<EstimateRow>;
 
   // Estimate duplication
   private userName: string;
@@ -119,6 +144,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   deletingEstimate = false;
   navigatingToEstimate = false;
   navigatingToCreate = false;
+  movingToProject = false;
 
   // create this just before we invoke the duplicate modal
   duplicateData: DuplicateEstimateData;
@@ -127,9 +153,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   importData: ImportEstimateData;
 
   private translationLanguageChanged: TranslationLanguageChanged;
-  private moveEstimate: MEPEstimateDto;
+  private moveEstimate: EstimateRow;
   static readonly moveKey = 'move';
   static readonly createKey = 'create';
+  static readonly updateUIKey = 'updateUI';
 
   isNotFound = false;
   notFound: string;
@@ -142,8 +169,11 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimateDeletedIndexDisplayed: number;
   showTitleInTitleBar = true;
   public wbsHierarchiesRequiredOperation$ = new BehaviorSubject<WbsHierarchiesRequiredOperation>(null);
+  public projectsRequiredOperation$ = new BehaviorSubject<ProjectsRequiredOperation>(null);
   searchSettings: UserAppSettingsSearch = { matchCase: false, matchWholeWord: false, recentTexts: []};
   focusHelper = new FocusHelper();
+  isProjectsPage = false;
+  isProjectUIUpdated = false;
 
   constructor(
     authFacade: MepAuthenticateFacade,
@@ -164,8 +194,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     private userAppSettingManager: UserAppSettingManager
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    this.columnHeadersLogic = new SortingColumnHeadersLogic<MEPEstimateDto>();
-    this.columnHeadersLogic.addSort(FieldPath.nameof<MEPEstimateDto>('modifiedDate'), DataType.String, true);
+    this.columnHeadersLogic = new SortingColumnHeadersLogic<EstimateRow>();
+    this.columnHeadersLogic.addSort(FieldPath.nameof<EstimateRow>('modifiedDate'), DataType.String, true);
+
+    this.isProjectsPage = router.url.includes('projects');
 
     this.languageChanged();
     this.setupTitleBarItem();
@@ -190,6 +222,67 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
+  performProjectsRequiredOperation(operation: ProjectsRequiredOperation, configAndProjects: ConfigAndProjects) {
+    console.log("performProjectsRequiredOperation " + operation.commandKey);
+    this.projects = configAndProjects?.item2 ?? [];
+    const isDisabled = configAndProjects?.item1?.isDisabled ?? false;
+    
+    if (operation.commandKey === EstimatesComponent.updateUIKey) {
+      this.updateProjectUIOperation(isDisabled);
+    } else {
+      // in the rare case that the updateUIKey command was not done already, then it got bumped off the queue.  So do it now
+      if ( ! this.isProjectUIUpdated) {
+        this.updateProjectUIOperation(configAndProjects.item1.isDisabled);
+      }
+
+      if (operation.commandKey === EstimatesComponent.moveKey) {
+        this.moveEstimateOperation(operation.estimateId, isDisabled);        
+      }
+    }
+  }
+
+  // Once we know that we have loaded the projects, we can make some adjustments to the UI
+  updateProjectUIOperation(projectsDisabled: boolean) {
+    if (this.projectId) {
+      if ( ! projectsDisabled) {
+        this.projectService.getDetails(this.projectId).subscribe((projectDetails) => {
+          if (projectDetails) {
+            this.setBreadcrumbs(projectDetails);
+          }
+        });
+      }
+    } else {
+      // assign the projectName field for those estimates that have a projectId
+      this.projects.forEach((project) => {
+        this.estimates
+          .filter((est) => est.projectId === project.id)
+          .forEach((est) => {
+            est.projectName = project.name;
+          });
+      });
+    }
+
+    // mark all estimates as having loaded their project name, if any
+    this.estimates
+    .forEach((est) => {
+      if (est.projectId)              
+        est.loadingProjectName = false;
+    });          
+
+    this.setMoveItemDisabledState();
+    this.isProjectUIUpdated = true;
+  }
+
+  moveEstimateOperation(estimateId: string, projectsDisabled: boolean) {
+    this.movingToProject = false;
+    if (projectsDisabled || this.isMoveItemDisabled)  {
+      this.showNowhereToMoveToModal();
+    } else {
+      this.moveEstimate = this.estimates.mustFind((e) => e.id === estimateId);
+      this.showImportModal(false);
+    }
+  }  
+
   setupTitleBarItem() {
     if (this.showTitleInTitleBar) {
       const title = this.translation.translate("estimates.title");
@@ -209,15 +302,34 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe((params) => {
       this.projectId = params['projectId'];
-      this.disableMoveItem();
+
+      this.projectService.getConfigAndProjects().pipe(combineLatestWith(this.projectsRequiredOperation$),takeUntil(this.ngUnSubscribe)).subscribe({
+        next: ([configAndProjects, operation ]) => {
+          if (operation) {
+            this.performProjectsRequiredOperation(operation, configAndProjects)
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          this.showSnackbar(
+            this.translation.translate('errorMessageForServiceFailures.projects'),
+            SnackbarEntryMessageType.Error);
+        }
+      });
+
+      // queue up an update to the UI for when the projects have loaded
+      this.projectsRequiredOperation$.next({commandKey: EstimatesComponent.updateUIKey, estimateId: ""});
     });
 
     this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe), filter((loaded) => loaded), withLatestFrom(this.estimatesFacade.allEstimates$)).subscribe(([, estimates]) => {
       if (estimates) {
-        const ests: MEPEstimateDto[] = [];
+        const ests: EstimateRow[] = [];
         estimates.forEach(e => {
-          const ee = new MEPEstimateDto();
+          const ee = new EstimateRow();
           Object.assign(ee, e);
+
+          if (ee.projectId)              
+            ee.loadingProjectName = true;
+
           ests.push(ee);
         });
         this.init(ests);
@@ -232,8 +344,8 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         estimate.isDeleted = true;
         this.showSnackbar(
           this.translation.translate('estimates.deleteEstimate.success'),
-          SnackbarEntryActionType.Undo,
           SnackbarEntryMessageType.Success,
+          SnackbarEntryActionType.Undo,
           { action: MoreKeys.Delete, item: estimate }
         );
 
@@ -262,7 +374,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.estimatesFacade.getUpdated$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((data) => {
       if (data) {
-        this.estimateUpdated(data);
+        const estimateRow = new EstimateRow();
+        Object.assign(estimateRow, data);
+        this.estimateUpdated(estimateRow);
       }
     });
 
@@ -271,9 +385,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.loadingProjects = false;
         this.showSnackbar(
           this.translation.translate('errorMessageForServiceFailures.loadingData'),
-          SnackbarEntryActionType.None,
           SnackbarEntryMessageType.Error,
-          undefined
         );
         if (this.costLibraryFacade.clearCostLibraryError) 
           this.costLibraryFacade.clearCostLibraryError();
@@ -306,8 +418,11 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       }
     });
 
-    this.getProjects();
     this.estimatesFacade.loadAll();
+
+    // setTimeout( () => {
+    // this.getProjects();
+    // }, 5000);
   }
 
   // Subscribe to this observable to get the hierarchy wbs types.  The values will be cached after the
@@ -340,46 +455,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     return loadAndCopy(this.wbsService.getWbsItems()).pipe(first());
   }
 
-  getProjects() {
-    this.loadingProjects = true;
-    this.projectService.getConfigAndProjects().subscribe(
-      (pair) => {
-        if (pair && !pair.item1.isDisabled) {
-          this.projects = pair.item2;
-          this.disableMoveItem();
-
-          if (this.projectId) {
-            this.projectService.getDetails(this.projectId).subscribe((projectDetails) => {
-              if (projectDetails) {
-                this.projectDetails = projectDetails;
-                this.setBreadcrumbs();
-              }
-              this.loadingProjects = false;
-            });
-          } else {
-            this.projects.forEach((project) => {
-              this.estimates
-                .filter((est) => est.projectId === project.id)
-                .forEach((est) => (est.projectName = project.name));
-            });
-          }
-          this.loadingProjects = false;
-        } else {
-          this.loadingProjects = false;
-        }
-      },
-      (error) => {
-        this.loadingProjects = false;
-        this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.projectDetatils'),
-          SnackbarEntryActionType.None,
-          SnackbarEntryMessageType.Error,
-          undefined
-        );
-      }
-    );
-  }
-
   languageChanged() {
 
     this.copyOfTemplate = this.translation.translate("copyOf");
@@ -408,7 +483,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     item = new DropdownItem(this.translation.translate('move'));
     item.key = EstimatesComponent.moveKey;
     this.menuItems.push(item);
-    this.disableMoveItem();
 
     let bc = this.breadcrumbItems.firstOrDefault((bc) => bc.isRouteItem && bc.route == '/projects');
     if (bc) 
@@ -417,10 +491,15 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.setupTitleBarItem()      
   }
 
-  private disableMoveItem() {
+  private get isMoveItemDisabled(): boolean {
+      return (!this.projectId && this.projects.length === 0) || (this.projectId && this.projects.length < 2);
+  }
+
+  private setMoveItemDisabledState() {
     // Disable it if non-project estimates page has no project or project estimates page has fewer than 2
-    this.menuItems[2].disabled =
-      (!this.projectId && this.projects.length === 0) || (this.projectId && this.projects.length < 2);
+    const moveMenuItem = this.menuItems.firstOrDefault((mi) => mi.key === EstimatesComponent.moveKey);
+    if (moveMenuItem)
+      moveMenuItem.disabled = this.isMoveItemDisabled;
   }
 
   ngOnDestroy() {
@@ -432,7 +511,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.titleBarService.clear();
   }
 
-  init(estimates: MEPEstimateDto[]) {
+  init(estimates: EstimateRow[]) {
     this.estimates = estimates;
     this.displayedEstimates = [...estimates];
     this.estimates.forEach((es) => {
@@ -454,7 +533,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.columnHeadersLogic.sortRows();
   }
 
-  estimateUpdated(dto: MEPEstimateDto) {
+  estimateUpdated(dto: EstimateRow) {
     // Update projectName
     if (dto.projectId) {
       const project = this.projects.firstOrDefault((p) => p.id === dto.projectId);
@@ -546,27 +625,19 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         break;
 
       case EstimatesComponent.moveKey:
-        this.moveEstimate = this.estimates.mustFind((e) => e.id === id);
-        this.showImportModal(false);
+        this.movingToProject = true;
+        this.projectsRequiredOperation$.next({commandKey: EstimatesComponent.moveKey, estimateId: id});
         break;
     }
   }
 
-  confirmOk(event: any) {
-    switch (this.confirmWhat) {
-      case MoreKeys.Delete:
-        this.deletingEstimate = true;
-        this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Delete, estimateId: event.id});
-        break;
-    }
-  }
-
-  confirmCancel() {
-    this.confirmWhat = undefined;
+  confirmDelete(event: any) {
+    this.deletingEstimate = true;
+    this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Delete, estimateId: event.id});
   }
 
   // Snackbar stuff
-  showSnackbar(message: string, actionType: SnackbarEntryActionType, messageType: SnackbarEntryMessageType, data: any) {
+  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data?: any) {
     this.snackbarService.show(
       'twineworkspace-estimates',
       messageType,
@@ -578,8 +649,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   private showDeleteEstimateConfirmPopup(id: string) {
-    this.confirmWhat = MoreKeys.Delete;
-
     const data = new ConfirmModalData();
     data.modalClass = 'modal-lg';
     data.width = '520px';
@@ -604,8 +673,8 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     data.eventArgs = { id };
 
-    this.confirmModal.init(data);
-    this.confirmModal.show();
+    this.confirmDeleteModal.init(data);
+    this.confirmDeleteModal.show();
   }
 
   deleteEstimate(id: string) {
@@ -664,18 +733,19 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     );
   }
 
-  setBreadcrumbs() {
-    this.breadcrumbItems.clear();
+  setBreadcrumbs(projectDetails: ProjectDetails) {
+    this.breadcrumbItems = [];
     this.breadcrumbItems.push(
       BreadcrumbItem.createRouteItem(this.translation.translate('projects.project.breadcrumbTitle'), '/projects')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.projectDetails.project.name, '/projects/' + this.projectId)
+      BreadcrumbItem.createRouteItem(projectDetails.project.name, '/projects/' + this.projectId)
     );
 
     // Get the project's estimates folder (in case of different name)
-    const folder = this.projectDetails.items.firstOrDefault((x) => x.itemType === ProjectItemTypes.Estimates);
-    if (folder) this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
+    const folder = projectDetails.items.firstOrDefault((x) => x.itemType === ProjectItemTypes.Estimates);
+    if (folder) 
+      this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
   }
 
   private duplicateEstimate(projectId: string) {
@@ -719,7 +789,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
     let newEst = this.estimates.firstOrDefault((me) => me.id === newId);
     if ( ! newEst) {
-      newEst = new MEPEstimateDto();
+      newEst = new EstimateRow();
       newEst.id = newId;
       newEst.name = this.duplicatingEstimate.name;
       newEst.createdDate = new Date();
@@ -844,6 +914,22 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.isNotFound = false;
     return this.router.navigate(['/estimates']);
   }
+
+  showNowhereToMoveToModal() {
+    if (this.nowhereToMoveToModal) {
+      const data = new BaseModalData();
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
+
+      data.title = this.translation.translate('estimates.cannotMoveEstimate.title');
+      data.paragraphs = [this.translation.translate('estimates.cannotMoveEstimate.noProjects')];
+      data.okText = this.translation.translate('ok');
+
+      this.nowhereToMoveToModal.init(data);
+      this.nowhereToMoveToModal.show();
+    }
+  }
+
 
   onSearchClear() {
     this.displayedEstimates = [...this.estimates];  

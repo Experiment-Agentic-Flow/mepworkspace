@@ -1326,6 +1326,10 @@
       "projectSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
     },
+    "cannotMoveEstimate": {
+      "title": "nl - Cannot move this Estimate",
+      "noProjects": "nl - There are no Projects available to move to"
+    },        
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "nl - Enter a description for Item",
       "enterAssemblyNamePlaceholder": "nl - Enter a description for Assembly Header",
@@ -1940,6 +1944,7 @@
     "restoringItem": "nl - Failed to restore item",
     "manipulateData": "nl - Failed to manipulate assembly data",
     "fileNameMax": " nl- Filename must be no more than 165 characters long",
+    "projects": "nl - Failed to get the list of projects",
     "projectDetatils": "nl - Failed to get the project details"
   },
   "customer": {
