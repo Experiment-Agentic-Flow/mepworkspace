@@ -21,7 +21,7 @@ import {
 } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostLibraryConfig } from '../../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryService } from '../../services/costlibrary.service';
 

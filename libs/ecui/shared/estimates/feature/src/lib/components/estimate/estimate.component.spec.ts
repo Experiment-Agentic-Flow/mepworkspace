@@ -19,12 +19,12 @@ import {
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   CostLibrariesFacade,
-  CostLibraryConfig,
   DuplicateImage,
   AssembliesFacade,
   CostCategory,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import {

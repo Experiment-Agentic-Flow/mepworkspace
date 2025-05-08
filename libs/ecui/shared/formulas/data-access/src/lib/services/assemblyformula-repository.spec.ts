@@ -3,9 +3,7 @@ import { HttpClientModule } from '@angular/common/http';
 
 import { AssemblyFormulaRepository } from './assemblyformula-repository';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import {
-  CostLibraryConfig
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   CostLibraryAssemblyService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
