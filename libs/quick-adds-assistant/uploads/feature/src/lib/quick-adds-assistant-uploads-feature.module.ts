@@ -17,6 +17,10 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UploadsComponent } from './containers/uploads/uploads.component';
 import { HeaderComponent } from './components/header/header.component';
 import { UserSettingsComponent } from './components/user-settings/user-settings.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { UploadCsvFileComponent } from './components/upload-csv-file/upload-csv-file.component';
+import { EmptyPageComponent } from './components/empty-page/empty-page.component';
+import { QuickAddsAssistantUploadsDataAccessModule } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 
 export const uploadsRoutes: Route[] = [
   {
@@ -41,9 +45,11 @@ export const uploadsRoutes: Route[] = [
     TranslocoDirective,
     DxButtonModule,
     DxPopupModule,
+    SharedUserInterfaceMepSpinnerModule,
+    QuickAddsAssistantUploadsDataAccessModule
   ],
-  declarations: [UploadsComponent, HeaderComponent, UserSettingsComponent],
-  exports: [UploadsComponent, HeaderComponent, UserSettingsComponent],
+  declarations: [UploadsComponent, HeaderComponent, UserSettingsComponent, UploadCsvFileComponent, EmptyPageComponent],
+  exports: [UploadsComponent, HeaderComponent, UserSettingsComponent, UploadCsvFileComponent, EmptyPageComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class QuickAddsAssistantUploadsFeatureModule {}

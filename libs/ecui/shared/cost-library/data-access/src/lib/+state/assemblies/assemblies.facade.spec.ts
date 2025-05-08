@@ -12,7 +12,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesState, initialAssembliesState, reducer } from './assemblies.reducer';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostLibraryConfig } from '../../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AssemblyDto } from '../../models/assembly';
 

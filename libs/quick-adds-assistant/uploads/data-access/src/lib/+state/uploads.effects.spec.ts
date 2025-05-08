@@ -1,15 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { QuickAddsAssistantUploadsEffects } from './uploads.effects';
 import { QuickAddsAssistantUploadsFacade } from './uploads.facade';
+import { Store } from '@ngrx/store';
+import * as UploadsActions from './uploads.actions';
+import { initialState, UPLOADS_FEATURE_KEY } from './uploads.reducer';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
 describe('HomePageEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: QuickAddsAssistantUploadsEffects;
+  let store: MockStore;
 
   beforeEach(() => {
     const quickAddsAssistantUploadsFacadeStub = {};
+    const storeStub = {
+      select() {},
+    };
+
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
@@ -17,15 +26,57 @@ describe('HomePageEffects', () => {
       providers: [
         QuickAddsAssistantUploadsEffects,
         { provide: QuickAddsAssistantUploadsFacade, useFactory: () => quickAddsAssistantUploadsFacadeStub },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
+        provideMockStore({
+          selectors: [
+            {
+              selector: UPLOADS_FEATURE_KEY,
+              value: {},
+            },
+          ],
+        }),
       ],
     });
 
     effects = TestBed.inject(QuickAddsAssistantUploadsEffects);
+    store = TestBed.inject(MockStore);
   });
 
   it('should be created', () => {
     const effects = TestBed.inject(QuickAddsAssistantUploadsEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch updateUploadsState action on initialization', () => {
+      const result = effects.ngrxOnInitEffects();
+      expect(result).toEqual({ type: UploadsActions.uploadsEffectsInit.type });
+    });
+  });
+
+  describe('initEffect$', () => {
+    it('should dispatch updateProjectsState with the restored state', () => {
+      const currentState = {
+        ...initialState,
+        presetListsIndustries: ['testIndustry'],
+      };
+
+      const restoredState = {
+        ...initialState,
+        presetListsIndustries: ['testIndustry'],
+      };
+
+      jest.spyOn(effects['stateRestoreService'], 'restoreState').mockReturnValue(restoredState);
+
+      jest.spyOn(store, 'select').mockReturnValue(of(currentState));
+
+      let result: any;
+      effects.initEffect$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.uploadsEffectsInit());
+
+      expect(result).toEqual(UploadsActions.updateUploadsState({ restoredState }));
+    });
   });
 });
