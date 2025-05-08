@@ -234,7 +234,18 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.wbsLoadSaveSetup();
+  }
+
+  hideModalBackdrop() {
+    const modalBackdrops = document.getElementsByClassName('modal-backdrop show');
+    if (modalBackdrops && modalBackdrops.length > 0) {
+      for (let i = 0; i < modalBackdrops.length; i++) {
+        if (modalBackdrops && modalBackdrops.item) {
+          modalBackdrops.item(i).remove();
+        }
+      }
     }
+  }
 
   wbsLoadSaveSetup() {    
     this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
@@ -342,7 +353,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       .subscribe( {
         next: ({costLibraries, wbsHierarchies, costTypes, userDataModelValue}) => {
           this.initializeFromWbsHierarchies(wbsHierarchies);
-          this.initializeFromDtos(costLibraries, costTypes, userDataModelValue)
+          this.initializeFromDtos(costLibraries, costTypes, userDataModelValue);
+          this.loadingObservableData = false;
         },
         error: (error) => {
           this.loadingObservableData = false;
@@ -351,6 +363,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
 
+    this.loadingObservableData = false;
     this.loadingInit = false;
     this.initializeEmptyState();
   }
@@ -756,9 +769,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         (allCostLibraryAssemblies) => {
           this.loadCostLibraryAssemblies(allCostLibraryAssemblies);
           this.loadedAssemblies = true;
-            if (afterLoad)
-              afterLoad();
-
+          if (afterLoad)
+            afterLoad();
+          this.hideModalBackdrop();
         },
         (error) => {
           this.loadCostLibraryAssembliesFromServiceFailed(error);
@@ -822,8 +835,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         (allCostLibraryItems) => {
           this.loadCostLibraryItems(allCostLibraryItems);
           this.loadedItems = true;
-              if (afterLoad)
-                afterLoad();
+          if (afterLoad)
+            afterLoad();
+          this.hideModalBackdrop();
+          this.loadingItems = false;
         },
         (error) => {
           this.loadCostLibraryItemsFromServiceFailed(error);
