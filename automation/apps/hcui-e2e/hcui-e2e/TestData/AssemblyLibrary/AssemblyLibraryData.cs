@@ -25,8 +25,6 @@ namespace hcui_e2e.TestData.AssemblyLibrary
     public string newQuantity { get; set; }
     public string noAssemblyMessage { get; set; }
     public string noData { get; set; }
-    public string noAssemblyMessage { get; set; }
-    public int noOfAssemblies { get; set; }
     public string warningUniqueFolderName { get; set; }
 
     public static AssemblyLibraryData LoadFromJsonFile(string filePath, int index)
