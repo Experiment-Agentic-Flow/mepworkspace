@@ -16,7 +16,11 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem, ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItem,
+  ConnectFilePsetDefinition,
+  PsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -48,7 +52,13 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { activePropertiesInfo, ProductPsetProperties, Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import {
+  activePropertiesInfo,
+  ProductPsetProperties,
+  Model3D,
+  PropertyInfo,
+  PropertyType,
+} from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -154,13 +164,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private initializeSubscriptions(): void {
     this.quantityTakeoffManagerFacade.activeProperties$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe((activeProperties) => {
-      if (activeProperties) {
-        this.activePropertiesList = activeProperties;
-        this.gridConfig.activePropertiesList(this.activePropertiesList);
-      }
-    });
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((activeProperties) => {
+        if (activeProperties) {
+          this.activePropertiesList = activeProperties;
+          this.gridConfig.activePropertiesList(this.activePropertiesList);
+        }
+      });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
@@ -544,7 +554,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'defineTakeoffItemsButton',
         location: 'before',
         htmlTemplateRef: this.defineTakeoffItemsButtonTemplate,
-        tooltipText: this.translocoService.translate(featureScopeName + '.defineTakeoffItems.defineTakeoffItemsTooltip'),
+        tooltipText: this.translocoService.translate(
+          featureScopeName + '.defineTakeoffItems.defineTakeoffItemsTooltip'
+        ),
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -850,35 +862,83 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.getDefaultActiveColumnsList();
   }
 
+  // private getDefaultActiveColumnsList() {
+  //   const defaultColumns = this.gridConfig.getGridColumns();
+
+  //   this.activeColumnsList = defaultColumns.reduce((acc, column) => {
+  //     if (column.name === 'count') {
+  //       acc.push({ name: column.caption, id: column.name, type: PropertyType.Number });
+  //     } else if (is3DProperty(column.dataField)) {
+  //       const activatedPropInfos = this.activePropertiesList?.reduce((result, propInfo) => {
+  //         if (propInfo?.activeProperties?.length) {
+  //           return [
+  //             ...result,
+  //             ...propInfo.activeProperties.map((item) => {
+  //               const propertyInfo = this.createPropertyInfoFromDefinition(item);
+  //               // Set isHidden directly during the map operation
+  //               if (column.caption === ProductPsetProperties.ProductName) {
+  //                 propertyInfo['isHidden'] = true;
+  //               }
+  //               return propertyInfo;
+  //             }),
+  //           ];
+  //         }
+  //         return result;
+  //       }, []);
+  //       acc.push(...(activatedPropInfos || []));
+  //     } else {
+  //       acc.push({ name: column.caption, id: column.name });
+  //     }
+  //     return acc;
+  //   }, []);
+
+  // }
+
   private getDefaultActiveColumnsList() {
     const defaultColumns = this.gridConfig.getGridColumns();
-  
-    this.activeColumnsList = defaultColumns.reduce((acc, column) => {
-      if (column.name === 'count') {
-        acc.push({ name: column.caption, id: column.name, type: PropertyType.Number });
-      } else if (is3DProperty(column.dataField)) {
-        const activatedPropInfos = this.activePropertiesList?.reduce((result, propInfo) => {
-          if (propInfo?.activeProperties?.length) {
-            return [
-              ...result,
-              ...propInfo.activeProperties.map((item) => {
-                const propertyInfo = this.createPropertyInfoFromDefinition(item);
-                // Set isHidden directly during the map operation
-                if (column.caption === ProductPsetProperties.ProductName) {
-                  propertyInfo['isHidden'] = true;
-                }
-                return propertyInfo;
-              }),
-            ];
-          }
-          return result;
-        }, []);
-        acc.push(...(activatedPropInfos || []));
-      } else {
-        acc.push({ name: column.caption, id: column.name });
-      }
-      return acc;
+
+    this.activeColumnsList = defaultColumns.reduce((activeColumnsList: PropertyInfo[], column: MEPColumnOptions) => {
+      activeColumnsList.push(...this.mapColumnToPropertyInfo(column));
+      return activeColumnsList;
     }, []);
+  }
+
+  private mapColumnToPropertyInfo(column: MEPColumnOptions): PropertyInfo[] {
+    if (column.name === 'count') {
+      return [this.createPropertyInfo(column.caption, column.name, PropertyType.Number)];
+    }
+
+    if (is3DProperty(column.dataField)) {
+      return [...this.get3DPropertyInfos(column)];
+    }
+
+    return [this.createPropertyInfo(column.caption, column.name)];
+  }
+
+  private get3DPropertyInfos(column: MEPColumnOptions): PropertyInfo[] {
+    // Check if the column is a 3D property and return the corresponding PropertyInfo objects
+    return this.activePropertiesList?.reduce((result, propInfo: activePropertiesInfo) => {
+      // Check if the property info has active properties
+      // and map them to PropertyInfo objects
+      if (propInfo?.activeProperties?.length) {
+        return [
+          ...result,
+          ...propInfo.activeProperties.map((item) => {
+            const propertyInfo = this.createPropertyInfoFromDefinition(item);
+            // Set isHidden directly during the map operation
+            if (column.caption === ProductPsetProperties.ProductName) {
+              propertyInfo['isHidden'] = true;
+            }
+            return propertyInfo;
+          }),
+        ];
+      }
+      return result;
+    }, []);
+  }
+
+  private createPropertyInfo(name: string, id: string, type?: PropertyType): PropertyInfo {
+    return { name, id, type };
   }
 
   getCurrentApplicableVisibleColumns() {
@@ -931,19 +991,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       return [];
     }
 
-    return psetDefinitionsForModel.pSetDefinitions.map((def) =>
-      this.createPropertyInfoFromDefinition(def, model.name)
+    return psetDefinitionsForModel.pSetDefinitions.map((definition) =>
+      this.createPropertyInfoFromDefinition(definition, model.name)
     );
   }
 
-  createPropertyInfoFromDefinition(def, modelName?:string): PropertyInfo {
-    const id = `${def.propertyName},${def.pSetName}`;
+  createPropertyInfoFromDefinition(definition: PsetDefinition, modelName?: string): PropertyInfo {
+    const id = `${definition.propertyName},${definition.pSetName}`;
     return {
       id: id,
-      name: def.propertyName,
-      setName: def.pSetName,
-      type: def.propertyType,
-      modelName: modelName?? undefined,
+      name: definition.propertyName,
+      setName: definition.pSetName,
+      type: definition.propertyType,
+      modelName: modelName ?? undefined,
     };
   }
 

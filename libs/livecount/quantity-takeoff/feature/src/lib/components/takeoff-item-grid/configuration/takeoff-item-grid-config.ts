@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import {
   ItemType,
@@ -83,7 +83,7 @@ export class TakeoffItemGridConfig {
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
   }
 
-  getGridColumns() {
+  getGridColumns(): MEPColumnOptions[] {
     const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
       if (propItem?.activeProperties?.length) {
         return [
