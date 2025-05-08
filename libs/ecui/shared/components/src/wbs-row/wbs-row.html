@@ -11,6 +11,7 @@
                     <!-- Don't use contenteditable div because it may have multiple lines w/ side effects -->
                     <input [id]="'wbs' + wbs?.wbsType?.id" 
                         class="wbs-cell" 
+                        [attr.data-test-field]="wbs?.wbsType?.name"
                         [style.width]="'300px'" 
                         (input)="filterWbs(wbs?.wbsType?.id)"
                         (blur)="loseFocus($event, wbs?.wbsType?.id)"
@@ -59,6 +60,7 @@
                         <input [id]="'wbs' + wbs?.wbsType?.id" 
                             [disabled]="isDisable" 
                             class="wbs-cell" 
+                            [attr.data-test-field]="wbs?.wbsType?.name"                                             
                             [style.width]="'300px'" 
                             (input)="filterWbs(wbs?.wbsType?.id)"
                             (blur)="loseFocus($event, wbs?.wbsType?.id)"

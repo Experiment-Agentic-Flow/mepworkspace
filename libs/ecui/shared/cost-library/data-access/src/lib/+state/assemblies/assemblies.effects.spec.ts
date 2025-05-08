@@ -8,7 +8,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { cold, hot } from 'jasmine-marbles';
-import { CostLibraryConfig } from '../../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { AssemblyDto } from '../../models/assembly';
 import { CostLibraryService } from '../../services/costlibrary.service';
 import { CostLibraryAssemblyService } from '../../services/costlibraryassembly.service';

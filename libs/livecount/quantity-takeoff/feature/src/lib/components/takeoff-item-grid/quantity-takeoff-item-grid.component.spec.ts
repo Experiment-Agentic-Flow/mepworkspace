@@ -576,6 +576,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 expect.objectContaining({ id: 'viewMenus' }),
                 expect.objectContaining({ id: 'viewDivider' }),
                 expect.objectContaining({ id: 'manageProperties' }),
+                expect.objectContaining({id: 'defineTakeoffItemsButton'}),
                 expect.objectContaining({ id: 'viewDivider' }),
                 expect.objectContaining({ id: 'toggle3DViewButton' }),
                 expect.objectContaining({ id: 'addTakeoffElementButton' }),

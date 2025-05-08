@@ -3,16 +3,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
-  CostLibraryConfig,
   LibraryDataDto,
   LibraryData as LibraryDataVM
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, throwError } from 'rxjs';
 import { CostLibrarySettingsComponent } from './cost-library-settings.component';
-//TODO: Import should start with @hcworkspace/ecui/
 import { SimpleChange } from '@angular/core';
 import {
   CostCenterDto,

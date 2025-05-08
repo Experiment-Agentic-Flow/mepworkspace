@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { CostLibraryDto, CostLibraryCreateDto } from '../models/dto/costlibraries/costlibrary';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { ItemDto } from '../models/dto/costlibraries/item';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { LibraryDataDto } from '../models/dto/costlibraries/librarydata';
 import { AssemblyDto } from '../models/assembly';
 
