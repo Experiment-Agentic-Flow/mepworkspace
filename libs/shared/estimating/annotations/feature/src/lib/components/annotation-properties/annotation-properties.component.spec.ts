@@ -18,7 +18,7 @@ import { Action } from '@ngrx/store';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
@@ -139,14 +139,17 @@ describe('AnnotationPropertiesComponent', () => {
 
     describe('autoOpenEnabled', () => {
       it('should open the annotation details panel when auto open option is enabled and a supported annotation group was selected', () => {
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
-        } as AnnotationGroup);
-        jest
-          .spyOn(userSettingsApi, 'userSettings')
-          .mockImplementation(signal({ [autoOpenAnnotationDetails_settingsKey]: true }));
+        const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
+        const userSettings = signal({ [autoOpenAnnotationDetails_settingsKey]: true });
+        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(userSettings);
 
         createComponent();
+
+        selectedAnnotationGroup.next({
+          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        fixture.detectChanges();
 
         expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
           id: annotationDetailsCanvasPanelId,
@@ -159,14 +162,20 @@ describe('AnnotationPropertiesComponent', () => {
 
       [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) => {
         it('should close the annotation details panel when auto open option is enabled and an unsupported annotation group was selected', () => {
-          annotationsFacade.selectedAnnotationGroup$ = of({
-            annotations: [{ groupType }],
+          const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>({
+            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
           } as AnnotationGroup);
+          annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
           jest
             .spyOn(userSettingsApi, 'userSettings')
             .mockImplementation(signal({ [autoOpenAnnotationDetails_settingsKey]: true }));
 
           createComponent();
+
+          selectedAnnotationGroup.next({
+            annotations: [{ groupType }],
+          } as AnnotationGroup);
+          fixture.detectChanges();
 
           expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith(annotationDetailsCanvasPanelId);
         });
@@ -188,12 +197,16 @@ describe('AnnotationPropertiesComponent', () => {
 
       [undefined, {}].forEach((userSettings) => {
         it('should enable by default the auto open option when user does not have it saved in user settings', () => {
-          annotationsFacade.selectedAnnotationGroup$ = of({
-            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
-          } as AnnotationGroup);
+          const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
+          annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
           jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(userSettings));
 
           createComponent();
+
+          selectedAnnotationGroup.next({
+            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+          } as AnnotationGroup);
+          fixture.detectChanges();
 
           expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
             id: annotationDetailsCanvasPanelId,
