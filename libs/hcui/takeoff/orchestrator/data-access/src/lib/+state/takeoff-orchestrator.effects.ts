@@ -437,9 +437,6 @@ export class TakeoffOrchestratorEffects {
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.excludeCount:
-            return TakeoffOrchestratorActions.excludeAnnotation({
-              updateTakeoffInformation: action.updateTakeoffInformation,
-            });
           case ActionType.excludeLength:
             return TakeoffOrchestratorActions.excludeAnnotation({
               updateTakeoffInformation: action.updateTakeoffInformation,
