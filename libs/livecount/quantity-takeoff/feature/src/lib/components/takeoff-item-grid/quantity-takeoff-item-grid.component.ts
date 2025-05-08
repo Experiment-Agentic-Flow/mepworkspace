@@ -851,32 +851,34 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private getDefaultActiveColumnsList() {
-    let defaultColumns = this.gridConfig.getGridColumns();
-    this.activeColumnsList = defaultColumns.map((column) => {
-      switch (true) {
-        case column.name === 'count':
-          return { name: column.caption, id: column.name, type: PropertyType.Number };
-        case column.caption === ProductPsetProperties.ProductName:
-          let matchingProperty: any = null;
-          if (Array.isArray(this.activePropertiesList)) {
-            for (const propInfo of this.activePropertiesList) {
-              if (propInfo.activeProperties && Array.isArray(propInfo.activeProperties)) {
-                matchingProperty = propInfo.activeProperties.find(item => 
-                  this.createPropertyId(item.propertyName, item.pSetName) === column.dataField
-                );
-                if (matchingProperty) break;
-              }
-            }
+    const defaultColumns = this.gridConfig.getGridColumns();
+  
+    this.activeColumnsList = defaultColumns.reduce((acc, column) => {
+      if (column.name === 'count') {
+        acc.push({ name: column.caption, id: column.name, type: PropertyType.Number });
+      } else if (is3DProperty(column.dataField)) {
+        const activatedPropInfos = this.activePropertiesList?.reduce((result, propInfo) => {
+          if (propInfo?.activeProperties?.length) {
+            return [
+              ...result,
+              ...propInfo.activeProperties.map((item) => {
+                const propertyInfo = this.createPropertyInfoFromDefinition(item);
+                // Set isHidden directly during the map operation
+                if (column.caption === ProductPsetProperties.ProductName) {
+                  propertyInfo['isHidden'] = true;
+                }
+                return propertyInfo;
+              }),
+            ];
           }
-          if (matchingProperty) {
-            const activatedPropInfo = this.createPropertyInfoFromDefinition(matchingProperty);
-            activatedPropInfo['isHidden'] = true;
-            return activatedPropInfo;
-          }
-        default:
-          return { name: column.caption, id: column.name };
+          return result;
+        }, []);
+        acc.push(...(activatedPropInfos || []));
+      } else {
+        acc.push({ name: column.caption, id: column.name });
       }
-    });
+      return acc;
+    }, []);
   }
 
   getCurrentApplicableVisibleColumns() {
@@ -929,23 +931,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       return [];
     }
 
-    return psetDefinitionsForModel.pSetDefinitions.map((def) => ({
-      id: `${model.id}_${def.propertyName},${def.pSetName}`,
-      name: def.propertyName,
-      setName: def.pSetName,
-      type: def.propertyType,
-      modelName: model.name,
-    }));
+    return psetDefinitionsForModel.pSetDefinitions.map((def) =>
+      this.createPropertyInfoFromDefinition(def, model.name)
+    );
   }
 
-
-  createPropertyInfoFromDefinition(def): PropertyInfo {
-    const id = this.createPropertyId(def.propertyName, def.pSetName);
+  createPropertyInfoFromDefinition(def, modelName?:string): PropertyInfo {
+    const id = `${def.propertyName},${def.pSetName}`;
     return {
       id: id,
       name: def.propertyName,
       setName: def.pSetName,
       type: def.propertyType,
+      modelName: modelName?? undefined,
     };
   }
 
@@ -979,10 +977,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (this.mepGrid && this.mepGrid.dxGrid) {
       this.mepGrid.dxGrid.instance.repaint();
     }
-  }
-
-  createPropertyId(propertyName: string, pSetName: string): string {
-    return `${propertyName},${pSetName}`;
   }
 }
 
