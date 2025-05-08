@@ -11,10 +11,9 @@ export class ManagePropertyContainerComponent implements OnInit {
   @Input() activeColumnsList: PropertyInfo[] = [];
   @Input() inactiveColumnsList: PropertyInfo[] = [];
 
-  @Output() managePropertyPanelClosed = new EventEmitter<void>();
-  @Output() managePropertyApplyChanges = new EventEmitter<PropertyInfo[]>();
+  @Output() managePropertyPopupClosed = new EventEmitter<void>();
+  @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
 
-  reorderedColumn: string[] = [];
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
   fixedColumns = ['itemType', 'itemDescription'];
@@ -30,27 +29,29 @@ export class ManagePropertyContainerComponent implements OnInit {
     }
   }
 
-  onCancelButtonClick() {
-    this.managePropertyPanelClosed.emit();
+  closeManagePropertyPopup() {
+    this.managePropertyPopupClosed.emit();
   }
 
-  addColumnNameToActiveList(columnName: string) {
+  activateColumn(columnName: string) {
     let columnIndex = this.inactiveColumnsList?.findIndex((col) => col.id === columnName);
     let activeItem = this.inactiveColumnsList.splice(columnIndex, 1);
     this.activeColumnsList.push(activeItem[0]);
-    this.addColumnsToFixedAndDraggableList(columnName);
+    this.categorizeActiveColumn(columnName);
   }
 
-  addColumnNameToInactiveList(columnName: string) {
+  deactivateColumn(columnName: string) {
+    // Check if the active column list has more than one column before allowing deactivation
+    // This prevents the user from deactivating all columns, which could lead to an empty table
     if (this.activeColumnsList.length > 1) {
-      this.removeColumnNameFromOtherActiveList(columnName);
+      this.removeFromCategoryList(columnName);
       let columnIndex = this.activeColumnsList?.findIndex((col) => col.id === columnName);
       let inactiveItem = this.activeColumnsList.splice(columnIndex, 1);
       this.inactiveColumnsList.push(inactiveItem[0]);
     }
   }
 
-  addColumnsToFixedAndDraggableList(columnName: string) {
+  private categorizeActiveColumn(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
       this.fixedActiveColumnsList.push(this.activeColumnsList.find((col) => col.id === columnName));
     } else {
@@ -58,7 +59,7 @@ export class ManagePropertyContainerComponent implements OnInit {
     }
   }
 
-  removeColumnNameFromOtherActiveList(columnName: string) {
+  private removeFromCategoryList(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
       this.fixedActiveColumnsList.splice(
         this.fixedActiveColumnsList?.findIndex((col) => col.id === columnName),
@@ -71,16 +72,16 @@ export class ManagePropertyContainerComponent implements OnInit {
       );
     }
   }
-
-  onApplyChanges() {
-    this.managePropertyApplyChanges.emit([...this.activeColumnsList]);
+  
+  applyColumnChanges() {
+    this.columnConfigApplied.emit([...this.activeColumnsList]);
   }
 
-  reorderedColumnDetails(details: { List: PropertyInfo[] }) {
-    this.activeColumnsList = [...this.fixedActiveColumnsList, ...details.List];
+  updateColumnOrder(columns: PropertyInfo[]) {
+    this.activeColumnsList = [...this.fixedActiveColumnsList, ...columns];
   }
 
-  onHideColumn(property: PropertyInfo) {
+  toggleColumnVisibility(property: PropertyInfo) {
     this.activeColumnsList.find((col) => col.name === property.name).isHidden = property.isHidden;
   }
 }

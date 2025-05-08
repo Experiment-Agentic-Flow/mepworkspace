@@ -197,6 +197,16 @@ export const deleteAnnotationsFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const excludeAnnotation = createAction(
+  '[TakeoffOrchestrator] Exclude Annotation',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const excludeAnnotationFailed = createAction(
+  '[TakeoffOrchestrator] Exclude Annotation Failed',
+  props<{ errorMessage: string }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,

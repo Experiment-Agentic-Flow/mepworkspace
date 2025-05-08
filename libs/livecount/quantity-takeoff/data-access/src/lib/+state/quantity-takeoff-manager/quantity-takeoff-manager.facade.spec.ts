@@ -5,7 +5,12 @@ import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+  ApplyActivatedProperties,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 
 describe('QuantityTakeoffManagerFacade', () => {
@@ -158,7 +163,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted()
+      );
     });
   });
 
@@ -173,7 +180,32 @@ describe('QuantityTakeoffManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearDrawingSelected());
     });
   });
-  
+
+  describe('applyActivatedProperties', () => {
+    it('should dispatch applyActivatedProperties action with correct parameters', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
+        estimateId: '123',
+        activatedProperties: [
+          {
+            propertyName: 'Family Name',
+            pSetName: 'Trimble Connect Identity Data',
+            propertyType: PropertyType.StringValue,
+          },
+        ],
+      };
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.applyActivatedProperties(applyActivatedPropertiesPayload);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.applyActivatedProperties({
+          applyActivatedProperties: applyActivatedPropertiesPayload,
+        })
+      );
+    });
+  });
 
   describe('setShow3DViewer', () => {
     it('should dispatch setShow3DViewer action', () => {

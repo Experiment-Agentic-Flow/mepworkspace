@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 
 @Injectable({
   providedIn: 'root'

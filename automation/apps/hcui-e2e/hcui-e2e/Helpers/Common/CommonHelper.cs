@@ -1635,5 +1635,12 @@ namespace hcui_e2e.Helpers.Common
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInSplitWindow(string source, string catalogNumber)
+    {
+      SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
+    }
   }
 }

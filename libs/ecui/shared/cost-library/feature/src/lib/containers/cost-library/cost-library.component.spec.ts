@@ -18,10 +18,10 @@ import {
   AssemblyToggleItem,
   AssembliesFacade,
   CostCenterService,
-  CostLibraryConfig,
   CostLibrariesFacade,
   AssemblyDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   CostLibraryService,
   Item,
