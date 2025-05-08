@@ -2,7 +2,7 @@
 @let intCpc = { val: integralCpc$ | async, opts: integralCpcOpts$ | async };
 
 @if (intCpc.val && intCpc.opts && intCpc.opts.isUsed.available) {
-    <div *transloco="let t" class="cpc-switch" [class.error]="intCpc.val.isUsed && intCpc.opts.isInteractable">
+    <div *transloco="let t" class="cpc-switch">
         <modus-switch id="integralCpcId" #integralCpcVar
             [label]="t('cable.cpc.integralConductor')"
             [checked]="intCpc.val.isUsed && intCpc.opts.isInteractable"
