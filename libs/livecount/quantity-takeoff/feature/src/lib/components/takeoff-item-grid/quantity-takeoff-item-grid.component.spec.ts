@@ -12,7 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { ChangeDetectorRef } from '@angular/core';
-import { of, Subject, take, throwError } from 'rxjs';
+import { of, Subject, take } from 'rxjs';
 import {
   OriginType,
   QuantityTakeoffItem,
@@ -2005,8 +2005,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.activeColumnsList).toEqual([]);
     });
   });
-
-
 });
 function getBareMinimumGridConfig(): TakeoffItemGridConfig {
   return {

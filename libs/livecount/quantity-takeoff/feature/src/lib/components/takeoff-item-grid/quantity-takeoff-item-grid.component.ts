@@ -53,7 +53,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import {
-  activePropertiesInfo,
+  ActivePropertiesInfo,
   ProductPsetProperties,
   Model3D,
   PropertyInfo,
@@ -118,7 +118,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   connectFileIds: Set<string>;
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
   show3DView: any = true;
-  activePropertiesList: activePropertiesInfo[] = [];
+  activePropertiesList: ActivePropertiesInfo[] = [];
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -862,38 +862,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.getDefaultActiveColumnsList();
   }
 
-  // private getDefaultActiveColumnsList() {
-  //   const defaultColumns = this.gridConfig.getGridColumns();
-
-  //   this.activeColumnsList = defaultColumns.reduce((acc, column) => {
-  //     if (column.name === 'count') {
-  //       acc.push({ name: column.caption, id: column.name, type: PropertyType.Number });
-  //     } else if (is3DProperty(column.dataField)) {
-  //       const activatedPropInfos = this.activePropertiesList?.reduce((result, propInfo) => {
-  //         if (propInfo?.activeProperties?.length) {
-  //           return [
-  //             ...result,
-  //             ...propInfo.activeProperties.map((item) => {
-  //               const propertyInfo = this.createPropertyInfoFromDefinition(item);
-  //               // Set isHidden directly during the map operation
-  //               if (column.caption === ProductPsetProperties.ProductName) {
-  //                 propertyInfo['isHidden'] = true;
-  //               }
-  //               return propertyInfo;
-  //             }),
-  //           ];
-  //         }
-  //         return result;
-  //       }, []);
-  //       acc.push(...(activatedPropInfos || []));
-  //     } else {
-  //       acc.push({ name: column.caption, id: column.name });
-  //     }
-  //     return acc;
-  //   }, []);
-
-  // }
-
   private getDefaultActiveColumnsList() {
     const defaultColumns = this.gridConfig.getGridColumns();
 
@@ -917,7 +885,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private get3DPropertyInfos(column: MEPColumnOptions): PropertyInfo[] {
     // Check if the column is a 3D property and return the corresponding PropertyInfo objects
-    return this.activePropertiesList?.reduce((result, propInfo: activePropertiesInfo) => {
+    return this.activePropertiesList?.reduce((result, propInfo: ActivePropertiesInfo) => {
       // Check if the property info has active properties
       // and map them to PropertyInfo objects
       if (propInfo?.activeProperties?.length) {
