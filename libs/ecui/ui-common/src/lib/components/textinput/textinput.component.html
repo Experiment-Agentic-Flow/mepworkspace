@@ -41,7 +41,7 @@
       [maxlength]="maxLength"
       [placeholder]="placeHolder"
       [attr.data-test-field]="dataTestField"
-      [disabled]="disabled"
+      [disabled]="disabled || staticText"
       [title]="title"
       [readonly]="isReadOnly"
       (contextmenu)="onContextMenu($event)"
@@ -76,7 +76,7 @@
       *ngIf="rightIcon"
       id="{{id}}RightIcon"
       (click)="clickRightIcon()"
-      [style.cursor]="!disabled? 'pointer' : ''"
+      [style.cursor]="!disabled && !staticText ? 'pointer' : ''"
       click-on-enter-or-space
       [tabindex]="rightIconTabIndex"
     >
