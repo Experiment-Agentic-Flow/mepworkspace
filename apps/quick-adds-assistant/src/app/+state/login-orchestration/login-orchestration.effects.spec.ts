@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jest-marbles';
+import { cold, hot } from 'jest-marbles';
 import { ObservableWithSubscriptions } from 'jest-marbles/typings';
 import { MepAuthenticateActionTypes, SetToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { Observable } from 'rxjs';
+import { UploadsActions } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<unknown>;
@@ -13,6 +14,18 @@ describe('LoginOrchestrationEffects', () => {
   beforeEach(() => {
     const router: Partial<Router> = {
       navigate: () => Promise.resolve(true),
+    };
+
+    Object.defineProperty(window, 'localStorage', {
+      value: {
+        clear: jest.fn(),
+      },
+      writable: true,
+    });
+
+    (globalThis as any).caches = {
+      keys: jest.fn().mockResolvedValue(['cacheA', 'cacheB']),
+      delete: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -51,5 +64,13 @@ describe('LoginOrchestrationEffects', () => {
       expect(subject.setToken$).toBeObservable(actions$ as ObservableWithSubscriptions);
       expect(routerSpy).toHaveBeenCalledWith(['uploads']);
     });
+  });
+
+  it('should clear localStorage and caches, then dispatch resetState on logout', () => {
+    actions$ = hot('-a-', { a: { type: MepAuthenticateActionTypes.LogoutSuccess } });
+    const expected = cold('-b-', { b: UploadsActions.resetState() });
+    const effects = TestBed.inject(LoginOrchestrationEffects);
+
+    expect(effects.loggedOut$).toBeObservable(expected);
   });
 });

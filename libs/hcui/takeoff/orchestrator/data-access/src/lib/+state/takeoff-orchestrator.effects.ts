@@ -431,11 +431,14 @@ export class TakeoffOrchestratorEffects {
           case ActionType.addToRun:
           case ActionType.addPoint:
           case ActionType.includeCount:
-          case ActionType.excludeCount:
           case ActionType.includeLength:
-          case ActionType.excludeLength:
           case ActionType.modifyAnnotations:
             return TakeoffOrchestratorActions.addToRun({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+          case ActionType.excludeCount:
+          case ActionType.excludeLength:
+            return TakeoffOrchestratorActions.excludeAnnotation({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.deleteAnnotations:
@@ -491,9 +494,37 @@ export class TakeoffOrchestratorEffects {
       )
     )
   );
+
   deleteAnnotationsFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.deleteAnnotationsFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  excludeAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.excludeAnnotation),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .excludeAnnotation(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.excludeAnnotationFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  excludeAnnotationFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.excludeAnnotationFailed),
       switchMap((action) => {
         return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
       })

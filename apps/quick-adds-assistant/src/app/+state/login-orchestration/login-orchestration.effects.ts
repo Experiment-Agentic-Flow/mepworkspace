@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { tap } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { switchMap, tap } from 'rxjs/operators';
+import { UploadsActions } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -20,5 +22,20 @@ export class LoginOrchestrationEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  loggedOut$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.LogoutSuccess),
+      switchMap(() => {
+        window.localStorage.clear();
+
+        caches.keys().then((keys) => {
+          keys.forEach((key) => caches.delete(key));
+        });
+
+        return of(UploadsActions.resetState());
+      })
+    )
   );
 }

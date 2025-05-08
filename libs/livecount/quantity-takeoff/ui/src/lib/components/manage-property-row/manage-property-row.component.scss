@@ -46,16 +46,21 @@
   font-size: 14px;
   font-weight: 700;
   padding-top: 10px;
-  margin-right: 20px;
+  margin-right: 15px;
 }
-
 .img-button {
   @include trimble-toolbar-icon-wrapper;
-  margin-right: -40px;
+  margin-right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: -25px;
 }
+
 .modus-icons.add-circle {
-  margin-left: -50px;
+  margin-left: 0;
 }
+
 .setNameStyle {
   font-size: 10px;
   color: black;
@@ -65,7 +70,7 @@
   padding: 0px 2px;
 }
 
-.dragging-enabled {
+.allowItemReordering {
   height: calc(100vh - 456px);
 }
 
@@ -95,4 +100,14 @@
   width: 12px;
   height: 12px;
   margin-left: 30px;
+}
+
+
+.modelNameStyle {
+  font-family: $primary-font;
+  font-size: 13px;
+  font-weight: 500;
+  color: gray;
+  margin-top: 2px;
+  display: block;
 }

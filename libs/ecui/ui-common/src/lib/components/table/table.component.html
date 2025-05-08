@@ -58,6 +58,7 @@
         <div *ngIf="isPrimaryButton" id="add-primary-button" class="section-action btn-group">
           <primary-button
             id="add-button"
+            [dataTestField]="dataTestField"
             style="float: right"
             [height]="primaryButtonHeight"
             [text]="buttonText"

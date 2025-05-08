@@ -64,6 +64,8 @@ import { featureScopeFactory } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateCloseoutQuotesComponent } from './components/estimate-closeout/estimate-closeout-quotes/estimate-closeout-quotes.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -248,6 +250,8 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedLegacyUiModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceAutoSelectModule,
+    SharedUserInterfaceMepGridModule,
+    MepNoDataPlaceholderComponent
   ],
   declarations: [
     LaborComponent,

@@ -1,0 +1,21 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+
+#estimateQuotesContainer{
+    height: 100%;
+}
+
+:host ::ng-deep #estimateQuotesGrid {
+    .dx-bordered-bottom-view {
+        border-bottom: none;
+        border-left: none;
+        border-right: none;
+    }
+    .dx-datagrid-header-panel{
+        border-top: $col_neutral_gray_2 solid 1px;
+        border-left: $col_neutral_gray_2 solid 1px;;
+        border-right: $col_neutral_gray_2 solid 1px;
+    }
+    
+}
+    

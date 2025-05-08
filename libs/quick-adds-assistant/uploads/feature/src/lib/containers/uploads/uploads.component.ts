@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-uploads',
@@ -7,5 +8,7 @@ import { Component } from '@angular/core';
   standalone: false
 })
 export class UploadsComponent {
+  uploadsLoading$: Observable<boolean>;
+  uploads = [];
   constructor() {}
 }

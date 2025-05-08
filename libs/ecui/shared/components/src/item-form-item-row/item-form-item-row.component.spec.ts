@@ -19,9 +19,7 @@ import {
 
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
-import {
-  CostLibraryConfig
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig} from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   MockCostLibraryItemService,
   CostLibraryItemService,
@@ -37,12 +35,13 @@ import { Observable, of, throwError } from 'rxjs';
 import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem as WbsItemEst } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { FieldPath, TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, RepositoryByKey, TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
@@ -50,9 +49,16 @@ describe(ItemFormItemRowComponent.name, () => {
   const descriptionText = 'Concrete Slab';
   let addSpy;
   let updateSpy;
+  const repositoryByKeyForUnits = new RepositoryByKey<UnitWithCode>("code");
 
   beforeEach(async () => {
     const createComponentStub = <any>{};
+
+    const unitRepositoryStub = <any>{
+      getRepositoryByKey: () => {
+        return repositoryByKeyForUnits;
+      },
+    };
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormItemRowComponent],
@@ -74,6 +80,7 @@ describe(ItemFormItemRowComponent.name, () => {
       ],
       providers: [
         { provide: Store },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
       ],
@@ -744,4 +751,48 @@ describe(ItemFormItemRowComponent.name, () => {
     expect(ItemFormItemRowComponent.parseFieldNameFromElementId(id)).toBe("name");
   });
 
+  describe("formula", () => {
+    const unit1 = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
+    const unit2 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
+    const unit3 = UnitWithCode.createBasic("ft", "ft", "Length", "Length");  
+    repositoryByKeyForUnits.add(unit1);
+    repositoryByKeyForUnits.add(unit2);
+    repositoryByKeyForUnits.add(unit3);
+
+    it("should canConvertUnits", () => {
+      expect(component.canConvertUnits("ft", "metre")).toBe(true);
+      expect(component.canConvertUnits("sqft", "metre")).toBe(false);
+    });
+
+    it("should getFormulasForSelect", () => {
+      const formula1 = { id: "f1", name: "f1", unit: "ft"} as Formula;
+      const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
+      const formula3 = { id: "f3", name: "f3", unit: "sqft"} as Formula;
+      
+      component.itemRow.item.takeoffUnit = "ft";
+
+      let result = component.getFormulasForSelect([formula1, formula2, formula3]);
+      expect(result.length).toBe(3); //2 + none
+
+      component.itemRow.item.takeoffUnit = "sqft";
+
+      result = component.getFormulasForSelect([formula1, formula2, formula3]);
+      expect(result.length).toBe(2); // 1 + none
+    });
+  });
+
+  it("should formulaWasSelected", () => {
+    const formula1 = { id: "", name: "(none)", unit: ""} as Formula;
+    const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
+    const logic = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === "formulaId");
+    
+    component.noneItemText = "(None)"
+    logic.textInputLogic.setValueDirect(component.noneItemText);
+    let result = component.formulaWasSelected(formula1);
+    expect(result).toBe("");
+    expect(logic.textInputLogic.value).toBe("");
+
+    result = component.formulaWasSelected(formula2);
+    expect(result).toBe("f2");    
+  });
 });
