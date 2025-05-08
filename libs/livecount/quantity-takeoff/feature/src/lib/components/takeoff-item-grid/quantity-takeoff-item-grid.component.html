@@ -28,8 +28,8 @@
   <mep-manage-property-button
     [activeColumnsList]="activeColumnsList"
     [inactiveColumnsList]="inactiveColumnsList"
-    (managePropertyApplyChanges)="onApplyChanges($event)"
-    (managePropertyPanelClosed)="onManagePropertiesCancel()"
+    (columnConfigApplied)="onColumnConfigurationApplied($event)"
+    (managePropertyPopupClosed)="onManagePropertiesDialogClosed()"
   ></mep-manage-property-button>
 </ng-template>
 
