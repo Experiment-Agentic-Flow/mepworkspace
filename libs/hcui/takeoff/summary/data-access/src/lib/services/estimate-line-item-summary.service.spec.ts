@@ -15,7 +15,6 @@ import { EstimateLineItemSummaryService } from './estimate-line-item-summary.ser
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { GroupItem } from 'devextreme/common/data/custom-store';
-import { SummaryRequestOptions } from '../models/summary-request-options';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: any) => {
