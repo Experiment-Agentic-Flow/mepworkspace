@@ -148,9 +148,13 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     });
 
     it('should set the right canvas panel with drawing compare side panel', () => {
-      jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(signal(true));
+      const drawingCompareMode = signal(false);
+      jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(drawingCompareMode);
 
       createComponent();
+
+      drawingCompareMode.set(true);
+      fixture.detectChanges();
 
       expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
         expect.objectContaining({
