@@ -1978,7 +1978,7 @@ describe(TakeoffItemGridComponent.name, () => {
           setName: 'Product',
           type: PropertyType.StringValue,
           isHidden: true,
-          modelName: null
+          modelName: undefined
         },
       ]);
     });
