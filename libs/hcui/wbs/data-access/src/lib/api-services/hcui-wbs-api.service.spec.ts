@@ -87,4 +87,16 @@ describe('HcuiWbsApiService', () => {
       expect(wbsFacade.setSelectedTags).toHaveBeenCalledWith(wbsNodesExtended);
     });
   });
+
+  describe('isForestTreeDataLoaded', () => {
+    it('should return true if the forest tree data is loaded', () => {
+      const forestId = 'testForestId';
+      const treeIds = ['testTreeId'];
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+      subject.isForestTreeDataLoaded(forestId, treeIds);
+
+      expect(wbsFacade.isForestTreeDataLoaded).toHaveBeenCalledWith(forestId, treeIds);
+    });
+  });
 });

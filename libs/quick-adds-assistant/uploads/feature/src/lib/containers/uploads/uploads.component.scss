@@ -1,1 +1,22 @@
+$pageHeaderHeight: 60px;
 
+.uploads-container {
+  padding-top: $pageHeaderHeight;
+
+  .header-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+  }
+
+  .uploads-view-container {
+    display: flex;
+    justify-content: center;
+  }
+
+  .page-title {
+    margin: 34px 0 70px 24px;
+  }
+}

@@ -28,7 +28,7 @@ import {
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostTypeDto } from '../models/dto/costtype';
 import { CosttypeService } from '../services/costtypes.service';
