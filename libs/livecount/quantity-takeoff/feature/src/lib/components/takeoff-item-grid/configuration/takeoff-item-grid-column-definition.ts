@@ -146,7 +146,6 @@ export class TakeoffItemGridColumnDefinition {
     });
   }
 
-
   documentNameFilterExpression(value) {
     // a blank text is not checked against the document names
     if ((value?.trim() ?? '') === '') {

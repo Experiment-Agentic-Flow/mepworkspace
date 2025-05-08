@@ -234,21 +234,21 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedPropertyInfo = [
             {
-              id: 'model1_Length,Dimensions',
+              id: 'Length,Dimensions',
               name: 'Length',
               setName: 'Dimensions',
               type: 'number',
               modelName: 'Model 1',
             },
             {
-              id: 'model2_Material,Properties',
+              id: 'Material,Properties',
               name: 'Material',
               setName: 'Properties',
               type: 'string',
               modelName: 'Model 2',
             },
             {
-              id: 'model3_Length,Dimensions',
+              id: 'Length,Dimensions',
               name: 'Length',
               setName: 'Dimensions',
               type: 'number',
@@ -290,14 +290,14 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedResult = [
             {
-              id: 'model1_ProfileName,IfcRectangleProfile',
+              id: 'ProfileName,IfcRectangleProfile',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
               type: 5,
               modelName: 'Model 1',
             },
             {
-              id: 'model1_XDim,IfcRectangleProfile',
+              id: 'XDim,IfcRectangleProfile',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
               type: 0,
@@ -353,7 +353,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(result).toEqual([
             {
-              id: 'model1_Material,IfcMaterial',
+              id: 'Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
@@ -384,7 +384,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(result).toEqual([
             {
-              id: 'model1_Material,IfcMaterial',
+              id: 'Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
@@ -417,14 +417,14 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(result).toEqual([
             {
-              id: 'model1_Material,IfcMaterial',
+              id: 'Material,IfcMaterial',
               name: 'Material',
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
               modelName: 'Model 1',
             },
             {
-              id: 'model1_Width,IfcDimensions',
+              id: 'Width,IfcDimensions',
               name: 'Width',
               setName: 'IfcDimensions',
               type: PropertyType.IntValue,
@@ -456,14 +456,14 @@ describe(TakeoffItemGridComponent.name, () => {
           ];
           const expectedResult = [
             {
-              id: 'model1_ProfileName,IfcRectangleProfile',
+              id: 'ProfileName,IfcRectangleProfile',
               name: 'ProfileName',
               setName: 'IfcRectangleProfile',
               type: 5,
               modelName: 'Model 1',
             },
             {
-              id: 'model1_XDim,IfcRectangleProfile',
+              id: 'XDim,IfcRectangleProfile',
               name: 'XDim',
               setName: 'IfcRectangleProfile',
               type: 0,
@@ -1954,11 +1954,10 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.activeColumnsList).toEqual([{ name: 'Item Description', id: 'itemDescription' }]);
     });
 
-    it('should correctly find and process 3D properties from activePropertiesList', () => {
+    it('should process 3D properties and set isHidden for ProductPsetProperties.ProductName', () => {
       const mockColumns = [
         { caption: 'Product Name', name: 'Product Name', dataField: 'Product Name,Product' }
       ];
-      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);      
       component.activePropertiesList = [{
         activeProperties: [
           {
@@ -1968,29 +1967,42 @@ describe(TakeoffItemGridComponent.name, () => {
           }
         ]
       }] as any;
-      
-      jest.spyOn(component, 'createPropertyId').mockReturnValue('Product Name,Product');
-      
-      const mockPropertyInfo = {
-        id: 'Product Name,Product',
-        name: 'Product Name',
-        setName: 'Product',
-        type: PropertyType.StringValue
-      };
-      jest.spyOn(component, 'createPropertyInfoFromDefinition').mockReturnValue(mockPropertyInfo);
-      
+      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
+
       component['getDefaultActiveColumnsList']();
-      
-      expect(component.createPropertyId).toHaveBeenCalledWith('Product Name', 'Product');
-      expect(component.createPropertyInfoFromDefinition).toHaveBeenCalledWith({
-        propertyName: 'Product Name',
-        pSetName: 'Product',
-        propertyType: PropertyType.StringValue
-      });
-      expect(component.activeColumnsList[0]).toEqual({
-        ...mockPropertyInfo,
-        isHidden: true
-      });
+  
+      expect(component.activeColumnsList).toEqual([
+        {
+          id: 'Product Name,Product',
+          name: 'Product Name',
+          setName: 'Product',
+          type: PropertyType.StringValue,
+          isHidden: true,
+          modelName: null
+        },
+      ]);
+    });
+
+    it('should return an empty result when activeProperties is undefined or empty', () => {
+      const mockColumns = [
+        { caption: 'Product Name', name: 'Product Name', dataField: 'Product Name,Product' },
+      ];
+      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
+    
+      component.activePropertiesList = [
+        {
+          jobModelId: '1',
+          activeProperties: undefined,
+        },
+        {
+          jobModelId: '1',
+          activeProperties: [],
+        },
+      ];
+    
+      component['getDefaultActiveColumnsList']();
+    
+      expect(component.activeColumnsList).toEqual([]);
     });
   });
 

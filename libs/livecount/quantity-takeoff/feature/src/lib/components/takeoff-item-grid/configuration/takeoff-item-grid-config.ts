@@ -34,7 +34,7 @@ export class TakeoffItemGridConfig {
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
-  private active3DPropertiesList: activePropertiesInfo[] = [];;
+  private active3DPropertiesList: activePropertiesInfo[] = [];
 
   activePropertiesList(value: activePropertiesInfo[]) {
     this.active3DPropertiesList = value || [];
@@ -79,25 +79,24 @@ export class TakeoffItemGridConfig {
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
-    console.log(this.options);
     const userId = await firstValueFrom(this.stateService.userId$);
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
   }
 
   getGridColumns() {
-    let active3DProperties = [];
-    if (this.active3DPropertiesList && Array.isArray(this.active3DPropertiesList)) {
-      this.active3DPropertiesList.forEach(propInfoItem => {
-        if (propInfoItem && propInfoItem.activeProperties && Array.isArray(propInfoItem.activeProperties)) {
-          const properties = propInfoItem.activeProperties.map(property => {
-            return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(
-              `${property.propertyName},${property.pSetName}`
-            );
-          });
-          active3DProperties = [...active3DProperties, ...properties];
-        }
-      });
-    } 
+    const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
+      if (propItem?.activeProperties?.length) {
+        return [
+          ...result,
+          ...propItem.activeProperties.map((prop) =>
+            this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(
+              `${prop.propertyName},${prop.pSetName}`
+            )
+          ),
+        ];
+      }
+      return result;
+    }, []);
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,

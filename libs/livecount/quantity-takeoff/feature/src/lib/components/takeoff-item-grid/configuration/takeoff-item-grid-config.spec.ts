@@ -79,11 +79,26 @@ describe('TakeoffItemGridConfig', () => {
       expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
     });
   
-    it('should set active3DPropertiesList to empty array when null is provided', () => {
+    it('should not call getPropertiesColumnConfigurations when activeProperties is undefined or empty', () => {
       const service = TestBed.inject(TakeoffItemGridConfig);
-      service.activePropertiesList(null as any);
-  
-      expect((service as any).active3DPropertiesList).toEqual([]);
+      service['active3DPropertiesList'] = [
+        {
+          jobModelId: '1',
+          activeProperties: undefined,
+        },
+        {
+          jobModelId: '1',
+          activeProperties: [],
+        },
+      ];
+      const getPropertiesColumnConfigurationsSpy = jest.spyOn(
+        service['takeoffItemGridColumnDefinition'],
+        'getPropertiesColumnConfigurations'
+      );
+    
+      service.getGridColumns();
+    
+      expect(getPropertiesColumnConfigurationsSpy).not.toHaveBeenCalled();
     });
   });
 
