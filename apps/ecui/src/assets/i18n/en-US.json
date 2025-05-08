@@ -1334,6 +1334,10 @@
       "projectSizePlaceholder": "Optional",
       "untitled": "Estimate"
     },
+    "cannotMoveEstimate": {
+      "title": "Cannot move this Estimate",
+      "noProjects": "There are no Projects available to move to"
+    },    
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
       "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
@@ -1953,6 +1957,7 @@
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",
+    "projects": "Failed to get the list of projects",
     "projectDetatils": "Failed to get the project details"
   },
   "customer": {
