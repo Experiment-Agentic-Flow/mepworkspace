@@ -1,4 +1,4 @@
-@import '../closeout-devextreme-overrides/closeout-overrides.scss';
+@use '../closeout-devextreme-overrides/closeout-overrides.scss' as *;
 
 :host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
     text-align: left !important;

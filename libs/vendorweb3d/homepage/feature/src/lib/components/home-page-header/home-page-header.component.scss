@@ -1,5 +1,5 @@
-@import 'trimbleThemes/theme.scss';
-@import 'ferguson-colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 
 .home-page-header {
   height: 280px;

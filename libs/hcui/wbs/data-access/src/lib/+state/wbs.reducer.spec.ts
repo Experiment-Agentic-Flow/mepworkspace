@@ -387,15 +387,29 @@ describe('Wbs Reducer', () => {
   });
 
   describe('bulkUpdateNodesSuccess', () => {
-    it('bulkUpdateNodesSuccess action should set activeNodes, deletedNodes and isWbsUpdateInProgress to false in state ', () => {
+    it('bulkUpdateNodesSuccess action should update activeNodes, deletedNodes, suggestedTags and set isWbsUpdateInProgress to false in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
+        {
+          id: '11',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
+          deleted: false,
+        },
         {
           id: '12',
           forestId: forestId,
           treeId: treeId,
           nodeName: 'Level 1',
+          deleted: true,
+        },
+        {
+          id: '3',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
           deleted: true,
         },
         {
@@ -409,6 +423,13 @@ describe('Wbs Reducer', () => {
       ];
 
       const oldActiveNodes: WbsNode[] = [
+        {
+          id: '3',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
+          deleted: false,
+        },
         {
           id: '2',
           forestId: forestId,
@@ -435,14 +456,32 @@ describe('Wbs Reducer', () => {
           deleted: true,
         },
       ];
-
-      const expectedActivatedNodes: WbsNode[] = [...oldActiveNodes];
-      const expectedDeletedNodes: WbsNode[] = [...oldDeletedNodes, nodesToUpdate[0]];
+      const initialSuggestedTags = [
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+        {
+          id: '3',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
+          deleted: false,
+        },
+      ];
+      const expectedActivatedNodes: WbsNode[] = [oldActiveNodes[1], nodesToUpdate[0], oldActiveNodes[2]];
+      const expectedDeletedNodes: WbsNode[] = [...oldDeletedNodes, nodesToUpdate[1], nodesToUpdate[2]];
+      const expectedSuggestedTags: WbsNode[] = [initialSuggestedTags[0]];
 
       const initialState: WbsState = <any>{
         activeNodes: oldActiveNodes,
         deletedNodes: oldDeletedNodes,
         defaultNodeCopies: [],
+        suggestedTags: initialSuggestedTags,
       };
       const action = WbsActions.bulkUpdateNodesSuccess({
         nodes: nodesToUpdate,
@@ -456,6 +495,7 @@ describe('Wbs Reducer', () => {
       expect(newState.activeNodes).toEqual(expectedActivatedNodes);
       expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
       expect(newState.isWbsUpdateInProgress).toEqual(false);
+      expect(newState.suggestedTags).toEqual(expectedSuggestedTags);
     });
 
     it('bulkUpdateNodesSuccess action should set defaultNodeCopies and isWbsUpdateInProgress to false in state ', () => {
@@ -515,10 +555,17 @@ describe('Wbs Reducer', () => {
   });
 
   describe('bulkUpdateDefaultNodesSuccess', () => {
-    it('bulkUpdateDefaultNodesSuccess action should set activeNodes, deletedNodes and isWbsUpdateInProgress to false in state ', () => {
+    it('bulkUpdateDefaultNodesSuccess action should update activeNodes, deletedNodes, suggestedTags and set isWbsUpdateInProgress to false in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
+        {
+          id: '3',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
+          deleted: true,
+        },
         {
           id: '12',
           forestId: forestId,
@@ -537,6 +584,13 @@ describe('Wbs Reducer', () => {
       ];
 
       const oldActiveNodes: WbsNode[] = [
+        {
+          id: '3',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
+          deleted: false,
+        },
         {
           id: '2',
           forestId: forestId,
@@ -563,14 +617,24 @@ describe('Wbs Reducer', () => {
           deleted: true,
         },
       ];
-
-      const expectedActivatedNodes: WbsNode[] = [...oldActiveNodes];
-      const expectedDeletedNodes: WbsNode[] = [...oldDeletedNodes, nodesToUpdate[0]];
+      const initialSuggestedTags = [
+        {
+          id: '3',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 3',
+          deleted: false,
+        },
+      ];
+      const expectedActivatedNodes: WbsNode[] = [oldActiveNodes[1], nodesToUpdate[2]];
+      const expectedDeletedNodes: WbsNode[] = [...oldDeletedNodes, nodesToUpdate[0], nodesToUpdate[1]];
+      const expectedSuggestedTags: WbsNode[] = [];
 
       const initialState: WbsState = <any>{
         activeNodes: oldActiveNodes,
         deletedNodes: oldDeletedNodes,
         defaultNodeCopies: [],
+        suggestedTags: initialSuggestedTags,
       };
       const action = WbsActions.bulkUpdateDefaultNodesSuccess({
         nodes: nodesToUpdate,
@@ -581,6 +645,7 @@ describe('Wbs Reducer', () => {
       expect(newState.activeNodes).toEqual(expectedActivatedNodes);
       expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
       expect(newState.isWbsUpdateInProgress).toEqual(false);
+      expect(newState.suggestedTags).toEqual(expectedSuggestedTags);
     });
 
     it('bulkUpdateDefaultNodesSuccess action should set defaultNodeCopies and isWbsUpdateInProgress to false in state ', () => {

@@ -122,17 +122,24 @@ namespace hcui_e2e.Helpers.Typicals
         _typicalsPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
     }
-    public void EditTypical(int typicalIndex, int lineItemIndex, int noOfItemToDelete,EstimateLineItemData typicalsData, string wbsCategory,string wbsTag,bool deleteItem = true)
+    public void EditTypical(int typicalIndex, List<int> listOfItemIndex, EstimateLineItemData typicalsData, string wbsCategory,string wbsTag,bool deleteItem = true)
     {
       SelectTypicalAndOpenEditTypicalDialog(typicalIndex);
-      _typicalsPage.EditTypicalName(typicalsData.TypicalName);
+      if (!string.IsNullOrEmpty(typicalsData.TypicalName))
+      {
+        _typicalsPage.EditTypicalName(typicalsData.TypicalName);
+      }
+      _waitHelper.PowerNap("medium");
       _typicalsPage.SelectWBSCategory(wbsCategory);
       _typicalsPage.WaitForWbsGridToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
+      if (!string.IsNullOrEmpty(typicalsData.Quantity))
+      {
+        _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
+      }
       if (deleteItem)
       {
-        DeleteItemFromTypicalItemsGrid(lineItemIndex, noOfItemToDelete);
+        DeleteItemsFromTypicalItemsGridByIndex(listOfItemIndex);
       }
       _typicalsPage.ClickSaveTypicalButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
@@ -208,6 +215,12 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+
+    public void DeleteItemsFromTypicalItemsGridByIndex(List<int> listOfItemIndex)
+    {
+      _typicalsPage.ClickOnMultipleLineItemByIndex(listOfItemIndex);
+      _typicalsPage.ClickOnDeleteIcon();
     }
   }
 }

@@ -40,6 +40,7 @@
       [(ngModel)]="textInput.ngModelValue"
       [maxlength]="maxLength"
       [placeholder]="placeHolder"
+      [attr.data-test-field]="dataTestField"
       [disabled]="disabled || staticText"
       [title]="title"
       [readonly]="isReadOnly"

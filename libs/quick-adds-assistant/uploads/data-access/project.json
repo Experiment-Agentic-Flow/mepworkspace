@@ -1,0 +1,32 @@
+{
+  "name": "quick-adds-assistant-uploads-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/quick-adds-assistant/uploads/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:quick-adds-assistant", "type:data-access"],
+  "projectType": "library",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/quick-adds-assistant/uploads/data-access/**/*.ts",
+          "libs/quick-adds-assistant/uploads/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/quick-adds-assistant/uploads/data-access/jest.config.ts",
+        "tsConfig": "libs/quick-adds-assistant/uploads/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/quick-adds-assistant-uploads-data-access"]
+    }
+  }
+}

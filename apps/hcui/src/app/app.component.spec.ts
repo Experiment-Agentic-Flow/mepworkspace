@@ -28,6 +28,8 @@ import { environment } from '../environments/environment';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
+import { Storage } from './+state/app.reducer';
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
@@ -286,6 +288,36 @@ describe('AppComponent', () => {
       const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket').mockImplementation(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
+    });
+  });
+  
+  describe('Window storage event listener', () => {
+    it('should dispatch Storage action when event key is not WBS_FEATURE_KEY or URL is not /primary-drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const event = new StorageEvent('storage', {
+        key: 'someKey',
+        url: 'http://example.com/some-path',
+      });
+
+      window.dispatchEvent(event);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new Storage('someKey'));
+    });
+
+    it('should not dispatch Storage action when event key is WBS_FEATURE_KEY and URL is /primary-drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const event = new StorageEvent('storage', {
+        key: WBS_FEATURE_KEY,
+        url: 'http://example.com/primary-drawing',
+      });
+
+      window.dispatchEvent(event);
+
+      expect(dispatchSpy).not.toHaveBeenCalled();
     });
   });
 });

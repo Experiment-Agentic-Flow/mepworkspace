@@ -1,5 +1,4 @@
-@import 'trimbleThemes/theme.scss';
-@import 'trimbleStyles/colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .top-spacing{
   margin-top: 16px;

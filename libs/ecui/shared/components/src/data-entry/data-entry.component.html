@@ -3,6 +3,7 @@
   <text-input
     id="{{id}}"
     [textInput]="logic.textInputLogic"
+    [dataTestField]="logic.dataEntryInfo.dataTestField"
     [alwaysShowLabel]="logic.alwaysShowLabel"
     [disabled]="disabled"
     [isReadOnly]="isReadOnly"
@@ -30,6 +31,7 @@
     <auto-complete
       id="{{id}}"
       [textInput]="logic.textInputLogic"
+      [dataTestField]="logic.dataEntryInfo.dataTestField"
       [disabled]="disabled"
       [includeMagicLabel]="logic.includeMagicLabel"
       [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
@@ -67,6 +69,7 @@
   <div [ngClass]="'combo-box-no-border'">
     <bs-combo-box
       [id]="id"
+      [dataTestField]="logic.dataEntryInfo.dataTestField"
       fontSize="14px"
       [placeholder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
       [disabled]="disabled"
@@ -107,6 +110,7 @@
     ></input-label>
     <bs-check-box-combo-box
       id="{{id}}"
+      [dataTestField]="logic.dataEntryInfo.dataTestField"
       [isSvgIcon]="false"
       icon="arrow_drop_down"
       iconSize="24px"
@@ -136,6 +140,7 @@
 <div *ngIf="isCustomCheckBox" [style.width]="logic.width" style="text-align: center; padding-left: 19px">
   <custom-checkbox
     id="{{id}}"
+    [dataTestField]="logic.dataEntryInfo.dataTestField"
     [checked]="logic.isCustomCheckBoxChecked"
     (onCheckbox)="logic.onCustomCheckbox()"
     [disabled]="disabled"
@@ -145,6 +150,7 @@
 
 <div *ngIf="isButton" class="flex-row d-flex align-self-end" [style.width]="logic.width" style="padding-top: 22px; padding-left: 5px;">
   <primary-button
+    [dataTestField]="logic.dataEntryInfo.dataTestField"
     [text]="logic.label"
     [title]="logic.label"
     (onButton)="logic.onButtonClick()"

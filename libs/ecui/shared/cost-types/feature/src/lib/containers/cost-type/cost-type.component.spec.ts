@@ -13,7 +13,8 @@ import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostCategory, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   SnackbarService,
   TextInputComponent,

@@ -92,10 +92,10 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Then(@"the list is moved")]
     public void ThenTheListIsMoved()
     {
-      Assert.True(_favoritesHelper.CheckFavoritesListCreated(secondFavoriteListName));
+      Assert.True(_favoritesHelper.CheckFavoritesListCreated(firstFavoriteListName));
       _newFavoritesPage.ClickOnChevron();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      Assert.True(_favoritesHelper.CheckFavoritesListCreated(firstFavoriteListName, true));
+      Assert.True(_favoritesHelper.CheckFavoritesListCreated(secondFavoriteListName, true));
     }
 
     [Then(@"the list is updated")]

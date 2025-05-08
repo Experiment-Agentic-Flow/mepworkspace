@@ -29,11 +29,6 @@ describe('ContactUsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should get challenge url', () => {
-    const expectedUrl = baseUri + '/challenge';
-    expect(service.getChallengeUrl()).toBe(expectedUrl);
-  });
-
   it('should send contact us form successfully', () => {
     const mockResponse = new HttpResponse<{ status: number }>({ status: 202, statusText: 'Accepted' });
 

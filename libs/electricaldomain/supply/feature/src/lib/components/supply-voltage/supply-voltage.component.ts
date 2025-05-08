@@ -11,7 +11,7 @@ import { NumberOptions } from "../../../../../../common/data-access/src/lib/comm
 @Component({
   selector: 'mep-supply-voltage',
   templateUrl: './supply-voltage.component.html',
-  styleUrls: ['./supply-voltage.component.scss', '../../../../../../common/styles/common.modus.scss'],
+  styleUrls: ['./supply-voltage.component.scss'],
   standalone: true,
   imports: [CommonModule, FormsModule, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

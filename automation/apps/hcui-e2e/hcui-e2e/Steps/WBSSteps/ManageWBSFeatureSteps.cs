@@ -34,7 +34,7 @@ namespace hcui_e2e.Steps.WBSSteps
     [Given(@"the estimator creates a new tag, (.*), if it does not exists, in manage wbs slider")]
     public void GivenTheEstimatorAddANewTagInManageWbsSlider(string wbsTag)
     {
-      _wbsHelper.SetWBSTag(wbsTag);
+      _wbsHelper.SetWBSTag(wbsTag, null);
     }
 
     [Given(@"the estimator choose to create a Custom Item")]

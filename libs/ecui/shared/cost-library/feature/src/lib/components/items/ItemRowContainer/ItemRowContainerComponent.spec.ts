@@ -10,7 +10,8 @@ import { ItemRowContainerComponent } from './ItemRowContainerComponent';
 import { ItemRow, Item, ItemUpdate, GrandCostItem, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { LibraryData as LibraryDataVM, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   Item as ItemVM,
   CostLibraryItemService
