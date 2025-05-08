@@ -468,7 +468,6 @@ export default class ActiveCanvas {
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
 
-  static subJobId: string;
   static industry: string;
 
   static manualAlignStep: ManualAlignStep = null;

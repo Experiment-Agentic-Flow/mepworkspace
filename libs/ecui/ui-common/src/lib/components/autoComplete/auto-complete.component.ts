@@ -18,7 +18,7 @@ import { TextInputComponent } from "../textinput/textinput.component";
     styleUrls: ['../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css'],
   standalone: false
 })
-export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
+export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {  
     @Input() searchProvider: SearchProvider;
     @Input() textInput: TextInputLogic;
     @Input() maxLength: number;
@@ -69,6 +69,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() isReadOnly = false;
     @Input() isReadOnlyCell = false;
     @Input() items: any[];
+    @Input() dataTestField: string;
 
     dropdownFocused = false;
     isSelected = false;

@@ -200,7 +200,7 @@ export class EstimateLineItemService {
     }));
 
     return this.httpClient.post<boolean>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate-items`,
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`,
       { duplicateLineItems, estimateId }
     );
   }

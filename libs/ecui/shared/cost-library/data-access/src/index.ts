@@ -36,7 +36,6 @@ export * from './lib/models/viewmodel/assembly-member';
 export * from './lib/models/viewmodel/assembly-member-item';
 export * from './lib/models/viewmodel/assemblyToggleItem';
 export * from './lib/models/viewmodel/duplicateImage';
-export * from './lib/config/cost-library.config';
 export * from './lib/services/costcenter.service';
 export * from './lib/services/costlibrarywithcostcenter-resolve.service';
 export * from './lib/models/browserlist-item';

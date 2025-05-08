@@ -5,10 +5,12 @@ import { ReplaySubject } from 'rxjs';
 import { QuickAddsAssistantUploadsFacade } from './uploads.facade';
 import { UploadsPartialState } from './uploads.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
+import * as UploadsActions from './uploads.actions';
 
 describe('UploadsFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<UploadsPartialState>;
+  let uploadsFacade: QuickAddsAssistantUploadsFacade;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -17,7 +19,9 @@ describe('UploadsFacade', () => {
       providers: [QuickAddsAssistantUploadsFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
 
+    uploadsFacade = TestBed.inject(QuickAddsAssistantUploadsFacade);
     store = TestBed.inject(Store) as MockStore<UploadsPartialState>;
+    jest.spyOn(store, 'dispatch');
   });
 
   afterEach(() => {
@@ -27,5 +31,11 @@ describe('UploadsFacade', () => {
   it('should be created', () => {
     const uploadsFacade = TestBed.inject(QuickAddsAssistantUploadsFacade);
     expect(uploadsFacade).toBeTruthy();
+  });
+
+  it('should dispatch uploadCSVFile action', () => {
+    const fileName = 'test';
+    uploadsFacade.uploadCSVFile(fileName);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadCSVFile({ fileName }));
   });
 });
