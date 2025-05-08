@@ -223,7 +223,17 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextNoDrawingsMessage() => ActionsHelper.ReturnText(_byNoDrawingsMessage);
 
-    public string ReturnTextStatusComboBox() => ActionsHelper.ReturnText(_byNonActivatedStatusComboBox);
+    public string ReturnTextStatusComboBox()
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byNonActivatedStatusComboBox);
+      }
+      catch (System.Exception)
+      {
+        return ActionsHelper.ReturnText(_byNonActivatedStatusComboBox);
+      }
+    }
 
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
 
