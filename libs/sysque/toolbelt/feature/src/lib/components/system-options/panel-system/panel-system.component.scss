@@ -1,4 +1,4 @@
-@import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+@use '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 .button.style-borderless {
     background-color: var(--modus-btn-text-primary-bg, transparent);
     color: rgba(0, 0, 0, 0.90) !important;

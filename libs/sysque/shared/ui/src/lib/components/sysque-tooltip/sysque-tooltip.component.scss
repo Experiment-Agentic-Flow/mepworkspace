@@ -1,4 +1,4 @@
-@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+@use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 ::ng-deep .dx-overlay-content {
   background-color: #ffffff !important;

@@ -1,12 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FilterItemComponent } from './filter-item.component';
-import { DxSelectBoxModule, DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
+import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import {
   DEFAULT_FILTER_VALUE,
   FILTER_DATA_ADAPTED_MOCK,
   FILTER_INITIAL_STATE,
 } from '@hcworkspace/vendorweb3d/search/model';
-import { MockModule } from 'ng-mocks';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -33,7 +32,6 @@ describe('FilterItemComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [FilterItemComponent],
-      imports: [MockModule(DxSelectBoxModule)],
       providers: [
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         { provide: QueryParamsService, useValue: mockQueryParamsService },

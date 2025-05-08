@@ -1,0 +1,15 @@
+.upload-csv-button {
+  width: 190px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+
+  img {
+    margin-right: 8px;
+  }
+
+  .upload-csv-button-text {
+    font-size: 16px;
+  }
+}

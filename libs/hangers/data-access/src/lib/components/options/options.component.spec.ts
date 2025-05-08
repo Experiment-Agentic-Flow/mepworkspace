@@ -111,17 +111,17 @@ describe('OptionsComponent', () => {
 
   it('should dispatch UpdateEqualDistance', () => {
     const spyDispatch = jest.spyOn(store, 'dispatch');
-
+  
     const e = {
       value: true
     };
     component.updateEqualDistance(e);
-
+  
     const actionArgs = spyDispatch.mock.calls[0][0];
-
-    expect(actionArgs.type).toEqual(initializeActions.UpdateEqualDistance.type);
-    expect(actionArgs['useEqualDistance']).toEqual(true);
-  });
+    const expectedAction = initializeActions.UpdateEqualDistance({ useEqualDistance: true });
+  
+    expect(actionArgs).toEqual(expectedAction);
+  });  
 
   it('should dispatch updateDistanceFromFitting', () => {
     const spyDispatch = jest.spyOn(store, 'dispatch');
@@ -132,8 +132,8 @@ describe('OptionsComponent', () => {
     component.updateDistanceFromFitting(e);
 
     const actionArgs = spyDispatch.mock.calls[0][0];
+    const expectedAction = initializeActions.UpdateDistanceFromFitting({ distance: 123 });
 
-    expect(actionArgs.type).toEqual(initializeActions.UpdateDistanceFromFitting.type);
-    expect(actionArgs['distance']).toEqual(123);
+    expect(actionArgs).toEqual(expectedAction);
   });
 });

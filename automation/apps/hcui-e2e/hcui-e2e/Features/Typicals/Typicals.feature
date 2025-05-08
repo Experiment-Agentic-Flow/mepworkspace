@@ -83,6 +83,7 @@ Scenario:Delete Typicals
   And the estimator creates a typical in an estimate
   When the estimator deletes a typical
   Then deleted typical should not be displayed in audit trail grid
+  And deleted item not exist in estimate items grid
 
 Examples:
   | regionIndustry |
@@ -228,6 +229,18 @@ Scenario:Change values of typical line items in Summary page
   Then the price in audit trail should be updated after changing the values in Summary page
   And the price in Typical dialog should be updated after changing the values in Summary page
  
+  Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario: Edit estimate items of typicals in Estimate items tab
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical in an estimate
+  When the estimator edits typicals estimate item in Estimate items tab
+  Then the typicals estimate item values should be updated in Typical dialog
+  And the edited typical estimate item values should be updated in Audit trail grid
+  And the typicals estimate item values should be updated in Summary grid
+
   Examples:
   | regionIndustry |
   | USPro          |

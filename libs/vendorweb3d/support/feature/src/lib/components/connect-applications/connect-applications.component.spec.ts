@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectApplicationsComponent } from './connect-applications.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { MockModule, MockService } from 'ng-mocks';
-import { DxDropDownBoxModule } from 'devextreme-angular';
+import { MockService } from 'ng-mocks';
 import { ConnectApplicationService } from '../../services/connect-applications/connect-applications.service';
 import { of } from 'rxjs';
 import { CONNECT_APPLICATION_MOCK, ConnectAppTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
@@ -27,7 +26,6 @@ describe('ConnectApplicationsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConnectApplicationsComponent, MepSpinnerStubDirective],
-      imports: [MockModule(DxDropDownBoxModule)],
       providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

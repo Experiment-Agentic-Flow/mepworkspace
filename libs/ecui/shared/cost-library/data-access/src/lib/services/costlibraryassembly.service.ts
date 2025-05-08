@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { Observable } from 'rxjs';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { AssemblyDto } from '../models/assembly';
 
 @Injectable({

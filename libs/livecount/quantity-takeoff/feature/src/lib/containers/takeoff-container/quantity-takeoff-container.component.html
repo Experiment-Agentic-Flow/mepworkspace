@@ -8,18 +8,18 @@
   >
     <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
       <mep-main-graphical-takeoff
-        *ngIf="!show3DViewer"
+        *ngIf="!show3DView"
         [hasBottomPanel]="true"
         [takeoffIdToSelect]="selectedTakeoffId$"
-        (canvasCallback)="onCanvasCallback($event)"
       >
       </mep-main-graphical-takeoff>
-      <div id="connectViewer" *ngIf="show3DViewer">
-        <connect-viewer> </connect-viewer>
+      <div id="connectViewer" *ngIf="show3DView">
+        <connect-viewer></connect-viewer>
         <div [hidden]="!showIframeHider" class="iframe-hider"></div>
       </div>
     </as-split-area>
     <as-split-area
+      *ngIf="showBottomPanel$ | async"
       id="takeoffBottomPanelSplit"
       [size]="bottomPanelSplitSize"
       [minSize]="defaultBottomPanelSplit"
@@ -28,8 +28,8 @@
       <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
         <div class="bottom-panel-container">
           <mep-quantity-takeoff-manager-overview
-            (on3DViewerToggleChange)="toShow3DViewer($event)"
             (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"
+            [resizedGridHeight] = "newGridHeight"
           ></mep-quantity-takeoff-manager-overview>
         </div>
       </div>

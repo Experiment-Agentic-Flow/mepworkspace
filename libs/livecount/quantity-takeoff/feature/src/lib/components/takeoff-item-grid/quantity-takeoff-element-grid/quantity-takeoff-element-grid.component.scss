@@ -1,5 +1,5 @@
-@import 'trimbleThemes/core/colors-legacy.scss';
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/core/colors-legacy.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
 
 :host #takeoff-item-element-container {
   height: 100%;

@@ -18,7 +18,7 @@ import { TextInputComponent } from "../textinput/textinput.component";
     styleUrls: ['../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css'],
   standalone: false
 })
-export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
+export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {  
     @Input() searchProvider: SearchProvider;
     @Input() textInput: TextInputLogic;
     @Input() maxLength: number;
@@ -69,6 +69,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() isReadOnly = false;
     @Input() isReadOnlyCell = false;
     @Input() items: any[];
+    @Input() dataTestField: string;
     @Input() dropListSelectedIndex = 0;
 
     dropdownFocused = false;
@@ -245,39 +246,42 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
         this.textInput.focused = false;
 
-        if (!this.usedByFlexGrid)
-            {
-                //Due to 3063 made this changes...not emiting editingcomplete here
-                setTimeout(() => {
-                    if (!this.textInput.focused && !this.dropdownFocused) {
-                        const dropdown = document.getElementById(this.id + "DropDown");
-                       if (dropdown && dropdown.classList.contains('show'))
-                          dropdown.classList.remove('show');
-                    }
-                }, 500);
-                // Commenting the below line for MEPTW-3619
-                // this.suggestionEntered.emit(this.id);
-
-                this.textInput.errorCode = '';
-                if (this.fieldNameOfSuggestions1 && this.textInput.hasValue && this.items && this.items.length) {
-                    const value = this.textInput.value.toLowerCase();
-                    const found = this.items.find(i => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
-                    if (!found)
-                        this.textInput.errorCode = 'noMatchesFound';
-                } else if (this.textInput.hasValue) {
-                  const value = this.searchProvider.getEnteredValue(this.textInput.value);
-                  if (!value && !this.turnOffError && this.textInput.hasChanges) {
-                    
-                    const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
-                    if (!option){
-                      this.textInput.errorCode = 'noMatchesFound';
-                    }
-                    
-                  }
-                  
+        if (!this.usedByFlexGrid) {
+            //Due to 3063 made this changes...not emiting editingcomplete here
+            setTimeout(() => {
+                if (!this.textInput.focused && !this.dropdownFocused) {
+                    const dropdown = document.getElementById(this.id + "DropDown");
+                    if (dropdown && dropdown.classList.contains('show'))
+                        dropdown.classList.remove('show');
                 }
+            }, 500);
+            // Commenting the below line for MEPTW-3619
+            // this.suggestionEntered.emit(this.id);
+
+            this.textInput.errorCode = '';
+            if (this.fieldNameOfSuggestions1 && this.textInput.hasValue && this.items && this.items.length) {
+                const value = this.textInput.value.toLowerCase();
+                const found = this.items.find(i => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
+                if (!found)
+                    this.textInput.errorCode = 'noMatchesFound';
+            } else if (this.textInput.hasValue) {
+                const value = this.searchProvider.getEnteredValue(this.textInput.value);
+                if (!value && !this.turnOffError && this.textInput.hasChanges) {
+                
+                const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
+                if (!option){
+                    this.textInput.errorCode = 'noMatchesFound';
+                }
+                
+                }
+                
             }
-        
+        }
+        else { //usedByFlexGrid 
+            if (!this.textInput.errorCode) {
+                this.enterSuggestion();
+            }
+        }
 
         //this.hideDropdown();
 
@@ -549,7 +553,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     textInputClick() {
-        this.tabPressed = false
+        this.tabPressed = false;
         this.showDropdown();
         this.clickOnEnter = true;
     }

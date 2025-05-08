@@ -8,7 +8,8 @@ import { Store } from '@ngrx/store';
 import { of, throwError } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CostLibraryConfig, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   SnackbarService,
   TextInputComponent,

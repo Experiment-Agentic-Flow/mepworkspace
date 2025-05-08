@@ -14,6 +14,9 @@ import {
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { EstimatesConfig, SharedEstimatesDataAccessModule } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
+// Ensure the file exists or update the path to the correct location
+import { mepEmailConfig } from './module-configs/mep-email.config'; // Verify this file exists
 import {
   StateService as EcuiSharedEstimatesStateServiceInterface,
   SharedEstimatesFeatureModule,
@@ -219,6 +222,10 @@ const env = browserWindow['__environment'] || {};
       }),
     },
     {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
+    },
+    {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
@@ -330,8 +337,8 @@ const env = browserWindow['__environment'] || {};
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
         strictStateSerializability: false,
         strictActionSerializability: false,
       },

@@ -21,7 +21,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     private By _byLinkAnnotationIcon = By.Id("annotationIcon");
     private By _byLinkItemFromAnnotationIcon = By.Id("link");
     private By _byRedUnlinkedBadge = By.CssSelector(".annotation-badge.unlinked-item");
-    private By _byTotalValue = By.CssSelector(".annotation-details .annotation-detail-value");
+    private By _byTotalValue = By.CssSelector("#annotation-content .annotation-detail-value");
     private By _byUnlinkItemFromAnnotationIcon = By.Id("unlink");
 
     #endregion By Locator

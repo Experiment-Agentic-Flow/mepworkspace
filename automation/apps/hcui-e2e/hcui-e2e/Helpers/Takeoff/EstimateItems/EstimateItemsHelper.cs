@@ -92,7 +92,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
 
       if (companyWBS)
       {
-        _wbsHelper.SetWBSTag(wbsTag, estimateItemData);
+        _wbsHelper.SetWBSTag(wbsTag, estimateItemData, true);
       }
       _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
       _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);

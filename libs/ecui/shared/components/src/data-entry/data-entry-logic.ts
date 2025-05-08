@@ -490,6 +490,7 @@ export class DataEntryLogic {
 export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     fieldName: string;
     fieldDisplayName: string;
+    dataTestField?: string = "";
     dataType: DataType;
     align: AlignText;
     width: any;

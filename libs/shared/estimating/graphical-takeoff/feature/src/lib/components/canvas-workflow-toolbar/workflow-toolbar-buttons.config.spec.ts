@@ -88,7 +88,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
   }
 
   describe('annotationDetails', () => {
-    it('should toggle drawingCompare mode when clicked', () => {
+    it('should toggle annotation details panel when clicked', () => {
       config().annotationDetails.onClick();
 
       expect(annotationsApi.toggleAnnotationDetailsPanel).toHaveBeenCalled();
@@ -108,7 +108,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
         description2: 'disabled',
       },
     ].forEach((data) => {
-      it(`should ${data.description1} when drawing compare mode is ${data.description2}`, async () => {
+      it(`should ${data.description1} when annotation details panel is ${data.description2}`, async () => {
         jest
           .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
           .mockImplementation(signal(data.rightCanvasPanelData as RightCanvasPanelData));
@@ -117,13 +117,69 @@ describe('WorkflowToolbarButtonsConfig', () => {
       });
     });
 
-    it('should not be disabled', async () => {
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true, activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
       expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeFalse();
     });
 
     it('should have the correct tooltip', async () => {
       expect(await firstValueFrom(config().annotationDetails.tooltipText$)).toBe(
-        'sharedAnnotations.sidebar.annotationDetails'
+        'sharedAnnotations.annotationDetails.annotationDetails'
       );
     });
 
@@ -160,8 +216,8 @@ describe('WorkflowToolbarButtonsConfig', () => {
       });
     });
 
-    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
 
       expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
@@ -244,8 +300,8 @@ describe('WorkflowToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.renameCurrentDrawing).toHaveBeenCalled();
     });
 
-    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
 
       expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
     });

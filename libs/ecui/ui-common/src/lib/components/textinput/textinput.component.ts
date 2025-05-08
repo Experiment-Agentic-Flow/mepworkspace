@@ -26,6 +26,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: true }) input: ElementRef;
 
   @Input() id: string;
+  @Input() dataTestField:string;
   // TODO: Wrap A6's FormControl inside TIL
   @Input() textInput: TextInputLogic;
   @Input() placeHolder: string;

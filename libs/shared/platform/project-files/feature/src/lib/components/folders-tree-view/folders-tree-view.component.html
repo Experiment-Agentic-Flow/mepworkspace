@@ -1,6 +1,7 @@
 <dx-tree-view
   width="auto"
   [items]="filesOrFolders"
+  [selectByClick]="!showCheckboxes"
   scrollDirection="both"
   [showCheckBoxesMode]="showCheckboxes ? 'normal' : 'none'"
   [selectionMode]="showCheckboxes ? 'multiple' : 'single'"

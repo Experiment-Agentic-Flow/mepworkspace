@@ -7,10 +7,11 @@ import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
-    const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
 
@@ -27,7 +28,7 @@ describe('ColumnFactory', () => {
         }),
       ],
       providers: [
-        ColumnFactory, 
+        ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
@@ -46,29 +47,38 @@ describe('ColumnFactory', () => {
     {
       dataField: 'size',
       caption: 'c',
+      customFilterKey: 'componentName',
     },
     {
       dataField: 'itemType',
       caption: 'd',
+      customFilterKey: 'productType', 
     },
     {
       dataField: 'manufacturerName',
       caption: 'e',
       customFilterKey: 'manufacturerName'
     },
-    { dataField: 'material', caption: 'material' },
-    { dataField: 'color', caption: 'color' },
-    { dataField: 'finish', caption: 'finish' },
+    { 
+      dataField: 'material', 
+      caption: 'material',
+      customFilterKey: 'material',  
+    },
+    { 
+      dataField: 'color', 
+      caption: 'color',
+      customFilterKey: 'color', 
+    },
+    { 
+      dataField: 'finish', 
+      caption: 'finish',
+      customFilterKey: 'finish', 
+    },
     {
       dataField: 'unitPrice',
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
       caption: 'e',
-    },
-    {
-      dataField: 'laborHours',
-      cellTemplate: 'precisionThreeCell',
-      caption: 'f',
     },
     {
       dataField: 'priceQuantity',
@@ -99,23 +109,72 @@ describe('ColumnFactory', () => {
     });
   });
 
-  it(`should allow filtering on the manufacturer column if TruEst_DEV_FilterTopazResults is enabled`, () => {
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_FilterTopazResults') {
-        return signal(true);
-      }   
-      return signal(false);   
-    });
+  it('should check the customCellTemplate definition for laborHours column', () => {
     const subject = TestBed.inject(ColumnFactory);
     let columns: MEPColumnOptions[];
-
-    // Act
     subject.getColumns().subscribe((result) => (columns = result));
-    
-    // Assert
-    const manufacturerColumn = columns.find((c) => c.dataField === 'manufacturerName');
-    expect(manufacturerColumn.allowFiltering).toEqual(true);
+
+    const column = columns.filter((c) => c.dataField === 'laborHours');
+    expect(column).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          customCellTemplate: {
+            templateName: 'mepTimeFormattedTooltip',
+            component: TimeFormattedTooltipCellTemplateComponent
+          },
+        })
+      ])
+    );
+  });
+
+  [
+    {
+      dataField: 'size',
+      columnName: 'Size'
+    },
+    {
+      dataField: 'itemType',
+      columnName: 'Installation Type'
+    },
+    {
+      dataField: 'itemType',
+      columnName: 'Installation Type'
+    },
+    {
+      dataField: 'manufacturerName',
+      columnName: 'Manufacturer'
+    },
+    {
+      dataField: 'material',
+      columnName: 'Material'
+    },
+    {
+      dataField: 'color',
+      columnName: 'Color'
+    },
+    {
+      dataField: 'finish',
+      columnName: 'Finish'
+    },
+  ].forEach((expectedColumn) => {
+    it(`should allow filtering on the ${expectedColumn.columnName} column if TruEst_DEV_FilterTopazResults is enabled`, () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_FilterTopazResults') {
+          return signal(true);
+        }
+        return signal(false);
+      });
+      const subject = TestBed.inject(ColumnFactory);
+      let columns: MEPColumnOptions[];
+
+      // Act
+      subject.getColumns().subscribe((result) => (columns = result));
+
+      // Assert
+      const manufacturerColumn = columns.find((c) => c.dataField === expectedColumn.dataField);
+      expect(manufacturerColumn.allowFiltering).toEqual(true);
+    });
   });
 
   it(`should not leave any active translation subscriptions`, () => {
