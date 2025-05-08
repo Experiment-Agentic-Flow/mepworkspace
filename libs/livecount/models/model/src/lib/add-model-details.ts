@@ -27,7 +27,7 @@ export interface PropertyInfo {
   modelName?: string;
 }
 
-export interface activePropertiesInfo {
+export interface ActivePropertiesInfo {
   jobModelId: string;
   activeProperties: PsetDefinition[];
 }

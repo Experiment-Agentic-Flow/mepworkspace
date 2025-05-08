@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom, Subject } from 'rxjs';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { activePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -34,9 +34,9 @@ export class TakeoffItemGridConfig {
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
-  private active3DPropertiesList: activePropertiesInfo[] = [];
+  private active3DPropertiesList: ActivePropertiesInfo[] = [];
 
-  activePropertiesList(value: activePropertiesInfo[]) {
+  activePropertiesList(value: ActivePropertiesInfo[]) {
     this.active3DPropertiesList = value || [];
   }
 
