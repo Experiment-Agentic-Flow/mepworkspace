@@ -52,7 +52,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'blank1',
       dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '15%',
     });
   }
 
@@ -132,7 +132,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'blank2',
       dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '15%',
+      width: '18%',
     });
   }
 
