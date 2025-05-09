@@ -7,6 +7,10 @@ describe('FittingIssueStatusIconPipe', () => {
     pipe = new FittingIssueStatusIconPipe();
   });
 
+  it('should create an instance', () => {
+    expect(pipe).toBeTruthy();
+  });
+
   it('should return correct icon for "Submitted"', () => {
     expect(pipe.transform('Submitted')).toBe('/assets/images/icons/send-colored-icon.svg');
   });

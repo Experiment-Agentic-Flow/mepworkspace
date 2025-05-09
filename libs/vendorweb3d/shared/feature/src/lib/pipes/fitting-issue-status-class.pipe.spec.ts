@@ -7,6 +7,10 @@ describe('FittingIssueStatusClassPipe', () => {
     pipe = new FittingIssueStatusClassPipe();
   });
 
+  it('should create an instance', () => {
+    expect(pipe).toBeTruthy();
+  });
+  
   it('should return "submitted" for status "Submitted"', () => {
     expect(pipe.transform('Submitted')).toBe('submitted');
   });
