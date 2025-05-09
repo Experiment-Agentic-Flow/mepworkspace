@@ -558,10 +558,19 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.SelectContentSource(contentSource);
     }
 
-    public void CommonStepsToTakeoff(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
+    public void CommonStepsToTakeoff(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec", bool takeoffFavoritesAssemblyLibrary = false)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickFirstDataRow();
+
+      if (takeoffFavoritesAssemblyLibrary == false)
+      {
+        _contentSearchPage.ClickFirstDataRow();
+      }
+      else
+      {
+        _contentSearchPage.ClickFirstDataRowMyContent();
+      }
+
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
@@ -1234,7 +1243,7 @@ namespace hcui_e2e.Helpers.Common
       _favoritesHelper.AddItemsToAFavoritesList(searchItem, toastMessageDataList[5], assemblyItem);
     }
 
-    public void NavigateToFavoritesPageAndAddAnItem(EstimateLineItemData searchItem)
+    public void NavigateToFavoritesPageAndAddAnItem(EstimateLineItemData searchItem, bool AssemblyLibrary = false)
     {
       if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
       {
@@ -1243,7 +1252,14 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
       _navigationMenuPage.ClickFavoritesListsMenu();
       _favoritesHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
-      _favoritesHelper.AddItemToFavoritesFromItemLibrary(searchItem, toastMessageDataList[5]);
+      if (AssemblyLibrary == false)
+      {
+        _favoritesHelper.AddItemToFavoritesFromItemLibraryOrAssemblyLibrary(searchItem, toastMessageDataList[5]);
+      }
+      else
+      {
+        _favoritesHelper.AddItemToFavoritesFromItemLibraryOrAssemblyLibrary(searchItem, toastMessageDataList[5], true);
+      }
     }
 
     public void SearchForLibraryInGraphicalTakeOff(string contentSource, string catalogNumber)
@@ -1355,7 +1371,7 @@ namespace hcui_e2e.Helpers.Common
     public void TakeOffMyContentInGraphicalTakeOff()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
+      _contentSearchPage.ClickFirstDataRowMyContent();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -1363,7 +1379,7 @@ namespace hcui_e2e.Helpers.Common
     public void TakeoffGraphicalWithWBS(EstimateLineItemData content, bool searchMyContent = false, bool searchAssembly = false)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      if (searchMyContent) _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
+      if (searchMyContent) _contentSearchPage.ClickFirstDataRowMyContent();
       if (searchAssembly) _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
       _contentSearchPage.ClickTakeoffButton();
       if (!string.IsNullOrEmpty(content.Area))
