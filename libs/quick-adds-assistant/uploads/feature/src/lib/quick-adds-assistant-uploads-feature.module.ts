@@ -27,6 +27,7 @@ import { UploadStatusIconPipe } from './pipes/upload-status-icon.pipe';
 import { UploadStatusClassPipe } from './pipes/upload-status-class.pipe';
 import { UploadStatusPipe } from './pipes/upload-status.pipe';
 import { UploadStatusTooltipPipe } from './pipes/upload-status-tooltip.pipe';
+import { RefreshUploadsComponent } from './components/refresh-uploads/refresh-uploads.component';
 
 export const uploadsRoutes: Route[] = [
   {
@@ -57,10 +58,26 @@ export const uploadsRoutes: Route[] = [
     UploadStatusIconPipe,
     UploadStatusClassPipe,
     UploadStatusPipe,
-    UploadStatusTooltipPipe
+    UploadStatusTooltipPipe,
   ],
-  declarations: [UploadsComponent, HeaderComponent, UserSettingsComponent, UploadCsvFileComponent, EmptyPageComponent, UploadsGridComponent],
-  exports: [UploadsComponent, HeaderComponent, UserSettingsComponent, UploadCsvFileComponent, EmptyPageComponent, UploadsGridComponent],
+  declarations: [
+    UploadsComponent,
+    HeaderComponent,
+    UserSettingsComponent,
+    UploadCsvFileComponent,
+    EmptyPageComponent,
+    UploadsGridComponent,
+    RefreshUploadsComponent,
+  ],
+  exports: [
+    UploadsComponent,
+    HeaderComponent,
+    UserSettingsComponent,
+    UploadCsvFileComponent,
+    EmptyPageComponent,
+    UploadsGridComponent,
+    RefreshUploadsComponent,
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class QuickAddsAssistantUploadsFeatureModule {}

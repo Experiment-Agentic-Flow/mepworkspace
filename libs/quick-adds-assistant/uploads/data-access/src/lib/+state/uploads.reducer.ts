@@ -5,6 +5,7 @@ export const UPLOADS_FEATURE_KEY = 'uploads';
 
 export interface UploadsState {
   isCsvUploading: boolean;
+  lastLoadedAt: Date;
 }
 
 export interface UploadsPartialState {
@@ -13,10 +14,12 @@ export interface UploadsPartialState {
 
 export const initialState: UploadsState = {
   isCsvUploading: false,
+  lastLoadedAt: null,
 };
 
 const emptyStateCopy: UploadsState = {
   isCsvUploading: false,
+  lastLoadedAt: null,
 };
 
 export const uploadsReducer = createReducer(
