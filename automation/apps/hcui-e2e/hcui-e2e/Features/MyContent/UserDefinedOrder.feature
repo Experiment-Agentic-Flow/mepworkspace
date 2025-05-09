@@ -1,6 +1,6 @@
 Feature: UserDefinedOrder
 
-Validating the User defined order 
+Validating the User defined order in Custom Library
 
 Scenario: Validating the User defined order in the Custom Library
   Given the estimator for <regionIndustry> has logged in

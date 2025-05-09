@@ -1,8 +1,8 @@
 <input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="textInput.hasValue" [label]="label"
   [isCssMedium]="overrideCss" [alwaysShowLabel]="alwaysShowLabel"></input-label>
-<div id="{{id}}Bar" jquery-event-to-dom-event="show.bs.dropdown, hide.bs.dropdown"
+<div id="{{id}}Bar" jquery-event-to-dom-event="show.bs.dropdown, hide.bs.dropdown"   [attr.data-test-field]="dataTestField + '-bar'" 
   (show.bs.dropdown)="onBsDropdown(true)" (hide.bs.dropdown)="onBsDropdown(false)" data-target="#dropdownList"
-  [ngClass]="[overrideCss?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
+  [ngClass]="[overrideCss?'text-input-div-medium':'text-input-div', 'text-input-div-noborder']"
   [style.width]="width" [style.min-height]="height" [style.backgroundColor]="backgroundColor" [style.color]="color" [style.border]= "border"
   [style]="usedByFlexGrid ? 'top: 0px; z-index: 1000' : ''" 
   (mousewheel)="$event.stopPropagation();">
@@ -35,7 +35,7 @@
       (keydown)="onKeyDownItem($event, suggestion);"
       (keyup)="onKeyUpItem($event);"
       (mousewheel)="$event.stopPropagation();"
-      [style.background-color]="droplistselectedindex == i ? '#E2E2E7' : ''">
+      [style.background-color]="dropListSelectedIndex == i ? '#E2E2E7' : ''">
       {{suggestionToString(suggestion)}}
     </li>
   </ul>
