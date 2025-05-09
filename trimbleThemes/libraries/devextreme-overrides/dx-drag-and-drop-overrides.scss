@@ -1,15 +1,17 @@
+@use '../../core/colors.scss' as colors;
+
 ::ng-deep .dx-sortable-clone.dx-sortable-dragging {
   .dx-treelist-rowsview .dx-row > td {
-    background-color: $col_gray_1;
-    color:$col_trimble_gray;
+    background-color: colors.$col_gray_1;
+    color: colors.$col_trimble_gray;
     border: none;
   }
 
   .dx-treelist-rowsview.dx-treelist-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated.dx-fixed-columns {
-     background-color: $col_gray_1;
+     background-color: colors.$col_gray_1;
   }
 
   span {
-    color: $col_gray_6;
+    color: colors.$col_gray_6;
   }
 }

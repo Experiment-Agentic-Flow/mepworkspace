@@ -140,6 +140,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     public void ThenTheEstimatorValidatesTheSavedOverlayIsCreated()
     {
       _waitHelper.PowerNap("large");
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       _waitHelper.PowerNap("large");
       Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());

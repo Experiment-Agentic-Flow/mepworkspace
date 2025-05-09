@@ -12,9 +12,9 @@ namespace liveCount_e2e.Helper
   {
     #region Private Variables
 
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
@@ -58,14 +58,6 @@ namespace liveCount_e2e.Helper
 
     #endregion Constructor
 
-    public void DrawBasicArrowAnnotation()
-    {
-      PointCoords[] xyPointCoords = { new(85, 85), new(85, 200) };
-
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Arrow", xyPointCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    }
-
     public void DrawArrowAnnotationOnLayerStyle(string styleType)
     {
       if (styleType == "default")
@@ -94,10 +86,18 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
+    public void DrawBasicArrowAnnotation()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(200, 85) };
+
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Arrow", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
     // PowerNap code lines are added temporarily until task HON-30325 is resolved.
     public void UpdateArrowAnnotationStyleProperties()
     {
-      RectangleCoords selectRecArrowCoords = new(50, 50, 150, 250);
+      RectangleCoords selectRecArrowCoords = new(50, 50, 250, 250);
 
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(selectRecArrowCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();

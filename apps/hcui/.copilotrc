@@ -1,0 +1,34 @@
+# HCUI App-specific Copilot configuration
+app:
+  name: "hcui"
+  type: "angular-app"
+  description: "HCUI application within the MEP workspace"
+
+# App-specific patterns to follow
+patterns:
+  components:
+    style: "Presentational components should minimize business logic"
+    testing: "Each component should have a corresponding .spec.ts file"
+  services:
+    api: "Follow RESTful API patterns with proper error handling"
+    state: "Use NgRx facades for state management interactions"
+
+# App-specific terminology for better suggestions
+terminology:
+  - term: "mep"
+    description: "Mechanical, Electrical, Plumbing engineering systems"
+  - term: "hcui"
+    description: "EstimationMEP application"
+  - term: "estimating"
+    description: "Cost estimation functionality for MEP systems"
+  - term: "reports"
+    description: "Reporting functionality using PowerBI integration"
+
+# Common code patterns to recognize
+common_patterns:
+  - pattern: "takeUntilDestroyed"
+    description: "Angular RxJS subscription cleanup pattern using takeUntilDestroyed"
+  - pattern: "withLatestFrom"
+    description: "RxJS operator to combine latest values from multiple observables"
+  - pattern: "Facade"
+    description: "State management facade pattern to abstract NgRx store interactions"

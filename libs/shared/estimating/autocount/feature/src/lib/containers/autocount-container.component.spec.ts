@@ -34,14 +34,13 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { AutocountRepeatSearchComponent } from '../components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from '../components/autocount-side-panel/autocount-side-panel.component';
 import { AUTOCOUNT_POLL_INTERVAL_MS, AutoCountContainerComponent } from './autocount-container.component';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 // Mock AiSymbolRequestComponent
 @Component({
@@ -677,11 +676,14 @@ describe('AutoCountContainerComponent', () => {
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
     }));
 
-    it('should NOT load search results if there is not an active drawing', fakeAsync(() => {
+    it('should NOT load search results if there is not an active drawing', async () => {
       drawingsApi.selectedDrawing = signal(null);
+
       createComponent();
+      await fixture.whenStable();
+
       expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-    }));
+    });
 
     it('should reload search results if the active drawing url has changed', fakeAsync(() => {
       const selectedDrawing = signal({ pngPath: 'original-test-path' } as Drawing);
@@ -691,6 +693,7 @@ describe('AutoCountContainerComponent', () => {
 
       createComponent();
       selectedDrawing.set({ pngPath: 'updated-test-path' } as Drawing);
+      fixture.detectChanges();
 
       tick();
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(2);

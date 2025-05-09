@@ -1,32 +1,41 @@
 import { TestBed } from '@angular/core/testing';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jest-marbles';
+import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { WbsNodesResolverService } from './wbs-nodes-resolver.service';
 
 describe('WbsNodesResolverService', () => {
   let actions$: Observable<any> = <any>{};
+  let stateService: StateService;
+  let wbsApi: HcuiWbsApi;
+  const FOREST_ID = '1244forest';
 
   beforeEach(() => {
-    const stateServiceStub: StateService = <any>{
-      loadNodes() {},
-      get customerForest$() {
-        return;
-      },
+    stateService = MockService(StateService, {
+      loadNodes: jest.fn(),
       get nodesLoaded$() {
-        return;
+        return of(false);
       },
       get estimateWbsTrees$() {
-        return;
-      }
-    };
+        return of([{ id: 'estimateId', treeId: 'estimateTree', name: '', color: '' }]);
+      },
+    });
+
+    wbsApi = MockService(HcuiWbsApi, {
+      get customerForestId$() {
+        return of(FOREST_ID);
+      },
+      isForestTreeDataLoaded: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
       providers: [
         WbsNodesResolverService,
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: stateService },
+        { provide: HcuiWbsApi, useValue: wbsApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -34,54 +43,71 @@ describe('WbsNodesResolverService', () => {
 
   it('should be created', () => {
     const subject = TestBed.inject(WbsNodesResolverService);
-
     expect(subject).toBeTruthy();
   });
 
-  it('should emit true when the nodes are loaded successfuly', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'customerForest$', 'get').mockReturnValue(of('1244forest'));
+  it('should load nodes if the nodes are not loaded', () => {
+    jest.spyOn(wbsApi, 'isForestTreeDataLoaded').mockReturnValue(false);
     jest.spyOn(stateService, 'nodesLoaded$', 'get').mockReturnValue(of(true));
-    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of([{ id: 'estimateId', treeId: 'estimateTree', name: '', color: ''}]));
 
-    const spyOnLoadNodes = jest.spyOn(stateService, 'loadNodes').mockImplementation();
-
-    actions$ = hot('-a', { a: WbsActions.loadNodesSuccess });
+    actions$ = of(WbsActions.loadNodesSuccess);
 
     const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
-    const expected$ = hot('-(b|)', { b: true });
+    let result;
+    subject.resolve(<any>{}, <any>{}).subscribe((val) => {
+      result = val;
+    });
 
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(spyOnLoadNodes).toHaveBeenCalledTimes(1);
+    expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledTimes(1);
+    expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledWith(FOREST_ID, ['estimateId']);
+    expect(stateService.loadNodes).toHaveBeenCalledTimes(1);
+    expect(stateService.loadNodes).toHaveBeenCalledWith([
+      { forestId: FOREST_ID, treeId: 'estimateId', deletedNodes: true },
+    ]);
+    expect(result).toBe(true);
   });
 
-  it('should emit an error if there is an error when loading the nodes', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'customerForest$', 'get').mockReturnValue(of('1244forest'));
-    jest.spyOn(stateService, 'nodesLoaded$', 'get').mockReturnValue(of(true));
-    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of([{ id: 'estimateId', treeId: 'estimateTree', name: '', color: ''}]));
-
-    const spyOnLoadNodes = jest.spyOn(stateService, 'loadNodes').mockImplementation();
-
-    actions$ = hot('a', { a: WbsActions.loadNodesError });
+  it('should not load nodes if the nodes are already loaded', () => {
+    jest.spyOn(wbsApi, 'isForestTreeDataLoaded').mockReturnValue(true);
 
     const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
-    const expected$ = hot('#', null, WbsActions.loadNodesError);
+    const result = subject.resolve(<any>{}, <any>{});
+    let resultValue;
+    result.subscribe((value) => {
+      resultValue = value;
+    });
 
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(spyOnLoadNodes).toHaveBeenCalledTimes(1);
+    expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledTimes(1);
+    expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledWith(FOREST_ID, ['estimateId']);
+    expect(stateService.loadNodes).not.toHaveBeenCalled();
+    expect(resultValue).toBe(true);
   });
 
-  it('should not load the nodes if the estimateWbsTrees and customerForest are null', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'customerForest$', 'get').mockReturnValue(of(null));
-    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of(null));
-    const spyOnLoadNodes = jest.spyOn(stateService, 'loadNodes');
+  it('should not load the nodes if customerForest is null', () => {
+    jest.spyOn(wbsApi, 'customerForestId$', 'get').mockReturnValue(of(null));
 
     const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
 
     subject.resolve(<any>{}, <any>{});
 
-    expect(spyOnLoadNodes).not.toHaveBeenCalled();
+    expect(stateService.loadNodes).not.toHaveBeenCalled();
+  });
+
+  it('should emit an error if there is an error when loading the nodes', (done) => {
+    jest.spyOn(wbsApi, 'isForestTreeDataLoaded').mockReturnValue(false);
+    actions$ = of(WbsActions.loadNodesError());
+
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
+
+    subject.resolve(<any>{}, <any>{}).subscribe({
+      next: () => {
+        done.fail('Expected error but got success result');
+      },
+      error: (error) => {
+        expect(error).toBeDefined();
+        expect(stateService.loadNodes).toHaveBeenCalledTimes(1);
+        done();
+      },
+    });
   });
 });

@@ -2,18 +2,15 @@ import { FormulaEngineManager } from './formulaengine-manager';
 import { Formula, Variable, VariableValue, FormulaMetaData, FormulaTools } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitBase, UnitDto, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
 
 describe('formulaEngineManager', () => {
-    let estimate: Estimate;
     let formulaEngineManager: FormulaEngineManager;
     const unitTypeName = "Length";
     const unitName = "Feet";
     const unitCode = "ft";
     let unitDto: UnitDto;
     let unitTypeDto: UnitTypeDto;
-    let estimateItem: EstimateItem;
     let variable1: Variable;
     let variable2: Variable;
     let variableValues: VariableValue[];
@@ -23,7 +20,6 @@ describe('formulaEngineManager', () => {
     beforeEach(() => {
         formulaEngineManager = new FormulaEngineManager(undefined, undefined, undefined);
 
-        estimate = new Estimate("", "");
         unitDto = new UnitDto();
         unitTypeDto = new UnitTypeDto("1", unitTypeName);
         unitDto.code = unitCode;
@@ -31,10 +27,6 @@ describe('formulaEngineManager', () => {
         unitDto.unitTypeId = "1";
 
         const repositoryByKey = UnitRepository.loadFromUnitsAndTypes([unitDto], [unitTypeDto], "Number");
-
-        estimateItem = new EstimateItem(estimate, "1");
-        estimateItem.estimate.units = repositoryByKey;
-        estimateItem.takeoffUnit = "ft";
 
         formula = new Formula();
         formula.unit = "ft";
@@ -174,6 +166,41 @@ describe('formulaEngineManager', () => {
         formula.formulaDefinition = ' ';
         FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
         FormulaEngineManager.canEvaluateLocally(formula);
+    });
+
+    it('should evaluateFormulaLocally trivial one-variable', () => {
+        const units = [];
+        units.push(new UnitWithCode("ft", new UnitBase("feet", "Length", "Length", 1, 1)));
+        units.push(new UnitWithCode("in", new UnitBase("inch", "Length", "Length", 1, 1)));
+        units.push(new UnitWithCode("sqft", new UnitBase("square feet", "Area", "Area", 1, 1)));
+
+        formula.unit = "ft";
+        formula.formulaDefinition = "Length of Wall 1 + Length of Wall 2";
+
+        variable1 = new Variable();
+        variable1.name = "Single Variable";
+        variable1.unit = "ft";
+
+        formula.variables = [variable1];
+        formula.formulaDefinition = variable1.name;
+        formula.unit = variable1.unit;
+        variableValues = [ new VariableValue(variable1.name, 5, variable1.unit)];
+        
+        const spy = spyOn(FormulaEngineManager, 'createVariableNameMap').and.callThrough();
+      
+        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        expect(spy).toHaveBeenCalledTimes(0);
+
+        variable1.unit = "in";        
+
+        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        expect(spy).toHaveBeenCalledTimes(1);
+
+        variable1.unit = "ft";
+        formula.formulaDefinition = variable1.name + "*2";
+
+        FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
+        expect(spy).toHaveBeenCalledTimes(2);
     });
 
     it('should evaluateFormulaLocally return result of resultVariableValue unit as formula unit when there is only one variable used in the formula definition', () => {

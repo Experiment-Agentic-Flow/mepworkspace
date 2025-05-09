@@ -14,6 +14,7 @@ import { KeyboardEventKey } from '../common/keyboard';
   standalone: false
 })
 export class CustomCheckBoxComponent {
+    @Input() dataTestField = "";
     @Input() noFocus = false;
     @Input() paddingLeft = '35';
     @Input() marginLeft: string;

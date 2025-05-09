@@ -1,5 +1,4 @@
-@import 'trimbleThemes/theme.scss';
-@import 'trimbleStyles/colors';
+@use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep {
   .add-new-bom-dropdown:not(.ignore-overrides) {

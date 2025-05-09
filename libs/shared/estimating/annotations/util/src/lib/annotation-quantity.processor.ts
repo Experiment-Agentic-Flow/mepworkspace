@@ -124,8 +124,8 @@ export class AnnotationQuantityProcessor {
             const delta = Math.abs(currentElevation - previousElevation);
 
             totalLength += delta;
+            countedLength += delta;
             if (annotation.counted) {
-              countedLength += delta;
               //if point is at an elevation change it counts as 2
               if (delta > 0) {
                 countedCount++; //elevation change points count as 2

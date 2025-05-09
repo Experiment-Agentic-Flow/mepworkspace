@@ -33,18 +33,16 @@ import { Guid } from 'guid-typescript';
 })
 export class FormulasComponent implements OnInit, OnDestroy {
   @ViewChild('formulaCantDeleteModal') formulaCantDeleteModal: BsSimpleModalComponent;
-  readonly breadcrumbItems: BreadcrumbItem[] = [];
+  breadcrumbItems: BreadcrumbItem[] = [];
   allFormulas: Formula[] = [];
   formulasLoaded = false;
   unsubscribe = new Subject<void>();
-  getElementText = this.translation.translate;
   customTypeString = 'custom';
   columnHeadersLogic: SortingColumnHeadersLogic<Formula>;
   showTitleInTitleBar = true;
   private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
-    //private formulaService: FormulaService,
     private formulaRepository: FormulaRepository,
     private readonly _snackbarService: SnackbarService,
     private titleBarService: TitleBarService,
@@ -59,7 +57,7 @@ export class FormulasComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.setBreadcrumbs(this.translation.translate('formulas.breadcrumbTableName'));
+    this.setBreadcrumbs();
     this.formulaRepository.reset();
     //load all the system formulas
     this.formulaRepository.getFormulas().subscribe(
@@ -85,7 +83,7 @@ export class FormulasComponent implements OnInit, OnDestroy {
   }
 
   languageChanged() {
-    this.setBreadcrumbs(this.translation.translate('formulas.breadcrumbTableName'));
+    this.setBreadcrumbs();
     this.setupTitleBarItem();
   }
 
@@ -162,7 +160,7 @@ export class FormulasComponent implements OnInit, OnDestroy {
         SnackbarEntryMessageType.Success,
         SnackbarEntryActionType.Undo,
         formula,
-        this.onUndoDelete.bind(this)
+        () => this.onUndoDelete(formula)
       );
       this.allFormulas.remove(formula);
     });
@@ -183,8 +181,8 @@ export class FormulasComponent implements OnInit, OnDestroy {
     );
   }
 
-  setBreadcrumbs(libName: string) {
-    this.breadcrumbItems.clear();
+  setBreadcrumbs() {
+    this.breadcrumbItems = [];
     this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(this.translation.translate("formulas.breadcrumbTitle"), "/libraries/system-tables"));
     this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate("formulas.breadcrumbTableName")));
   }

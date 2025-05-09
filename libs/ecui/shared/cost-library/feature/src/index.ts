@@ -10,6 +10,7 @@ export * from './lib/components/assemblies/edit-assemblies-container/edit-assemb
 export * from './lib/components/assemblies/edit-assemblies-header/edit-assemblies-header.component'
 export * from './lib/components/assemblies/edit-member/edit-member.component'
 export * from './lib/components/assemblies/edit-variable/edit-variable.component'
+export * from './lib/components/assemblies/edit-formula-definition/edit-formula-definition.component'
 export * from './lib/components/systemlevel-tables/systemlevel-tables.component'
 export * from './lib/containers/cost-library/cost-library.component';
 export * from './lib/containers/libraries/libraries.component';

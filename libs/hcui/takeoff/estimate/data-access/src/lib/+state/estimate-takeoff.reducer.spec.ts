@@ -719,6 +719,40 @@ describe('EstimateTakeoff Reducer', () => {
         }
       ]);
     });
+
+    it('should set the rowUpdated flag to true if the expanded row is part of a typical and the lineitem exists in the lineitems in the expanded row ', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: 'typical',
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", id: '123456' }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112" }]
+          }
+        ],
+      };
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '123456' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: 'typical',
+          rowUpdated: true,
+          lineItems: [<any>{ drawingId: "DRAW_123", id: '123456' }]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: false,
+          lineItems : [<any>{drawingId: "DRAW_101112" }]
+        }
+      ]);
+    });
+   
   });
 
   describe('saveLineItemsSuccess', () => {

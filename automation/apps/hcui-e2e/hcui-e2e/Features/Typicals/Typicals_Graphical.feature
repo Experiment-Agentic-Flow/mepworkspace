@@ -17,18 +17,18 @@ Scenario: Add item to existing typical
   And the estimator creates a graphical estimate with items in multiple page drawings
   And the estimator creates custom items and typical in graphical takeoff
   When the estimator add items with bends to existing typical
-  Then typical details should be updated in audit trail grid after adding items
+  Then typical details should be updated in audit trail grid after adding items to existing typical
 
 Examples:
   | regionIndustry | 
   | USPro          |
 
-  Scenario:Delete Graphical Multiple Typicals- All typyes of items
+  Scenario:Delete Graphical Multiple Typicals- All types of items
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a graphical estimate with multiple items in multiple page drawings
   When the estimator creates typical with multiple items and bends
 	And The estimator selects and delete multiple items in the audit trail
-	Then the Audit Trail Grid does not contain any item
+	Then all selected items should be deleted from audit trail
 
   Examples:
   | regionIndustry | 
@@ -39,7 +39,7 @@ Examples:
   And the estimator creates a graphical estimate with items in multiple page drawings
   When the estimator creates typical with length items and bends
 	And The estimator selects and delete multiple items in the audit trail
-	Then the Audit Trail Grid does not contain any item
+	Then all selected items should be deleted from audit trail
 
   Examples:
   | regionIndustry | 
@@ -51,6 +51,18 @@ Scenario: Edit Typicals
   And the estimator creates typical with length items and bends
   When the estimator edits typical with length items and bends
   Then edited typical details should be displayed in audit trail grid
+
+Examples:
+  | regionIndustry | 
+  | USPro          |
+
+Scenario: Verify typicals after changing the drawing scale in split window
+   Given the estimator for <regionIndustry> has logged in
+   And the estimator creates a project, estimate and uploads a drawing
+   And the estimator takeoff and commit a length based item with bends in Primary Drawing Window
+   And the estimator creates a typical with length item and bends and navigates to Primary Drawing Window
+   When the estimator changes the drawing scale in the Primary Drawing Window
+   Then the typical values should be updated in the audit trail
 
 Examples:
   | regionIndustry | 
