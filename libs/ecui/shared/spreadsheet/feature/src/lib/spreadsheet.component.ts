@@ -48,6 +48,7 @@ export interface AutoCompleteCustomEditor {
   getPlaceholder: (fieldName: string) => string;
   getDisabled: (fieldName: string) => boolean;
   getShowingDropdown: (fieldName: string) => boolean;
+  getSelectedIndex: (dataItem: object, fieldName: string) => number;
 
   getInitialValue: (item: {id: string}, fieldName: string) => string | number | undefined;
   setInitialValue: (item: {id: string}, fieldName: string) => void;
@@ -466,6 +467,17 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     return false;
   }  
 
+  get autoCompleteSelectedIndex(): number {
+    if (this.customAutoCompleteEditor) {
+      const selection = this.viewState.getSelection();
+      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
+      if (dc) {
+        return this.customAutoCompleteEditor.getSelectedIndex(dc.dataItem, dc.columnInfo.fieldName);
+      }
+    }
+
+    return -1;
+  }
 
   //allow the dropdown to display in the grid
   onAutoCompleteDropdownChanged(show: boolean) {
