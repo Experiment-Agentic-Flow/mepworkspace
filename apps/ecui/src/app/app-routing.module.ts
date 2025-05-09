@@ -123,7 +123,8 @@ const appRoutes: Routes = [
   {
     path: 'labor/databases/list',
     component: LabEqDatabasesContainer,
-    canActivate: [...authGuards]
+    canActivate: [...authGuards],
+    resolve: [DatabaseResolver]
   },
   {
     path: 'labor/tables/:databaseId',
