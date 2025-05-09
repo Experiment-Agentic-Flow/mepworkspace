@@ -73,3 +73,27 @@ Scenario: Takeoff a Trade Service item with company discount multiplier and upda
   Examples:
   | regionIndustry | MyContent                  | TypeOfItem |
   | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Retakeoff a Trade Service item after adding company discount multiplier
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate and takes off in canvas a Trade Service item 
+  And selects the menu from <MyContent>
+  And the estimator adds company value for discount multiplier for the Trade Service item
+  When the estimator retakeoff the same Trade Service item in canvas
+  Then the original discount multiplier values are used in Audit Trail and Summary  
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Retakeoff a Trade Service item after adding company value for labor to a NECA estimate
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with NECA labor and takes off in canvas a Trade Service item 
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for the Trade Service item
+  When the estimator retakeoff the same Trade Service item to NECA estimate in canvas
+  Then the original NECA labor values are used in Audit Trail and Summary  
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trade Service |
