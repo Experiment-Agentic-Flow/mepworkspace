@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
   name: 'fittingIssueStatusIcon',
+  standalone: true,
 })
 export class FittingIssueStatusIconPipe implements PipeTransform {
   transform(status: string): string | null {

@@ -1,4 +1,4 @@
-import { Component, Input, input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DatePipe } from '@angular/common';
 import { ContentReadyEvent } from 'devextreme/ui/data_grid';
@@ -19,82 +19,7 @@ export class RequestStatusPopupGridComponent implements OnChanges {
 
   searchQuery: string;
   visibleCount: number;
-
-  //TEST DATA - REMOVE AFTER TESTING(include different statuses)
-  // originalData: any = [
-  //   {
-  //     id: 1,
-  //     status: 'Under Review',
-  //     submissionDate: new Date(),
-  //     manufacturer: 'ABB',
-  //     userEmail: 'johnDoe.mail.com',
-  //     issueTypes: ['DataInaccurate'],
-  //     description: 'lorem ipsum lwbjgorejerojberjoboer lorremerkb eroboerbneron',
-  //   },
-  //   {
-  //     id: 2,
-  //     status: 'Submitted',
-  //     submissionDate: '',
-  //     manufacturer: 'ABrelgkekgekgperpgkpekpgpepgkergpekgkerpgperkgpekgpekgpekgkpegeperB',
-  //     userEmail: 'johnDoe.mail.com',
-  //     issueTypes: ['DataInaccurate'],
-  //     description: 'lorem ipsum lwbjgorejerojberjoboer lorremerkb eroboerbneron',
-  //   },
-  //   {
-  //     id: 3,
-  //     status: 'Denied',
-  //     submissionDate: '',
-  //     manufacturer: 'ABB',
-  //     userEmail: 'johnDoe.mail.com',
-  //     issueTypes: ['Other', 'MissingSizes', 'DataInaccurate'],
-  //     description: 'lorem ipsum lwbjgorejerojberjoboer lorremerkb eroboerbneron',
-  //   },
-  //   {
-  //     id: 4,
-  //     status: 'Completed',
-  //     submissionDate: '',
-  //     manufacturer: 'ABB',
-  //     userEmail: 'johnDoe.mail.com',
-  //     issueTypes: ['MissingSizes'],
-  //     description: 'lorem ipsum lwbjgorejerojberjoboer lorremerkb eroboerbneron',
-  //   },
-  //   {
-  //     id: 5,
-  //     status: 'Completed',
-  //     submissionDate: '',
-  //     manufacturer: 'test',
-  //     userEmail: 'johnDoe.mail.com',
-  //     issueTypes: ['MissingSizes'],
-  //     description: 'lorem ipsum lwbjgorejerojberjoboer lorremerkb eroboerbneron',
-  //   },
-  //   {
-  //     id: 6,
-  //     status: 'Denied',
-  //     submissionDate: '',
-  //     manufacturer: 'ABB',
-  //     userEmail: 'johnDoe.mail.com',
-  //     issueTypes: ['Other', 'MissingSizes', 'DataInaccurate'],
-  //     description: 'lorem ipsum lwbjgorejerojberjoboer lorremerkb eroboerbneron',
-  //   },
-  //   {
-  //     id: 7,
-  //     status: 'Completed',
-  //     submissionDate: '',
-  //     manufacturer: 'ABB',
-  //     userEmail: 'johnDoe.mail.com',
-  //     issueTypes: ['MissingSizes'],
-  //     description: 'lorem ipsum lwbjgorejerojberjoboer lorremerkb eroboerbneron',
-  //   },
-  //   {
-  //     id: 8,
-  //     status: 'Completed',
-  //     submissionDate: '',
-  //     manufacturer: 'test',
-  //     userEmail: 'johnDoe.mail.com',
-  //     issueTypes: ['MissingSizes'],
-  //     description: 'lorem ipsum lwbjgorejerojberjoboer lorremerkb eroboerbneron',
-  //   },
-  // ];
+  tableHeight: number = 710;
 
   ngOnChanges({ selectedStatus }: SimpleChanges): void {
     if (selectedStatus?.currentValue && this.dataGrid) {
@@ -111,12 +36,17 @@ export class RequestStatusPopupGridComponent implements OnChanges {
     this.dataGrid.instance.clearFilter('search');
   }
 
-  //TODO - check why not applied
   dateChanged(event: ValueChangedEvent): void {
     const [start, end] = event.value;
 
     if (start && end) {
-      this.dataGrid.instance.filter([['submissionDate', '>=', start], 'and', ['submissionDate', '<=', end]]);
+      // we need to set startDate at the begining of the day and endDate at the end of the day 
+      // in order to corectly compare with submissionDate, otherwhise both values will be at the begining of the day
+      const startDate = start.setHours(0, 0, 0, 0);
+      const endDate = end.setHours(23, 59, 59, 999);
+
+      this.dataGrid.instance.filter([['submissionDate', '>=', startDate], 'and'
+      , ['submissionDate', '<=', endDate]]);
     } else {
       this.dataGrid.instance.clearFilter();
     }
@@ -125,5 +55,6 @@ export class RequestStatusPopupGridComponent implements OnChanges {
   onContentReady(e: ContentReadyEvent): void {
     const count = e.component.totalCount();
     this.visibleCount = count;
+    this.tableHeight = this.visibleCount > 20 ? 710 : 660;
   }
 }

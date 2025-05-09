@@ -3,6 +3,7 @@ import { IssueTypesList } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Pipe({
   name: 'fittingIssueTypes',
+  standalone: true,
 })
 export class FittingIssueTypesPipe implements PipeTransform {
   transform(issueTypes: string | string[]): string {
