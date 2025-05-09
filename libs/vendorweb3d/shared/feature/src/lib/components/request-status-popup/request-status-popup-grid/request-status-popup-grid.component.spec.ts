@@ -66,13 +66,15 @@ describe('RequestStatusPopupGridComponent', () => {
   it('should apply date range filter if start and end provided', () => {
     const start = new Date('2024-01-01');
     const end = new Date('2024-01-31');
+    const startDate = start.setHours(0, 0, 0, 0);
+    const endDate = end.setHours(23, 59, 59, 999);
     const event = { value: [start, end] } as ValueChangedEvent;
 
     component.dateChanged(event);
     expect(mockDataGridInstance.filter).toHaveBeenCalledWith([
-      ['submissionDate', '>=', start],
+      ['submissionDate', '>=', startDate],
       'and',
-      ['submissionDate', '<=', end],
+      ['submissionDate', '<=', endDate],
     ]);
   });
 
