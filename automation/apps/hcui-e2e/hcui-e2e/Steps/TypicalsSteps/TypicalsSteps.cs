@@ -28,6 +28,8 @@ using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
+using hcui_e2e.Helpers.GraphicalTakeOffHelper;
+using MEP.automation.graphicalTakeoff.Helper;
 
 namespace hcui_e2e.Steps.TypicalsSteps
 {
@@ -61,8 +63,9 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private EstimateItemsHelper _estimateItemsHelper;
     private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
 
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper)
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -86,6 +89,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _navigationmenupage = navigationmenupage;
       _graphicalTakeOffPage = graphicalTakeOffPage;
       _estimateItemsHelper = estimateItemsHelper;
+      _graphicalTakeOffHelper = graphicalTakeOffHelper;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -497,6 +501,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[25], 0, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[24], 1, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[23], 2, typicalGraphical: true);
+      _graphicalTakeOffPage.MoveSplitGutterIconDown();
+      _projectHelper.DeleteAllProjects();
     }
    
     [Then("the price in audit trail should be updated after changing the values in Summary page")]
@@ -552,10 +558,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.AddItemToExistingTypicalInGraphical(index3, typicalsDataList[26]);
     }
 
-    [Then(@"typical details should be updated in audit trail grid after adding items")]
-    public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItems()
+    [Then(@"typical details should be updated in audit trail grid after adding items to existing typical")]
+    public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItemsToExistingTypical()
     {
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[26], 0, typicalGraphical: true);
+      _graphicalTakeOffPage.MoveSplitGutterIconDown();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then("items added to typicals should not be displayed in Audit Trail grid")]
@@ -592,8 +600,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       List<int> index2 = new List<int> { 2 };
       List<int> index3 = new List<int> { 0, 1, 2 };
       _typicalsHelper.EditTypical(0,index1, typicalsDataList[31], "Area", wbsAreaTag);
-      _typicalsHelper.EditTypical(1, index2, typicalsDataList[32], "Area", wbsAreaTag);
-      _typicalsHelper.EditTypical(2, index3, typicalsDataList[33], "Area", wbsAreaTag);
+      _typicalsHelper.EditTypical(1, index2, typicalsDataList[32], "Phase", wbsAreaTag);
+      _typicalsHelper.EditTypical(2, index3, typicalsDataList[33], "Phase", wbsAreaTag);
     }
 
     [Then(@"edited typical details should be displayed in audit trail grid")]
@@ -602,6 +610,35 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[31], 0, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[32], 1, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[33], 2, typicalGraphical: true);
+      _graphicalTakeOffPage.MoveSplitGutterIconDown();
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"all selected items should be deleted from audit trail")]
+    public void ThenAllSelectedItemsShouldBeDeletedFromAuditTrail()
+    {
+      Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
+      _graphicalTakeOffPage.MoveSplitGutterIconDown();
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Given("the estimator creates a typical with length item and bends and navigates to Primary Drawing Window")]
+    public void GivenTheEstimatorCreatesATypicalWithLengthItemAndBendsAndNavigatesToPrimaryDrawingWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("large");
+      List<int> index1 = new List<int> { 0, 1, 2 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[0], "Area 1");
+      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+    }
+
+    [Then("the typical values should be updated in the audit trail")]
+    public void ThenTheTypicalValuesShouldUpdatedInTheAuditTrail()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[34], 0, typicalGraphical: true);
       _projectHelper.DeleteAllProjects();
     }
   }

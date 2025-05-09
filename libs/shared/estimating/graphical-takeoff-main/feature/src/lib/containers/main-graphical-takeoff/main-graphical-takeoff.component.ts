@@ -6,7 +6,6 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  Signal,
   TemplateRef,
   ViewChild,
   computed,
@@ -37,7 +36,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   SharedGraphicalTakeoffApi,
   SharedGraphicalTakeoffFeatures,
@@ -210,7 +209,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   styleLevel: StyleLevel = StyleLevel.Job;
 
   selectedEstimateId: string = null;
-  private selectedSubJob: SubJob;
 
   userId: string = null;
   userName: string = null;
@@ -510,10 +508,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((userName) => (this.userName = userName));
     this.authenticateApi.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
 
-    this.estimatesApi.selectedSubJob$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((selectedSubJob) => (this.selectedSubJob = selectedSubJob));
-
     this.annotationsFacade.isAnnotationScaleUpdated$
       .pipe(
         takeUntil(this.unsubscribe),
@@ -709,13 +703,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private getDefaultUserSettings() {
     return {
       userId: this.userId,
-      subJobId: this.selectedSubJob?.id,
       userName: this.userName,
     };
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+
+    this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
   onMultiPageRunCancelled(): void {

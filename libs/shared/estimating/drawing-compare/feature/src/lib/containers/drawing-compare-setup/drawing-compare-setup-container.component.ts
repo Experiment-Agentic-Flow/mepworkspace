@@ -73,7 +73,7 @@ export class DrawingCompareSetupContainerComponent {
         const drawingCompareCanvasPanelId = 'drawingCompare';
 
         const showDrawingCompareSidePanel = this.showDrawingCompareSidePanel();
-        if (showDrawingCompareSidePanel) {
+        if (showDrawingCompareSidePanel && this.rightCanvasPanelTemplate) {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: drawingCompareCanvasPanelId,
             title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),

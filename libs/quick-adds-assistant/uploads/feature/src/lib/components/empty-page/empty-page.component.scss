@@ -1,0 +1,19 @@
+$margin: 24px;
+
+.empty-uploads-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.empty-uploads-text {
+  margin-top: $margin;
+  margin-bottom: $margin;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+}

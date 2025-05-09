@@ -10,6 +10,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LaborHelperService } from '../utils/labor-helper.service';
 import { signal } from '@angular/core';
 import { ItemLibraryComponentPropertyMapper } from '../utils/item-library-component-property-mapper';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('Item Library Content Provider', () => {
   const componentMapper = MockService(ItemLibraryComponentPropertyMapper);
@@ -87,6 +88,7 @@ describe('Item Library Content Provider', () => {
           item = content;
 
           expect(item).toEqual({
+            priceOrigin: PriceOrigin.CompanyDefined,
             catalog: Catalog.ItemLibrary,
             catalogNumber: 'catalog-number',
             itemDescription: 'item-description',
@@ -144,6 +146,7 @@ describe('Item Library Content Provider', () => {
           item = content;
 
           expect(item).toEqual({
+            priceOrigin: PriceOrigin.CompanyDefined,
             catalog: Catalog.ItemLibrary,
             catalogNumber: 'catalog-number',
             itemDescription: 'item-description',
@@ -213,6 +216,7 @@ describe('Item Library Content Provider', () => {
             item = content;
 
             expect(item).toEqual({
+              priceOrigin: PriceOrigin.CompanyDefined,
               catalog: Catalog.ItemLibrary,
               catalogNumber: 'catalog-number',
               itemDescription: 'item-description',
@@ -273,6 +277,7 @@ describe('Item Library Content Provider', () => {
           item = content;
 
           expect(item).toEqual({
+            priceOrigin: PriceOrigin.CompanyDefined,
             catalog: Catalog.ItemLibrary,
             catalogNumber: 'catalog-number',
             itemDescription: 'item-description',
@@ -325,6 +330,7 @@ describe('Item Library Content Provider', () => {
           item = content;
 
           expect(item).toEqual({
+            priceOrigin: PriceOrigin.CompanyDefined,
             catalog: Catalog.ItemLibrary,
             catalogNumber: 'catalog-number',
             itemDescription: 'item-description',
@@ -350,70 +356,7 @@ describe('Item Library Content Provider', () => {
         });
       });
 
-      [true, false].forEach((featureMigrateLegacyItems) => {
-        it(`should set price origin to ${
-          featureMigrateLegacyItems ? 'CompanyDefined' : 'Undefined'
-        } when Migrate Legacy Items feature flag is ${featureMigrateLegacyItems ? 'enabled' : 'disabled'}`, () => {
-          featureFlagApi.getFlagStatus = () => signal(featureMigrateLegacyItems);
-          const componentPropsMapper = TestBed.inject(ItemLibraryComponentPropertyMapper);
-          jest.spyOn(componentPropsMapper, 'mapLibraryItemToComponent').mockReturnValue(undefined);
-          const searchService = TestBed.inject(ContentListManagementService);
-          jest.spyOn(searchService, 'getItem').mockReturnValue(
-            of({
-              description: 'item-description',
-              id: 'item-id',
-              listId: 'list-id',
-              source: 'source',
-              sourceName: 'source-name',
-              sourceIdentifier: 'source-identifier',
-              itemProps: {
-                catalogNumber: 'catalog-number',
-                manufacturer: 'manufacturer',
-                material: 'material',
-                size: 'size',
-                measureType: 'length',
-                priceQuantity: undefined,
-                laborQuantity: undefined,
-                laborHours: undefined,
-                unitPrice: undefined,
-                itemType: 'item-type',
-              },
-            })
-          );
 
-          const subject = TestBed.inject(ItemLibraryContentProvider);
-
-          let item: ContentItem;
-          subject.getContentDetails('item-id').subscribe((content) => {
-            item = content;
-
-            expect(item).toEqual({
-              catalog: Catalog.ItemLibrary,
-              catalogNumber: 'catalog-number',
-              itemDescription: 'item-description',
-              itemId: 'item-id',
-              itemType: 'item-type',
-              laborHours: 0,
-              laborValues: {
-                labor2Hours: 0,
-                labor3Hours: 0,
-                laborHours: 0,
-              },
-              manufacturerName: 'manufacturer',
-              materialName: 'material',
-              measureType: ItemMeasureType.Length,
-              priceQuantity: 1,
-              laborQuantity: 1,
-              size: 'size',
-              unitPrice: 0,
-              itemProps: {
-                componentProp: 'value',
-              },
-              priceOrigin: featureMigrateLegacyItems ? 'CompanyDefined' : undefined,
-            });
-          });
-        });
-      });
     });
   });
 });

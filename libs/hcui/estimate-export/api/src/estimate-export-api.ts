@@ -5,5 +5,4 @@ import { Estimate } from "@hcworkspace/shared/estimating/estimates/model";
  */
 export abstract class HcuiEstimateExportApi {
     abstract exportEstimate(selectedEstimate: Estimate);
-    
 }

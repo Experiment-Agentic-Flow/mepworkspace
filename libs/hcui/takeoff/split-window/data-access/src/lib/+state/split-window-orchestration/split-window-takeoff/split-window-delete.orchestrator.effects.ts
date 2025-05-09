@@ -93,7 +93,9 @@ export class SplitWindowDeleteOrchestratorEffects {
         ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
         map((action) => {
           this.broadcastService.publish(
-            SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.deletedLineItemIdsWithLinkedAnnotations)
+            SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(
+              action.deletedLineItemIdsWithLinkedAnnotations
+            )
           );
         })
       ),

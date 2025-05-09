@@ -271,7 +271,6 @@ export class FormulaTools {
         return same;
     }
 
-
     static createAutoFormula(unitCode: string, getUnitByKey: (unit: string) => {code: string; name: string; unitTypeDisplayName: string, unitTypeDefinition: string}, unitTypeNameOfNumber: string): Formula {
         const formula = new Formula();
         formula.variables = [];
@@ -286,6 +285,7 @@ export class FormulaTools {
                 unitWithCode = {code: unitCode, name: "", unitTypeDisplayName: "", unitTypeDefinition: ""};
         }
 
+        formula.id = Formula.composeAutoFormulaId(unitCode);
         formula.unit = unitWithCode.code;
         formula.name = unitWithCode.code;
         if (unitWithCode.unitTypeDisplayName) {
@@ -308,7 +308,6 @@ export class FormulaTools {
         formula.variables.push(formulaVariable);
         formula.formulaMetaData = new FormulaMetaData();
         formula.formulaMetaData.variablesUsed = [formulaVariable.name];
-        formula.formulaMetaData.isAutoFormula = true;
         return formula;
     }
 

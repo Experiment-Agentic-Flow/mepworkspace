@@ -1,3 +1,4 @@
+import { AutocountAICategory } from './autocount-ai-category';
 import { Match } from './match.model';
 
 export interface SearchResult {
@@ -23,4 +24,5 @@ export interface SearchResult {
   userId: string;
   width: number;
   workspaceName: string;
+  autoDetectionCategory?: AutocountAICategory;
 }

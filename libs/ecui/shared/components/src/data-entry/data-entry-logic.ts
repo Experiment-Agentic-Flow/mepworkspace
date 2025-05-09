@@ -14,6 +14,7 @@ export class DataEntryLogic {
     textInputEscapeKeyReverts: boolean;
     textInputRestoreFocusOnError: boolean;
     autoCompleteProvider: SearchProvider;
+    autoCompleteInitialSelectedIndex = 0;
     comboBoxTextFieldName: string; // optional
     comboBoxSource: { id: string }[];
     comboBoxSelectedId: string = undefined;
@@ -489,6 +490,7 @@ export class DataEntryLogic {
 export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     fieldName: string;
     fieldDisplayName: string;
+    dataTestField?: string = "";
     dataType: DataType;
     align: AlignText;
     width: any;
