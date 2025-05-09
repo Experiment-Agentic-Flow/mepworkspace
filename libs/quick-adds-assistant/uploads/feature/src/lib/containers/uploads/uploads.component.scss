@@ -15,7 +15,15 @@ $pageHeaderHeight: 60px;
     margin: 0 24px;
   }
 
-  .page-title {
-    margin: 34px 0 0 24px;
+  .uploads-toolbar {
+    margin: 34px 24px 0 24px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .uploads-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px
   }
 }

@@ -13,7 +13,7 @@
       [dataSource]="uploads"
       keyExpr="id"
       [showBorders]="false"
-      [showColumnLines]="false"
+      [columnAutoWidth]="true"
       [paging]="{ pageSize: 25 }"
     >
       <dxi-column
@@ -22,7 +22,8 @@
         dataField="fileName"
         caption="File Name"
         alignment="left"
-        [width]="490"
+        [minWidth]="500"
+        [maxWidth]="700"
       >
       </dxi-column>
       <dxi-column
@@ -33,7 +34,8 @@
         dataType="date"
         cellTemplate="uploadedAt"
         alignment="left"
-        [width]="220"
+        [minWidth]="250"
+        [maxWidth]="400"
       >
         <div *dxTemplate="let mkc of 'uploadedAt'">
           <div class="request-date-data-row">
@@ -48,7 +50,8 @@
         caption="Status"
         cellTemplate="status"
         alignment="left"
-        [width]="422"
+        [minWidth]="450"
+        [maxWidth]="600"
       >
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row">
