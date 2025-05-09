@@ -26,6 +26,20 @@
   margin-bottom: 16px;
 }
 
+.dx-row.dx-freespace-row { 
+  display: none !important;
+}
+
+.dx-header-filter-menu {
+  .dx-popup-content {
+    padding: 20px 20px 0 20px !important;  
+
+    .dx-list-item {
+      padding: 9px 0 8px !important;
+    }
+  }
+}
+
 .dx-datagrid-header-panel {
   border-bottom: none;
 
@@ -105,8 +119,6 @@
       color: $buildable-content-primary !important;
       line-height: 18px;
     }
-
-    
   }
 
   div.dx-datagrid-headers, .dx-datagrid-table .dx-row > td, &.dx-gridbase-container div.dx-datagrid-headers {
@@ -385,9 +397,11 @@
 .dx-overlay-content, .dx-item-content, .dx-popup-content {
   padding: 0;
 }
+
 .dx-popup-title.dx-toolbar {
   padding: 24px 24px 16px 24px;
 }
+
 .dx-toolbar-label > div {
   width: 471px;
   font-size: $font-size-20;
@@ -395,12 +409,15 @@
   color: $col_light_gray_2;
   line-height: 27.24px;
 }
+
 .dx-popup-title .dx-closebutton .dx-icon {
   font-size: $font-size-22;
 }
+
 .dx-toolbar-after {
   right: 12px;
 }
+
 .dx-toolbar .dx-toolbar-items-container {
   height: 54px;
 }
@@ -408,6 +425,7 @@
 .dx-toolbar-label {
   white-space: normal;
 }
+
 .dx-toolbar-label > div, .dx-toolbar-label .dx-toolbar-item-content > div {
   overflow: unset;
   white-space: normal;

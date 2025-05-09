@@ -10,7 +10,7 @@
         class="date-range"
         showClearButton="true"
         (onValueChanged)="dateChanged($event)"
-      >
+        >
       </dx-date-range-box>
     </div>
   </div>
@@ -18,7 +18,7 @@
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
-      [height]="800"
+      [height]="tableHeight"
       [dataSource]="dataSource"
       keyExpr="id"
       [noDataText]="'No results matched your criteria.'"
@@ -27,7 +27,7 @@
     >
       <dxo-header-filter [visible]="true"></dxo-header-filter>
       <dxo-search-panel [visible]="true"></dxo-search-panel>
-      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" showScrollbar="always">
+      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="visibleCount >= 12 ? 'always' : 'never'">
       </dxo-scrolling>
       <dxi-column
         [allowEditing]="false"
@@ -35,7 +35,7 @@
         dataField="status"
         dataType="string"
         cellTemplate="status"
-        alignment="center"
+        alignment="left"
         caption="Status"
         [width]="140"
       >
@@ -55,7 +55,7 @@
         dataType="date"
         cellTemplate="submissionDate"
         alignment="left"
-        [width]="120"
+        [width]="115"
       >
         <div *dxTemplate="let mkc of 'submissionDate'">
           <div class="request-date-data-row">
@@ -71,7 +71,7 @@
         dataType="string"
         cssClass="truncate"
         alignment="left"
-        [width]="115"
+        [width]="130"
       >
       </dxi-column>
       <dxi-column
@@ -82,7 +82,7 @@
         cssClass="truncate"
         caption="Requestor"
         alignment="left"
-        [width]="150"
+        [width]="155"
       >
       </dxi-column>
       <dxi-column
@@ -127,7 +127,7 @@
         cssClass="truncate"
         caption="Description"
         alignment="left"
-        [width]="180"
+        [width]="200"
         [allowHeaderFiltering]="false"
       >
       </dxi-column>
