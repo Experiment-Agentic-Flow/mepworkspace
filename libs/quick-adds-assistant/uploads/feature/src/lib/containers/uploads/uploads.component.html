@@ -6,7 +6,9 @@
 
   <h2 class="page-title">Uploads</h2>
   <div class="uploads-view-container">
-    <div *ngIf="uploads.length; else emptyUploads"></div>
+    <div *ngIf="uploads.length; else emptyUploads">
+      <mep-uploads-grid [uploads]="uploads"></mep-uploads-grid>
+    </div>
 
     <ng-template #emptyUploads> <mep-empty-page></mep-empty-page> </ng-template>
   </div>
