@@ -1,8 +1,13 @@
 <ng-container *transloco="let t">
-    <div class="cable-type-container" *ngIf="{typeId: cableTypeId$ | async, opt: cableTypeIdOpts$ | async} as cblType">
+    <div *ngIf="{typeId: cableTypeId$ | async, opt: cableTypeIdOpts$ | async} as cblType">
         @if(cblType.typeId && cblType.opt) {
-            <label class="cable-type-label cable-type-label-text" style="flex: none;">{{t('cable.details.cableType')}}</label>
+            <div class="cable-type-container">
+                <label class="cable-type-label cable-type-label-text">{{t('cable.details.cableType')}}</label>
+            </div>
             <div class="cable-type-input-and-button-container">
+                <div style="padding-bottom: 10px;">
+                    <label *transloco="let t" class="cable-type-dropdown-header-label-text">{{t('cable.details.type')}}</label>
+                </div>
                 <div class="cable-type-input-and-button-frame">
                     <div class="cable-type-text-input"
                         style="flex-direction: row ;padding-top: 10px; padding-left: 10px; padding-right: 10px; background: aliceblue; width: 700px;">

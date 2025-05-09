@@ -1,10 +1,15 @@
 <div *ngIf="{ val: cableConfig$ | async, opts: cableConfigOpts$ | async } as cfg">
     <div class="cable-configuration-container" *ngIf="cfg.opts !== undefined && cfg.val !== undefined && cfg.opts.available">
+        <div class="cable-configuration-section-header">
+            <div class="details-section-label-container" *transloco="let t">
+                <label class="details-section-header-label-text">{{t('cable.details.configuration')}}</label>
+            </div>
+        </div>
         <div class="cable-configuration-sub-container">
             <div class="cable-configuration-content-container">
-                <div class="details-section-dropdown-container" style="flex-direction: column;">
+                <div class="details-section-dropdown-container">
                     <div class="details-section-dropdown-header-container">
-                        <label *transloco="let t" class="details-section-dropdown-header-label-text">{{t('cable.details.configuration')}}</label>
+                        <label *transloco="let t" class="details-section-dropdown-header-label-text">{{t('cable.details.type')}}</label>
                     </div>
                     <div class="details-section-dropdown-container">
                         <div class="details-section-dropdown-input-container" style="width: 240px;">
@@ -16,6 +21,9 @@
                             </mat-select>
                         </div>
                     </div>
+                </div>
+                <div class="details-section-dropdown-container">
+                    <mep-cable-conduittrunking-material></mep-cable-conduittrunking-material>
                 </div>
             </div>
         </div>
