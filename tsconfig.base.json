@@ -765,6 +765,7 @@
       "@hcworkspace/quick-adds-assistant/uploads/feature": ["libs/quick-adds-assistant/uploads/feature/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/model": ["libs/quick-adds-assistant/uploads/model/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/data-access": ["libs/quick-adds-assistant/uploads/data-access/src/index.ts"],
+      "@hcworkspace/quick-adds-assistant/uploads/tokens": ["libs/quick-adds-assistant/uploads/tokens.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "electricaldomain-common-directives": ["libs/electricaldomain/common/directives/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],

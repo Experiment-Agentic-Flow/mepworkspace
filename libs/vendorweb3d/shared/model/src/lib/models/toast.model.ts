@@ -4,7 +4,5 @@ export interface ToastConfig {
   mode: string;
   message: string;
   width: string;
-  linkMessage?: LinkMessage;
-  filesCount?: number;
   icon?: string;
 }
