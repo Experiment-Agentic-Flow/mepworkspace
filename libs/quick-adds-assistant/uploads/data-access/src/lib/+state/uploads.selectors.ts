@@ -6,8 +6,10 @@ export const getUploadsState = createFeatureSelector<UploadsState>(UPLOADS_FEATU
 
 export const getIsCsvUploading = createSelector(getUploadsState, (state) => state.isCsvUploading);
 export const getLastLoadedAt = createSelector(getUploadsState, (state) => state.lastLoadedAt);
+export const getUploads = createSelector(getUploadsState, (state) => state.uploads);
 
 export const uploadsQuery = {
   getIsCsvUploading,
-  getLastLoadedAt
+  getLastLoadedAt,
+  getUploads,
 };

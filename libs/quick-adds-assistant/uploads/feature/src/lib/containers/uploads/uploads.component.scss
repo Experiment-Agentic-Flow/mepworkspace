@@ -24,6 +24,13 @@ $pageHeaderHeight: 60px;
   .uploads-actions {
     display: flex;
     align-items: center;
-    gap: 24px
+    gap: 24px;
+  }
+
+  .toast-container {
+    bottom: 60px;
+    left: 50%;
+    transform: translate(-50%, 0);
+    position: absolute;
   }
 }

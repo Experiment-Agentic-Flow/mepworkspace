@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { QuickAddsAssistantUploadsFacade } from './uploads.facade';
 import { Action, Store } from '@ngrx/store';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as UploadsActions from './uploads.actions';
 import { UPLOADS_FEATURE_KEY, UploadsState, initialState } from './uploads.reducer';
 import { UploadsService } from '../services/uploads/uploads.service';
-
 import { StateRestoreService } from '../services/state-restore/state-restore.service';
+import { from, of } from 'rxjs';
+import { DEFAULT_RECORD_COUNT, FIRST_PAGE_NUMBER } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 @Injectable()
 export class QuickAddsAssistantUploadsEffects {
@@ -35,15 +36,48 @@ export class QuickAddsAssistantUploadsEffects {
     )
   );
 
-  // uploadCSVFile$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(UploadsActions.uploadCSVFile),
-  //     switchMap((action) =>
-  //       this.uploadsService.uploadCSVFile(action.fileName).pipe(
-  //         map(() => UploadsActions.uploadCSVFileSuccess()),
-  //         catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error })))
-  //       )
-  //     )
-  //   )
-  // );
+  uploadCSVFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.uploadCSVFile),
+      switchMap((action) =>
+        this.uploadsService.uploadCSVFile(action.file.name).pipe(
+          switchMap((response) =>
+            from(this.uploadsService.uploadFileToBlob(action.file, response.uploadUrl)).pipe(
+              switchMap(() => [
+                UploadsActions.uploadCSVFileSuccess(),
+                UploadsActions.loadUploads({
+                  pageSize: DEFAULT_RECORD_COUNT,
+                  pageNumber: FIRST_PAGE_NUMBER,
+                }),
+              ]),
+              catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message || error })))
+            )
+          ),
+          catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message || error })))
+        )
+      )
+    )
+  );
+
+  loadUploads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.loadUploads),
+      concatMap((action) => {
+        return this.uploadsService.getUploads(action.pageSize, action.pageNumber).pipe(
+          map((response) => {
+            return UploadsActions.loadUploadsSuccess({
+              uploads: response,
+            });
+          }),
+          catchError((error) => {
+            return of(
+              UploadsActions.loadUploadsFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
 }

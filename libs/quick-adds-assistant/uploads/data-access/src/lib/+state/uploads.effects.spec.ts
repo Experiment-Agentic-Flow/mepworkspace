@@ -79,4 +79,86 @@ describe('HomePageEffects', () => {
       expect(result).toEqual(UploadsActions.updateUploadsState({ restoredState }));
     });
   });
+
+  describe('loadProducts$', () => {
+    it('should fetch all products for the user and dispatch loadProductsSuccess', () => {
+      jest.spyOn(service, 'getItems').mockReturnValue(of(PRODUCTS_PAGINATED_OBJECT));
+      let result;
+      effects.loadProducts$.subscribe((action) => (result = action));
+
+      actions$.next(
+        SearchActions.loadProducts({
+          mode: SearchLoadTypes.New,
+          searchWords: MOCK_SEARCH_KEY,
+          pageSize: MOCK_RECORD_COUNT,
+          pageNumber: MOCK_START_INDEX,
+          filters: [],
+        })
+      );
+      expect(service.getItems).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        SearchActions.loadProductsSuccess({
+          products: PRODUCTS_PAGINATED_OBJECT,
+          mode: SearchLoadTypes.New,
+          filters: {
+            categories: [],
+            manufacturers: [],
+            materials: [],
+            installTypes: [],
+            productTypes: [],
+          },
+        })
+      );
+    });
+
+    it('should dispatch loadProductsFailure action when error is thrown from getTree on the service ', () => {
+      jest.spyOn(service, 'getItems').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadProducts$.subscribe((action) => (result = action));
+
+      actions$.next(
+        SearchActions.loadProducts({
+          mode: SearchLoadTypes.New,
+          searchWords: MOCK_SEARCH_KEY,
+          pageSize: MOCK_RECORD_COUNT,
+          pageNumber: MOCK_START_INDEX,
+          filters: [],
+        })
+      );
+
+      expect(service.getItems).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadProductsFailure({ errorMessage: 'error' }));
+    });
+
+    it('should handle empty products and dispatch loadProductsSuccess', () => {
+      jest.spyOn(service, 'getItems').mockReturnValue(of(PRODUCTS_EMPTY_STATE));
+      let result;
+      effects.loadProducts$.subscribe((action) => (result = action));
+
+      actions$.next(
+        SearchActions.loadProducts({
+          mode: SearchLoadTypes.New,
+          searchWords: MOCK_SEARCH_KEY,
+          pageSize: MOCK_RECORD_COUNT,
+          pageNumber: MOCK_START_INDEX,
+          filters: [],
+        })
+      );
+
+      expect(service.getItems).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        SearchActions.loadProductsSuccess({
+          products: PRODUCTS_EMPTY_STATE,
+          mode: SearchLoadTypes.New,
+          filters: {
+            categories: [],
+            manufacturers: [],
+            materials: [],
+            installTypes: [],
+            productTypes: [],
+          },
+        })
+      );
+    });
+  });
 });

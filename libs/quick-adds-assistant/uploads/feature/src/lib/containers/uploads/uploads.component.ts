@@ -1,8 +1,19 @@
 import { Component, OnInit } from '@angular/core';
-import { getLastLoadedAt } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
-import { UploadFile } from '@hcworkspace/quick-adds-assistant/uploads/model';
+import {
+  getIsCsvUploading,
+  getLastLoadedAt,
+  QuickAddsAssistantUploadsFacade,
+} from '@hcworkspace/quick-adds-assistant/uploads/data-access';
+import {
+  ActionType,
+  DEFAULT_RECORD_COUNT,
+  FIRST_PAGE_NUMBER,
+  ToastConfig,
+  UploadFile,
+} from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { Store } from '@ngrx/store';
-import { Observable, Subject } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
+import { ToastControlService } from '../../services/toast-control/toast-control.service';
 
 @Component({
   selector: 'mep-uploads',
@@ -12,44 +23,27 @@ import { Observable, Subject } from 'rxjs';
 })
 export class UploadsComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  uploadsLoading$: Observable<boolean>;
-  uploads: UploadFile[] = [
-    {
-      id: 1,
-      fileName: 'test',
-      uploadedAt: new Date(),
-      status: 'Pending',
-      downloadUrl: 'ebrtbrtbrtr r',
-    },
-    {
-      id: 2,
-      fileName: 'test2.csv',
-      uploadedAt: new Date(),
-      status: 'Processing',
-      downloadUrl: 'ebrtbrtbrtrr',
-    },
-    {
-      id: 3,
-      fileName: 'test3.csv',
-      uploadedAt: new Date(),
-      status: 'Completed',
-      downloadUrl: 'ebrtbrtbrtrr',
-    },
-    {
-      id: 4,
-      fileName: 'test4.csv',
-      uploadedAt: new Date(),
-      status: 'Failed',
-      statusDetail: 'The file is corrupted',
-      downloadUrl: 'ebrtbrtbrtrr',
-    },
-  ];
-  lastLoadedAt = new Date(); //Temporary setting new Date(), will be removed after API integration
+  uploadsLoading: boolean = false;
+  isCsvUploading: boolean = false;
+  totalPages = 0;
+  totalResultCount: number;
+  pageNumber = 1;
+  uploads: UploadFile[];
+  lastLoadedAt: Date;
+  showToastNotification: boolean;
+  toastConfig: ToastConfig;
 
-  constructor(private store: Store) {}
+  constructor(
+    private store: Store,
+    private uploadsFacade: QuickAddsAssistantUploadsFacade,
+    private toastControlService: ToastControlService
+  ) {}
 
   ngOnInit(): void {
     this.subscribeToLastLoaded();
+    this.subscribeToCSVUploading();
+    this.subscribeToUploads();
+    this.loadUploads();
   }
 
   private subscribeToLastLoaded(): void {
@@ -60,7 +54,40 @@ export class UploadsComponent implements OnInit {
     });
   }
 
+  private subscribeToCSVUploading(): void {
+    this.store.select(getIsCsvUploading).subscribe((isCsvUploading) => {
+      if (isCsvUploading) {
+        this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, 'hey');
+        this.showToastNotification = true;
+      }
+      this.isCsvUploading = isCsvUploading;
+    });
+  }
+
+  private subscribeToUploads(): void {
+    this.uploadsFacade.uploads$.pipe(takeUntil(this.unsubscribe$)).subscribe((uploads) => {
+      this.uploads = uploads.items;
+      this.totalResultCount = uploads.totalItems;
+      this.uploadsLoading = uploads.loading;
+      this.totalPages = uploads.totalPages;
+    });
+  }
+
+  loadUploads(pageNumber: number = FIRST_PAGE_NUMBER): void {
+    this.pageNumber = pageNumber;
+    this.uploadsLoading = true;
+    this.uploadsFacade.loadUploads(DEFAULT_RECORD_COUNT, FIRST_PAGE_NUMBER);
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  onPageChange(event: CustomEvent): void {
+    this.loadUploads(event.detail);
+  }
+
+  showToastNotificationChange(showToastNotification: boolean): void {
+    this.showToastNotification = showToastNotification;
   }
 }

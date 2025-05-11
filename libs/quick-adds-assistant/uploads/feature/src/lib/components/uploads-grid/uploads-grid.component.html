@@ -11,11 +11,18 @@
       #dataGrid
       id="product-grid-container"
       [dataSource]="uploads"
+      [height]="600"
       keyExpr="id"
       [showBorders]="false"
       [columnAutoWidth]="true"
-      [paging]="{ pageSize: 25 }"
+      [paging]="{ pageSize: 10 }"
     >
+      <dxo-scrolling
+        [useNative]="false"
+        [scrollByContent]="true"
+        [scrollByThumb]="true"
+        [showScrollbar]="'always'"
+      ></dxo-scrolling>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
@@ -91,6 +98,7 @@
               class="download-img"
               [src]="'/assets/images/icons/download-icon.svg'"
               alt="Download File"
+              (click)="download(mkc)"
             />
 
             <dx-tooltip
