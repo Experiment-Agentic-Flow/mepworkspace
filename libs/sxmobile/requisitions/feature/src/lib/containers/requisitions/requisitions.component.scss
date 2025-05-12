@@ -1,13 +1,18 @@
 @import 'trimbleThemes/theme.scss';
 
 :host {
+
+  .requisition-summary-container{
+    height: calc(100vh - 64px);
+  }
+
   .page-container {
     position: relative;
-    // height: calc(100dvh - 157px);
+    // height: calc(100vh - 64px); /* Adjust height to be 64 pixels shorter to avoid overlapping with the navigation bar */
   }
 
   .tab-content {
-    margin-top: 16px;
+    // margin-top: 16px;
     overflow-y: auto;
     height: calc(100dvh - 242px);
   }
@@ -176,8 +181,20 @@
 .header-container {
   background: $col_neutral_white;
 
-  .page-title {
-    padding: 16px; /* Apply padding only to the page title */
+  .left-align-title {
+    padding-left: 16px;
+    padding-top: 16px;
+    padding-bottom: 0px;
+  }
+  
+  .middle-align-title{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 16px;
+  }
+  .project-dropdown {
+    padding-left: 16px;
   }
 
   .modus-tab-container {
@@ -186,8 +203,12 @@
 }
 
 .items-header {
-  position: sticky; /* Make the header stay in place while scrolling */
-  top: 0; /* Position it at the top of its container */
-  z-index: 10; /* Ensure it stays above other elements */
+  position: relative; /* Make the header stay in place while scrolling */
+  padding-bottom: 10px;
+  line-height: 16px;
 }
 
+
+.modus-tab-container .disabled {
+  pointer-events: none; /* Prevent clicks. Is this needed? */
+}

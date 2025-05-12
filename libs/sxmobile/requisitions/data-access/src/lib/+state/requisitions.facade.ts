@@ -23,8 +23,8 @@ export class SxmobileRequisitionsFacade {
     protected actions$: Actions
   ) {}
 
-  loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
-    this.store.dispatch(RequisitionsActions.loadRequisitions({ status, pageNumber, pageSize }));
+  loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number, projectId?: string) {
+    this.store.dispatch(RequisitionsActions.loadRequisitions({ status, pageNumber, pageSize, projectId }));
   }
 
   loadRequisitionById(id: string) {

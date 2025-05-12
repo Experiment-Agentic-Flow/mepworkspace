@@ -40,14 +40,25 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       active: false
     },
   ];
-  paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 10 };
+  paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 15 };
+  mockAllProject: ProcurementProject = { //this is needed for the first element in the dropdown
+    id: 'all-project-id',
+    projectName: 'All',
+    formattedAddress: 'mock address',
+    createdAt: '2023-01-01T00:00:00Z',
+    startDate: '2023-01-01T00:00:00Z',
+
+  }
   activeTabId: number;
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
   requisitionItems: Paginated<RequisitionDetails>;
   productImageLoadStateMap = {};
   projects: ProcurementProject[];
+  selectedProject: ProcurementProject = null;
   totalItems: number = 0;
   currentTab: string = RequisitionStatuses.All;
+  displayHeaderContent = true;
+  isDropDownOpen = false;
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
@@ -61,7 +72,8 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     this.requisitionsFacade.resetRequisitionSummary();
 
     this.projectFacade.allUserProjectsItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((projects) => {
-      this.projects = projects;
+      this.projects = [this.mockAllProject, ...projects];
+      this.selectedProject = this.projects[0]
     })
 
     this.requisitionsFacade.isRequisitionsLoadSuccess$
@@ -95,6 +107,8 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   onScroll(event: Event) {
     const target = event.target as HTMLElement;
 
+    this.displayHeaderContent = target.scrollTop === 0;
+
     if (this.isUserNearBottom(target) && !this.areSpinnersVisible() && !this.isLastPage()) {
       this.loadRequisitionsHandler();
     }
@@ -111,23 +125,28 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   private isUserNearBottom(target: HTMLElement): boolean {
     const threshold = 150;
-    const position = target.scrollTop + target.clientHeight; // <- Measure position differently
-    const height = target.scrollHeight; // <- Measure height differently
+    const position = target.scrollTop + target.clientHeight;
+    const height = target.scrollHeight;
     return position > height - threshold;
   }
 
   onTabChange(event: any) {
 
-    if (this.activeTabId !== event.detail) {
-      this.pageToLoad = 1;
-      this.totalItems = 0;
-      this.requisitionItems = null;
+    if (this.activeTabId !== event.detail && !this.areSpinnersVisible()) {
+      this.resetPage();
       this.setActiveTab(event.detail);
       this.requisitionsFacade.setActiveTabId(event.detail);
-      this.requisitionsFacade.resetRequisitionSummary();
-      this.clearProductImageLoadStateMap();
     }
   }
+
+  private resetPage(){
+    this.pageToLoad = 1;
+    this.totalItems = 0;
+    this.requisitionItems = null;
+    this.requisitionsFacade.resetRequisitionSummary();
+    this.clearProductImageLoadStateMap();
+  }
+
 
   setActiveTab(index: number){
     this.tabs.forEach((tab) => tab.active = false);
@@ -141,7 +160,13 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
     this.setSpinner();
 
-    this.requisitionsFacade.loadRequisitions(this.activeTabName as RequisitionStatuses, this.paginationDetails.pageSize, this.pageToLoad);
+    const projectId = this.selectedProject?.id !== this.mockAllProject.id ? this.selectedProject.id : undefined;
+    this.requisitionsFacade.loadRequisitions(
+      this.activeTabName as RequisitionStatuses,
+      this.paginationDetails.pageSize,
+      this.pageToLoad,
+      projectId
+    );
 
     this.requisitionsFacade.isRequisitionsLoadSuccess$.pipe(take(1), withLatestFrom(this.requisitionsFacade.getRequisitionItems$)).subscribe(([response, requisitionItems]) => {
       this.pageToLoad++;
@@ -173,6 +198,17 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   clearProductImageLoadStateMap(): void {
     this.productImageLoadStateMap = {};
+  }
+
+  //verify here
+  onProjectSelected(event: Event){
+    this.selectedProject = event as unknown as ProcurementProject;
+    this.resetPage();
+    this.loadRequisitionsHandler();
+  }
+
+  onDropdownStateChange(event: boolean) {
+    this.isDropDownOpen = event;
   }
 
 
