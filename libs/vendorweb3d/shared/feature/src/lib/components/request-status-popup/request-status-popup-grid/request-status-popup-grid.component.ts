@@ -52,6 +52,10 @@ export class RequestStatusPopupGridComponent implements OnChanges {
     }
   }
 
+  formatStatusText(status: string) {
+    return status.replace(/([A-Z])/g, ' $1').trim();
+  }
+
   onContentReady(e: ContentReadyEvent): void {
     const count = e.component.totalCount();
     this.visibleCount = count;

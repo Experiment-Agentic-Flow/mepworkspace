@@ -9,7 +9,7 @@ export class FittingIssueStatusClassPipe implements PipeTransform {
     switch (status) {
       case 'Submitted':
         return 'submitted';
-      case 'Under Review':
+      case 'UnderReview':
         return 'under-review';
       case 'Completed':
         return 'completed';

@@ -15,8 +15,8 @@ describe('FittingIssueStatusClassPipe', () => {
     expect(pipe.transform('Submitted')).toBe('submitted');
   });
 
-  it('should return "under-review" for status "Under Review"', () => {
-    expect(pipe.transform('Under Review')).toBe('under-review');
+  it('should return "under-review" for status "UnderReview"', () => {
+    expect(pipe.transform('UnderReview')).toBe('under-review');
   });
 
   it('should return "completed" for status "Completed"', () => {

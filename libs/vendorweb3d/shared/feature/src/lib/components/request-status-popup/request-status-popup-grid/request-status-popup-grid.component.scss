@@ -73,14 +73,19 @@
       width: 280px !important;
       height: 40px;
       margin-left: 0 !important;
+      border-radius: 2px;
+      border: 1px solid $col_neutral_gray_6;
     }
   }
 
   .date-range {
-    width: 250px;
+    width: 270px;
+    height: 40px;
+    border-radius: 2px;
+    border: 1px solid $col_neutral_gray_6;
 
     .dx-texteditor-input {
-      color: $col_neutral_gray_10;
+      color: $col_neutral_gray_6;
     }
   }
 
@@ -91,7 +96,7 @@
     display: flex;
     position: absolute;
     justify-content: space-between;
-    top: 0;
+    top: 4px;
     align-items: end;
 
     .requests-counter-container {
