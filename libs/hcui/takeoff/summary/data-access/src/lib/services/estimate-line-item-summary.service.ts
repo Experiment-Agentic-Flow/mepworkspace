@@ -112,6 +112,12 @@ export class EstimateLineItemSummaryService {
       ])}`;
     }
 
+    if (method === 'update') {
+      if (options.data) {
+        options.data.estimateId = requestOptions.estimateId;
+      }
+    }
+
     return options;
   }
 
