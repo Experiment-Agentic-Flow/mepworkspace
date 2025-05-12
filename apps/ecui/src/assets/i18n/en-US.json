@@ -1303,7 +1303,7 @@
       "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
-      "projectMovePlaceholder": "Choose the project you wish to move to",
+      "projectMovePlaceholder": "Choose the project you wish to move into",
       "noProjects": "No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "Cancel"
@@ -1336,7 +1336,7 @@
     },
     "cannotMoveEstimate": {
       "title": "Cannot move this Estimate",
-      "noProjects": "There are no Projects available to move to"
+      "noProjects": "There are no Projects available to move into."
     },    
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
@@ -1649,6 +1649,7 @@
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
       "breadcrumbTitle": "Projects",
+      "breadcrumbLoadingProjectsList": "Loading Projects list...",
       "breadcrumbTableName": "PROJECT INVENTORY",
       "unableToGetProject": "Unable to get project"
     },

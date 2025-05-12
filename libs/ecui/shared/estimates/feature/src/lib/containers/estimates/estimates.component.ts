@@ -247,7 +247,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       if ( ! projectsDisabled) {
         this.projectService.getDetails(this.projectId).subscribe((projectDetails) => {
           if (projectDetails) {
-            this.setBreadcrumbs(projectDetails);
+            this.setProjectBreadcrumbs(projectDetails);
           }
         });
       }
@@ -302,6 +302,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe((params) => {
       this.projectId = params['projectId'];
+
+      if (this.projectId)
+        this.setProjectBreadcrumbs();
 
       this.projectService.getConfigAndProjects().pipe(combineLatestWith(this.projectsRequiredOperation$),takeUntil(this.ngUnSubscribe)).subscribe({
         next: ([configAndProjects, operation ]) => {
@@ -733,19 +736,30 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     );
   }
 
-  setBreadcrumbs(projectDetails: ProjectDetails) {
+  setProjectBreadcrumbs(projectDetails?: ProjectDetails) {
     this.breadcrumbItems = [];
-    this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate('projects.project.breadcrumbTitle'), '/projects')
-    );
-    this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(projectDetails.project.name, '/projects/' + this.projectId)
-    );
 
-    // Get the project's estimates folder (in case of different name)
-    const folder = projectDetails.items.firstOrDefault((x) => x.itemType === ProjectItemTypes.Estimates);
-    if (folder) 
-      this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
+    if (projectDetails) {
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createRouteItem(this.translation.translate('projects.project.breadcrumbTitle'), '/projects')
+      );
+  
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createRouteItem(projectDetails.project.name, '/projects/' + this.projectId)
+      );
+
+      // Get the project's estimates folder (in case of different name)
+      const folder = projectDetails.items.firstOrDefault((x) => x.itemType === ProjectItemTypes.Estimates);
+      if (folder) 
+        this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
+    } else {
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createRouteItem(this.translation.translate('projects.project.breadcrumbTitle'), '/projects')
+      );
+
+      //this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate('projects.project.breadcrumbTitle')));
+      this.breadcrumbItems.push(BreadcrumbItem.createItalicLabelItem(this.translation.translate('projects.project.breadcrumbLoadingProjectsList')));
+    }
   }
 
   private duplicateEstimate(projectId: string) {

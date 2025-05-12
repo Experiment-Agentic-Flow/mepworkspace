@@ -1294,7 +1294,7 @@
       "nameLabel": "nl - Name this New Estimate",
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
-      "projectMovePlaceholder": "nl - Choose the project you wish to move to",
+      "projectMovePlaceholder": "nl - Choose the project you wish to move into",
       "noProjects": "nl - No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "nl - Cancel"
@@ -1328,7 +1328,7 @@
     },
     "cannotMoveEstimate": {
       "title": "nl - Cannot move this Estimate",
-      "noProjects": "nl - There are no Projects available to move to"
+      "noProjects": "nl - There are no Projects available to move into."
     },        
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "nl - Enter a description for Item",
@@ -1643,6 +1643,7 @@
       "lastModifiedBy": "nl - Last Modified By",
       "modifiedDate": "nl - Modified Date",
       "breadcrumbTitle": "nl - Projects",
+      "breadcrumbLoadingProjectsList": "nl - Loading Projects list...",
       "breadcrumbTableName": "nl - PROJECT INVENTORY",
       "unableToGetProject": "nl - Unable to get project"
     },
