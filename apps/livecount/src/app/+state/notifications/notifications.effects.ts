@@ -15,6 +15,7 @@ import {
   HubAction,
   SIGNALR_CONNECTED,
   SIGNALR_HUB_UNSTARTED,
+  SIGNALR_RECONNECTING,
   createReconnectEffect,
   findHub,
   hubNotFound,
@@ -23,11 +24,12 @@ import {
 } from 'ngrx-signalr';
 import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
 import { combineLatest, merge, of } from 'rxjs';
-import { filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
+import { NotificationsFacade } from './notifications.facade';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
 
@@ -52,6 +54,7 @@ export class NotificationEffects {
     private ngZone: NgZone,
     private notificationsHandler: NotificationsHandler,
     private notificationsSender: NotificationsSender,
+    private notificationsFacade: NotificationsFacade,
     private store: Store<any>
   ) {}
 
@@ -110,6 +113,9 @@ export class NotificationEffects {
           });
           this.initializedSender = true;
         }
+
+        this.notificationsFacade.disconnected.set(false);
+
         return of(
           NotificationsActions.sendMessage({
             action: NOTIFICATION_COMMANDS.connectionReady,
@@ -118,6 +124,19 @@ export class NotificationEffects {
         );
       })
     )
+  );
+
+  reconnecting$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        // SIGNALR_RECONNECTING is dispatched when losing connection, and
+        // SIGNALR_DISCONNECTED is never actually dispatched (probably because we use createReconnectEffect)
+        ofType(SIGNALR_RECONNECTING),
+        tap(() => {
+          this.notificationsFacade.disconnected.set(true);
+        })
+      ),
+    { dispatch: false }
   );
 
   sendScaleChanged$ = createEffect(() =>
