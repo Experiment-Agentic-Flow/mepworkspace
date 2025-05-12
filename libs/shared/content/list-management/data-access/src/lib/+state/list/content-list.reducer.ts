@@ -92,7 +92,7 @@ export const contentListReducer = createReducer<ContentListState>(
       expandedListIds: expandedListIds,
     };
   }),
-  on(ContentListActions.listsLoadedSuccess, (state, action) => {
+  on(ContentListActions.listExpandedSuccess, (state, action) => {
     return {
       ...state,
       lists: [...state.lists, ...action.loadedLists],
@@ -100,6 +100,10 @@ export const contentListReducer = createReducer<ContentListState>(
       isSpinnerVisible: false,
     };
   }),
+  on(ContentListActions.listExpandedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(ContentListActions.listsLoadedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
