@@ -10,6 +10,7 @@ describe('Uploads Selectors', () => {
     storeState = {
       uploads: {
         isCsvUploading: false,
+        lastLoadedAt: null,
       },
     };
   });
@@ -18,6 +19,7 @@ describe('Uploads Selectors', () => {
     it('should select the feature state', () => {
       const mockUploadsState: UploadsState = {
         isCsvUploading: false,
+        lastLoadedAt: null,
       };
       const state = {
         [UPLOADS_FEATURE_KEY]: mockUploadsState,
@@ -33,6 +35,13 @@ describe('Uploads Selectors', () => {
     it('should return the loading state', () => {
       const result = uploadsQuery.getIsCsvUploading(storeState);
       expect(result).toEqual(false);
+    });
+  });
+
+  describe('getLastLoadedAt', () => {
+    it('should return the lastLoadedAt state', () => {
+      const result = uploadsQuery.getLastLoadedAt(storeState);
+      expect(result).toEqual(null);
     });
   });
 });

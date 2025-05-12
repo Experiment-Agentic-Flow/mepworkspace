@@ -314,6 +314,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForVisibilityOfCanvasCreateJobStyleDialog() => WaitHelper.WaitUntilElementIsVisible(_byCanvasCreateJobStyleDialog);
 
+    public void WaitUntilSidePanelIsOpen()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
+    }
+
+    public void WaitUntilSidePanelIsClosed()
+    {
+      WaitHelper.WaitUntilElementIsInvisible(_byAnnotationDetailsSidePanel);
+    }
+
     #endregion Methods
   }
 }

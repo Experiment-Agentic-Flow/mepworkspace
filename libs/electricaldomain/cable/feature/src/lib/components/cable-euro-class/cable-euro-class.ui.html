@@ -5,15 +5,6 @@
                 <div class="euro-class-label-icon-sub-container">
                     <div class="euro-class-label-icon-container">
                         <label class="euro-class-header-label-text">{{t('cable.details.euroClass')}}</label>
-                        <!--Abandoning modus-tooltip since tooltip text cannot be aligned-->
-                        <!-- <modus-tooltip class="euro-class-tooltip" text="{{euroClassTooltipText}}" position="right" 
-                        style="white-space: pre-line ; text-align: left !important;"> 
-                            <i class="modus-icons euro-class-help-icon" aria-hidden="true">help</i>
-                        </modus-tooltip> -->
-
-                        <mat-icon id="euroClassInfo" class="modus-icons euro-class-help-icon"
-                            matTooltip="{{t('cable.details.euroClassToolTip')}}" matTooltipClass="large-tooltip">help
-                        </mat-icon>
                     </div>
                 </div>
             </div>
@@ -23,6 +14,9 @@
                     <div class="euro-class-dropdown-container" style="flex-direction: column;">
                         <div class="euro-class-dropdown-header-container">
                             <label class="euro-class-dropdown-header-label-text">{{t('cable.details.euroClass')}}</label>
+                            <mat-icon id="euroClassInfo" class="modus-icons euro-class-help-icon"
+                            matTooltip="{{t('cable.details.euroClassToolTip')}}" matTooltipClass="large-tooltip">help
+                        </mat-icon>
                         </div>
                         <div class="dropdown-container">
                             <div class="dropdown-input-container">
