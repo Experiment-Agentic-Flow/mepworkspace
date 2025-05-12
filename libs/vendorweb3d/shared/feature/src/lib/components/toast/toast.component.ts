@@ -5,12 +5,13 @@ import { LinkMessage, ToastConfig, ToastMode } from '@hcworkspace/vendorweb3d/sh
   selector: 'mep-toast',
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ToastComponent implements OnInit {
   @Input() toastConfig: ToastConfig;
   @Output() reviewList: EventEmitter<void> = new EventEmitter<void>();
   @Output() reviewHistory: EventEmitter<void> = new EventEmitter<void>();
+  @Output() reviewStatus: EventEmitter<void> = new EventEmitter<void>();
   @Output() showToastNotificationChange: EventEmitter<boolean> = new EventEmitter<boolean>();
   toastLinkMessage = LinkMessage;
   toastMode = ToastMode;
@@ -30,6 +31,6 @@ export class ToastComponent implements OnInit {
   }
 
   reviewRequestStatus() {
-   //TODO in scope of status issue popup//
+    this.reviewStatus.emit();
   }
 }

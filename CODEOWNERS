@@ -18,6 +18,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@BlackPanthers          gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
 @@@SysQue                 mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com teodora_anton@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
 @@@Fireflies              anastasiia_derkach@trimble.com marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com roxana_ailoaie@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com
+@@@SoftServe              anastasiia_derkach@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *                        @@OwnersGroup
@@ -39,6 +40,7 @@ apps/spdui/                                         @@Atom
 apps/sxui/                                          @@Blaze
 apps/sxmobile/                                      @@Fireflies
 apps/vendorweb3d/                                   @@Fireflies
+apps/quick-adds-assistant/                          @@SoftServe
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 

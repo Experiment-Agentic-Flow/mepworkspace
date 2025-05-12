@@ -142,4 +142,10 @@ export class QuantityTakeoffService {
       { params }
     );
   }
+
+  getActiveProperties(estimateId: string): Observable<any> {
+    return this.httpClient.get<any>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ActiveProperties/${estimateId}`
+    );
+  }
 }

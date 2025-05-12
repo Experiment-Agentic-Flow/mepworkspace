@@ -12,6 +12,7 @@ import {
   DxScrollViewModule,
   DxButtonModule,
   DxPopupModule,
+  DxDataGridModule,
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UploadsComponent } from './containers/uploads/uploads.component';
@@ -21,6 +22,12 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { UploadCsvFileComponent } from './components/upload-csv-file/upload-csv-file.component';
 import { EmptyPageComponent } from './components/empty-page/empty-page.component';
 import { QuickAddsAssistantUploadsDataAccessModule } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
+import { UploadsGridComponent } from './components/uploads-grid/uploads-grid.component';
+import { UploadStatusIconPipe } from './pipes/upload-status-icon.pipe';
+import { UploadStatusClassPipe } from './pipes/upload-status-class.pipe';
+import { UploadStatusPipe } from './pipes/upload-status.pipe';
+import { UploadStatusTooltipPipe } from './pipes/upload-status-tooltip.pipe';
+import { RefreshUploadsComponent } from './components/refresh-uploads/refresh-uploads.component';
 
 export const uploadsRoutes: Route[] = [
   {
@@ -46,10 +53,31 @@ export const uploadsRoutes: Route[] = [
     DxButtonModule,
     DxPopupModule,
     SharedUserInterfaceMepSpinnerModule,
-    QuickAddsAssistantUploadsDataAccessModule
+    QuickAddsAssistantUploadsDataAccessModule,
+    DxDataGridModule,
+    UploadStatusIconPipe,
+    UploadStatusClassPipe,
+    UploadStatusPipe,
+    UploadStatusTooltipPipe,
   ],
-  declarations: [UploadsComponent, HeaderComponent, UserSettingsComponent, UploadCsvFileComponent, EmptyPageComponent],
-  exports: [UploadsComponent, HeaderComponent, UserSettingsComponent, UploadCsvFileComponent, EmptyPageComponent],
+  declarations: [
+    UploadsComponent,
+    HeaderComponent,
+    UserSettingsComponent,
+    UploadCsvFileComponent,
+    EmptyPageComponent,
+    UploadsGridComponent,
+    RefreshUploadsComponent,
+  ],
+  exports: [
+    UploadsComponent,
+    HeaderComponent,
+    UserSettingsComponent,
+    UploadCsvFileComponent,
+    EmptyPageComponent,
+    UploadsGridComponent,
+    RefreshUploadsComponent,
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class QuickAddsAssistantUploadsFeatureModule {}
