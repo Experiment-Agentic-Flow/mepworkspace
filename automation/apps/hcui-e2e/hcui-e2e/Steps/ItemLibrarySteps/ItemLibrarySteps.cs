@@ -168,7 +168,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       CreateItem(_itemLibraryData[2], _firstListIndex, _toastMessageDataList[10]);
     }
 
-    [Given(@"the estimator creates multiple folders and items in the Custom Library")]
+    [Given(@"the estimator creates multiple items in the Custom Library")]
     public void GivenTheEstimatorCreatesMultipleFolders()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");

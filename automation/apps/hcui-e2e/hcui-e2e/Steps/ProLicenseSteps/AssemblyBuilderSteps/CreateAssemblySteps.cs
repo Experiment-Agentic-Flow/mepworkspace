@@ -154,7 +154,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
       _assemblyAssertHelper.AssemblyBuilderPageOpened();
     }
 
-    [Given(@"the estimator creates multiple Assemblies in the folder")]
+    [Given(@"the estimator creates multiple Assemblies in the Assembly Library")]
     public void GivenTheEstimatorCreatesMultipleAssembliesInTheFolder()
     {
       _commonHelper.SelectMenuFromMyContent("Assembly Library");
