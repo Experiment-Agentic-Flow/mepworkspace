@@ -52,7 +52,21 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'blank1',
       dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '20%',
+      width: '15%',
+    });
+  }
+
+  get numberText(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'numberText',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.numberText'),
+      cssClass: 'read-only-cell',
+      sortOrder: 'asc',
+      allowSorting: true,
+      allowEditing: true,
+      allowSearch: true,
+      width: '6%',
+      calculateCellValue: (rowData) => (rowData?.numberText?.length > 250 ? rowData?.numberText.substr(0, 250) : rowData?.numberText),
     });
   }
 
@@ -76,7 +90,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
           validationCallback: this.validateUniqueName.bind(this),
         }),
       ],
-      width: '20%',
+      width: '15%',
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
@@ -91,7 +105,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       sortIndex: 0,
       allowEditing: true,
       allowSearch: true,
-      width: '10%',
+      width: '6%',
       calculateCellValue: (rowData: Drawing) => {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
@@ -118,7 +132,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'blank2',
       dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '15%',
+      width: '18%',
     });
   }
 

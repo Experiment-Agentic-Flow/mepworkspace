@@ -48,7 +48,17 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
       },
       {
         propertyName: 'blank1',
-        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '20%' },
+        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '15%' },
+      },
+      {
+        propertyName: 'numberText',
+        expected: {
+          dataField: 'numberText',
+          alignment: 'left',
+          allowSorting: true,
+          cssClass: 'read-only-cell',
+          width: '6%',
+        },
       },
       {
         propertyName: 'name',
@@ -57,7 +67,7 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '20%',
+          width: '15%',
         },
       },
       {
@@ -66,13 +76,13 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
           dataField: 'versionText',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '10%',
+          width: '6%',
           sortOrder: 'desc',
         },
       },
       {
         propertyName: 'blank2',
-        expected: { dataField: 'blank2', dataType: 'string', cssClass: 'read-only-cell', width: '15%' },
+        expected: { dataField: 'blank2', dataType: 'string', cssClass: 'read-only-cell', width: '18%' },
       },
       {
         propertyName: 'scale',
@@ -123,6 +133,28 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('NumberText calculateCellValue', () => {
+    it(`should show first 250 characters if numberText exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
+      const langLengthText =
+        'This is a free online calculator which counts the number of characters or letters in a text, useful for your tweets on Twitter, as well as a multitude of other applications This is a free online calculator which counts the number of characters or test';
+
+      expect(definitions.numberText.calculateCellValue({ numberText: langLengthText })).not.toEqual(langLengthText);
+    });
+
+    it(`should show numberText if numberText not exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
+
+      expect(definitions.numberText.calculateCellValue({ numberText: 'Test' })).toEqual('Test');
+    });
+
+    it(`should check rowData have numberText property`, () => {
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
+
+      expect(definitions.numberText.calculateCellValue({ status: '' })).toBeUndefined();
     });
   });
 

@@ -11,6 +11,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('TakeoffItemGridConfig', () => {
   let stateServiceStub = MockService(StateService, {
@@ -57,6 +58,69 @@ describe('TakeoffItemGridConfig', () => {
   beforeEach(() => {
     const config = TestBed.inject(TakeoffItemGridConfig);
     config.initializeConfigurations();
+  });
+
+  describe('activePropertiesList', () => {
+    it('should set active3DPropertiesList to the provided value', () => {
+      // Arrange
+      const service = TestBed.inject(TakeoffItemGridConfig);
+      const mockPropertyInfos = {
+        activeProperties: [
+          {
+            propertyName: 'Width',
+            pSetName: 'Dimensions',
+            propertyType: PropertyType.Number
+          }
+        ]
+      };
+  
+      service.activePropertiesList(mockPropertyInfos as any);
+  
+      expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
+    });
+  
+    it('should not call getPropertiesColumnConfigurations when activeProperties is undefined or empty', () => {
+      const service = TestBed.inject(TakeoffItemGridConfig);
+      service['active3DPropertiesList'] = [
+        {
+          jobModelId: '1',
+          activeProperties: undefined,
+        },
+        {
+          jobModelId: '1',
+          activeProperties: [],
+        },
+      ];
+      const getPropertiesColumnConfigurationsSpy = jest.spyOn(
+        service['takeoffItemGridColumnDefinition'],
+        'getPropertiesColumnConfigurations'
+      );
+    
+      service.getGridColumns();
+    
+      expect(getPropertiesColumnConfigurationsSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should affect the output of getGridColumns() after setting active3DPropertiesList', () => {
+    // Arrange
+    const service = TestBed.inject(TakeoffItemGridConfig);
+    const mockPropertyInfos = [{
+      activeProperties: [
+        {
+          propertyName: 'Width',
+          pSetName: 'Dimensions',
+          propertyType: PropertyType.Number
+        }
+      ]
+    }];
+    
+    // Act
+    service.activePropertiesList(mockPropertyInfos as any);
+    
+    const columns = service.getGridColumns();
+    
+    expect(columns.length).toBe(6);
   });
 
   it('should provide the columns to the grid', () => {
