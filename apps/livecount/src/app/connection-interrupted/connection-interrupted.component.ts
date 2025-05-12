@@ -8,8 +8,8 @@ import { NotificationsFacade } from '../+state/notifications/notifications.facad
   imports: [TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #dialog (keydown)="onInputKeydown($event)" *transloco="let t; read: 'connectionInterrupted'">
-      <div>
+    <dialog #dialog (keydown)="onInputKeydown($event)">
+      <div *transloco="let t; read: 'connectionInterrupted'">
         <i class="modus-icons">warning</i>
         <h4>{{ t('title') }}</h4>
         <p [innerHTML]="t('message')"></p>

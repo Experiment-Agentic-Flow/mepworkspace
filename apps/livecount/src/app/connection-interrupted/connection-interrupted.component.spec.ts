@@ -41,13 +41,13 @@ describe('ConnectionInterruptedComponent', () => {
     fixture = TestBed.createComponent(ConnectionInterruptedComponent);
     component = fixture.componentInstance;
 
-    fixture.detectChanges();
     component.dialogElementRef = {
       nativeElement: {
         showModal: jest.fn() as any,
         close: jest.fn() as any,
       } as HTMLDialogElement,
     };
+    fixture.detectChanges();
 
     return component;
   }
