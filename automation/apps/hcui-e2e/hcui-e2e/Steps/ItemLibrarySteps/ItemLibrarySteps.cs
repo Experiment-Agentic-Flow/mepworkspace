@@ -67,30 +67,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _assertHelper.AssertItemsGrid(_itemLibraryData[13], _firstListIndex);
     }
 
-    [Then(@"the estimator still sees the user defined defined order in the Custom Library after going to Custom Library tab and also navigating away")]
-    public void ThenTheEstimatorStillSeesTheUserDefinedDefinedOrderNavigatingAway()
-    {
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-      _itemsPage.IsOrderButtonEnabled();
-      _favoritesListsPage.IsDeleteListItemButtonEnabled();
-
-      var itemsWithIndexes = new List<(EstimateLineItemData item, int index)>
-      {
-        (_itemLibraryData[2], _firstItemIndex),
-        (_itemLibraryData[4], _firstItemIndex + 1)
-      };
-
-      AssertItemsInOrder(itemsWithIndexes);
-
-      _favoritesListsPage.ClickNameDisplayed(_secondListIndex);
-      _favoritesListsPage.ClickNameDisplayed(_firstListIndex);
-
-      _itemsPage.IsOrderButtonEnabled();
-      _favoritesListsPage.IsDeleteListItemButtonEnabled();
-
-      AssertItemsInOrder(itemsWithIndexes);
-    }
-
     [Then(@"the item is deleted")]
     public void ThenTheItemIsDeleted()
     {
@@ -158,6 +134,13 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.NavigateToFavoritesPageAndAddAnItem(_itemLibraryData[2]);
     }
 
+    [Given(@"the estimator adds the items to the favorites list")]
+    public void GivenTheEstimatorAddsTheItemsToTheFavoritesList()
+    {
+      _commonHelper.NavigateToFavoritesPageAndAddAnItem(_itemLibraryData[2], true);
+      _favoritesHelper.CommonStepsToAddItemsToAFavoritesList(new List<string> { "", _itemLibraryData[4].ItemDescription }, _toastMessageDataList[5]);
+    }
+
     [Given(@"the estimator creates a count based item and length based item")]
     public void GivenTheEstimatorCreatesACountBasedItemAndLengthBasedItem()
     {
@@ -189,8 +172,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     public void GivenTheEstimatorCreatesMultipleFolders()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      CreateItem(_itemLibraryData[2], _firstListIndex, _toastMessageDataList[10]);
-      _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
       var items = new List<EstimateLineItemData> { _itemLibraryData[2], _itemLibraryData[4] };
       CreateItems(items, _firstListIndex, _toastMessageDataList[10]);
     }
@@ -215,17 +196,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       CreateItem(_itemLibraryData[6], _firstListIndex, _toastMessageDataList[10], true);
       _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
       CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
-    }
-
-    [When(@"the estimator choose to order the items in user defined order")]
-    public void WhenTheEstimatorReordersSeveralItemsUsingDragAndDrop()
-    {
-      _itemsPage.ClickOrderButton();
-      _itemsPage.IsDragIconDisplayed();
-      _itemsPage.DragAndDropItem();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _itemsPage.IsOrderButtonEnabled();
-      _favoritesListsPage.IsDeleteListItemButtonEnabled();
     }
   }
 }

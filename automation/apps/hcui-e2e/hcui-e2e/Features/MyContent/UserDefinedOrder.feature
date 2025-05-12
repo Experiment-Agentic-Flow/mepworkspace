@@ -1,30 +1,25 @@
 Feature: UserDefinedOrder
 
-Validating the User defined order in Custom Library
+Validating the User defined order in Custom Library and Favorites
 
-Scenario: Validating the User defined order in the Custom Library
+  Scenario: Validating the User defined order in the Custom Library
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates multiple folders and items in the Custom Library
-  When the estimator choose to order the items in user defined order
-  And the estimator take off a count item without drawing
-  Then the item is displayed in the audit trail
-  And the estimator still sees the user defined defined order in the Custom Library after going to Custom Library tab and also navigating away
+  When the estimator re-orders the items in the grid to a user defined order
+  Then the estimator should be able to see the user defined order while searching for Custom Library before takeoff
   
   Examples:
   | regionIndustry | 
   | USElec         | 
 
 
-  Scenario: Favourites Takeoff of a user defined item
+  Scenario: Validating the User defined order in the Favorites 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates multiple folders and items in the Custom Library
-  When the estimator choose to order the items in user defined order
-  And the estimator performs a take off after adding into favorites
-  Then the item is displayed in the audit trail
-  And the estimator still sees the user defined defined order in the Custom Library after going to Custom Library tab and also navigating away
+  And the estimator adds the items to the favorites list
+  When the estimator re-orders the items in the grid to a user defined order
+  Then the estimator should be able to see the user defined order while searching for Favorites before takeoff
   
   Examples:
   | regionIndustry | 
   | USElec         | 
-
-
