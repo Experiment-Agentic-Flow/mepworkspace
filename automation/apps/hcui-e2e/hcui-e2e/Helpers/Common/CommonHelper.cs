@@ -313,25 +313,19 @@ namespace hcui_e2e.Helpers.Common
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
-    public void CommonStepsTillTakeOffWithDrawings(string laborUnits = "Trimble")
+    public void CommonStepsTillTakeOffWithDrawings(bool NECANormal = false)
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
-      switch (laborUnits)
+      if (NECANormal)
       {
-        case "NECANormal":
-          _estimateHelper.CreateNECANormalEstimate();
-          break;
-
-        case "NECADifficult":
-          _estimateHelper.CreateNECADifficultEstimate();
-          break;
-
-        default:
-          _estimateHelper.CreateEstimate();
-          break;
+        _estimateHelper.CreateNECANormalEstimate();
+      }
+      else
+      {
+        _estimateHelper.CreateEstimate();
       }
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
@@ -1022,7 +1016,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false, bool NECANormal = false)
     {
       NavigateToFavoritesPageAndAddItem(itemType);
-      CommonStepsTillTakeOffWithDrawings("NECANormal");
+      CommonStepsTillTakeOffWithDrawings(NECANormal);
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
 
@@ -1641,7 +1635,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
     }
 
-    public void CommonStepsToTakeoffATradeServiceItemInGraphical(EstimateLineItemData searchItem, bool reTakeOff = false, string laborUnits = "Trimble")
+    public void CommonStepsToTakeoffATradeServiceItemInGraphical(EstimateLineItemData searchItem, bool reTakeOff = false, bool NECANormal = false)
     {
       if (reTakeOff)
       {
@@ -1650,7 +1644,7 @@ namespace hcui_e2e.Helpers.Common
       }
       else
       {
-        CommonStepsTillTakeOffWithDrawings(laborUnits);
+        CommonStepsTillTakeOffWithDrawings(NECANormal);
         CommonStepsToUploadASinglePageDrawingAndSetScale();
         _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       }

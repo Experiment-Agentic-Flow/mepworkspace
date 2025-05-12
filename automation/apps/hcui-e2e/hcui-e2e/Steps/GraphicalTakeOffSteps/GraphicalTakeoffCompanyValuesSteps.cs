@@ -105,7 +105,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Given(@"the estimator creates an estimate with NECA labor and takes off in canvas a Trade Service item")]
     public void GivenTheEstimatorCreatesAnEstimateWithNECALaborAndTakesOffInCanvasATradeServiceItem()
     {
-      _commonHelper.CommonStepsToTakeoffATradeServiceItemInGraphical(_initialValuesForTradeServiceItem, false, "NECADifficult");
+      _commonHelper.CommonStepsToTakeoffATradeServiceItemInGraphical(_initialValuesForTradeServiceItem, false, true);
     }
 
     [Given(@"the estimator creates a project, estimate with Neca labor and uploads a drawing")]

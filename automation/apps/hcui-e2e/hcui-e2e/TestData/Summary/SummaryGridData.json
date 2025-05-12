@@ -1062,11 +1062,11 @@
     "NetPrice": "758.23",
     "Origin": "Manual",
     "Source": "Trade Service",
-    "Labor": "0.250",
+    "Labor": "0.200",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "30.32",
-    "TotalLabor": "0.010",
+    "TotalLabor": "0.008",
     "TotalPriceInFooter": "$30.32"
   }
 ]
