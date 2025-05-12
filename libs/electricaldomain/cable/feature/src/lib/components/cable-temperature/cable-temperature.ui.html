@@ -10,9 +10,12 @@
         <div class="cable-temp-sub-container">
             <div class="modus-text-input cable-temp-label-inputtext-container">
                 <div class="label-container">
-                    <label class="label-text-normal" style="line-height: 32px;">
-                        {{cableTemp.opts.isInGround ? t('cable.details.groundTemp') : t('cable.details.ambTemp') }} (°C)
+                    <label class="cable-temp-label-text">
+                        {{cableTemp.opts.isInGround ? t('cable.details.groundTemp') : t('cable.details.ambTemp') }} 
                     </label>
+                </div>
+                <div class="details-section-dropdown-header-container">
+                    <label class="details-section-dropdown-header-label-text">°C</label>
                 </div>
 
                 @let isTemperatureValid = checkIfTempValid(temperatureModel.value, cableTemp.opts.temperature);
@@ -49,7 +52,7 @@
                 }
             </div>
 
-            <div class="modus-text-input cable-temp-label-inputtext-container">
+            <div class="modus-text-input cable-temp-label-inputtext-container" style="padding-top: 29px;">
                 <div class="label-container" style="display: flex;">
                     <label class="label-text-normal" style="width: 184px; line-height: 28px;">Ca</label>
                     <div class="override-button-container">

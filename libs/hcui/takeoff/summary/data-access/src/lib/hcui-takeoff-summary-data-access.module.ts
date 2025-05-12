@@ -7,6 +7,8 @@ import { SummaryEffects } from './+state/summary.effects';
 import { SignalREffects } from 'ngrx-signalr-core';
 import * as fromManufacturerPriceUpdate from './+state/manufacturer-price-update/manufacturer-price-update.reducer';
 import { ManufacturerPriceUpdateEffects } from './+state/manufacturer-price-update/manufacturer-price-update.effects';
+import { SummaryApi } from '@hcworkspace/hcui/takeoff/summary/api';
+import { SummaryApiService } from './api-services/summary-api.service';
 
 @NgModule({
   imports: [
@@ -20,6 +22,9 @@ import { ManufacturerPriceUpdateEffects } from './+state/manufacturer-price-upda
     ),
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState }),
     EffectsModule.forFeature([SignalREffects, SummaryEffects, ManufacturerPriceUpdateEffects]),
+  ],
+  providers: [
+    { provide: SummaryApi, useClass: SummaryApiService },
   ],
 })
 export class HcuiTakeoffSummaryDataAccessModule {}

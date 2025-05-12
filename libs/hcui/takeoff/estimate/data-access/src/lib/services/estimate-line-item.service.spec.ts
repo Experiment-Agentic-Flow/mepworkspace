@@ -501,7 +501,7 @@ describe('EstimateLineItemService', () => {
 
     const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
     const request = httpTestingController.expectOne(
-      `${estimateLineItemURI}/v2/estimatelineitem/records/duplicate-items`
+      `${estimateLineItemURI}/v2/estimatelineitem/records/duplicate`
     );
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual({

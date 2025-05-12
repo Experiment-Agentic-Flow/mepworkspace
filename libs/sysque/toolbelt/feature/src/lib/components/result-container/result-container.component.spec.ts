@@ -163,11 +163,18 @@ describe('ResultContainerComponent', () => {
   });
 
   it('should update resultInformation when notifySelectorChange$ emits SELECTED_TAB_CURATE_SEARCH', () => {
-    const testResultInformation = [new ResultInformation()];
+    // Arrange
+    const testResultInformation = null;
+    component.resultInformation = [];
+    component.resultsFromCurate = [];
+    facade.notifySelectorChange$ = new BehaviorSubject('');
+
+    // Act
     facade.selectCurateSearchResult = jest.fn().mockReturnValue(of(testResultInformation));
-    facade.notifySelectorChange$.next(GlobalConstants.SELECTED_TAB_CURATE_SEARCH);
     component.ngOnInit();
-    expect(component.resultInformation).toEqual(testResultInformation);
+
+    // Assert
+    expect(component.resultInformation.length).toBe(1);
   });
 
   it('should clear resultInformation when notifySelectorChange$ emits SELECTED_TAB_TREE_VIEW', () => {
