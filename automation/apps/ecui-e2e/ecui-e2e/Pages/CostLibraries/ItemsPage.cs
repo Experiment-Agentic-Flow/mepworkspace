@@ -14,22 +14,22 @@ namespace ecui_e2e.Pages.CostLibraries
     private By _byAddButton = By.Id("add-itemButton");
     private By _byCostLibraryBreadcrumb = By.Id("bcrumb1");
     private By _byCostTypeDropdownButton = By.Id("item::costTypes");
-    private By _byCostTypeDropdownList = By.Id("item::costTypesList");
-    private By _byFormulaDropdownButton = By.Id("item::formulaIdBar");
-    private By _byFormulaAreaOption = By.Id("item::formulaIdSuggestion0");
+    private By _byCostTypeDropdownList = By.CssSelector("[data-test-field='edit-item-costTypes-list']");
+    private By _byFormulaDropdownButton = By.CssSelector("[data-test-field='edit-item-formulaId-bar']");
+    private By _byFormulaAreaOption = By.CssSelector("[data-test-field='edit-item-formulaId-1']");
     private By _byGreenMessage = By.CssSelector("div.cdk-virtual-scroll-spacer");
-    private By _byItemCode = By.Id("item::code");
-    private By _byItemDescriptionTextInput = By.Id("item::description");
+    private By _byItemCode = By.CssSelector("[data-test-field='edit-item-code']");
+    private By _byItemDescriptionTextInput = By.CssSelector("[data-test-field='edit-item-description']");
     private By _byItemRowSelection = By.CssSelector(".cdk-virtual-scroll-content-wrapper .item-row.item-table-row");
-    private By _byLaborCheckboxLabel = By.CssSelector("span[title='Labor']");
+    private By _byLaborCheckboxLabel = By.CssSelector("[data-test-field='edit-item-costTypes-0']");
     private By _byMoreButton = By.Id("Button");
     private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
     private By _byMoreDuplicate = By.Id("bsdropdown-noroute-item-Duplicate");
-    private By _byTakeoffUnitDropdownButton = By.Id("item::takeoffUnitButton");
-    private By _byTakeoffUnitDropdownList = By.Id("item::takeoffUnitLabel");
-    private By _byTakeoffUnitAcreOption = By.Id("item::takeoffUnitSuggestion1");
-    private By _byTaxableDropdownButton = By.CssSelector("div[id*=':isTaxable'] span");
-    private By _byTaxableOption = By.CssSelector("a[name='dropdownitem'][title='Yes']");
+    private By _byTakeoffUnitDropdownButton = By.CssSelector("[data-test-field='edit-item-takeoffUnit-bar']");
+    private By _byTakeoffUnitDropdownList = By.CssSelector("[data-test-field='edit-item-takeoffUnit']");
+    private By _byTakeoffUnitAcreOption = By.CssSelector("[data-test-field='edit-item-takeoffUnit-1']");
+    private By _byTaxableDropdownButton = By.CssSelector("[data-test-field='edit-item-isTaxable-button']");
+    private By _byTaxableOption = By.CssSelector("[data-test-field='edit-item-isTaxable-1']");
 
     #endregion // By Locators
 
