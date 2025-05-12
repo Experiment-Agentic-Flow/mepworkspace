@@ -3,7 +3,7 @@ import { ContentSearchProvider } from '../../models/content-search-provider';
 
 export const searchProviderAdded = createAction(
   '[Content Search] SEARCH_PROVIDER_ADDED',
-  props<{ provider: Pick<ContentSearchProvider, 'id' | 'name' | 'key'> }>()
+  props<{ provider: ContentSearchProvider }>()
 );
 
 export const removeSearchProviders = createAction('[Content Search] REMOVE_SEARCH_PROVIDERS');
