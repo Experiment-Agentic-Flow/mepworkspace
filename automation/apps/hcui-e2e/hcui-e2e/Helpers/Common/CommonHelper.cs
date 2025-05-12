@@ -558,19 +558,10 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.SelectContentSource(contentSource);
     }
 
-    public void CommonStepsToTakeoff(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec", bool takeoffFavoritesAssemblyLibrary = false)
+    public void CommonStepsToTakeoff(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-
-      if (takeoffFavoritesAssemblyLibrary == false)
-      {
-        _contentSearchPage.ClickFirstDataRow();
-      }
-      else
-      {
-        _contentSearchPage.ClickFirstDataRowMyContent();
-      }
-
+      _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
