@@ -2,7 +2,7 @@
 <!-- Size is independent from class -->
 <div id="{{id}}MainDiv" class="dropdown" (focusout)="onFocusOut()" style="height: 100%; background-color: white; padding-top:1px">
     <!-- the main focusable element of a control component should have the base id -->
-    <button id="{{id}}"
+    <button id="{{id}}" [attr.data-test-field]="dataTestField + '-button'" 
         class="dropdown-toggle bs-combo" [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
         [style.border-bottom]="liveBorderBottom" [style.background-color]="backgroundColor" [style.color]="color"
         [style.width]="width" [style.height]="height" [disabled]="disabled" data-toggle="dropdown"
