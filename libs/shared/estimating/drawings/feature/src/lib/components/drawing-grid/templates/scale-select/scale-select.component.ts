@@ -58,14 +58,7 @@ export class ScaleSelectComponent {
     const selectedScale = this.scalesDataSource().find((item) => item.id === newScale.id);
     const previousValue = activeDrawings.find((x) => x.id === drawingId).scale;
 
-    this.drawingsFacade.editDrawingScale(drawingId, selectedScale, previousValue?.id);
-
-    const previousScale = previousValue || selectedScale;
-    if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale?.scaleType !== ScaleType.NoScale) {
-      //note: no-scale can be selected only when there is no annotations exist,
-      //in this case no need to make un-necessary call to update
-      this.updateAnnotations(selectedScale, previousScale, drawingId);
-    }
+    this.drawingsFacade.scaleChangeRequested(selectedScale, activeDrawings.find( drawing => drawing.id == drawingId), this.calculateScaleMultiplierRatio(selectedScale, previousValue));
   }
 
   private updateAnnotations(newScale, oldScale, activeDrawingId) {
