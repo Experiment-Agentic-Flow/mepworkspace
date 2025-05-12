@@ -1,7 +1,9 @@
+import { PropertyType } from "@hcworkspace/livecount/models/model";
+
 export interface PsetDefinition {
   propertyName: string;
   pSetName: string;
-  propertyType: number;
+  propertyType: PropertyType;
 }
 
 export interface ConnectFilePsetDefinition {

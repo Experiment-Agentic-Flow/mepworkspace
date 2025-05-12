@@ -46,6 +46,7 @@ export class TableComponent implements OnInit {
 
   @Input() id: string;
   @Input() disabled = false;
+  @Input() dataTestField:string;
   @Input() tableTitle: string;
   @Input() buttonType: ButtonTypes;
   @Input() buttonText: string;

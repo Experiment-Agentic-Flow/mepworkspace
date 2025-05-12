@@ -39,16 +39,16 @@ describe('ManagePropertyButtonComponent', () => {
   it('should close the property column options modal on cancel', () => {
     expect(component.showManagePropertyModal).toBeFalsy();
     component.showManagePropertyModal = true;
-    let panelCloseSpy = jest.spyOn(component.managePropertyPanelClosed, 'emit');
+    let panelCloseSpy = jest.spyOn(component.managePropertyPopupClosed, 'emit');
 
-    component.onManagePropertyPanelClose();
+    component.hideManagePropertyPopup();
     expect(component.showManagePropertyModal).toBeFalsy();
     expect(panelCloseSpy).toHaveBeenCalled();
   });
 
-  it('on Apply Changes, should emit the changes done', () => {
-    let applyChangesSpy = jest.spyOn(component.managePropertyApplyChanges, 'emit');
-    component.onManagePropertyApplyChanges([{ id: 'itemType', name: 'Item Type' }]);
+  it('should close popup and emit column configuration when changes are applied', () => {
+    let applyChangesSpy = jest.spyOn(component.columnConfigApplied, 'emit');
+    component.applyAndClosePropertyPopup([{id:'itemType', name:'Item Type'}]);
 
     expect(applyChangesSpy).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
     expect(component.showManagePropertyModal).toBeFalsy();

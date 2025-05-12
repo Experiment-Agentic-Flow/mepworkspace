@@ -132,7 +132,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     effect(
       () => {
         const groupSupported = this.selectedAnnotationGroupSupported();
-        if (this.autoOpenEnabled()()) {
+        if (this.autoOpenEnabled()() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
           this.setAnnotationDetailsRightCanvasPanel(groupSupported);
         }
       },
