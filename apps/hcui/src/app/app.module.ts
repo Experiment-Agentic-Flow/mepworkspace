@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, inject } from '@angular/core';
+import { NgModule, inject, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
@@ -266,7 +266,8 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
-
+import { provideDrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/api';
+import { HcuiAppDrawingsEffects } from './+state/hcui-drawings-effects';
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
@@ -447,6 +448,11 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
       useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+    provideDrawingsDataAccessConfig(() => {
+      return {
+        feature_onOrchestratorScaleChangeRequest: signal(true),
+      };
+    }),
   ],
   imports: [
     AppEndpointModule,
@@ -486,6 +492,7 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
       ProjectsEffects,
+      HcuiAppDrawingsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
