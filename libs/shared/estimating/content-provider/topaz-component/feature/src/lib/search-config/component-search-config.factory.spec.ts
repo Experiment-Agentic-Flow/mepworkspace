@@ -15,8 +15,14 @@ import { ResultFilterFactory } from './result-filters/results-filter.factory';
 import { SourceFilterFactory } from './source-filters/source-filter.factory';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { signal } from '@angular/core';
 
 describe('ComponentSearchConfigFactory', () => {
+  let authenticateApi: AuthenticateApi;
+  let estimatesApi: EstimatesApi;
+
   beforeEach(() => {
     jest.clearAllMocks();
     const scopes = [];
@@ -32,6 +38,18 @@ describe('ComponentSearchConfigFactory', () => {
     });
 
     const regionService = MockService(RegionService);
+
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal(null);
+      },
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      get selectedEstimateId() {
+        return signal(null);
+      },
+    });	
 
     TestBed.configureTestingModule({
       imports: [
@@ -51,6 +69,8 @@ describe('ComponentSearchConfigFactory', () => {
         { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactory },
         { provide: RegionService, useFactory: () => regionService },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     });
   });
@@ -222,5 +242,64 @@ describe('ComponentSearchConfigFactory', () => {
     subject.getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+  });
+
+  describe('stateStoring', () => {
+    it('should have state storing configured', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ComponentSearchConfigFactory);
+      subject
+        .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+        .subscribe((result) => (searchConfig = result));
+
+      const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
+
+      expect(gridOptions.stateStoring.enabled).toBeTruthy();
+      expect(gridOptions.stateStoring.type).toEqual('custom');
+      expect(gridOptions.stateStoring.customLoad).toBeDefined();
+      expect(gridOptions.stateStoring.customSave).toBeDefined();
+    });
+
+    it('should load grid state from local storage', () => {
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      const spy = jest.spyOn(_localStorage, 'getItem');
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ComponentSearchConfigFactory);
+      subject
+      .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+      .subscribe((result) => (searchConfig = result));
+
+      const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
+      
+      gridOptions.stateStoring.customLoad();
+
+      expect(spy).toHaveBeenCalledWith('topaz-content-search-grid-user-state-user_123-estimateId-estimate_123');
+    });
+
+    it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      const spy = jest.spyOn(_localStorage, 'setItem');
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ComponentSearchConfigFactory);
+      subject
+      .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+      .subscribe((result) => (searchConfig = result));
+      
+      const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
+      
+      const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
+      gridOptions.stateStoring.customSave(gridState);
+
+      expect(spy).toHaveBeenCalledWith(
+        'topaz-content-search-grid-user-state-user_123-estimateId-estimate_123',
+        JSON.stringify({ columns: [{ dataField: 'column1' }], selectedRowKeys: [] })
+      );
+    });
   });
 });
