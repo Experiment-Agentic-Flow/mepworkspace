@@ -1233,6 +1233,29 @@ describe('Autocount Reducer', () => {
         styleId: 'styleId2',
       } as SearchResult);
     });
+
+    it('should not update properties on main search if it does not exist in state', () => {
+      const searchId = 'searchId3';
+      const updatedSearch = {
+        searchId,
+        layerId: 'new-layerId',
+        styleId: 'new-styleId',
+        matches: [{ counted: true }, { counted: false }],
+      } as SearchResult;
+
+      const result = autocountReducer(state, patchSearchSuccess({ updatedSearch }));
+
+      expect(result.activeDrawingSearches[0]).toEqual({
+        searchId: 'searchId1',
+        layerId: 'layerId1',
+        styleId: 'styleId1',
+      } as SearchResult);
+      expect(result.activeDrawingSearches[1]).toEqual({
+        searchId: 'searchId2',
+        layerId: 'layerId2',
+        styleId: 'styleId2',
+      } as SearchResult);
+    });
   });
 
   describe('on patchSubSearchSuccess', () => {
@@ -1291,6 +1314,33 @@ describe('Autocount Reducer', () => {
         searchId: 'subSearch1_Id_1',
         layerId: 'subSearch1-layerId_1',
         styleId: 'subSearch1-styleId_1',
+      } as SearchResult);
+      expect(result.activeDrawingSearches[1].subSearches[0]).toEqual({
+        searchId: 'subSearch2_Id_1',
+        layerId: 'subSearch2-layerId_1',
+        styleId: 'subSearch2-styleId_1',
+      } as SearchResult);
+    });
+
+    it('should not update LayerId and StyleId on sub-search if it does not exist in state', () => {
+      const subSearchId = 'subSearch3_Id_1';
+      const updatedSubSearch = {
+        searchId: subSearchId,
+        layerId: 'new-layerId',
+        styleId: 'new-styleId',
+        matches: [{ counted: true }, { counted: false }],
+      } as SearchResult;
+
+      const result = autocountReducer(state, patchSubSearchSuccess({ updatedSubSearch }));
+      expect(result.activeDrawingSearches[0].subSearches[0]).toEqual({
+        searchId: 'subSearch1_Id_1',
+        layerId: 'subSearch1-layerId_1',
+        styleId: 'subSearch1-styleId_1',
+      } as SearchResult);
+      expect(result.activeDrawingSearches[0].subSearches[1]).toEqual({
+        searchId: 'subSearch1_Id_2',
+        layerId: 'subSearch1-layerId_2',
+        styleId: 'subSearch1-styleId_2',
       } as SearchResult);
       expect(result.activeDrawingSearches[1].subSearches[0]).toEqual({
         searchId: 'subSearch2_Id_1',
