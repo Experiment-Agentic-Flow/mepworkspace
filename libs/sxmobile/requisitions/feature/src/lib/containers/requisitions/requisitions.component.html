@@ -1,10 +1,22 @@
 <div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
 <div class="header-container">
-  <div class="d-flex justify-content-between quick-list-header">
-    <h4 class="page-title">Requisitions</h4>
+  <div class="requisitions-summary-header">
+    <h4 [ngClass]="displayHeaderContent ? 'left-align-title' : 'middle-align-title'">Requisitions</h4>
   </div>
+  <mep-dropdown
+    *ngIf="displayHeaderContent"
+    class="project-dropdown"
+    [iconClass]="isDropDownOpen ? 'icon-folder-outline-white' : 'icon-folder-outline-black'"
+    [items]="projects"
+    [displayText]="'projectName'"
+    [buttonText]="'Project: ' + selectedProject?.projectName"
+    [selectedItem]="selectedProject"
+    (itemSelected)="onProjectSelected($event)"
+    (onDropdownStateChange)="onDropdownStateChange($event)"
+  >
+  </mep-dropdown>
   <div class="modus-tab-container">
-    <modus-tabs [tabs]="tabs" size="medium" (tabChange)="onTabChange($event)"></modus-tabs>
+    <modus-tabs [tabs]="tabs" size="medium" (tabChange)="onTabChange($event)" [ngClass]="{'disabled': showSmallSpinner}"></modus-tabs>
   </div>
 </div>
 <div class="page-container">
@@ -12,7 +24,7 @@
     <div class="tab-content" (scroll)="onScroll($event)">
       <ng-container *ngIf="requisitionItems?.items?.length; else noData">
         <div class="items-header">
-          Total Items: {{ requisitionItems.totalItems  || 0}}
+        {{ requisitionItems.totalItems || 0 }} items
         </div>
         <mep-card
           [showBorders]="false"
@@ -21,7 +33,6 @@
           [isHeaderHidden]="true"
           *ngFor="let requisition of requisitionItems?.items"
         >
-
           <ng-template #bodyTemplate>
             <div class="custom-card-body" (mousedown)="onItemClick(requisition?.id)">
               <div class="d-flex flex-row justify-content-between">
@@ -38,9 +49,9 @@
                   <h5 class="item-name d-flex justify-center align-items-center">
                     {{ requisition.requisitionName }}
                     <span class="badge badge-text-tertiary"
-                          [ngClass]="{'badge-dark': activeTabName === RequisitionStatuses.Submitted,
-                        'badge-success': activeTabName === RequisitionStatuses.Approved,
-                        'badge-danger': activeTabName === RequisitionStatuses.Rejected}">
+                          [ngClass]="{'badge-dark': requisition.status === RequisitionStatuses.Submitted,
+                        'badge-success': requisition.status === RequisitionStatuses.Approved,
+                        'badge-danger': requisition.status === RequisitionStatuses.Rejected}">
                     {{ requisition.status }}
                   </span>
                   </h5>
@@ -87,9 +98,7 @@
               </div>
             </div>
           </ng-template>
-
         </mep-card>
-        <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="medium" style="text-align: center; margin-top: 20px;"></div>
       </ng-container>
       <ng-template #noData>
         <div class="no-data-text d-flex align-items-center flex-column">
@@ -99,6 +108,8 @@
           Requisitions will appear once they match the selected status. Check back later to see updates
         </div>
       </ng-template>
+      <!-- <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="medium" style="margin-top: 50px; text-align: center; width: 50px; height: 50px;"></div> -->
     </div>
   </div>
+  <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="small" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 50px; height: 50px; text-align: center;"></div>
 </div>

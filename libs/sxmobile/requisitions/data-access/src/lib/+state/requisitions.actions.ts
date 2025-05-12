@@ -15,6 +15,7 @@ export const loadRequisitions = createAction(
     pageNumber: number;
     pageSize: number;
     status: RequisitionStatuses;
+    projectId?: string;
   }>()
 );
 
