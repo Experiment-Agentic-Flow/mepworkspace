@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReportFittingIssuesPopupComponent } from './report-fitting-issues-popup.component';
 import { BehaviorSubject } from 'rxjs';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { PopupResponse, PopupType, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
@@ -9,7 +9,7 @@ import { PopupControlService } from '../../services/popup/popup-control.service'
 describe('ReportFittingIssuesPopupComponent', () => {
   let component: ReportFittingIssuesPopupComponent;
   let fixture: ComponentFixture<ReportFittingIssuesPopupComponent>;
-  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
+  let fittingIssuesFacade: Vendorweb3dFittingIssuesFacade;
   let reportFittingIssueProductInfoSubject: BehaviorSubject<ReportFittingIssueProductInfo>;
   let popupControlService: PopupControlService;
 
@@ -19,13 +19,13 @@ describe('ReportFittingIssuesPopupComponent', () => {
       switchPopup: jest.fn(),
     };
     reportFittingIssueProductInfoSubject = new BehaviorSubject<ReportFittingIssueProductInfo>(null);
-    const downloadFilesFacadeStub = {
+    const fittingIssuesFacadeStub = {
       reportFittingIssueProductInfo$: reportFittingIssueProductInfoSubject.asObservable(),
     };
     await TestBed.configureTestingModule({
       declarations: [ReportFittingIssuesPopupComponent],
       providers: [
-        { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
+        { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -33,7 +33,7 @@ describe('ReportFittingIssuesPopupComponent', () => {
 
     fixture = TestBed.createComponent(ReportFittingIssuesPopupComponent);
     component = fixture.componentInstance;
-    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
+    fittingIssuesFacade = TestBed.inject(Vendorweb3dFittingIssuesFacade);
     popupControlService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
