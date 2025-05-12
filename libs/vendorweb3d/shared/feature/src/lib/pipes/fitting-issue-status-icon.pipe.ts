@@ -9,7 +9,7 @@ export class FittingIssueStatusIconPipe implements PipeTransform {
     switch (status) {
       case 'Submitted':
         return '/assets/images/icons/send-colored-icon.svg';
-      case 'Under Review':
+      case 'UnderReview':
         return '/assets/images/icons/eye-colored-icon.svg';
       case 'Completed':
         return '/assets/images/icons/check-circle-colored-icon.svg';

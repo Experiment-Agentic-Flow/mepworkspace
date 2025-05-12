@@ -112,6 +112,11 @@
 
   tr.dx-header-row td {
     background: $white !important;
+    
+    span.dx-header-filter-empty 
+    {
+      color: $buildable-content-primary !important;
+    }
 
     div.dx-datagrid-text-content {
       background: $white !important;

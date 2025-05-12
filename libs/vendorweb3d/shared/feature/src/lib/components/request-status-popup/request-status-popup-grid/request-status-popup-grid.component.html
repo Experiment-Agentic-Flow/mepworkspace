@@ -6,8 +6,10 @@
     <div class="date-range-container">
       <dx-date-range-box
         [multiView]="false"
-        labelMode="hidden"
         class="date-range"
+        startDateLabel="Start Date"
+        endDateLabel="End Date"
+        labelMode="floating"
         showClearButton="true"
         (onValueChanged)="dateChanged($event)"
         >
@@ -26,7 +28,7 @@
       (onContentReady)="onContentReady($event)"
     >
       <dxo-header-filter [visible]="true"></dxo-header-filter>
-      <dxo-search-panel [visible]="true"></dxo-search-panel>
+      <dxo-search-panel [visible]="true" placeholder="Search"></dxo-search-panel>
       <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="visibleCount >= 12 ? 'always' : 'never'">
       </dxo-scrolling>
       <dxi-column
@@ -42,7 +44,7 @@
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row" [ngClass]="mkc.data.status | fittingIssueStatusClass">
             <img [src]="mkc.data.status | fittingIssueStatusIcon" alt="Status Image" />
-            <span>{{ mkc.data.status }}</span>
+            <span>{{ formatStatusText(mkc.data.status) }}</span>
           </div>
         </div>
       </dxi-column>
