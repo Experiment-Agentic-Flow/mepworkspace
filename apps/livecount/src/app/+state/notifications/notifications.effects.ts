@@ -9,6 +9,7 @@ import {
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import {
@@ -50,11 +51,12 @@ export class NotificationEffects {
 
   constructor(
     private actions$: Actions<HubAction>,
+    private logger: Logger,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private ngZone: NgZone,
+    private notificationsFacade: NotificationsFacade,
     private notificationsHandler: NotificationsHandler,
     private notificationsSender: NotificationsSender,
-    private notificationsFacade: NotificationsFacade,
     private store: Store<any>
   ) {}
 
@@ -66,7 +68,7 @@ export class NotificationEffects {
           map((strMessage: string) => {
             const message = JSON.parse(strMessage) as ReceivedNotificationMessage;
 
-            console.debug('%c ReceiveMessageToUser', 'background: #222; color: pink', message);
+            this.logger.debug('%c ReceiveMessageToUser', 'background: #222; color: pink', message);
 
             // This SignalR callback is not handled by Zone, so we need to use ngZone.run() to make
             // the asynchronous operation callback in the Angular zone and trigger change detection
@@ -234,7 +236,7 @@ export class NotificationEffects {
             return of(hubNotFound({ hubName, url }));
           }
 
-          console.debug('%c SendMessageToUser', 'background: #222; color: cyan', message);
+          this.logger.debug('%c SendMessageToUser', 'background: #222; color: cyan', message);
 
           return hub.send('SendMessageToUser', userId, JSON.stringify(message));
         })
