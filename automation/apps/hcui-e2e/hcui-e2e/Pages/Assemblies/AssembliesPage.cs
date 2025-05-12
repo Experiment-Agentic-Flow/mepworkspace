@@ -103,7 +103,7 @@ namespace hcui_e2e.Pages.Assemblies
 
     public int ReturnNumberOfAssemblies() => ActionsHelper.ReturnCount(_byAssemblyDescription);
 
-    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
+    public string ReturnTextForAssemblyName(int index) => ActionsHelper.ReturnText(_byAssemblyDescription, index: index);
 
     public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_byFolderName, index: index);
 
