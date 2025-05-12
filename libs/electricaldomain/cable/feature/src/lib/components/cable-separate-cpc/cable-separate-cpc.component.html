@@ -3,11 +3,13 @@
 
 @if (sepCpc.val && sepCpc.opts && sepCpc.opts.isUsed.available) {
     <div *transloco="let t">
-        <modus-checkbox [label]="t('cable.cpc.separateConductor')" #sepCpcIsUsed
-            [checked]="sepCpc.val.isUsed"
-            (checkboxClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)">
-        </modus-checkbox>
-        <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked" style="padding-bottom: 16px; padding-right: 8px;">
+        <div class="cpc-switch">
+            <modus-switch [label]="t('cable.cpc.separateConductor')" #sepCpcIsUsed
+                [checked]="sepCpc.val.isUsed"
+                (switchClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)">
+            </modus-switch>
+        </div>
+        <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked" style="padding-bottom: 18px; padding-right: 8px;">
             <div class="cable-dropdown-label-icon-container">
                 <label class="cable-label-text" style="width: 200px;">{{t('cable.cpc.size')}}</label>
                 <div class="common-override-button-container">
