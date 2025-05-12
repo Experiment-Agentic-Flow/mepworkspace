@@ -8,6 +8,7 @@ describe('Uploads Reducer', () => {
     const result = uploadsReducer(
       {
         isCsvUploading: false,
+        lastLoadedAt: null,
       },
       action
     );
@@ -19,12 +20,14 @@ describe('Uploads Reducer', () => {
     it('should update the state with the restored state', () => {
       const restoredState = {
         isCsvUploading: false,
+        lastLoadedAt: null,
       };
 
       const action = UploadsActions.updateUploadsState({ restoredState });
       const currentState = {
         ...initialState,
         isCsvUploading: true,
+        lastLoadedAt: null,
       };
 
       const newState = uploadsReducer(currentState, action);
