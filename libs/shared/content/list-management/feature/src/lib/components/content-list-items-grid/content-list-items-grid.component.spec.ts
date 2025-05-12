@@ -452,7 +452,7 @@ describe('ContentListItemsGridComponent', () => {
     it('deactivate item reordering', () => {
       var gridApi = initializeComponent();
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-      
+
       // Act
       const addItemToolbarItem = queryAddToolbarItem();
       addItemToolbarItem.itemClicked('test');
@@ -1252,9 +1252,17 @@ describe('ContentListItemsGridComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
+      const mockDxGrid = {
+        instance: {
+          selectRows: jest.fn(),
+        },
+      };
+
       initializeComponent(false, {
         isReorderingEnabled: signal(true),
       });
+
+      component.mepGrid = { dxGrid: mockDxGrid } as any;
 
       // Act
       const rowMoved = {
@@ -1267,6 +1275,7 @@ describe('ContentListItemsGridComponent', () => {
 
       // Assert
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(rowMoved.itemToMove.id, 'B', 'C');
+      expect(mockDxGrid.instance.selectRows).toHaveBeenCalledWith(['A'], false);
     });
   });
 
