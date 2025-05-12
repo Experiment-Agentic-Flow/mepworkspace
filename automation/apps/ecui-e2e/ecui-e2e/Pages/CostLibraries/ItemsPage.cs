@@ -13,7 +13,7 @@ namespace ecui_e2e.Pages.CostLibraries
     #region // By Locators
     private By _byAddButton = By.Id("add-itemButton");
     private By _byCostLibraryBreadcrumb = By.Id("bcrumb1");
-    private By _byCostTypeDropdownButton = By.Id("item::costTypes");
+    private By _byCostTypeDropdownButton = By.CssSelector("[data-test-field='edit-item-costTypes-button']");
     private By _byCostTypeDropdownList = By.CssSelector("[data-test-field='edit-item-costTypes-list']");
     private By _byFormulaDropdownButton = By.CssSelector("[data-test-field='edit-item-formulaId-bar']");
     private By _byFormulaAreaOption = By.CssSelector("[data-test-field='edit-item-formulaId-1']");

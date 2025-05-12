@@ -91,6 +91,13 @@ namespace ecui_e2e.Hooks
     }
 
     [AfterScenario]
+    public void Cleanup()
+    {
+      _createEstimateHelper.DeleteAllEstimates();
+      _costLibrariesHelper.DeleteCostLibrary();
+    }
+
+    [AfterScenario]
     public void OnError()
     {
       if (_scenarioContext.TestError != null)
@@ -104,8 +111,6 @@ namespace ecui_e2e.Hooks
         _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
         _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
       }
-      _createEstimateHelper.DeleteAllEstimates();
-      _costLibrariesHelper.DeleteCostLibrary();
     }
 
     [AfterFeature]
