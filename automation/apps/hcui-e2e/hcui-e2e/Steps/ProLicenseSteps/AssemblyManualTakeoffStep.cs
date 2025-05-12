@@ -171,6 +171,14 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _commonHelper.Takeoff(proLicenseAuditTrailData[0], proLicenseAuditTrailData[0].Quantity, true);
     }
 
+    [When(@"the estimator takeoff an assembly library")]
+    public void WhenTheEstimatorTakeoffAnAssemblyLibrary()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      _assembliesHelper.CommonStepsToSearchForAssemblies(proLicenseAuditTrailData[11].Source, proLicenseAuditTrailData[11].SearchString, true);
+      _commonHelper.Takeoff(proLicenseAuditTrailData[11], proLicenseAuditTrailData[11].Quantity, true);
+    }
+
     #endregion When statements
 
     #region Then statements
@@ -209,6 +217,12 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     public void ThenTheAssemblyLibraryIsDisplayedInTheAuditTrail()
     {
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, proLicenseAuditTrailData[0], 0);
+    }
+
+    [Then(@"the assembly library is displayed in the audit trail after user defined order")]
+    public void ThenTheAssemblyLibraryIsDisplayedInTheAuditTrailAfterUserDefinedOrder()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, proLicenseAuditTrailData[11], 0);
     }
 
     #endregion Then statements
