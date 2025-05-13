@@ -12,7 +12,7 @@ export class HcuiAppDrawingsEffects {
     private takeoffOrchestratorApi: TakeoffOrchestratorApi
   ) {}
 
-  hcuiHandleScaleChangeRequested_OrchestratorLogic$ = createEffect(
+  hcuiHandleScaleChangeRequested$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(scaleChangeRequested),

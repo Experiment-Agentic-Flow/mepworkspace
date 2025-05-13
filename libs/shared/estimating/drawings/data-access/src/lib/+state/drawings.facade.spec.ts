@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConnectFileOrFolderItem,
   DocumentToConvert,
@@ -9,6 +9,7 @@ import {
   DrawingsSelectionOptions,
   Legend,
   RunScaleDetectionOption,
+  StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -52,6 +53,7 @@ import {
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
+  scaleChangeRequested,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -1089,6 +1091,53 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } })
+      );
+    });
+  });
+
+  describe('scaleChangeRequested', () => {
+    it('should dispatch a scaleChangeRequested action with the provided parameters', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const scaleMultiplier = 2;
+
+      const newScale: Scale = {
+        id: 'scale-1',
+        name: '1/4"=1\'',
+        drawingLength: 100,
+        screenLength: 25,
+        scaleType: ScaleType.Imperial,
+      };
+
+      const mockDrawing: Drawing = {
+        id: 'drawing-123',
+        name: 'Drawing Name',
+        status: StatusType.InProgress,
+        createdDate: '2023-05-01T00:00:00',
+        estimateId: 'estimate-1',
+        scale: {
+          id: 'scale-2',
+          name: '1/10"=1\'',
+          drawingLength: 100,
+          screenLength: 25,
+          scaleType: ScaleType.Imperial,
+        },
+        scaleId: 'scale-1',
+        rotation: 0,
+        pageNumber: 1,
+        userId: 'user-1',
+      } as Drawing;
+
+      subject.scaleChangeRequested(newScale, mockDrawing, scaleMultiplier);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        scaleChangeRequested({
+          newScale,
+          drawing: mockDrawing,
+          scaleMultiplier,
+        })
       );
     });
   });
