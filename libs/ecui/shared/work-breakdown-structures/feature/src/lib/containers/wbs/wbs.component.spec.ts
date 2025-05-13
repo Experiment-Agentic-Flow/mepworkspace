@@ -20,13 +20,11 @@ import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-set
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
-//import { EstimateService, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule, TextInputComponent, SidePanelComponent, BsComponentModalComponent, ImportOptions } from '@hcworkspace/ecui/ui-common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { KeyQuantityTypeDto} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -37,12 +35,6 @@ const featureFlagsApiStub = {
   get featureFlagData$() { return of({ Twine_KeyQuantityTypes: true, Twine_WBSQuantities: true }) },
   get flagsLoaded$() { return of(true) }
 };
-
-// const estimateServiceStub = <any>{
-//   getById(id: string) {
-//     return of({ id: id });
-//   }
-// };
 
 const activatedRouteStub = <any>{
   get params() { return of({ wbsId: undefined }) }

@@ -1234,7 +1234,7 @@ namespace hcui_e2e.Helpers.Common
       _favoritesHelper.AddItemsToAFavoritesList(searchItem, toastMessageDataList[5], assemblyItem);
     }
 
-    public void NavigateToFavoritesPageAndAddAnItem(EstimateLineItemData searchItem)
+    public void NavigateToFavoritesPageAndAddAnItem(EstimateLineItemData searchItem, bool addMoreItems = false)
     {
       if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
       {
@@ -1243,7 +1243,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
       _navigationMenuPage.ClickFavoritesListsMenu();
       _favoritesHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
-      _favoritesHelper.AddItemToFavoritesFromItemLibrary(searchItem, toastMessageDataList[5]);
+      _favoritesHelper.AddItemToFavoritesFromItemLibrary(searchItem, toastMessageDataList[5], addMoreItems);
     }
 
     public void SearchForLibraryInGraphicalTakeOff(string contentSource, string catalogNumber)
@@ -1355,7 +1355,7 @@ namespace hcui_e2e.Helpers.Common
     public void TakeOffMyContentInGraphicalTakeOff()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
+      _contentSearchPage.ClickFirstDataRowMyContent();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -1363,7 +1363,7 @@ namespace hcui_e2e.Helpers.Common
     public void TakeoffGraphicalWithWBS(EstimateLineItemData content, bool searchMyContent = false, bool searchAssembly = false)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      if (searchMyContent) _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
+      if (searchMyContent) _contentSearchPage.ClickFirstDataRowMyContent();
       if (searchAssembly) _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
       _contentSearchPage.ClickTakeoffButton();
       if (!string.IsNullOrEmpty(content.Area))
@@ -1635,6 +1635,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
+
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInSplitWindow(string source, string catalogNumber)
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);

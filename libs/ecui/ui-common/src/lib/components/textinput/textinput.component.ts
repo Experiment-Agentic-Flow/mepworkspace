@@ -96,6 +96,10 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   // Keep this in order to bump out class's
   @Input() backgroundColor: string;
 
+  // Allow the display the autocomplete as static text, so it behaves like a readonly/disabled autocomplete but without 
+  // the ugly coloring of those states. This is handy for when the autocomplete acts as a framed label.
+  @Input() staticText = false; 
+
   //right text
   @Input() rightPlaceholder: string;
   @Input() rightLabel = true;
@@ -131,7 +135,9 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   get liveBackgroundColor() {
-    if (this.textInput.focused && (!this.isReadOnly && !this.isRightLabelReadOnly)) {
+    if (this.staticText) {
+      return this.inheritBackground ? 'inherit' : 'white';
+    } else if (this.textInput.focused && (!this.isReadOnly && !this.isRightLabelReadOnly)) {
       return 'white';
     } else if (this.inheritBackground) {
       return 'inherit';
@@ -146,7 +152,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   get liveColor() {
-    if (this.disabled) return '#9D9DA6';
+    if (this.disabled) 
+      return '#9D9DA6';
 
     return '#363545';
   }
@@ -173,7 +180,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   clickRightIcon() {
-    if (!this.disabled) this.rightIconClick.emit(null);
+    if (!this.disabled && !this.staticText) 
+      this.rightIconClick.emit(null);
   }
 
   editCompleted() {
@@ -227,7 +235,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onFocus() {
     this.setReadOnlyOnFocusIEFix(true);
-    if(!this.disabled) {
+    if(!this.disabled && !this.staticText) {
       this.textInput.focused = true;
       this.input.nativeElement.select();
       this.focus.emit(this);

@@ -1,7 +1,7 @@
 import { TranslocoService } from "@ngneat/transloco";
 import { CodeAndNameSearchProvider, NameSearchProvider, SearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { AutoCompleteCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
 import { EstimateItem } from "../../data/EstimateItem";
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
@@ -11,6 +11,7 @@ import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn } from "../../data/Estimate";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { FormulaSearchProvider } from "@hcworkspace/ecui/shared/components";
+import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 
 export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEditor {
   private fieldNameKeyQuantityType = EstimateItem.nameof("keyQuantityType");
@@ -57,6 +58,8 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   private fleetsLogic = new TextInputLogic();
   private fleetsSearchProvider = new CodeAndNameSearchProvider();
 
+  private unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
+
   private costTypesByFieldName: {[key: string]: {code: string, name: string, costCategory: string}} = {};
 
   private textLogics: {[key: string]: TextInputLogic} = {};
@@ -64,6 +67,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   private placeholders: {[key: string]: string} = {};
   private disableds: {[key: string]: boolean} = {};
   private showingDropdowns: {[key: string]: boolean} = {};
+  private noneItemText: string;
   
   constructor(public applyUserChange: (dataItem: object, fieldName: string, value: any, method: ChangeMethod) => boolean, public translation: TranslocoService) {
     this.textLogics[this.fieldNameFormulaName] = this.formulaLogic;
@@ -84,7 +88,9 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     
     this.showingDropdowns[this.fieldNameFormulaName] = false;
     this.showingDropdowns[this.fieldNameFormulaId] = false;
-    this.showingDropdowns[this.fieldNameKeyQuantityType] = false;    
+    this.showingDropdowns[this.fieldNameKeyQuantityType] = false;
+
+    this.noneItemText = this.translation ? this.translation.translate("noneItem") : "(none)";
   }
 
   setCostTypes(costTypes: {code: string, name: string, costCategory: string}[]) {
@@ -297,6 +303,10 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
   }
 
+  setUnitByCodeRepository(unitByCodeRepository: RepositoryByKey<UnitWithCode>) {
+    this.unitByCodeRepository = unitByCodeRepository;
+  }
+  
   getTextLogic(fieldName: string): TextInputLogic {
     return this.textLogics[fieldName];
   }
@@ -315,6 +325,17 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
 
   getShowingDropdown(fieldName: string): boolean {
     return this.disableds[fieldName];
+  }
+
+  getSelectedIndex(dataItem: object, fieldName: string): number {
+    if (fieldName === this.fieldNameFormulaName) {
+      if (dataItem instanceof EstimateItem) {
+        const estimateItem = dataItem as EstimateItem;
+        return this.formulas.findIndex((f) => f.id === estimateItem.formulaId);
+      }
+    }
+
+    return -1;
   }
 
   getInitialValue(item: {id: string}, fieldName: string): string | number | undefined {
@@ -374,12 +395,36 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     }
   }
 
+  canConvertUnits(fromUnit: string, toUnit: string): boolean {
+    let convertible = true;
+    if (fromUnit !== toUnit) {
+      const unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
+      const unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
+
+      convertible = UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo);
+    }
+
+    return convertible;
+  }
+
+  reloadFormulaSuggestions(matchingUnit: string) {
+    const noneFormula = new Formula();
+    const formulas = matchingUnit ? this.formulas.filter(f => this.canConvertUnits(f.unit, matchingUnit)) : [...this.formulas];
+    
+    noneFormula.name = this.noneItemText;
+    formulas.splice(0, 0, noneFormula);
+    
+    this.formulaSearchProvider.setItems(formulas);
+  }
+
   reloadSuggestions(dataItem: object, fieldName: string) {
     const searchProvider = this.getSearchProvider(fieldName);
     if (searchProvider && dataItem instanceof EstimateItem) {
       const estimateItem = dataItem as EstimateItem;
       const costType = this.costTypesByFieldName[fieldName];
-      if ( ! costType)
+      if (fieldName === FieldPath.nameof<EstimateItem>("formulaName")) {
+        this.reloadFormulaSuggestions(estimateItem.takeoffUnit);
+      } else if ( ! costType)
         searchProvider.reloadSuggestions();
       else {
         const cit = estimateItem.getCostItemAndTypeFromFieldName(fieldName);

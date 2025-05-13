@@ -63,6 +63,12 @@ describe('ToastComponent', () => {
     expect(reviewHistorySpy).toHaveBeenCalled();
   });
 
+  it('should emit reviewStatus when reviewRequestStatus is called', () => {
+    const reviewStatusSpy = jest.spyOn(component.reviewStatus, 'emit');
+    component.reviewRequestStatus();
+    expect(reviewStatusSpy).toHaveBeenCalled();
+  });
+
   it('should have a toastLinkMessage property set to LinkMessage', () => {
     expect(component.toastLinkMessage).toBe(LinkMessage);
   });

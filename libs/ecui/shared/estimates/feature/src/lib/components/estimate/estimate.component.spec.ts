@@ -95,7 +95,7 @@ import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-ac
 import { CostLibraryAssemblyServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryassembly.service.spec';
 import { CostLibrariesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
 import { CostTypeServiceStub } from 'libs/ecui/shared/cost-types/data-access/src/lib/services/costtypes.service.spec';
-import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
@@ -1489,6 +1489,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(undefined);
     component.takeoffQuantityChange.onSubtractFromQuantity(undefined);
+    component.takeoffQuantityChange.onUpdateQuantity(undefined);
 
     const resultValue = new TakeoffCalculatorResult();
     resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
@@ -1496,7 +1497,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(resultValue);
     component.takeoffQuantityChange.onSubtractFromQuantity(resultValue);
-    component.takeoffQuantityChange.onUpdatePass(resultValue);
+    component.takeoffQuantityChange.onUpdateQuantity(resultValue);
     component.takeoffQuantityChange.onReplacePass(resultValue);
     component.takeoffQuantityChange.onRemovePass(resultValue);
 

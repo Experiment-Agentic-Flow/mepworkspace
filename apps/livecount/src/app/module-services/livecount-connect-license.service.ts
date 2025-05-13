@@ -3,6 +3,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { Observable, firstValueFrom, from, of } from 'rxjs';
 import { catchError, filter, map, switchMap, take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -56,6 +57,7 @@ export class LivecountConnectLicenseService {
 
   constructor(
     private licenseFacade: LicenseFacade,
+    private logger: Logger,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade
   ) {}
@@ -75,7 +77,7 @@ export class LivecountConnectLicenseService {
       switchMap(() =>
         this.projectsFacade.getConnectLicenses().pipe(
           catchError((err) => {
-            console.error('Failed to get connect licenses.', err);
+            this.logger.error('Failed to get connect licenses.', err);
             return of([]);
           }),
           map((connectLicenses) => {

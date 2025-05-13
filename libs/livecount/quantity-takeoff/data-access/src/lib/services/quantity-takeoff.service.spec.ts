@@ -339,4 +339,53 @@ describe('QuantityTakeoffService', () => {
       req.flush(mockResponse); // Respond with mock data
     });
   });
+
+  describe('getActiveProperties', () => {
+    it('should make a GET request with the correct URL', () => {
+      const mockEstimateId = '12345';
+      const mockResponse = {
+        id: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
+        activeProperties: {
+          pSetName: 'Product',
+          propertyName: 'Product Name',
+          propertyType: 5
+        }
+      };
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let actualResponse: any[];
+      service.getActiveProperties(mockEstimateId).subscribe(response => {
+        actualResponse = response;
+      });
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/QuantityTakeoffItem/ActiveProperties/${mockEstimateId}`
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
+
+      expect(actualResponse).toEqual(mockResponse);
+    });
+
+    it('should return an empty array when no active properties are found', () => {
+      const mockEstimateId = '12345';
+      const mockResponse: any[] = [];
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let actualResponse: any[];
+      service.getActiveProperties(mockEstimateId).subscribe(response => {
+        actualResponse = response;
+      });
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/QuantityTakeoffItem/ActiveProperties/${mockEstimateId}`
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
+
+      expect(actualResponse).toEqual(mockResponse);
+    });
+  });
 });
