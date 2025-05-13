@@ -13,10 +13,12 @@ export class SearchProviderEffects {
 
   addSearchProvider$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SearchProviderActions.searchProviderAdded),
+      ofType(SearchProviderActions.addSearchProvider),
       map((action) => {
         this.searchAdapterResolverService.registerSearchAdapter(action.provider.id, action.provider.searchAdapter);
-        return { type: 'NO_ACTION' };
+        return SearchProviderActions.searchProviderAdded({
+          provider: { id: action.provider.id, name: action.provider.name, key: action.provider.key },
+        });
       })
     )
   );
