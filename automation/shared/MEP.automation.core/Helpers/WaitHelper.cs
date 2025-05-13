@@ -11,8 +11,8 @@ namespace MEP.automation.core.Helpers
 {
   public class WaitHelper
   {
-    private WebDriverManager _webDriverManager;
     private WebDriverWait _wait;
+    private WebDriverManager _webDriverManager;
 
     public WaitHelper(WebDriverManager webDriverManager)
     {
@@ -26,6 +26,44 @@ namespace MEP.automation.core.Helpers
       if (size == "medium") Thread.Sleep(300);
       if (size == "large") Thread.Sleep(1000);
       if (size == "xlarge") Thread.Sleep(2000);
+    }
+
+    // WaitUntil for Boolean Conditions
+    // CI/CD Issue: Flakiness detected due to race conditions in data updates.
+    // Some values take longer to update in UI, leading to inconsistent test failures.
+    // Introduced an explicit wait mechanism to allow data synchronization.
+    public bool WaitUntil(Func<IWebDriver, bool> condition, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
+      return _wait.Until(driver =>
+      {
+        try
+        {
+          return condition(driver);
+        }
+        catch (StaleElementReferenceException)
+        {
+          return false;
+        }
+      });
+    }
+
+    public IWebElement WaitUntil(Func<IWebDriver, IWebElement> condition, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
+      return _wait.Until(driver =>
+      {
+        try
+        {
+          return condition(driver);
+        }
+        catch (StaleElementReferenceException)
+        {
+          return null;
+        }
+      });
     }
 
     public IReadOnlyCollection<IWebElement> WaitUntilAllElementsArePresent(By locator, double maxWaitMs = Times.MINUTE)
@@ -67,6 +105,14 @@ namespace MEP.automation.core.Helpers
       return element;
     }
 
+    public IWebElement WaitUntilElementIsClickable(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
+      var element = _wait.Until(ExpectedConditions.ElementToBeClickable(locator));
+      return element;
+    }
+
     public void WaitUntilElementIsInvisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
@@ -80,27 +126,10 @@ namespace MEP.automation.core.Helpers
       return element;
     }
 
-    public IWebElement WaitUntilElementIsClickable(By locator, double maxWaitMs = Times.MINUTE)
-    {
-      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-
-      var element = _wait.Until(ExpectedConditions.ElementToBeClickable(locator));
-      return element;
-    }
-
     public void WaitUntilElementStalenessOf(IWebElement element, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(ExpectedConditions.StalenessOf(element));
-    }
-
-    public IWebElement WaitUntilElementWithEqualTextIsClickable(By locator, string exactText, double maxWaitMs = Times.MINUTE)
-    {
-      return WaitUntil(driver =>
-      {
-        var elements = driver.FindElements(locator);
-        return elements.FirstOrDefault(el => IsElementClickable(el) && exactText.Equals(el.Text));
-      });
     }
 
     public void WaitUntilElementToBeClickable(By locator, double maxWaitMs = Times.MINUTE)
@@ -114,6 +143,15 @@ namespace MEP.automation.core.Helpers
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(ExpectedConditions.ElementToBeClickable(elementName));
+    }
+
+    public IWebElement WaitUntilElementWithEqualTextIsClickable(By locator, string exactText, double maxWaitMs = Times.MINUTE)
+    {
+      return WaitUntil(driver =>
+      {
+        var elements = driver.FindElements(locator);
+        return elements.FirstOrDefault(el => IsElementClickable(el) && exactText.Equals(el.Text));
+      });
     }
 
     public void WaitUntilTextIsPresentInElementLocated(By locator, string text, double maxWaitMs = Times.MINUTE)
@@ -135,6 +173,24 @@ namespace MEP.automation.core.Helpers
       _wait.Until(ExpectedConditions.TextToBePresentInElementValue(locator, text));
     }
 
+    public void WaitUntilTextToBePresentInElementValueIndex(By locator, string text, double maxWaitMs = Times.MINUTE, int? index = null)
+    {
+      if (index.HasValue)
+      {
+        var elements = _webDriverManager.WebDriver.FindElements(locator);
+        if (elements.Count > 0 && index.Value < elements.Count)
+        {
+          // Wait for text to be present in the element at the provided index
+          _wait.Until(ExpectedConditions.TextToBePresentInElementValue(elements[index.Value], text));
+        }
+      }
+      else
+      {
+        // If no index is provided, just wait for the first matching element
+        _wait.Until(ExpectedConditions.TextToBePresentInElementValue(locator, text));
+      }
+    }
+
     public void WaitUntilUrlContains(string urlText, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
@@ -150,44 +206,6 @@ namespace MEP.automation.core.Helpers
     private bool IsElementClickable(IWebElement el)
     {
       return el.Displayed && el.Enabled;
-    }
-
-    // WaitUntil for Boolean Conditions
-    // CI/CD Issue: Flakiness detected due to race conditions in data updates.
-    // Some values take longer to update in UI, leading to inconsistent test failures.
-    // Introduced an explicit wait mechanism to allow data synchronization.
-    public bool WaitUntil(Func<IWebDriver, bool> condition, double maxWaitMs = Times.MINUTE)
-    {
-      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-
-      return _wait.Until(driver =>
-      {
-        try
-        {
-          return condition(driver);
-        }
-        catch (StaleElementReferenceException)
-        {
-          return false;
-        }
-      });
-    }
-
-    public IWebElement WaitUntil(Func<IWebDriver, IWebElement> condition, double maxWaitMs = Times.MINUTE)
-    {
-      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-
-      return _wait.Until(driver =>
-      {
-        try
-        {
-          return condition(driver);
-        }
-        catch (StaleElementReferenceException)
-        {
-          return null;
-        }
-      });
     }
   }
 }
