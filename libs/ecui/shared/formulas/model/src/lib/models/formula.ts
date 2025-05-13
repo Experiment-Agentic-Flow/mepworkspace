@@ -22,12 +22,9 @@ export class FormulaMetaData {
     formulasUsed: string[];
     errors: string[];
 
-    isAutoFormula: boolean;
-
     constructor(initOpt?: string | FormulaMetaData) {
         this.isProcedure = false;
         this.hasDefinitionError = false;
-        this.isAutoFormula = false;
         this.variablesUsed = [];
         this.formulasUsed = [];
         this.errors = [];
@@ -167,6 +164,8 @@ export class FormulaMetaData {
 
 
 export class Formula {
+    static autoformulaIdPrefix = "~autoformula:";
+
     id: string;
     name: string;
     variables: Variable[];
@@ -186,6 +185,22 @@ export class Formula {
         this.isDeleted = false;
         this.isNew = false;
       }
+    
+    static isAutoFormula(formula: Formula): boolean {
+        return formula && Formula.isAutoFormulaId(formula.id);
+    }
+
+    static isAutoFormulaId(id: string): boolean {
+        return id && id.startsWith(Formula.autoformulaIdPrefix);
+    }
+
+    static composeAutoFormulaId(unit: string): string {
+        return Formula.autoformulaIdPrefix+(unit ?? "");
+    }
+
+    static decomposeAutoFormulaId(id: string): string {
+        return id.replace(Formula.autoformulaIdPrefix, "");
+    }
 
     static fromDto(dto: FormulaDto): Formula {
         const formula = new Formula();

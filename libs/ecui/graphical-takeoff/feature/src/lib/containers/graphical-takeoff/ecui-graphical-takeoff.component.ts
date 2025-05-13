@@ -107,6 +107,12 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((value: Message) => {
         this.multiWindowServiceMessageHandler(value);
       });
+
+
+    // let the main window know this window is up an listening so the main window can send a 'selectedItem' message
+    const estimateId = localStorage.getItem("estimateId");
+    const parentTabId = localStorage.getItem(estimateId + '-parentTabId');
+    this.multiWindowService.sendMessage(parentTabId, 'graphicalTakeoffInitialized', {});      
   }
 
   multiWindowServiceMessageHandler(value: Message) {

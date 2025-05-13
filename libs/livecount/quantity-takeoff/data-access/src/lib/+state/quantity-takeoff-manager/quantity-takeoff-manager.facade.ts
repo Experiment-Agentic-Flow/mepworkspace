@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
@@ -8,6 +8,7 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { map, Observable, shareReplay, Subject, takeUntil } from 'rxjs';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -24,10 +25,19 @@ export class QuantityTakeoffManagerFacade {
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
+  activeProperties$: Observable<any>;
+  private destroy$ = new Subject<void>();
   constructor(
     private store: Store<any>,
-    actions$: Actions
-  ) {}
+    private actions$: Actions,
+  ) {
+    this.activeProperties$ = this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.loadActivePropertiesSuccess),
+      map((action) => action.activeProperties),
+      shareReplay(1),
+      takeUntil(this.destroy$)
+    );
+  }
 
   rowSelected(value: QuantityTakeoffItem) {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
@@ -75,5 +85,13 @@ export class QuantityTakeoffManagerFacade {
 
   set3DView(value: boolean) {
     this.store.dispatch(quantityTakeoffManagerAction.set3DView({ value }));
+  }
+
+  loadActiveProperties(estimateId: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.loadActiveProperties({ estimateId }));
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
   }
 }

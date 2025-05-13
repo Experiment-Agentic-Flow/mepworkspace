@@ -148,10 +148,10 @@
                   (onButton)="showCostLibraryItemsImportModal()" [disabled]="!itemSelected">
                 </tertiary-button>
                 
-                <primary-button id="add-item" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
-                  title="{{ tl('create') }}" [disabled]="!library" charIcon="+" [rightIcon]="false" borderRadius="2px"
-                  (onButton)="createItem()">
-                </primary-button>
+                <primary-button id="add-item" [dataTestField]="'cost-libary-create-item-button'" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
+                title="{{ tl('create') }}" [disabled]="!library" charIcon="+" [rightIcon]="false" borderRadius="2px"
+                (onButton)="createItem()">
+              </primary-button>
               
               </div>
               <!--<input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null" *ngIf="itemSelected"/>-->

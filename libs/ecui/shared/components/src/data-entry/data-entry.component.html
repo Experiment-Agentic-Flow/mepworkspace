@@ -47,6 +47,7 @@
       rightIconIsMaterial="true"
       iconSize="24px"
       [shouldGetSuggestions]="true"
+      [dropListSelectedIndex]="logic.autoCompleteInitialSelectedIndex"
       [searchProvider]="logic.autoCompleteProvider"
       [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
       (suggestionSelected)="logic.onSuggestionSelected($event)"

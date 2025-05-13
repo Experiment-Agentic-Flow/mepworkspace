@@ -275,8 +275,16 @@ describe(TextInputComponent.name, () => {
     expect(spy).toHaveBeenCalledWith(null);
   });
 
-  it('should check click', () => {
+  it('should check click disabled', () => {
     comp.disabled = true;
+    const spy = jest.spyOn(comp.rightIconClick, 'emit');
+    comp.clickRightIcon();
+    fixture.detectChanges();
+    expect(spy).not.toHaveBeenCalledWith(null);
+  });
+
+  it('should check click staticText', () => {
+    comp.staticText = true;
     const spy = jest.spyOn(comp.rightIconClick, 'emit');
     comp.clickRightIcon();
     fixture.detectChanges();
@@ -307,6 +315,12 @@ describe(TextInputComponent.name, () => {
     comp.isRightLabelReadOnly = true;
     comp.isReadOnlyCell = false;
     expect(comp.liveBackgroundColor).toBe('#e3e3e5');
+
+    comp.inheritBackground = false;
+    comp.textInput.focused = true;
+    comp.staticText = true;
+    comp.isRightLabelReadOnly = false;
+    expect(comp.liveBackgroundColor).toBe('white');
   });
 
   it('get liveBorderBottom', () => {
