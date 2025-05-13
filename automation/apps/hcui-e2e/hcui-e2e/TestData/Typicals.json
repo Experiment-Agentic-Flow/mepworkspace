@@ -850,5 +850,32 @@
     "TotalLabor": "3.644",
     "Origin": "Manual",
     "Source": "Typical"
+  },
+  // [35] To verify typicals in audit trail - After Adding existing item in split window
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "579.15",
+    "DiscountMultiplier": "",
+    "NetPrice": "579.15",
+    "PriceUnit": "",
+    "Labor": "1,009.393",
+    "LaborUnit": "",
+    "TotalPrice": "2,316.59",
+    "TotalLabor": "4,037.570",
+    "Origin": "Manual",
+    "Source": "Typical"
   }
 ]
