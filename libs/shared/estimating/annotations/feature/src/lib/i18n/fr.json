@@ -22,6 +22,7 @@
     "adder": "Additionneur",
     "commit": "Valider",
     "elevation": "Élévation",
+    "clickToPlaceAdder": "Cliquez pour placer l'additionneur.",
     "confirmElevationValue": "Confirmer la valeur d'élévation",
     "changeElevationValue": "Modifier la valeur d'élévation",
     "elevationTooltipText": "Entrez la valeur d'élévation de ce point et cliquez sur le bouton «Valider»"

@@ -2,7 +2,8 @@
 
 #adderElevationPanel {
   position: relative;
-  width: 160px;
+  min-width: 160px;
+  width: min-content;
   margin: auto;
   padding: 12px;
   top: 8px;
@@ -34,6 +35,14 @@
 #commitButtonDiv {
   margin-top: 8px;
   display: flex;
+}
+
+.instruction {
+  margin-top: 4px;
+  font-size: 12px;
+  text-wrap-mode: nowrap;
+  vertical-align: middle;
+  color: $col_neutral_gray_6;
 }
 
 #commitButton {
