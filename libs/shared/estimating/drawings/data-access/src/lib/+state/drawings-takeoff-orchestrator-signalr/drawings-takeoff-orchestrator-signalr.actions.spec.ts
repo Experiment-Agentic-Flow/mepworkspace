@@ -11,7 +11,7 @@ describe('Takeoff Hub SignalR Actions', () => {
 
       const action = TakeoffHubActions.createTakeoffHubConnection(props);
 
-      expect(action.type).toBe('[Drawings TakeoffOrchestrator signalR] createHub');
+      expect(action.type).toBe("[Drawings TakeoffOrchestrator] Takeoff Orchestrator Hub Created",);
       expect(action.estimateId).toBe(props.estimateId);
       expect(action.userId).toBe(props.userId);
       expect(action.transactionId).toBe(props.transactionId);
@@ -31,7 +31,7 @@ describe('Takeoff Hub SignalR Actions', () => {
 
       const action = TakeoffHubActions.disconnectTakeoffHub(props);
 
-      expect(action.type).toBe('[Drawings TakeoffOrchestrator signalR] disconnectHub');
+      expect(action.type).toBe('[Drawings TakeoffOrchestrator] Takeoff Orchestrator Hub Disconnected');
       expect(action.estimateId).toBe(props.estimateId);
       expect(action.userId).toBe(props.userId);
       expect(action.transactionId).toBe(props.transactionId);

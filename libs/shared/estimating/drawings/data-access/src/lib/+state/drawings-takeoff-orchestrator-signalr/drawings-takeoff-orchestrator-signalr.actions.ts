@@ -1,16 +1,16 @@
-import { createAction, props, union } from "@ngrx/store";
+import { createAction, props, union } from '@ngrx/store';
 
 export const createTakeoffHubConnection = createAction(
-  "[Drawings TakeoffOrchestrator signalR] createHub",
+  '[Drawings TakeoffOrchestrator] Takeoff Orchestrator Hub Created',
   props<{
-   estimateId: string;
-   userId: string;
-   transactionId: string;
+    estimateId: string;
+    userId: string;
+    transactionId: string;
   }>()
 );
 
 export const disconnectTakeoffHub = createAction(
-  "[Drawings TakeoffOrchestrator signalR] disconnectHub",
+  '[Drawings TakeoffOrchestrator] Takeoff Orchestrator Hub Disconnected',
   props<{
     estimateId: string;
     userId: string;
