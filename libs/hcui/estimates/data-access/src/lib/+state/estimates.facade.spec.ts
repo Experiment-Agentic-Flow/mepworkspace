@@ -153,12 +153,12 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('isOnCopyEstimateTakeoff', () => {
+  describe('isOnCopyEstimateWithTakeoff', () => {
     [true, false].forEach((value) =>
-      it('should return isOnCopyEstimateTakeoff from state', () => {
-        store.overrideSelector(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff, value);
+      it('should return isOnCopyEstimateWithTakeoff from state', () => {
+        store.overrideSelector(hcuiEstimatesQuery.getIsOnCopyEstimateWithTakeoff, value);
 
-        expect(hcuiEstimatesFacade.isOnCopyEstimateTakeoff()).toEqual(value);
+        expect(hcuiEstimatesFacade.isOnCopyEstimateWithTakeoff()).toEqual(value);
       })
     );
   });
@@ -187,15 +187,15 @@ describe('HcuiEstimatesFacade', () => {
     );
   });
 
-  describe('setIsOnCopyEstimateTakeoff', () => {
+  describe('setIsOnCopyEstimateWithTakeoff', () => {
     [true, false].forEach((value) =>
-      it('should dispatch a setIsOnCopyEstimateTakeoff action', () => {
+      it('should dispatch a setIsOnCopyEstimateWithTakeoff action', () => {
         const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
-        hcuiEstimatesFacade.setIsOnCopyEstimateTakeoff(value);
+        hcuiEstimatesFacade.setIsOnCopyEstimateWithTakeoff(value);
 
         expect(dispatchSpy).toHaveBeenCalledWith(
-          HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: value })
+          HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: value })
         );
       })
     );

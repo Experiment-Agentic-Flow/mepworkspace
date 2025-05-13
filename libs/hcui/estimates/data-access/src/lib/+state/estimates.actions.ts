@@ -16,13 +16,13 @@ export const setEstimateToCreateForCopy = createAction(
   }>()
 );
 
-export const createEstimateWithTakeoffSuccess = createAction(
-  '[Estimates] Create Estimate With Takeoff Success',
+export const copyEstimateWithTakeoffSuccess = createAction(
+  '[Estimates] Copy Estimate With Takeoff Success',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 
-export const createEstimateWithTakeoffFailed = createAction(
-  '[Estimates] Create Estimate With Takeoff Failed',
+export const copyEstimateWithTakeoffFailed = createAction(
+  '[Estimates] Copy Estimate With Takeoff Failed',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 
@@ -67,9 +67,9 @@ export const setIsOnManageEstimate = createAction(
   props<{ isOnManageEstimate: boolean }>()
 );
 
-export const setIsOnCopyEstimateTakeoff = createAction(
-  '[Estimates] Set isOnCopyEstimateTakeoff',
-  props<{ isOnCopyEstimateTakeoff: boolean }>()
+export const setIsOnCopyEstimateWithTakeoff = createAction(
+  '[Estimates] Set isOnCopyEstimateWithTakeoff',
+  props<{ isOnCopyEstimateWithTakeoff: boolean }>()
 );
 
 export const setIsInvalidMcaaToken = createAction(
@@ -80,6 +80,4 @@ export const setIsInvalidMcaaToken = createAction(
 export const createEstimateByOrchestrator = createAction('[Estimates] Create Estimate By Orchestrator');
 
 export const copyEstimateWithTakeoff = createAction('[Estimates] Copy Estimate With Takeoff');
-
-export const copyEstimateWithTakeoffFailed = createAction('[Estimates] Copy Estimate With Takeoff Failed');
 

@@ -126,8 +126,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
               });
             })
           );
-        const onCreateEstimateWithTakeoffSuccess$ = hub
-          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateWithTakeoffCompleted')
+        const onCopyEstimateWithTakeoffSuccess$ = hub
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CopyEstimateWithTakeoffCompleted')
           .pipe(
             map((createResult) => {
               const allUSerProject = this.projectsApi.allProjects();
@@ -142,16 +142,16 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
                 hasAccessToProject: !!projectForEstimate,
               };
 
-              return HcuiEstimateActions.createEstimateWithTakeoffSuccess({
+              return HcuiEstimateActions.copyEstimateWithTakeoffSuccess({
                 createEstimateInformation: createResult,
               });
             })
           );
-        const onCreateEstimateWithTakeoffError$ = hub
-          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateWithTakeoffFailed')
+        const onCopyEstimateWithTakeoffError$ = hub
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CopyEstimateWithTakeoffFailed')
           .pipe(
             map((createResult) => {
-              return HcuiEstimateActions.createEstimateWithTakeoffFailed({
+              return HcuiEstimateActions.copyEstimateWithTakeoffFailed({
                 createEstimateInformation: createResult,
               });
             })
@@ -159,8 +159,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         return merge(
           onCreateEstimateSuccess$,
           onCreateEstimateError$,
-          onCreateEstimateWithTakeoffSuccess$,
-          onCreateEstimateWithTakeoffError$,
+          onCopyEstimateWithTakeoffSuccess$,
+          onCopyEstimateWithTakeoffError$,
           of(ngrxSignalr.startSignalRHub(hub))
         ); // this dispatches signalrConnected
       })
@@ -268,7 +268,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(this.estimatesFacade.estimateToCreate$),
       map(([status, estimateToCreate]) => {
         return estimateToCreate.withTakeoff
-          ? HcuiEstimateActions.createEstimateWithTakeoffFailed({
+          ? HcuiEstimateActions.copyEstimateWithTakeoffFailed({
               createEstimateInformation: { success: false, errorMessage: status.error },
             })
           : HcuiEstimateActions.createEstimateByOrchestratorFailed({
@@ -295,10 +295,10 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  initializeCopyEstimateTakeoff$ = createEffect(() =>
+  initializeCopyEstimateWithTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff),
-      filter((action) => action.isOnCopyEstimateTakeoff),
+      ofType(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff),
+      filter((action) => action.isOnCopyEstimateWithTakeoff),
       withLatestFrom(this.authenticateApi.userId$),
       switchMap(([_, userId]) =>
         this.estimatesFacade.selectedEstimate$.pipe(
@@ -314,12 +314,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             }
           })
         )
-      ),
-      catchError((error) => {
-        //TODO: should be removed HON-31877
-        console.error('Error getting selected estimate:', error);
-        return of(HcuiEstimateActions.copyEstimateWithTakeoffFailed());
-      })
+      )
     )
   );
 
@@ -328,13 +323,13 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ofType(HcuiEstimateActions.copyEstimateWithTakeoff),
       withLatestFrom(this.estimatesFacade.estimateToCreate$),
       switchMap(([_, estimateToCreate]) => {
-        return this.hcuiEstimateService.copyEstimate(estimateToCreate).pipe(
+        return this.hcuiEstimateService.copyEstimateWithTakeoff(estimateToCreate).pipe(
           switchMap(() => {
             return EMPTY;
           }),
           catchError(() => {
             return of(
-              HcuiEstimateActions.createEstimateWithTakeoffFailed({
+              HcuiEstimateActions.copyEstimateWithTakeoffFailed({
                 createEstimateInformation: { success: false, errorMessage: 'Error copying estimate' },
               })
             );
@@ -344,9 +339,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  createEstimateWithTakeoffSuccess$ = createEffect(() =>
+  copyEstimateWithTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateWithTakeoffSuccess),
+      ofType(HcuiEstimateActions.copyEstimateWithTakeoffSuccess),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       mergeMap(([_, userId, estimateToCreate]) => {
         const hub = {
@@ -365,9 +360,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  createEstimateWithTakeoffFailed$ = createEffect(() =>
+  copyEstimateWithTakeoffFailed$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateWithTakeoffFailed),
+      ofType(HcuiEstimateActions.copyEstimateWithTakeoffFailed),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       switchMap(([_, userId, estimateToCreate]) => {
         const hub = {
@@ -381,7 +376,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         return [
           ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
           HcuiEstimateActions.clearEstimateToCreate(),
-          HcuiEstimateActions.copyEstimateWithTakeoffFailed(),
         ];
       })
     )
