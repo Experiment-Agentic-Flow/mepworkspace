@@ -132,6 +132,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   private isHangerFromCopyPaste = false;
   private previousSystem: string = '';
   private readonly closed$ = new Subject<void>();
+  private resetNumberBoxEvent = new EventEmitter<void>();
 
   //#endregion
 
@@ -437,6 +438,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.checkBoxConfigs = [];
     this.panelsList = [];
     this.disableApplyBtn = true;
+    this.resetNumberBoxEvent.emit();
+    this.cd.markForCheck();
   }
 
   private async initializeSystem(selectedSystem: any): Promise<void> {

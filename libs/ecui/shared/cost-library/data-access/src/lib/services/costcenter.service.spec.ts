@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { CostCenterService } from './costcenter.service';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe(CostCenterService.name, () => {

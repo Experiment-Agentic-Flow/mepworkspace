@@ -1,0 +1,51 @@
+# GitHub Copilot Security Configuration
+version: 1
+
+# Security patterns to enforce
+security:
+  token_handling:
+    - pattern: "Never hardcode access tokens in source code"
+    - pattern: "Use token refresh mechanisms for authentication"
+    - pattern: "Store sensitive configuration in environment variables or secure storage"
+  
+  data_access:
+    - pattern: "Validate user permissions before accessing data"
+    - pattern: "Implement proper error handling for unauthorized access"
+    - pattern: "Use NgRx effects for API interactions with proper error handling"
+
+# Patterns to flag as potentially problematic
+alert_patterns:
+  - regex: "(['\"])(?:(?=(\\\\?))\2.)*?\1"
+    description: "Possible hardcoded string that might contain a secret"
+    severity: "warning"
+    
+  - regex: "accessToken: ['\"](\\S+)['\"]"
+    description: "Hardcoded access token detected"
+    severity: "critical"
+    
+  - regex: "password: ['\"](\\S+)['\"]"
+    description: "Hardcoded password detected"
+    severity: "critical"
+
+# Secure coding practices by file type
+file_patterns:
+  "*.ts":
+    - practice: "Use type safety for all variables and parameters"
+    - practice: "Avoid 'any' type unless absolutely necessary"
+    - practice: "Sanitize user input to prevent XSS attacks"
+    
+  "*.html":
+    - practice: "Use Angular's built-in sanitization for dynamic content"
+    - practice: "Implement proper attribute binding [attr.href] instead of interpolation for URLs"
+    
+  "*.service.ts":
+    - practice: "Implement proper error handling for HTTP requests"
+    - practice: "Use HttpInterceptors for authentication token management"
+    - practice: "Apply retry logic for transient failures"
+
+# Authentication and authorization patterns
+auth:
+  - pattern: "Use Angular guards for route protection"
+  - pattern: "Implement proper role-based access control"
+  - pattern: "Validate user permissions on the server-side"
+  - pattern: "Use secure HTTP-only cookies for sensitive data"

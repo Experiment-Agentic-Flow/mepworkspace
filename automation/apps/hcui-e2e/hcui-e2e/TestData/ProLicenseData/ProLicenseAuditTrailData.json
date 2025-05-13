@@ -272,5 +272,29 @@
     "Size": "",
     "Area": "",
     "Quantity": "2"
+  },
+  //11 Takeoff a favourites  Assembly Library assembly after user defined order
+  {
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Manufacturer": "",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI2-FirstAssembly",
+    "Labor": "0.040",
+    "MeasureType": "Count Based",
+    "NetPrice": "1.32",
+    "Origin": "Manual",
+    "Price": "1.32",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Count": "2.00",
+    "Length": "",
+    "TotalLabor": "0.080",
+    "Size": "",
+    "Source": "Assembly Library",
+    "TotalPrice": "2.65",
+    "Area": "",
+    "Quantity": "2"
   }
+
 ]

@@ -174,11 +174,15 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsTheRectangularWorkspaceAtItsNewLocationOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(500, 500) };
+      PointCoords[] deselectCoords = { new(85, 85) };
       SwitchToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_rectWS);
       _assertHelper.WorkspaceAssertHelper("Workspace 1", "1/8\" = 1'");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the rectangular workspace is synced to the secondary drawing window")]
@@ -220,18 +224,22 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsThePolygonWorkspaceAtItsNewLocationOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(500, 500) };
+      PointCoords[] deselectCoords = { new(85, 85) };
 
       SwitchToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_polyWS);
       _assertHelper.WorkspaceAssertHelper("Polygon Workspace 1", "1/8\" = 1'");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the polygon workspace is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesThePolygonWorkspaceIsSyncedToTheSecondaryDrawingWindow()
     {
-      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(185, 185);
+      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(100, 100);
     }
 
     #endregion Polygon WS
@@ -261,23 +269,27 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsAndVerifiesTheUnlinkedAreaOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(150, 150) };
+      PointCoords[] deselectCoords = { new(600, 600) };
       var areaAnnotationData = new AreaAnnotationData
       {
         area = "165.26 ft",
         perimeter = "68.08 ft"
       };
       SwitchToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_area);
       _assertHelper.AreaAssertHelper(areaAnnotationData);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 250, "delete");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(400, 400, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the unlinked area is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesTheUnlinkedAreaIsSyncedToTheSecondaryDrawingWindow()
     {
       _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromLeftHandNavigationPanelDrawingList(0);
-      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(150, 150);
+      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(200, 200);
     }
 
     #endregion Unlinked Area
@@ -295,8 +307,10 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorResizesTheUnlinkedLengthOnTheSecondaryDrawingWindow()
     {
       PointCoords[] selectCoords = { new(250, 85) };
+      PointCoords[] deselectCoords = { new(600, 600) };
       RectangleCoords moveStartEndCoords = new(250, 85, 350, 85);
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
     }
@@ -305,6 +319,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsAndVerifiesTheUnlinkedLengthOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
       var lengthData = new LengthData
       {
         totalCount = "4 of 4",
@@ -315,14 +330,17 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_length);
       _assertHelper.LengthAnnotationAssertHelper(lengthData);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 85, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the unlinked length is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesTheUnlinkedLengthIsSyncedToTheSecondaryDrawingWindow()
     {
-      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(85, 85);
+      _waitHelper.PowerNap("large");
+      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(100, 85);
     }
 
     #endregion Unlinked Length
@@ -339,7 +357,10 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [Then(@"the estimator performs an add to run on the unlinked manual count on the secondary drawing window")]
     public void ThenTheEstimatorPerformsAnAddToRunOnTheUnlinkedManualCountOnTheSecondaryDrawingWindow()
     {
-      PointCoords[] xyPointCoordsAddToRun = { new(250, 85), new(300, 85) };
+      PointCoords[] xyPointCoordsAddToRun = { new(350, 85), new(400, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
@@ -349,21 +370,25 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsAndVerifiesTheUnlinkedManualCountOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
       var manualCountData = new ManualCountData
       {
         totalCount = "5 of 5",
       };
       SwitchToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_count);
       _assertHelper.ManualCountTotalCountAssertHelper(manualCountData);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the unlinked manual count is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesTheUnlinkedManualCountIsSyncedToTheSecondaryDrawingWindow()
     {
-      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(85, 85);
+      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(100, 85);
     }
 
     #endregion Unlinked Manual Count
@@ -393,18 +418,19 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsAndVerifiesThePolygonOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(150, 150) };
+      PointCoords[] deselectCoords = { new(600, 600) };
       var polygonData = new PolygonData
       {
         area = "165.26 ft",
         perimeter = "68.08 ft"
       };
       SwitchToPrimaryDrawingWindow();
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _waitHelper.PowerNap("large");
       _assertHelper.AnnotationTypeAssertHelper(_polygon);
       _assertHelper.PolygonAssertHelper(polygonData);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 250, "delete");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 350, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the polygon is synced to the secondary drawing window")]
@@ -440,6 +466,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsAndVerifiesTheRectangleOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(150, 150) };
+      PointCoords[] deselectCoords = { new(600, 600) };
       var rectangleData = new RectangleData
       {
         area = "127.39 ft",
@@ -449,7 +476,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_rectangle);
       _assertHelper.RectangleAssertHelper(rectangleData);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 250, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the rectangle is synced to the secondary drawing window")]
@@ -475,15 +504,16 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] deSelectCircleCoords = { new(500, 500) };
       PointCoords[] selectCircleCoords = { new(150, 150) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCircleCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCircleCoords);
     }
 
     [Then(@"the estimator selects and verifies the circle on the primary drawing")]
     public void ThenTheEstimatorSelectsAndVerifiesTheCircleOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(150, 150) };
+      PointCoords[] deSelectCircleCoords = { new(500, 500) };
       var circleData = new CircleData
       {
         area = "236.52 ft",
@@ -493,7 +523,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_circle);
       _assertHelper.CircleAssertHelper(circleData);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCircleCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 250, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the circle is synced to the secondary drawing window")]
@@ -516,12 +548,15 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsAndVerifiesTheNoteOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(95, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
 
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_note);
       Assert.Equal("LCN 2ndDrawing", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(95, 85, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [Then(@"the estimator updates the note text on the secondary drawing window")]
@@ -541,6 +576,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [When(@"the estimator verifies the note is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesTheNoteIsSyncedToTheSecondaryDrawingWindow()
     {
+      _waitHelper.PowerNap("large");
       SwitchToSecondaryDrawingWindowVerifyContextMenuShown(95, 85);
     }
 
@@ -567,19 +603,23 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [Then(@"the estimator selects and verifies the arrow on the primary drawing")]
     public void ThenTheEstimatorSelectsAndVerifiesTheArrowOnThePrimaryDrawing()
     {
-      PointCoords[] selectCoords = { new(280, 210) };
+      PointCoords[] selectCoords = { new(333, 268) };
+      PointCoords[] deselectCoords = { new(400, 400) };
 
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_arrow);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(280, 210, "delete");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(333, 268, "delete");
+      _waitHelper.PowerNap("large");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 85, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the arrow is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesTheArrowIsSyncedToTheSecondaryDrawingWindow()
     {
-      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(85, 85);
+      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(195, 84);
     }
 
     #endregion Arrow
@@ -595,9 +635,11 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [Then(@"the estimator moves one point in the line highlighter to a new location on the secondary drawing window")]
     public void ThenTheEstimatorMovesOnePointInTheLineHighlighterToANewLocationOnTheSecondaryDrawingWindow()
     {
+      PointCoords[] deselectCoords = { new(500, 500) };
       PointCoords[] selectCoords = { new(300, 85) };
       RectangleCoords moveStartEndCoords = new(300, 85, 300, 150);
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
     }
@@ -606,11 +648,13 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsAndVerifiesTheLineHighlighterOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(300, 150) };
-
+      PointCoords[] deselectCoords = { new(500, 500) };
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_lineHighlighter);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the line highlighter is synced to the secondary drawing window")]
@@ -633,8 +677,10 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorMovesTheFreehandHighlighterToANewLocationOnTheSecondaryDrawingWindow()
     {
       PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
       RectangleCoords moveStartEndCoords = new(85, 85, 300, 300);
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
     }
@@ -642,12 +688,15 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [Then(@"the estimator selects and verifies the freehand highlighter on the primary drawing")]
     public void ThenTheEstimatorSelectsAndVerifiesTheFreehandHighlighterOnThePrimaryDrawing()
     {
-      PointCoords[] selectCoords = { new(300, 300) };
+      PointCoords[] selectCoords = { new(300, 400) };
+      PointCoords[] deselectCoords = { new(500, 500) };
 
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_freehandHighlighter);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "delete");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 400, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the freehand highlighter is synced to the secondary drawing window")]
@@ -670,8 +719,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorResizesTheDimensionOnTheSecondaryDrawingWindow()
     {
       PointCoords[] selectCoords = { new(200, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
       RectangleCoords moveStartEndCoords = new(200, 85, 400, 85);
-
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
     }
@@ -680,6 +730,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorSelectsAndVerifiesTheDimensionOnThePrimaryDrawing()
     {
       PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
       var dimensionData = new DimensionData
       {
         totalLength = "16.80 ft"
@@ -688,8 +739,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_dimension);
       Assert.Equal(dimensionData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
+      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the dimension is synced to the secondary drawing window")]
@@ -708,7 +760,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
     }
 
     private void SwitchToSecondaryDrawingWindowVerifyContextMenuShown(int rightClickX, int rightClickY)
@@ -717,8 +769,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
 
       _secondaryDrawingWindowHelper.SwitchToSecondaryDrawingWindowTab(1);
       _waitHelper.WaitUntilUrlContains("drawing-viewer");
-      Thread.Sleep(2000); //wait is needed to load the drawing and have the canvas and annotations displayed
+      Thread.Sleep(2500); //wait is needed to load the drawing and have the canvas and annotations displayed
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("xLarge");
       _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(rightClickX, rightClickY);
       Assert.True(_canvasContextMenuPage.IsContextMenuVisible());
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectlengthCoords);

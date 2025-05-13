@@ -60,7 +60,7 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
       () => {
         const autoRenameCanvasPanelId = 'autoRename';
 
-        if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen()) {
+        if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen() && this.rightCanvasPanelTemplate) {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoRenameCanvasPanelId,
             title: this.translocoService.translate('sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel.title'),

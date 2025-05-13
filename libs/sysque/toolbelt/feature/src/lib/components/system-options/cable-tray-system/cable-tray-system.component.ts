@@ -28,6 +28,7 @@ export class CableTraySystemComponent implements OnInit {
   @Input() needToShow = false;
   @Input() projectList: Observable<string[]>;
   @Input() wireSpecList: Observable<string[]>;
+  @Input() resetEvent: EventEmitter<void>;
   numberBoxItems: SysqueNumberBoxVM;
   disableApplyBtn = true;
   selectedWireFill: string;
@@ -40,6 +41,11 @@ export class CableTraySystemComponent implements OnInit {
   @ViewChild('projectSelectBoxRef', { static: false }) projectSelectBox: DxSelectBoxComponent;
   @ViewChild('projectSelectBoxRef', { read: ElementRef }) projectBoxContainer: ElementRef;
   @ViewChild('wireFillSelectBoxRef', { read: ElementRef }) wireFillBoxContainer: ElementRef;
+  @ViewChild('leftInputValue') leftInput: ElementRef;
+  @ViewChild('rightInputValue') rightInput: ElementRef;
+  @ViewChild('topInputValue') topInput: ElementRef;
+  @ViewChild('bottomInputValue') bottomInput: ElementRef;
+
 
   constructor(@Inject(CABLE_TRAY_SYSTEM_FACADE_TOKEN) public facade: ICableTraySystemFacade, private cd: ChangeDetectorRef,) { }
 
@@ -76,6 +82,21 @@ export class CableTraySystemComponent implements OnInit {
     this.selectedProject = '';
     this.selectedWireFill = '';
     this.disableApplyBtn = true;
+    this.resetEvent?.subscribe(() => {
+      if (this.leftInput) {
+        this.leftInput.nativeElement.value = '';
+      }
+      if (this.rightInput) {
+        this.rightInput.nativeElement.value = '';
+      }
+      if (this.topInput) {
+        this.topInput.nativeElement.value = '';
+      }
+      if (this.bottomInput) {
+        this.bottomInput.nativeElement.value = '';
+      }
+      this.cd.markForCheck(); // Mark for change detection
+    });
   }
 
   storageEventListener(event: StorageEvent): void {

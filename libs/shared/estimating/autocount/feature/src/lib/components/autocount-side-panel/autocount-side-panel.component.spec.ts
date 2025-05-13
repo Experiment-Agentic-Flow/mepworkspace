@@ -280,11 +280,12 @@ describe('AutocountSidePanelComponent', () => {
     it('should not initialize lists when active drawing searches is Empty', async () => {
       autocountFacade.activeDrawingSearches = signal([]);
       createComponent();
-      jest.spyOn(component, 'generatePatternDataUrl');
+
+      const generatePatternDataUrlSpy = jest.spyOn(autocountImageService, 'generatePatternDataUrl');
 
       await fixture.whenStable();
 
-      expect(component.generatePatternDataUrl).not.toHaveBeenCalled();
+      expect(generatePatternDataUrlSpy).not.toHaveBeenCalled();
       expect(component.automatedSearchResults()).toEqual([]);
       expect(component.customSearchResults()).toEqual([]);
     });
@@ -370,7 +371,31 @@ describe('AutocountSidePanelComponent', () => {
         createComponent();
         flush();
 
-        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined, 90);
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, 90);
+      }));
+
+      it(`should call autocountImageService for pattern data URL generation with sub search`, fakeAsync(() => {
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-Url', rotation: 90 } as Drawing);
+        const searchResult = {
+          searchId: 'searchId:1',
+          url: 'test-Url',
+          width: 10,
+          height: 11,
+          matches: [
+            { centerX: 1, centerY: 2, confidence: 1 },
+            { centerX: 3, centerY: 4, confidence: 2 },
+            { centerX: 5, centerY: 6, confidence: 1 },
+          ],
+          subSearches: [{ searchId: 'subSearchId:1' } as SearchResult],
+        } as SearchResult;
+        autocountFacade.activeDrawingSearches = signal([searchResult]);
+
+        createComponent();
+        flush();
+
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledTimes(2);
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, 90);
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenLastCalledWith(searchResult.subSearches[0], 90);
       }));
 
       it(`should not call autocountImageService for pattern data URL generation when searches are for other drawing`, fakeAsync(() => {
