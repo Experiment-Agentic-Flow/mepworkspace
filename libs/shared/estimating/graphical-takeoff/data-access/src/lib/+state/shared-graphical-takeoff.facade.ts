@@ -66,7 +66,7 @@ export class SharedGraphicalTakeoffFacade {
     const currentAdderOrElevationValue = this.annotationsApi.currentAdderOrElevationValue();
     const settingsAdderValue = this.stateService.canvasSettings().adderValue;
 
-    return currentAdderOrElevationValue || (adderOrElevationMode === verticalLength.adder ? settingsAdderValue : 0);
+    return currentAdderOrElevationValue ?? (adderOrElevationMode === verticalLength.adder ? settingsAdderValue : 0);
   });
 
   readonly isAdderEnabled = computed(

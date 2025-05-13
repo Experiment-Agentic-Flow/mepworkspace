@@ -2,12 +2,12 @@
 @let intCpc = { val: integralCpc$ | async, opts: integralCpcOpts$ | async };
 
 @if (intCpc.val && intCpc.opts && intCpc.opts.isUsed.available) {
-    <div *transloco="let t">
-        <modus-checkbox id="integralCpcId" #integralCpcVar
+    <div *transloco="let t" class="cpc-switch">
+        <modus-switch id="integralCpcId" #integralCpcVar
             [label]="t('cable.cpc.integralConductor')"
             [checked]="intCpc.val.isUsed && intCpc.opts.isInteractable"
-            (checkboxClick)="updateIntegralCpc(intCpc.val, integralCpcVar.checked)">
-        </modus-checkbox>
+            (switchClick)="updateIntegralCpc(intCpc.val, integralCpcVar.checked)">
+        </modus-switch>
     </div>
 }
 @else {

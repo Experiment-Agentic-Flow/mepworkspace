@@ -60,19 +60,3 @@ export const downloadCSVSuccess = createAction('[DownloadCSV] Download CSV Succe
 export const downloadCSVFailure = createAction('[DownloadCSV] Download CSV Failure', props<{ errorMessage: any }>());
 
 export const clearDownloadCSV = createAction('[ClearDownloadCSV] Clear Download CSV');
-
-export const reportFittingIssueProductInfo = createAction(
-  '[DownloadHistory] Report Fitting Issue Product Info',
-  props<{ productId: number; fileType: string }>()
-);
-
-export const reportFittingIssue = createAction(
-  '[DownloadHistory] Report Fitting Issue',
-  props<{ formData: FormData }>()
-);
-export const reportFittingIssueSuccess = createAction('[DownloadHistory] Report Fitting Issue Success');
-export const reportFittingIssueFailure = createAction(
-  '[DownloadHistory] Report Fitting Issue Failure',
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  props<{ errorMessage: any }>()
-);

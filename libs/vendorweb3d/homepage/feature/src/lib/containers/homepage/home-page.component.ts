@@ -31,6 +31,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
+  isRequestStatusPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
@@ -53,6 +54,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
+    this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
   }
 
   loadItems(): void {

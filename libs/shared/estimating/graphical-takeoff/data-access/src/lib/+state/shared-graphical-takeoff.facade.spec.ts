@@ -168,6 +168,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(subject.adderOrElevationValue()).toBe(5);
     });
 
+    it('should return 0 if current adder value is 0, even if adder default is available', () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockImplementation(signal({ verticalLength: verticalLength.adder, adderValue: 5 } as CanvasSettings));
+      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(0));
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(subject.adderOrElevationValue()).toBe(0);
+    });
+
     it('should return 0 if current adder or elevation value is not defined and elevation is enabled', () => {
       jest
         .spyOn(stateService, 'canvasSettings')
