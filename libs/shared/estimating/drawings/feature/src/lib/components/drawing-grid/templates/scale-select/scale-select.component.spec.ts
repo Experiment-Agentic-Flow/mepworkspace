@@ -147,48 +147,50 @@ describe('ScaleSelectComponent', () => {
   });
 
   describe('onValueChanged', () => {
-    it('should edit drawing scale and update annotations when new scale is not NoScale', () => {
+    it('should call scaleChangeRequested with correct arguments when new scale is not NoScale', () => {
       drawingsFacade.allActiveDrawings = signal([
-        { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10 } },
+        { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } } },
       ] as Drawing[]);
 
       const sampleScales = [
-        { id: 'scale1-id', scaleType: ScaleType.Imperial, drawingLength: 1, screenLength: 20 },
-        { id: 'scale2-id', scaleType: ScaleType.Imperial, drawingLength: 2, screenLength: 40 },
+        { id: 'scale1-id', scaleType: ScaleType.Imperial, drawingLength: 1, screenLength: 20, drawingUoM: { isMetric: false } },
+        { id: 'scale2-id', scaleType: ScaleType.Imperial, drawingLength: 2, screenLength: 40, drawingUoM: { isMetric: false } },
       ] as Scale[];
 
       scalesService.scales = signal(sampleScales);
 
-      jest.spyOn(drawingsFacade, 'editDrawingScale');
-      jest.spyOn(annotationsApi, 'updateAnnotationsScale');
+      jest.spyOn(drawingsFacade, 'scaleChangeRequested');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged(sampleScales[1]);
 
-      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith('drawing1', sampleScales[1], 'scale1-id');
-      expect(annotationsApi.updateAnnotationsScale).toHaveBeenCalledWith('drawing1', 0.25);
+      const expectedMultiplier = (2 / 40) / (2 / 10); 
+      expect(drawingsFacade.scaleChangeRequested).toHaveBeenCalledWith(
+        sampleScales[1],
+        { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } } },
+        expectedMultiplier
+      );
     });
 
-    it('should not update annotations when new scale is NoScale', () => {
-      drawingsFacade.allActiveDrawings = signal([{ id: 'drawing1', scale: { id: 'scale1-id' } }] as Drawing[]);
+    it('should call scaleChangeRequested with NoScale and correct arguments', () => {
+      drawingsFacade.allActiveDrawings = signal([{ id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 1, screenLength: 10, scaleType: ScaleType.Metric, drawingUoM: { isMetric: true } } }] as Drawing[]);
 
       scalesService.scales = signal([
-        { id: 'scale1-id', scaleType: ScaleType.Metric },
-        { id: 'scale2-id', scaleType: ScaleType.NoScale },
+        { id: 'scale1-id', scaleType: ScaleType.Metric, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
+        { id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
       ] as Scale[]);
 
-      jest.spyOn(drawingsFacade, 'editDrawingScale');
-      jest.spyOn(annotationsApi, 'updateAnnotationsScale');
+      jest.spyOn(drawingsFacade, 'scaleChangeRequested');
 
       createComponent({ drawingId: 'drawing1' });
-      component.onValueChanged({ id: 'scale2-id' } as Scale);
+      component.onValueChanged({ id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } } as Scale);
 
-      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(
-        'drawing1',
-        { id: 'scale2-id', scaleType: ScaleType.NoScale } as Scale,
-        'scale1-id'
+      const expectedMultiplier = (1 / 10 * 2.54) / (1 / 10 * 2.54); // both metric, so inchToCmFactor applies
+      expect(drawingsFacade.scaleChangeRequested).toHaveBeenCalledWith(
+        { id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
+        { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 1, screenLength: 10, scaleType: ScaleType.Metric, drawingUoM: { isMetric: true } } },
+        expectedMultiplier
       );
-      expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
     });
   });
 });

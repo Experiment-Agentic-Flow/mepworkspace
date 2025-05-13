@@ -6,7 +6,11 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  DrawingsFacade,
+  DrawingsTakeoffOrchestratorSignalRFacade,
+  VersionDrawingsFacade,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -41,17 +45,19 @@ import {
   GridRowDrawing,
 } from './drawing-grid.component';
 
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { DrawingsDataAccessConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({
-  selector: 'dx-file-uploader', template: '',
-  standalone: false
+  selector: 'dx-file-uploader',
+  template: '',
+  standalone: false,
 })
 class DevExtremeFileUploaderStubComponent {
   @Input() maxFileSize: string;
@@ -77,8 +83,10 @@ describe('DrawingGridComponent', () => {
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let drawingsConfig: any;  
+  let drawingsConfig: any;
   let toastService: ToastService;
+  let drawingsDataAccessConfigService: DrawingsDataAccessConfigService;
+  let drawingsTakeoffOrchestratorSignalRFacade: DrawingsTakeoffOrchestratorSignalRFacade;
 
   const router: Router = <any>{
     navigate() {},
@@ -192,6 +200,15 @@ describe('DrawingGridComponent', () => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
+    drawingsDataAccessConfigService = MockService(DrawingsDataAccessConfigService, {
+      onOrchestratorScaleChangeRequest: signal(false),
+    });
+
+    drawingsTakeoffOrchestratorSignalRFacade = MockService(DrawingsTakeoffOrchestratorSignalRFacade, {
+      createTakeoffHubConnection: jest.fn(),
+      disconnectTakeoffHub: jest.fn(),
+    });
+
     TestBed.overrideProvider(DrawingGridConfig, { useFactory: () => drawingGridConfigMock }); // Required when overiding providers at component level.
     TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => {} }); // Required when overiding providers at component level.
     await TestBed.configureTestingModule({
@@ -239,10 +256,12 @@ describe('DrawingGridComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
-        { 
-          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+        {
+          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
           useFactory: () => configFactory(),
         },
+        { provide: DrawingsDataAccessConfigService, useValue: drawingsDataAccessConfigService }, // Provide the mock
+        { provide: DrawingsTakeoffOrchestratorSignalRFacade, useValue: drawingsTakeoffOrchestratorSignalRFacade }, // Provide the mock
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -1747,7 +1766,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Run AI modal when click button', () => {
-       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
           return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
         });
@@ -1764,7 +1783,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should disable the button when no drawings are selected', () => {
-       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
           return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
         });
@@ -2190,7 +2209,6 @@ describe('DrawingGridComponent', () => {
       expect(result[0].hasPendingAIDetection).toBe(false);
       expect(result[0].hasDoneAIDetection).toBe(true);
     });
-
     describe('reloadAIDetectionsStatus()', () => {
       it('should not start polling to reload the AI detections status if are no drawings in grid', fakeAsync(() => {
         createComponent();
@@ -2227,6 +2245,55 @@ describe('DrawingGridComponent', () => {
 
         expect(autocountApi.loadDoneAIDetectionsForEstimate).toHaveBeenCalledExactlyOnceWith(estimateId);
       }));
+    });
+
+    describe('ngOnInit - Takeoff Hub Connection', () => {
+      it('should call createTakeoffHubConnection when onOrchestratorScaleChangeRequest returns true', () => {
+        const mockConfigService = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(true),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigService });
+
+        (TestBed.inject(AuthenticateApi).userId$ as Observable<string>) = of('user-test-ngoninit');
+        (TestBed.inject(EstimatesApi).selectedEstimate$ as Observable<Estimate>) = of({
+          id: 'estimate-test-ngoninit',
+          name: 'Estimate ngOnInit',
+          projectId: 'proj-ngoninit',
+        } as Estimate);
+
+        const componentInstance = createComponent();
+
+        expect(componentInstance.userId).toBe('user-test-ngoninit');
+        expect(componentInstance.selectedEstimateId).toBe('estimate-test-ngoninit');
+
+        expect(drawingsTakeoffOrchestratorSignalRFacade.createTakeoffHubConnection).toHaveBeenCalledTimes(1);
+        expect(drawingsTakeoffOrchestratorSignalRFacade.createTakeoffHubConnection).toHaveBeenCalledWith(
+          'estimate-test-ngoninit',
+          'user-test-ngoninit',
+          expect.any(String)
+        );
+      });
+
+      it('should NOT call createTakeoffHubConnection when onOrchestratorScaleChangeRequest returns false', () => {
+        const mockConfigService = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(false),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigService });
+
+        (TestBed.inject(AuthenticateApi).userId$ as Observable<string>) = of('user-test-ngoninit-false');
+        (TestBed.inject(EstimatesApi).selectedEstimate$ as Observable<Estimate>) = of({
+          id: 'estimate-test-ngoninit-false',
+          name: 'Estimate ngOnInit False',
+          projectId: 'proj-ngoninit-false',
+        } as Estimate);
+
+        const componentInstance = createComponent();
+
+        expect(componentInstance.userId).toBe('user-test-ngoninit-false');
+        expect(componentInstance.selectedEstimateId).toBe('estimate-test-ngoninit-false');
+
+        expect(drawingsTakeoffOrchestratorSignalRFacade.createTakeoffHubConnection).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -2295,6 +2362,41 @@ describe('DrawingGridComponent', () => {
       component.ngOnDestroy();
 
       expect(drawingFacade.resetTotalDrawingsToConvert).toHaveBeenCalled();
+    });
+
+    it('should call disconnectTakeoffHub when onOrchestratorScaleChangeRequest returns true', () => {
+      const mockConfigService = MockService(DrawingsDataAccessConfigService, {
+        onOrchestratorScaleChangeRequest: signal(true),
+      });
+      TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigService });
+
+      const componentInstance = createComponent();
+      componentInstance.selectedEstimateId = 'test-estimate-ondestroy';
+      componentInstance.userId = 'test-user-ondestroy';
+
+      componentInstance.ngOnDestroy();
+
+      expect(drawingsTakeoffOrchestratorSignalRFacade.disconnectTakeoffHub).toHaveBeenCalledTimes(1);
+      expect(drawingsTakeoffOrchestratorSignalRFacade.disconnectTakeoffHub).toHaveBeenCalledWith(
+        'test-estimate-ondestroy',
+        'test-user-ondestroy',
+        componentInstance.transactionId
+      );
+    });
+
+    it('should NOT call disconnectTakeoffHub when onOrchestratorScaleChangeRequest returns false', () => {
+      const mockConfigService = MockService(DrawingsDataAccessConfigService, {
+        onOrchestratorScaleChangeRequest: signal(false),
+      });
+      TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigService });
+
+      const componentInstance = createComponent();
+      componentInstance.selectedEstimateId = 'test-estimate-ondestroy-false';
+      componentInstance.userId = 'test-user-ondestroy-false';
+
+      componentInstance.ngOnDestroy();
+
+      expect(drawingsTakeoffOrchestratorSignalRFacade.disconnectTakeoffHub).not.toHaveBeenCalled();
     });
   });
 

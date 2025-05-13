@@ -1,6 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsDataAccessConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -12,6 +15,8 @@ import {
   RunScaleDetectionOption,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -47,6 +52,7 @@ import {
   editDrawingNameError,
   editDrawingNumberText,
   editDrawingNumberTextError,
+  editDrawingNumberTextSuccess,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -85,6 +91,7 @@ import {
   saveLegend,
   saveLegendError,
   saveLegendSuccess,
+  scaleChangeRequested,
   selectDrawing,
   setCurrentDrawingsSelection,
   setScaleDetectionVerified,
@@ -93,12 +100,9 @@ import {
   updateCustomerForDrawingsOfEstimateSuccess,
   updateDrawingOverlay,
   updateDrawingOverlayError,
-  editDrawingNumberTextSuccess,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -112,6 +116,8 @@ describe('DrawingsEffects', () => {
   let spyResult: any;
   let drawingsFacade: DrawingsFacade;
   let config: any;
+  let drawingsDataAccessConfigService: DrawingsDataAccessConfigService;
+  let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
     drawingsFacade = MockService(DrawingsFacade, {
@@ -127,10 +133,11 @@ describe('DrawingsEffects', () => {
       ] as Drawing[]),
       selectedId$: EMPTY,
       drawingOverlays$: of([]),
+      editDrawingScale: jest.fn(),
     });
 
     estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateId$: of('estimate-id')
+      selectedEstimateId$: of('estimate-id'),
     });
 
     config = {
@@ -158,6 +165,13 @@ describe('DrawingsEffects', () => {
       getIsoScale() {},
       getIsoMetricScale() {},
     };
+
+    drawingsDataAccessConfigService = MockService(DrawingsDataAccessConfigService, {
+      onOrchestratorScaleChangeRequest: signal(false),
+    });
+    annotationsApi = MockService(AnnotationsApi, {
+      updateAnnotationsScale: jest.fn(),
+    });
 
     spyResult = {
       IsometricScaleService: {
@@ -204,6 +218,8 @@ describe('DrawingsEffects', () => {
         provideMockStore(),
         provideMockActions(() => actions$),
         { provide: IsometricScalesService, useValue: isometricScaleService },
+        { provide: DrawingsDataAccessConfigService, useValue: drawingsDataAccessConfigService },
+        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     });
   });
@@ -272,12 +288,22 @@ describe('DrawingsEffects', () => {
 
         expect(mockStore.dispatch).not.toHaveBeenCalled();
 
-        drawingCreatedSubject.next({ documentId: 'docId1', drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
+        drawingCreatedSubject.next({
+          documentId: 'docId1',
+          drawingId: 'did1',
+          estimateId: 'eid1',
+          isFileConverted: false,
+        });
         expect(mockStore.dispatch).toHaveBeenCalledWith(
           drawingCreated({ documentId: 'docId1', drawingId: 'did1', estimateId: 'eid1', isFileConverted: false })
         );
 
-        drawingCreatedSubject.next({ documentId: 'docId2', drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
+        drawingCreatedSubject.next({
+          documentId: 'docId2',
+          drawingId: 'did2',
+          estimateId: 'eid2',
+          isFileConverted: true,
+        });
         expect(mockStore.dispatch).toHaveBeenCalledWith(
           drawingCreated({ documentId: 'docId2', drawingId: 'did2', estimateId: 'eid2', isFileConverted: true })
         );
@@ -363,7 +389,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
-      config.isNoDrawingRequired$ = of(false)
+      config.isNoDrawingRequired$ = of(false);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       const emissions = [];
@@ -383,7 +409,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
-      config.isNoDrawingRequired$ = of(true)
+      config.isNoDrawingRequired$ = of(true);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       const emissions = [];
@@ -405,7 +431,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
-      config.isNoDrawingRequired$ = of(true)
+      config.isNoDrawingRequired$ = of(true);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       const emissions = [];
@@ -720,7 +746,12 @@ describe('DrawingsEffects', () => {
     it('should dispatch nothing if estimate is different and file is not converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: false }),
+        a: drawingCreated({
+          documentId: 'document-id',
+          drawingId: 'drawing-id',
+          estimateId: 'not-estimate-id',
+          isFileConverted: false,
+        }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -731,7 +762,12 @@ describe('DrawingsEffects', () => {
     it('should only dispatch lowPriorityRefreshDrawings if estimate is the same and file is not converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: false }),
+        a: drawingCreated({
+          documentId: 'document-id',
+          drawingId: 'drawing-id',
+          estimateId: 'estimate-id',
+          isFileConverted: false,
+        }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -746,7 +782,12 @@ describe('DrawingsEffects', () => {
     it('should only dispatch convertDrawingSuccess if estimate is different and file is converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: true }),
+        a: drawingCreated({
+          documentId: 'document-id',
+          drawingId: 'drawing-id',
+          estimateId: 'not-estimate-id',
+          isFileConverted: true,
+        }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -761,7 +802,12 @@ describe('DrawingsEffects', () => {
     it('should dispatch both lowPriorityRefreshDrawings and convertDrawingSuccess if estimate is the same and file is converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a---|', {
-        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: true }),
+        a: drawingCreated({
+          documentId: 'document-id',
+          drawingId: 'drawing-id',
+          estimateId: 'estimate-id',
+          isFileConverted: true,
+        }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -913,8 +959,8 @@ describe('DrawingsEffects', () => {
         a: editDrawingNumberText({
           drawingId: 'drawingId',
           newNumberText: 'new numberText',
-          oldNumberText: 'old numberText'
-        })
+          oldNumberText: 'old numberText',
+        }),
       });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
@@ -922,9 +968,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingNumberText$).toBeObservable(
-        hot('a', { a: editDrawingNumberTextSuccess() })
-      );
+      expect(subject.editDrawingNumberText$).toBeObservable(hot('a', { a: editDrawingNumberTextSuccess() }));
     });
 
     it('should return a RevertDrawingNumberText action on error', () => {
@@ -2024,6 +2068,341 @@ describe('DrawingsEffects', () => {
           a: setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } }),
         })
       );
+    });
+  });
+
+  describe('scaleChangeRequested$', () => {
+    describe('when onOrchestratorScaleChangeRequest returns true', () => {
+      it('should do nothing and not call facade or api methods', () => {
+        jest.clearAllMocks();
+
+        const mockScale: Scale = {
+          id: 'scale-1',
+          name: '1/4"=1\'',
+          drawingLength: 1,
+          screenLength: 4,
+          scaleType: ScaleType.Imperial,
+        };
+        const mockDrawing: Drawing = {
+          id: 'drawing-1',
+          name: 'Test Drawing',
+          estimateId: 'est-1',
+          scaleId: 'old-scale',
+          scale: {
+            id: 'old-scale',
+            name: '1/8"=1\'',
+            drawingLength: 1,
+            screenLength: 8,
+            scaleType: ScaleType.Imperial,
+          },
+        } as Drawing;
+        const mockScaleMultiplier: number = 2;
+
+        const mockConfigServiceWithTrueSignal = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(true),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigServiceWithTrueSignal });
+        const effects = TestBed.inject(DrawingsEffects);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        const annotationsApi = TestBed.inject(AnnotationsApi);
+
+        drawingsFacade.editDrawingScale = jest.fn();
+        annotationsApi.updateAnnotationsScale = jest.fn();
+
+        actions$ = hot('-a', {
+          a: scaleChangeRequested({
+            newScale: mockScale,
+            drawing: mockDrawing,
+            scaleMultiplier: mockScaleMultiplier,
+          }),
+        });
+
+        const sub = effects.scaleChangeRequested$.subscribe();
+        expect(effects.scaleChangeRequested$).toBeObservable(cold('-'));
+
+        expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        sub.unsubscribe();
+      });
+    });
+
+    describe('when onOrchestratorScaleChangeRequest returns false', () => {
+      it('should call drawingsFacade.editDrawingScale and annotationsApi.updateAnnotationsScale if scale, drawing, and conditions are valid', () => {
+        jest.clearAllMocks();
+
+        const mockScale: Scale = {
+          id: 'scale-1',
+          name: '1/4"=1\'',
+          drawingLength: 1,
+          screenLength: 4,
+          scaleType: ScaleType.Imperial,
+        };
+        const mockDrawing: Drawing = {
+          id: 'drawing-1',
+          name: 'Test Drawing',
+          estimateId: 'est-1',
+          scaleId: 'old-scale',
+          scale: {
+            id: 'old-scale',
+            name: '1/8"=1\'',
+            drawingLength: 1,
+            screenLength: 8,
+            scaleType: ScaleType.Imperial,
+          },
+        } as Drawing;
+        const mockScaleMultiplier: number = 2;
+
+        const mockConfigServiceWithFalseSignal = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(false),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigServiceWithFalseSignal });
+
+        const effects = TestBed.inject(DrawingsEffects);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        const annotationsApi = TestBed.inject(AnnotationsApi);
+
+        drawingsFacade.editDrawingScale = jest.fn();
+        annotationsApi.updateAnnotationsScale = jest.fn();
+
+        actions$ = hot('-a', {
+          a: scaleChangeRequested({
+            newScale: mockScale,
+            drawing: mockDrawing,
+            scaleMultiplier: mockScaleMultiplier,
+          }),
+        });
+
+        const sub = effects.scaleChangeRequested$.subscribe();
+        expect(effects.scaleChangeRequested$).toSatisfyOnFlush(() => {
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalledTimes(1);
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
+          expect(annotationsApi.updateAnnotationsScale).toHaveBeenCalledTimes(1);
+          expect(annotationsApi.updateAnnotationsScale).toHaveBeenCalledWith(mockDrawing.id, mockScaleMultiplier);
+        });
+        sub.unsubscribe();
+      });
+
+      it('should call only drawingsFacade.editDrawingScale if scaleMultiplier is 1 (invalid for annotation update)', () => {
+        jest.clearAllMocks();
+        const mockScale: Scale = {
+          id: 'scale-1',
+          name: '1/4"=1\'',
+          drawingLength: 1,
+          screenLength: 4,
+          scaleType: ScaleType.Imperial,
+        };
+        const mockDrawing: Drawing = {
+          id: 'drawing-1',
+          name: 'Test Drawing',
+          estimateId: 'est-1',
+          scaleId: 'old-scale',
+          scale: {
+            id: 'old-scale',
+            name: '1/8"=1\'',
+            drawingLength: 1,
+            screenLength: 8,
+            scaleType: ScaleType.Imperial,
+          },
+        } as Drawing;
+        const invalidScaleMultiplier = 1;
+
+        const mockConfigServiceWithFalseSignal = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(false),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigServiceWithFalseSignal });
+        const effects = TestBed.inject(DrawingsEffects);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        const annotationsApi = TestBed.inject(AnnotationsApi);
+
+        actions$ = hot('-a', {
+          a: scaleChangeRequested({
+            newScale: mockScale,
+            drawing: mockDrawing,
+            scaleMultiplier: invalidScaleMultiplier,
+          }),
+        });
+
+        expect(effects.scaleChangeRequested$).toSatisfyOnFlush(() => {
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalledTimes(1);
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
+          expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should call only drawingsFacade.editDrawingScale if newScale type is NoScale', () => {
+        jest.clearAllMocks();
+        const mockScaleOriginal: Scale = {
+          id: 'scale-1',
+          name: '1/4"=1\'',
+          drawingLength: 1,
+          screenLength: 4,
+          scaleType: ScaleType.Imperial,
+        };
+        const mockDrawing: Drawing = {
+          id: 'drawing-1',
+          name: 'Test Drawing',
+          estimateId: 'est-1',
+          scaleId: 'old-scale',
+          scale: {
+            id: 'old-scale',
+            name: '1/8"=1\'',
+            drawingLength: 1,
+            screenLength: 8,
+            scaleType: ScaleType.Imperial,
+          },
+        } as Drawing;
+        const mockScaleMultiplier: number = 2;
+        const noScale = { ...mockScaleOriginal, scaleType: ScaleType.NoScale };
+
+        const mockConfigServiceWithFalseSignal = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(false),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigServiceWithFalseSignal });
+        const effects = TestBed.inject(DrawingsEffects);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        const annotationsApi = TestBed.inject(AnnotationsApi);
+
+        actions$ = hot('-a', {
+          a: scaleChangeRequested({
+            newScale: noScale,
+            drawing: mockDrawing,
+            scaleMultiplier: mockScaleMultiplier,
+          }),
+        });
+
+        expect(effects.scaleChangeRequested$).toSatisfyOnFlush(() => {
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalledTimes(1);
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, noScale, mockDrawing.scaleId);
+          expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should call only drawingsFacade.editDrawingScale if activeDrawing scale type is NoScale', () => {
+        jest.clearAllMocks();
+        const mockScale: Scale = {
+          id: 'scale-1',
+          name: '1/4"=1\'',
+          drawingLength: 1,
+          screenLength: 4,
+          scaleType: ScaleType.Imperial,
+        };
+        const mockDrawingOriginal: Drawing = {
+          id: 'drawing-1',
+          name: 'Test Drawing',
+          estimateId: 'est-1',
+          scaleId: 'old-scale',
+          scale: {
+            id: 'old-scale',
+            name: '1/8"=1\'',
+            drawingLength: 1,
+            screenLength: 8,
+            scaleType: ScaleType.Imperial,
+          },
+        } as Drawing;
+        const mockScaleMultiplier: number = 2;
+        const drawingWithNoScale = {
+          ...mockDrawingOriginal,
+          scale: { ...mockDrawingOriginal.scale, scaleType: ScaleType.NoScale } as Scale,
+        } as Drawing;
+
+        const mockConfigServiceWithFalseSignal = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(false),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigServiceWithFalseSignal });
+        const effects = TestBed.inject(DrawingsEffects);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        const annotationsApi = TestBed.inject(AnnotationsApi);
+
+        actions$ = hot('-a', {
+          a: scaleChangeRequested({
+            newScale: mockScale,
+            drawing: drawingWithNoScale,
+            scaleMultiplier: mockScaleMultiplier,
+          }),
+        });
+
+        expect(effects.scaleChangeRequested$).toSatisfyOnFlush(() => {
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalledTimes(1);
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(
+            drawingWithNoScale.id,
+            mockScale,
+            drawingWithNoScale.scaleId
+          );
+          expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should not call any service methods if newScale is null', () => {
+        jest.clearAllMocks();
+        const mockDrawing: Drawing = {
+          id: 'drawing-1',
+          name: 'Test Drawing',
+          estimateId: 'est-1',
+          scaleId: 'old-scale',
+          scale: {
+            id: 'old-scale',
+            name: '1/8"=1\'',
+            drawingLength: 1,
+            screenLength: 8,
+            scaleType: ScaleType.Imperial,
+          },
+        } as Drawing;
+        const mockScaleMultiplier: number = 2;
+
+        const mockConfigServiceWithFalseSignal = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(false),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigServiceWithFalseSignal });
+        const effects = TestBed.inject(DrawingsEffects);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        const annotationsApi = TestBed.inject(AnnotationsApi);
+
+        actions$ = hot('-a', {
+          a: scaleChangeRequested({
+            newScale: null as any,
+            drawing: mockDrawing,
+            scaleMultiplier: mockScaleMultiplier,
+          }),
+        });
+
+        expect(effects.scaleChangeRequested$).toSatisfyOnFlush(() => {
+          expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
+          expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should not call any service methods if drawing is null', () => {
+        jest.clearAllMocks();
+        const mockScale: Scale = {
+          id: 'scale-1',
+          name: '1/4"=1\'',
+          drawingLength: 1,
+          screenLength: 4,
+          scaleType: ScaleType.Imperial,
+        };
+        const mockScaleMultiplier: number = 2;
+
+        const mockConfigServiceWithFalseSignal = MockService(DrawingsDataAccessConfigService, {
+          onOrchestratorScaleChangeRequest: signal(false),
+        });
+        TestBed.overrideProvider(DrawingsDataAccessConfigService, { useValue: mockConfigServiceWithFalseSignal });
+        const effects = TestBed.inject(DrawingsEffects);
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        const annotationsApi = TestBed.inject(AnnotationsApi);
+
+        actions$ = hot('-a', {
+          a: scaleChangeRequested({
+            newScale: mockScale,
+            drawing: null as any,
+            scaleMultiplier: mockScaleMultiplier,
+          }),
+        });
+
+        expect(effects.scaleChangeRequested$).toSatisfyOnFlush(() => {
+          expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
+          expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        });
+      });
     });
   });
 });
