@@ -20,7 +20,9 @@
       >
       </dx-number-box>
 
-      @if (!isAdder()) {
+      @if (isAdder()) {
+        <span class="instruction">{{ t('clickToPlaceAdder') }}</span>
+      } @else {
         <div id="commitButtonDiv">
           <button
             class="theme-button-primary"

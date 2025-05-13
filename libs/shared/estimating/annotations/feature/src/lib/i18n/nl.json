@@ -24,6 +24,7 @@
     "adder": "Verhoging",
     "elevation": "Hoogte",
     "commit": "Toepassen",
+    "clickToPlaceAdder": "Klik om absolute hoogte toe te passen.",
     "confirmElevationValue": "Hoogtewaarde bevestigen",
     "changeElevationValue": "Hoogtewaarde wijzigen",
     "elevationTooltipText": "Voer de hoogte van dit punt in en klik op de knop Toepassen"
