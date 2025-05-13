@@ -42,7 +42,7 @@ describe('DefineTakeoffItemsComponent', () => {
   });
 
   describe('processActivePropertiesList', () => {
-      it('should populate defaultSelectedProperties and active3DProperties correctly', () => {
+      it('should populate defaultActiveProperties and active3DProperties correctly', () => {
         // Arrange
         const mockResponse = [{
             jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
@@ -55,7 +55,7 @@ describe('DefineTakeoffItemsComponent', () => {
           }];
         component.activePropertiesList = mockResponse;
 
-        const expectedDefaultSelectedProperties = [
+        const expectedDefaultActiveProperties = [
           `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`,
         ];
 
@@ -72,7 +72,7 @@ describe('DefineTakeoffItemsComponent', () => {
         component['processActivePropertiesList']();
 
         // Assert
-        expect(component.defaultSelectedProperties).toEqual(expectedDefaultSelectedProperties);
+        expect(component.defaultActiveProperties).toEqual(expectedDefaultActiveProperties);
         expect(component.active3DProperties).toEqual(expectedActive3DProperties);
       });
 
@@ -84,7 +84,7 @@ describe('DefineTakeoffItemsComponent', () => {
         component['processActivePropertiesList']();
 
         // Assert
-        expect(component.defaultSelectedProperties).toEqual([]);
+        expect(component.defaultActiveProperties).toEqual([]);
         expect(component.active3DProperties).toEqual([]);
       });
 
@@ -96,7 +96,7 @@ describe('DefineTakeoffItemsComponent', () => {
         component['processActivePropertiesList']();
 
         // Assert
-        expect(component.defaultSelectedProperties).toEqual([]);
+        expect(component.defaultActiveProperties).toEqual([]);
         expect(component.active3DProperties).toEqual([]);
       });
   });

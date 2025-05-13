@@ -15,7 +15,7 @@ export class DefineTakeoffItemsComponent {
   models$: Observable<Model3D[]>;
   selectedModelName: string;
   @Input() activePropertiesList: ActivePropertiesInfo[] = [];
-  defaultSelectedProperties: string[] = [];
+  defaultActiveProperties: string[] = [];
   active3DProperties: PsetDefinition[] = [];
 
   constructor(private modelFacade: ModelsFacade) {}
@@ -48,7 +48,7 @@ export class DefineTakeoffItemsComponent {
   private processActivePropertiesList(): void {
     if (this.activePropertiesList?.length > 0) {
       this.activePropertiesList.forEach((modelPropertyInfo) => {
-        this.defaultSelectedProperties.push(
+        this.defaultActiveProperties.push(
           ...modelPropertyInfo['activeProperties']
             .filter((item) => item.id === `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`)
             .map((item) => item.id)
