@@ -103,6 +103,7 @@ namespace hcui_e2e.Helpers.Closeout
       _breakdownFactoringPage.EnterWorkBreakdownFactor(breakdownFactoringData.WorkBreakdownFactor);
       _waitHelper.PowerNap("large");
     }
+
     public void VerifyUpdatedValuesForAreaBreakdown(string workBreakdown, CloseoutLineItemData calculatedTotalValues)
     {
       _waitHelper.PowerNap("large");
@@ -111,6 +112,16 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.WorkBreakdownAdjHours, _breakdownFactoringPage.ReturnAdjHours());
       Assert.Equal(calculatedTotalValues.GlobalAdjHoursInWorkBreakdown, _breakdownFactoringPage.ReturnWorkBreakdownGlobalAdjHours());
       Assert.Equal(calculatedTotalValues.TotalWorkBreakdownHours, _breakdownFactoringPage.ReturnTotalWorkBreakdownHours());
+      Assert.Equal(calculatedTotalValues.UnfactoredLaborHours, _breakdownFactoringPage.ReturnUnFactoredLaborHours());
+      Assert.Equal(calculatedTotalValues.TotalLaborFactor, _breakdownFactoringPage.ReturnTotalLaborFactor());
+      Assert.Equal(calculatedTotalValues.TotalLaborHoursFactoringFooter, _breakdownFactoringPage.ReturnTotalLaborHours());
+      Assert.Equal(calculatedTotalValues.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
+      Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
+    }
+
+    public void VerifyUpdatedValuesAfterDeletingAreaBreakdown(string workBreakdown, CloseoutLineItemData calculatedTotalValues)
+    {
+      _waitHelper.PowerNap("large");
       Assert.Equal(calculatedTotalValues.UnfactoredLaborHours, _breakdownFactoringPage.ReturnUnFactoredLaborHours());
       Assert.Equal(calculatedTotalValues.TotalLaborFactor, _breakdownFactoringPage.ReturnTotalLaborFactor());
       Assert.Equal(calculatedTotalValues.TotalLaborHoursFactoringFooter, _breakdownFactoringPage.ReturnTotalLaborHours());

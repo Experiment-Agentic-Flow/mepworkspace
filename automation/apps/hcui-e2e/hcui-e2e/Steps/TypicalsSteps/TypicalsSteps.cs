@@ -657,5 +657,16 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _finalPricingPage.IsDownloadEstimateButtonVisible();
       _finalPricingHelper.LaborCalculations(finalPricing[12]);
     }
+
+    [Then("area workbreakdown values and the total labor hours in final pricing should be updated after deleting work breakdown")]
+    public void ThenAreaWorkbreakdownValuesAndTheTotalLaborHoursInFinalPricingShouldBeUpdatedAfterDeletingWorkBreakdown()
+    {
+      _breakdownFactoringHelper.VerifyUpdatedValuesAfterDeletingAreaBreakdown(wbsAreaTag, closeoutDataList[7]);
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _finalPricingPage.IsDownloadEstimateButtonVisible();
+      _finalPricingHelper.LaborCalculations(finalPricing[12]);
+    }
+
   }
 }
