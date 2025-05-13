@@ -136,8 +136,7 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
       Assert.Equal(commonAnnotationData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(commonAnnotationData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      // I commented on the validation of the transparency in order not to fail the tests, until the HON-29619 ticket is resolved.
-      //Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+      Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
     public void CanvasStylePropertiesAssertHelperNoLine(CommonAnnotationData commonAnnotationData)
