@@ -116,7 +116,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
-  selectedConnectFileId: string;
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
   show3DView: any = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
