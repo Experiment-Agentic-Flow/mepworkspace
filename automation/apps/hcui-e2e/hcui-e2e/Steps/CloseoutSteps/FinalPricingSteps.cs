@@ -4,10 +4,12 @@ using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Pages;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.CloseoutSteps
 {
@@ -23,12 +25,12 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private List<CloseoutLineItemData> indirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
     private NavigationMenuPage _navigationMenuPage;
     private Spinners _spinner;
-
+    private ProjectHelper _projectHelper;
     private int index = 1;
 
     public FinalPricingSteps(
       CommonHelper commonHelper, NavigationMenuPage navigationMenuPage, Spinners spinner,
-      FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper
+      FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, ProjectHelper projectHelper
       )
     {
       _commonHelper = commonHelper;
@@ -36,6 +38,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _finalPricingPage = finalPricingPage;
       _navigationMenuPage = navigationMenuPage;
       _spinner = spinner;
+      _projectHelper = projectHelper;
     }
 
     [Given(@"the estimator navigates to Final Pricing page after takenoff an item and added general expenses")]
