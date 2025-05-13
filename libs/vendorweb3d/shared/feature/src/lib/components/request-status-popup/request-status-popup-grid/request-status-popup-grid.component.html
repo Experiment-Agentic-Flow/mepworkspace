@@ -5,12 +5,12 @@
     </div>
     <div class="date-range-container">
       <dx-date-range-box
-        [multiView]="false"
         class="date-range"
         startDateLabel="Start Date"
         endDateLabel="End Date"
         labelMode="floating"
-        showClearButton="true"
+        [multiView]="false"
+        [showClearButton]="true"
         (onValueChanged)="dateChanged($event)"
         >
       </dx-date-range-box>
@@ -23,7 +23,7 @@
       [height]="tableHeight"
       [dataSource]="dataSource"
       keyExpr="id"
-      [noDataText]="'No results matched your criteria.'"
+      [noDataText]="noResultsText"
       [showBorders]="false"
       (onContentReady)="onContentReady($event)"
     >
