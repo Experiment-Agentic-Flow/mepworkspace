@@ -22,6 +22,7 @@
     "adder": "Addierer",
     "commit": "Verpflichten",
     "elevation": "Höhe",
+    "clickToPlaceAdder": "[Click to place adder.]",
     "confirmElevationValue": "Höhenwert bestätigen",
     "changeElevationValue": "Höhenwert ändern",
     "elevationTooltipText": "Geben Sie den Höhenwert dieses Punktes ein und klicken Sie auf die Schaltfläche „Verpflichten“"
