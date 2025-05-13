@@ -1,4 +1,4 @@
-<div class="list-item" [ngClass]="{ selected: selected }" (click)="handleProductClick(item)">
+<div class="list-item disable-text-selection" [ngClass]="{ selected: selected }" (click)="handleProductClick($event,item)">
   <div class="product-main-info-container">
     <div
       *ngIf="hasExtendedAccess"

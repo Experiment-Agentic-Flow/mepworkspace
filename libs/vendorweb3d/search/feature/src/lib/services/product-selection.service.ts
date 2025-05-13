@@ -42,4 +42,8 @@ export class ProductSelectionService {
       itemsToRemove.forEach((item) => pageSet.delete(item));
     });
   }
+
+  isSelected(productId: number, pageNumber: number): boolean {
+    return this.selectedProductsPerPage[pageNumber]?.has(productId) ?? false;
+  }
 }
