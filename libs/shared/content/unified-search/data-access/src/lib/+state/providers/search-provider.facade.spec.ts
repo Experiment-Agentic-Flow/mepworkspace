@@ -124,7 +124,7 @@ describe('SearchProviderFacade', () => {
       const providerId = subject.addSearchProvider('provider-name', 'provider-key', <any>{});
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SearchProviderActions.searchProviderAdded(<any>{
+        SearchProviderActions.addSearchProvider(<any>{
           provider: { id: providerId, name: 'provider-name', key: 'provider-key', searchAdapter: {} },
         })
       );

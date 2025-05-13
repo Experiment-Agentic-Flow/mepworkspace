@@ -36,7 +36,7 @@ export class SearchProviderFacade {
   addSearchProvider(providerName: string, providerKey: string, searchAdapter: ContentSearchAdapter): string {
     const providerId = Guid.create().toString();
     this.store.dispatch(
-      SearchProviderActions.searchProviderAdded({
+      SearchProviderActions.addSearchProvider({
         provider: { id: providerId, name: providerName, key: providerKey, searchAdapter: searchAdapter },
       })
     );

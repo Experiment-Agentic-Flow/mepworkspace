@@ -18,9 +18,7 @@ const reducer = createReducer<SearchProviderState>(
     const isExisting = state.searchProviders.find((provider) => provider.name === action.provider.name);
     return {
       ...state,
-      searchProviders: !isExisting
-        ? [...state.searchProviders, { id: action.provider.id, name: action.provider.name, key: action.provider.key }]
-        : [...state.searchProviders],
+      searchProviders: !isExisting ? [...state.searchProviders, action.provider] : [...state.searchProviders],
     };
   }),
   on(SearchProviderActions.searchProviderSelected, (state, action) => {

@@ -25,7 +25,7 @@ describe('SearchProviderEffects', () => {
   });
 
   describe('addSearchProvider$', () => {
-    it('should register the content search adapter and return no action', () => {
+    it('should register the content search adapter and return searchProviderAdded action', () => {
       const subject = TestBed.inject(SearchProviderEffects);
       const searchAdapterResolverService = TestBed.inject(SearchAdapterResolverService);
       jest.spyOn(searchAdapterResolverService, 'registerSearchAdapter');
@@ -42,13 +42,17 @@ describe('SearchProviderEffects', () => {
 
       // Act
       actions$.next(
-        SearchProviderActions.searchProviderAdded({
+        SearchProviderActions.addSearchProvider({
           provider: searchProvider,
         })
       );
 
       // Assert
-      expect(emits[0]).toEqual({ type: 'NO_ACTION' });
+      expect(emits[0]).toEqual(
+        SearchProviderActions.searchProviderAdded({
+          provider: { id: searchProvider.id, name: searchProvider.name, key: searchProvider.key },
+        })
+      );
       expect(searchAdapterResolverService.registerSearchAdapter).toHaveBeenCalledWith(
         searchProvider.id,
         searchProvider.searchAdapter
