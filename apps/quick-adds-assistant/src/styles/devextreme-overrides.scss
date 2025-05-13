@@ -82,7 +82,14 @@
 
     div.dx-datagrid-text-content {
       background: $grid-light !important;
+      color: $col_neutral_gray_6;
     }
+  }
+
+  div.dx-datagrid-headers,
+  .dx-datagrid-table .dx-row > td,
+  &.dx-gridbase-container div.dx-datagrid-headers {
+    border: none !important;
   }
 
   .dx-datagrid-content tr.dx-data-row td {
@@ -102,6 +109,20 @@
   .dx-gridbase-container dx-datagrid-headers {
     border-top: 0;
     border-bottom: 0;
+  }
+
+  .dx-datagrid-content tr.dx-data-row td, 
+  .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
+    background-color: $white;
+    color: $col_neutral_gray_8;
+    font-size: $font-size-14;
+  }
+
+  .dx-datagrid-rowsview .dx-row {
+    border-top: none;
+    border-left: 1px solid;
+    border-right: 1px solid;
+    border-color: #E0E0E0 !important;
   }
 }
 
