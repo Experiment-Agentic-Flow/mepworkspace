@@ -28,7 +28,7 @@
         <p class="description" [innerHTML]="t('description')"></p>
         <div class="model-field">
           <h3>{{ selectedModelName }}</h3>
-          <dx-tag-box [dataSource]="active3DProperties" valueExpr="id" displayExpr="propertyName" [value]="defaultSelectedProperties"
+          <dx-tag-box [dataSource]="active3DProperties" valueExpr="id" displayExpr="propertyName" [value]="defaultActiveProperties"
             itemTemplate="propertyListDropdown" tagTemplate="tag">
             
             <div *dxTemplate="let selectedActiveProperty of 'tag'">
