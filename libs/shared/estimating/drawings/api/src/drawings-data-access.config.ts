@@ -16,7 +16,7 @@ export function provideDrawingsDataAccessConfig(configFactory: () => DrawingsDat
 @Injectable({
   providedIn: 'root',
 })
-export class DrawingsFeatureConfigService {
+export class DrawingsDataAccessConfigService {
   constructor(@Optional() @Inject(DRAWINGS_DATA_ACCESS_CONFIG) private config?: DrawingsDataAccessConfig) {}
 
   readonly onOrchestratorScaleChangeRequest: Signal<boolean> =
