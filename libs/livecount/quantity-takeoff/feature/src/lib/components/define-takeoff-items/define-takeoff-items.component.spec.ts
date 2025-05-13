@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DefineTakeoffItemsComponent } from './define-takeoff-items.component';
 import { of } from 'rxjs';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, Model3D, ProductPsetProperties } from '@hcworkspace/livecount/models/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('DefineTakeoffItemsComponent', () => {
@@ -39,6 +39,66 @@ describe('DefineTakeoffItemsComponent', () => {
       expect(component.selectedModelName).toBe('Model1');
       done();
     });
+  });
+
+  describe('processActivePropertiesList', () => {
+      it('should populate defaultSelectedProperties and active3DProperties correctly', () => {
+        // Arrange
+        const mockResponse = [{
+            jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
+            activeProperties: [{
+              pSetName: 'Product',
+              propertyName: 'Product Name',
+              propertyType: 5,
+              id: 'Product Name,Product',
+            }],
+          }];
+        component.activePropertiesList = mockResponse;
+
+        const expectedDefaultSelectedProperties = [
+          `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`,
+        ];
+
+        const expectedActive3DProperties = [
+          {
+            id: `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`,
+            propertyName: 'Product Name',
+            pSetName: 'Product',
+            propertyType: 5,
+          },
+        ];
+
+        // Act
+        component['processActivePropertiesList']();
+
+        // Assert
+        expect(component.defaultSelectedProperties).toEqual(expectedDefaultSelectedProperties);
+        expect(component.active3DProperties).toEqual(expectedActive3DProperties);
+      });
+
+      it('should not modify properties if activePropertiesList is empty', () => {
+        // Arrange
+        component.activePropertiesList = [];
+
+        // Act
+        component['processActivePropertiesList']();
+
+        // Assert
+        expect(component.defaultSelectedProperties).toEqual([]);
+        expect(component.active3DProperties).toEqual([]);
+      });
+
+      it('should handle undefined activePropertiesList', () => {
+        // Arrange
+        component.activePropertiesList = undefined;
+
+        // Act
+        component['processActivePropertiesList']();
+
+        // Assert
+        expect(component.defaultSelectedProperties).toEqual([]);
+        expect(component.active3DProperties).toEqual([]);
+      });
   });
 
   it('should open the define takeoff items modal', () => {

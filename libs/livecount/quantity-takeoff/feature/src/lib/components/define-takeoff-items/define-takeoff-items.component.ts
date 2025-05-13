@@ -26,14 +26,7 @@ export class DefineTakeoffItemsComponent {
         this.selectedModelName = models[0].name;
       }
     });
-    if (this.activePropertiesList?.length > 0) {
-      this.activePropertiesList.forEach((modelPropertyInfo) => {
-        this.defaultSelectedProperties.push(
-          ...modelPropertyInfo['activeProperties'].filter((item) => item.id === `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`).map((item) => item.id)
-        );
-        this.active3DProperties = [...this.active3DProperties, ...modelPropertyInfo['activeProperties']];
-      });
-    }
+    this.processActivePropertiesList();
   }
 
   ngOnDestroy() {
@@ -50,5 +43,18 @@ export class DefineTakeoffItemsComponent {
 
   onModelSelect(model: Model3D): void {
     this.selectedModelName = model.name;
+  }
+
+  private processActivePropertiesList(): void {
+    if (this.activePropertiesList?.length > 0) {
+      this.activePropertiesList.forEach((modelPropertyInfo) => {
+        this.defaultSelectedProperties.push(
+          ...modelPropertyInfo['activeProperties']
+            .filter((item) => item.id === `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`)
+            .map((item) => item.id)
+        );
+        this.active3DProperties = [...this.active3DProperties, ...modelPropertyInfo['activeProperties']];
+      });
+    }
   }
 }

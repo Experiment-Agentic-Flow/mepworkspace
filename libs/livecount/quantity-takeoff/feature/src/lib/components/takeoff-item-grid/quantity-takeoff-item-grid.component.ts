@@ -964,7 +964,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private get3DPropertyInfos(column: MEPColumnOptions): PropertyInfo[] {
     // Find the index of the relevant propInfo in activePropertiesList based on the column argument
     const propInfoIndex = this.activePropertiesList?.findIndex((propInfo) =>
-      propInfo.activeProperties.some((item) => item.propertyName === column.caption)
+      propInfo.activeProperties?.some((item) => item.propertyName === column.caption)
     );
     if (propInfoIndex === -1 || propInfoIndex === undefined) {
       return [];
