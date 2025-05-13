@@ -22,13 +22,13 @@ export class AllEstimatesResolverService {
         withLatestFrom(this.projectsApi.allProjects$)
       )
       .subscribe(([, allUserProjects]) => {
+        console.log("AllEstimatesResolverService");
         this.estimatesFacade.loadAllEstimatesInfo(allUserProjects);
 
       });
 
 
     const success$ =
-      this.estimatesFacade.loaded$ ||
       this.actions$.pipe(
         ofType(EstimateActions.loadAllEstimatesInfoSuccess),
         map(() => true)

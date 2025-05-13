@@ -49,7 +49,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   autoCreateEstimateMode = false;
   autoCreateBasePath = '';
   noValidGuidForQueryParamId = false;
-  invalidMcaaSnackbarConfig = null;  
+  invalidMcaaSnackbarConfig = null;
   isBusy = computed(() => {
     return this.estimatesFacade.isOnCopyEstimateTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
   });
@@ -109,6 +109,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
         takeUntilDestroyed()
       )
       .subscribe(([allEstimates, loaded, projectId]) => {
+        console.log(' this.estimatesFacade.allEstimatesInfo$');
         this.projectId = projectId;
 
         if (this.autoCreateEstimateMode) {
@@ -123,7 +124,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
           this.onCreateEstimate();
         }
       });
-  
+
 
     this.invalidMcaaSnackbarConfig = {
       id: 'copyEstimateTakeoffInvalidMcaa',
@@ -133,8 +134,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
       showCloseBtn: true,
     };
-
-    this.estimatesFacade.loadAllEstimatesInfo(null);
   }
 
   isValidGuid(text: string) {
@@ -223,7 +222,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
-  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {    
+  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {
     this.estimatesFacade.selectEstimate(estimate.id);
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }
