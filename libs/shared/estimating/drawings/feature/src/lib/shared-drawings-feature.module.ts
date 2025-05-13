@@ -77,7 +77,6 @@ import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
 import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
-import { DrawingFullNamePipe } from './pipes/drawing-full-name.pipe';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
@@ -164,7 +163,6 @@ export const drawingRoutes: Route[] = [
     ScaleSelectCellTemplateComponent,
     DrawingsConvertedProgressComponent,
     DrawingConversionSummaryComponent,
-    DrawingFullNamePipe,
   ],
   exports: [
     AddDrawingsComponent,
@@ -184,7 +182,6 @@ export const drawingRoutes: Route[] = [
     VersionDrawingsLinkedGridComponent,
     VersionDrawingsSelectionGridComponent,
     FoundScaleAiNotificationComponent,
-    DrawingFullNamePipe,
   ],
   providers: [
     {
