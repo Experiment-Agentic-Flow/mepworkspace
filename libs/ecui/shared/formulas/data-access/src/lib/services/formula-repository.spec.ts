@@ -4,7 +4,7 @@ import { FormulaService } from './formula.service';
 import { FormulaRepository } from './formula-repository';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { of } from "rxjs"
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 

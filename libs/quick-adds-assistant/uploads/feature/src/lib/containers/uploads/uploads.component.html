@@ -1,0 +1,23 @@
+<div class="uploads-container">
+  <div [mepSpinner]="uploadsLoading$ || (uploadsLoading$ | async)" mepSpinnerSize="large"></div>
+  <div class="header-wrapper">
+    <mep-header></mep-header>
+  </div>
+
+  <div class="uploads-toolbar">
+    <h2>Uploads</h2>
+
+    <div class="uploads-actions">
+      <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt"></mep-refresh-uploads>
+      <mep-upload-csv-file></mep-upload-csv-file>
+    </div>
+  </div>
+
+  <div class="uploads-view-container">
+    <div *ngIf="uploads.length; else emptyUploads">
+      <mep-uploads-grid [uploads]="uploads"></mep-uploads-grid>
+    </div>
+
+    <ng-template #emptyUploads> <mep-empty-page></mep-empty-page> </ng-template>
+  </div>
+</div>

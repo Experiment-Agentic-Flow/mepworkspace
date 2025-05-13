@@ -42,7 +42,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   isBusy = computed(() => {
     return this.estimatesFacade.isOnCopyEstimateTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
   });
-  
+
   isInvalidMcaaSnackbarVisible = computed(() => {
     const invalid = this.estimatesFacade.isInvalidMcaaToken();
     if (invalid) {
@@ -76,7 +76,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
       okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
       showCloseBtn: true,
     };
-        
+
   }
 
   ngOnInit(): void {
@@ -112,8 +112,8 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.setIsOnManageEstimate(true);
     this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.setIsOnManageEstimate(true);
   }
 
   onClosePopup() {
@@ -127,8 +127,8 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.selectEstimate(estimate.id);
   }
 
-  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {    
-    this.estimatesFacade.selectEstimate(estimate.id);    
+  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {
+    this.estimatesFacade.selectEstimate(estimate.id);
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }
 

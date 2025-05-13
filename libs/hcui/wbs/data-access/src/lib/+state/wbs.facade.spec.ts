@@ -625,8 +625,8 @@ describe('WbsFacade', () => {
           treeId: 'testTreeId',
           nodeName: 'testNodeName',
           deleted: false,
-          isDefaultNodeCopy: false
-        } as WbsNode
+          isDefaultNodeCopy: false,
+        } as WbsNode,
       });
 
       actions$ = of(action);
@@ -636,6 +636,54 @@ describe('WbsFacade', () => {
         expect(result).toEqual(action);
         done();
       });
+    });
+  });
+
+  describe('isForestTreeDataLoaded', () => {
+    [undefined, null, []].forEach((testValue) => {
+      it(`should return false if the forest tree data is not ${testValue}`, () => {
+        const subject = TestBed.inject(WbsFacade);
+        jest.spyOn(subject, 'wbsNodes').mockReturnValue(testValue);
+        const forestId = 'testForestId';
+        const treeIds = ['testTreeId'];
+
+        const result = subject.isForestTreeDataLoaded(forestId, treeIds);
+
+        expect(result).toBe(false);
+      });
+    });
+
+    it('should return false if the forest tree data is not loaded', () => {
+      const subject = TestBed.inject(WbsFacade);
+      jest
+        .spyOn(subject, 'wbsNodes')
+        .mockReturnValue([
+          { forestId: 'testForestId', treeId: 'testTreeId0', nodeName: 'testNodeName' } as WbsNode,
+          { forestId: 'testForestId', treeId: 'testTreeId1', nodeName: 'testNodeName' } as WbsNode,
+          { forestId: 'testForestId', treeId: 'testTreeId2', nodeName: 'testNodeName2' } as WbsNode,
+        ]);
+      const forestId = 'testForestId';
+      const treeIds = ['testTreeId0,testTreeId'];
+
+      const result = subject.isForestTreeDataLoaded(forestId, treeIds);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true if the forest tree data is loaded', () => {
+      const subject = TestBed.inject(WbsFacade);
+      jest
+        .spyOn(subject, 'wbsNodes')
+        .mockReturnValue([
+          { forestId: 'testForestId', treeId: 'testTreeId', nodeName: 'testNodeName' } as WbsNode,
+          { forestId: 'testForestId', treeId: 'testTreeId2', nodeName: 'testNodeName2' } as WbsNode,
+        ]);
+      const forestId = 'testForestId';
+      const treeIds = ['testTreeId', 'testTreeId2'];
+
+      const result = subject.isForestTreeDataLoaded(forestId, treeIds);
+
+      expect(result).toBe(true);
     });
   });
 });

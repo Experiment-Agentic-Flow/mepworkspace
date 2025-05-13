@@ -20,7 +20,7 @@ export class ResultsGridColumnFilterComponent implements OnChanges {
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
-
+  searchValue: string = '';
   canApplyFilters: boolean = false;
   filterItems: any[] = [];
   selectedFilterItems: any[] = [];
@@ -78,11 +78,24 @@ export class ResultsGridColumnFilterComponent implements OnChanges {
 
   onCancel() {
     this.visible = false;
-    this.visibleChange.emit(false);
   }
 
   onPanelClosing(e) {
+    this.searchValue = '';
     this.visibleChange.emit(false);
+  }
+
+  onKeydown(event: KeyboardEvent) {
+    if (this.filterKey && this.visible === true) {
+      //Get the search input element of the list box
+      const selector = `#${this.filterKey} .dx-texteditor-input`;
+      const searchBox = document.querySelector(selector) as HTMLElement;
+
+      // Focus the search input
+      if (searchBox) {
+        searchBox.focus();
+      }
+    }
   }
 
  

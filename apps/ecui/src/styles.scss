@@ -1,16 +1,14 @@
+@use 'trimbleThemes/core/colors.scss' as colors;
+@use 'trimbleThemes/core/font.scss' as font;
+@use 'trimbleThemes/core/buttons.scss';
+@use 'trimbleThemes/core/inputs.scss';
+@use '../../../assets/shared/icons/trimble-icons.scss';
+@use './styles/variables' as variables;
+@use './styles/bootstrap-overrides';
+@use './styles/devextreme-overrides';
+
 @import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
 @import '@mescius/wijmo.styles/wijmo.css';
-
-@import './styles/variables';
-@import './styles/bootstrap-overrides';
-@import './styles/devextreme-overrides';
-@import './styles/ngselect-overrides';
-
-@import '../../../assets/shared/icons/trimble-icons.scss';
-@import 'trimbleThemes/core/colors.scss';
-@import 'trimbleThemes/core/font.scss';
-@import 'trimbleThemes/core/buttons.scss';
-@import 'trimbleThemes/core/inputs.scss';
 
 @font-face {
 	font-family: "trimble-icons";
@@ -27,16 +25,16 @@
 
 html,
 body {
-  color: $trimble_gray;
-  background-color: $honey_bg;
-  font-family: $primary-font;
-  font-size: $font-size-regular;
+  color: variables.$trimble_gray;
+  background-color: variables.$honey_bg;
+  font-family: font.$primary-font;
+  font-size: font.$font-size-regular;
 }
 
 input {
-  font-family: $primary-font;
-  font-size: $font-size-small;
-  color: $trimble_gray;
+  font-family: font.$primary-font;
+  font-size: font.$font-size-small;
+  color: variables.$trimble_gray;
 }
 
 /* CUSTOM */
@@ -90,25 +88,25 @@ input {
 }
 
 .grey-background {
-  background-color: $gray_half;
+  background-color: variables.$gray_half;
 }
 
 .grid-yellow-background {
-  background-color: $grid_light_yellow_bg;
+  background-color: variables.$grid_light_yellow_bg;
 }
 
 .fab-dark-grey {
-  background-color: $trimble_gray;
-  color: $white;
+  background-color: variables.$trimble_gray;
+  color: variables.$white;
 }
 
 .total-text {
-  color: $green_light;
+  color: variables.$green_light;
 }
 
 .active {
-  border-bottom: 2px solid $blue_light;
-  color: $blue_light;
+  border-bottom: 2px solid variables.$blue_light;
+  color: variables.$blue_light;
   border-radius: 0;
 }
 
@@ -189,7 +187,7 @@ input {
 }
 
 .white-bg {
-  background-color: $white;
+  background-color: variables.$white;
 }
 
 .w-80 {
@@ -291,7 +289,7 @@ input {
 
 // File Uploader Styles (Made for Drawings page)
 #drawing-list {
-  background-color: $col_gray_half;
+  background-color: colors.$col_gray_half;
   padding-top: 16px;
 }
 
@@ -325,8 +323,8 @@ input {
   & .row-holder {
     padding: 10px 0;
     margin-top: 104px;
-    border-top: 1px solid $col_gray_1;
-    border-bottom: 1px solid $col_gray_1;
+    border-top: 1px solid colors.$col_gray_1;
+    border-bottom: 1px solid colors.$col_gray_1;
     background-color: #fffae3;
     height: 124px;
   }
@@ -388,10 +386,10 @@ input {
 }
 .mep-spinner div {
   display: inline-block;
-  border: 6px solid $col_blue;
+  border: 6px solid colors.$col_blue;
   border-radius: 50%;
   animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-  border-color: $col_blue transparent transparent transparent;
+  border-color: colors.$col_blue transparent transparent transparent;
 }
 .mep-spinner div:nth-child(1) {
   animation-delay: -0.45s;

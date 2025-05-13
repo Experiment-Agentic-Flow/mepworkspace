@@ -1,7 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host #takeoff-audit-trail-typical-detail-grid-container {
-    height: 100%;
+:host #takeoff-audit-trail-typical-detail-grid-container {    
     margin-left: 17px;
     margin-left: 48px;
     border-left: 3.5px solid $col_trimble_brand_blue;
@@ -25,4 +24,4 @@
       padding-top: 4px;
       padding-bottom: 4px;
     }   
-  }
+  }  

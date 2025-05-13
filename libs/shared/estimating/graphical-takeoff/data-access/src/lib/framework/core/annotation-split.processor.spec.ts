@@ -870,7 +870,7 @@ describe('AnnotationSplitProcessor', () => {
 
       jest.spyOn(annotationSplitProcessor.subscription, 'unsubscribe');
 
-      tick();
+      TestBed.flushEffects();
 
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
       expect(annotationSplitProcessor.subscription.unsubscribe).toHaveBeenCalled();
@@ -885,7 +885,7 @@ describe('AnnotationSplitProcessor', () => {
 
       boolSignal.set(false);
 
-      tick();
+      TestBed.flushEffects();
 
       expect(annotationDeleteProcessor.deleteObject).toHaveBeenCalledWith(point);
       expect(utilities.clearSelection).toHaveBeenCalled();

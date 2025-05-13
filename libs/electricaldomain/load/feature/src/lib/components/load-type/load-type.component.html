@@ -128,30 +128,26 @@
 
                 <!-- LengthToFirstFitting -->
                 @if(this.loadType && this.loadTypeOptions.lengthToFirstFitting.available) {
-                    <div id="lengthToFirstFittingBlock" class="modus-text-input">
-                        <div class="label-block">
-                            <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
+                    <div id="lengthToFirstFittingBlock" class="modus-text-input" style="width:210px;">
+                        <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
+                        <div class="input-container medium"
+                            [class.error]="!isValidLengthToFirstFitting">
+                        
+                            <input id="lengthToFirstFitting" 
+                                name="{{lengthToFirstFittingInputName}}"
+                                type="number" 
+                                [placeholder]="t('load.type.lengthToFirstFitting')"
+                                #lengthToFirstFittingModel="ngModel"
+                                [(ngModel)]="lengthToFirstFitting" 
+                                (input)="onLengthToFirstFittingEditing(lengthToFirstFittingModel)"
+                                (change)="onLengthToFirstFittingEditComplete(lengthToFirstFittingModel.value)"
+                                />
                         </div>
-                        <div style="width:160px; float:left;">
-                            <div class="input-container medium"
-                                [ngClass]="{'error' : isValidLengthToFirstFitting === false }">
-                            
-                                <input id="lengthToFirstFitting" 
-                                    name="{{lengthToFirstFittingInputName}}"
-                                    type="number" 
-                                    [placeholder]="t('load.type.lengthToFirstFitting')"
-                                    #lengthToFirstFittingModel="ngModel"
-                                    [(ngModel)]="lengthToFirstFitting" 
-                                    (input)="onLengthToFirstFittingEditing(lengthToFirstFittingModel)"
-                                    (change)="onLengthToFirstFittingEditComplete(lengthToFirstFittingModel.value)"
-                                    />
-                            </div>
-                            @if (!isValidLengthToFirstFitting) {
-                                <label class="sub-text error">
-                                    {{getStringError(t('load.type.lengthToFirstFitting') + ' (m)', loadTypeOptions.lengthToFirstFitting)}}
-                                </label>
-                            }
-                        </div>
+                        @if (!isValidLengthToFirstFitting) {
+                            <label class="sub-text error">
+                                {{getStringError(t('load.type.lengthToFirstFitting') + ' (m)', loadTypeOptions.lengthToFirstFitting)}}
+                            </label>
+                        }
                     </div>
                 }
             </div>

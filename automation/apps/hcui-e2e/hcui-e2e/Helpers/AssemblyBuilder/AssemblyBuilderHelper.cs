@@ -1,10 +1,8 @@
 using hcui_e2e.Pages.AssemblyBuilder;
-using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +15,7 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
     private Spinners _spinner;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
 
@@ -27,6 +26,14 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
       _spinner = spinner;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
+    }
+
+    public void CreateAnAssembly(string assemblyName, string itemName)
+    {
+      AddAssemblyName(assemblyName);
+      AddItem(itemName);
+      SaveAssembly();
+      CloseAssembly();
     }
 
     public void AddAssemblyName(string assemblyName)

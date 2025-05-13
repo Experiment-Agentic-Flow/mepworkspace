@@ -12,7 +12,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.Assemblies
     private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
     private AssembliesHelper _assembliesHelper;
     private AssemblyAssertHelper _assemblyAssertHelper;
-    
+
     public DeleteAssemblySteps(AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper)
     {
       _assembliesHelper = assembliesHelper;
@@ -40,7 +40,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.Assemblies
     [Then(@"the assembly is not deleted")]
     public void ThenTheAssemblyIsNotDeleted()
     {
-      _assemblyAssertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName, 0);
     }
   }
 }

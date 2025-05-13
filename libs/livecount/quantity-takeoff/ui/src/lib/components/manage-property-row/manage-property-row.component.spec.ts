@@ -26,56 +26,56 @@ describe('ManagePropertyRowComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('should create component successfully', () => {
     expect(component).toBeTruthy();
   });
 
-  it('on Row Button Click, should emit the column name', () => {
-    let itemClickSpy = jest.spyOn(component.onItemButtonClick, 'emit');
-    component.onRowButtonClick('itemType');
+  it('should emit item ID through itemStateChanged when notifyItemStateChange is called', () => {
+    const itemStateChangedSpy = jest.spyOn(component.itemStateChanged, 'emit');
+    component.emitItemStateChange('itemType');
 
-    expect(itemClickSpy).toHaveBeenCalledWith('itemType');
+    expect(itemStateChangedSpy).toHaveBeenCalledWith('itemType');
   });
 
-  it('should add item to the list on drag start', () => {
-    let dragStartEvent = { itemData: 'item1', fromData: ['item1', 'item2'], fromIndex: 0 };
-    component.onDragStart(dragStartEvent as any);
+  it('should capture correct item from source array during drag start', () => {
+    const dragStartEvent = { itemData: undefined, fromData: ['item1', 'item2'], fromIndex: 0 };
+    component.captureItemForDrag(dragStartEvent as any);
 
     expect(dragStartEvent.itemData).toBe('item1');
   });
 
-  it('should add item to the list on add', () => {
-    let addEvent = { itemData: 'item1', toData: ['item2', 'item3'], toIndex: 1 };
-    component.onAdd(addEvent as any);
+  it('should insert dragged item at specified position in target array', () => {
+    const addEvent = { itemData: 'item1', toData: ['item2', 'item3'], toIndex: 1 };
+    component.insertItemAtPosition(addEvent as any);
 
     expect(addEvent.toData).toEqual(['item2', 'item1', 'item3']);
   });
 
-  it('should remove item from the list on remove', () => {
-    let removeEvent = { fromData: ['item1', 'item2', 'item3'], fromIndex: 1 };
-    component.onRemove(removeEvent as any);
+  it('should remove item from source array at specified index', () => {
+    const removeEvent = { fromData: ['item1', 'item2', 'item3'], fromIndex: 1 };
+    component.removeItemFromSource(removeEvent as any);
 
     expect(removeEvent.fromData).toEqual(['item1', 'item3']);
   });
 
-  it('should reorder the list on reorder', () => {
-    let reorderEvent = {
+  it('should update arrays and emit reorderedColumns when column reordering occurs', () => {
+    const reorderEvent = {
       itemData: 'item2',
       fromData: ['item1', 'item2', 'item3'],
       fromIndex: 1,
       toData: ['item4', 'item5'],
       toIndex: 1,
     };
-    component.enableDragging = true;
-    let reorderedColumnsSpy = jest.spyOn(component.reorderedColumns, 'emit');
-    component.onReorder(reorderEvent as any);
+    component.allowItemReordering = true;
+    const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
+    component.handleColumnReordering(reorderEvent as any);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
     expect(reorderedColumnsSpy).toHaveBeenCalledWith([{ id: 'property,pset', name: 'Property,Pset' }]);
   });
 
-  it('should not reorder the list on reorder, if enableDragging is false', () => {
-    let reorderedColumnsSpy = jest.spyOn(component.reorderedColumns, 'emit');
+  it('should not emit reorderedColumns when allowItemReordering is false', () => {
+    const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
     const reorderEvent = {
       itemData: 'item1',
       fromData: ['item1', 'item2', 'item3'],
@@ -83,25 +83,25 @@ describe('ManagePropertyRowComponent', () => {
       toData: ['item4', 'item5'],
       toIndex: 1,
     };
-    component.enableDragging = false;
+    component.allowItemReordering = false;
 
-    component.onReorder(reorderEvent as any);
+    component.handleColumnReordering(reorderEvent as any);
 
     expect(reorderedColumnsSpy).not.toHaveBeenCalled();
   });
 
-  it('should emit hideColumn event when onHideCheckboxClick is called', () => {
+  it('should toggle column visibility and emit updated property state', () => {
     const property = { id: 'property1', name: 'Property 1', isHidden: false };
-    const hideColumnSpy = jest.spyOn(component.hideColumn, 'emit');
+    const columnVisibilityChangedSpy = jest.spyOn(component.columnVisibilityChanged, 'emit');
 
-    component.onHideCheckboxClick(property);
+    component.toggleColumnVisibility(property);
 
     expect(property.isHidden).toBe(true);
-    expect(hideColumnSpy).toHaveBeenCalledWith(property);
+    expect(columnVisibilityChangedSpy).toHaveBeenCalledWith(property);
 
-    component.onHideCheckboxClick(property);
+    component.toggleColumnVisibility(property);
 
     expect(property.isHidden).toBe(false);
-    expect(hideColumnSpy).toHaveBeenCalledWith(property);
+    expect(columnVisibilityChangedSpy).toHaveBeenCalledWith(property);
   });
 });

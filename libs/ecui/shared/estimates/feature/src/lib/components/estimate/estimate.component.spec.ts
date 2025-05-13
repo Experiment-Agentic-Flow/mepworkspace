@@ -19,12 +19,12 @@ import {
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   CostLibrariesFacade,
-  CostLibraryConfig,
   DuplicateImage,
   AssembliesFacade,
   CostCategory,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -1489,6 +1489,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(undefined);
     component.takeoffQuantityChange.onSubtractFromQuantity(undefined);
+    component.takeoffQuantityChange.onUpdateQuantity(undefined);
 
     const resultValue = new TakeoffCalculatorResult();
     resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
@@ -1496,7 +1497,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(resultValue);
     component.takeoffQuantityChange.onSubtractFromQuantity(resultValue);
-    component.takeoffQuantityChange.onUpdatePass(resultValue);
+    component.takeoffQuantityChange.onUpdateQuantity(resultValue);
     component.takeoffQuantityChange.onReplacePass(resultValue);
     component.takeoffQuantityChange.onRemovePass(resultValue);
 
