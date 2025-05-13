@@ -78,7 +78,7 @@ Scenario: Retakeoff a Trade Service item after adding company discount multiplie
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates an estimate and takes off in canvas a Trade Service item 
   And selects the menu from <MyContent>
-  And the estimator adds company value for discount multiplier for the Trade Service item
+  And the estimator adds company value for discount multiplier for a Trade Service item
   When the estimator retakeoff the same Trade Service item in canvas
   Then the original discount multiplier values are used in Audit Trail and Summary  
 
@@ -90,7 +90,7 @@ Scenario: Retakeoff a Trade Service item after adding company value for labor to
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates an estimate with NECA labor and takes off in canvas a Trade Service item 
   And selects the menu from <MyContent>
-  And the estimator adds company value for labor for the Trade Service item
+  And the estimator adds company value for labor for a Trade Service item
   When the estimator retakeoff the same Trade Service item to NECA estimate in canvas
   Then the original NECA labor values are used in Audit Trail and Summary  
 

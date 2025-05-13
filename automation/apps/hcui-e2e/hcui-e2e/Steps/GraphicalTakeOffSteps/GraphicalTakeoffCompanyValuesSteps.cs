@@ -89,7 +89,6 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _tradeServiceHelper = tradeServiceHelper;
     }
 
-    [Given(@"the estimator adds company value for discount multiplier for the Trade Service item")]
     [Given(@"the estimator adds company value for discount multiplier for a Trade Service item")]
     public void GivenTheEstimatorAddsCompanyValueForDiscountMultiplierForATradeServiceItem()
     {

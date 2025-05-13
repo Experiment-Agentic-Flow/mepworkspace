@@ -74,14 +74,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _tradeServiceHelper = tradeServiceHelper;
     }
 
-    [Given(@"the estimator adds company value for net price for the Trade Service item")]
     [Given(@"the estimator adds company value for net price for a Trade Service item")]
     public void GivenTheEstimatorAddsCompanyValueForNetPriceForATradeServiceItem()
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_netPriceCompanyValueForTradeServiceItem, "netPrice", index, true, true);
     }
 
-    [Given(@"the estimator adds company value for labor for the Trade Service item")]
     [Given(@"the estimator adds company value for labor for a Trade Service item")]
     public void GivenTheEstimatorAddsCompanyValueForLaborForATradeServiceItem()
     {
