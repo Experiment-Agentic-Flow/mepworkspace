@@ -26,6 +26,7 @@ export class PreviousDrawingsGridConfig {
     const {
       highlighter,
       blank1,
+      numberText,
       name,
       versionText,
       blank2,
@@ -36,6 +37,6 @@ export class PreviousDrawingsGridConfig {
       blank4
     } = this.columnDefinitions;
 
-    return [ highlighter, blank1, name, versionText, blank2,  scale, uploaded, blank3, downloadPreviousVersion, blank4 ];
+    return [ highlighter, blank1, numberText, name, versionText, blank2,  scale, uploaded, blank3, downloadPreviousVersion, blank4 ];
   }
 }

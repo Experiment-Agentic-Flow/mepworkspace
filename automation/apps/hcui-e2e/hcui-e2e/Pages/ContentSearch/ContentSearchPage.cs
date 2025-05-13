@@ -37,7 +37,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field='name']");
     private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field='itemDescription']");
     private By _byFirstDataTestRowGraphicalItemLibrary = By.CssSelector("[data-test-field='description']");
-    private By _byFirstDataTestRowGraphicalMyContent = By.CssSelector("[data-test-field='description']");
+    private By _byFirstDataTestRowMyContent = By.CssSelector("[data-test-field='description']");
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byHowManyCell = By.CssSelector("#assemblyItemsGrid div[data-test-field=\"quantity\"]");
     private By _byHowManyTxtCell = By.CssSelector("#assemblyItemsGrid .dx-texteditor-input");
@@ -116,7 +116,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickFirstDataRowForGraphicalItemLibrary() => ActionsHelper.Click(_byFirstDataTestRowGraphicalItemLibrary);
 
-    public void ClickFirstDataRowForGraphicalMyContent() => ActionsHelper.Click(_byFirstDataTestRowGraphicalMyContent);
+    public void ClickFirstDataRowMyContent() => ActionsHelper.Click(_byFirstDataTestRowMyContent);
 
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
 

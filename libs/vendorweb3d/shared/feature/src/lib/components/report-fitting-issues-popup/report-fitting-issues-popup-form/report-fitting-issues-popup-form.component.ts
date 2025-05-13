@@ -1,6 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ChallengeService, Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
@@ -28,7 +28,7 @@ export class ReportFittingIssuesPopupFormComponent {
   constructor(
     private formBuilder: FormBuilder,
     private challengeService: ChallengeService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
+    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade
   ) {}
 
   ngOnInit() {
@@ -63,7 +63,7 @@ export class ReportFittingIssuesPopupFormComponent {
       formData.append('Attachment', this.selectedFile, this.selectedFile.name);
     }
 
-    this.downloadFilesFacade.reportFittingIssue(formData);
+    this.fittingIssuesFacade.reportFittingIssue(formData);
   }
 
   onUploadClick(): void {

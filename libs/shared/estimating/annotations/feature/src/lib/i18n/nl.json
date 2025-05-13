@@ -24,11 +24,8 @@
     "adder": "Verhoging",
     "elevation": "Hoogte",
     "commit": "Toepassen",
-    "confirmAdderValue": "Verhogingswaarde bevestigen",
-    "changeAdderValue": "Verhogingswaarde wijzigen",
     "confirmElevationValue": "Hoogtewaarde bevestigen",
     "changeElevationValue": "Hoogtewaarde wijzigen",
-    "adderTooltipText": "Voer de verhogingswaarde in om toe te passen op het volgende punt en klik op de knop Toepassen",
     "elevationTooltipText": "Voer de hoogte van dit punt in en klik op de knop Toepassen"
   },
   "linkTakeoff": {

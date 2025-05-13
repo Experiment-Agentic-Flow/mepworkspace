@@ -2,6 +2,18 @@
 
 This directory contains configuration files to enhance GitHub Copilot's understanding of our Angular monorepo structure and coding patterns.
 
+## Angular Version Compatibility
+
+**Important**: All code suggestions, patterns, and recommendations should be compatible with **Angular 16+**.
+
+Ensure modern Angular practices are followed, including:
+
+- Standalone components when appropriate
+- Signal-based state management
+- Typed forms
+- Modern RxJS operators and patterns
+- Current Angular dependency injection techniques
+
 ## Configuration Files Overview
 
 - **copilot.yml**: Root workspace configuration with project structure and conventions

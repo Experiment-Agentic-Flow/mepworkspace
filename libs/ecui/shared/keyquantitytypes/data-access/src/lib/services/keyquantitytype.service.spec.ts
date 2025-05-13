@@ -4,8 +4,6 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { KeyQuantityTypeService } from './keyquantitytype.service';
 import { KeyQuantityTypeDto } from '../models/dto/keyquantitytype';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
-import { of } from 'rxjs';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 describe(KeyQuantityTypeService.name, () => {
@@ -81,9 +79,3 @@ describe(KeyQuantityTypeService.name, () => {
   });
 });
 
-export class KeyQuantityTypeServiceStub extends CrudServiceStub {
-  static provide() { return { provide: KeyQuantityTypeService, useFactory: () => new KeyQuantityTypeServiceStub() } }
-
-  getAllKeyQuantityTypes() { return of([]); }
-  hardDeleteKeyQuantityType(id: string) { return of(undefined) } 
-}

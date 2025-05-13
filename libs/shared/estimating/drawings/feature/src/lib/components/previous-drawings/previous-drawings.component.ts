@@ -25,8 +25,11 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   oldDrawingName: string;
   newDrawingVersionText: string;
   oldDrawingVersionText: string;
+  newDrawingNumberText: string;
+  oldDrawingNumberText: string;
+
   private isExportInProgress$ = new BehaviorSubject(false);
-  
+
   isBusy$ = combineLatest([this.drawingsFacade.busy$, this.isExportInProgress$]).pipe(
     map(([drawingsBusy, isExportInProgress]) => drawingsBusy || isExportInProgress)
   );
@@ -87,6 +90,9 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+    } else if (updatePropertyName === 'numberText') {
+      this.newDrawingNumberText = event.newData[updatePropertyName];
+      this.oldDrawingNumberText = event.oldData[updatePropertyName];
     } else if (updatePropertyName === 'versionText') {
       this.newDrawingVersionText = event.newData[updatePropertyName];
       this.oldDrawingVersionText = event.oldData[updatePropertyName];
@@ -98,6 +104,10 @@ export class PreviousDrawingsComponent implements OnInit, OnDestroy {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
+    } else if (this.newDrawingNumberText != this.oldDrawingNumberText) {
+      this.drawingsFacade.editDrawingNumberText(event.data.id, this.newDrawingNumberText, this.oldDrawingNumberText);
+      this.newDrawingNumberText = undefined;
+      this.oldDrawingNumberText = undefined;
     } else if (this.newDrawingVersionText !== this.oldDrawingVersionText) {
       this.drawingsFacade.editDrawingVersionText(event.data.id, this.newDrawingVersionText, this.oldDrawingVersionText);
       this.newDrawingVersionText = undefined;

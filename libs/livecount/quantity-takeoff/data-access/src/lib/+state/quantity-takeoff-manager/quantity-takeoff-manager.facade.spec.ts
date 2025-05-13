@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
@@ -11,16 +11,24 @@ import {
   ApplyActivatedProperties,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
   let facade: QuantityTakeoffManagerFacade;
+  let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
+    quantityTakeoffServiceMock = {
+      getActiveProperties: jest.fn().mockReturnValue(of([]))
+    } as unknown as jest.Mocked<QuantityTakeoffService>;
     TestBed.configureTestingModule({
       imports: [],
-      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [QuantityTakeoffManagerFacade, provideMockStore({}),
+      provideMockActions(() => actions$,),
+      {provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock},
+      ],
     });
   });
 
@@ -209,6 +217,62 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.set3DView(value);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.set3DView({ value }));
+    });
+  });
+
+  describe('loadActiveProperties', () => {
+    it('should dispatch loadActiveProperties action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const estimateId = '123';
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.loadActiveProperties(estimateId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadActiveProperties({ estimateId }));
+      
+    });   
+  });
+
+  describe('activeProperties$', () => {
+    it('should emit activeProperties when loadActivePropertiesSuccess action is dispatched', (done) => {
+      // Arrange
+      const mockActiveProperties = [{ id: '1', name: 'Property 1' }];
+      const facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      const action = QuantityTakeoffManagerAction.loadActivePropertiesSuccess({
+        activeProperties: mockActiveProperties,
+      });
+  
+      // Act
+      actions$.next(action); // Emit the action
+  
+      // Assert
+      facade.activeProperties$.subscribe((result) => {
+        expect(result).toEqual(mockActiveProperties);
+        done();
+      });
+    });
+
+    it('should complete activeProperties$ when destroy$ is triggered', () => {
+      // Arrange
+      const facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      const mockActiveProperties = [{ id: '1', name: 'Property 1' }];
+      const action = QuantityTakeoffManagerAction.loadActivePropertiesSuccess({
+        activeProperties: mockActiveProperties,
+      });
+      const completeSpy = jest.fn();
+  
+      // Act
+      facade.activeProperties$.subscribe({
+        next: () => {},
+        complete: completeSpy,
+      });
+  
+      actions$.next(action); // Emit the action
+      facade.ngOnDestroy(); // Trigger destroy$
+  
+      // Assert
+      expect(completeSpy).toHaveBeenCalled();
     });
   });
 });
