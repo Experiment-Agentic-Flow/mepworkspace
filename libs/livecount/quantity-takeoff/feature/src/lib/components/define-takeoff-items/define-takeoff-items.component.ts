@@ -1,7 +1,8 @@
-import { Component, ViewChild, TemplateRef } from '@angular/core';
+import { Component, ViewChild, TemplateRef, Input } from '@angular/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, ActivePropertiesInfo, ProductPsetProperties, AdditionalPsets } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 @Component({
   selector: 'mep-define-takeoff-items',
   templateUrl: './define-takeoff-items.component.html',
@@ -13,6 +14,9 @@ export class DefineTakeoffItemsComponent {
   showDefineTakeoffItemsModal = false;
   models$: Observable<Model3D[]>;
   selectedModelName: string;
+  @Input() activePropertiesList: ActivePropertiesInfo[] = [];
+  defaultSelectedProperties: string[] = [];
+  active3DProperties: PsetDefinition[] = [];
 
   constructor(private modelFacade: ModelsFacade) {}
 
@@ -22,6 +26,14 @@ export class DefineTakeoffItemsComponent {
         this.selectedModelName = models[0].name;
       }
     });
+    if (this.activePropertiesList?.length > 0) {
+      this.activePropertiesList.forEach((modelPropertyInfo) => {
+        this.defaultSelectedProperties.push(
+          ...modelPropertyInfo['activeProperties'].filter((item) => item.id === `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`).map((item) => item.id)
+        );
+        this.active3DProperties = [...this.active3DProperties, ...modelPropertyInfo['activeProperties']];
+      });
+    }
   }
 
   ngOnDestroy() {
