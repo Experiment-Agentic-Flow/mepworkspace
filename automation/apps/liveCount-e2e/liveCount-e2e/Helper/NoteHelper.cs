@@ -90,10 +90,10 @@ namespace liveCount_e2e.Helper
       PointCoords[] deSelectCoords = { new(200, 200) };
 
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Note", drawSelectCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation("LCN NOTE");
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords); 
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawSelectCoords);
     }
 

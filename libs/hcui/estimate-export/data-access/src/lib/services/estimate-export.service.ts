@@ -9,7 +9,7 @@ import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { StateService } from '../aplication-services/state.service';
+import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
@@ -28,7 +28,7 @@ export class EstimateExportService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private stateService: StateService,
+    private closeoutApi: HcuiCloseoutApi,
   ) { }
 
   getExcelTemplate(): Observable<Blob> {
@@ -42,10 +42,10 @@ export class EstimateExportService {
     bomList: Bom[]
   ): Observable<any> {
 
-    this.stateService.loadSubcontractors();
-    this.stateService.loadEquipment();
-    this.stateService.loadGeneralExpense();
-    return combineLatest([this.stateService.closeoutState$, this.stateService.loadedSub$, this.stateService.loadedEquipment$, this.stateService.loadedGeneralExpense$])
+    this.closeoutApi.loadSubcontractors();
+    this.closeoutApi.loadEquipment();
+    this.closeoutApi.loadGeneralExpense();
+    return combineLatest([this.closeoutApi.closeoutState$, this.closeoutApi.loadedSub$, this.closeoutApi.loadedEquipment$, this.closeoutApi.loadedGeneralExpense$])
     .pipe(
       filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),
       take(1),

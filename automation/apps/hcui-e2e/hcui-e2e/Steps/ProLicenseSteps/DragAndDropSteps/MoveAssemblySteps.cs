@@ -54,7 +54,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
     public void ThenTheAssemblyIsPresentInTheDestinationFolder()
     {
       _assembliesHelper.SelectFolder(1);
-      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyName);
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyName, 0);
     }
   }
 }

@@ -18,6 +18,12 @@
   // List name after editing the list
   {
     "FavoriteListName": "EditTheListName"
+  },
+  {
+    "ItemDescription": "AssemblyNameHCUI2-FirstAssembly",
+    "ItemType": "Assembly",
+    "MeasureType": "Count Based",
+    "Source": "Assembly Library"
   }
 
 ]

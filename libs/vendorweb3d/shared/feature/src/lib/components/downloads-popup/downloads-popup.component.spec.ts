@@ -22,7 +22,7 @@ import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastM
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
-import { DownloadService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadService, Vendorweb3dDownloadFilesFacade, Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
@@ -32,6 +32,7 @@ describe('DownloadsPopupComponent', () => {
   let fixture: ComponentFixture<DownloadsPopupComponent>;
   let popupControlService: PopupControlService;
   let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
+  let fittingIssuesFacade: Vendorweb3dFittingIssuesFacade;
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let showPopupSubject: BehaviorSubject<boolean>;
   let downloadCSVSubject: BehaviorSubject<string>;
@@ -83,12 +84,15 @@ describe('DownloadsPopupComponent', () => {
       removeDownload: jest.fn(),
       clearDownloadsList: jest.fn(),
       addDownloads: jest.fn(),
-      reportFittingIssueProductInfo: jest.fn(),
       downloadCSV: jest.fn(),
       loadDownloadHistory: jest.fn(),
       clearDownloadCSV: jest.fn(),
       clearDownloadsHistory: jest.fn(),
     };
+
+    const fittingIssuesFacadeStub = {
+      reportFittingIssueProductInfo: jest.fn(),
+    }
 
     storeStub = {
       select: jest.fn().mockReturnValue(of(true)),
@@ -107,6 +111,7 @@ describe('DownloadsPopupComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
+        { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
         { provide: Store, useFactory: () => storeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
@@ -120,6 +125,7 @@ describe('DownloadsPopupComponent', () => {
     popupControlService = TestBed.inject(PopupControlService);
     toastControlService = TestBed.inject(ToastControlService);
     downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
+    fittingIssuesFacade = TestBed.inject(Vendorweb3dFittingIssuesFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
     fixture.detectChanges();
   });
@@ -600,7 +606,7 @@ describe('DownloadsPopupComponent', () => {
       component.openReportFittingIssuesPopup('2itm');
 
       expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
-      expect(downloadFilesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm');
+      expect(fittingIssuesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm');
     });
 
     it('should display toast when report fitting issue success', () => {
@@ -617,6 +623,12 @@ describe('DownloadsPopupComponent', () => {
         true
       );
       expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should call switchPopups when openRequestStatus is called', () => {
+      component.openRequestStatus();
+  
+      expect(popupControlService.switchPopup).toHaveBeenCalled();
     });
   });
 });
