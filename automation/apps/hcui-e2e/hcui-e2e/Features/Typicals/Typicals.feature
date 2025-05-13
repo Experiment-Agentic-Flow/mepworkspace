@@ -250,9 +250,21 @@ Scenario: Verify adding work breakdown factor for typical items in closeout
   And the estimator creates a typical with library items in an estimate
   And the estimator adds area breakdown in closeout breakdown factoring page
   When the estimator edits work breakdown factor in closeout
-  Then area workbreakdown values should be displayed correctly
-  And the total labor hours should be updated in final pricing 
+  Then area workbreakdown values and the total labor hours in final pricing should be updated
    
   Examples:
   | regionIndustry |
   | USPro          |
+
+Scenario: Verify deleting work breakdown factor for typical items in closeout 
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with library items in an estimate
+  And the estimator adds area breakdown in closeout breakdown factoring page
+  When the estimator deletes area breakdown
+  Then area workbreakdown values and the total labor hours in final pricing should be updated after deleting work breakdown
+
+  Examples:
+  | regionIndustry |
+  | USPro          |
+
+
