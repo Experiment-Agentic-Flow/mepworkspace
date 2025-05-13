@@ -59,7 +59,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
     private gridConfig: AllEstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
-    private projectsApi: ProjectsApi,
+    private projectsApi: ProjectsApi
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -76,7 +76,6 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
       okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
       showCloseBtn: true,
     };
-
   }
 
   ngOnInit(): void {
@@ -112,8 +111,8 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.setIsOnManageEstimate(true);
     this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.setIsOnManageEstimate(true);
   }
 
   onClosePopup() {

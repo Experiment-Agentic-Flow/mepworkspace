@@ -71,6 +71,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isFileReplacePopupVisible$: Observable<boolean>;
   isConfirmDownloadPopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
+  isRequestStatusPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
@@ -123,6 +124,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
     this.isConfirmDownloadPopupVisible$ = this.popupControlService.showConfirmDownloadPopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
+    this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
   }
 
   /* istanbul ignore next */

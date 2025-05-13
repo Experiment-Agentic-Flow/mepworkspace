@@ -93,7 +93,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate('libraries.systemLevelTables.title'), '/libraries')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases')
+      BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases/list')
     );
     this.breadcrumbItems.push(
       BreadcrumbItem.createRouteItem(this.translation.translate(this.database?.name), routeToTables+'/'+ this.crew?.databaseId)

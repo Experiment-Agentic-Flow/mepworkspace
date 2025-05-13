@@ -3,7 +3,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Workbook } from 'exceljs';
-import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
 import { Bom } from '../models/bom.model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -12,18 +11,17 @@ import { MockService } from 'ng-mocks';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
+import { HcuiCloseoutApi } from '@hcworkspace/hcui/closeout/api';
 
 describe('EstimateExportService', () => {
-  let estimateExportStateServiceStub: StateService;
+  let closeoutApiStub: HcuiCloseoutApi;
   const finalPricingWorksheet: FinalPricingWorksheet = MockService(FinalPricingWorksheet);
   const drawingsWorksheet: DrawingsWorksheet = MockService(DrawingsWorksheet);
   const bomWorksheet: BomWorksheet = MockService(BomWorksheet);
 
   beforeEach(() => {
-    estimateExportStateServiceStub = MockService(StateService, <any>{
-      allActiveDrawings$: of(),
+    closeoutApiStub = MockService(HcuiCloseoutApi, <any>{
       closeoutState$: of(),
-      pricedItems$: of(),
       loadedSub$: of(true),
       loadedEquipment$: of(true),
       loadedGeneralExpense$: of(true),
@@ -46,7 +44,7 @@ describe('EstimateExportService', () => {
       ],
       providers: [
         EstimateExportService,
-        { provide: StateService, useFactory: () => estimateExportStateServiceStub },
+        { provide: HcuiCloseoutApi, useFactory: () => closeoutApiStub },
         { provide: FinalPricingWorksheet, useFactory: () => finalPricingWorksheet },
         { provide: DrawingsWorksheet, useFactory: () => drawingsWorksheet },
         { provide: BomWorksheet, useFactory: () => bomWorksheet },
@@ -57,14 +55,14 @@ describe('EstimateExportService', () => {
 
   describe('exportEstimate', () => {
     it('Should continue and create the spreadsheet and use the reloaded closeout state when all state is reloaded', () => {
-      const stateService = TestBed.inject(StateService);
+      const closeoutApi = TestBed.inject(HcuiCloseoutApi);
 
       const estimate = <any>{ id: '9101112' };
       const allActiveDrawings = <any>{ id: '13141516' };
       const bomList = <any>{ id: '171819' };
-      jest.spyOn(stateService, 'loadSubcontractors');
-      jest.spyOn(stateService, 'loadEquipment');
-      jest.spyOn(stateService, 'loadGeneralExpense');
+      jest.spyOn(closeoutApi, 'loadSubcontractors');
+      jest.spyOn(closeoutApi, 'loadEquipment');
+      jest.spyOn(closeoutApi, 'loadGeneralExpense');
       jest.spyOn(FinalPricingWorksheet.prototype, 'export');
       jest.spyOn(DrawingsWorksheet.prototype, 'export');
       jest.spyOn(BomWorksheet.prototype, 'export');
@@ -79,15 +77,14 @@ describe('EstimateExportService', () => {
         expect(FinalPricingWorksheet.prototype.export).toHaveBeenCalled();
         expect(DrawingsWorksheet.prototype.export).toHaveBeenCalled();
         expect(BomWorksheet.prototype.export).toHaveBeenCalled();
-        expect(stateService.loadSubcontractors).toHaveBeenCalled();
-        expect(stateService.loadEquipment).toHaveBeenCalled();
-        expect(stateService.loadGeneralExpense).toHaveBeenCalled();
+        expect(closeoutApi.loadSubcontractors).toHaveBeenCalled();
+        expect(closeoutApi.loadEquipment).toHaveBeenCalled();
+        expect(closeoutApi.loadGeneralExpense).toHaveBeenCalled();
       });
     });
   });
   describe('getExcelTemplate()', () => {
     it('should get the new Excel template from the assets folder', () => {
-      const stateService = TestBed.inject(StateService);
       const estimateExportService = TestBed.inject(EstimateExportService);
       estimateExportService.getExcelTemplate().subscribe();
 
