@@ -22,7 +22,6 @@ export class AllEstimatesResolverService {
         withLatestFrom(this.projectsApi.allProjects$)
       )
       .subscribe(([, allUserProjects]) => {
-        console.log("AllEstimatesResolverService");
         this.estimatesFacade.loadAllEstimatesInfo(allUserProjects);
 
       });

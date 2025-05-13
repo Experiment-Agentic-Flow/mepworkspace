@@ -109,7 +109,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
         takeUntilDestroyed()
       )
       .subscribe(([allEstimates, loaded, projectId]) => {
-        console.log(' this.estimatesFacade.allEstimatesInfo$');
         this.projectId = projectId;
 
         if (this.autoCreateEstimateMode) {
