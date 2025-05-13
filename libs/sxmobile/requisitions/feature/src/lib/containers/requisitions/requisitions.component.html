@@ -99,6 +99,7 @@
             </div>
           </ng-template>
         </mep-card>
+        <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="medium"></div>
       </ng-container>
       <ng-template #noData>
         <div class="no-data-text d-flex align-items-center flex-column">
@@ -108,8 +109,6 @@
           Requisitions will appear once they match the selected status. Check back later to see updates
         </div>
       </ng-template>
-      <!-- <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="medium" style="margin-top: 50px; text-align: center; width: 50px; height: 50px;"></div> -->
     </div>
   </div>
-  <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="small" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 50px; height: 50px; text-align: center;"></div>
 </div>
