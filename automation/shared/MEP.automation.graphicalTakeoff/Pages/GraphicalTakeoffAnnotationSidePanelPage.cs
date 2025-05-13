@@ -70,7 +70,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] span:nth-of-type(2)");
+    //private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] span:nth-of-type(2)");
+    private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] > #style-selector");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byStyleHeaderText = By.Id("style-sub-title");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
@@ -83,10 +84,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byUserName = By.CssSelector("#annotation-content > .annotation-details > .annotation-detail-value");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
+    private By _byLinePatternOption = By.CssSelector("[class=\"dx-item dx-list-item\"]");
 
     #endregion By Locators
 
-    #region Methods
+    #region Click Methods
 
     public void ClickAnnotationDescriptionField() => ActionsHelper.Click(_byAnnotationDescriptionField);
 
@@ -155,10 +157,20 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
 
     public void ClickStyleHeaderText() => ActionsHelper.Click(_byStyleHeaderText);
+    public void ClickStrokeWidthField() => ActionsHelper.Click(_byStrokeWidthField);
 
+    public void ClickPointSizeField() => ActionsHelper.Click(_byPointSizeField);
+
+    #endregion Click Methods
+
+    #region IsVisible Methods
     public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
 
     public void IsVisibleElevationSidePanelField() => ActionsHelper.IsElementVisible(_byAdderValueField);
+
+    #endregion IsVisible Methods
+
+    #region Move Methods
 
     public void MoveAnnotationPropertiesScrollbarDown(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
@@ -192,6 +204,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void MoveToAnnotationPropertiesSidePanel() => ActionsHelper.MoveToElement(_annotationPropertiesSidePanel);
 
+    #endregion Move Methods
+
+    #region Return Methods
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(_byIncludeInCheckBox);
 
     public string ReturnTextAddersValues(int index) => ActionsHelper.ReturnText(_byAnnotationAdderValues, index);
@@ -265,6 +280,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(_byWorkspaceNameField, "value");
 
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
+    #endregion Return Methods
+
+    #region SendKeys Methods
 
     public void SendKeysAnnotationDescriptionField(string description) => ActionsHelper.SendKeys(_byAnnotationDescriptionField, description);
 
@@ -282,15 +300,19 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void SendKeysPointSizeField(string pointSize)
     {
-      ActionsHelper.Clear(_byPointSizeField);
       ActionsHelper.SendKeys(_byPointSizeField, pointSize);
     }
 
+    public void ClearPointSizeField() => ActionsHelper.Clear(_byPointSizeField);
+
     public void SendKeysStrokeWidthField(string strokeWidth)
     {
-      ActionsHelper.Clear(_byStrokeWidthField);
       ActionsHelper.SendKeys(_byStrokeWidthField, strokeWidth);
     }
+
+    public void ClearStrokeWidthField() => ActionsHelper.Clear(_byStrokeWidthField);
+
+    public void ClearPointTextField() => ActionsHelper.Clear(_byPointTextField);
 
     public void SendKeysToPointTextField(string text) => ActionsHelper.SendKeys(_byPointTextField, text);
 
@@ -300,11 +322,25 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byAdderValueField, verticalValue);
     }
 
+    #endregion SendKeys Methods
+
+    #region Wait Methods
+
+    public void WaitForExpectedStrokeWidth(string strokeWidth) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byStrokeWidth, strokeWidth);
+    public void WaitForExpectedPointSize(string pointStyle) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byPointSizeField, pointStyle);
+
+    public void WaitForExpectedPointText(string pointText) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byPointTextField, pointText);
+
+    public void WaitForExpectedTransparency(string transparencyValue) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byTransparency, transparencyValue);
+
+    public void WaitForExpectedPointStyle(string pointStyle) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byPointStyleField, pointStyle);
+
     // temporary code for investigate the problem of failed tests that use shortcut keys
-    public void WaitForFlyoutText(string text)
-=> WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationFlyout, text);
+    public void WaitForFlyoutText(string text) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationFlyout, text);
 
     public void WaitForIncludeInCheckBoxToBeVisible() => ActionsHelper.IsElementVisible(_byIncludeInCheckBox);
+
+    public void WaitForSelectedColor(string colorHex, int index) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byColorPicker, colorHex, index: index);
 
     /// <summary>
     /// e.g. if given a "totalLengthWithUom" such as "10.00 ft", waits until the text "Total Length: 10.00 ft" is
@@ -314,16 +350,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForVisibilityOfCanvasCreateJobStyleDialog() => WaitHelper.WaitUntilElementIsVisible(_byCanvasCreateJobStyleDialog);
 
-    public void WaitUntilSidePanelIsOpen()
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
-    }
-
     public void WaitUntilSidePanelIsClosed()
     {
       WaitHelper.WaitUntilElementIsInvisible(_byAnnotationDetailsSidePanel);
     }
 
-    #endregion Methods
+    public void WaitUntilSidePanelIsOpen()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
+    }
+    #endregion Wait Methods
+
   }
 }
