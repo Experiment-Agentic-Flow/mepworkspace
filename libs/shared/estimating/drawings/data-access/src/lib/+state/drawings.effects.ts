@@ -118,7 +118,7 @@ import {
 import { DrawingsFacade } from './drawings.facade';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { DrawingsFeatureConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsDataAccessConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
@@ -128,7 +128,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 export class DrawingsEffects implements OnInitEffects {
   constructor(
     @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
-    private drawingsFeatureConfig: DrawingsFeatureConfigService,
+    private drawingsDataAccessConfigService: DrawingsDataAccessConfigService,
     private actions$: Actions,
     private drawingFacade: DrawingsFacade,
     private drawingService: DrawingsService,
@@ -771,7 +771,7 @@ export class DrawingsEffects implements OnInitEffects {
     () =>
       this.actions$.pipe(
         ofType(scaleChangeRequested),
-        filter(() => !this.drawingsFeatureConfig.onOrchestratorScaleChangeRequest()),
+        filter(() => !this.drawingsDataAccessConfigService.onOrchestratorScaleChangeRequest()),
         map((action) => {
           const scale = action.newScale;
           const activeDrawing = action.drawing;

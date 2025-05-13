@@ -267,7 +267,7 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { provideDrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/api';
-import { HcuiAppDrawingsEffects } from './+state/hcui-drawings-effects';
+import { HcuiAppDrawingsEffects } from './+state/drawings/hcui-drawings-effects';
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: [

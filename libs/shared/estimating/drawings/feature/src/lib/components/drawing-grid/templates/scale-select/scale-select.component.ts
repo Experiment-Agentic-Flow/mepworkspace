@@ -39,8 +39,6 @@ export class ScaleSelectComponent {
   constructor(
     private scalesService: ScalesService,
     private drawingsFacade: DrawingsFacade,
-    private stateService: StateService,
-    private annotationsApi: AnnotationsApi,
   ) {}
 
   readonly isDisabled = computed(() => {
@@ -58,19 +56,11 @@ export class ScaleSelectComponent {
     const selectedScale = this.scalesDataSource().find((item) => item.id === newScale.id);
     const previousValue = activeDrawings.find((x) => x.id === drawingId).scale;
 
-    this.drawingsFacade.scaleChangeRequested(selectedScale, activeDrawings.find( drawing => drawing.id == drawingId), this.calculateScaleMultiplierRatio(selectedScale, previousValue));
-  }
-
-  private updateAnnotations(newScale, oldScale, activeDrawingId) {
-    const scaleMultiplier = this.calculateScaleMultiplierRatio(newScale, oldScale);
-    this.updateAnnotationsForScaleChange(activeDrawingId, scaleMultiplier);
-    this.updateEstimateItemsForScaleChange(activeDrawingId, scaleMultiplier);
-  }
-
-  private updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.annotationsApi.updateAnnotationsScale(drawingId, scaleMultiplier);
-    }
+    this.drawingsFacade.scaleChangeRequested(
+      selectedScale,
+      activeDrawings.find((drawing) => drawing.id == drawingId),
+      this.calculateScaleMultiplierRatio(selectedScale, previousValue)
+    );
   }
 
   private calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
@@ -84,11 +74,5 @@ export class ScaleSelectComponent {
     const inchToCmFactorValue = 2.54;
     const scaleMultiplier = scale.drawingLength / scale.screenLength;
     return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
-  }
-
-  private updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.stateService.updateEstimateItemsScale(drawingId, scaleMultiplier);
-    }
   }
 }
