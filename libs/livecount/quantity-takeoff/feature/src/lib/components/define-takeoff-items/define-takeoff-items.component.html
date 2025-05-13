@@ -28,8 +28,20 @@
         <p class="description" [innerHTML]="t('description')"></p>
         <div class="model-field">
           <h3>{{ selectedModelName }}</h3>
-
-          <dx-tag-box valueExpr="id" displayExpr="name"> </dx-tag-box>
+          <dx-tag-box [dataSource]="active3DProperties" valueExpr="id" displayExpr="propertyName" [value]="defaultSelectedProperties"
+            itemTemplate="active3DProperties" tagTemplate="tag">
+            
+            <div *dxTemplate="let activeProperty of 'tag'">
+              <mep-chip [id]="activeProperty.id" class="define-takeoff-chip" [text]="activeProperty.propertyName"
+                [backgroundColor]="'transparent'" [borderColor]="'#90939F'"
+                (clearButtonClicked)="onTagRemoval(activeProperty.id)">
+              </mep-chip>
+            </div>
+          
+            <div class="define-takeoff-property-list" *dxTemplate="let item of 'active3DProperties'">
+                <span>{{ item.propertyName }}</span>
+            </div>
+          </dx-tag-box>
         </div>
       </div>
       <div class="define-takeoff-items-footer">

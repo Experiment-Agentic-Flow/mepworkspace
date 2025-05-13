@@ -17,6 +17,16 @@
   }
 }
 
+::ng-deep .define-takeoff-chip .chip-container {
+  padding: 5px 0px 0px 5px;
+
+  .colored-chip .clear-chip-btn{
+    margin-left: -4px;
+    margin-right: -3px !important;
+    margin-top: -2px !important;
+  }
+}
+
 .define-takeoff-items-content {
   flex-grow: 1;
   overflow-y: auto;
@@ -55,4 +65,11 @@
 
 .image-button {
   @include trimble-toolbar-icon-wrapper;
+}
+
+.dx-list-item.dx-state-selected {
+  background-color: #e6f7ff; /* Light blue background */
+  color: #1890ff; /* Blue text color */
+  font-weight: bold; /* Make the text bold */
+  border-left: 4px solid #1890ff; /* Add a blue border on the left */
 }
