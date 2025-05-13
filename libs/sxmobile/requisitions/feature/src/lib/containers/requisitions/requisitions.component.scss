@@ -212,3 +212,11 @@
 .modus-tab-container .disabled {
   pointer-events: none; /* Prevent clicks. Is this needed? */
 }
+
+.spinner-container{
+  position: relative; /* or relative, depending on your layout */
+  top: 7%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
