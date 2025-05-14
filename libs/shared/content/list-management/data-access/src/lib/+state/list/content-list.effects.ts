@@ -74,12 +74,12 @@ export class ContentListEffects {
             .loadLists(categories, action.listId, isOrderedContentShown ? 'orderKey' : null)
             .pipe(
               map((lists) => {
-                return ContentListActions.listsLoadedSuccess({
+                return ContentListActions.listExpandedSuccess({
                   loadedLists: lists,
                 });
               }),
               catchError(() => {
-                return of(ContentListActions.listsLoadedFailure());
+                return of(ContentListActions.listExpandedFailure());
               })
             )
         )
