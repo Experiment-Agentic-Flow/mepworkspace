@@ -5,6 +5,7 @@
     </div>
     <div class="date-range-container">
       <dx-date-range-box
+        #dateRangeBox
         class="date-range"
         startDateLabel="Start Date"
         endDateLabel="End Date"
@@ -23,13 +24,13 @@
       [height]="tableHeight"
       [dataSource]="dataSource"
       keyExpr="id"
-      [noDataText]="noResultsText"
+      [noDataText]="'No results matched your criteria.'"
       [showBorders]="false"
       (onContentReady)="onContentReady($event)"
     >
       <dxo-header-filter [visible]="true"></dxo-header-filter>
       <dxo-search-panel [visible]="true" placeholder="Search"></dxo-search-panel>
-      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="visibleCount >= 12 ? 'always' : 'never'">
+      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" >
       </dxo-scrolling>
       <dxi-column
         [allowEditing]="false"
