@@ -1,5 +1,5 @@
-<div class="item" (click)="handleProductClick(item)">
-  <div class="inner-container" [ngClass]="{ selected: selected }">
+<div class="item" (click)="handleProductClick($event,item)">
+  <div class="inner-container disable-text-selection" [ngClass]="{ selected: selected }">
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers-container">
