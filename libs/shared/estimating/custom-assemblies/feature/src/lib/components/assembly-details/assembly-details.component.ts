@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, computed, EventEmitter, input, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
@@ -6,6 +6,9 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CommonModule } from '@angular/common';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { set } from 'date-fns';
+import { ta } from 'date-fns/locale';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -31,23 +34,48 @@ import { CommonModule } from '@angular/common';
 })
 export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
-  @Output() changeAssemblyName = new EventEmitter<string>();
+  @Output() changeAssemblyDetails = new EventEmitter<string>();
   @Input() assemblyName: string;
+  @Input() takeoffType: AssemblyType;
+  @Input() hasItems: boolean;
   @Input() assemblyCategory: string;
+
   @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent;
-  assemblyNameForm: FormGroup;
+  assemblyDetailsForm: FormGroup;
   maxDescriptionLenght: number = 256;
 
   constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
-    this.assemblyNameForm = this.formBuilder.group({
+    this.assemblyDetailsForm = this.formBuilder.group({
       assemblyName: this.assemblyName,
+      takeoffTypeCount: false,
+      takeoffTypeLength: false, 
     });
 
-    this.assemblyNameForm.valueChanges.subscribe(control => {
-      this.changeAssemblyName.emit(control.assemblyName);
+    this.setTakeoffTypeInputs(this.takeoffType);
+    this.assemblyDetailsForm.valueChanges.subscribe(control => {
+      this.changeAssemblyDetails.emit(control);
     });
+  }
+
+  ngOnChanges(changes) {
+    if (this.takeoffType !== changes.takeoffType?.currentValue) {
+      this.setTakeoffTypeInputs(this.takeoffType);
+    }
+  }
+
+  setTakeoffTypeInputs(takeoffType: AssemblyType) {
+    if (takeoffType) {
+      this.assemblyDetailsForm?.get('takeoffTypeCount').setValue(takeoffType === AssemblyType.Count || takeoffType === AssemblyType.LengthAndCount);
+      this.assemblyDetailsForm?.get('takeoffTypeLength').setValue(takeoffType === AssemblyType.Length || takeoffType === AssemblyType.LengthAndCount);
+    } else {
+      this.assemblyDetailsForm?.get('takeoffTypeCount').setValue(true);
+      this.assemblyDetailsForm?.get('takeoffTypeLength').setValue(false);
+    }
+  }
+
+  getTakeoffTypeAsString() {
 
   }
 
@@ -56,6 +84,6 @@ export class AssemblyDetailsComponent implements OnInit {
   }
 
   onChangeAssemblyName(assemblyName: string) {
-    this.changeAssemblyName.emit(assemblyName);
+    this.changeAssemblyDetails.emit(assemblyName);
   }
 }

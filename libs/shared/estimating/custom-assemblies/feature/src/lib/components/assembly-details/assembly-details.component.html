@@ -1,6 +1,6 @@
 <div class="assembly-details-container fx-layout-column" *transloco="let t; read: 'assemblies.assemblyDetails'">
   <div class="assembly-title-container">
-    <form class="form-group" [formGroup]="assemblyNameForm">
+    <form class="form-group" [formGroup]="assemblyDetailsForm">
       @if (assemblyCategory === 'designation') {
         <label class="theme-input-label theme-input-required-asterisk">{{ t('designationNameLabel') }}</label>
       } 
@@ -17,6 +17,47 @@
         [maxlength]="maxDescriptionLenght"
         (clearButtonClicked)="onChangeAssemblyName('')"
       />
+     
+        <div class="form-group ">
+          @if (assemblyCategory === 'designation') {
+            <label class="theme-input-label theme-input-required-asterisk" id="takeoffTypeLabel">{{ t('takeoffTypeLabel') }}</label>
+          }
+          @if (assemblyCategory === 'designation' && hasItems === false) {
+            <div class="takeoff-types theme-checkbox-input">
+              <div>
+                <input
+                  #addTopLevelList
+                  id="takeoffType"
+                  formControlName="takeoffTypeCount"
+                  type="checkbox"
+                />
+                <label class="theme-checkbox-label" data-test-label="addTopLevelList">
+                  {{ t('countLabel') }}
+                </label>
+              </div>
+              <div>
+                <input
+                  #addTopLevelList
+                  id="takeoffType"
+                  formControlName="takeoffTypeLength"
+                  type="checkbox"
+              />
+              <label class="theme-checkbox-label" data-test-label="addTopLevelList">
+                {{ t('lengthLabel') }}
+              </label>
+              </div>
+            </div>
+          }
+          @if (assemblyCategory === 'designation' && hasItems === true) {
+            <div>
+              <label class="takeoff-type" id="takeoffType">{{ t("takeoffType_" + takeoffType) }}</label>
+            </div>
+          }
+
+        </div>
+      
+
+     
     </form>
   </div>
 
