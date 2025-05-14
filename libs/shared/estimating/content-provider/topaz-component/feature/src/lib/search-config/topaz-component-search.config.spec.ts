@@ -7,7 +7,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
 import { signal } from '@angular/core';
 
-describe('TrimbleLibrarySearchConfig', () => {
+describe('TopazComponentSearchConfig', () => {
   let localStorage: { getItem: jest.Mock; setItem: jest.Mock };
   let mockColumns: MEPColumnOptions[];
   let searchAdapter: DiscoverySearchAdapter;
