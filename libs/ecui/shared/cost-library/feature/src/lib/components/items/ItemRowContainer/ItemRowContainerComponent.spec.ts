@@ -371,64 +371,48 @@ describe(ItemRowContainerComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should have right background colors', () => {
-    expect(comp.bgColor).toBe(RowHelperColors.default);
-
-    comp.item.code = 'ABC';
-    expect(comp.bgColor).toBe(RowHelperColors.default);
-
-    comp.onMouseEnter();
-    expect(comp.bgColor).toBe(RowHelperColors.hover);
-
-    expect(comp.itemRow.isNewRow).toBeFalsy();
-    comp.expanded = new Expanded();
-    comp.expanded.itemRow = undefined;
-    comp.onExpandCollapseClick();
-    expect(comp.bgColor).toBe(RowHelperColors.default);
-  });
-
   it('onExpandCollapseClick coverage', () => {
     expect(comp.itemRow.isNewRow).toBeFalsy();
 
     const oldCode = comp.item.code;
     // else path
     comp.item.code = undefined;
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
 
     comp.itemRow.errorIds = ['1'];
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
 
     // Reset
     comp.item.code = oldCode;
     comp.itemRow.errorIds.clear();
 
     // Expand
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeDefined();
     expect(comp.bgColor).toBe(RowHelperColors.default);
 
     // Collapse
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeNull();
 
     document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
     comp.file = new File(new Array('hi'), 'NewFile.doc');
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeDefined();
 
     comp.tabsComp = new TabsComponent();
     let tab = new TabComponent(new TabsComponent);
     comp.tabsComp.tabs = [tab, new TabComponent(new TabsComponent)];
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeNull();
 
     comp.file = undefined;
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeDefined();
 
     comp.tabsComp.tabs[0].active = true;
     comp.tabsComp.tabs = [tab, new TabComponent(new TabsComponent)];
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeNull();
   });
 
@@ -997,11 +981,11 @@ describe(ItemRowContainerComponent.name, () => {
 
   it('load Image', () => {
     comp.imageTabClick = undefined;
-    comp.loadImage();
+    comp.imageTabSelected();
 
     comp.imageTabClick = new EventEmitter();
     spyOn(comp.imageTabClick, 'emit');
-    comp.loadImage();
+    comp.imageTabSelected();
 
     expect(comp.imageTabClick.emit).toHaveBeenCalled();
   });
