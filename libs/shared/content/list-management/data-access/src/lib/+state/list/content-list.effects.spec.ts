@@ -302,7 +302,7 @@ describe('ContentListEffects', () => {
   });
 
   describe('listExpanded$', () => {
-    it('should dispatch an action to listsLoadedSuccess after success retrieving content lists', () => {
+    it('should dispatch an action to listExpandedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
@@ -330,7 +330,7 @@ describe('ContentListEffects', () => {
 
       expect(subject.listExpanded$).toBeObservable(
         hot('-a', {
-          a: ContentListActions.listsLoadedSuccess({
+          a: ContentListActions.listExpandedSuccess({
             loadedLists: listsResponse,
           }),
         })
@@ -338,7 +338,7 @@ describe('ContentListEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to listsLoadedSuccess after success retrieving content lists with order key', () => {
+    it('should dispatch an action to listExpandedSuccess after success retrieving content lists with order key', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
@@ -366,7 +366,7 @@ describe('ContentListEffects', () => {
 
       expect(subject.listExpanded$).toBeObservable(
         hot('-a', {
-          a: ContentListActions.listsLoadedSuccess({
+          a: ContentListActions.listExpandedSuccess({
             loadedLists: listsResponse,
           }),
         })
@@ -374,7 +374,7 @@ describe('ContentListEffects', () => {
       expect(serviceSpy).toHaveBeenCalledWith(['Favorites', 'Electrical'], '1', 'orderKey');
     });
 
-    it('should dispatch an action to listsLoadedFailure when there has been error retrieving content lists', () => {
+    it('should dispatch an action to listExpandedFailure when there has been error retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       const store = TestBed.inject(MockStore);
@@ -395,7 +395,7 @@ describe('ContentListEffects', () => {
         }),
       }) as any;
 
-      expect(subject.listExpanded$).toBeObservable(hot('-a', { a: ContentListActions.listsLoadedFailure() }));
+      expect(subject.listExpanded$).toBeObservable(hot('-a', { a: ContentListActions.listExpandedFailure() }));
     });
 
     it('should dispatch an action to cancel the lists loading when the listExpanded action is not finished', fakeAsync(() => {

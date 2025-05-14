@@ -553,6 +553,22 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
     }
 
+    [Given("the estimator creates custom items and typical in graphical takeoff in split window")]
+    public void GivenTheEstimatorCreatesCustomItemsAndTypicalInGraphicalTakeoffInSplitWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
+      _waitHelper.PowerNap("large");
+     // _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+
+      _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      List<int> index1 = new List<int> { 0, 1 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
+    }
+
     [When(@"the estimator add items with bends to existing typical")]
     public void WhenTheEstimatorAddItemsWithBendsToExistingTypical()
     {
@@ -564,6 +580,13 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.AddItemToExistingTypicalInGraphical(index3, typicalsDataList[26]);
     }
 
+    [When("the estimator add items without bends to existing typical")]
+    public void WhenTheEstimatorAddItemsWithoutBendsToExistingTypical()
+    {
+      List<int> index1 = new List<int> { 1 };
+      _typicalsHelper.AddItemToExistingTypicalInGraphical(index1, typicalsDataList[26]);
+    }
+
     [Then(@"typical details should be updated in audit trail grid after adding items to existing typical")]
     public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItemsToExistingTypical()
     {
@@ -571,6 +594,14 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _projectHelper.DeleteAllProjects();
     }
+
+    [Then("typical details should be updated in audit trail grid after adding items to existing typical in split window")]
+    public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItemsToExistingTypicalInSplitWindow()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[35], 0, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
+    }
+
 
     [Then("items added to typicals should not be displayed in Audit Trail grid")]
     public void ThenItemsAddedToTypicalsShouldNotBeDisplayedInAuditTrailGrid()
