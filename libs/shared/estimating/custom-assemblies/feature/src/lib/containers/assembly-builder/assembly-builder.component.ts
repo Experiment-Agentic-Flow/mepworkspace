@@ -29,6 +29,8 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { ca } from 'date-fns/locale';
 
 const ASSEMBLY_DETAIL_AREA_INDEX = 0;
 const CONTENT_SEARCH_AREA_INDEX = 1;
@@ -77,6 +79,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
+  hasItems = false;
+  takeoffType: AssemblyType
+  assemblyType: AssemblyType;
 
   @Input() assemblyCategory: string;
 
@@ -105,6 +110,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
           this.isNewAssembly = false;
         }
         this.assemblyItems = items;
+        this.hasItems = items?.length > 0;
+        this.takeoffType = this.getTakeoffTypeFromAssemblyItems(items);
+
         this.trackingAssemblyName = assembly?.description;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =
@@ -124,6 +132,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       this.trackingItems = trackingItems;
     });
   }
+
+  getTakeoffTypeFromAssemblyItems(items: AssemblyItemUi[]): AssemblyType {
+    if (items?.length === 0) {
+      return undefined;
+    }
+    const takeoffTypes = items.map((item) => item.calculationBase);
+    const hasCount = takeoffTypes.includes(CalculationBaseType.Count);
+    const hasLength = takeoffTypes.includes(CalculationBaseType.Length);
+    return this.getTakeoffType(hasCount, hasLength);
+  }
+ 
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
@@ -157,15 +176,28 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.isAssemblyValid = e && this.isValidAssembly();
   }
 
-  onChangeAssemblyName(e) {
-    this.assemblyName = e;
+  onChangeAssemblyDetails(e) {
+    this.assemblyName = e.assemblyName;
+    this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
     this.isAssemblyValid = this.isValidAssembly();
+  }
+
+  getTakeoffType(takeoffTypeCount: boolean, takeoffTypeLength: boolean): AssemblyType {
+    if (takeoffTypeCount && takeoffTypeLength) {
+      return AssemblyType.LengthAndCount;
+    } else if (takeoffTypeCount) {
+      return AssemblyType.Count;
+    } else if (takeoffTypeLength) {
+      return AssemblyType.Length;
+    } else {
+      return undefined;
+    }
   }
 
   private isValidAssembly(): boolean {
     this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
-    if (this.assemblyItems.length === 0) {
+    if (this.hasItems) {
       this.saveButtonTooltipEntries.push({ 
         key: (this.assemblyCategory === AssemblyCategory.Designation)
           ? 'disabledDesignationSaveButtonTooltip' 
