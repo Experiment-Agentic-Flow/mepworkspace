@@ -3,18 +3,22 @@
   <div class="requisitions-summary-header">
     <h4 [ngClass]="displayHeaderContent ? 'left-align-title' : 'middle-align-title'">Requisitions</h4>
   </div>
-  <mep-dropdown
-    *ngIf="displayHeaderContent"
-    class="project-dropdown"
-    [iconClass]="isDropDownOpen ? 'icon-folder-outline-white' : 'icon-folder-outline-black'"
-    [items]="projects"
-    [displayText]="'projectName'"
-    [buttonText]="'Project: ' + selectedProject?.projectName"
-    [selectedItem]="selectedProject"
-    (itemSelected)="onProjectSelected($event)"
-    (onDropdownStateChange)="onDropdownStateChange($event)"
-  >
-  </mep-dropdown>
+  <div class="project-dropdown" *ngIf="displayHeaderContent">
+    <mep-button 
+      class="button-container" 
+      [buttonText]="'Project: ' + selectedProject?.projectName" 
+      [iconClass]="{'icon-folder-outline-white' : !!isDropDownOpen, 'icon-folder-outline-black' : !isDropDownOpen}"
+      (click)="toggleDropdown($event)" 
+      [isToggleBtn]="true"
+      [active]="isDropDownOpen">
+      <span [ngClass]="isDropDownOpen ? 'icon icon-chevron-up-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex'"></span>
+    </mep-button>
+    <div class="dropdown-body-container" *ngIf="isDropDownOpen">
+      <span class="dropdown-list-text" *ngFor="let project of projects" (click)="selectItem(project)" [ngClass]="{'selected': project === selectedProject}">
+          {{ project.projectName }}
+      </span>
+    </div>
+  </div>
   <div class="modus-tab-container">
     <modus-tabs [tabs]="tabs" size="medium" (tabChange)="onTabChange($event)" [ngClass]="{'disabled': showSmallSpinner}"></modus-tabs>
   </div>
@@ -22,7 +26,19 @@
 <div class="page-container">
   <div class="requisition-tabs-container position-relative">
     <div class="tab-content" (scroll)="onScroll($event)">
-      <ng-container *ngIf="requisitionItems?.items?.length; else noData">
+      <ng-container *ngIf="hasFailed; else dataCheck">
+        <ng-template #hasFailed>
+        <div>
+          <span [ngClass]="icon-cancel-circle-outline"></span>
+        </div>
+        <div class="error-message">Oops, something went wrong</div>
+        <button class="reload-button theme-button-primary-outline align-items-center d-flex">
+          Reload the page
+        </button>
+      </ng-template>
+      </ng-container>
+      <ng-template #dataCheck>
+        <ng-container *ngIf="requisitionItems?.items?.length; else noData">
         <div class="items-header">
         {{ requisitionItems.totalItems || 0 }} items
         </div>
@@ -84,8 +100,6 @@
                     <div class="skeleton-loader-wrapper" *ngIf="!productImageLoadStateMap[requisitionItem.id]">
                       <mep-skeleton-image-loader width="56px" height="56px"></mep-skeleton-image-loader>
                     </div>
-
-
                     <img
                       [src]="requisitionItem?.thumbnail || '/assets/images/placeholder-image.svg'"
                       alt="Product Image"
@@ -101,12 +115,13 @@
         </mep-card>
         <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="medium"></div>
       </ng-container>
+      </ng-template>
       <ng-template #noData>
         <div class="no-data-text d-flex align-items-center flex-column">
           <i class="d-inline-block icon icon-clipboard-black"></i>
-          This list is empty.
+          <span class="bold-empty-list-text">This list is empty.</span> 
           <br>
-          Requisitions will appear once they match the selected status. Check back later to see updates
+          <span class="empty-list-text">Requisitions will appear once they match the selected status. Check back later to see updates</span>
         </div>
       </ng-template>
     </div>

@@ -59,6 +59,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   currentTab: string = RequisitionStatuses.All;
   displayHeaderContent = true;
   isDropDownOpen = false;
+  hasFailed = false;
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
@@ -93,6 +94,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
         tap(() => {
           this.showSpinner = false;
           this.showSmallSpinner = false;
+          this.hasFailed = true;
         })
       )
       .subscribe();
@@ -200,15 +202,18 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     this.productImageLoadStateMap = {};
   }
 
-  //verify here
-  onProjectSelected(event: Event){
-    this.selectedProject = event as unknown as ProcurementProject;
-    this.resetPage();
-    this.loadRequisitionsHandler();
+  toggleDropdown(event: Event) {
+    //mep-button component emits twice the click event, so we need to check if the event is a boolean
+    if(typeof event == "boolean"){
+      this.isDropDownOpen = !this.isDropDownOpen;
+    } 
   }
 
-  onDropdownStateChange(event: boolean) {
-    this.isDropDownOpen = event;
+  selectItem(item: ProcurementProject){
+    this.isDropDownOpen = false;
+    this.selectedProject = item;
+    this.resetPage();
+    this.loadRequisitionsHandler();
   }
 
 
