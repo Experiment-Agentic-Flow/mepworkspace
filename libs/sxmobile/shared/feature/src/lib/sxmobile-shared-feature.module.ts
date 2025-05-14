@@ -19,7 +19,6 @@ import { DxToastModule } from 'devextreme-angular';
 import { CustomToastComponent } from './components/custom-toast/custom-toast.component';
 import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
 import { CheckmarkListItemComponent } from './components/checkmark-list-item/checkmark-list-item.component';
-import { DrowpdownComponent } from './components/dropdown/dropdown.component';
 
 @NgModule({
   imports: [
@@ -47,7 +46,6 @@ import { DrowpdownComponent } from './components/dropdown/dropdown.component';
     CustomToastComponent,
     SkeletonImageLoaderComponent,
     CheckmarkListItemComponent,
-    DrowpdownComponent
   ],
   exports: [
     CheckboxDropdownComponent,
@@ -62,8 +60,7 @@ import { DrowpdownComponent } from './components/dropdown/dropdown.component';
     CheckboxAccordionComponent,
     CustomToastComponent,
     SkeletonImageLoaderComponent,
-    CheckmarkListItemComponent,
-    DrowpdownComponent
+    CheckmarkListItemComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
