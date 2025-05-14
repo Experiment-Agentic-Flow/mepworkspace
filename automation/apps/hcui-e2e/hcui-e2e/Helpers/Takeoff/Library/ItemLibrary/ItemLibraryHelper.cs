@@ -376,6 +376,11 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
           _summaryHelper.UpdateLabor(searchItem.Labor, index, scroll, updateInItemLibrary);
           break;
 
+        case "NECA":
+          // Fill the labor field
+          _summaryHelper.UpdateLabor(searchItem.Labor, index, scroll, updateInItemLibrary);
+          break;
+
         case "RevertNetPriceAndLabor":
           // Revert back the NetPrice and Labor if it Fails or pass
           _summaryHelper.UpdateNetPrice(searchItem.NetPrice, index, scroll, updateInItemLibrary);

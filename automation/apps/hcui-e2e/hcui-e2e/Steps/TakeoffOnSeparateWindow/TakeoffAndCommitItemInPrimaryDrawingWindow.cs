@@ -370,5 +370,15 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInSplitWindow(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
     }
 
+
+    [Given("the estimator takeoff and commit a count based item in Primary Drawing Window")]
+    public void GivenTheEstimatorTakeoffAndCommitACountBasedItemInPrimaryDrawingWindow()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInSplitWindow(_countBasedTradeService.Source, _countBasedTradeService.CatalogNumber);
+    }
+
   }
 }

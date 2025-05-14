@@ -660,12 +660,15 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
     }
 
-    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false)
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData)
     {
       AssertHelper_SummaryGrid(userValueData, 0);
       Assert.Equal(userValueData.TotalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
       Assert.Equal(userValueData.TotalLabor, _summaryPage.ReturnTotalLaborInFooter());
+    }
 
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false, bool validateTwoLines = false)
+    {
       if (graphicalTakeOff)
       {
         _navigationMenuPage.ClickTakeoffGraphicalLink();
@@ -676,6 +679,10 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
+      if (validateTwoLines)
+      {
+        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1);
+      }
     }
   }
 }

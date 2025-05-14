@@ -22,8 +22,9 @@
   },
   "adderElevationPane": {
     "adder": "Adder",
-    "elevation": "Elevation",
     "commit": "Commit",
+    "elevation": "Elevation",
+    "clickToPlaceAdder": "Click to place adder.",
     "confirmElevationValue": "Confirm elevation value",
     "changeElevationValue": "Change elevation value",
     "elevationTooltipText": "Enter elevation value of this point and click the Commit button"

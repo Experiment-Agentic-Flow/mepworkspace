@@ -30,6 +30,7 @@ using TechTalk.SpecFlow;
 using Xunit;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using MEP.automation.graphicalTakeoff.Helper;
+using hcui_e2e.Pages.Closeout;
 
 namespace hcui_e2e.Steps.TypicalsSteps
 {
@@ -64,8 +65,11 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
+    private FinalPricingPage _finalPricingPage;
+    private FinalPricingHelper _finalPricingHelper;
+    private List<CloseoutLineItemData> finalPricing = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/FinalPricing.json"));
 
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper)
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -90,6 +94,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffPage = graphicalTakeOffPage;
       _estimateItemsHelper = estimateItemsHelper;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
+      _finalPricingHelper = finalPricingHelper;
+      _finalPricingPage = finalPricingPage;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -547,6 +553,22 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
     }
 
+    [Given("the estimator creates custom items and typical in graphical takeoff in split window")]
+    public void GivenTheEstimatorCreatesCustomItemsAndTypicalInGraphicalTakeoffInSplitWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
+      _waitHelper.PowerNap("large");
+     // _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+
+      _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      List<int> index1 = new List<int> { 0, 1 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
+    }
+
     [When(@"the estimator add items with bends to existing typical")]
     public void WhenTheEstimatorAddItemsWithBendsToExistingTypical()
     {
@@ -558,6 +580,13 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.AddItemToExistingTypicalInGraphical(index3, typicalsDataList[26]);
     }
 
+    [When("the estimator add items without bends to existing typical")]
+    public void WhenTheEstimatorAddItemsWithoutBendsToExistingTypical()
+    {
+      List<int> index1 = new List<int> { 1 };
+      _typicalsHelper.AddItemToExistingTypicalInGraphical(index1, typicalsDataList[26]);
+    }
+
     [Then(@"typical details should be updated in audit trail grid after adding items to existing typical")]
     public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItemsToExistingTypical()
     {
@@ -565,6 +594,14 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _projectHelper.DeleteAllProjects();
     }
+
+    [Then("typical details should be updated in audit trail grid after adding items to existing typical in split window")]
+    public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItemsToExistingTypicalInSplitWindow()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[35], 0, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
+    }
+
 
     [Then("items added to typicals should not be displayed in Audit Trail grid")]
     public void ThenItemsAddedToTypicalsShouldNotBeDisplayedInAuditTrailGrid()
@@ -641,5 +678,26 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[34], 0, typicalGraphical: true);
       _projectHelper.DeleteAllProjects();
     }
+
+    [Then("area workbreakdown values and the total labor hours in final pricing should be updated")]
+    public void ThenAreaWorkbreakdownValuesAndTheTotalLaborHoursInFinalPricingShouldBeUpdated()
+    {
+      _breakdownFactoringHelper.VerifyUpdatedValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[7]);
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _finalPricingPage.IsDownloadEstimateButtonVisible();
+      _finalPricingHelper.LaborCalculations(finalPricing[12]);
+    }
+
+    [Then("area workbreakdown values and the total labor hours in final pricing should be updated after deleting work breakdown")]
+    public void ThenAreaWorkbreakdownValuesAndTheTotalLaborHoursInFinalPricingShouldBeUpdatedAfterDeletingWorkBreakdown()
+    {
+      _breakdownFactoringHelper.VerifyUpdatedValuesAfterDeletingAreaBreakdown(wbsAreaTag, closeoutDataList[8]);
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _finalPricingPage.IsDownloadEstimateButtonVisible();
+      _finalPricingHelper.LaborCalculations(finalPricing[13]);
+    }
+
   }
 }
