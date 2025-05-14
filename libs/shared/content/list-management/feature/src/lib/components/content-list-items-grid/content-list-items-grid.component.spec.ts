@@ -159,6 +159,7 @@ describe('ContentListItemsGridComponent', () => {
         deleteRow: jest.fn(),
         getRowIndexByKey: jest.fn(),
         getVisibleRows: jest.fn(),
+        selectRows: jest.fn()
       }),
     } as DxDataGridComponent;
   }
@@ -1252,17 +1253,11 @@ describe('ContentListItemsGridComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
-      const mockDxGrid = {
-        instance: {
-          selectRows: jest.fn(),
-        },
-      };
-
       initializeComponent(false, {
         isReorderingEnabled: signal(true),
       });
 
-      component.mepGrid = { dxGrid: mockDxGrid } as any;
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
       // Act
       const rowMoved = {
@@ -1278,19 +1273,11 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     it('should select the moved row', () => {
-      const mockDxGridInstance = {
-        selectRows: jest.fn(),
-      };
-
-      initializeComponent(false, {
+      initializeComponent(true, {
         isReorderingEnabled: signal(true),
       });
 
-      component.mepGrid = {
-        dxGrid: {
-          instance: mockDxGridInstance,
-        },
-      } as any;
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
       // Act
       const rowMoved = {
@@ -1299,10 +1286,9 @@ describe('ContentListItemsGridComponent', () => {
         itemToMove: { id: 'A' } as ContentListItem,
       } as RowMove;
       component.onRowMoved(rowMoved);
-      fixture.detectChanges();
 
       // Assert
-      expect(mockDxGridInstance.selectRows).toHaveBeenCalledWith([rowMoved.itemToMove.id], false);
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith([rowMoved.itemToMove.id], false);
     });
   });
 
