@@ -1,23 +1,12 @@
 using ecui_e2e.Helper.Common;
-using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Helper.Projects;
-using ecui_e2e.Helper.SystemLevelTables;
 using ecui_e2e.Pages.Common;
-using ecui_e2e.Pages.CostLibraries;
-using MEP.automation.navigation.Pages;
 using ecui_e2e.Pages.Projects;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using Newtonsoft.Json;
 using OpenQA.Selenium;
-using Shouldly;
-using System;
-using System.Security.Policy;
-using System.Xml;
-using System.Xml.Linq;
 using TechTalk.SpecFlow;
-using TechTalk.SpecFlow.Assist;
 using Xunit;
 
 namespace ecui_e2e.Steps.Projects
