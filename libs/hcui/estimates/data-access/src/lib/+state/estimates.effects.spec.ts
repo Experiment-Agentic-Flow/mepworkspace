@@ -695,7 +695,7 @@ describe('HcuiEstimatesEffects', () => {
       });
     });
 
-    it('should start hub and handle "CopyEstimateWithTakeoffFailed" event', () => {
+    it('should start hub and handle "CopyEstimateWithTakeoffFailure" event', () => {
       const errorMessage: string = 'Copy estimate with takeoff failed';
       const createResult = { success: false, errorMessage: errorMessage };
       const userId = 'userId';
@@ -705,7 +705,7 @@ describe('HcuiEstimatesEffects', () => {
           .fn()
           .mockName('hub.on')
           .mockImplementation((eventName) => {
-            if (eventName === 'CopyEstimateWithTakeoffFailed') {
+            if (eventName === 'CopyEstimateWithTakeoffFailure') {
               return of(createResult);
             } else {
               return EMPTY;
@@ -735,7 +735,7 @@ describe('HcuiEstimatesEffects', () => {
 
       expect(hcuiEstimatesEffect.listenToCreateEstimateEvents$).toBeObservable(
         hot('(ab|)', {
-          a: HcuiEstimateActions.copyEstimateWithTakeoffFailed({
+          a: HcuiEstimateActions.copyEstimateWithTakeoffFailure({
             createEstimateInformation: { success: false, errorMessage: errorMessage },
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -868,7 +868,7 @@ describe('HcuiEstimatesEffects', () => {
     [
       {
         copyEstimateWithTakeoff: true,
-        expectedResult: HcuiEstimateActions.copyEstimateWithTakeoffFailed({
+        expectedResult: HcuiEstimateActions.copyEstimateWithTakeoffFailure({
           createEstimateInformation: { success: false, errorMessage: 'Copy estimate failed' },
         }),
       },
@@ -1052,7 +1052,7 @@ describe('HcuiEstimatesEffects', () => {
       expect(hcuiEstimateDataService.copyEstimateWithTakeoff).toHaveBeenCalledWith(estimateToCreate);
     });
 
-    it('should emit copyEstimateWithTakeoffFailed action when there has been error on copy an estimate', () => {
+    it('should emit copyEstimateWithTakeoffFailure action when there has been error on copy an estimate', () => {
       const estimateToCreate = { transactionId: 'transactionId' } as EstimateToCreate;
       estimatesFacade.estimateToCreate$ = of(estimateToCreate);
       hcuiEstimateDataService.copyEstimateWithTakeoff = jest.fn(() => {
@@ -1064,7 +1064,7 @@ describe('HcuiEstimatesEffects', () => {
         success: false,
         errorMessage: 'Error copying estimate',
       };
-      const output = HcuiEstimateActions.copyEstimateWithTakeoffFailed({ createEstimateInformation });
+      const output = HcuiEstimateActions.copyEstimateWithTakeoffFailure({ createEstimateInformation });
 
       actions$ = of(action);
 
@@ -1126,8 +1126,8 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  describe('copyEstimateWithTakeoffFailed$', () => {
-    it('should dispatch signalrDisconnected and clearEstimateToCreate actions when copyEstimateWithTakeoffFailed is dispatched', () => {
+  describe('copyEstimateWithTakeoffFailure$', () => {
+    it('should dispatch signalrDisconnected and clearEstimateToCreate actions when copyEstimateWithTakeoffFailure is dispatched', () => {
       const userId = 'userId';
       const transactionId = 'transactionId';
       authenticateApi.userId$ = of(userId);
@@ -1152,7 +1152,7 @@ describe('HcuiEstimatesEffects', () => {
         estimate: {} as Estimate,
         errorMessage: 'Create Estimate With Takeoff failed',
       };
-      const action = HcuiEstimateActions.copyEstimateWithTakeoffFailed({ createEstimateInformation });
+      const action = HcuiEstimateActions.copyEstimateWithTakeoffFailure({ createEstimateInformation });
       actions$ = of(action);
 
       const expectedHub = {
@@ -1168,7 +1168,7 @@ describe('HcuiEstimatesEffects', () => {
       const subject = TestBed.inject(HcuiEstimatesEffects);
 
       const emits = [];
-      subject.copyEstimateWithTakeoffFailed$.subscribe((result) => {
+      subject.copyEstimateWithTakeoffFailure$.subscribe((result) => {
         emits.push(result);
       });
 

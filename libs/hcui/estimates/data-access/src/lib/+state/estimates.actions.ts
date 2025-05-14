@@ -21,7 +21,7 @@ export const copyEstimateWithTakeoffSuccess = createAction(
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 
-export const copyEstimateWithTakeoffFailed = createAction(
+export const copyEstimateWithTakeoffFailure = createAction(
   '[Estimates] Copy Estimate With Takeoff Failed',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
