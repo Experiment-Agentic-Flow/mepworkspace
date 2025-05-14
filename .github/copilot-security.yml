@@ -13,6 +13,26 @@ security:
     - pattern: "Implement proper error handling for unauthorized access"
     - pattern: "Use NgRx effects for API interactions with proper error handling"
 
+  # Adding Angular-specific XSS prevention techniques
+  xss_prevention:
+    - pattern: "Use Angular's built-in DOM sanitizer (DomSanitizer) when displaying user-generated content"
+    - pattern: "Avoid using bypassSecurityTrustHtml and other bypass methods without proper sanitization"
+    - pattern: "Never directly insert user input into templates with [innerHTML] without sanitization"
+    - pattern: "Use Angular template binding syntax {{}} which automatically escapes content"
+
+  # Adding CSRF protection patterns
+  csrf_protection:
+    - pattern: "Use HttpClientXsrfModule to enable built-in CSRF protection"
+    - pattern: "Configure custom CSRF token header names in app.module if needed"
+    - pattern: "Verify CSRF tokens are correctly set for all state-changing operations"
+
+  # Adding Route Guards for authentication/authorization
+  route_security:
+    - pattern: "Implement CanActivate guards for routes requiring authentication"
+    - pattern: "Use CanMatch guards for features requiring specific permissions"
+    - pattern: "Check user roles and permissions in route guards before allowing access"
+    - pattern: "Redirect unauthorized users to appropriate error or login pages"
+
 # Patterns to flag as potentially problematic
 alert_patterns:
   - regex: "(['\"])(?:(?=(\\\\?))\2.)*?\1"
@@ -26,6 +46,19 @@ alert_patterns:
   - regex: "password: ['\"](\\S+)['\"]"
     description: "Hardcoded password detected"
     severity: "critical"
+
+  # Additional security patterns to flag
+  - regex: "bypassSecurityTrust\\w+"
+    description: "Security bypass method detected - ensure proper sanitization is applied"
+    severity: "critical"
+
+  - regex: "innerHTML\\s*="
+    description: "Potential XSS vulnerability with innerHTML assignment"
+    severity: "high"
+
+  - regex: "\\.subscribe\\(.*\\)\\s*$"
+    description: "Subscription without proper unsubscribe - potential memory leak"
+    severity: "medium"
 
 # Secure coding practices by file type
 file_patterns:
