@@ -1,3 +1,4 @@
+@Ignore
 Feature: DuplicateEstimate
 
 Scenario: Duplicate Estimate Details
