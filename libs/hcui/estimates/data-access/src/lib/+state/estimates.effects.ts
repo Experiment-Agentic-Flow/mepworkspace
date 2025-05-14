@@ -148,10 +148,10 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             })
           );
         const onCopyEstimateWithTakeoffError$ = hub
-          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CopyEstimateWithTakeoffFailed')
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CopyEstimateWithTakeoffFailure')
           .pipe(
             map((createResult) => {
-              return HcuiEstimateActions.copyEstimateWithTakeoffFailed({
+              return HcuiEstimateActions.copyEstimateWithTakeoffFailure({
                 createEstimateInformation: createResult,
               });
             })
@@ -268,7 +268,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(this.estimatesFacade.estimateToCreate$),
       map(([status, estimateToCreate]) => {
         return estimateToCreate.withTakeoff
-          ? HcuiEstimateActions.copyEstimateWithTakeoffFailed({
+          ? HcuiEstimateActions.copyEstimateWithTakeoffFailure({
               createEstimateInformation: { success: false, errorMessage: status.error },
             })
           : HcuiEstimateActions.createEstimateByOrchestratorFailed({
@@ -329,7 +329,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           }),
           catchError(() => {
             return of(
-              HcuiEstimateActions.copyEstimateWithTakeoffFailed({
+              HcuiEstimateActions.copyEstimateWithTakeoffFailure({
                 createEstimateInformation: { success: false, errorMessage: 'Error copying estimate' },
               })
             );
@@ -360,9 +360,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  copyEstimateWithTakeoffFailed$ = createEffect(() =>
+  copyEstimateWithTakeoffFailure$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.copyEstimateWithTakeoffFailed),
+      ofType(HcuiEstimateActions.copyEstimateWithTakeoffFailure),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       switchMap(([_, userId, estimateToCreate]) => {
         const hub = {
