@@ -52,7 +52,6 @@ describe('CompareDrawingsListGridConfig', () => {
       expect(gridConfig.options.columns[index].dataField).toEqual(dataField);
     });
   });
-
   it('should set customCellTemplate for name column with DrawingFullNameCellTemplateComponent', () => {
     const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);
     const nameColumn = gridConfig.options.columns.find(col => col.dataField === 'name');
@@ -60,7 +59,6 @@ describe('CompareDrawingsListGridConfig', () => {
     expect(nameColumn.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
     expect(nameColumn.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
   });
-
   describe('getGridOptions', () => {
     it('should  return the grid options', () => {
       const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);

@@ -14,6 +14,7 @@ import { HasAnnotationsCellTemplateComponent } from './components/templates/has-
 import { ScalesWithoutDropdownCellTemplateComponent } from './components/templates/scales-without-dropdown-cell-template/scales-without-dropdown-cell-template.component';
 import { ShowHidePreviousVersionsCellTemplateComponent } from './components/templates/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
 import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail-cell-template/thumbnail-cell-template.component';
+import { DrawingFullNamePipe } from './pipes/drawing-full-name.pipe';
 
 @NgModule({
   imports: [
@@ -31,6 +32,7 @@ import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail
       },
     }),
     SharedUserInterfaceMepSpinnerModule,
+    DrawingFullNamePipe,
   ],
   declarations: [
     ThumbnailCellTemplateComponent,
@@ -47,6 +49,7 @@ import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail
     ScalesWithoutDropdownCellTemplateComponent,
     ShowHidePreviousVersionsCellTemplateComponent,
     DownloadPreviousVersionCellTemplateComponent,
+    DrawingFullNamePipe,
   ],
 })
 export class SharedDrawingsUiModule {}
