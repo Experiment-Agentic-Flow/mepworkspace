@@ -1275,7 +1275,34 @@ describe('ContentListItemsGridComponent', () => {
 
       // Assert
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(rowMoved.itemToMove.id, 'B', 'C');
-      expect(mockDxGrid.instance.selectRows).toHaveBeenCalledWith(['A'], false);
+    });
+
+    it('should select the moved row', () => {
+      const mockDxGridInstance = {
+        selectRows: jest.fn(),
+      };
+
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockDxGridInstance,
+        },
+      } as any;
+
+      // Act
+      const rowMoved = {
+        lowerBoundKey: 'B',
+        upperBoundKey: 'C',
+        itemToMove: { id: 'A' } as ContentListItem,
+      } as RowMove;
+      component.onRowMoved(rowMoved);
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockDxGridInstance.selectRows).toHaveBeenCalledWith([rowMoved.itemToMove.id], false);
     });
   });
 
