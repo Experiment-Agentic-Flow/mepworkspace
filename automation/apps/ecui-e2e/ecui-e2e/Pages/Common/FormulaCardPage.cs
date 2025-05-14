@@ -22,7 +22,6 @@ namespace ecui_e2e.Pages.Common
 
     #region // Methods
 
-    public void ClickFormulaUnitComboInput() => ActionsHelper.Click(_byFormulaUnitComboInput);
 
     public void DefineTheFormula(string formulaDefinition)
     {
