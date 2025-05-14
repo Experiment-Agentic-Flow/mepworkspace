@@ -189,7 +189,7 @@ export const broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = create
 
 export const broadcastUpdateTakeoffByScaleChange = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change',
-  props<{ scale: Scale; drawingId: string; scaleMultiplier: number }>()
+  props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
 );
 
 export const SplitWindowBroadcastActions = {

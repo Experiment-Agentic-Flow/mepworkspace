@@ -204,11 +204,11 @@ describe('DrawingsApiService', () => {
     it('should call editDrawingScale on the drawings facade and updateAnnotationsScale from annotationsApi if scale and the active drawing are truthy', () => {
       const subject = TestBed.inject(DrawingsApiService);
       const scale = (<any>{ id: 'scale1234', scaleType: ScaleType.Custom }) as Scale;
-        const drawing = (<any>{
-          id: 'drawing5678',
-          scaleId: '91011',
-          scale: { scaleType: ScaleType.Custom },
-        }) as Drawing;
+      const drawing = (<any>{
+        id: 'drawing5678',
+        scaleId: '91011',
+        scale: { scaleType: ScaleType.Custom },
+      }) as Drawing;
 
       subject.setScaleOnDrawing(scale, drawing, 2);
 
@@ -218,8 +218,8 @@ describe('DrawingsApiService', () => {
 
     it('should not call updateAnnotationsScale from annotationsApi if scaleType is "NoScale" ', () => {
       const subject = TestBed.inject(DrawingsApiService);
-      const scale = <any>{ id: 'scale1234', scaleType: ScaleType.NoScale } as Scale;
-      const drawing = <any>{ id: 'drawing5678', scaleId: '91011', scale: { scaleType: ScaleType.Custom } } as Drawing; 
+      const scale = (<any>{ id: 'scale1234', scaleType: ScaleType.NoScale }) as Scale;
+      const drawing = (<any>{ id: 'drawing5678', scaleId: '91011', scale: { scaleType: ScaleType.Custom } }) as Drawing;
 
       subject.setScaleOnDrawing(scale, drawing, 2);
 
@@ -420,16 +420,17 @@ describe('DrawingsApiService', () => {
   describe('requestScaleChange', () => {
     it('should emit a scale change request', () => {
       const subject = TestBed.inject(DrawingsApiService);
-      const scale = <any>{ scale: 1, drawingId: 'testDrawingId' } as Scale;
-      const drawing = <any>{ id: 'testDrawingId', scale } as Drawing;
+      const scale = (<any>{ scale: 1, drawingId: 'testDrawingId' }) as Scale;
+      const drawing = (<any>{ id: 'testDrawingId', scale }) as Drawing;
       const scaleMultiplier = 1;
+      const estimateId = 'testEstimateId';
 
       const scaleChangeRequestedSpy = jest.spyOn((subject as any).scaleChangeRequestedSubject, 'next');
 
-      subject.requestScaleChange(scale, drawing, scaleMultiplier);
+      subject.requestScaleChange(estimateId, scale, drawing, scaleMultiplier);
 
       expect(scaleChangeRequestedSpy).toHaveBeenCalledWith({
-        changeScaleRequest: { scale, drawing, scaleMultiplier },
+        changeScaleRequest: { estimateId, scale, drawing, scaleMultiplier },
       });
     });
   });

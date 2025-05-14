@@ -8,7 +8,12 @@ import {
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { ActionType, AnnotationGroup, AnnotationGroupType, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupType,
+  SnackbarNames,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -118,7 +123,9 @@ describe('SplitWindowDrawingComponent', () => {
     });
 
     drawingsApi = MockService(DrawingsApi, {
-      scaleChangeRequested$: new Subject<({ changeScaleRequest: { scale: Scale, drawing: Drawing, scaleMultiplier: number } })>(),
+      scaleChangeRequested$: new Subject<{
+        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
+      }>(),
       setScaleOnDrawing: jest.fn(),
     });
 
@@ -832,7 +839,7 @@ describe('SplitWindowDrawingComponent', () => {
             countedCount: quantities1.countedCount,
             countedLength: quantities1.countedLength,
           },
-          actionType
+          actionType,
         ]);
         expect(calls[1]).toEqual([
           [],
@@ -841,7 +848,7 @@ describe('SplitWindowDrawingComponent', () => {
             countedCount: quantities2.countedCount,
             countedLength: quantities2.countedLength,
           },
-          actionType
+          actionType,
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
@@ -1135,14 +1142,15 @@ describe('SplitWindowDrawingComponent', () => {
 
       const scaleChangeRequestData = {
         changeScaleRequest: {
+          estimateId: 'estimateId',
           scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
           drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
           scaleMultiplier: 2,
-        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+        },
       };
 
       const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
+        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
       }>;
 
       jest.spyOn(splitWindowDrawingFacade, 'updateTakeoffByScaleChange');
@@ -1152,11 +1160,13 @@ describe('SplitWindowDrawingComponent', () => {
       scaleChangeRequested$.next(scaleChangeRequestData);
 
       expect(splitWindowDrawingFacade.updateTakeoffByScaleChange).toHaveBeenCalledWith(
+        scaleChangeRequestData.changeScaleRequest.estimateId,
         scaleChangeRequestData.changeScaleRequest.scale,
         scaleChangeRequestData.changeScaleRequest.drawing.id,
         scaleChangeRequestData.changeScaleRequest.scaleMultiplier
       );
     });
+
     it('should call setScaleOnDrawing() method method from drawingsApi when TruEst_DEV_ScaleChange is false', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
@@ -1167,14 +1177,15 @@ describe('SplitWindowDrawingComponent', () => {
 
       const scaleChangeRequestData = {
         changeScaleRequest: {
+          estimateId: 'estimateId',
           scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
           drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
           scaleMultiplier: 2,
-        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+        },
       };
 
       const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
+        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
       }>;
 
       initComponent();
@@ -1182,6 +1193,7 @@ describe('SplitWindowDrawingComponent', () => {
       scaleChangeRequested$.next(scaleChangeRequestData);
 
       expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
+        scaleChangeRequestData.changeScaleRequest.estimateId,
         scaleChangeRequestData.changeScaleRequest.scale,
         scaleChangeRequestData.changeScaleRequest.drawing,
         scaleChangeRequestData.changeScaleRequest.scaleMultiplier

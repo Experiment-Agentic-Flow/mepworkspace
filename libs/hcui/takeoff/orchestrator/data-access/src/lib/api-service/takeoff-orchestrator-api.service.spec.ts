@@ -92,10 +92,12 @@ describe('TakeoffOrchestratorApiService', () => {
       const newScale = <Scale>{
         id: 'scaleId',
       };
+      const estimateId = 'estimateId';
 
-      takeoffOrchestratorApi.updateTakeoffByScaleChange(newScale, drawingId, scaleMultiplierRatio);
+      takeoffOrchestratorApi.updateTakeoffByScaleChange(estimateId, newScale, drawingId, scaleMultiplierRatio);
 
       expect(takeoffOrchestratorFacadeStub.updateTakeoffByScaleChange).toHaveBeenCalledWith({
+        estimateId,
         newScale,
         drawingId,
         scaleMultiplierRatio,

@@ -386,7 +386,7 @@ describe('CalibrateDrawingPaneComponent', () => {
             } as PendingCalibration);
 
             createComponent();
-            
+
             component.onCalibrateComplete();
 
             expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
