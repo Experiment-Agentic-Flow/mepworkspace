@@ -1,7 +1,6 @@
 import { Component, computed, effect, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { defaultKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -21,7 +20,7 @@ import { filter, Subject, take, takeUntil } from 'rxjs';
   selector: 'mep-calibrate-scale',
   templateUrl: './calibrate-scale.component.html',
   styleUrls: ['./calibrate-scale.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
   readonly paneForm = this.formBuilder.group({
@@ -43,6 +42,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
   knownLength = defaultKnownLength;
   isMetric = defaultKnownLength.uom.isMetric;
   titleText: string;
+  selectedEstimateId: string = null;
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly pendingWorkspaceCalibration$ = this.sharedGraphicalTakeoffFacade.getPendingCalibration$;
@@ -54,7 +54,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private translocoService: TranslocoService,
-    private annotationsFacade: AnnotationsFacade,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     effect(() => {
@@ -82,6 +81,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
 
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
+      this.selectedEstimateId = selectedEstimate.id;
       this.knownLength = {
         ...this.knownLength,
         uom: this.getUnitOfMeasureForKnownLength(this.isMetric),
@@ -167,7 +167,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
   private applyCalculatedScaleToActiveDrawing(calculatedScale: Scale) {
     this.drawingsApi.saveCalibratedDrawingScale(calculatedScale);
     let scaleMultiplier = this.calculateScaleMultiplierRatio(calculatedScale, this.currentScale);
-    this.drawingsApi.requestScaleChange(calculatedScale, this.activeDrawing, scaleMultiplier);
+    this.drawingsApi.requestScaleChange(this.selectedEstimateId, calculatedScale, this.activeDrawing, scaleMultiplier);
   }
 
   private generateScaleName(calibratedScale: Scale) {

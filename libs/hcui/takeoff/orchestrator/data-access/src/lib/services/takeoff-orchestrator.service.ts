@@ -101,6 +101,7 @@ export class TakeoffOrchestratorService {
 
   updateTakeoffByScaleChange(
     updateByScaleChange: {
+      estimateId: string;
       newScale: Scale;
       drawingId: string;
       scaleMultiplierRatio: number;
