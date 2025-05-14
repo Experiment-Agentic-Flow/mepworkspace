@@ -56,7 +56,7 @@ export class ScaleSelectComponent {
     const selectedScale = this.scalesDataSource().find((item) => item.id === newScale.id);
     const previousValue = activeDrawings.find((x) => x.id === drawingId).scale;
 
-    this.drawingsFacade.scaleChangeRequested(
+    this.drawingsFacade.changeScale(
       selectedScale,
       activeDrawings.find((drawing) => drawing.id == drawingId),
       this.calculateScaleMultiplierRatio(selectedScale, previousValue)

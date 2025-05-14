@@ -5,10 +5,9 @@ import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model'
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsDataAccessConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DrawingsFacade,
-  DrawingsTakeoffOrchestratorSignalRFacade,
   VersionDrawingsFacade,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
@@ -100,7 +99,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   showConvertedDrawingsProgress = false;
   drawingConversionResults: ConvertedDrawingStatus[] = [];
   drawingRecentlyFailedConversionResults: ConvertedDrawingStatus[] = [];
-  transactionId: string = Guid.create().toString();
 
   addDrawingsMode: AddDrawingsMode;
   enableTrimbleConnectProjects$: Observable<boolean> = this.config.enableTrimbleConnectProjects$;
@@ -169,9 +167,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private featureFlagsApi: FeatureFlagsApi,
     private readonly projectsApi: ProjectsApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private drawingsTakeoffOrchestratorSignalRFacade: DrawingsTakeoffOrchestratorSignalRFacade,
-    private drawingsDataAccessConfigService: DrawingsDataAccessConfigService,
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
@@ -363,13 +359,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         this.showConvertedDrawingsProgress = totalDrawingsToConvert > 0;
       });
 
-    if (this.drawingsDataAccessConfigService.onOrchestratorScaleChangeRequest()) {
-      this.drawingsTakeoffOrchestratorSignalRFacade.createTakeoffHubConnection(
-        this.selectedEstimateId,
-        this.userId,
-        this.transactionId
-      );
-    }
+    this.drawingsFacade.drawingsPageInitialized(this.selectedEstimateId);
   }
 
   get selectedDrawingIds(): string[] {
@@ -805,13 +795,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    if (this.drawingsDataAccessConfigService.onOrchestratorScaleChangeRequest()) {
-      this.drawingsTakeoffOrchestratorSignalRFacade.disconnectTakeoffHub(
-        this.selectedEstimateId,
-        this.userId,
-        this.transactionId
-      );
-    }
+    this.drawingsFacade.drawingsPageDestroyed(this.selectedEstimateId);
     this.drawingsFacade.resetTotalDrawingsToConvert();
   }
 

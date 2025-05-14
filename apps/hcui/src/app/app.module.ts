@@ -180,7 +180,7 @@ import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { StoreModule } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
@@ -266,8 +266,9 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
-import { provideDrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/api';
+import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
 import { HcuiAppDrawingsEffects } from './+state/drawings/hcui-drawings-effects';
+import { hcuiScaleChangeRequested } from './+state/drawings/hcui-drawings-actions';
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
@@ -448,9 +449,12 @@ import { HcuiAppDrawingsEffects } from './+state/drawings/hcui-drawings-effects'
       useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-    provideDrawingsDataAccessConfig(() => {
+    provideDrawingsConfig(() => {
+      const store = inject(Store);
       return {
-        feature_onOrchestratorScaleChangeRequest: signal(true),
+        handleChangeScale: (scale, drawingId, multiplier) => {
+          store.dispatch(hcuiScaleChangeRequested({ newScale: scale, drawingId: drawingId, scaleMultiplier: multiplier }));
+        },
       };
     }),
   ],
