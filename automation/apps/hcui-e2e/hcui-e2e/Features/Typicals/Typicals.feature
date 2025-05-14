@@ -256,7 +256,7 @@ Scenario: Verify adding work breakdown factor for typical items in closeout
   | regionIndustry |
   | USPro          |
 
-Scenario: Verify deleting work breakdown factor for typical items in closeout 
+Scenario: Verify deleting breakdown for typical items in closeout 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a typical with library items in an estimate
   And the estimator adds area breakdown in closeout breakdown factoring page

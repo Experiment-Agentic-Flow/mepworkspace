@@ -99,11 +99,11 @@ namespace hcui_e2e.Pages.Closeout
     public string ReturnWorkBreakdownGlobalAdjHours() => ActionsHelper.ReturnText(_byWorkBreakdownGlobalAdjHours);
     public string ReturnTotalWorkBreakdownHours() => ActionsHelper.ReturnText(_byTotalWorkBreakdownHours);
     public void WaitUntilWorkBreakdownContentIsVisible() => ActionsHelper.IsElementVisible(_byAreaBreakdownContent);
-    public void EnterWorkBreakdownFactor(string drawingFactor)
+    public void EnterWorkBreakdownFactor(string workBreakdownFactor)
     {
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byFactor);
-      ActionsHelper.SendKeys(_byWorkBreakdownFactorTextBox, drawingFactor + Keys.Enter);
+      ActionsHelper.SendKeys(_byWorkBreakdownFactorTextBox, workBreakdownFactor + Keys.Enter);
     }
 
     #endregion methods

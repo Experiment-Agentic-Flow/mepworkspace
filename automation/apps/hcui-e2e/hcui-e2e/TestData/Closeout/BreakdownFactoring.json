@@ -79,7 +79,7 @@
     "TotalLaborHours": "83.148",
     "ProjectTotal": "$37,252.92"
   },
-  // [7] Edit Work Breakdown Factor
+  // [7] Verify area workbreakdown values after editing work breakdown factor
   {
     "Breakdown": "Area 1",
     "InitialHours": "20.448",
@@ -93,18 +93,13 @@
     "TotalLaborHours": "40.896",
     "ProjectTotal": "$1,046.08"
   },
-  // [8] Delete  Work Breakdown Factor
+  // [8] Verify area workbreakdown values after deleting breakdown
   {
     "Breakdown": "Area 1",
-    "InitialHours": "20.448",
-    "WorkBreakdownFactor": "2.000",
-    "WorkBreakdownAdjHours": "+20.448",
-    "GlobalAdjHoursInWorkBreakdown": "0.000",
-    "TotalWorkBreakdownHours": "40.896",
     "UnfactoredLaborHours": "20.448",
-    "TotalLaborFactor": "2.000",
-    "TotalLaborHoursFactoringFooter": "40.896",
-    "TotalLaborHours": "40.896",
+    "TotalLaborFactor": "1.000",
+    "TotalLaborHoursFactoringFooter": "20.448",
+    "TotalLaborHours": "20.448",
     "ProjectTotal": "$1,046.08"
   }
 

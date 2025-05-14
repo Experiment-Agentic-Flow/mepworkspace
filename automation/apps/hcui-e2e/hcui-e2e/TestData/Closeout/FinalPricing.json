@@ -113,7 +113,7 @@
     "OverheadInFooter": "0.03",
     "MarkupInFooter": "0.04"
   },
-  // 12 Labor Calculation
+  // 12 Verify labor calculation after editing work breakdown factor
   {
     "LaborSubTotal": "$0.00",
     "LaborTotal": "$0.00",
@@ -121,6 +121,16 @@
     "BreakdownFactoringTotalCost": "$0.00",
     "IndirectLaborTotalCost": "$0.00",
     "TotalLaborHours": "40.896",
+    "ProjectTotal": "$1,046.08"
+  },
+  // 13 Verify labor calculation after deleting breakdown
+  {
+    "LaborSubTotal": "$0.00",
+    "LaborTotal": "$0.00",
+    "DirectLaborTotalCost": "$0.00",
+    "BreakdownFactoringTotalCost": "$0.00",
+    "IndirectLaborTotalCost": "$0.00",
+    "TotalLaborHours": "20.448",
     "ProjectTotal": "$1,046.08"
   }
 ]
