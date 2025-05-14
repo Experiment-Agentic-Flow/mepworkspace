@@ -1,3 +1,4 @@
+using Dynamitey.Internal.Optimization;
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
@@ -14,15 +15,24 @@ namespace hcui_e2e.Pages.Estimates
 
     private By _byAllEstimatesMenu = By.Id("menuAllEstimates");
     private By _byCancelDeleteButton = By.Id("modalCancel");
+    private By _byCancelEditButton = By.Id("btnCancelNewEstimate");
     private By _byCreateEstimateButton = By.Id("createEstimate");
     private By _byCreateEstimateFromProjectsPage = By.Id("createEstimateFromProjectsPage");
     private By _byCreateFromEstimateDropDown = By.Id("copyEstimate");
     private By _byDeleteEstimate = By.Id("deleteEstimate");
+    private By _byDuplicateEstimate = By.Id("copyEstimateTakeoff");
     private By _byEditButton = By.Id("editEstimate");
     private By _byEstimateId = By.CssSelector("[data-test-field='estimateid']");
     private By _byEstimateName = By.CssSelector("[data-test-field='name']");
     private By _byEstimatesMenu = By.CssSelector("#left-sidebar #menuEstimates");
     private By _byEstimateStatus = By.CssSelector("[data-test-field='status']");
+    private By _byEstimateNameEditDialog = By.Id("estimateName");
+    private By _byEstimateIdEditDialog = By.Id("estimateId");
+    private By _byEstimateIndustryEditDialog = By.CssSelector("#industry .ng-value");
+    private By _byEstimateLaborUnitsEditDialog = By.CssSelector("#laborUnits div.estimate-laborUnits-select");
+    private By _byEstimateStatusEditDialog = By.CssSelector("#estimateStatus .ng-value-label");
+    private By _byEstimateSubmitDateTimeEditDialog = By.CssSelector("#submitDate input.dx-texteditor-input");
+    private By _byProjectNameEditDialog = By.CssSelector("#estimateProjects .ng-value-label");
     private By _byFilterEstimatesTextbox = By.CssSelector(".dx-texteditor-input");
     private By _byNoEstimatesTextDisplayed = By.Id("noItemsMessage");
     private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
@@ -49,6 +59,8 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickCancelDeleteButton() => ActionsHelper.Click(_byCancelDeleteButton);
 
+    public void ClickCancelEditButton() => ActionsHelper.Click(_byCancelEditButton);
+
     public void ClickCreateEstimateButton() => ActionsHelper.Click(_byCreateEstimateButton);
 
     public void ClickCreateEstimateButtonFromProjectPage() => ActionsHelper.Click(_byCreateEstimateFromProjectsPage);
@@ -56,6 +68,8 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickCreateFromEstimateDropDown() => ActionsHelper.Click(_byCreateFromEstimateDropDown);
 
     public void ClickDeleteEstimateButton() => ActionsHelper.Click(_byDeleteEstimate);
+
+    public void ClickDuplicateEstimateButton() => ActionsHelper.Click(_byDuplicateEstimate);
 
     public void ClickEditEstimateButton() => ActionsHelper.Click(_byEditButton);
 
@@ -111,6 +125,20 @@ namespace hcui_e2e.Pages.Estimates
 
     public string ReturnTextForEstimateSubmitDateTime(int index) => ActionsHelper.ReturnText(_byEstimateSubmitDateTime, index: index);
 
+    public string ReturnTextForEstimateNameFromEditDialog() => ActionsHelper.ReturnAttributeValue(_byEstimateNameEditDialog, "value");
+
+    public string ReturnTextForEstimateIdFromEditDialog() => ActionsHelper.ReturnAttributeValue(_byEstimateIdEditDialog, "value");
+
+    public string ReturnTextForEstimateStatusFromEditDialog() => ActionsHelper.ReturnText(_byEstimateStatusEditDialog);
+    
+    public string ReturnTextForEstimateIndustryFromEditDialog() => ActionsHelper.ReturnText(_byEstimateIndustryEditDialog);
+    
+    public string ReturnTextForEstimateLaborUnitsFromEditDialog() => ActionsHelper.ReturnText(_byEstimateLaborUnitsEditDialog);
+    
+    public string ReturnTextForEstimateSubmitDateTimeFromEditDialog() => ActionsHelper.ReturnAttributeValue(_byEstimateSubmitDateTimeEditDialog, "value");
+   
+    public string ReturnTextForProjectNameFromEditDialog() => ActionsHelper.ReturnText(_byProjectNameEditDialog);
+    
     public void WaitUntilCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
 
     public void WaitUntilEstimateNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimateName);
