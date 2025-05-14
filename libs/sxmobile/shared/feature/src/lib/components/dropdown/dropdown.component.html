@@ -1,7 +1,0 @@
-<mep-button class="button-container" [buttonText]="buttonText" [iconClass]="iconClass" (click)="toggleDropdown()" [isToggleBtn]="true" [active]="isOpen">
-</mep-button>
-<div class="dropdown-body-container" *ngIf="isOpen">
-    <span class="dropdown-list-text" *ngFor="let item of items" (click)="selectItem(item)" [ngClass]="{'selected': item === selectedItem}">
-        {{ item[displayText] }}
-    </span>
-</div>
