@@ -1,5 +1,9 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+form {
+  height: 0; // allows overlap with link takeoff component, see https://jira.trimble.tools/browse/HON-28528?focusedCommentId=10821133
+}
+
 #adderElevationPanel {
   position: relative;
   min-width: 160px;

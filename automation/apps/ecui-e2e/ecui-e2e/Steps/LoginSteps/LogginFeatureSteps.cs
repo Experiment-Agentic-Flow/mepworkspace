@@ -13,7 +13,7 @@ namespace ecui_e2e.Steps.LoginSteps
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
     private NavigationHelper _navigationHelper;
-    public LogginFeatureSteps(WebDriverManager webDriverManager, ProjectHelper projectHelper, WaitHelper wait,NavigationHelper navigationHelper)
+    public LogginFeatureSteps(WebDriverManager webDriverManager, ProjectHelper projectHelper, WaitHelper wait, NavigationHelper navigationHelper)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = wait;
