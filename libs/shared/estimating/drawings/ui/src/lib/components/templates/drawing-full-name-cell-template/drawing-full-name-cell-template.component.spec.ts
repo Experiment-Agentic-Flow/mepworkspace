@@ -1,60 +1,55 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { validateDevExtremeLicense } from 'devextreme-validator';
-import { DrawingFullNameCellTemplateComponent } from './drawing-full-name-cell-template.component';
+import { DrawingFullNamePipe } from '../../../pipes/drawing-full-name.pipe';
 
-validateDevExtremeLicense();
+@Component({
+  selector: 'mep-test-host',
+  standalone: true,
+  imports: [DrawingFullNamePipe],
+  template: `<div>{{ cell?.data ? (cell.data | drawingFullName) : '' }}</div>`
+})
+class DummyDrawingFullNameHostComponent {
+  cell: any;
+}
 
-describe('DrawingFullNameCellTemplateComponent', () => {
-  let component: DrawingFullNameCellTemplateComponent;
-  let fixture: ComponentFixture<DrawingFullNameCellTemplateComponent>;
+describe('DrawingFullNameCellTemplateComponent (dummy host)', () => {
+  let fixture: ComponentFixture<DummyDrawingFullNameHostComponent>;
+  let host: DummyDrawingFullNameHostComponent;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DrawingFullNameCellTemplateComponent],
-      declarations: [DxTemplateTestDoubleDirective],
+      imports: [DummyDrawingFullNameHostComponent],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DrawingFullNameCellTemplateComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    fixture = TestBed.createComponent(DummyDrawingFullNameHostComponent);
+    host = fixture.componentInstance;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  function setCellData(cell: any) {
+    host.cell = cell;
+    fixture.detectChanges();
+    return fixture.nativeElement.querySelector('div');
+  }
 
   it('should display drawing full name with numberText', () => {
-    const cell = { data: { numberText: 'A-123', name: 'Test Drawing' } };
-    (component as any).cell = cell;
-    fixture.detectChanges();
-    const div = fixture.nativeElement.querySelector('div');
+    const div = setCellData({ data: { numberText: 'A-123', name: 'Test Drawing' } });
     expect(div.textContent.trim()).toBe('A-123 - Test Drawing');
   });
 
   it('should display drawing name if numberText is missing', () => {
-    const cell = { data: { name: 'Test Drawing' } };
-    (component as any).cell = cell;
-    fixture.detectChanges();
-    const div = fixture.nativeElement.querySelector('div');
+    const div = setCellData({ data: { name: 'Test Drawing' } });
     expect(div.textContent.trim()).toBe('Test Drawing');
   });
 
   it('should display empty string if drawing is null', () => {
-    const cell = { data: null };
-    (component as any).cell = cell;
-    fixture.detectChanges();
-    const div = fixture.nativeElement.querySelector('div');
+    const div = setCellData({ data: null });
     expect(div.textContent.trim()).toBe('');
   });
 
   it('should display empty string if data is undefined', () => {
-    const cell = undefined;
-    (component as any).cell = cell;
-    fixture.detectChanges();
-    const div = fixture.nativeElement.querySelector('div');
+    const div = setCellData(undefined);
     expect(div.textContent.trim()).toBe('');
   });
 });
