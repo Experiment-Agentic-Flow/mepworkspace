@@ -18,12 +18,12 @@ import { StateService } from '../../application-services/state.service';
       multi: true,
     },
   ],
-  standalone: false
+  standalone: false,
 })
 export class AdderElevationPaneComponent {
   @ViewChild(DxNumberBoxComponent) adderElevationNumberInput: DxNumberBoxComponent;
 
-  readonly adderElevationMode = computed(() => this.stateService.canvasSettings().verticalLength);
+  readonly isAdder = computed(() => this.stateService.canvasSettings().verticalLength === verticalLength.adder);
   readonly adderOrElevationValue = this.sharedGraphicalTakeoffApi.adderOrElevationValue;
   readonly verticalLengthEnabled = this.sharedGraphicalTakeoffApi.verticalLengthEnabled;
 
@@ -60,10 +60,7 @@ export class AdderElevationPaneComponent {
 
   private createAdderElevationForm() {
     const validators = [Validators.required, Validators.minLength(1), Validators.max(9999)];
-    if (this.adderElevationMode() === verticalLength.adder) {
-      validators.push(Validators.min(0.01)); // ensure non-zero positive values
-    }
-    if (this.adderElevationMode() === verticalLength.elevation) {
+    if (!this.isAdder()) {
       validators.push(Validators.min(-9999));
     }
 
@@ -77,7 +74,13 @@ export class AdderElevationPaneComponent {
   }
 
   onValueChanged(e) {
-    this.adderElevationControl.setValue(e.value);
+    if (this.isAdder()) {
+      if (e.value < 0) {
+        this.adderElevationControl.setValue(Math.abs(e.value));
+      }
+
+      this.onSubmit();
+    }
   }
 
   onFocusIn(e) {

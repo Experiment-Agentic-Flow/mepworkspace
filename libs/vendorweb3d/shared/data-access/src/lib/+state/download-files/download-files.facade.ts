@@ -12,7 +12,6 @@ export class Vendorweb3dDownloadFilesFacade {
   downloadHistoryList$ = this.store.select(downloadFilesQuery.getDownloadHistoryList);
   downloadFiles$ = this.store.select(downloadFilesQuery.getDownloadFiles);
   downloadCSV$ = this.store.select(downloadFilesQuery.getDownloadCSV);
-  reportFittingIssueProductInfo$ = this.store.select(downloadFilesQuery.getReportFittingIssueProductInfo);
 
   constructor(
     protected store: Store<fromDownloadFiles.DownloadFilesPartialState>,
@@ -55,13 +54,5 @@ export class Vendorweb3dDownloadFilesFacade {
 
   clearDownloadCSV(): void {
     this.store.dispatch(DownloadFilesActions.clearDownloadCSV());
-  }
-
-  reportFittingIssueProductInfo(productId: number, fileType: string): void {
-    this.store.dispatch(DownloadFilesActions.reportFittingIssueProductInfo({ productId, fileType }));
-  }
-
-  reportFittingIssue(formData: FormData): void {
-    this.store.dispatch(DownloadFilesActions.reportFittingIssue({ formData }));
   }
 }

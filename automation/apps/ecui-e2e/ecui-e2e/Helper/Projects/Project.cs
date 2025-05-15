@@ -5,7 +5,6 @@ namespace ecui_e2e.Helper.Projects
     public string Name { get; set; }
     public string ImageName { get; set; }
     public string Code { get; set; }
-    //public string AddedMember { get; set; }
     public string Owner { get; set; }
     public string ProjectType { get; set; }
 

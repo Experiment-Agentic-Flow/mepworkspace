@@ -52,12 +52,3 @@ export const MOCK_DOWNLOAD_FILES: DownloadFile[] = [
     ],
   },
 ];
-
-export const REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE = {
-  productId: null,
-  fileType: null,
-};
-
-export const REPORT_FITTING_ISSUE_EMPTY_STATE = {
-  success: null,
-};

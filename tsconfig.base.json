@@ -65,6 +65,7 @@
       "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [
         "libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"
       ],
+      "@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing": ["libs/ecui/shared/keyquantitytypes/data-access/src/index.spec.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/feature": ["libs/ecui/shared/keyquantitytypes/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/labor-equip-databases/data-access": [
         "libs/ecui/shared/labor-equip-databases/data-access/src/index.ts"
@@ -774,6 +775,7 @@
       "@hcworkspace/vendorweb3d/shared/tokens": ["libs/vendorweb3d/shared/tokens.ts"],
       "@hcworkspace/vendorweb3d/support/feature": ["libs/vendorweb3d/support/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/support/model": ["libs/vendorweb3d/support/model/src/index.ts"],
+      "@hcworkspace/quick-adds-assistant/uploads/tokens": ["libs/quick-adds-assistant/uploads/tokens.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],

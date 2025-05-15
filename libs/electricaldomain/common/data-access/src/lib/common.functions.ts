@@ -477,7 +477,7 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
 }
 
 //Temporary solution
-export function convertRegulationToRegAuth (regulation: Regulation | null | undefined): RegulatoryAuthority {
+export function convertRegulationToRegAuth(regulation: Regulation | null | undefined): RegulatoryAuthority {
 
   const reg = regulation ?? DefaultRegulation;
   switch (reg) {
@@ -497,7 +497,10 @@ export function convertRegulationToRegAuth (regulation: Regulation | null | unde
       return RegulatoryAuthority.NEN2020;
     case Regulation.Vde:
       return RegulatoryAuthority.VDE;
-      
+    case Regulation.UkAmendment3:
+      return RegulatoryAuthority.UKAMD3;
+    case Regulation.Vde2023:
+      return RegulatoryAuthority.VDE2023;
   }
 
   return RegulatoryAuthority.UKAMD2;
