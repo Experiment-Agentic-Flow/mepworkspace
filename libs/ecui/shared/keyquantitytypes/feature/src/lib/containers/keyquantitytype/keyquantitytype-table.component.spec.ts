@@ -29,7 +29,7 @@ import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { KeyQuantityTypeDto, KeyQuantityType} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { KeyQuantityTypeRow } from '../../editing-keyquantitytype-row';
-import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 
 describe('KeyQuantityTypeTableComponent', () => {
   let component: KeyQuantityTypeTableComponent;

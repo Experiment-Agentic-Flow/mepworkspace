@@ -4,6 +4,7 @@ import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estima
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { of, Subject } from 'rxjs';
 import { catchError, filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
@@ -12,7 +13,7 @@ import { ROUTE_PATHS } from '../app.constants';
   selector: 'mep-set-job',
   templateUrl: './set-job.component.html',
   styleUrls: ['./set-job.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SetJobComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
@@ -23,6 +24,7 @@ export class SetJobComponent implements OnInit, OnDestroy {
     private estimateDataService: EstimateDataService,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
+    private logger: Logger,
     private router: Router
   ) {}
 
@@ -45,7 +47,7 @@ export class SetJobComponent implements OnInit, OnDestroy {
         .getEstimateForUsersCustomers(id)
         .pipe(
           catchError(() => {
-            console.error(`Failed to get estimate ${id}`);
+            this.logger.error(`Failed to get estimate ${id}`);
             return of(null as EstimateWithCustomerId);
           })
         )

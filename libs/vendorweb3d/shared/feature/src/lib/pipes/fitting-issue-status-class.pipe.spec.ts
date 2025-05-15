@@ -1,0 +1,41 @@
+import { FittingIssueStatusClassPipe } from './fitting-issue-status-class.pipe';
+
+describe('FittingIssueStatusClassPipe', () => {
+  let pipe: FittingIssueStatusClassPipe;
+
+  beforeEach(() => {
+    pipe = new FittingIssueStatusClassPipe();
+  });
+
+  it('should create an instance', () => {
+    expect(pipe).toBeTruthy();
+  });
+  
+  it('should return "submitted" for status "Submitted"', () => {
+    expect(pipe.transform('Submitted')).toBe('submitted');
+  });
+
+  it('should return "under-review" for status "UnderReview"', () => {
+    expect(pipe.transform('UnderReview')).toBe('under-review');
+  });
+
+  it('should return "complete" for status "Complete"', () => {
+    expect(pipe.transform('Complete')).toBe('complete');
+  });
+
+  it('should return "denied" for status "Denied"', () => {
+    expect(pipe.transform('Denied')).toBe('denied');
+  });
+
+  it('should return null for an unknown status', () => {
+    expect(pipe.transform('Unknown')).toBeNull();
+  });
+
+  it('should return null for empty string', () => {
+    expect(pipe.transform('')).toBeNull();
+  });
+
+  it('should return null for null input', () => {
+    expect(pipe.transform(null)).toBeNull();
+  });
+});

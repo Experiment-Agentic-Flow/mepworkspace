@@ -6,6 +6,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject, throwError } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
@@ -117,11 +118,10 @@ describe('SetJobComponent', () => {
 
     it('should navigate to error page if getting the job throws an error', () => {
       (estimateDataService.getEstimateForUsersCustomers as jest.Mock).mockReturnValue(throwError(null));
-      jest.spyOn(console, 'error');
 
       initComponent();
 
-      expect(console.error).toHaveBeenCalledWith('Failed to get estimate test-job-id');
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Failed to get estimate test-job-id');
       expect(estimatesFacade.setNextEstimate).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB_ERROR}`], { replaceUrl: true });
     });

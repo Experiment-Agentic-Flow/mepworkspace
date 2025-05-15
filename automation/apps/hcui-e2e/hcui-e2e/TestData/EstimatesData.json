@@ -3,6 +3,7 @@
   {
     "EstimateName": "Estimate Name",
     "EstimateId": "Estimate ID",
+    "Industry": "Electrical",
     "LaborUnits": "Trimble Labor/Labor 1",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",

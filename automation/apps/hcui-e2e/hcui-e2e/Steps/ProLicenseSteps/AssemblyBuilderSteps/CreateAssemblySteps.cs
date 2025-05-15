@@ -154,18 +154,15 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
       _assemblyAssertHelper.AssemblyBuilderPageOpened();
     }
 
-    [Given(@"the estimator creates multiple Assemblies in the folder")]
+    [Given(@"the estimator creates multiple Assemblies in the Assembly Library")]
     public void GivenTheEstimatorCreatesMultipleAssembliesInTheFolder()
     {
       _commonHelper.SelectMenuFromMyContent("Assembly Library");
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _assembliesHelper.CreateFolder(_assemblyData[0].assemblyNameHCUI + "1", 0);
       _assemblyBuilderHelper.CreateAnAssembly(_assemblyData[0].assemblyNameHCUI + "1-FirstAssembly", _assemblyData[1].itemName);
-      _favoritesHelper.CreateList(_assemblyData[0].assemblyNameHCUI + "2", toastMessageDataList[3]);
-      _assembliesHelper.AddAssembly(0);
-      _assemblyBuilderHelper.CreateAnAssembly(_assemblyData[0].assemblyNameHCUI + "2-FirstAssembly", _assemblyData[1].itemName);
       _assembliesPage.ClickCreateAssembly();
-      _assemblyBuilderHelper.CreateAnAssembly(_assemblyData[0].assemblyNameHCUI + "2-SecondAssembly", _assemblyData[1].itemName);
+      _assemblyBuilderHelper.CreateAnAssembly(_assemblyData[0].assemblyNameHCUI + "1-SecondAssembly", _assemblyData[1].itemName);
     }
   }
 }
