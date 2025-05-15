@@ -1,7 +1,7 @@
-<div class="grid-container">
-  <p class="files-count">
-    {{ uploads.length }}
-    <ng-container [ngPlural]="uploads.length">
+<div class="grid-container" [class.hidden]="!totalResultCount">
+  <p *ngIf="totalResultCount" class="files-count">
+    {{ totalResultCount }}
+    <ng-container [ngPlural]="totalResultCount.toString()">
       <ng-template ngPluralCase="=1">file</ng-template>
       <ng-template ngPluralCase="other">files</ng-template>
     </ng-container>
@@ -10,13 +10,14 @@
     <dx-data-grid
       #dataGrid
       id="product-grid-container"
-      [dataSource]="uploads"
-      [height]="600"
-      keyExpr="id"
+      [dataSource]="dataSource"
+      [height]="'78vh'"
       [showBorders]="false"
+      [remoteOperations]="{ paging: true }"
       [columnAutoWidth]="true"
-      [paging]="{ pageSize: 10 }"
+      [paging]="{ pageSize: 15 }"
     >
+      <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
       <dxo-scrolling
         [useNative]="false"
         [scrollByContent]="true"
