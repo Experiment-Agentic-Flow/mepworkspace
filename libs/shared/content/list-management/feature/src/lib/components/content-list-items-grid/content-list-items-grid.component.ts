@@ -172,6 +172,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   onRowMoved(e: RowMove) {
     this.contentListItemFacade.moveListItem(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
+    this.mepGrid.dxGrid.instance.selectRows([e.itemToMove.id], false);
   }
 
   private configureGridOptions() {
