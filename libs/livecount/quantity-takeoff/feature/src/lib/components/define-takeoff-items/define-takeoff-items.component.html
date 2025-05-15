@@ -27,9 +27,21 @@
       <div class="define-takeoff-items-content">
         <p class="description" [innerHTML]="t('description')"></p>
         <div class="model-field">
-          <h3>{{ selectedModelName }}</h3>
-
-          <dx-tag-box valueExpr="id" displayExpr="name"> </dx-tag-box>
+          <h3>{{ selectedModelInfo.name }}</h3>
+          <dx-tag-box [dataSource]="getActiveProperties()?.activeProperties" valueExpr="id" displayExpr="propertyName"
+            [value]="selectedProperties" itemTemplate="propertyListDropdown" tagTemplate="tag">
+            <div *dxTemplate="let selectedProperty of 'tag'">
+              <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName">
+              </mep-chip>
+            </div>
+          
+            <div class="property-name" *dxTemplate="let item of 'propertyListDropdown'">
+              <span>{{ item.propertyName }}</span>
+              <span *ngIf="item.pSetName" class="setname-style hover-only">
+                {{ item.pSetName }}
+              </span>
+            </div>
+          </dx-tag-box>
         </div>
       </div>
       <div class="define-takeoff-items-footer">

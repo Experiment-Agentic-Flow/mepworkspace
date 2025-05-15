@@ -48,6 +48,7 @@ import { TakeoffElementGridComponent } from './components/takeoff-item-grid/quan
 import { CustomCellTemplateComponent } from './components/takeoff-item-grid/templates/custom-cell-template/custom-cell-template.component';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { DefineTakeoffItemsComponent } from './components/define-takeoff-items/define-takeoff-items.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -97,7 +98,8 @@ export const takeoffRoutes: Route[] = [
     SharedUserInterfaceMepDynamicFormModule,
     QuantityTakeoffUiModule,
     QuantityTakeoffDataAccessModule,
-    SharedEstimatingGraphicalTakeoffMainFeatureModule
+    SharedEstimatingGraphicalTakeoffMainFeatureModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations: [
     TakeoffManagerOverviewComponent,
