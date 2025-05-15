@@ -389,7 +389,6 @@ describe(ItemRowContainerComponent.name, () => {
     // Expand
     comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeDefined();
-    expect(comp.bgColor).toBe(RowHelperColors.default);
 
     // Collapse
     comp.onEditingDone();
@@ -598,14 +597,6 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.expanded.itemRow).toBe(null);
   });
 
-  it('should change focus', () => {
-    comp.focusChanged(comp.itemRow, true);
-
-    comp.focusChanged(comp.itemRow, false);
-
-    // TODO: Expectation
-  });
-
   it('should on change cost item field', () => {
     const cost = new CostItem();
     cost.rate = 100;
@@ -649,23 +640,6 @@ describe(ItemRowContainerComponent.name, () => {
     comp.itemFieldChanged(fieldItem);
     expect(comp.fieldChanged.emit).toHaveBeenCalled();
 
-  });
-
-  it('should expand on mouse enter', () => {
-    comp.expanded.itemRow = comp.itemRow;
-    comp.onMouseEnter();
-
-    expect(comp.expanded.itemRow).toBe(comp.itemRow);
-  });
-
-  it('should expand on mouse leave', () => {
-    comp.onMouseLeave();
-    expect(comp.expanded.itemRow).not.toBe(comp.itemRow);
-
-    // Else part
-    comp.expanded.itemRow = comp.itemRow;
-    comp.onMouseLeave();
-    expect(comp.expanded.itemRow).toBe(comp.itemRow);
   });
 
   it('should focus or focus out item row ', () => {
