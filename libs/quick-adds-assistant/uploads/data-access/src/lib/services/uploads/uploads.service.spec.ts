@@ -6,7 +6,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/quick-adds-assistant/uploads/toke
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { QuickAddsAssistantUploadsDataAccessModule } from '../../quick-adds-assistant-uploads-data-access.module';
 
-describe('HomePageService', () => {
+describe('UploadsService', () => {
   let uploadsService: UploadsService;
   let httpTestingController: HttpTestingController;
   const baseUri = 'https://cloud.dev.api.trimblecloud.com';
@@ -91,5 +91,84 @@ describe('HomePageService', () => {
       const req = httpTestingController.expectOne(`${baseUri}/fileUploads`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
+  });
+
+  describe('uploadFileToBlob', () => {
+    it('should call fetch with correct arguments and succeed', async () => {
+      const file = new File(['test content'], 'test.txt', { type: 'text/plain' });
+      const sasUrl = 'https://blob.test.com/sas-url';
+
+      (window as any).fetch = jest.fn().mockResolvedValue({ ok: true });
+
+      await expect(uploadsService.uploadFileToBlob(file, sasUrl)).resolves.toBeUndefined();
+
+      expect(fetch).toHaveBeenCalledWith(sasUrl, {
+        method: 'PUT',
+        headers: {
+          'x-ms-blob-type': 'BlockBlob',
+          'Content-Type': 'text/plain',
+        },
+        body: file,
+      });
+    });
+
+    it('should throw an error if fetch response is not ok', async () => {
+      const file = new File(['test content'], 'test.txt', { type: 'text/plain' });
+      const sasUrl = 'https://blob.test.com/sas-url';
+
+      (window as any).fetch = jest.fn().mockResolvedValue({ ok: false });
+
+      await expect(uploadsService.uploadFileToBlob(file, sasUrl)).rejects.toThrow('Upload failed');
+    });
+  });
+
+  it('should trigger download for the given file', async () => {
+    const blobMock = new Blob(['content'], { type: 'text/plain' });
+    const blobUrlMock = 'blob:http://example.com/fake-url';
+    const fileUrl = 'https://blob.test.com/file';
+    const fileName = 'test.txt';
+
+    // Ensure createObjectURL and revokeObjectURL exist
+    if (!window.URL.createObjectURL) {
+      Object.defineProperty(window.URL, 'createObjectURL', {
+        writable: true,
+        value: jest.fn(),
+      });
+    }
+
+    if (!window.URL.revokeObjectURL) {
+      Object.defineProperty(window.URL, 'revokeObjectURL', {
+        writable: true,
+        value: jest.fn(),
+      });
+    }
+
+    const createObjectURLSpy = jest.spyOn(window.URL, 'createObjectURL').mockReturnValue(blobUrlMock);
+
+    const revokeObjectURLSpy = jest.spyOn(window.URL, 'revokeObjectURL').mockImplementation();
+
+    const clickSpy = jest.fn();
+
+    const anchorMock = {
+      href: '',
+      download: '',
+      click: clickSpy,
+    };
+
+    jest.spyOn(document, 'createElement').mockReturnValue(anchorMock as unknown as HTMLAnchorElement);
+
+    // Mock fetch to resolve with a response containing the blob
+    (window.fetch as jest.Mock) = jest.fn().mockResolvedValue({
+      blob: jest.fn().mockResolvedValue(blobMock),
+    });
+
+    await uploadsService.downloadFile(fileUrl, fileName);
+
+    expect(fetch).toHaveBeenCalledWith(fileUrl);
+    expect(createObjectURLSpy).toHaveBeenCalledWith(blobMock);
+    expect(anchorMock.href).toBe(blobUrlMock);
+    expect(anchorMock.download).toBe(fileName);
+    expect(clickSpy).toHaveBeenCalled();
+    expect(revokeObjectURLSpy).toHaveBeenCalledWith(blobUrlMock);
   });
 });

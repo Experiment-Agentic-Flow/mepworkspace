@@ -1,17 +1,38 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject } from 'rxjs';
+import { of, ReplaySubject, throwError } from 'rxjs';
 import { QuickAddsAssistantUploadsEffects } from './uploads.effects';
 import { QuickAddsAssistantUploadsFacade } from './uploads.facade';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import * as UploadsActions from './uploads.actions';
 import { initialState, UPLOADS_FEATURE_KEY } from './uploads.reducer';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { UploadsService } from '../services/uploads/uploads.service';
 
 describe('HomePageEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: QuickAddsAssistantUploadsEffects;
   let store: MockStore;
+  let uploadsService: UploadsService;
+  const mockedUploadsData = {
+    items: [
+      {
+        id: 1,
+        fileName: 'test.csv',
+        uploadedAt: null,
+        status: 'Failed',
+        statusDetail: 'test',
+        downloadUrl: 'test',
+      },
+    ],
+
+    itemCount: 100,
+    totalPages: 2,
+    totalItems: 100,
+    pageNumber: 1,
+    pageSize: 50,
+    loading: false,
+  };
 
   beforeEach(() => {
     const quickAddsAssistantUploadsFacadeStub = {};
@@ -21,11 +42,18 @@ describe('HomePageEffects', () => {
 
     actions$ = new ReplaySubject(1);
 
+    const uploadsServiceStub: Partial<UploadsService> = {
+      getUploads: jest.fn().mockReturnValue(of({})),
+      uploadCSVFile: jest.fn().mockReturnValue(of({})),
+      uploadFileToBlob: jest.fn().mockReturnValue(of({})),
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         QuickAddsAssistantUploadsEffects,
         { provide: QuickAddsAssistantUploadsFacade, useFactory: () => quickAddsAssistantUploadsFacadeStub },
+        { provide: UploadsService, useFactory: () => uploadsServiceStub },
         { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
         provideMockStore({
@@ -40,6 +68,7 @@ describe('HomePageEffects', () => {
     });
 
     effects = TestBed.inject(QuickAddsAssistantUploadsEffects);
+    uploadsService = TestBed.inject(UploadsService);
     store = TestBed.inject(MockStore);
   });
 
@@ -80,85 +109,105 @@ describe('HomePageEffects', () => {
     });
   });
 
-  describe('loadProducts$', () => {
-    it('should fetch all products for the user and dispatch loadProductsSuccess', () => {
-      jest.spyOn(service, 'getItems').mockReturnValue(of(PRODUCTS_PAGINATED_OBJECT));
-      let result;
-      effects.loadProducts$.subscribe((action) => (result = action));
+  describe('loadUploads$', () => {
+    it('should fetch all uploads for the user and dispatch loadUploadsSuccess', () => {
+      jest.spyOn(uploadsService, 'getUploads').mockReturnValue(of(mockedUploadsData));
+      let result = null;
+      effects.loadUploads$.subscribe((action) => (result = action));
 
       actions$.next(
-        SearchActions.loadProducts({
-          mode: SearchLoadTypes.New,
-          searchWords: MOCK_SEARCH_KEY,
-          pageSize: MOCK_RECORD_COUNT,
-          pageNumber: MOCK_START_INDEX,
-          filters: [],
+        UploadsActions.loadUploads({
+          pageSize: 2,
+          pageNumber: 2,
         })
       );
-      expect(service.getItems).toHaveBeenCalledTimes(1);
+      expect(uploadsService.getUploads).toHaveBeenCalledTimes(1);
       expect(result).toEqual(
-        SearchActions.loadProductsSuccess({
-          products: PRODUCTS_PAGINATED_OBJECT,
-          mode: SearchLoadTypes.New,
-          filters: {
-            categories: [],
-            manufacturers: [],
-            materials: [],
-            installTypes: [],
-            productTypes: [],
-          },
+        UploadsActions.loadUploadsSuccess({
+          uploads: mockedUploadsData,
         })
       );
     });
 
-    it('should dispatch loadProductsFailure action when error is thrown from getTree on the service ', () => {
-      jest.spyOn(service, 'getItems').mockReturnValue(throwError('error'));
-      let result;
-      effects.loadProducts$.subscribe((action) => (result = action));
+    it('should dispatch loadUploadsFailure action when error is thrown', () => {
+      let result = null;
+      const error = new Error('error');
+      const props = { productId: 'test' };
+
+      jest.spyOn(uploadsService, 'getUploads').mockReturnValue(throwError(() => error));
+
+      effects.loadUploads$.subscribe((action) => (result = action));
 
       actions$.next(
-        SearchActions.loadProducts({
-          mode: SearchLoadTypes.New,
-          searchWords: MOCK_SEARCH_KEY,
-          pageSize: MOCK_RECORD_COUNT,
-          pageNumber: MOCK_START_INDEX,
-          filters: [],
+        UploadsActions.loadUploads({
+          pageSize: 2,
+          pageNumber: 2,
         })
       );
 
-      expect(service.getItems).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadProductsFailure({ errorMessage: 'error' }));
+      expect(uploadsService.getUploads).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(UploadsActions.loadUploadsFailure({ errorMessage: error }));
+    });
+  });
+
+  describe('uploadCSVFile$', () => {
+    it('should fetch all uploads for the user and dispatch uploadCSVFileSuccess', () => {
+      const uploadUrl = 'test.csv';
+      const file = new File(['content'], 'test.csv', { type: 'text/csv' });
+      jest.spyOn(uploadsService, 'uploadCSVFile').mockReturnValue(of({ uploadUrl }));
+
+      let result = null;
+      effects.uploadCSVFile$.subscribe((action) => (result = action));
+
+      actions$.next(
+        UploadsActions.uploadCSVFile({
+          file,
+        })
+      );
+      expect(uploadsService.uploadCSVFile).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        UploadsActions.loadUploads({
+          pageSize: 25,
+          pageNumber: 1,
+        })
+      );
     });
 
-    it('should handle empty products and dispatch loadProductsSuccess', () => {
-      jest.spyOn(service, 'getItems').mockReturnValue(of(PRODUCTS_EMPTY_STATE));
-      let result;
-      effects.loadProducts$.subscribe((action) => (result = action));
+    it('should dispatch uploadCSVFileFailure if uploadCSVFile fails', () => {
+      const file = new File(['content'], 'test.csv', { type: 'text/csv' });
+      const error = new Error('upload failed');
+      jest.spyOn(uploadsService, 'uploadCSVFile').mockReturnValue(throwError(() => error));
 
-      actions$.next(
-        SearchActions.loadProducts({
-          mode: SearchLoadTypes.New,
-          searchWords: MOCK_SEARCH_KEY,
-          pageSize: MOCK_RECORD_COUNT,
-          pageNumber: MOCK_START_INDEX,
-          filters: [],
-        })
-      );
+      let result: any;
+      effects.uploadCSVFile$.subscribe((action) => (result = action));
 
-      expect(service.getItems).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        SearchActions.loadProductsSuccess({
-          products: PRODUCTS_EMPTY_STATE,
-          mode: SearchLoadTypes.New,
-          filters: {
-            categories: [],
-            manufacturers: [],
-            materials: [],
-            installTypes: [],
-            productTypes: [],
-          },
-        })
-      );
+      actions$.next(UploadsActions.uploadCSVFile({ file }));
+
+      expect(result).toEqual(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message }));
+    });
+
+    it('should dispatch uploadCSVFileFailure if uploadFileToBlob fails', (done) => {
+      const file = new File(['content'], 'test.csv', { type: 'text/csv' });
+      const uploadUrl = 'upload-url';
+      const error = new Error('blob upload failed');
+
+      jest.spyOn(uploadsService, 'uploadCSVFile').mockReturnValue(of({ uploadUrl }));
+      jest.spyOn(uploadsService, 'uploadFileToBlob').mockReturnValue(Promise.reject(error));
+
+      const emittedActions: Action[] = [];
+
+      effects.uploadCSVFile$.subscribe({
+        next: (action) => {
+          emittedActions.push(action);
+          if (action.type === '[Uploads]  Upload CSV File Failure') {
+            expect(action).toEqual(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message }));
+            done();
+          }
+        },
+        error: done,
+      });
+
+      actions$.next(UploadsActions.uploadCSVFile({ file }));
     });
   });
 });

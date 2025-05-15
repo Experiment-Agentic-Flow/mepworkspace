@@ -21,4 +21,8 @@ export class QuickAddsAssistantUploadsFacade {
   loadUploads(pageSize: number, pageNumber: number) {
     this.store.dispatch(UploadsActions.loadUploads({ pageSize, pageNumber }));
   }
+
+  clearCSVUploaded(): void {
+    this.store.dispatch(UploadsActions.clearCSVUploaded());
+  }
 }

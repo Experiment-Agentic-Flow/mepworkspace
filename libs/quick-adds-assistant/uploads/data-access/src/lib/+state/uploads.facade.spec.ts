@@ -34,8 +34,20 @@ describe('UploadsFacade', () => {
   });
 
   it('should dispatch uploadCSVFile action', () => {
-    const fileName = 'test';
-    uploadsFacade.uploadCSVFile(fileName);
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadCSVFile({ fileName }));
+    const file = new File(['content'], 'test.csv', { type: 'text/csv' });
+    uploadsFacade.uploadCSVFile(file);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadCSVFile({ file }));
+  });
+
+  it('should dispatch loadUploads action', () => {
+    const pageSize = 1;
+    const pageNumber = 1;
+    uploadsFacade.loadUploads(pageSize, pageNumber);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadUploads({ pageSize, pageNumber }));
+  });
+
+  it('should dispatch clearCSVUploaded action', () => {
+    uploadsFacade.clearCSVUploaded();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearCSVUploaded());
   });
 });
