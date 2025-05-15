@@ -11,6 +11,7 @@ import { signal } from '@angular/core';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
 describe('CompareDrawingsToolbarComponent', () => {
   let component: CompareDrawingsToolbarComponent;
@@ -32,18 +33,26 @@ describe('CompareDrawingsToolbarComponent', () => {
     manualAlignStep1: jest.fn(),
     manualAlignStep2: jest.fn(),
   });
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: {
+            en: {
+              sharedDrawingCompareFeature: {
+                compareDrawingsToolbar: {
+                  versusAbbreviation: 'vs'
+                }
+              }
+            }
+          },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
           },
         }),
         TranslocoLocaleModule,
+        DrawingFullNamePipe
       ],
       declarations: [CompareDrawingsToolbarComponent],
       providers: [
@@ -61,6 +70,59 @@ describe('CompareDrawingsToolbarComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should use drawingFullName pipe in saveOverlayDrawingNamesText div', () => {
+    // Get the DrawingCompareFacade from the test module
+    const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+
+    // Set up drawings with name and numberText
+    const drawingCompareConfig = {
+      originalDrawing: {
+        id: 'id1',
+        name: 'Original Drawing',
+        numberText: 'A-101',
+        imagePath: '',
+        pngPath: 'PNG_Path_Original'
+      } as Drawing,
+      revisedDrawing: {
+        id: 'id2',
+        name: 'Revised Drawing',
+        numberText: 'A-102',
+        imagePath: '',
+        pngPath: 'PNG_Path_Revised'
+      } as Drawing,
+      realignMode: false
+    };
+
+    // Create a new signal with our configuration
+    drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
+
+    // Create a fresh component instance
+    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+    const component = fixture.componentInstance;
+
+    // Make sure manual align mode is explicitly set to false to satisfy the *ngIf condition
+    component.isInManualAlignMode = false;
+
+    // Force change detection to apply our changes
+    fixture.detectChanges();
+
+    // Debugging: Log the HTML to see what's being rendered
+    console.log(fixture.debugElement.nativeElement.innerHTML);
+
+    // Find the div with id saveOverlayDrawingNamesText
+    const saveOverlayDiv = fixture.debugElement.query(By.css('#saveOverlayDrawingNamesText'));
+    expect(saveOverlayDiv).toBeTruthy();
+
+    // Get the rendered text from the drawing name labels
+    const originalDrawingLabel = saveOverlayDiv.children[0];
+    const revisedDrawingLabel = saveOverlayDiv.children[2];
+
+    // Check if the pipe is applied by verifying the output follows the expected format
+    // The pipe should transform to: "{numberText} - {name}"
+    expect(originalDrawingLabel.nativeElement.textContent.trim()).toBe('A-101 - Original Drawing');
+    expect(revisedDrawingLabel.nativeElement.textContent.trim()).toBe('A-102 - Revised Drawing');
   });
 
   describe('onCancel()', () => {
