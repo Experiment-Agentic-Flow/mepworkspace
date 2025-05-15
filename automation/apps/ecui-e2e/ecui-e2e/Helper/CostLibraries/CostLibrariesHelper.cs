@@ -53,20 +53,6 @@ namespace ecui_e2e.Helper.CostLibraries
       this.ClickCreateButtonInTheCLCreationWizard();
     }
 
-    // Opens a user-defined cost library if one already exists; if not, a new cost library is created.
-    public void OpenAUserDefinedCostLibrary()
-    {
-      List<string> libraries = _costLibrariesPage.GetListOfCostLibraries();
-      if (libraries.Count > 1)
-      {
-        ClickCostLibraryCardByIndex(1);
-      }
-      else
-      {
-        this.CreateNewCostLibrary();
-      }
-    }
-
     public void AddAnItem(string itemCode)
     {
       _itemsPage.ClickAddButton();
@@ -76,19 +62,10 @@ namespace ecui_e2e.Helper.CostLibraries
       _snackbarPage.WaitForSnackbarToBeInvisible();
     }
 
-    public void AddAnItemIfThereIsNotOne(string itemCode)
-    {
-      int count = _itemsPage.GetCountOfItemRows();
-      if (count < 1)
-      {
-        AddAnItem(itemCode);
-      }
-    }
-
     public void ClickMemoImageTab()
     {
       _memoImageTab.ClickMemoImageTab();
-      if(_spinnerContainerPage.IsSpinnerVisible())
+      if (_spinnerContainerPage.IsSpinnerVisible())
       {
         _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       }

@@ -303,7 +303,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       input:
-        this.setOverlayName(),
+        this.getOverlayName(),
       existingOverlays$: this.drawingsApi.drawingOverlays$,
     };
   }
