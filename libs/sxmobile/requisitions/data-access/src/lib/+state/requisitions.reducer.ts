@@ -54,7 +54,10 @@ export const requisitionsReducer = createReducer(
       ...state,
       requisitions: {
         ...action.requisitions,
-        items: action.requisitions.items
+        items: [
+          ...(state.requisitions.items || []),
+          ...(action.requisitions.items || [])
+        ]
       },
     };
   }),

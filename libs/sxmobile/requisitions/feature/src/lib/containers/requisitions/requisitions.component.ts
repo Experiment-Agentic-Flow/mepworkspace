@@ -172,10 +172,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
     this.requisitionsFacade.isRequisitionsLoadSuccess$.pipe(take(1), withLatestFrom(this.requisitionsFacade.getRequisitionItems$)).subscribe(([response, requisitionItems]) => {
       this.pageToLoad++;
-      this.requisitionItems = this.requisitionItems ? {
-        ...this.requisitionItems,
-        items: [...this.requisitionItems.items, ...requisitionItems.items],
-      } : requisitionItems;
+      this.requisitionItems = requisitionItems;
 
     })
   }
