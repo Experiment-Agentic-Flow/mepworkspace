@@ -261,12 +261,12 @@ describe('AppComponent', () => {
       expect(schedulePeriodicUpdateChecksSpy).toHaveBeenCalled();
     });
 
-    it('should set active tab id to Submitted if not on requisition route', () => {
+    it('should set active tab id to All if not on requisition route', () => {
       jest.spyOn(component, 'isRequisitionRoute').mockReturnValue(false);
       component.ngOnInit();
       mockRouter.events.next(new NavigationEnd(1, '/requisitions', '/requisitions'));
       fixture.detectChanges();
-      expect(requisitionsFacade.setActiveTabId).toHaveBeenCalledWith(requisitionTabsConst.Submitted.id);
+      expect(requisitionsFacade.setActiveTabId).toHaveBeenCalledWith(requisitionTabsConst.All.id);
     });
 
     it('should run check for update', () => {
