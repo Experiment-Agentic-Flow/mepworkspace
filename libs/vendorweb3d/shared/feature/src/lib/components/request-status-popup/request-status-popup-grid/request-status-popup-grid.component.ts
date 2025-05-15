@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
-import { DxDataGridComponent } from 'devextreme-angular';
+import { DxDataGridComponent, DxDateRangeBoxComponent } from 'devextreme-angular';
 import { DatePipe } from '@angular/common';
 import { ContentReadyEvent } from 'devextreme/ui/data_grid';
 import { ValueChangedEvent } from 'devextreme/ui/date_range_box';
@@ -16,6 +16,7 @@ export class RequestStatusPopupGridComponent implements OnChanges {
   @Input() selectedStatus: string;
   @Input() dataSource: ReportFittingIssues[];
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('dateRangeBox', { static: false }) dateRangeBox: DxDateRangeBoxComponent;
 
   searchQuery: string;
   visibleCount: number;
@@ -23,12 +24,15 @@ export class RequestStatusPopupGridComponent implements OnChanges {
 
   ngOnChanges({ selectedStatus }: SimpleChanges): void {
     if (selectedStatus?.currentValue && this.dataGrid) {
-      this.clearSearchPanel();
-      this.dataGrid.instance.getCombinedFilter();
+      selectedStatus.currentValue = selectedStatus.currentValue.replace(/\s+/g, '');
       this.dataGrid.instance.clearFilter();
+      //  reset date range box value on tab change
+      this.dateRangeBox.instance.reset();
+
+      this.selectedStatus = selectedStatus.currentValue;
       if (selectedStatus.currentValue !== 'All') {
         this.dataGrid.instance.filter([['status', '=', selectedStatus.currentValue]]);
-      }
+      } 
     }
   }
 
@@ -42,13 +46,21 @@ export class RequestStatusPopupGridComponent implements OnChanges {
     if (start && end) {
       // we need to set startDate at the begining of the day and endDate at the end of the day 
       // in order to corectly compare with submissionDate, otherwhise both values will be at the begining of the day
-      const startDate = start.setHours(0, 0, 0, 0);
-      const endDate = end.setHours(23, 59, 59, 999);
+      const startDate = new Date(start);
+      startDate.setHours(0, 0, 0, 0);
+      const endDate = new Date(end);
+      endDate.setHours(23, 59, 59, 999);
 
-      this.dataGrid.instance.filter([['submissionDate', '>=', startDate], 'and'
-      , ['submissionDate', '<=', endDate]]);
+      if(this.selectedStatus !== 'All') {
+        this.dataGrid.instance.filter([
+          ['submissionDate', '>=', startDate], 'and', ['submissionDate', '<=', endDate],
+          ['status', '=', this.selectedStatus]
+        ]);
+      } else {
+        this.dataGrid.instance.filter([['submissionDate', '>=', startDate], 'and', ['submissionDate', '<=', endDate]]);
+      }
     } else {
-      this.dataGrid.instance.clearFilter();
+      this.dataGrid.instance.clearFilter('submissionDate');
     }
   }
 
