@@ -42,7 +42,6 @@ export class SxmobileRequisitionsFacade {
 
   }
 
-
   setActiveTabId(tabId: number) {
     this.store.dispatch(RequisitionsActions.setActiveTabId({ tabId }));
   }

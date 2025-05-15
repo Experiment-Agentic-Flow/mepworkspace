@@ -117,7 +117,7 @@
       </ng-container>
       </ng-template>
       <ng-template #noData>
-        <div class="no-data-text d-flex align-items-center flex-column">
+        <div class="no-data-text d-flex align-items-center flex-column" *ngIf="!showSpinner && !showSmallSpinner">
           <i class="d-inline-block icon icon-clipboard-black"></i>
           <span class="bold-empty-list-text">This list is empty.</span> 
           <br>
