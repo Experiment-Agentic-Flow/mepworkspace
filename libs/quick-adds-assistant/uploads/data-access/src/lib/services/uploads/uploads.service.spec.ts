@@ -9,7 +9,8 @@ import { QuickAddsAssistantUploadsDataAccessModule } from '../../quick-adds-assi
 describe('UploadsService', () => {
   let uploadsService: UploadsService;
   let httpTestingController: HttpTestingController;
-  const baseUri = 'https://cloud.dev.api.trimblecloud.com';
+  // const baseUri = 'https://cloud.dev.api.trimblecloud.com'; Temporary one
+  const baseUri = 'https://dev-content.mepdevelopment.net/quick-adds-assistant/v1';
 
   const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({
@@ -157,7 +158,6 @@ describe('UploadsService', () => {
 
     jest.spyOn(document, 'createElement').mockReturnValue(anchorMock as unknown as HTMLAnchorElement);
 
-    // Mock fetch to resolve with a response containing the blob
     (window.fetch as jest.Mock) = jest.fn().mockResolvedValue({
       blob: jest.fn().mockResolvedValue(blobMock),
     });
