@@ -4,12 +4,12 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { HcuiAppDrawingsEffects } from './hcui-drawings-effects';
-import { hcuiScaleChangeRequested } from './hcui-drawings-actions';
+import { DrawingsEffects } from './drawings.effects';
+import { handleScaleChangeRequested  } from './drawings.actions';
 
 describe('HcuiAppDrawingsEffects', () => {
   let actions$: Observable<any>;
-  let effects: HcuiAppDrawingsEffects;
+  let effects: DrawingsEffects;
   let takeoffOrchestratorApiMock: {
     updateTakeoffByScaleChange: jest.Mock;
     createTakeoffHubConnection: jest.Mock;
@@ -30,7 +30,7 @@ describe('HcuiAppDrawingsEffects', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        HcuiAppDrawingsEffects,
+        DrawingsEffects,
         provideMockActions(() => actions$),
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApiMock },
       ],
@@ -38,14 +38,13 @@ describe('HcuiAppDrawingsEffects', () => {
   });
 
   it('should be created', () => {
-    effects = TestBed.inject(HcuiAppDrawingsEffects);
+    effects = TestBed.inject(DrawingsEffects);
     expect(effects).toBeTruthy();
   });
 
-  describe('hcuiHandleScaleChangeRequested$', () => {
+  describe('handleScaleChangeRequested $', () => {
     it('should call takeoffOrchestratorApi.updateTakeoffByScaleChange and not dispatch', () => {
       scheduler.run(({ hot, flush }) => {
-        const drawingId = 'drawing-123';
         const scaleMultiplier = 2;
 
         const newScale: Scale = {
@@ -63,12 +62,12 @@ describe('HcuiAppDrawingsEffects', () => {
           drawingId: mockDrawingId,
           scaleMultiplier,
         };
-        const inputAction = hcuiScaleChangeRequested(actionPayload);
+        const inputAction = handleScaleChangeRequested (actionPayload);
 
         actions$ = hot('-a', { a: inputAction });
-        effects = TestBed.inject(HcuiAppDrawingsEffects);
+        effects = TestBed.inject(DrawingsEffects);
 
-        const subscription = effects.hcuiHandleScaleChangeRequested$.subscribe();
+        const subscription = effects.handleScaleChangeRequested$.subscribe();
         flush();
 
         expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).toHaveBeenCalledTimes(1);

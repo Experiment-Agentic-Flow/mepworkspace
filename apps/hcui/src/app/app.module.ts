@@ -267,8 +267,7 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
-import { HcuiAppDrawingsEffects } from './+state/drawings/hcui-drawings-effects';
-import { hcuiScaleChangeRequested } from './+state/drawings/hcui-drawings-actions';
+import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access'
 import { FeatureFlags } from '../hcui-flags';
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
@@ -456,9 +455,9 @@ import { FeatureFlags } from '../hcui-flags';
       if (isScaleChangeEnabled) {
         const store = inject(Store);
         return {
-          handleChangeScale: (scale, drawingId, multiplier) => {
+          handleScaleChange: (scale, drawingId, multiplier) => {
             store.dispatch(
-              hcuiScaleChangeRequested({ newScale: scale, drawingId: drawingId, scaleMultiplier: multiplier })
+              handleScaleChangeRequested ({ newScale: scale, drawingId: drawingId, scaleMultiplier: multiplier })
             );
           },
         };
@@ -503,7 +502,7 @@ import { FeatureFlags } from '../hcui-flags';
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
       ProjectsEffects,
-      HcuiAppDrawingsEffects,
+      DrawingsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),

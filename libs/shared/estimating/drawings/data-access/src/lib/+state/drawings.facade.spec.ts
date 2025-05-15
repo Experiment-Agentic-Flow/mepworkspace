@@ -53,7 +53,7 @@ import {
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
-  changeScale,
+  scaleChange,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -1096,8 +1096,8 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('changeScale', () => {
-    it('should dispatch a changeScale action with the provided parameters', () => {
+  describe('scaleChange', () => {
+    it('should dispatch a scaleChange action with the provided parameters', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -1131,10 +1131,10 @@ describe('DrawingsFacade', () => {
         userId: 'user-1',
       } as Drawing;
 
-      subject.changeScale(newScale, mockDrawing, scaleMultiplier);
+      subject.scaleChange(newScale, mockDrawing, scaleMultiplier);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        changeScale({
+        scaleChange({
           newScale,
           drawing: mockDrawing,
           scaleMultiplier,
