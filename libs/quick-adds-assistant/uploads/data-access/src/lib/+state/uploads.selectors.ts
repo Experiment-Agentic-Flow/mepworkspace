@@ -9,11 +9,13 @@ export const getIsCsvUploaded = createSelector(getUploadsState, (state) => state
 export const getLastLoadedAt = createSelector(getUploadsState, (state) => state.lastLoadedAt);
 export const getUploadedFileName = createSelector(getUploadsState, (state) => state.uploadingFileName);
 export const getUploads = createSelector(getUploadsState, (state) => state.uploads);
+export const getReloadUploads = createSelector(getUploadsState, (state) => state.reloadUploads);
 
 export const uploadsQuery = {
   getIsCsvUploading,
   getLastLoadedAt,
   getUploadedFileName,
   getUploads,
-  getIsCsvUploaded
+  getIsCsvUploaded,
+  getReloadUploads,
 };

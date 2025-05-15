@@ -166,10 +166,7 @@ describe('HomePageEffects', () => {
       );
       expect(uploadsService.uploadCSVFile).toHaveBeenCalledTimes(1);
       expect(result).toEqual(
-        UploadsActions.loadUploads({
-          pageSize: 25,
-          pageNumber: 1,
-        })
+        UploadsActions.reloadUploads()
       );
     });
 

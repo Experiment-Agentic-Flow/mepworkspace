@@ -1,6 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { UploadsState } from './uploads.reducer';
 import { PaginatedUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
+
 export const uploadsEffectsInit = createAction('[Uploads] Init');
 export const updateUploadsState = createAction('[Uploads] Update State', props<{ restoredState: UploadsState }>());
 export const resetState = createAction('[Uploads] Reset Uploads State');
@@ -22,3 +23,6 @@ export const loadUploadsSuccess = createAction(
 );
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const loadUploadsFailure = createAction('[Uploads] Load Uploads Failure', props<{ errorMessage: any }>());
+
+export const reloadUploads = createAction('[Uploads] Reload Uploads');
+export const resetReloadUploads = createAction('[Uploads] Reset Reload Uploads');

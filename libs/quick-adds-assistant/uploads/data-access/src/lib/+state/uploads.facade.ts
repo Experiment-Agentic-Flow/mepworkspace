@@ -25,4 +25,12 @@ export class QuickAddsAssistantUploadsFacade {
   clearCSVUploaded(): void {
     this.store.dispatch(UploadsActions.clearCSVUploaded());
   }
+
+  reloadUploads(): void {
+    this.store.dispatch(UploadsActions.reloadUploads());
+  }
+
+  resetReloadUploads(): void {
+    this.store.dispatch(UploadsActions.resetReloadUploads());
+  }
 }
