@@ -43,6 +43,7 @@ import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffContainerComponent } from './components/takeoff-container/takeoff-container.component';
+import { TabbedTakeoffContainerComponent } from './components/tabbed-takeoff-container/tabbed-takeoff-container.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { CountLengthCellTemplateComponent } from './components/templates/count-length-cell-template/count-length-cell-template.component';
@@ -59,6 +60,7 @@ import { TakeoffAuditTrailMasterDetailFactoryComponent } from './components/take
 import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';
 import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeoff-audit-trail-typical-detail-grid/takeoff-audit-trail-typical-detail-grid.component';
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
+import { AngularSplitModule } from 'angular-split';
 
 @NgModule({
   imports: [
@@ -107,7 +109,8 @@ import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interfac
     TypicalDropdownComponent,
     TakeoffDuplicateMultipleItemsComponent,
     WbsTagSelectCellTemplateComponent,
-    MepNoDataPlaceholderComponent
+    MepNoDataPlaceholderComponent,
+    AngularSplitModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -122,6 +125,7 @@ import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interfac
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
+    TabbedTakeoffContainerComponent,
     UnableToEditAssemblyPopup,
     TakeoffAuditTrailMasterDetailFactoryComponent,
     TakeoffAuditTrailAssemblyDetailGridComponent,
@@ -139,6 +143,7 @@ import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interfac
     TakeoffAuditTrailComponent,
     TakeoffReplaceItemComponent,
     TakeoffContainerComponent,
+    TabbedTakeoffContainerComponent,
     EstimateTakeoffComponent,
   ],
 })

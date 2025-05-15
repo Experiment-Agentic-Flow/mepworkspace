@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
@@ -28,6 +28,10 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private transactionId: string = Guid.create().toString();
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
+
+  // Always in split window mode in this component because it's specifically
+  // for the separate window view
+  isSplitWindowMode$ = new BehaviorSubject<boolean>(true);
 
   constructor(
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,

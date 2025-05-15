@@ -17,3 +17,10 @@ export const getTakeoff = createSelector(getCoreTakeoffState, (state: CoreTakeof
     pricing: state.pricing,
   } as ActiveTakeoff;
 });
+
+// Add these selectors if they don't already exist
+
+// Mock implementation - adjust as needed based on the actual state structure
+export const getSelectedEstimate = (state: any) => state.coreTakeoff?.selectedEstimate;
+export const getSelectedDrawing = (state: any) => state.coreTakeoff?.selectedDrawing;
+export const getSelectedEstimateId = (state: any) => state.coreTakeoff?.selectedEstimateId;
