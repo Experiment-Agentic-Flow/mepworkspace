@@ -70,7 +70,24 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
   }
 
   handleCounterChange(quantity: number) {
+    if(quantity < 1) {
+      this.customToastControlService.showToast({
+        message: "Quantity can't be equal to zero",
+        duration: 7000,
+        width: 261,
+        height: 42,
+        customType: CustomToastTypesEnum.CustomError,
+        showCloseButton: true,
+      });
+    } 
+
     this.quickListFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
+  }
+
+  removeItemComment() {
+    if (this.comment?.length || this.productItem?.comment?.length) {
+      this.quickListFacade.removeQuickListItemComment(this.selectedProject?.id, this.productItem);
+    }
   }
 
   removeFromQuickList() {

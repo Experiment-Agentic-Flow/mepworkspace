@@ -82,6 +82,7 @@ const routes: Routes = [
     component: LogoutComponent,
     data: {
       topBarElements: {
+        isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
@@ -167,6 +168,12 @@ const routes: Routes = [
     children: [...projectRoutes],
     canActivate: [canActivateWithValidAuthentication],
     data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -176,6 +183,12 @@ const routes: Routes = [
     children: [...quickListRoutes],
     canActivate: [canActivateWithValidAuthentication],
     data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      },
       headerDropdown: true,
       navigationBar: true,
     },
@@ -186,8 +199,14 @@ const routes: Routes = [
     canActivate: [canActivateWithValidAuthentication],
     pathMatch: 'full',
     data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      },
       navigationBar: true
-    }
+    },
   },
 ];
 
