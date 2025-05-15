@@ -60,12 +60,6 @@ namespace ecui_e2e.Steps.SystemLevelTables
       }
     }
 
-    [When(@"the admin enters the name of the cost type")]
-    public void WhenTheAdminEntersTheNameOfTheCostType()
-    {
-
-    }
-
     [When(@"selects a cost category")]
     public void WhenSelectsACostCategory()
     {

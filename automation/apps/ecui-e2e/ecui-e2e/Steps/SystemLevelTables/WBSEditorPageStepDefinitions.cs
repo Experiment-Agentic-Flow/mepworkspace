@@ -22,12 +22,13 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private RandomGeneratorHelper _randomGeneratorHelper;
     private ScenarioContext _scenarioContext;
     private WBSType _wbsType;
-    //private WorkBreakdown _workBreakdown;
     private WBSEditorPage _wbsEditorPage;
-    private WaitHelper _waitHelper;
     private SnackbarPage _snackbarPage;
 
-    public WBSEditorPageStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, WBSHelper wbsHelper, SystemLevelTablesMenuPage systemLevelTablesMenuPage, RandomGeneratorHelper randomGeneratorHelper, ScenarioContext scenarioContext, WBSType wbsType, WBSEditorPage wbsEditorPage, WaitHelper waitHelper, SnackbarPage snackbarPage, WorkBreakdown workBreakdown)
+    public WBSEditorPageStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager,
+      WBSHelper wbsHelper, SystemLevelTablesMenuPage systemLevelTablesMenuPage, RandomGeneratorHelper randomGeneratorHelper,
+      ScenarioContext scenarioContext, WBSType wbsType, WBSEditorPage wbsEditorPage,
+      SnackbarPage snackbarPage, WorkBreakdown workBreakdown)
     {
       _actionsHelper = actionsHelper;
       _webDriverManager = webDriverManager;
@@ -37,9 +38,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _scenarioContext = scenarioContext;
       _wbsType = wbsType;
       _wbsEditorPage = wbsEditorPage;
-      _waitHelper = waitHelper;
       _snackbarPage = snackbarPage;
-      //_workBreakdown = workBreakdown;
     }
 
     [Given(@"cost libraries page is displayed")]

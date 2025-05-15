@@ -9,7 +9,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public WorkBreakdown WorkBreakdown;
     public WBSEditorPage(WebDriverManager webDriverManager, WorkBreakdown workBreakdown) : base(webDriverManager)
     {
-      this.WorkBreakdown = workBreakdown;
+      
     }
 
     #region // By Locators
