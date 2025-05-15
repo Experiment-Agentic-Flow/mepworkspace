@@ -171,14 +171,6 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _commonHelper.Takeoff(proLicenseAuditTrailData[0], proLicenseAuditTrailData[0].Quantity, true);
     }
 
-    [When(@"the estimator takeoff an assembly library")]
-    public void WhenTheEstimatorTakeoffAnAssemblyLibrary()
-    {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _assembliesHelper.CommonStepsToSearchForAssemblies(proLicenseAuditTrailData[11].Source, proLicenseAuditTrailData[11].SearchString, true);
-      _commonHelper.Takeoff(proLicenseAuditTrailData[11], proLicenseAuditTrailData[11].Quantity, true);
-    }
-
     #endregion When statements
 
     #region Then statements

@@ -74,6 +74,11 @@ describe('PopupControlService', () => {
     service.showReportFittingIssuesPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
+
+    service.switchPopup(true, PopupType.RequestStatus);
+    service.showRequestStatusPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
   });
 
   it('should have initial data value as null', () => {
