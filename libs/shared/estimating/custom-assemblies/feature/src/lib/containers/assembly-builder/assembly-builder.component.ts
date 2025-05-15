@@ -108,7 +108,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         if (assembly) {
           this.isNewAssembly = false;
         }
-        this.assemblyItems = items;
+        this.assemblyItems = items || [];
         this.hasItems = items?.length > 0;
 
         if (this.hasItems) {
@@ -326,9 +326,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   private saveAssembly() {
     if (this.isNewAssembly) {
-      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems);
+      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems, this.assemblyType);
     } else {
-      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory);
+      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
     }
   }
 

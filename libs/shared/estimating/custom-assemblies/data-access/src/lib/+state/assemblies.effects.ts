@@ -256,6 +256,7 @@ export class AssembliesEffects {
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           description: action.name,
           listId: selectedList.id,
+          assemblyType: action.assemblyType
         };
 
         //No item changes -> edit only assembly
@@ -345,6 +346,7 @@ export class AssembliesEffects {
           assemblyCategory: action.assemblyCategory,
           listId: selectedList.id,
           assemblyId: null,
+          assemblyType: action.assemblyType,
         };
         return this.assembliesService.createAssembly(createAssemblyRequest).pipe(
           switchMap((createAssemblyResponse) => {
@@ -354,6 +356,7 @@ export class AssembliesEffects {
               created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified),
               category: createAssemblyRequest.assemblyCategory,
+              assemblyType: createAssemblyRequest.assemblyType,
             };
 
             let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
