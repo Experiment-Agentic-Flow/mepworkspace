@@ -5,9 +5,17 @@ import { UPLOADS_FEATURE_KEY, UploadsState } from './uploads.reducer';
 export const getUploadsState = createFeatureSelector<UploadsState>(UPLOADS_FEATURE_KEY);
 
 export const getIsCsvUploading = createSelector(getUploadsState, (state) => state.isCsvUploading);
+export const getIsCsvUploaded = createSelector(getUploadsState, (state) => state.isCsvUploaded);
 export const getLastLoadedAt = createSelector(getUploadsState, (state) => state.lastLoadedAt);
+export const getUploadedFileName = createSelector(getUploadsState, (state) => state.uploadingFileName);
+export const getUploads = createSelector(getUploadsState, (state) => state.uploads);
+export const getReloadUploads = createSelector(getUploadsState, (state) => state.reloadUploads);
 
 export const uploadsQuery = {
   getIsCsvUploading,
-  getLastLoadedAt
+  getLastLoadedAt,
+  getUploadedFileName,
+  getUploads,
+  getIsCsvUploaded,
+  getReloadUploads,
 };
