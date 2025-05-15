@@ -13,10 +13,10 @@ namespace ecui_e2e.Pages.CostLibraries
     }
     #region // By Locators
     private By _addImage = By.Id("file");
-    private By _byMemoImageTabHeader = By.CssSelector("div[id*='-tab3'][class*='tab-header']");
+    private By _byMemoImageTabHeader = By.CssSelector("[data-test-field='memo-tab']");
     private By _byProductivity = By.CssSelector("[data-test-field='edit-item-cost-conversionByUnit']");
     private By _byRate = By.CssSelector("[data-test-field='edit-item-cost-rate']");
-    private By _byWBSTabHeader = By.CssSelector("div[id*='-tab2'][class*='tab-header']");
+    private By _byWBSTabHeader = By.CssSelector("[data-test-field='wbs-tab']");
     private By _byWbsDivision = By.CssSelector("[data-test-field='Division']");
     private By _byWbsDivisionItem = By.CssSelector(".wbs-droplist-item");
     #endregion // By Locators
