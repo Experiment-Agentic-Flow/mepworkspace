@@ -37,7 +37,8 @@
         linePadding="16px"
         [reselectTab]="isExpanded && item && itemRow?.isNewRow"
         [backgroundColor]="backgroundColor"
-      >        <twn-tab
+      >        
+        <twn-tab
           id="{{id}}-tab1"
           datatestfield="costs-tab"
           tabTitle="{{translate('tabTitleCosts')}}"
@@ -96,7 +97,8 @@
               [innerText]="translate(!allCostsCentersAreUnselected? 'noCost2' : 'noCost2FilteredOut')">
             </twineworkspace-empty-state>
           </ng-template>
-        </twn-tab>        <twn-tab
+        </twn-tab>        
+        <twn-tab
           id="{{id}}-tab2"
           datatestfield="wbs-tab"
           tabTitle="{{translate('tabTitleWbs')}}"
@@ -147,7 +149,8 @@
               </twineworkspace-empty-state>
             </ng-template>
           </ng-template>
-        </twn-tab>        <twn-tab
+        </twn-tab>        
+        <twn-tab
           id="{{id}}-tab3"
           datatestfield="memo-tab"
           tabTitle="{{translate('tabTitleMemo')}}"
