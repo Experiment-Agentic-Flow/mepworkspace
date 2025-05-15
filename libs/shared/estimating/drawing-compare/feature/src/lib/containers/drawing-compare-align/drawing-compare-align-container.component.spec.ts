@@ -37,6 +37,7 @@ import { CompareDrawingsToolbarComponent } from '../../components/compare-drawin
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { DrawingCompareAlignContainerComponent } from './drawing-compare-align-container.component';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -1363,6 +1364,141 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   });
 
   describe('Save Overlay Popup Dialog', () => {
+    // Add new tests for setOverlayName
+    describe('setOverlayName', () => {
+      beforeEach(() => {
+        // Mock the translation service for 'versus' text
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+          if (key === 'sharedAnnotations.drawingCompare.versusAbbreviation') {
+            return 'vs';
+          }
+          return key;
+        });
+      });
+
+      it('should format drawing overlay name correctly', () => {
+        createComponent();
+
+        // Mock the necessary data
+        const originalDrawing: Drawing = {
+          id: 'original-id',
+          name: 'Original Drawing',
+          numberText: 'A-101'
+        } as Drawing;
+
+        const revisedDrawing: Drawing = {
+          id: 'revised-id',
+          name: 'Revised Drawing',
+          numberText: 'A-102'
+        } as Drawing;
+
+        // Mock the drawingCompareConfig method
+        component.drawingCompareConfig = signal({
+          originalDrawing,
+          revisedDrawing
+        });
+
+        // Set versus text directly
+        component.versus = 'vs';
+
+        // Create spy for the original getFullname function
+        const getFullnameSpy = jest.spyOn<any, any>(component, 'setOverlayName');
+
+        // Call the method under test
+        component.onSaveOverlay();
+
+        // Verify the modalParameters was set with the correct input value
+        expect(component.modalParameters.input).toContain('A-101 - Original Drawing');
+        expect(component.modalParameters.input).toContain('vs');
+        expect(component.modalParameters.input).toContain('A-102 - Revised Drawing');
+      });
+
+      it('should handle drawings with no numberText', () => {
+        createComponent();
+
+        // Mock drawings without numberText
+        const originalDrawing: Drawing = {
+          id: 'original-id',
+          name: 'Original Drawing'
+        } as Drawing;
+
+        const revisedDrawing: Drawing = {
+          id: 'revised-id',
+          name: 'Revised Drawing'
+        } as Drawing;
+
+        // Mock the drawingCompareConfig
+        component.drawingCompareConfig = signal({
+          originalDrawing,
+          revisedDrawing
+        });
+
+        // Set versus text directly
+        component.versus = 'vs';
+
+        // Call the method under test
+        component.onSaveOverlay();
+
+        // Verify the modalParameters was set with the correct input value
+        expect(component.modalParameters.input).toContain('Original Drawing');
+        expect(component.modalParameters.input).toContain('vs');
+        expect(component.modalParameters.input).toContain('Revised Drawing');
+      });
+
+      it('should handle mixed drawings (one with numberText, one without)', () => {
+        createComponent();
+
+        // Mock mixed drawings
+        const originalDrawing: Drawing = {
+          id: 'original-id',
+          name: 'Original Drawing',
+          numberText: 'A-101'
+        } as Drawing;
+
+        const revisedDrawing: Drawing = {
+          id: 'revised-id',
+          name: 'Revised Drawing'
+        } as Drawing;
+
+        // Mock the drawingCompareConfig
+        component.drawingCompareConfig = signal({
+          originalDrawing,
+          revisedDrawing
+        });
+
+        // Set versus text directly
+        component.versus = 'vs';
+
+        // Call the method under test
+        component.onSaveOverlay();
+
+        // Verify the modalParameters was set with the correct input value
+        expect(component.modalParameters.input).toContain('A-101 - Original Drawing');
+        expect(component.modalParameters.input).toContain('vs');
+        expect(component.modalParameters.input).toContain('Revised Drawing');
+      });
+
+      it('should handle null or undefined drawings', () => {
+        createComponent();
+
+        // Mock null drawings
+        component.drawingCompareConfig = signal({
+          originalDrawing: null,
+          revisedDrawing: null
+        });
+
+        // Set versus text directly
+        component.versus = 'vs';
+
+        // Call the method under test
+        component.onSaveOverlay();
+
+        // Verify the modalParameters was set with the correct input value
+        expect(component.modalParameters.input).toBe(' vs ');
+      });
+    });
+
     describe('onSaveOverlay', () => {
       it('should set the modal parameters', () => {
         createComponent();
