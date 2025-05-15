@@ -119,7 +119,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
   show3DView: any = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
-  activePropertiesListWithIDs: ActivePropertiesInfo[];
+  activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -168,15 +168,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((activeProperties) => {
         if (activeProperties) {
-          this.activePropertiesList = activeProperties;
-          this.gridConfig.activePropertiesList(this.activePropertiesList);
-          this.activePropertiesListWithIDs = this.activePropertiesList.map((propertyInfo) => {
-            propertyInfo.activeProperties.forEach((property) => {
-              property.id = `${property.propertyName},${property.pSetName}`;
-            });
-            return propertyInfo;
-          });
-        }
+        // Process activeProperties and map to activePropertyDefinitionsWithIds
+        this.activePropertiesList = activeProperties;
+        this.gridConfig.activePropertiesList(this.activePropertiesList);
+        this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
+          ...propertyInfo,
+          activeProperties: propertyInfo.activeProperties.map((property) => ({
+            ...property,
+            id: `${property.propertyName},${property.pSetName}`,
+          })),
+        }));
+      }
       });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(

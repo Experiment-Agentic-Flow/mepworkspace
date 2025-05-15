@@ -17,13 +17,18 @@
   }
 }
 
-::ng-deep .define-takeoff-chip .chip-container {
+::ng-deep .selected-property-chip .chip-container {
   padding: 5px 0px 0px 5px;
 
-  .colored-chip .clear-chip-btn{
-    margin-left: -4px;
-    margin-right: -3px !important;
-    margin-top: -2px !important;
+  .colored-chip {
+    background-color: transparent !important;
+    border-color: #90939F !important;
+
+    .clear-chip-btn {
+      margin-left: -4px;
+      margin-right: -3px !important;
+      margin-top: 1px !important;
+    }
   }
 }
 
@@ -67,9 +72,26 @@
   @include trimble-toolbar-icon-wrapper;
 }
 
-.dx-list-item.dx-state-selected {
-  background-color: #e6f7ff; /* Light blue background */
-  color: #1890ff; /* Blue text color */
-  font-weight: bold; /* Make the text bold */
-  border-left: 4px solid #1890ff; /* Add a blue border on the left */
+.property-name {
+  position: relative;
+
+  .hover-only {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  &:hover .hover-only {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+.setname-style {
+  font-size: 10px;
+  color: black;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: #cbcdd6;
+  padding: 0px 2px;
+  margin-left: 6px;
 }
