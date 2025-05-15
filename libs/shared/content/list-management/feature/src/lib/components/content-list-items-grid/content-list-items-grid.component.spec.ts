@@ -159,6 +159,7 @@ describe('ContentListItemsGridComponent', () => {
         deleteRow: jest.fn(),
         getRowIndexByKey: jest.fn(),
         getVisibleRows: jest.fn(),
+        selectRows: jest.fn()
       }),
     } as DxDataGridComponent;
   }
@@ -452,7 +453,7 @@ describe('ContentListItemsGridComponent', () => {
     it('deactivate item reordering', () => {
       var gridApi = initializeComponent();
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-      
+
       // Act
       const addItemToolbarItem = queryAddToolbarItem();
       addItemToolbarItem.itemClicked('test');
@@ -1256,6 +1257,8 @@ describe('ContentListItemsGridComponent', () => {
         isReorderingEnabled: signal(true),
       });
 
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
       // Act
       const rowMoved = {
         lowerBoundKey: 'B',
@@ -1267,6 +1270,25 @@ describe('ContentListItemsGridComponent', () => {
 
       // Assert
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(rowMoved.itemToMove.id, 'B', 'C');
+    });
+
+    it('should select the moved row', () => {
+      initializeComponent(true, {
+        isReorderingEnabled: signal(true),
+      });
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
+      // Act
+      const rowMoved = {
+        lowerBoundKey: 'B',
+        upperBoundKey: 'C',
+        itemToMove: { id: 'A' } as ContentListItem,
+      } as RowMove;
+      component.onRowMoved(rowMoved);
+
+      // Assert
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith([rowMoved.itemToMove.id], false);
     });
   });
 

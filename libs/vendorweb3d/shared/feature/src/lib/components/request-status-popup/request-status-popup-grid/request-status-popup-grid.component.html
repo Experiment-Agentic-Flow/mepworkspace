@@ -5,12 +5,13 @@
     </div>
     <div class="date-range-container">
       <dx-date-range-box
-        [multiView]="false"
+        #dateRangeBox
         class="date-range"
         startDateLabel="Start Date"
         endDateLabel="End Date"
         labelMode="floating"
-        showClearButton="true"
+        [multiView]="false"
+        [showClearButton]="true"
         (onValueChanged)="dateChanged($event)"
         >
       </dx-date-range-box>
@@ -29,7 +30,7 @@
     >
       <dxo-header-filter [visible]="true"></dxo-header-filter>
       <dxo-search-panel [visible]="true" placeholder="Search"></dxo-search-panel>
-      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="visibleCount >= 12 ? 'always' : 'never'">
+      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" >
       </dxo-scrolling>
       <dxi-column
         [allowEditing]="false"

@@ -19,8 +19,8 @@ describe('FittingIssueStatusIconPipe', () => {
     expect(pipe.transform('UnderReview')).toBe('/assets/images/icons/eye-colored-icon.svg');
   });
 
-  it('should return correct icon for "Completed"', () => {
-    expect(pipe.transform('Completed')).toBe('/assets/images/icons/check-circle-colored-icon.svg');
+  it('should return correct icon for "Complete"', () => {
+    expect(pipe.transform('Complete')).toBe('/assets/images/icons/check-circle-colored-icon.svg');
   });
 
   it('should return correct icon for "Denied"', () => {
