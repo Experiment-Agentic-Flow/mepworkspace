@@ -1,6 +1,6 @@
 # GitHub Copilot Configuration for MEP Workspace
 
-> This guide provides configuration details for GitHub Copilot to better understand our Angular monorepo structure, coding patterns, and standards.
+> Angular monorepo configuration for Mechanical, Electrical, and Plumbing (MEP) solutions
 
 ## Angular Version & Modern Practices
 
@@ -8,18 +8,18 @@
 ![RxJS](https://img.shields.io/badge/RxJS-7.8+-B7178C?style=flat&logo=reactivex&logoColor=white)
 ![NX](https://img.shields.io/badge/NX-20+-143055?style=flat&logo=nx&logoColor=white)
 
-All code must align with **Angular 18+** practices, emphasizing:
+All code must follow **Angular 18+** practices:
 
 | Feature | Implementation Approach |
 |---------|-------------------------|
 | Components | Standalone components by default |
-| State Management | Signal-based for local state |
+| State Management | Signal-based for local state, NgRx for global state |
 | Forms | Fully typed reactive forms with typesafe controls |
-| Reactive Programming | RxJS 7.8+ operators with take-until pattern |
-| Dependency Injection | `inject()` function over constructor injection where suitable |
+| Reactive Programming | RxJS 7.8+ with takeUntilDestroyed pattern |
+| Dependency Injection | `inject()` function over constructor injection where appropriate |
 | Component Inputs | Required inputs for mandatory data |
 | Component Templates | Self-closing tags for components without content |
-| Optimization | Defer blocks for optimized loading |
+| Optimization | Defer blocks for lazy loading |
 | Routing | Lazy loading with standalone component routes |
 
 ## Configuration Structure
@@ -28,46 +28,27 @@ All code must align with **Angular 18+** practices, emphasizing:
 
 | File | Purpose |
 |------|---------|
-| [`instructions/copilot-workspace-context.instructions.md`](instructions/copilot-workspace-context.instructions.md) | Workspace structure, naming conventions, monorepo architecture |
-| [`instructions/copilot-security.instructions.md`](instructions/copilot-security.instructions.md) | Security practices, authentication patterns, XSS prevention |
-| [`instructions/copilot-nx.instructions.md`](instructions/copilot-nx.instructions.md) | NX patterns, generators, project boundaries |
-| [`prompts/copilot-ts.prompt.md`](prompts/copilot-ts.prompt.md) | Code templates for components, services, testing patterns |
+| [`instructions/workspace-context.instructions.md`](instructions/workspace-context.instructions.md) | Monorepo structure, naming conventions |
+| [`instructions/security.instructions.md`](instructions/security.instructions.md) | Security practices, XSS prevention |
+| [`instructions/nx.instructions.md`](instructions/nx.instructions.md) | NX patterns, library structures |
+| [`prompts/snippet-ts.prompt.md`](prompts/snippet-ts.prompt.md) | Code templates and patterns |
 
 ### App & Library-Specific Configurations
 
-- `apps/hcui/.copilotrc`: HCUI application-specific patterns and terminology
-- `libs/hcui/shared/reports/feature/.copilotrc`: Reports feature library configuration
+- `apps/{app-name}/.copilotrc`: Application-specific patterns
+- `libs/{domain}/{feature-name}/{type}/.copilotrc`: Feature library configurations
 
-## Quick Commands Reference
+## Quick Commands
 
 ### Code Generation
 
 | Command | Purpose |
 |---------|---------|
-| `/snippet component` | Generate an Angular component with standard structure |
+| `/snippet component` | Generate an Angular component |
 | `/snippet service` | Create a service with proper DI patterns |
-| `/snippet test` | Generate component tests with testing utilities |
-| `/nx generate` | Access NX code generation commands |
+| `/snippet test` | Generate component test boilerplate |
+| `/npx nx generate` | Access NX code generation commands |
 
-### NX Commands
-
-```bash
-# Library Generation
-npx nx g @nx/angular:lib my-feature --directory=domain/feature --tags=scope:domain,type:feature
-
-# Component Generation
-npx nx g @nx/angular:component my-component --project=domain-feature --standalone
-
-# NgRx Feature Generation
-npx nx g @ngrx/angular:feature my-state --project=domain-data-access
-
-# Project Operations
-npx nx serve app-name        # Start development server
-npx nx build app-name        # Build application
-npx nx test project-name     # Run unit tests
-npx nx affected:test         # Test affected projects
-npx nx graph                 # View dependency graph
-```
 
 ### Code Quality & Reviews
 
