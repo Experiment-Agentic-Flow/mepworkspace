@@ -269,6 +269,7 @@ import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shar
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
 import { HcuiAppDrawingsEffects } from './+state/drawings/hcui-drawings-effects';
 import { hcuiScaleChangeRequested } from './+state/drawings/hcui-drawings-actions';
+import { FeatureFlags } from '../hcui-flags';
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
@@ -450,12 +451,18 @@ import { hcuiScaleChangeRequested } from './+state/drawings/hcui-drawings-action
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
     provideDrawingsConfig(() => {
-      const store = inject(Store);
-      return {
-        handleChangeScale: (scale, drawingId, multiplier) => {
-          store.dispatch(hcuiScaleChangeRequested({ newScale: scale, drawingId: drawingId, scaleMultiplier: multiplier }));
-        },
-      };
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange)();
+      if (isScaleChangeEnabled) {
+        const store = inject(Store);
+        return {
+          handleChangeScale: (scale, drawingId, multiplier) => {
+            store.dispatch(
+              hcuiScaleChangeRequested({ newScale: scale, drawingId: drawingId, scaleMultiplier: multiplier })
+            );
+          },
+        };
+      }
     }),
   ],
   imports: [
