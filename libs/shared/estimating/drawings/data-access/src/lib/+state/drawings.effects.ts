@@ -102,7 +102,7 @@ import {
   saveLegend,
   saveLegendError,
   saveLegendSuccess,
-  changeScale,
+  scaleChange,
   selectDrawing,
   setCurrentDrawingsSelection,
   setScaleDetectionVerified,
@@ -767,17 +767,17 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  changeScale$ = createEffect(
+  scaleChange$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(changeScale),
+        ofType(scaleChange),
         map((action) => {
           const { newScale, drawing, scaleMultiplier } = action;
           if (!newScale || !drawing) {
             return;
           }
-          if (this.drawingsConfigService.handleChangeScale) {
-            this.drawingsConfigService.handleChangeScale(newScale, drawing.id, scaleMultiplier);
+          if (this.drawingsConfigService.handleScaleChange) {
+            this.drawingsConfigService.handleScaleChange(newScale, drawing.id, scaleMultiplier);
             return;
           }
           this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);

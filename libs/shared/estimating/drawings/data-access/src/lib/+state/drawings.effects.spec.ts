@@ -1,5 +1,4 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -91,7 +90,7 @@ import {
   saveLegend,
   saveLegendError,
   saveLegendSuccess,
-  changeScale,
+  scaleChange,
   selectDrawing,
   setCurrentDrawingsSelection,
   setScaleDetectionVerified,
@@ -167,7 +166,7 @@ describe('DrawingsEffects', () => {
     };
 
     drawingsConfigService = MockService(DrawingsConfigService, {
-      handleChangeScale: jest.fn(),
+      handleScaleChange: jest.fn(),
     });
 
     annotationsApi = MockService(AnnotationsApi, {
@@ -2072,7 +2071,7 @@ describe('DrawingsEffects', () => {
     });
   });
 
-  describe('changeScale$', () => {
+  describe('scaleChange$', () => {
     const mockScale: Scale = {
       id: 'scale-1',
       name: '1/4"=1\'',
@@ -2095,9 +2094,9 @@ describe('DrawingsEffects', () => {
     } as Drawing;
     const mockScaleMultiplier = 2;
 
-    it('when drawingsConfigService.handleChangeScale is defined, it should be called and facade/api methods should not', () => {
+    it('when drawingsConfigService.handleScaleChange is defined, it should be called and facade/api methods should not', () => {
       const mockDrawingsConfigServiceWithHandler = MockService(DrawingsConfigService);
-      mockDrawingsConfigServiceWithHandler.handleChangeScale = jest.fn();
+      mockDrawingsConfigServiceWithHandler.handleScaleChange = jest.fn();
       TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithHandler });
 
       const effects = TestBed.inject(DrawingsEffects);
@@ -2106,16 +2105,16 @@ describe('DrawingsEffects', () => {
       const injectedConfigService = TestBed.inject(DrawingsConfigService);
 
       actions$ = hot('-a', {
-        a: changeScale({
+        a: scaleChange({
           newScale: mockScale,
           drawing: mockDrawing,
           scaleMultiplier: mockScaleMultiplier,
         }),
       });
 
-      expect(effects.changeScale$).toSatisfyOnFlush(() => {
-        expect(injectedConfigService.handleChangeScale).toHaveBeenCalledTimes(1);
-        expect(injectedConfigService.handleChangeScale).toHaveBeenCalledWith(
+      expect(effects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(injectedConfigService.handleScaleChange).toHaveBeenCalledTimes(1);
+        expect(injectedConfigService.handleScaleChange).toHaveBeenCalledWith(
           mockScale,
           mockDrawing.id,
           mockScaleMultiplier
@@ -2125,9 +2124,9 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleChangeScale is undefined, should call facade.editDrawingScale and api.updateAnnotationsScale if conditions are valid', () => {
+    it('when handleScaleChange is undefined, should call facade.editDrawingScale and api.updateAnnotationsScale if conditions are valid', () => {
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
-        handleChangeScale: undefined,
+        handleScaleChange: undefined,
       });
       TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
 
@@ -2136,14 +2135,14 @@ describe('DrawingsEffects', () => {
       const currentApi = TestBed.inject(AnnotationsApi);
 
       actions$ = hot('-a', {
-        a: changeScale({
+        a: scaleChange({
           newScale: mockScale,
           drawing: mockDrawing,
           scaleMultiplier: mockScaleMultiplier,
         }),
       });
 
-      expect(effects.changeScale$).toSatisfyOnFlush(() => {
+      expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
         expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
         expect(currentApi.updateAnnotationsScale).toHaveBeenCalledTimes(1);
@@ -2151,11 +2150,11 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleChangeScale is undefined, should call only facade.editDrawingScale if scaleMultiplier is 1', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if scaleMultiplier is 1', () => {
       const invalidScaleMultiplier = 1;
 
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
-        handleChangeScale: undefined,
+        handleScaleChange: undefined,
       });
       TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
 
@@ -2164,26 +2163,26 @@ describe('DrawingsEffects', () => {
       const currentApi = TestBed.inject(AnnotationsApi);
 
       actions$ = hot('-a', {
-        a: changeScale({
+        a: scaleChange({
           newScale: mockScale,
           drawing: mockDrawing,
           scaleMultiplier: invalidScaleMultiplier,
         }),
       });
 
-      expect(effects.changeScale$).toSatisfyOnFlush(() => {
+      expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
         expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });
     });
 
-    it('when handleChangeScale is undefined, should call only facade.editDrawingScale if scaleMultiplier is Infinity', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if scaleMultiplier is Infinity', () => {
       jest.clearAllMocks();
       const infiniteScaleMultiplier = Infinity;
 
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
-        handleChangeScale: undefined,
+        handleScaleChange: undefined,
       });
       TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
 
@@ -2192,26 +2191,26 @@ describe('DrawingsEffects', () => {
       const currentApi = TestBed.inject(AnnotationsApi);
 
       actions$ = hot('-a', {
-        a: changeScale({
+        a: scaleChange({
           newScale: mockScale,
           drawing: mockDrawing,
           scaleMultiplier: infiniteScaleMultiplier,
         }),
       });
 
-      expect(effects.changeScale$).toSatisfyOnFlush(() => {
+      expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
         expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });
     });
 
-    it('when handleChangeScale is undefined, should call only facade.editDrawingScale if newScale type is NoScale', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if newScale type is NoScale', () => {
       jest.clearAllMocks();
       const noScaleType = { ...mockScale, scaleType: ScaleType.NoScale };
 
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
-        handleChangeScale: undefined,
+        handleScaleChange: undefined,
       });
       TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
 
@@ -2220,21 +2219,21 @@ describe('DrawingsEffects', () => {
       const currentApi = TestBed.inject(AnnotationsApi);
 
       actions$ = hot('-a', {
-        a: changeScale({
+        a: scaleChange({
           newScale: noScaleType,
           drawing: mockDrawing,
           scaleMultiplier: mockScaleMultiplier,
         }),
       });
 
-      expect(effects.changeScale$).toSatisfyOnFlush(() => {
+      expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
         expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, noScaleType, mockDrawing.scaleId);
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });
     });
 
-    it('when handleChangeScale is undefined, should call only facade.editDrawingScale if drawing.scale.scaleType is NoScale', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if drawing.scale.scaleType is NoScale', () => {
       jest.clearAllMocks();
       const drawingWithNoScale = {
         ...mockDrawing,
@@ -2242,7 +2241,7 @@ describe('DrawingsEffects', () => {
       } as Drawing;
 
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
-        handleChangeScale: undefined,
+        handleScaleChange: undefined,
       });
       TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
 
@@ -2251,14 +2250,14 @@ describe('DrawingsEffects', () => {
       const currentApi = TestBed.inject(AnnotationsApi);
 
       actions$ = hot('-a', {
-        a: changeScale({
+        a: scaleChange({
           newScale: mockScale,
           drawing: drawingWithNoScale,
           scaleMultiplier: mockScaleMultiplier,
         }),
       });
 
-      expect(effects.changeScale$).toSatisfyOnFlush(() => {
+      expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
         expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(
           drawingWithNoScale.id,
@@ -2269,9 +2268,9 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleChangeScale is undefined, should not call any service methods if newScale is null', () => {
+    it('when handleScaleChange is undefined, should not call any service methods if newScale is null', () => {
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
-        handleChangeScale: undefined,
+        handleScaleChange: undefined,
       });
       TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
 
@@ -2280,22 +2279,22 @@ describe('DrawingsEffects', () => {
       const currentApi = TestBed.inject(AnnotationsApi);
 
       actions$ = hot('-a', {
-        a: changeScale({
+        a: scaleChange({
           newScale: null as any,
           drawing: mockDrawing,
           scaleMultiplier: mockScaleMultiplier,
         }),
       });
 
-      expect(effects.changeScale$).toSatisfyOnFlush(() => {
+      expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).not.toHaveBeenCalled();
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });
     });
 
-    it('when handleChangeScale is undefined, should not call any service methods if drawing is null', () => {
+    it('when handleScaleChange is undefined, should not call any service methods if drawing is null', () => {
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
-        handleChangeScale: undefined,
+        handleScaleChange: undefined,
       });
       TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
 
@@ -2304,14 +2303,14 @@ describe('DrawingsEffects', () => {
       const currentApi = TestBed.inject(AnnotationsApi);
 
       actions$ = hot('-a', {
-        a: changeScale({
+        a: scaleChange({
           newScale: mockScale,
           drawing: null as any,
           scaleMultiplier: mockScaleMultiplier,
         }),
       });
 
-      expect(effects.changeScale$).toSatisfyOnFlush(() => {
+      expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).not.toHaveBeenCalled();
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });

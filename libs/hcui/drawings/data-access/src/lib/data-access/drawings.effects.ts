@@ -2,19 +2,19 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { hcuiScaleChangeRequested } from './hcui-drawings-actions';
+import { handleScaleChangeRequested  } from './drawings.actions';
 
 @Injectable()
-export class HcuiAppDrawingsEffects {
+export class DrawingsEffects {
   constructor(
     private actions$: Actions,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi
   ) {}
 
-  hcuiHandleScaleChangeRequested$ = createEffect(
+  handleScaleChangeRequested$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(hcuiScaleChangeRequested),
+        ofType(handleScaleChangeRequested ),
         map((action) => {
           this.takeoffOrchestratorApi.updateTakeoffByScaleChange(
             action.newScale,
