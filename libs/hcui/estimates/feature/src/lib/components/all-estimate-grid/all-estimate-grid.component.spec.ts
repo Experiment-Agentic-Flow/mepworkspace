@@ -76,8 +76,8 @@ describe('HcuiAllEstimateGridComponent', () => {
     estimatesFacade.selectedEstimateProjectId$ = of(null);
     estimatesFacade.loaded$ = of(false);
     estimatesFacade.isInvalidMcaaToken = signal(false);
-    estimatesFacade.isOnCopyEstimateTakeoff = signal(false);
-    
+    estimatesFacade.isOnCopyEstimateWithTakeoff = signal(false);
+
 
     projectsApi = MockService(ProjectsApi, {
       resetSelectedProject: jest.fn(),
@@ -120,7 +120,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         },
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: Router, useValue: router },        
+        { provide: Router, useValue: router },
       ],
     }).compileComponents();
   });
@@ -147,7 +147,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       const result = component.isInvalidMcaaSnackbarVisible();
       expect(result).toEqual(true);
 
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false);
 
       jest.clearAllTimers();
     });
@@ -161,7 +161,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       const result = component.isInvalidMcaaSnackbarVisible();
       expect(result).toEqual(false);
 
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).not.toHaveBeenCalled();
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).not.toHaveBeenCalled();
       jest.clearAllTimers();
     });
   });
@@ -442,12 +442,12 @@ describe('HcuiAllEstimateGridComponent', () => {
         region: 'US',
         projectId: 'projectId',
         projectName: 'projectName',
-      } as Estimate; 
+      } as Estimate;
 
       component.onCopyEstimateWithTakeoff(estimate);
-      
+
       expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(true);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true);
     });
   });
 
@@ -458,9 +458,9 @@ describe('HcuiAllEstimateGridComponent', () => {
       { isOnCopyEstimateWithTakeoff: false, isInvalidMcaaToken: true, expected: false },
       { isOnCopyEstimateWithTakeoff: true, isInvalidMcaaToken: true, expected: false },
     ].forEach((testCase) => {
-      it(`should set isBusy to ${testCase.expected} when 
+      it(`should set isBusy to ${testCase.expected} when
         isOnCopyEstimateWithTakeoff is on ${testCase.isOnCopyEstimateWithTakeoff} and isInvalidMcaaToken ${testCase.isInvalidMcaaToken}`, () => {
-        estimatesFacade.isOnCopyEstimateTakeoff = signal(testCase.isOnCopyEstimateWithTakeoff);
+        estimatesFacade.isOnCopyEstimateWithTakeoff = signal(testCase.isOnCopyEstimateWithTakeoff);
         estimatesFacade.isInvalidMcaaToken = signal(testCase.isInvalidMcaaToken);
 
         initComponent();
@@ -471,25 +471,25 @@ describe('HcuiAllEstimateGridComponent', () => {
   });
 
   describe('onSnackbarAddMcaaTokenClicked', () => {
-    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateTakeoff from estimatesFacade with false value and call router.navigate', () => {
+    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateWithTakeoff from estimatesFacade with false value and call router.navigate', () => {
       initComponent();
 
       component.onSnackbarAddMcaaTokenClicked();
 
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalledWith(false);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false);
       expect(router.navigate).toHaveBeenCalledWith(['/mcaaauthentication']);
     });
   });
 
   describe('onInvalidMcaaSnackbarCloseClicked', () => {
-    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateTakeoff from estimatesFacade with false value', () => {
+    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateWithTakeoff from estimatesFacade with false value', () => {
       initComponent();
 
       component.onInvalidMcaaSnackbarCloseClicked();
 
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalledWith(false);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false);
     });
   });
 

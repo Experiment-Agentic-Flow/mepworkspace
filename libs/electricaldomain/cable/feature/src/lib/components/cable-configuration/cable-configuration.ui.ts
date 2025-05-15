@@ -6,11 +6,12 @@ import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/l
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { CableConduittrunkingMaterialComponent } from '../cable-conduittrunking-material/cable-conduittrunking-material.component';
 
 @Component({
   selector: 'mep-cable-configuration-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
+  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective, CableConduittrunkingMaterialComponent],
   templateUrl: './cable-configuration.ui.html',
   styleUrls: ['./cable-configuration.ui.scss'],
 })

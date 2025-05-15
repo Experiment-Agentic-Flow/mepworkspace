@@ -28,7 +28,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCreateEstimateButton = false;
-  hideCopyEstimateTakeoffButton = false;
+  hideCopyEstimateWithTakeoffButton = false;
   hideEditEstimateButton = false;
   isDataLoaded: boolean = false;
   isManageEstimatePopUpVisible: boolean;
@@ -40,16 +40,16 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   isSelectedEstimateProjectDeleted = false;
   invalidMcaaSnackbarConfig = null;
   isBusy = computed(() => {
-    return this.estimatesFacade.isOnCopyEstimateTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
+    return this.estimatesFacade.isOnCopyEstimateWithTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
   });
-  
+
   isInvalidMcaaSnackbarVisible = computed(() => {
     const invalid = this.estimatesFacade.isInvalidMcaaToken();
     if (invalid) {
-      //'isOnCopyEstimateTakeoff' prevents automatic navigation to selected estimate after 'copyEstimateTakeoff' action started.
+      //'isOnCopyEstimateWithTakeoff' prevents automatic navigation to selected estimate after 'copyEstimateWithTakeoff' action started.
       //Allow user to change page on invalid MCAA but delay flag change so it won't interfere with automatic navigation.
       timer(1000).subscribe(() => {
-        this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
+        this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false);
       });
     }
     return invalid;
@@ -59,7 +59,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
     private gridConfig: AllEstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
-    private projectsApi: ProjectsApi,
+    private projectsApi: ProjectsApi
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -69,14 +69,13 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.stateStoring.storageKey = `all-estimates-user-state-${this.authenticateApi.userId()}`;
 
     this.invalidMcaaSnackbarConfig = {
-      id: 'copyEstimateTakeoffInvalidMcaa',
+      id: 'copyEstimateWithTakeoffInvalidMcaa',
       icon: 'ticons ticons-solid_alert',
       content: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.invalidMcaaToken'),
       type: 'snack-warning',
       okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
       showCloseBtn: true,
     };
-        
   }
 
   ngOnInit(): void {
@@ -112,8 +111,8 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.setIsOnManageEstimate(true);
     this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.setIsOnManageEstimate(true);
   }
 
   onClosePopup() {
@@ -127,20 +126,20 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.selectEstimate(estimate.id);
   }
 
-  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {    
-    this.estimatesFacade.selectEstimate(estimate.id);    
-    this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
+  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {
+    this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(true);
   }
 
   onSnackbarAddMcaaTokenClicked() {
     this.estimatesFacade.setIsInvalidMcaaToken(false);
-    this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
+    this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false);
     this.router.navigate(['/mcaaauthentication']);
   }
 
   onInvalidMcaaSnackbarCloseClicked() {
     this.estimatesFacade.setIsInvalidMcaaToken(false);
-    this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
+    this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false);
   }
 
   private setEstimateViewModelAndProjectIdFromSelectedEstimate(estimate: HcuiEstimate) {

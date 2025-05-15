@@ -32,8 +32,6 @@ namespace ecui_e2e.Pages.Common
       return ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(byWBSTypeDropDowns, "title");
     }
 
-    public bool IsWBSHierarchyAdded() => ActionsHelper.IsElementDisplayed(_byWBSEmptyState);
-
     #endregion // Methods
   }
 }
