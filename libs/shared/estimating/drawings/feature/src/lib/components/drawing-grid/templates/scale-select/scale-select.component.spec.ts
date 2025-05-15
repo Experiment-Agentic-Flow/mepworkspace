@@ -147,7 +147,7 @@ describe('ScaleSelectComponent', () => {
   });
 
   describe('onValueChanged', () => {
-    it('should call scaleChangeRequested with correct arguments when new scale is not NoScale', () => {
+    it('should call changeScale with correct arguments when new scale is not NoScale', () => {
       drawingsFacade.allActiveDrawings = signal([
         { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } } },
       ] as Drawing[]);
@@ -159,20 +159,20 @@ describe('ScaleSelectComponent', () => {
 
       scalesService.scales = signal(sampleScales);
 
-      jest.spyOn(drawingsFacade, 'scaleChangeRequested');
+      jest.spyOn(drawingsFacade, 'changeScale');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged(sampleScales[1]);
 
       const expectedMultiplier = (2 / 40) / (2 / 10); 
-      expect(drawingsFacade.scaleChangeRequested).toHaveBeenCalledWith(
+      expect(drawingsFacade.changeScale).toHaveBeenCalledWith(
         sampleScales[1],
         { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } } },
         expectedMultiplier
       );
     });
 
-    it('should call scaleChangeRequested with NoScale and correct arguments', () => {
+    it('should call changeScale with NoScale and correct arguments', () => {
       drawingsFacade.allActiveDrawings = signal([{ id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 1, screenLength: 10, scaleType: ScaleType.Metric, drawingUoM: { isMetric: true } } }] as Drawing[]);
 
       scalesService.scales = signal([
@@ -180,13 +180,13 @@ describe('ScaleSelectComponent', () => {
         { id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
       ] as Scale[]);
 
-      jest.spyOn(drawingsFacade, 'scaleChangeRequested');
+      jest.spyOn(drawingsFacade, 'changeScale');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged({ id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } } as Scale);
 
-      const expectedMultiplier = (1 / 10 * 2.54) / (1 / 10 * 2.54); // both metric, so inchToCmFactor applies
-      expect(drawingsFacade.scaleChangeRequested).toHaveBeenCalledWith(
+      const expectedMultiplier = (1 / 10 * 2.54) / (1 / 10 * 2.54); 
+      expect(drawingsFacade.changeScale).toHaveBeenCalledWith(
         { id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
         { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 1, screenLength: 10, scaleType: ScaleType.Metric, drawingUoM: { isMetric: true } } },
         expectedMultiplier
