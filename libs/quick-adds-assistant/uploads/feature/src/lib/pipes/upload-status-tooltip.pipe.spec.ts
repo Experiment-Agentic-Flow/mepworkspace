@@ -16,10 +16,6 @@ describe('UploadStatusTooltipPipe', () => {
     expect(pipe.transform(UploadStatus.Pending)).toBe(UploadStatusTooltips[UploadStatus.Pending]);
   });
 
-  it('should return correct tooltip for Processing', () => {
-    expect(pipe.transform(UploadStatus.Processing)).toBe(UploadStatusTooltips[UploadStatus.Processing]);
-  });
-
   it('should return correct tooltip for Completed', () => {
     expect(pipe.transform(UploadStatus.Completed)).toBe(UploadStatusTooltips[UploadStatus.Completed]);
   });
@@ -27,6 +23,11 @@ describe('UploadStatusTooltipPipe', () => {
   it('should return backend detail for Failed status', () => {
     const errorMessage = 'Server timeout';
     expect(pipe.transform(UploadStatus.Failed, errorMessage)).toBe(errorMessage);
+  });
+
+  it('should return backend detail for Processing status', () => {
+    const processingMessage = '10 of 50 files processed';
+    expect(pipe.transform(UploadStatus.Processing, processingMessage)).toBe(processingMessage);
   });
 
   it('should return undefined for unknown status', () => {
