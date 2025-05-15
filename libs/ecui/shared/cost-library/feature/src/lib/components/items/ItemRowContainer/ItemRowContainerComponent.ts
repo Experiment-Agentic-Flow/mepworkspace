@@ -22,7 +22,7 @@ import {
   SnackbarService,
   BsComponentModalComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { RowHelperColors, RowHelper, FieldUtils, nameof, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, nameof, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -54,13 +54,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() selectedChipCostCenter: CostCenter[];
   @Input() imgSrc: string | ArrayBuffer;
   @Input() labEqData: LabEqAllData;
-
-  @Input("highlightRow") set setHighlightRow(item: Item) {
-    if (item) {
-      this.onHighlightRow(item);
-    }
-  }
-
   @Output() fieldChanged = new EventEmitter<{
     itemRow: ItemRow;
     item: Item | CostItem | GrandCostItem;
@@ -118,7 +111,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   }
 
   constructor(
-    private rowHelper: RowHelper,
     private readonly translation: TranslocoService,
     public itemService: CostLibraryItemService,
     private readonly _snackbarService: SnackbarService
@@ -243,7 +235,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
       this.imgSrc = '';
     }
    
-    this.rowHelper.hilitingRow = undefined;
     this.expanded.itemRow = null;
     // Remember active tab index
     if (this.tabsComp) {
@@ -473,10 +464,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         }
     */
 
-  focusChanged(itemRow: ItemRow, focused: boolean) {
-    this.rowHelper.rowHilited(focused ? itemRow : undefined);
-  }
-
   // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
   // For now, we are passing it up
 
@@ -580,37 +567,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   //     values[wbsesFieldName] = assign;
   //     this.fieldChanged.emit({ itemRow: itemRow, item: itemRow.item, values: values });
   // }
-
-  onMouseEnter() {
-    if (!this.isExpanded) 
-      this.rowHelper.hoveringRow = this.item;
-  }
-
-  onMouseLeave() {
-    if (!this.isExpanded) 
-      this.rowHelper.hoveringRow = undefined;
-  }
-
-  onHighlightRow(row: Item) {
-    if(row) {
-      this.rowHelper.hoveringRow = row;
-    } else {
-      this.rowHelper.hoveringRow = undefined;
-    }
-  }
-
-  get bgColor() {
-    if (this.isExpanded) 
-      return RowHelperColors.default;
-    
-    if (this.rowHelper.isHiliting(this.item)) 
-      return RowHelperColors.hilite;
-    
-    if (this.rowHelper.isHovering(this.item)) 
-      return RowHelperColors.hover;
-
-    return RowHelperColors.default;
-  }
 
   setImageFile(event) {
     const files = event.target.files;

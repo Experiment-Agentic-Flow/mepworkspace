@@ -2,14 +2,9 @@
   *ngIf="item && ! hidden"
   [id]="id"
   class="item-row-container"
-  (mouseenter)="onMouseEnter()"
-  (mouseleave)="onMouseLeave()"
 >
   <span id="database_object_id" [style.display]="'none'">{{item.id}}</span>
-  <div
-    class="item-row centerVertical"
-    [style.background-color]="bgColor"
-  >
+  <div class="item-row centerVertical">
     <item-form-item-row
       style="width: 100%"
       [itemRow]="itemRow"
@@ -17,7 +12,6 @@
       [updated$]="itemRow.itemUpdated$"
       [isExpanded]="isExpanded"
       (fieldChanged)="itemFieldChanged($event)"
-      (focusChanged)="focusChanged(itemRow, $event)"
       (window:resize)="onResize()"
     >
     </item-form-item-row>
