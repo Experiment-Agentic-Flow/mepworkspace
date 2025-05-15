@@ -104,6 +104,8 @@ describe('RequestStatusPopupGridComponent', () => {
   });
 
   it('should clear date filter if start or end is missing', () => {
+    component.selectedStatus = 'Complete';
+
     const event = { value: [null, null] } as ValueChangedEvent;
     component.dateChanged(event);
     expect(mockDataGridInstance.clearFilter).toHaveBeenCalled();
