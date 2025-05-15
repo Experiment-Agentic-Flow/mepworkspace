@@ -113,7 +113,8 @@
     "assemblyUnitLabor": "Labour per Assembly Unit (Hrs)",
     "takeoffType_C": "Count",
     "takeoffType_L": "Length",
-    "takeoffType_LnC": "Length & Count"
+    "takeoffType_LnC": "Length & Count",
+    "takeoffTypeIsRequiredMessage": "At least one takeoff type is required"
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",

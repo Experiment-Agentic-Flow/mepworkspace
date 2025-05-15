@@ -30,7 +30,6 @@ import { AssemblyDetailsComponent } from '../../components/assembly-details/asse
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { ca } from 'date-fns/locale';
 
 const ASSEMBLY_DETAIL_AREA_INDEX = 0;
 const CONTENT_SEARCH_AREA_INDEX = 1;
@@ -111,7 +110,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         }
         this.assemblyItems = items;
         this.hasItems = items?.length > 0;
-        this.takeoffType = this.getTakeoffTypeFromAssemblyItems(items);
+
+        if (this.hasItems) {
+          this.takeoffType = this.getTakeoffTypeFromAssemblyItems(items);
+        }
+        else{
+          this.takeoffType = assembly?.assemblyType;
+        }
 
         this.trackingAssemblyName = assembly?.description;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
@@ -197,13 +202,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   private isValidAssembly(): boolean {
     this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
-    if (this.hasItems) {
+    if (!this.hasItems && this.assemblyCategory !== AssemblyCategory.Designation) {
       this.saveButtonTooltipEntries.push({ 
         key: (this.assemblyCategory === AssemblyCategory.Designation)
           ? 'disabledDesignationSaveButtonTooltip' 
           : 'disabledSaveButtonTooltip',
         value: undefined 
       });
+      return false;
+    }
+
+    if (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) {
       return false;
     }
 
