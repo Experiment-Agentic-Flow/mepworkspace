@@ -17,8 +17,6 @@ namespace ecui_e2e.Pages.Common
 
     #region // Methods
 
-    public void ClickUnitComboInput(int unitComboIndex) => ActionsHelper.Click(_byUnitComboInputs, unitComboIndex);
-
     public string GetUnitByIndex(int index) => ActionsHelper.ReturnText(_byUnitComboInputs, index);
 
     public void SelectAUnit(int unitComboIndex, string unitName)

@@ -7,7 +7,7 @@ import { UploadStatus, UploadStatusTooltips } from '@hcworkspace/quick-adds-assi
 })
 export class UploadStatusTooltipPipe implements PipeTransform {
   transform(status: UploadStatus, statusDetail?: string): string {
-    if (status === UploadStatus.Failed) {
+    if (status === UploadStatus.Failed || status === UploadStatus.Processing) {
       return statusDetail;
     }
     return UploadStatusTooltips[status];
