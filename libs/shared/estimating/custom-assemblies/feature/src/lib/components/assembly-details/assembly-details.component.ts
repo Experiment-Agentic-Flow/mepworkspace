@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, input, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
@@ -7,7 +7,6 @@ import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CommonModule } from '@angular/common';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { set } from 'date-fns';
 import { ta } from 'date-fns/locale';
 
 @Component({
@@ -51,12 +50,21 @@ export class AssemblyDetailsComponent implements OnInit {
       assemblyName: this.assemblyName,
       takeoffTypeCount: false,
       takeoffTypeLength: false, 
-    });
-
+    }, { validators: this.takeoffTypeValidator.bind(this)});
+ 
+   
     this.setTakeoffTypeInputs(this.takeoffType);
     this.assemblyDetailsForm.valueChanges.subscribe(control => {
       this.changeAssemblyDetails.emit(control);
     });
+  }
+
+  takeoffTypeValidator() {
+    const isCount = this.assemblyDetailsForm?.get('takeoffTypeCount').value;
+    const isLength = this.assemblyDetailsForm?.get('takeoffTypeLength').value;
+
+    return isCount || isLength ? null : { takeoffTypeInvalid: true };
+
   }
 
   ngOnChanges(changes) {
