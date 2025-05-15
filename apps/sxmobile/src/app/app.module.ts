@@ -55,7 +55,6 @@ import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/fe
 import { AppEndpointModule } from './app-endpoint.module';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SidebarComponent } from './sidebar/sidebar.component';
 import { SxmobileRequisitionsDataAccessModule } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileRequisitionsFeatureModule } from '@hcworkspace/sxmobile/requisitions/feature';
 import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
@@ -66,7 +65,7 @@ import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import LogRocket from 'logrocket';
 
 @NgModule({
-  declarations: [AppComponent, SidebarComponent, NavigationBarComponent],
+  declarations: [AppComponent, NavigationBarComponent],
   imports: [
     AppEndpointModule,
     BrowserModule,

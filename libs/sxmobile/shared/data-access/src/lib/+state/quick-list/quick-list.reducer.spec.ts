@@ -408,6 +408,59 @@ describe('Quick List Reducer', () => {
       });
     });
 
+    describe('removeQuickListItemComment', () => {
+      it('should remove a comment of the product', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem, comment: 'comment' }]
+            }
+          }
+        };
+
+        const action = QuickListActions.removeQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem
+        });
+
+        const result = quickListReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem}]
+          }
+        };
+
+        expect(result.quickLists[mockProjectId].comment).toBeUndefined();
+      });
+
+      it('should remove a comment of the product, empty existingList ', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [],
+            },
+          },
+        };
+
+        const action = QuickListActions.removeQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem
+        });
+
+        const result = quickListReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [],
+          },
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+        expect(result.quickLists[mockProjectId].comment).toBeUndefined();
+      });
+    });
+
     describe('updateQuickListDate', () => {
       it('should handle case where quickLists is undefined and add a new date entry', () => {
         const timestamp = new Date().getTime();

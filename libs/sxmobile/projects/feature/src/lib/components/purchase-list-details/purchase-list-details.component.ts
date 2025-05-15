@@ -13,6 +13,7 @@ import { filter } from 'rxjs/operators';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { ButtonComponent } from '../../../../../../shared/feature/src/lib/components/button/button.component';
 import { FiltersPopupContentComponent } from '../filters-popup/filters-popup-content/filters-popup-content.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -85,7 +86,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
-    private popupControlService: PopupControlService
+    private popupControlService: PopupControlService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -321,5 +323,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     if (this.productsLength || this.totalFilters) {
       this.popupControlService.switchPopup(true, PopupTypes.Filters);
     }
+  }
+
+  redirectToAddCustomItem(){
+    this.router.navigate([`quick-list/${this.selectedProject.id}`]);
   }
 }

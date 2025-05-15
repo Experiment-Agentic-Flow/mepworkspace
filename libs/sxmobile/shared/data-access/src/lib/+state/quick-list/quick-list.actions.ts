@@ -39,6 +39,11 @@ export const updateQuickListComment = createAction(
   props<{ projectId: string; comment: string }>()
 );
 
+export const removeQuickListItemComment = createAction(
+  '[Quick List] Remove quick list item comment',
+  props<{ projectId: string; productItem: ProductItem; }>()
+);
+
 export const updateQuickListDate = createAction(
   '[Quick List] Update quick list date',
   props<{ projectId: string; date: number }>()

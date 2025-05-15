@@ -1,6 +1,5 @@
 import { createAction, props } from '@ngrx/store';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileRequisitionsState } from '@hcworkspace/sxmobile/requisitions/data-access';
 
 export const requisitionStateUpdateInit = createAction('[Requisitions] Requisitions State Update Init');
@@ -48,21 +47,6 @@ export const loadRequisitionByIdFailure = createAction(
   props<{
     errorMessage: any;
   }>()
-);
-
-export const setRequisitionBreadcrumbs = createAction(
-  '[Requisitions] Set Requisition BreadCrumbs',
-  props<{ requisitionBreadcrumbs: Breadcrumb[] }>()
-);
-
-export const addNewBreadcrumb = createAction(
-  '[Requisitions] Add New Breadcrumb',
-  props<{ requisitionBreadcrumbs: Breadcrumb }>()
-);
-
-export const requisitionBreadcrumbsChanged = createAction(
-  '[Requisitions] Requisitions Breadcrumbs Changed',
-  props<{ index: number }>()
 );
 
 export const setSelectedRequisitionId = createAction(

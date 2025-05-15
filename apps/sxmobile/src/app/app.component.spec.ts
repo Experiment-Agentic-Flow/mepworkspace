@@ -16,7 +16,6 @@ import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProcurementProject, requisitionTabsConst, RoutesEnum } from '@hcworkspace/sxmobile/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input, Renderer2 } from '@angular/core';
-import { SidebarComponent } from './sidebar/sidebar.component';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
@@ -169,7 +168,6 @@ describe('AppComponent', () => {
       declarations: [
         AppComponent,
         MockComponent(LayoutComponent),
-        MockComponent(SidebarComponent),
         MepSpinnerDirectiveStub,
         MockComponent(CustomToastComponent),
       ],

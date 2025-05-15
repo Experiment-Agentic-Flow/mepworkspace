@@ -116,7 +116,7 @@ export const projectRoutes: Route[] = [
     IndustrySwitcherPopupContentComponent,
     IndustrySwitcherPopupFooterComponent
   ],
-  exports: [ProjectsComponent, PurchaseListsComponent],
+  exports: [ProjectsComponent, PurchaseListsComponent, QuickSearchPopupComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
