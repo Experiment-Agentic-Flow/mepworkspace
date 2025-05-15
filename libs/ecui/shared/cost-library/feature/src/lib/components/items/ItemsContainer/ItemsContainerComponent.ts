@@ -144,12 +144,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  expanded = new Expanded();
-
   @Input() labEqData: LabEqAllData;
-  @Input("expanded") set_expanded(value: Expanded) {
-    this.expanded = value;
-  }
+  @Input() expanded = new Expanded();
 
   @Output() browserWbsItemClicked = new EventEmitter<string>();
   @Output() browseByWbsHierarchyChanged = new EventEmitter<string>();
@@ -1124,10 +1120,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   setLoaderValue(value: { showLoader: boolean; isImageUploaded: boolean }) {
-    
-    /*
-    this.showSpinner = value.showLoader;
-    */
     if (value.isImageUploaded) {
       this.showSnackbar(
         this.translation.translate('itemsContainer.snackbar.imageUpoaded'),
