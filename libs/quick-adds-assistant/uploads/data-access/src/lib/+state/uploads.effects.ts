@@ -8,7 +8,6 @@ import { UPLOADS_FEATURE_KEY, UploadsState, initialState } from './uploads.reduc
 import { UploadsService } from '../services/uploads/uploads.service';
 import { StateRestoreService } from '../services/state-restore/state-restore.service';
 import { from, of } from 'rxjs';
-import { DEFAULT_RECORD_COUNT, FIRST_PAGE_NUMBER } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 @Injectable()
 export class QuickAddsAssistantUploadsEffects {
@@ -43,13 +42,7 @@ export class QuickAddsAssistantUploadsEffects {
         this.uploadsService.uploadCSVFile(action.file.name).pipe(
           switchMap((response) =>
             from(this.uploadsService.uploadFileToBlob(action.file, response.uploadUrl)).pipe(
-              switchMap(() => [
-                UploadsActions.uploadCSVFileSuccess(),
-                UploadsActions.loadUploads({
-                  pageSize: DEFAULT_RECORD_COUNT,
-                  pageNumber: FIRST_PAGE_NUMBER,
-                }),
-              ]),
+              switchMap(() => [UploadsActions.uploadCSVFileSuccess(), UploadsActions.reloadUploads()]),
               catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message })))
             )
           ),

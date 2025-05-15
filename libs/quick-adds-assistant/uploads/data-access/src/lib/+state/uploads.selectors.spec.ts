@@ -13,6 +13,7 @@ describe('Uploads Selectors', () => {
         isCsvUploaded: false,
         uploadingFileName: null,
         lastLoadedAt: null,
+        reloadUploads: false,
         uploads: {
           items: [],
           itemCount: null,
@@ -33,6 +34,7 @@ describe('Uploads Selectors', () => {
         isCsvUploaded: false,
         uploadingFileName: null,
         lastLoadedAt: null,
+        reloadUploads: false,
         uploads: {
           items: [],
           itemCount: null,
@@ -93,6 +95,13 @@ describe('Uploads Selectors', () => {
         pageSize: null,
         loading: false,
       });
+    });
+  });
+
+  describe('getReloadUploads', () => {
+    it('should return the reloadUploads state', () => {
+      const result = uploadsQuery.getReloadUploads(storeState);
+      expect(result).toEqual(false);
     });
   });
 });

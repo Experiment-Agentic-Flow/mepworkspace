@@ -50,4 +50,14 @@ describe('UploadsFacade', () => {
     uploadsFacade.clearCSVUploaded();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearCSVUploaded());
   });
+
+  it('should dispatch reloadUploads action', () => {
+    uploadsFacade.reloadUploads();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.reloadUploads());
+  });
+
+  it('should dispatch resetReloadUploads action', () => {
+    uploadsFacade.resetReloadUploads();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetReloadUploads());
+  });
 });
