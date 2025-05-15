@@ -8,6 +8,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CommonModule } from '@angular/common';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { ta } from 'date-fns/locale';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -46,14 +47,21 @@ export class AssemblyDetailsComponent implements OnInit {
   constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
-    this.assemblyDetailsForm = this.formBuilder.group({
-      assemblyName: this.assemblyName,
-      takeoffTypeCount: false,
-      takeoffTypeLength: false, 
-    }, { validators: this.takeoffTypeValidator.bind(this)});
- 
+
+    if (this.assemblyCategory === AssemblyCategory.Designation) {
+      this.assemblyDetailsForm = this.formBuilder.group({
+        assemblyName: this.assemblyName,
+        takeoffTypeCount: false,
+        takeoffTypeLength: false, 
+      }, { validators: this.takeoffTypeValidator.bind(this)});
+
+      this.setTakeoffTypeInputs(this.takeoffType);
+    }else{
+      this.assemblyDetailsForm = this.formBuilder.group({
+        assemblyName: this.assemblyName,
+      });
+    }
    
-    this.setTakeoffTypeInputs(this.takeoffType);
     this.assemblyDetailsForm.valueChanges.subscribe(control => {
       this.changeAssemblyDetails.emit(control);
     });
@@ -68,7 +76,7 @@ export class AssemblyDetailsComponent implements OnInit {
   }
 
   ngOnChanges(changes) {
-    if (this.takeoffType !== changes.takeoffType?.currentValue) {
+    if (this.assemblyCategory === AssemblyCategory.Designation && this.takeoffType !== changes.takeoffType?.currentValue) {
       this.setTakeoffTypeInputs(this.takeoffType);
     }
   }
@@ -81,10 +89,6 @@ export class AssemblyDetailsComponent implements OnInit {
       this.assemblyDetailsForm?.get('takeoffTypeCount').setValue(true);
       this.assemblyDetailsForm?.get('takeoffTypeLength').setValue(false);
     }
-  }
-
-  getTakeoffTypeAsString() {
-
   }
 
   onValidateAssembly(e) {
