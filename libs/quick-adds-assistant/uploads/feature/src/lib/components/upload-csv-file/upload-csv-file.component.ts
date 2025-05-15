@@ -24,5 +24,7 @@ export class UploadCsvFileComponent {
     if (file) {
       this.uploadsFacade.uploadCSVFile(file);
     }
+
+    input.value = '';
   }
 }

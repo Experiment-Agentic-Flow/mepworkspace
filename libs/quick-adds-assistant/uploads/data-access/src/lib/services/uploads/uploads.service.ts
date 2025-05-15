@@ -24,19 +24,6 @@ export class UploadsService {
     return this.httpClient.get<PaginatedUploads>(url);
   }
 
-  downloadFile(fileUrl: string, fileName: string): void {
-    fetch(fileUrl)
-      .then((response) => response.blob())
-      .then((blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = fileName;
-        anchor.click();
-        window.URL.revokeObjectURL(url);
-      });
-  }
-
   async uploadFileToBlob(file: File, sasUrl: string): Promise<void> {
     return fetch(sasUrl, {
       method: 'PUT',
@@ -48,5 +35,18 @@ export class UploadsService {
     }).then((response) => {
       if (!response.ok) throw new Error('Upload failed');
     });
+  }
+
+  downloadFile(fileUrl: string, fileName: string): void {
+    fetch(fileUrl)
+      .then((response) => response.blob())
+      .then((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = fileName;
+        anchor.click();
+        window.URL.revokeObjectURL(url);
+      });
   }
 }

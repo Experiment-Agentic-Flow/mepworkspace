@@ -13,6 +13,8 @@ export const uploadCSVFileFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
+export const clearCSVUploaded = createAction('[Uploads] Clear CSV Uploaded');
+
 export const loadUploads = createAction('[Uploads] Load Uploads', props<{ pageSize: number; pageNumber: number }>());
 export const loadUploadsSuccess = createAction(
   '[Uploads] Load Uploads Success',

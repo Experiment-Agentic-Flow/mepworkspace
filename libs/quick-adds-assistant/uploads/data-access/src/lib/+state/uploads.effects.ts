@@ -50,10 +50,10 @@ export class QuickAddsAssistantUploadsEffects {
                   pageNumber: FIRST_PAGE_NUMBER,
                 }),
               ]),
-              catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message || error })))
+              catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message })))
             )
           ),
-          catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message || error })))
+          catchError((error) => of(UploadsActions.uploadCSVFileFailure({ errorMessage: error.message })))
         )
       )
     )

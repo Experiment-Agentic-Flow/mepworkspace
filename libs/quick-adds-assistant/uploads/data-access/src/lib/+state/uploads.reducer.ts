@@ -6,7 +6,9 @@ export const UPLOADS_FEATURE_KEY = 'uploads';
 
 export interface UploadsState {
   isCsvUploading: boolean;
+  isCsvUploaded: boolean;
   lastLoadedAt: Date;
+  uploadingFileName: string;
   uploads: PaginatedUploads;
 }
 
@@ -16,7 +18,9 @@ export interface UploadsPartialState {
 
 export const initialState: UploadsState = {
   isCsvUploading: false,
+  isCsvUploaded: false,
   lastLoadedAt: null,
+  uploadingFileName: null,
   uploads: {
     items: [],
     itemCount: null,
@@ -30,6 +34,8 @@ export const initialState: UploadsState = {
 
 const emptyStateCopy: UploadsState = {
   isCsvUploading: false,
+  isCsvUploaded: false,
+  uploadingFileName: null,
   lastLoadedAt: null,
   uploads: {
     items: [],
@@ -48,19 +54,28 @@ export const uploadsReducer = createReducer(
     ...state,
     ...restoredState,
   })),
-
-  on(UploadsActions.uploadCSVFile, (state) => ({
+  on(UploadsActions.uploadCSVFile, (state, action) => ({
     ...state,
     isCsvUploading: true,
+    uploadingFileName: action.file.name,
+    isCsvUploaded: false,
   })),
   on(UploadsActions.uploadCSVFileSuccess, (state, action) => ({
     ...state,
     isCsvUploading: false,
+    isCsvUploaded: true,
   })),
   on(UploadsActions.uploadCSVFileFailure, (state) => {
     return {
       ...state,
       isCsvUploading: false,
+      isCsvUploaded: false,
+    };
+  }),
+  on(UploadsActions.clearCSVUploaded, (state) => {
+    return {
+      ...state,
+      isCsvUploaded: false,
     };
   }),
   on(UploadsActions.resetState, () => {
@@ -91,5 +106,5 @@ export const uploadsReducer = createReducer(
         loading: false,
       },
     };
-  })
+  }),
 );
