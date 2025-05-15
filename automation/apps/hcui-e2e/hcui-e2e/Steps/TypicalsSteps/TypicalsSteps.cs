@@ -553,10 +553,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
       _waitHelper.PowerNap("large");
-     // _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-
       _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
       _auditTrailHelper.NavigateToAuditTrailAndWait();
       List<int> index1 = new List<int> { 0, 1 };
