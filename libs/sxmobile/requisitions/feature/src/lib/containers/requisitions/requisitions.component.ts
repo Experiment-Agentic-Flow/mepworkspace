@@ -220,7 +220,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   ngOnDestroy() {
     this.projectFacade.setActiveMainRoute('projects');
     //we need to reset the summary, so next time when we enter, to not have dublicates. Maybe we can improve in the future?????
-    this.requisitionsFacade.resetRequisitionSummary();
     this.unsubscribe$.next();
   }
 }
