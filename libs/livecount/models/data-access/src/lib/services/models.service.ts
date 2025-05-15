@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AddModelDetails, AdditionalPsets, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, AdditionalPsets, Model3D, ModelMetadata, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
@@ -21,6 +21,12 @@ export class ModelsService {
   loadModels(estimateId: string): Observable<Model3D[]> {
     return this.httpClient.get<Model3D[]>(
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`
+    );
+  }
+
+  getAllModelMetadataForAnEstimate(estimateId: string): Observable<ModelMetadata[]> {
+    return this.httpClient.get<ModelMetadata[]>(
+      `${this.model3DQuantityTakeoffBaseURI}/connect3DModel/Metadata/${estimateId}`
     );
   }
 

@@ -12,6 +12,7 @@ import {
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
+import { QuantityTakeoffOPFSService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Injectable()
 export class ModelsEffects {
@@ -28,6 +29,46 @@ export class ModelsEffects {
           })
         );
       })
+    )
+  );
+
+  getAllModelMetadataForAnEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.getAllModelMetadataForAnEstimate),
+      switchMap((action) =>
+        this.modelsService.getAllModelMetadataForAnEstimate(action.estimateId).pipe(
+          map((allModelMetadata) =>
+            ModelsActions.getAllModelMetadataForAnEstimateSuccess({
+              allModelMetadata,
+            })
+          ),
+          catchError((error) => of(ModelsActions.getAllModelMetadataForAnEstimateFailure({ error })))
+        )
+      )
+    )
+  );
+
+  downloadConnectModelsAfterMetadata$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.getAllModelMetadataForAnEstimateSuccess),
+      switchMap((action) =>
+        // Download Connect Models will be triggered even if there are no models
+        // but in that case, downloadConnectModels will return false
+        this.quantityTakeoffOPFSService.downloadConnectModels(action.allModelMetadata).pipe(
+          map((result) =>
+            ModelsActions.downloadConnectModelsSuccess({
+              result,
+            })
+          ),
+          catchError((error) =>
+            of(
+              ModelsActions.downloadConnectModelsFailure({
+                error,
+              })
+            )
+          )
+        )
+      )
     )
   );
 
@@ -107,7 +148,7 @@ export class ModelsEffects {
               id: `${prop.name},${pset.name}`,
               name: prop.name,
               setName: pset.name,
-              type: prop.type
+              type: prop.type,
             };
             properties.set(property.id, property);
           });
@@ -161,13 +202,15 @@ export class ModelsEffects {
       withLatestFrom(this.templateGroupKey$),
       concatMap(([action, groupKey]) => {
         const templateValue = mapTemplateToSettingsGroup(action.template).value;
-        
+
         return this.applicationSettingsGroupService
           .updateApplicationSettingById(groupKey, action.template.id, 'Value', templateValue)
           .pipe(
-            map((response) => ModelsActions.updateTemplateSuccess({ 
-              template: mapSettingsGroupToTemplate(response) 
-            })),
+            map((response) =>
+              ModelsActions.updateTemplateSuccess({
+                template: mapSettingsGroupToTemplate(response),
+              })
+            ),
             catchError(() => of(ModelsActions.updateTemplateFailure({ template: action.template })))
           );
       })
@@ -186,6 +229,7 @@ export class ModelsEffects {
   constructor(
     private actions$: Actions,
     private modelsService: ModelsService,
+    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
     @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
     private readonly licenseApi: LicenseApi
