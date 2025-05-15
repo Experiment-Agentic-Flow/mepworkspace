@@ -638,7 +638,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.activePropertiesList).toEqual([]);
           expect(gridConfig.activePropertiesList).not.toHaveBeenCalled();
         });
-        it('should add id to activePropertiesList and update it to activePropertiesListWithIds', () => {
+        it('should add id to activePropertiesList and update it to activePropertyDefinitionsWithIds', () => {
           const mockResponseWithIDs = [{
             jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
             activeProperties: [{
@@ -653,7 +653,7 @@ describe(TakeoffItemGridComponent.name, () => {
           component['initializeSubscriptions']();
           activePropertiesSubject.next(mockResponse);
           // Assert
-          expect(component.activePropertiesListWithIDs).toEqual(mockResponseWithIDs);
+          expect(component.activePropertyDefinitionsWithIds).toEqual(mockResponseWithIDs);
         });
       });
 

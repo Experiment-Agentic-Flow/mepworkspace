@@ -27,19 +27,19 @@
       <div class="define-takeoff-items-content">
         <p class="description" [innerHTML]="t('description')"></p>
         <div class="model-field">
-          <h3>{{ selectedModelName }}</h3>
-          <dx-tag-box [dataSource]="active3DProperties" valueExpr="id" displayExpr="propertyName" [value]="defaultActiveProperties"
-            itemTemplate="propertyListDropdown" tagTemplate="tag">
-            
-            <div *dxTemplate="let selectedActiveProperty of 'tag'">
-              <mep-chip [id]="selectedActiveProperty.id" class="define-takeoff-chip" [text]="selectedActiveProperty.propertyName"
-                [backgroundColor]="'transparent'" [borderColor]="'#90939F'"
-                (clearButtonClicked)="onTagRemoval(selectedActiveProperty.id)">
+          <h3>{{ selectedModelInfo.name }}</h3>
+          <dx-tag-box [dataSource]="getActiveProperties()?.activeProperties" valueExpr="id" displayExpr="propertyName"
+            [value]="selectedProperties" itemTemplate="propertyListDropdown" tagTemplate="tag">
+            <div *dxTemplate="let selectedProperty of 'tag'">
+              <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName">
               </mep-chip>
             </div>
           
-            <div class="define-takeoff-property-list" *dxTemplate="let item of 'propertyListDropdown'">
-                <span>{{ item.propertyName }}</span>
+            <div class="property-name" *dxTemplate="let item of 'propertyListDropdown'">
+              <span>{{ item.propertyName }}</span>
+              <span *ngIf="item.pSetName" class="setname-style hover-only">
+                {{ item.pSetName }}
+              </span>
             </div>
           </dx-tag-box>
         </div>

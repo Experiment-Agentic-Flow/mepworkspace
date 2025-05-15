@@ -13,24 +13,23 @@ export class DefineTakeoffItemsComponent {
   private unsubscribe$ = new Subject<void>();
   showDefineTakeoffItemsModal = false;
   models$: Observable<Model3D[]>;
-  selectedModelName: string;
   @Input() activePropertiesList: ActivePropertiesInfo[] = [];
-  defaultActiveProperties: string[] = [];
-  active3DProperties: PsetDefinition[] = [];
+  selectedProperties: string[] = [];
+  selectedModelInfo: { id: string, name: string };
 
   constructor(private modelFacade: ModelsFacade) {}
 
   ngOnInit(): void {
     this.modelFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       if (models.length > 0) {
-        this.selectedModelName = models[0].name;
+        this.selectedModelInfo = { id: models[0].id, name: models[0].name };
       }
     });
-    this.processActivePropertiesList();
+    this.initializeSelectedProperties();
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+  getActiveProperties(): ActivePropertiesInfo | null {
+    return this.activePropertiesList?.find((info) => info.jobModelId === this.selectedModelInfo.id) || null;
   }
 
   openDefineTakeoffItemsModal() {
@@ -41,20 +40,19 @@ export class DefineTakeoffItemsComponent {
     this.showDefineTakeoffItemsModal = false;
   }
 
-  onModelSelect(model: Model3D): void {
-    this.selectedModelName = model.name;
-  }
-
-  private processActivePropertiesList(): void {
+  private initializeSelectedProperties(): void {
     if (this.activePropertiesList?.length > 0) {
       this.activePropertiesList.forEach((modelPropertyInfo) => {
-        this.defaultActiveProperties.push(
+        this.selectedProperties.push(
           ...modelPropertyInfo['activeProperties']
             .filter((item) => item.id === `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`)
             .map((item) => item.id)
         );
-        this.active3DProperties = [...this.active3DProperties, ...modelPropertyInfo['activeProperties']];
       });
     }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
