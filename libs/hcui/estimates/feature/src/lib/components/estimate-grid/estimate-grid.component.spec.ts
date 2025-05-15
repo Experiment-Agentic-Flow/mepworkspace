@@ -84,9 +84,9 @@ describe('HcuiEstimateGridComponent', () => {
     estimatesFacade.allEstimatesInfo$ = of(estimates);
     estimatesFacade.selectedEstimate$ = of(<Estimate>{});
     estimatesFacade.isInvalidMcaaToken = signal(false);
-    estimatesFacade.isOnCopyEstimateTakeoff = signal(false);
+    estimatesFacade.isOnCopyEstimateWithTakeoff = signal(false);
     estimatesFacade.isOnManageEstimate$ = of(false);
-    estimatesFacade.loaded$ = of(false);    
+    estimatesFacade.loaded$ = of(false);
 
     router = MockService(Router);
     router.navigate = jest.fn();
@@ -155,7 +155,7 @@ describe('HcuiEstimateGridComponent', () => {
       const result = component.isInvalidMcaaSnackbarVisible();
       expect(result).toEqual(true);
 
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false);
       jest.clearAllTimers();
     });
 
@@ -168,7 +168,7 @@ describe('HcuiEstimateGridComponent', () => {
       const result = component.isInvalidMcaaSnackbarVisible();
       expect(result).toEqual(false);
 
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).not.toHaveBeenCalled();
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).not.toHaveBeenCalled();
       jest.clearAllTimers();
     });
   });
@@ -554,9 +554,9 @@ describe('HcuiEstimateGridComponent', () => {
       } as Estimate;
 
       component.onCopyEstimateWithTakeoff(estimate);
-      
+
       expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(true);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true);
     });
   });
 
@@ -567,9 +567,9 @@ describe('HcuiEstimateGridComponent', () => {
       { isOnCopyEstimateWithTakeoff: false, isInvalidMcaaToken: true, expected: false },
       { isOnCopyEstimateWithTakeoff: true, isInvalidMcaaToken: true, expected: false },
     ].forEach((testCase) => {
-      it(`should set isBusy to ${testCase.expected} when 
+      it(`should set isBusy to ${testCase.expected} when
         isOnCopyEstimateWithTakeoff is on ${testCase.isOnCopyEstimateWithTakeoff} and isInvalidMcaaToken ${testCase.isInvalidMcaaToken}`, () => {
-        estimatesFacade.isOnCopyEstimateTakeoff = signal(testCase.isOnCopyEstimateWithTakeoff);
+        estimatesFacade.isOnCopyEstimateWithTakeoff = signal(testCase.isOnCopyEstimateWithTakeoff);
         estimatesFacade.isInvalidMcaaToken = signal(testCase.isInvalidMcaaToken);
 
         initComponent();
@@ -580,25 +580,25 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('onSnackbarAddMcaaTokenClicked', () => {
-    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateTakeoff from estimatesFacade with false value and call router.navigate', () => {
+    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateWithTakeoff from estimatesFacade with false value and call router.navigate', () => {
       initComponent();
 
       component.onSnackbarAddMcaaTokenClicked();
 
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalledWith(false);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false);
       expect(router.navigate).toHaveBeenCalledWith(['/mcaaauthentication']);
     });
   });
 
   describe('onInvalidMcaaSnackbarCloseClicked', () => {
-    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateTakeoff from estimatesFacade with false value', () => {
+    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateWithTakeoff from estimatesFacade with false value', () => {
       initComponent();
 
       component.onInvalidMcaaSnackbarCloseClicked();
 
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalledWith(false);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false);
     });
   });
 
