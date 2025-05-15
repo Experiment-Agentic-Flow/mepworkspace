@@ -192,8 +192,10 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.add(this.lineInProgress);
 
     // Call after adding circle so decorations get attached to the correct canvas
-    if (this.sharedGraphicalTakeoffFacade.isAdderEnabled()) {
-      circle.adder = this.sharedGraphicalTakeoffFacade.adderOrElevationValue();
+    const adder =
+      this.sharedGraphicalTakeoffFacade.isAdderEnabled() && this.sharedGraphicalTakeoffFacade.adderOrElevationValue();
+    if (adder) {
+      circle.adder = adder;
 
       const adderText = Decoration.drawAdderText(
         circle.adder + this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
@@ -202,6 +204,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.decoration.attach(circle, adderText, true);
       circle.updateDecorations(false);
       circle.showDecorations(true);
+
+      this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations();
     }
 
     const pointText = this.annotationStylesApi.activeStyle().pointText;

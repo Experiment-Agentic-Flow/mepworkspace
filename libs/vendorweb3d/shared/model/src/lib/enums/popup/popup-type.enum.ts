@@ -8,4 +8,5 @@ export enum PopupType {
   Replace = 'replace',
   ConfirmDownload = 'confirmDownload',
   ReportFittingIssues = 'reportFittingIssues',
+  RequestStatus = 'requestStatus',
 }

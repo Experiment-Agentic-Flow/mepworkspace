@@ -120,6 +120,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { ConnectionInterruptedComponent } from './connection-interrupted/connection-interrupted.component';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
@@ -242,6 +243,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedPlatformApplicationSettingsGroupDataAccessModule,
     LivecountMepGridViewsDataAccessModule,
     LivecountMepGridViewsFeatureModule,
+    ConnectionInterruptedComponent,
   ],
   providers: [
     {
@@ -338,11 +340,11 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },
-    { 
-      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
-      useFactory: (livecountConnectLicenseService: LivecountConnectLicenseService) => 
+    {
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+      useFactory: (livecountConnectLicenseService: LivecountConnectLicenseService) =>
         sharedEstimatingDrawingsConfigFactory(livecountConnectLicenseService),
-      deps: [LivecountConnectLicenseService]
+      deps: [LivecountConnectLicenseService],
     },
     { provide: ProjectsConfig, useValue: projectsConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },

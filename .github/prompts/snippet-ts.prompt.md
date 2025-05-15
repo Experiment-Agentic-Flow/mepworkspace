@@ -1,3 +1,9 @@
+---
+mode: 'agent'
+tools: ['codebase', 'copilot']
+description: 'Generate code snippets and templates for the MEP Workspace monorepo'
+---
+
 # GitHub Copilot Prompt Templates
 
 This file contains prompt templates to help GitHub Copilot generate better code for this specific monorepo.
@@ -46,7 +52,7 @@ export class {Name}Facade {
 }
 ```
 
-## RxJS Subscription Management Pattern
+## Angular Component Template with RxJS Subscription Management Pattern
 
 ```ts
 // Use for managing RxJS subscriptions in components
@@ -57,7 +63,7 @@ import { Observable } from 'rxjs';
 @Component({
   // Component metadata
 })
-export class MyComponent implements OnDestroy {
+export class MyComponent {
   // Note: takeUntilDestroyed must be used in constructor or initialization methods
   // to have access to the DestroyRef injection context
   constructor() {
@@ -77,43 +83,6 @@ export class MyComponent implements OnDestroy {
       // Handle data
     });
   }
-
-  ngOnDestroy(): void {
-    // Cleanup resources if needed
-  }
-}
-```
-
-## PowerBI Report Integration Pattern
-
-```ts
-// Use for PowerBI report integration
-import * as pbi from 'powerbi-client';
-import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
-
-// Configuration setup
-reportConfiguration: IPaginatedReportLoadConfiguration = {
-  type: 'report',
-  embedUrl: '',
-  tokenType: pbi.models.TokenType.Embed,
-  accessToken: '',
-  id: '',
-  parameterValues: [
-    { name: 'Parameter1', value: 'value1' },
-    { name: 'Parameter2', value: 'value2' },
-  ],
-};
-
-// Embedding report
-const powerBi = new pbi.service.Service(
-  pbi.factories.hpmFactory,
-  pbi.factories.wpmpFactory,
-  pbi.factories.routerFactory
-);
-
-const reportContainer = document.getElementById('reportContainer');
-if (reportContainer) {
-  powerBi.embed(reportContainer, reportConfiguration);
 }
 ```
 

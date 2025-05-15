@@ -76,9 +76,9 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { ElementRef } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
-import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
-import { LabEqDbsFacade, LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
 import { LabEqTradeServiceStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";

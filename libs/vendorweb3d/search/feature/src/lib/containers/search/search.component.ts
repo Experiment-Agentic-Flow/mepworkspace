@@ -71,6 +71,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isFileReplacePopupVisible$: Observable<boolean>;
   isConfirmDownloadPopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
+  isRequestStatusPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
@@ -78,6 +79,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   toastConfig: ToastConfig;
   Math = Math;
   isMaxSelectionReached: boolean;
+
+  previousSelectedIndex: Record<number, number> = {};
 
   private unsubscribe = new Subject<void>();
 
@@ -123,6 +126,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
     this.isConfirmDownloadPopupVisible$ = this.popupControlService.showConfirmDownloadPopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
+    this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
   }
 
   /* istanbul ignore next */
@@ -246,6 +250,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         ...slicedItemsData,
         ...this.items.filter((item) => selectedOnPage.includes(item.id)),
       ]);
+      this.previousSelectedIndex[this.pageNumber] = undefined;
     } else if (event === false && this.productsPageSelectionState) {
       this.deselectAll(itemIds);
     }
@@ -254,6 +259,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   deselectAll(itemIds: number[]): void {
     this.selectionService.deselectAllProductsOnPage(this.pageNumber);
     this.searchFacade.removeSelectedProductsWithFiles(itemIds);
+    this.previousSelectedIndex[this.pageNumber] = undefined;
   }
 
   getUnselectedItems(remainingSlots: number, selectedOnPage: number[]) {
@@ -344,6 +350,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.searchFacade.setFiltersState(this.filtersState);
+
+    this.previousSelectedIndex = {};
   }
 
   ngOnDestroy(): void {
@@ -387,14 +395,60 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  productSelected(product: Product): void {
-    this.selectionService.addToSelectedProductsPerPage(product.id, this.pageNumber);
-    this.searchFacade.selectProductsWithFiles([product]);
+  productSelected(event: { product: Product; isShiftPressed: boolean }, index: number): void {
+    if (this.previousSelectedIndex[this.pageNumber] !== undefined && event.isShiftPressed) {
+      let productsAffectedByExtendedSelection;
+      if (index > this.previousSelectedIndex[this.pageNumber]) {
+        productsAffectedByExtendedSelection = this.items.slice(this.previousSelectedIndex[this.pageNumber], index + 1);
+      } else {
+        productsAffectedByExtendedSelection = this.items.slice(index, this.previousSelectedIndex[this.pageNumber] + 1);
+      }
+
+      productsAffectedByExtendedSelection.forEach((extendedSelectionProduct) => {
+        //without this timeout, the selection is not working properly when for example we have 58 elements selected on the first page
+        //and then we want to select more than 2 elements on the second page so the MAX_SELECTION_LIMIT is exceeeded
+        //without the timeout, the selection is not performed but the warning toast is shown
+        setTimeout(() => {
+          const isMaxSelectionReached = this.selectedProducts.length === MAX_SELECTION_LIMIT;
+          if (
+            !this.selectionService.isSelected(extendedSelectionProduct.id, this.pageNumber) &&
+            !isMaxSelectionReached
+          ) {
+            this.selectionService.addToSelectedProductsPerPage(extendedSelectionProduct.id, this.pageNumber);
+            this.searchFacade.selectProductsWithFiles([extendedSelectionProduct]);
+          }
+        }, 0);
+      });
+    } else {
+      this.selectionService.addToSelectedProductsPerPage(event.product.id, this.pageNumber);
+      this.searchFacade.selectProductsWithFiles([event.product]);
+    }
+
+    this.previousSelectedIndex[this.pageNumber] = index;
   }
 
-  productSelectRemoved(productId: number): void {
-    this.selectionService.removeFromSelectedProductsPerPage(productId, this.pageNumber);
-    this.searchFacade.removeSelectedProductsWithFiles([productId]);
+  productSelectRemoved(event: { product: Product; isShiftPressed: boolean }, index: number): void {
+    if (this.previousSelectedIndex[this.pageNumber] !== undefined && event.isShiftPressed) {
+      let productsAffectedByExtendedSelection;
+
+      if (index > this.previousSelectedIndex[this.pageNumber]) {
+        productsAffectedByExtendedSelection = this.items.slice(this.previousSelectedIndex[this.pageNumber], index + 1);
+      } else {
+        productsAffectedByExtendedSelection = this.items.slice(index, this.previousSelectedIndex[this.pageNumber] + 1);
+      }
+
+      productsAffectedByExtendedSelection.forEach((extendedSelectionProduct) => {
+        if (this.selectionService.isSelected(extendedSelectionProduct.id, this.pageNumber)) {
+          this.selectionService.removeFromSelectedProductsPerPage(extendedSelectionProduct.id, this.pageNumber);
+          this.searchFacade.removeSelectedProductsWithFiles([extendedSelectionProduct.id]);
+        }
+      });
+    } else {
+      this.selectionService.removeFromSelectedProductsPerPage(event.product.id, this.pageNumber);
+      this.searchFacade.removeSelectedProductsWithFiles([event.product.id]);
+    }
+
+    this.previousSelectedIndex[this.pageNumber] = index;
   }
 
   openDownloadList(): void {

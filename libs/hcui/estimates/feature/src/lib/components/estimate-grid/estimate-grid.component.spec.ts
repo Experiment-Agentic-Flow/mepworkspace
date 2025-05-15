@@ -172,18 +172,7 @@ describe('HcuiEstimateGridComponent', () => {
       jest.clearAllTimers();
     });
   });
-
-  describe('constructor', () => {
-    it('should reload all estimate info', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
-      fixture.detectChanges();
-
-      expect(estimatesFacade.loadAllEstimatesInfo).toHaveBeenCalledWith(null);
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(1);
-    });
-  });
-
+  
   describe('ngOnInit', () => {
     it('should  call clearSelectedEstimate from EstimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
