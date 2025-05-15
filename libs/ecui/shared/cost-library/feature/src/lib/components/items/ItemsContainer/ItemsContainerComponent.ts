@@ -138,7 +138,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.setSelectedWbsItemById(this.selectedWbsItemId);
   }
   
-  @Input() highlightRow: Item;
   @Input("scrollTo") set setScrollTo(index: number) {
     if (index) {
       this.scrollTo(index);

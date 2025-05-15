@@ -162,7 +162,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
   // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
   private costTypesWithNone: CostTypeVM[] = [];
   currentSelectionIndex: number;
-  highlightRow: ItemVM;
 
   // Cost center stuff
   addingCostCenter: boolean;
