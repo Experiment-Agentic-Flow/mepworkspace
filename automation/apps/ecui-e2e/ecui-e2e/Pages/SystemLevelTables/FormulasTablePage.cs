@@ -1,10 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.SystemLevelTables
 {
@@ -35,11 +30,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
       var moreButton = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + formulaName + "']/ancestor::div[3]/div[2]/more-menu");
       ActionsHelper.Click(moreButton);
     }
-    public void ClickMoreEditByFormulaName(string formulaName)
-    {
-      var editOption = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + formulaName + "']/ancestor::div[3]/div[2]/more-menu/div/ul/li[1]");
-      ActionsHelper.Click(editOption);
-    }
+   
     public void ClickMoreButtonByIndex(int index)
     {
       ActionsHelper.Click(_byMoreButton, index);
@@ -53,7 +44,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
       return ActionsHelper.ReturnCount(_byFormulaNames);
     }
     public void WaitUntilFormulaRowCountChanges(int countBeforeTheChangeWasMade) => WaitHelper.WaitUntilCountChanges(_byFormulaRows, countBeforeTheChangeWasMade);
-    public void ClickFormulaRowByIndex(int index) => ActionsHelper.Click(_byFormulaNames, index);
 
     #endregion // Methods
   }
