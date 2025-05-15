@@ -21,6 +21,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../environments/environment';
 import { AppComponent } from './app.component';
+import { ConnectionInterruptedComponent } from './connection-interrupted/connection-interrupted.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 
@@ -88,7 +89,7 @@ describe('AppComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [AppComponent, MockComponent(LayoutComponent)],
+      declarations: [AppComponent, MockComponent(LayoutComponent), MockComponent(ConnectionInterruptedComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicService },
         { provide: EstimatesFacade, useValue: estimatesFacade },

@@ -133,7 +133,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _navigationMenuPage.ClickCloseoutLink();
       WhenTheEstimatorEditsGlobalFactorForBreakdownFactoring();
     }
-
+    [Given(@"the estimator adds area breakdown in closeout breakdown factoring page")]
     [When(@"the estimator adds area breakdown in closeout breakdown factoring page")]
     public void WhenTheEstimatorAddsAreaBreakdownInCloseoutBreakdownFactoringPage()
     {
@@ -151,5 +151,18 @@ namespace hcui_e2e.Steps.CloseoutSteps
       Assert.True(_breakdownFactoringPage.IsNoDataTextInGridDisplayed());
       _projectHelper.DeleteAllProjects();
     }
+
+    [When("the estimator edits work breakdown factor in closeout")]
+    public void WhenTheEstimatorEditsWorkBreakdownFactorInCloseout()
+    {
+      _breakdownFactoringHelper.EditWorkBreakdownFactor(closeoutDataList[7]);
+    }
+
+    [When("the estimator deletes area breakdown")]
+    public void WhenTheEstimatorDeletesAreaBreakdown()
+    {
+      _breakdownFactoringHelper.DeleteBreakdown();
+    }
+
   }
 }

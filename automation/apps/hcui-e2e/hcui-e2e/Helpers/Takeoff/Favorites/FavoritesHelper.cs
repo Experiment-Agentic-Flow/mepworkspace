@@ -4,6 +4,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using System;
+using System.Collections.Generic;
 using Xunit;
 
 namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
@@ -77,22 +78,18 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       CommonStepsToAddItemToAFavoritesList(toastMessage);
     }
 
-    public void AddItemToFavoritesFromItemLibraryOrAssemblyLibrary(EstimateLineItemData searchItem, Common.ToastMessage toastMessage, bool AssemblyLibrary = false)
+    public void AddItemToFavoritesFromItemLibrary(EstimateLineItemData searchItem, Common.ToastMessage toastMessage, bool addMoreItems = false)
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
 
       _addItemsPage.ClickFirstItemListFolder();
 
-      if (AssemblyLibrary == false)
-      {
-        CommonStepsToClickItemToAFavoritesList(searchItem);
-      }
-      else
-      {
-        CommonStepsToAssemblyLibraryToAFavoritesList(searchItem);
-      }
+      CommonStepsToClickItemToAFavoritesList(searchItem);
 
-      CommonStepsToAddItemToAFavoritesList(toastMessage);
+      if (addMoreItems == false)
+      {
+        CommonStepsToAddItemToAFavoritesList(toastMessage);
+      }
     }
 
     public bool CheckFavoriteItemListIsDeleted()
@@ -170,6 +167,35 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _addItemsPage.WaitForToastMessageToBeVisible();
       _favoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
       _addItemsPage.WaitForToastMessageToNotBeVisible();
+      _addItemsPage.ClickCloseIcon();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsToAddItemsToAFavoritesList(List<string> itemDescriptions, Common.ToastMessage toastMessage)
+    {
+      foreach (var itemDescription in itemDescriptions)
+      {
+        // Wait for the "Add to List" button to be enabled (or not visible if disabled)
+        _addItemsPage.WaitForAddToListButtonDisabledToBeInvisible();
+
+        // If an item description is provided, click on the grid item
+        if (!string.IsNullOrEmpty(itemDescription))
+        {
+          _addItemsPage.ClickGrid(itemDescription);
+        }
+
+        // Click the "Add to List" button
+        _addItemsPage.ClickAddToListButton();
+
+        // Wait for the toast message to appear and verify it
+        _addItemsPage.WaitForToastMessageToBeVisible();
+        _favoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+
+        // Wait for the toast message to disappear
+        _addItemsPage.WaitForToastMessageToNotBeVisible();
+      }
+
+      // Close the panel after adding all items
       _addItemsPage.ClickCloseIcon();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

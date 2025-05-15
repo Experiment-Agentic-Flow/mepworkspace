@@ -73,25 +73,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.Takeoff(item[9], quantity);
     }
 
-    [When(@"the estimator performs a take off after adding into favorites")]
-    public void WhenTheEstimatorPerformsATakeOff()
-    {
-      _commonHelper.NavigateToFavoritesPageAndAddAnItem(itemlibraryData[2]);
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _favoritesHelper.SearchForFavorites();
-      _commonHelper.Takeoff(itemlibraryData[2], quantity);
-    }
-
-    [When(@"the estimator performs takeoff an asembly after adding into favorites")]
-    public void WhenTheEstimatorPerformsTakeoffAnAsemblyAfterAddingIntoFavorites()
-    {
-      _commonHelper.NavigateToFavoritesPageAndAddAnItem(favoritesData[5], true);
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _favoritesHelper.SearchForFavorites();
-      _commonHelper.CommonStepsToTakeoff(favoritesData[5], proLicenseAuditTrailData[11].Quantity, true, _scenarioRegionIndustry, true);
-      _commonHelper.CommonStepsAfterTakeoff();
-    }
-
     [When(@"the estimator takeoff a length and count based Assembly from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullScreenTakeoff()
     {
