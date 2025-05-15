@@ -9,3 +9,7 @@ export * from './lib/services/quantity-takeoff.service';
 export * from './lib/models/request-options';
 export * from './lib/models/filter-options';
 export * from './lib/models/objects-3D-Identifier';
+export * from './lib/quantity-takeoff-opfs.module';
+export * from './lib/services/quantity-takeoff-opfs.service';
+export * from './lib/models/connect-file-data.interface';
+export * from './lib/workers/file-system.messages';

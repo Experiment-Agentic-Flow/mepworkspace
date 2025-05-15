@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
+import { Model3D, ModelMetadata, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
 
 export const MODELS_FEATURE_KEY = 'models';
 export const MODELS_TEMPLATE_APP_SETTING_KEY = 'ModelTemplates';
@@ -12,6 +12,10 @@ export interface ModelsState {
   selectedConnectFileId?: string;
   model3DTakeoffItemsAdding?: boolean;
   model3DTakeoffItemsAdded?: boolean;
+  allModelMetadata: ModelMetadata[];
+  allModelMetadataLoaded: boolean;
+  connectModelsDataDownloaded?: boolean;
+  connectModelsDataGroupingAndAggregationComplete?: boolean;
   properties: PropertyInfo[];
   templates: Template[];
   templatesLoaded?: boolean;
@@ -23,6 +27,10 @@ export const initialState: ModelsState = {
   selectedConnectFileId: undefined,
   model3DTakeoffItemsAdding: false,
   model3DTakeoffItemsAdded: undefined,
+  allModelMetadata: [],
+  allModelMetadataLoaded: false,
+  connectModelsDataDownloaded: false,
+  connectModelsDataGroupingAndAggregationComplete: false,
   properties: undefined,
   templates: [],
   templatesLoaded: false,
@@ -62,6 +70,10 @@ export const modelsReducer = createReducer<ModelsState>(
     modelsList: [...state.modelsList, action.model],
     model3DTakeoffItemsAdded: action.isSuccess,
     model3DTakeoffItemsAdding: false,
+    allModelMetadata: undefined, // Reset the metadata when a new model is added
+    allModelMetadataLoaded: false,
+    connectModelsDataDownloaded: false,
+    connectModelsDataGroupingAndAggregationComplete: false,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
@@ -79,6 +91,17 @@ export const modelsReducer = createReducer<ModelsState>(
   on(ModelsActions.deleteModelSuccess, (state, action) => ({
     ...state,
     modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
+    // allModelMetadata can be updated to remove the deleted model's metadata
+    // but in that case, we need to set both allModelMetadataLoaded and connectModelsDataDownloaded to true
+    // which in turn will not trigger the getallModelMetadataForAnEstimate from the quantity-takeoff.resolver
+    // even when the allModelMetadata is not at all loaded at least once for the estimate
+    // so we are resetting the allModelMetadata and allModelMetadataLoaded to false
+    // to ensure that the getallModelMetadataForAnEstimate is triggered again
+    // and the metadata is fetched
+    allModelMetadata: undefined, // Reset the metadata when a model is deleted
+    allModelMetadataLoaded: false,
+    connectModelsDataDownloaded: false,
+    connectModelsDataGroupingAndAggregationComplete: false,
   })),
   on(ModelsActions.updateModelSuccess, (state, action) => {
     const updatedModelsList = state.modelsList.map((model) =>
@@ -123,5 +146,16 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     templates: action.templates,
     templatesLoaded: true,
+  })),
+  on(ModelsActions.getAllModelMetadataForAnEstimateSuccess, (state, action) => ({
+    ...state,
+    allModelMetadata: action.allModelMetadata,
+    allModelMetadataLoaded: true,
+    connectModelsDataDownloaded: false, // Reset the flag when new metadata is loaded
+    connectModelsDataGroupingAndAggregationComplete: false, // Reset the flag when new metadata is loaded
+  })),
+  on(ModelsActions.downloadConnectModelsSuccess, (state, action) => ({
+    ...state,
+    connectModelsDataDownloaded: action.result,
   }))
 );
