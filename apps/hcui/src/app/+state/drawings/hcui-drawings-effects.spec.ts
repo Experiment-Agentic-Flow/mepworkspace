@@ -1,16 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-    createTakeoffHubConnection,
-    disconnectTakeoffHub,
-    scaleChangeRequested,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { HcuiAppDrawingsEffects } from './hcui-drawings-effects';
+import { hcuiScaleChangeRequested } from './hcui-drawings-actions';
 
 describe('HcuiAppDrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -61,31 +56,14 @@ describe('HcuiAppDrawingsEffects', () => {
           scaleType: ScaleType.Imperial,
         };
 
-        const mockDrawing: Drawing = {
-          id: drawingId,
-          name: 'Drawing Name',
-          status: StatusType.InProgress,
-          createdDate: '2023-05-01T00:00:00',
-          estimateId: 'estimate-1',
-          scale: {
-            id: 'scale-2',
-            name: '1/10"=1\'',
-            drawingLength: 100,
-            screenLength: 25,
-            scaleType: ScaleType.Imperial,
-          },
-          scaleId: 'scale-1',
-          rotation: 0,
-          pageNumber: 1,
-          userId: 'user-1',
-        } as Drawing;
+        const mockDrawingId = 'drawing-123';
 
         const actionPayload = {
           newScale,
-          drawing: mockDrawing,
+          drawingId: mockDrawingId,
           scaleMultiplier,
         };
-        const inputAction = scaleChangeRequested(actionPayload);
+        const inputAction = hcuiScaleChangeRequested(actionPayload);
 
         actions$ = hot('-a', { a: inputAction });
         effects = TestBed.inject(HcuiAppDrawingsEffects);
@@ -96,62 +74,8 @@ describe('HcuiAppDrawingsEffects', () => {
         expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).toHaveBeenCalledTimes(1);
         expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).toHaveBeenCalledWith(
           newScale,
-          mockDrawing.id,
+          mockDrawingId,
           scaleMultiplier
-        );
-        subscription.unsubscribe();
-      });
-    });
-  });
-
-  describe('createTakeoffHubConnection$', () => {
-    it('should call takeoffOrchestratorApi.createTakeoffHubConnection and not dispatch', () => {
-      scheduler.run(({ hot, flush }) => {
-        const actionPayload = {
-          estimateId: 'estimate-123',
-          userId: 'user-456',
-          transactionId: 'transaction-789',
-        };
-        const inputAction = createTakeoffHubConnection(actionPayload);
-
-        actions$ = hot('-a', { a: inputAction });
-        effects = TestBed.inject(HcuiAppDrawingsEffects);
-
-        const subscription = effects.createTakeoffHubConnection$.subscribe();
-        flush();
-
-        expect(takeoffOrchestratorApiMock.createTakeoffHubConnection).toHaveBeenCalledTimes(1);
-        expect(takeoffOrchestratorApiMock.createTakeoffHubConnection).toHaveBeenCalledWith(
-          actionPayload.estimateId,
-          actionPayload.userId,
-          actionPayload.transactionId
-        );
-        subscription.unsubscribe();
-      });
-    });
-  });
-
-  describe('disconnectTakeoffHub$', () => {
-    it('should call takeoffOrchestratorApi.disconnectTakeoffHub and not dispatch', () => {
-      scheduler.run(({ hot, flush }) => {
-        const actionPayload = {
-          estimateId: 'estimate-123',
-          userId: 'user-456',
-          transactionId: 'transaction-789',
-        };
-        const inputAction = disconnectTakeoffHub(actionPayload);
-
-        actions$ = hot('-a', { a: inputAction });
-        effects = TestBed.inject(HcuiAppDrawingsEffects);
-
-        const subscription = effects.disconnectTakeoffHub$.subscribe();
-        flush();
-
-        expect(takeoffOrchestratorApiMock.disconnectTakeoffHub).toHaveBeenCalledTimes(1);
-        expect(takeoffOrchestratorApiMock.disconnectTakeoffHub).toHaveBeenCalledWith(
-          actionPayload.estimateId,
-          actionPayload.userId,
-          actionPayload.transactionId
         );
         subscription.unsubscribe();
       });

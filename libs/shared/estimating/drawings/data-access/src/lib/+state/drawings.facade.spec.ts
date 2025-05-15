@@ -53,7 +53,7 @@ import {
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
-  scaleChangeRequested,
+  changeScale,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -67,6 +67,7 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api'
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -1095,8 +1096,8 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('scaleChangeRequested', () => {
-    it('should dispatch a scaleChangeRequested action with the provided parameters', () => {
+  describe('changeScale', () => {
+    it('should dispatch a changeScale action with the provided parameters', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -1130,14 +1131,47 @@ describe('DrawingsFacade', () => {
         userId: 'user-1',
       } as Drawing;
 
-      subject.scaleChangeRequested(newScale, mockDrawing, scaleMultiplier);
+      subject.changeScale(newScale, mockDrawing, scaleMultiplier);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        scaleChangeRequested({
+        changeScale({
           newScale,
           drawing: mockDrawing,
           scaleMultiplier,
         })
+      );
+    });
+  });
+
+  describe('drawingsPageInitialized', () => {
+    it('should dispatch DrawingsEvents.drawingsPageInitialized action with the provided estimateId', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      
+      const testEstimateId = 'est-init-123';
+
+      subject.drawingsPageInitialized(testEstimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(1);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        DrawingsEvents.drawingsPageInitialized({ estimateId: testEstimateId })
+      );
+    });
+  });
+
+  describe('drawingsPageDestroyed', () => {
+    it('should dispatch DrawingsEvents.drawingsPageDestroyed action with the provided estimateId', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const testEstimateId = 'est-destroy-456';
+
+      subject.drawingsPageDestroyed(testEstimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(1);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        DrawingsEvents.drawingsPageDestroyed({ estimateId: testEstimateId })
       );
     });
   });
