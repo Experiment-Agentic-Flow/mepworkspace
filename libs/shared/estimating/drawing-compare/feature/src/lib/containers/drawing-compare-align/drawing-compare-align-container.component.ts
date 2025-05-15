@@ -308,7 +308,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     };
   }
 
-  private setOverlayName() {
+  private getOverlayName() {
     const getFullname = (drawing: Drawing) => {
       if (!drawing) return '';
       return drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
