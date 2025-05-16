@@ -248,7 +248,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         ...slicedItemsData,
         ...this.items.filter((item) => selectedOnPage.includes(item.id)),
       ]);
-      this.previousSelectedIndex[this.pageNumber] = undefined;
+      this.resetPreviousSelectedIndex();
     } else if (event === false && this.productsPageSelectionState) {
       this.deselectAll(itemIds);
     }
@@ -257,7 +257,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   deselectAll(itemIds: number[]): void {
     this.selectionService.deselectAllProductsOnPage(this.pageNumber);
     this.searchFacade.removeSelectedProductsWithFiles(itemIds);
-    this.previousSelectedIndex[this.pageNumber] = undefined;
+    this.resetPreviousSelectedIndex();
   }
 
   getUnselectedItems(remainingSlots: number, selectedOnPage: number[]) {
@@ -498,5 +498,11 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
         this.hasExtendedAccess = isAuthenticated && hasLicense;
       });
+  }
+
+  private resetPreviousSelectedIndex(): void {
+    setTimeout(() => {
+      this.previousSelectedIndex[this.pageNumber] = undefined;
+    });
   }
 }
