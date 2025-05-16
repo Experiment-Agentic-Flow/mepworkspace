@@ -127,12 +127,32 @@
         [allowSorting]="false"
         dataField="description"
         dataType="string"
-        cssClass="truncate"
         caption="Description"
         alignment="left"
         [width]="200"
         [allowHeaderFiltering]="false"
+        cellTemplate="descriptionTemplate"
       >
+        <div *dxTemplate="let mkc of 'descriptionTemplate'">
+          <div class="description-cell truncate" id="description-{{ mkc.data.id }}">
+            {{ mkc.data.description }}
+          </div>
+          <dx-tooltip
+            target="#description-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 5',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+              {{ mkc.data.description }}
+            </div>
+          </dx-tooltip>
+        </div>
       </dxi-column>
     </dx-data-grid>
   </div>

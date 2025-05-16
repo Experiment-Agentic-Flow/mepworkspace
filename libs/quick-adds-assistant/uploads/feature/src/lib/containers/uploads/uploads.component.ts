@@ -35,8 +35,8 @@ export class UploadsComponent implements OnInit {
 
   ngOnInit(): void {
     this.subscribeToLastLoaded();
-    this.subscribeToCSVUploading();
     this.subscribeToUploadedFileName();
+    this.subscribeToCSVUploading();
     this.subscribeToCSVUploaded();
   }
 

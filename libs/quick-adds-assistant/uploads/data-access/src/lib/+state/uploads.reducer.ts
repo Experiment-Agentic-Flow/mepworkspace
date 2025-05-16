@@ -51,6 +51,16 @@ const emptyStateCopy: UploadsState = {
   },
 };
 
+const emptyPaginatedState = {
+  items: [],
+  itemCount: null,
+  totalPages: null,
+  totalItems: null,
+  pageNumber: null,
+  pageSize: null,
+  loading: false,
+};
+
 export const uploadsReducer = createReducer(
   initialState,
   on(UploadsActions.updateUploadsState, (state, { restoredState }) => ({
@@ -105,6 +115,12 @@ export const uploadsReducer = createReducer(
         ...state.uploads,
         loading: false,
       },
+    };
+  }),
+  on(UploadsActions.clearUploads, (state) => {
+    return {
+      ...state,
+      uploads: emptyPaginatedState,
     };
   }),
   on(UploadsActions.reloadUploads, (state) => {
