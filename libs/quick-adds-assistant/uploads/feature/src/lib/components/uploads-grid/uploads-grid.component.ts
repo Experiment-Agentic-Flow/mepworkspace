@@ -69,6 +69,7 @@ export class UploadsGridComponent {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
+          this.uploadsFacade.clearUploads();
           this.dataGrid.instance.pageIndex(0);
           this.dataGrid.instance.refresh();
           this.uploadsFacade.resetReloadUploads();
