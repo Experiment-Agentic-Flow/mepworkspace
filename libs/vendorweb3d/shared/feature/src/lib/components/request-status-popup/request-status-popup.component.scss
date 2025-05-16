@@ -1,0 +1,70 @@
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
+
+.popup-content {
+  height: 100%;
+
+  ::ng-deep {
+    .dx-tabs-wrapper {
+      width: 350px;
+      border: none;
+
+      .dx-item.dx-tab {
+        background-color: transparent;
+        padding: 12px 24px;
+
+        &:hover {
+          border: none;
+        }
+
+        &.dx-tab-selected {
+          background-color: $neutral-prog-grey11;
+          border-radius: 4px 4px 0 0;
+
+          &::after {
+            border: none;
+          }
+        }
+
+        &.dx-state-hover {
+          &::after {
+            border: none;
+          }
+        }
+
+        &.dx-state-active {
+          &::after {
+            border: none;
+          }
+        }
+      }
+
+      background-color: transparent;
+    }
+
+    .dx-tabs-wrapper::after {
+      border: none;
+    }
+
+    .dx-item-content.dx-tab-content {
+      font-size: $font-size-14;
+      line-height: 24px;
+      font-weight: $font-weight-bold;
+    }
+
+    .dx-tabs:not(.dx-tabs-nav-buttons) .dx-tabs-scrollable::after {
+      border: none;
+    }
+  }
+}
+
+.tabs {
+  padding: 6px 18px 0 23px;
+  img {
+    margin-right: 8px;
+  }
+}
+
+.popup-content-container {
+  border-top: 1px solid $col_neutral_gray_1;
+}

@@ -84,8 +84,32 @@ export class QuantityTakeoffManagerEffects {
   applyActivatedProperties$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.applyActivatedProperties),
-      switchMap((action) => this.quantityTakeoffService.applyActivatedProperties(action.applyActivatedProperties))
-    ),
-    { dispatch: false } // This effect doesn't dispatch any actions
+      switchMap((action) =>
+        this.quantityTakeoffService.applyActivatedProperties(action.applyActivatedProperties).pipe(
+          map(() =>
+            QuantityTakeoffManagerAction.loadActiveProperties({ estimateId: action.applyActivatedProperties.estimateId })
+          ),
+          catchError((error) =>
+            of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error }))
+          )
+        )
+      )
+    )
+  );
+
+  loadActiveProperties$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.loadActiveProperties),
+      switchMap(({ estimateId }) =>
+        this.quantityTakeoffService.getActiveProperties(estimateId).pipe(
+          map((activeProperties) =>
+            QuantityTakeoffManagerAction.loadActivePropertiesSuccess({ activeProperties })
+          ),
+          catchError((error) =>
+            of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error }))
+          )
+        )
+      )
+    )
   );
 }

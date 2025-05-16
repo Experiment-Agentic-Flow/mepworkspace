@@ -30,6 +30,7 @@ export class ManufacturersComponent implements OnInit {
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
+  isRequestStatusPopupVisible$: Observable<boolean>;
   redirectLink = '/search';
   manufacturersPageNum = 1;
   manufacturersPageSize = 100;
@@ -55,6 +56,7 @@ export class ManufacturersComponent implements OnInit {
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
+    this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
   }
 
   startSearchProcess(searchQuery: string) {

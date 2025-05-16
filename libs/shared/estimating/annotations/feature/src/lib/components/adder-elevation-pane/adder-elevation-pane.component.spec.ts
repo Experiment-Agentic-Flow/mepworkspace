@@ -23,20 +23,20 @@ describe('AdderElevationPaneComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let stateService: StateService;
 
-  annotationsFacade = MockService(AnnotationsFacade);
-  spyOnAllFunctions(annotationsFacade);
-
-  sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-    canvasTool: signal(undefined),
-    adderOrElevationValue: signal(0),
-    verticalLengthEnabled: signal(false),
-  });
-
-  stateService = MockService(StateService, {
-    canvasSettings: signal({ verticalLength: verticalLength.adder, adderValue: 0 } as CanvasSettings),
-  });
-
   beforeEach(async () => {
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      canvasTool: signal(undefined),
+      adderOrElevationValue: signal(0),
+      verticalLengthEnabled: signal(false),
+    });
+
+    stateService = MockService(StateService, {
+      canvasSettings: signal({ verticalLength: verticalLength.adder, adderValue: 0 } as CanvasSettings),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -169,45 +169,6 @@ describe('AdderElevationPaneComponent', () => {
         });
       });
 
-      describe('Adder Mode Validators (allow positive, non-zero values, lower than the max)', () => {
-        [0.0, -12.32, -42, 9999999999].forEach((inputValue) => {
-          it(`should error when input value is ${inputValue} and disable the commit button`, async () => {
-            jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
-            jest
-              .spyOn(stateService, 'canvasSettings')
-              .mockReturnValue({ verticalLength: verticalLength.adder } as CanvasSettings);
-
-            createComponent();
-
-            const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
-
-            component.adderElevationControl.setValue(inputValue);
-            fixture.detectChanges();
-            await fixture.whenStable();
-
-            expect(commitButton.disabled).toEqual(true);
-            expect(component.adderElevationForm.valid).toEqual(false);
-          });
-        });
-
-        [0.01, 15.45, 42, 9999].forEach((inputValue) => {
-          it(`should not error when input value is ${inputValue}`, async () => {
-            jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
-            jest
-              .spyOn(stateService, 'canvasSettings')
-              .mockReturnValue({ verticalLength: verticalLength.adder } as CanvasSettings);
-
-            createComponent();
-
-            component.adderElevationControl.setValue(inputValue);
-            fixture.detectChanges();
-            await fixture.whenStable();
-
-            expect(component.adderElevationForm.valid).toEqual(true);
-          });
-        });
-      });
-
       describe('Elevation Mode Validators (allow positive and negative values including zero)', () => {
         [0.01, 15.45, 42, 0.0, -12.32, -42, -9999, 9999].forEach((inputValue) => {
           it(`should not error when input value is ${inputValue}`, async () => {
@@ -262,6 +223,9 @@ describe('AdderElevationPaneComponent', () => {
   describe('Commit Button', () => {
     it('should call onSubmit() when clicked', async () => {
       jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockReturnValue({ verticalLength: verticalLength.elevation } as CanvasSettings);
       createComponent();
       jest.spyOn(component, 'onSubmit');
       const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
@@ -275,13 +239,60 @@ describe('AdderElevationPaneComponent', () => {
   });
 
   describe('onValueChanged', () => {
-    it('should set the adder-elevation form value and enable the commit button.', async () => {
+    it('should commit valid adder value immediately', async () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockReturnValue({ verticalLength: verticalLength.adder } as CanvasSettings);
       createComponent();
-      jest.spyOn(component.adderElevationControl, 'setValue');
-      component.onValueChanged({ value: -42 });
 
-      expect(component.commitButtonEnabled()).toBe(true);
-      expect(component.adderElevationControl.setValue).toHaveBeenCalledWith(-42);
+      component.adderElevationControl.setValue(33);
+      component.onValueChanged({ value: 33 });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(33);
+    });
+
+    it('should commit negative adder value as positive', async () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockReturnValue({ verticalLength: verticalLength.adder } as CanvasSettings);
+      createComponent();
+
+      component.adderElevationControl.setValue(-5);
+      component.onValueChanged({ value: -5 });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(5);
+    });
+
+    it('should also commit adder value 0', async () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockReturnValue({ verticalLength: verticalLength.adder } as CanvasSettings);
+      createComponent();
+
+      component.adderElevationControl.setValue(0);
+      component.onValueChanged({ value: 0 });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(0);
+    });
+
+    it('should not commit elevation value immediately', async () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockReturnValue({ verticalLength: verticalLength.elevation } as CanvasSettings);
+      createComponent();
+
+      component.adderElevationControl.setValue(44);
+      component.onValueChanged({ value: 44 });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(annotationsFacade.updateCurrentAdderOrElevationValue).not.toHaveBeenCalled();
     });
   });
 });

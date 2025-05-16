@@ -24,11 +24,9 @@
     "adder": "Adder",
     "commit": "Commit",
     "elevation": "Elevation",
-    "confirmAdderValue": "Confirm adder value",
-    "changeAdderValue": "Change adder value",
+    "clickToPlaceAdder": "Click to place adder.",
     "confirmElevationValue": "Confirm elevation value",
     "changeElevationValue": "Change elevation value",
-    "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button",
     "elevationTooltipText": "Enter elevation value of this point and click the Commit button"
   },
   "linkTakeoff": {

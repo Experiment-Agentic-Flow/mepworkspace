@@ -20,9 +20,7 @@ namespace ecui_e2e.Pages.Projects
     private By _byProjectLicense = By.CssSelector("button[id='licenseButton']");
     private By _byProjectLocation = By.CssSelector("input[id='location']");
     private By _byProjectName = By.CssSelector("input[id='project-name']");
-    private By _byProjectOwner = By.CssSelector("div[class='person-name']");
     private By _byProjectSize = By.CssSelector("input[id='project-size']");
-    private By _byProjectStartDate = By.CssSelector("input[id='startDate_input']");
     private By _byProjectType = By.CssSelector("button[id='typeButton']");
 
     //Settings Panel
@@ -81,8 +79,6 @@ namespace ecui_e2e.Pages.Projects
     public string GetProjectDuration() => ActionsHelper.ReturnAttributeValue(_byProjectDuration, "title");
 
     public string GetProjectLocation() => ActionsHelper.ReturnAttributeValue(_byProjectLocation, "title");
-
-    public string GetProjectName() => ActionsHelper.ReturnAttributeValue(_byProjectName, "title");
 
     public string GetProjectSize() => ActionsHelper.ReturnAttributeValue(_byProjectSize, "title");
 

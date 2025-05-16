@@ -1,4 +1,3 @@
-using ecui_e2e.Helper.Common;
 using MEP.automation.core;
 using OpenQA.Selenium;
 
@@ -6,11 +5,10 @@ namespace ecui_e2e.Pages.CostLibraries
 {
   public class ItemsPage : BasePageModel
   {
-    private RandomGeneratorHelper _randomGeneratorHelper;
 
-    public ItemsPage(WebDriverManager webDriverManager, RandomGeneratorHelper randomGeneratorHelper) : base(webDriverManager)
+
+    public ItemsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _randomGeneratorHelper = randomGeneratorHelper;
     }
 
     #region // By Locators
@@ -66,28 +64,11 @@ namespace ecui_e2e.Pages.CostLibraries
       return costTypesSelected;
     }
 
-    public int GetCountOfItemRows() => ActionsHelper.ReturnCount(_byItemRows);
-
     public string GetItemCodeByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemCodeTextInput, "title", index);
 
     public string GetItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionTextInput, "title", index);
 
-    public List<string> GetListOfItemCodes() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemCodeTextInput, "title");
-
     public string GetTaxableCheckboxBgColor(int index) => ActionsHelper.ReturnCssValue(_byTaxableCheckboxes, "background-color", index);
-
-    public bool isItemRowExpanded(int index)
-    {
-      string result = ActionsHelper.ReturnAttributeValue(_byExpandCollapseIcons, "class", index);
-      if (result == "ticons ticons-chevron_down")
-      {
-        return true;
-      }
-      else
-      {
-        return false;
-      }
-    }
 
     public bool IsItemTaxable(int index)
     {

@@ -53,3 +53,18 @@ export const set3DView = createAction(
   '[Quantity Takeoff Manager] Set 3D View',
   props<{ value: boolean }>()
 );
+
+export const loadActiveProperties = createAction(
+  '[Quantity Takeoff Manager] Load Active Properties',
+  props<{ estimateId: string }>()
+);
+
+export const loadActivePropertiesSuccess = createAction(
+  '[Quantity Takeoff Manager] Load Active Properties Success',
+  props<{ activeProperties: any }>()
+);
+
+export const loadActivePropertiesFailure = createAction(
+  '[Quantity Takeoff Manager] Load Active Properties Failure',
+  props<{ error: any }>()
+);
