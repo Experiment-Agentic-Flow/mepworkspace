@@ -21,3 +21,10 @@ body {
 button {
   font-family: $primary-font;
 }
+
+// Error Toast Messages
+#api-error-toast-message {
+  .dx-overlay-content {
+    padding: 10px;
+  }
+}

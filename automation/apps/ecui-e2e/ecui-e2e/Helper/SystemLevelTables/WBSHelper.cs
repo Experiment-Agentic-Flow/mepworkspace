@@ -1,14 +1,8 @@
 using ecui_e2e.Helper.Common;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.SystemLevelTables;
-using MEP.automation.core.Configuration;
 using MEP.automation.core;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using MEP.automation.core.Helpers;
+using MEP.automation.core.Configuration;
 
 namespace ecui_e2e.Helper.SystemLevelTables
 {

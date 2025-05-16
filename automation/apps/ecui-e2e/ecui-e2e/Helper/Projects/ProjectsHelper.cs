@@ -7,7 +7,7 @@ using MEP.automation.core.Helpers;
 
 namespace ecui_e2e.Helper.Projects
 {
-  public class ProjectsHelper 
+  public class ProjectsHelper
   {
     private SpinnerContainerPage _spinnerContainerPage;
     private ActionsHelper _actionsHelper;

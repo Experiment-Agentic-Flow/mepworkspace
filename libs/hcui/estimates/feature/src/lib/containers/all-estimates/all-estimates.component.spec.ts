@@ -31,7 +31,7 @@ describe('AllEstimatesComponent', () => {
   beforeEach(() => {
     estimateFacadeStub = MockService(HcuiEstimatesFacade, {
       isOnManageEstimate$: of(),
-      isOnCopyEstimateTakeoff: signal(false)
+      isOnCopyEstimateWithTakeoff: signal(false)
     });
     spyOnAllFunctions(estimateFacadeStub);
 
@@ -144,16 +144,16 @@ describe('AllEstimatesComponent', () => {
       });
     });
 
-    [true, false].forEach((isOnCopyEstimateTakeoff) => {
-      it('should check if component can be deactivated based on isOnCopyEstimateTakeoff if isOnManageEstimate is false', () => {
+    [true, false].forEach((isOnCopyEstimateWithTakeoff) => {
+      it('should check if component can be deactivated based on isOnCopyEstimateWithTakeoff if isOnManageEstimate is false', () => {
         estimateFacadeStub.isOnManageEstimate$ = of(false);
-        estimateFacadeStub.isOnCopyEstimateTakeoff = signal(isOnCopyEstimateTakeoff);
+        estimateFacadeStub.isOnCopyEstimateWithTakeoff = signal(isOnCopyEstimateWithTakeoff);
 
         fixture = TestBed.createComponent(AllEstimatesComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        expect(component.canDeactivate()).toEqual(!isOnCopyEstimateTakeoff);
+        expect(component.canDeactivate()).toEqual(!isOnCopyEstimateWithTakeoff);
       });
     });
 
