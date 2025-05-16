@@ -27,6 +27,9 @@ namespace ecui_e2e.Pages.CostLibraries
     public void ClickModalDeleteButton() => ActionsHelper.Click(_byModalDeleteButton);
     public void ClickCostLibraryDeleteButton() => ActionsHelper.Click(_byCostLibraryDeleteButton);
     public int RetunCountOfCostLibraries() => ActionsHelper.ReturnCount(_byCostLibraryName);
+
+    public void ClickCostLibraryCardByIndex(int index) => ActionsHelper.Click(_byCostLibraryCards, index);
+
     #endregion // Methods
   }
 }
