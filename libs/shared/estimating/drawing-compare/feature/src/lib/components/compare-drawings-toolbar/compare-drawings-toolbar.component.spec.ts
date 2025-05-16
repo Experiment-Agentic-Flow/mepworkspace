@@ -73,10 +73,8 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   it('should use drawingFullName pipe in saveOverlayDrawingNamesText div', () => {
-    // Get the DrawingCompareFacade from the test module
     const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
 
-    // Set up drawings with name and numberText
     const drawingCompareConfig = {
       originalDrawing: {
         id: 'id1',
@@ -95,32 +93,23 @@ describe('CompareDrawingsToolbarComponent', () => {
       realignMode: false
     };
 
-    // Create a new signal with our configuration
     drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
 
-    // Create a fresh component instance
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
     const component = fixture.componentInstance;
 
-    // Make sure manual align mode is explicitly set to false to satisfy the *ngIf condition
     component.isInManualAlignMode = false;
 
-    // Force change detection to apply our changes
     fixture.detectChanges();
 
-    // Debugging: Log the HTML to see what's being rendered
     console.log(fixture.debugElement.nativeElement.innerHTML);
 
-    // Find the div with id saveOverlayDrawingNamesText
     const saveOverlayDiv = fixture.debugElement.query(By.css('#saveOverlayDrawingNamesText'));
     expect(saveOverlayDiv).toBeTruthy();
 
-    // Get the rendered text from the drawing name labels
     const originalDrawingLabel = saveOverlayDiv.children[0];
     const revisedDrawingLabel = saveOverlayDiv.children[2];
 
-    // Check if the pipe is applied by verifying the output follows the expected format
-    // The pipe should transform to: "{numberText} - {name}"
     expect(originalDrawingLabel.nativeElement.textContent.trim()).toBe('A-101 - Original Drawing');
     expect(revisedDrawingLabel.nativeElement.textContent.trim()).toBe('A-102 - Revised Drawing');
   });
