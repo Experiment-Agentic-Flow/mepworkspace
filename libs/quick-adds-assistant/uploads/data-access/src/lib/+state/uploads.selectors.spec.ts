@@ -10,7 +10,19 @@ describe('Uploads Selectors', () => {
     storeState = {
       uploads: {
         isCsvUploading: false,
+        isCsvUploaded: false,
+        uploadingFileName: null,
         lastLoadedAt: null,
+        reloadUploads: false,
+        uploads: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+          loading: false,
+        },
       },
     };
   });
@@ -19,7 +31,19 @@ describe('Uploads Selectors', () => {
     it('should select the feature state', () => {
       const mockUploadsState: UploadsState = {
         isCsvUploading: false,
+        isCsvUploaded: false,
+        uploadingFileName: null,
         lastLoadedAt: null,
+        reloadUploads: false,
+        uploads: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+          loading: false,
+        },
       };
       const state = {
         [UPLOADS_FEATURE_KEY]: mockUploadsState,
@@ -42,6 +66,42 @@ describe('Uploads Selectors', () => {
     it('should return the lastLoadedAt state', () => {
       const result = uploadsQuery.getLastLoadedAt(storeState);
       expect(result).toEqual(null);
+    });
+  });
+
+  describe('getIsCsvUploaded', () => {
+    it('should return the uploaded state', () => {
+      const result = uploadsQuery.getIsCsvUploaded(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getUploadedFileName', () => {
+    it('should return the uploaded file name state', () => {
+      const result = uploadsQuery.getUploadedFileName(storeState);
+      expect(result).toEqual(null);
+    });
+  });
+
+  describe('getUploads', () => {
+    it('should return the uploads state', () => {
+      const result = uploadsQuery.getUploads(storeState);
+      expect(result).toEqual({
+        items: [],
+        itemCount: null,
+        totalPages: null,
+        totalItems: null,
+        pageNumber: null,
+        pageSize: null,
+        loading: false,
+      });
+    });
+  });
+
+  describe('getReloadUploads', () => {
+    it('should return the reloadUploads state', () => {
+      const result = uploadsQuery.getReloadUploads(storeState);
+      expect(result).toEqual(false);
     });
   });
 });

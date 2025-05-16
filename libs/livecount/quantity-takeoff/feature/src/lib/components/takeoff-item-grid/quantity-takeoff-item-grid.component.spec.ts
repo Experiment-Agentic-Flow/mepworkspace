@@ -608,18 +608,16 @@ describe(TakeoffItemGridComponent.name, () => {
       });
 
       describe('activeProperties$', () => {
-        it('should call loadActiveProperties when activeProperties$ emits a value', () => {
-          // Arrange
-          const mockResponse = {
-            id: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
-            activeProperties: {
+        const mockResponse = [{
+            jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
+            activeProperties: [{
               pSetName: 'Product',
               propertyName: 'Product Name',
               propertyType: 5,
-            },
-          };
+            }],
+          }];
+        it('should call loadActiveProperties when activeProperties$ emits a value', () => {
           const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
-      
           // Act
           component['initializeSubscriptions']();
           activePropertiesSubject.next(mockResponse);
@@ -639,6 +637,23 @@ describe(TakeoffItemGridComponent.name, () => {
           // Assert
           expect(component.activePropertiesList).toEqual([]);
           expect(gridConfig.activePropertiesList).not.toHaveBeenCalled();
+        });
+        it('should add id to activePropertiesList and update it to activePropertyDefinitionsWithIds', () => {
+          const mockResponseWithIDs = [{
+            jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
+            activeProperties: [{
+              pSetName: 'Product',
+              propertyName: 'Product Name',
+              propertyType: 5,
+              id: 'Product Name,Product',
+            }],
+          }]
+          const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
+          // Act
+          component['initializeSubscriptions']();
+          activePropertiesSubject.next(mockResponse);
+          // Assert
+          expect(component.activePropertyDefinitionsWithIds).toEqual(mockResponseWithIDs);
         });
       });
 

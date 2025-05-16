@@ -8,7 +8,19 @@ describe('Uploads Reducer', () => {
     const result = uploadsReducer(
       {
         isCsvUploading: false,
+        isCsvUploaded: false,
+        uploadingFileName: null,
+        reloadUploads: false,
         lastLoadedAt: null,
+        uploads: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+          loading: false,
+        },
       },
       action
     );
@@ -20,7 +32,19 @@ describe('Uploads Reducer', () => {
     it('should update the state with the restored state', () => {
       const restoredState = {
         isCsvUploading: false,
+        isCsvUploaded: false,
+        reloadUploads: false,
+        uploadingFileName: null,
         lastLoadedAt: null,
+        uploads: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+          loading: false,
+        },
       };
 
       const action = UploadsActions.updateUploadsState({ restoredState });
@@ -62,12 +86,14 @@ describe('Uploads Reducer', () => {
 
   describe('Upload CSV File', () => {
     it('should update the state with the isCsvUploading', () => {
-      const fileName = 'test';
-      const action = UploadsActions.uploadCSVFile({ fileName });
+      const file = new File(['content'], 'test.csv', { type: 'text/csv' });
+      const action = UploadsActions.uploadCSVFile({ file });
 
       const newState = uploadsReducer(initialState, action);
 
       expect(newState.isCsvUploading).toBeTruthy();
+      expect(newState.uploadingFileName).toBe('test.csv');
+      expect(newState.isCsvUploaded).toBeFalsy();
     });
   });
 
@@ -77,6 +103,7 @@ describe('Uploads Reducer', () => {
 
       const newState = uploadsReducer(initialState, action);
       expect(newState.isCsvUploading).toBeFalsy();
+      expect(newState.isCsvUploaded).toBeTruthy();
     });
   });
 
@@ -87,6 +114,92 @@ describe('Uploads Reducer', () => {
       const result = uploadsReducer(initialState, action);
 
       expect(result.isCsvUploading).toBeFalsy();
+      expect(result.isCsvUploaded).toBeFalsy();
+    });
+  });
+
+  describe('Clear CSV Uploaded', () => {
+    it('should update the state with the clearCSVUploaded', () => {
+      const action = UploadsActions.clearCSVUploaded();
+
+      const newState = uploadsReducer(initialState, action);
+      expect(newState.isCsvUploaded).toBeFalsy();
+    });
+  });
+
+  describe('Load Uploads', () => {
+    it('should set uploads.loading to true', () => {
+      const action = UploadsActions.loadUploads({ pageSize: 10, pageNumber: 1 });
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.uploads.loading).toBeTruthy();
+    });
+  });
+
+  describe('Load Uploads Success', () => {
+    const baseUploads = {
+      items: [
+        {
+          id: 1,
+          fileName: 'test.csv',
+          uploadedAt: null,
+          status: 'Failed',
+          statusDetail: 'test',
+          downloadUrl: 'test',
+        },
+      ],
+      itemCount: 100,
+      totalPages: 2,
+      totalItems: 100,
+      pageSize: 50,
+      loading: false,
+    };
+
+    it('should set lastLoadedAt if it is the first page and no lastLoadedAt exists', () => {
+      const uploadsData = { ...baseUploads, pageNumber: 1 };
+
+      const action = UploadsActions.loadUploadsSuccess({ uploads: uploadsData });
+      const newState = uploadsReducer({ ...initialState, lastLoadedAt: undefined }, action);
+
+      expect(newState.uploads).toEqual(uploadsData);
+      expect(newState.lastLoadedAt).toBeInstanceOf(Date);
+    });
+
+    it('should not update lastLoadedAt if pageNumber !== 1 and lastLoadedAt already exists', () => {
+      const existingDate = new Date('2023-01-01');
+      const uploadsData = { ...baseUploads, pageNumber: 2 };
+
+      const action = UploadsActions.loadUploadsSuccess({ uploads: uploadsData });
+      const newState = uploadsReducer({ ...initialState, lastLoadedAt: existingDate }, action);
+
+      expect(newState.uploads).toEqual(uploadsData);
+      expect(newState.lastLoadedAt).toBe(existingDate);
+    });
+
+    it('should update lastLoadedAt if pageNumber === 1 even if already set', () => {
+      const previousDate = new Date('2023-01-01');
+      const uploadsData = { ...baseUploads, pageNumber: 1 };
+
+      const action = UploadsActions.loadUploadsSuccess({ uploads: uploadsData });
+      const newState = uploadsReducer({ ...initialState, lastLoadedAt: previousDate }, action);
+
+      expect(newState.uploads).toEqual(uploadsData);
+      expect(newState.lastLoadedAt).not.toBe(previousDate); // Should be updated
+      expect(newState.lastLoadedAt).toBeInstanceOf(Date);
+    });
+  });
+
+  describe('Load Uploads Failure', () => {
+    it('should set uploads loading to false', () => {
+      const previousState = {
+        ...initialState,
+        uploads: { ...initialState.uploads, loading: true },
+      };
+
+      const action = UploadsActions.loadUploadsFailure({ errorMessage: 'Failed to load uploads' });
+      const newState = uploadsReducer(previousState, action);
+
+      expect(newState.uploads.loading).toBeFalsy();
     });
   });
 
@@ -97,6 +210,24 @@ describe('Uploads Reducer', () => {
       const result = uploadsReducer(initialState, action);
 
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('Reload Uploads', () => {
+    it('should update the state with the reloadUploads', () => {
+      const action = UploadsActions.reloadUploads();
+
+      const newState = uploadsReducer(initialState, action);
+      expect(newState.reloadUploads).toBeTruthy();
+    });
+  });
+
+  describe('Reset Reload Uploads', () => {
+    it('should update the state with the resetReloadUploads', () => {
+      const action = UploadsActions.resetReloadUploads();
+
+      const newState = uploadsReducer(initialState, action);
+      expect(newState.reloadUploads).toBeFalsy();
     });
   });
 });
