@@ -15,7 +15,7 @@
   <div class="uploads-view-container">
     <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
 
-    <ng-container *ngIf="totalResultCount === 0">
+    <ng-container *ngIf="!totalResultCount">
       <mep-empty-page [isCsvUploading]="isCsvUploading"></mep-empty-page>
     </ng-container>
   </div>

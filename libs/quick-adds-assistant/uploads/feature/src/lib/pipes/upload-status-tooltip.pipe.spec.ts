@@ -25,12 +25,12 @@ describe('UploadStatusTooltipPipe', () => {
     expect(pipe.transform(UploadStatus.Failed, errorMessage)).toBe(errorMessage);
   });
 
-  it('should return backend detail for Processing status', () => {
-    const processingMessage = '10 of 50 files processed';
-    expect(pipe.transform(UploadStatus.Processing, processingMessage)).toBe(processingMessage);
-  });
-
   it('should return undefined for unknown status', () => {
     expect(pipe.transform('Unknown' as UploadStatus)).toBeUndefined();
   });
+
+  it('should return a formatted message with 25% for "1/4"', () => {
+    expect(pipe.transform(UploadStatus.Processing, '1/4')).toBe('File is processing (25%): 1/4 products');
+  });
 });
+
