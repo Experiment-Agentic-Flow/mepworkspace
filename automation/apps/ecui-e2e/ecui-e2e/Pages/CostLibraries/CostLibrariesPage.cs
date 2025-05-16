@@ -23,10 +23,6 @@ namespace ecui_e2e.Pages.CostLibraries
 
     public void ClickCostLibraryCardByIndex(int index) => ActionsHelper.Click(_byCostLibraryCards, index);
 
-    public List<string> GetListOfCostLibraries() => ActionsHelper.ReturnTextFromWebElementsCollection(_byCostLibraryCardNames);
-
-    public void WaitUntilAddCostLibraryButtonIsVisible() => ActionsHelper.IsElementVisible(_byAddCostLibraryButton);
-
     #endregion // Methods
   }
 }

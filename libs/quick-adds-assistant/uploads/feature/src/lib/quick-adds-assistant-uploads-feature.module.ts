@@ -28,6 +28,7 @@ import { UploadStatusClassPipe } from './pipes/upload-status-class.pipe';
 import { UploadStatusPipe } from './pipes/upload-status.pipe';
 import { UploadStatusTooltipPipe } from './pipes/upload-status-tooltip.pipe';
 import { RefreshUploadsComponent } from './components/refresh-uploads/refresh-uploads.component';
+import { ToastComponent } from './components/toast/toast.component';
 
 export const uploadsRoutes: Route[] = [
   {
@@ -68,6 +69,7 @@ export const uploadsRoutes: Route[] = [
     EmptyPageComponent,
     UploadsGridComponent,
     RefreshUploadsComponent,
+    ToastComponent,
   ],
   exports: [
     UploadsComponent,
@@ -77,6 +79,7 @@ export const uploadsRoutes: Route[] = [
     EmptyPageComponent,
     UploadsGridComponent,
     RefreshUploadsComponent,
+    ToastComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

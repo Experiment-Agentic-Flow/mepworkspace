@@ -1,23 +1,12 @@
 using ecui_e2e.Helper.Common;
-using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Helper.Projects;
-using ecui_e2e.Helper.SystemLevelTables;
 using ecui_e2e.Pages.Common;
-using ecui_e2e.Pages.CostLibraries;
-using MEP.automation.navigation.Pages;
 using ecui_e2e.Pages.Projects;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using Newtonsoft.Json;
 using OpenQA.Selenium;
-using Shouldly;
-using System;
-using System.Security.Policy;
-using System.Xml;
-using System.Xml.Linq;
 using TechTalk.SpecFlow;
-using TechTalk.SpecFlow.Assist;
 using Xunit;
 
 namespace ecui_e2e.Steps.Projects
@@ -32,8 +21,6 @@ namespace ecui_e2e.Steps.Projects
     private Project _project;
     private Project _projectExpected;
     private BreadcrumbsPage _breadcrumbsPage;
-    private MemoImageTab _memoImageTab;
-    private ProjectsHelper _projectsHelper;
     private UnitsComboBoxPage _unitsComboBoxPage;
     private SpinnerContainerPage _spinnerContainerPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
@@ -47,8 +34,6 @@ namespace ecui_e2e.Steps.Projects
       _project = project;
       _projectExpected = projectExpected;
       _breadcrumbsPage = breadcrumbsPage;
-      _memoImageTab = memoImageTab;
-      _projectsHelper = projectsHelper;
       _unitsComboBoxPage = unitsComboBoxPage;
       _spinnerContainerPage = spinnerContainerPage;
       _randomGeneratorHelper = randomGeneratorHelper;
@@ -88,15 +73,6 @@ namespace ecui_e2e.Steps.Projects
     public void ThenProjectIsCreated()
     {
       Assert.Equal(_scenarioContext["projectName"], _breadcrumbsPage.GetTextFrom1stBreadcrumb());
-    }
-
-    [Given(@"an project image ""([^""]*)"" was uploaded")]
-    public void GivenAnProjectImageWasUploaded(string filePath)
-    {
-      //Revisit later
-      //_projectsHelper.AddProjectImage(filePath);
-      //_project.ImageName = _memoImageTab.GetFileName();
-      //_projectExpected.ImageName = _memoImageTab.GetFileName();
     }
 
     [Given(@"user enters a project code as ""([^""]*)""")]
