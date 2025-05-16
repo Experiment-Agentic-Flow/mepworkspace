@@ -33,4 +33,8 @@ export class QuickAddsAssistantUploadsFacade {
   resetReloadUploads(): void {
     this.store.dispatch(UploadsActions.resetReloadUploads());
   }
+
+  clearUploads(): void {
+    this.store.dispatch(UploadsActions.clearUploads());
+  }
 }

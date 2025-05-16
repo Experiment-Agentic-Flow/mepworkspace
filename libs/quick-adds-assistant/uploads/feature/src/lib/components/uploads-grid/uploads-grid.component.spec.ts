@@ -6,7 +6,6 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
 import { QuickAddsAssistantUploadsFacade, UploadsService } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import { Store } from '@ngrx/store';
-import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { RowClickEvent } from 'devextreme/ui/data_grid';
 
 describe('UploadsGridComponent', () => {
@@ -39,6 +38,7 @@ describe('UploadsGridComponent', () => {
       uploads$: of(mockUploads),
       loadUploads: jest.fn(),
       resetReloadUploads: jest.fn(),
+      clearUploads: jest.fn()
     } as unknown as jest.Mocked<QuickAddsAssistantUploadsFacade>;
 
     storeStub = {
