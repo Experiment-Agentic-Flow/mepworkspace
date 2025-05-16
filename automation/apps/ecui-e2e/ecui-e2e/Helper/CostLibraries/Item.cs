@@ -19,6 +19,5 @@ namespace ecui_e2e.Helper.CostLibraries
     public string Note { get; set; }
     public Dictionary<string, Cost> Costs { get; set; }
     public Dictionary<string, string> WorkBreakDowns { get; set; }
-
   }
 }
