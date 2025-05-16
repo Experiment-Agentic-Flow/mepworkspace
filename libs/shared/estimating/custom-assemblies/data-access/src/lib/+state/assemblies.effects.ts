@@ -32,6 +32,7 @@ import { AssembliesContentSearchProviders } from '../services/assemblies-content
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { assembliesQuery } from './assemblies.selectors';
+import { assemblyTypeStringToEnum } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class AssembliesEffects {
@@ -212,6 +213,7 @@ export class AssembliesEffects {
                 description: assemblyResponse.description,
                 created: new Date(assemblyResponse.created),
                 modified: new Date(assemblyResponse.modified),
+                assemblyType: assemblyTypeStringToEnum(assemblyResponse.assemblyType),
               };
               return assembly;
             });
@@ -251,7 +253,7 @@ export class AssembliesEffects {
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
         let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests, assemblyType: action.assemblyType };
+        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests, assemblyCategory: action.assemblyCategory };
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           description: action.name,
@@ -360,7 +362,7 @@ export class AssembliesEffects {
             };
 
             let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests, assemblyType: action.assemblyType };
+            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests, assemblyCategory: action.assemblyCategory };
 
             return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
               switchMap((saveItemsResponse) => {
