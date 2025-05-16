@@ -20,7 +20,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as OrchestrationActions from '../orchestration.actions';
 import { of } from 'rxjs';
-import { DownloadFilesActions, GuestTermsActions, ProductActions } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesActions, GuestTermsActions, ProductActions, FittingIssuesActions } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { HomePageActions } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { ManufacturersActions } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { RequestLicenseActions } from '@hcworkspace/vendorweb3d/request-license/data-access';
@@ -164,7 +164,8 @@ export class LoginOrchestrationEffects {
           HomePageActions.resetState(),
           ManufacturersActions.resetState(),
           RequestLicenseActions.resetState(),
-          SearchActions.resetState()
+          SearchActions.resetState(),
+          FittingIssuesActions.resetState(),
         );
       })
     )

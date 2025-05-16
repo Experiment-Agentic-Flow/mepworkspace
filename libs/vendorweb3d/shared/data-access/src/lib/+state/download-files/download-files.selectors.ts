@@ -8,17 +8,10 @@ const getDownloadsList = createSelector(getDownloadFilesState, (state) => state.
 const getDownloadHistoryList = createSelector(getDownloadFilesState, (state) => state.downloadHistory);
 const getDownloadFiles = createSelector(getDownloadFilesState, (state) => state.downloadFiles);
 const getDownloadCSV = createSelector(getDownloadFilesState, (state) => state.downloadCSV);
-const getReportFittingIssueProductInfo = createSelector(
-  getDownloadFilesState,
-  (state) => state.reportFittingIssueProductInfo
-);
+
 export const getDownloadHistoryLoading = createSelector(
   getDownloadFilesState,
   (state) => state.downloadHistory.loading
-);
-export const getIsReportIssueSuccess = createSelector(
-  getDownloadFilesState,
-  (state) => state.reportFittingIssue.success
 );
 
 export const downloadFilesQuery = {
@@ -27,6 +20,4 @@ export const downloadFilesQuery = {
   getDownloadFiles,
   getDownloadCSV,
   getDownloadHistoryLoading,
-  getReportFittingIssueProductInfo,
-  getIsReportIssueSuccess,
 };

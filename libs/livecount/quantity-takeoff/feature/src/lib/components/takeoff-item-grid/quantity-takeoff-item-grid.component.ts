@@ -32,7 +32,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, finalize, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -52,7 +52,13 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import {
+  ActivePropertiesInfo,
+  ProductPsetProperties,
+  Model3D,
+  PropertyInfo,
+  PropertyType,
+} from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -110,9 +116,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
-  connectFileIds: Set<string>;
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
   show3DView: any = true;
+  activePropertiesList: ActivePropertiesInfo[] = [];
+  activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -138,6 +145,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private async runInitialization(): Promise<void> {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = estimate.id;
+    this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
     await this.gridConfig.initializeConfigurations();
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
     this.setUpGridOptions();
@@ -156,6 +164,22 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private initializeSubscriptions(): void {
+    this.quantityTakeoffManagerFacade.activeProperties$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((activeProperties) => {
+        if (activeProperties) {
+        // Process activeProperties and map to activePropertyDefinitionsWithIds
+        this.activePropertiesList = activeProperties;
+        this.gridConfig.activePropertiesList(this.activePropertiesList);
+        this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
+          ...propertyInfo,
+          activeProperties: propertyInfo.activeProperties.map((property) => ({
+            ...property,
+            id: `${property.propertyName},${property.pSetName}`,
+          })),
+        }));
+      }
+      });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
@@ -547,7 +571,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'defineTakeoffItemsButton',
         location: 'before',
         htmlTemplateRef: this.defineTakeoffItemsButtonTemplate,
-        tooltipText: this.translocoService.translate(featureScopeName + '.defineTakeoffItems.defineTakeoffItemsTooltip'),
+        tooltipText: this.translocoService.translate(
+          featureScopeName + '.defineTakeoffItems.defineTakeoffItemsTooltip'
+        ),
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -916,13 +942,47 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private getDefaultActiveColumnsList() {
-    let defaultColumns = this.gridConfig.getGridColumns();
-    this.activeColumnsList = defaultColumns.map((column) => {
-      if (column.name === 'count') {
-        return { name: column.caption, id: column.name, type: PropertyType.Number };
+    const defaultColumns = this.gridConfig.getGridColumns();
+
+    this.activeColumnsList = defaultColumns.reduce((activeColumnsList: PropertyInfo[], column: MEPColumnOptions) => {
+      activeColumnsList.push(...this.mapColumnToPropertyInfo(column));
+      return activeColumnsList;
+    }, []);
+  }
+
+  private mapColumnToPropertyInfo(column: MEPColumnOptions): PropertyInfo[] {
+    if (column.name === 'count') {
+      return [this.createPropertyInfo(column.caption, column.name, PropertyType.Number)];
+    }
+
+    if (is3DProperty(column.dataField)) {
+      return [...this.get3DPropertyInfos(column)];
+    }
+
+    return [this.createPropertyInfo(column.caption, column.name)];
+  }
+
+  private get3DPropertyInfos(column: MEPColumnOptions): PropertyInfo[] {
+    // Find the index of the relevant propInfo in activePropertiesList based on the column argument
+    const propInfoIndex = this.activePropertiesList?.findIndex((propInfo) =>
+      propInfo.activeProperties?.some((item) => item.propertyName === column.caption)
+    );
+    if (propInfoIndex === -1 || propInfoIndex === undefined) {
+      return [];
+    }
+    const propInfo = this.activePropertiesList[propInfoIndex];
+    const matchingProperties = propInfo.activeProperties.filter((item) => item.propertyName === column.caption);
+    return matchingProperties.map((item) => {
+      const propertyInfo = this.createPropertyInfoFromDefinition(item);
+      if (column.caption === ProductPsetProperties.ProductName) {
+        propertyInfo['isHidden'] = true;
       }
-      return { name: column.caption, id: column.name };
+      return propertyInfo;
     });
+  }
+
+  private createPropertyInfo(name: string, id: string, type?: PropertyType): PropertyInfo {
+    return { name, id, type };
   }
 
   getCurrentApplicableVisibleGridColumns() {
@@ -975,13 +1035,20 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       return [];
     }
 
-    return psetDefinitionsForModel.pSetDefinitions.map((def) => ({
-      id: `${def.propertyName},${def.pSetName}`,
-      name: def.propertyName,
-      setName: def.pSetName,
-      type: def.propertyType,
-      modelName: model.name,
-    }));
+    return psetDefinitionsForModel.pSetDefinitions.map((definition) =>
+      this.createPropertyInfoFromDefinition(definition, model.name)
+    );
+  }
+
+  createPropertyInfoFromDefinition(definition: PsetDefinition, modelName?: string): PropertyInfo {
+    const id = `${definition.propertyName},${definition.pSetName}`;
+    return {
+      id: id,
+      name: definition.propertyName,
+      setName: definition.pSetName,
+      type: definition.propertyType,
+      modelName: modelName ?? undefined,
+    };
   }
 
   getViewToggleButtonImage(): string {

@@ -32,6 +32,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     }
 
     [When(@"the estimator navigates to all estimates page")]
+    [Given(@"the estimator navigates to all estimates page")]
     public void WhenTheEstimatorNavigatesToAllEstimatesPage()
     {
       _estimateHelper.NavigateToAllEstimates();

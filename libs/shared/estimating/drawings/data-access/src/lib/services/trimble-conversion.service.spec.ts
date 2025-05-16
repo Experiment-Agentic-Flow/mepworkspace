@@ -1,13 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { PdfLoader } from '@hcworkspace/shared/utilities/pdf';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TrimbleConversionService } from './trimble-conversion.service';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('TrimbleConversionService', () => {
   let httpTestingController: HttpTestingController;
@@ -41,6 +41,7 @@ describe('TrimbleConversionService', () => {
 
   describe('uploadFiles()', () => {
     it('should call given callback after uploading the given file', async () => {
+      jest.useFakeTimers();
       jest.spyOn(trimbleConversionService, 'getNewUploads').mockReturnValue(
         of([
           {
@@ -66,6 +67,8 @@ describe('TrimbleConversionService', () => {
       await jest.runAllTimersAsync();
 
       expect(callback).toHaveBeenCalledWith('file-name.pdf', 'drawing-id', 'connect-file-id');
+
+      jest.useRealTimers();
     });
   });
 

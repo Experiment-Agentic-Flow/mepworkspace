@@ -30,11 +30,8 @@ namespace ecui_e2e.Pages.CostLibraries
 
     public void ClickAddWBSButton() => ActionsHelper.Click(_byAddWBSButton);
 
-    public void ClickItemsRadioButton() => ActionsHelper.Click(_byItemsRadioButton);
-
     public List<string> GetWBSChipTexts() => ActionsHelper.ReturnTextFromWebElementsCollection(_byWBSChipText);
 
-    public bool IsItemsRadioButtonSelected() => ActionsHelper.ReturnIsElementSelected(_byItemsRadioButton);
 
     #endregion // Methods
   }

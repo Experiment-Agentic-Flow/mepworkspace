@@ -1,26 +1,28 @@
 @if (verticalLengthEnabled()) {
-  <form [formGroup]="adderElevationForm" id="adderElevationForm">
+  <form [formGroup]="adderElevationForm">
     <div id="adderElevationPanel" *transloco="let t; read: 'sharedAnnotations.adderElevationPane'">
-      <div id="innerDiv">
-        <label id="adderElevationLabel"> {{ adderElevationMode() === 'Adder' ? t('adder') : t('elevation') }}</label>
+      <label id="adderElevationLabel">{{ isAdder() ? t('adder') : t('elevation') }}</label>
+      @if (!isAdder()) {
         <dx-tooltip target="#adderElevationLabel" showEvent="dxhoverstart" hideEvent="dxhoverend" position="right">
           <div *dxTemplate="let data of 'content'">
-            {{ adderElevationMode() === 'Adder' ? t('adderTooltipText') : t('elevationTooltipText') }}
+            {{ t('elevationTooltipText') }}
           </div>
         </dx-tooltip>
+      }
 
-        <dx-number-box
-          id="adderElevationInput"
-          (onValueChanged)="onValueChanged($event)"
-          valueChangeEvent="keyup"
-          formControlName="adderOrElevationValue"
-          format="{{
-            adderElevationMode() === 'Elevation' && adderOrElevationValue() === null ? '#,###.##' : '#,##0.##'
-          }}"
-          (onFocusIn)="onFocusIn($event)"
-        >
-        </dx-number-box>
+      <dx-number-box
+        id="adderElevationInput"
+        (onValueChanged)="onValueChanged($event)"
+        valueChangeEvent="keyup"
+        formControlName="adderOrElevationValue"
+        format="{{ !isAdder() && adderOrElevationValue() === null ? '#,###.##' : '#,##0.##' }}"
+        (onFocusIn)="onFocusIn($event)"
+      >
+      </dx-number-box>
 
+      @if (isAdder()) {
+        <span class="instruction">{{ t('clickToPlaceAdder') }}</span>
+      } @else {
         <div id="commitButtonDiv">
           <button
             class="theme-button-primary"
@@ -35,15 +37,10 @@
 
         <dx-tooltip target="#commitButtonDiv" showEvent="dxhoverstart" hideEvent="dxhoverend" position="right">
           <div *dxTemplate="let data of 'content'">
-            <ng-container *ngIf="adderElevationMode() === 'Adder'">
-              {{ adderElevationForm.invalid ? t('changeAdderValue') : t('confirmAdderValue') }}
-            </ng-container>
-            <ng-container *ngIf="adderElevationMode() === 'Elevation'">
-              {{ adderElevationForm.invalid ? t('changeElevationValue') : t('confirmElevationValue') }}
-            </ng-container>
+            {{ adderElevationForm.invalid ? t('changeElevationValue') : t('confirmElevationValue') }}
           </div>
         </dx-tooltip>
-      </div>
+      }
     </div>
   </form>
 }

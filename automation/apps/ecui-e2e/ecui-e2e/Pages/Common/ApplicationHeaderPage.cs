@@ -18,9 +18,6 @@ namespace ecui_e2e.Pages.Common
     #region // Methods
 
     public string GetHeaderTitle() => ActionsHelper.ReturnText(_byHeaderTitle);
-
-    public bool HasHeaderTitle() => ActionsHelper.IsElementVisible(_byHeaderTitle);
-
     #endregion // Methods
   }
 }

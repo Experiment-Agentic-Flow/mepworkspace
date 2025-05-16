@@ -18,7 +18,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
-  isOnCopyEstimateTakeoff?: boolean;
+  isOnCopyEstimateWithTakeoff?: boolean;
   isInvalidMcaaToken?: boolean;
   estimateToCreate?: EstimateToCreate;
 }
@@ -35,7 +35,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   createEstimateInformation: null,
   isOnManageEstimate: false,
   estimateToCreate: null,
-  isOnCopyEstimateTakeoff: false,
+  isOnCopyEstimateWithTakeoff: false,
   isInvalidMcaaToken: false,
 };
 
@@ -92,28 +92,25 @@ const estimatesReducer = createReducer(
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
   })),
-  on(HcuiEstimateActions.setIsOnCopyEstimateTakeoff, (state, action) => ({
+  on(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff, (state, action) => ({
     ...state,
-    isOnCopyEstimateTakeoff: action.isOnCopyEstimateTakeoff,
+    isOnCopyEstimateWithTakeoff: action.isOnCopyEstimateWithTakeoff,
   })),
   on(HcuiEstimateActions.setIsInvalidMcaaToken, (state, action) => ({
     ...state,
     isInvalidMcaaToken: action.invalid,
   })),
-  on(HcuiEstimateActions.createEstimateWithTakeoffSuccess, (state, action) => ({
+  on(HcuiEstimateActions.copyEstimateWithTakeoffSuccess, (state, action) => ({
     ...state,
     createEstimateInformation: action.createEstimateInformation,
     allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
     selectedEstimate: action.createEstimateInformation.estimate,
-    isOnCopyEstimateTakeoff: false,
+    isOnCopyEstimateWithTakeoff: false,
   })),
-  on(HcuiEstimateActions.copyEstimateWithTakeoffFailed, (state, action) => ({
+  on(HcuiEstimateActions.copyEstimateWithTakeoffFailure, (state, action) => ({
     ...state,
-    isOnCopyEstimateTakeoff: false,
+    isOnCopyEstimateWithTakeoff: false,
     isInvalidMcaaToken: false,
-  })),
-  on(HcuiEstimateActions.createEstimateWithTakeoffFailed, (state, action) => ({
-    ...state,
     createEstimateInformation: action.createEstimateInformation,
   })),
   on(SharedEstimatesActions.selectEstimate, (state, action) => ({
@@ -122,7 +119,7 @@ const estimatesReducer = createReducer(
   })),
   on(SharedEstimatesActions.selectEstimateFailure, (state, action) => ({
     ...state,
-    isOnCopyEstimateTakeoff: false,
+    isOnCopyEstimateWithTakeoff: false,
   }))
 );
 

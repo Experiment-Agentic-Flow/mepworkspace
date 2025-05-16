@@ -1,4 +1,4 @@
-import { NgZone } from '@angular/core';
+import { NgZone, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -17,7 +17,7 @@ import { Store, createAction } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED, hubNotFound } from 'ngrx-signalr';
+import { ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED, SIGNALR_RECONNECTING, hubNotFound } from 'ngrx-signalr';
 import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
@@ -25,6 +25,7 @@ import * as NotificationsActions from './notifications.actions';
 import { NotificationEffects, ngrxSignalr, notificationsSettings } from './notifications.effects';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
+import { NotificationsFacade } from './notifications.facade';
 
 describe('NotificationEffects', () => {
   let actions$: Observable<any>;
@@ -32,6 +33,7 @@ describe('NotificationEffects', () => {
   let notificationEffects: NotificationEffects;
   let notificationsHandler: NotificationsHandler;
   let notificationsSender: NotificationsSender;
+  let notificationsFacade: NotificationsFacade;
 
   beforeEach(() => {
     notificationsSettings.hubName = 'test-hub-name';
@@ -51,6 +53,10 @@ describe('NotificationEffects', () => {
     notificationsSender = MockService(NotificationsSender);
     spyOnAllFunctions(notificationsSender);
 
+    notificationsFacade = MockService(NotificationsFacade, {
+      disconnected: signal(false),
+    });
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -59,6 +65,7 @@ describe('NotificationEffects', () => {
         { provide: MepAuthenticateFacade, useValue: mepAuthenticationFacade },
         { provide: NotificationsHandler, useValue: notificationsHandler },
         { provide: NotificationsSender, useValue: notificationsSender },
+        { provide: NotificationsFacade, useValue: notificationsFacade },
         provideMockStore({}),
       ],
     });
@@ -163,6 +170,28 @@ describe('NotificationEffects', () => {
             actionParams: { drawingId: 'test-drawingId' },
           })
         );
+      });
+    });
+
+    it('should set disconnected to false', () => {
+      notificationsFacade.disconnected.set(true);
+
+      actions$ = hot('a|', { a: createAction(SIGNALR_CONNECTED) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.connected$).toSatisfyOnFlush(() => {
+        expect(notificationsFacade.disconnected()).toBe(false);
+      });
+    });
+  });
+
+  describe('reconnecting$', () => {
+    it('should set disconnected to true', () => {
+      actions$ = hot('a|', { a: createAction(SIGNALR_RECONNECTING) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.reconnecting$).toSatisfyOnFlush(() => {
+        expect(notificationsFacade.disconnected()).toBe(true);
       });
     });
   });
