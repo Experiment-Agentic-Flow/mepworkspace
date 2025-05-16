@@ -3952,6 +3952,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
         isChangeWorkBreakdownsEnabled: false,
         expectedVisibility: false,
       },
+
+      {
+        isChangeWorkBreakdownsEnabled: undefined,
+        expectedVisibility: false,
+      },
+      {
+        isChangeWorkBreakdownsEnabled: null,
+        expectedVisibility: false,
+      },
     ].forEach((testcase) => {
       it(`should be ${testcase.expectedVisibility ? 'visible' : 'hidden'} when the feature flag is ${
         testcase.isChangeWorkBreakdownsEnabled ? 'enabled' : 'disabled'

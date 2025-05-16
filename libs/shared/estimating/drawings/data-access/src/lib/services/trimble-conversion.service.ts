@@ -71,9 +71,9 @@ export class TrimbleConversionService {
   }
 
   getPagesToReview(count: number) {
-    return this.httpClient.get<{ id: string; pdfDownloadUrl: string; pngUploadUrl: string }[]>(
-      `${this.conversionBaseUri}/page-reviews?done=false&count=${count}`
-    );
+    return this.httpClient.get<
+      { id: string; pdfDownloadUrl: string; pngUploadUrl: string; thumbnailUploadUrl: string }[]
+    >(`${this.conversionBaseUri}/page-reviews?done=false&count=${count}`);
   }
 
   setPageReviewToDone(pageId: string) {
