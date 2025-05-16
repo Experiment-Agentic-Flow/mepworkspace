@@ -22,6 +22,7 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { DrawingFullNamePipe, DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -131,6 +132,8 @@ export const drawingRoutes: Route[] = [
     SharedMepLicenseDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
     ScaleSelectComponent,
+    DrawingFullNamePipe,
+    DrawingFullNameCellTemplateComponent,
   ],
   declarations: [
     AddDrawingsComponent,
