@@ -60,4 +60,9 @@ describe('UploadsFacade', () => {
     uploadsFacade.resetReloadUploads();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetReloadUploads());
   });
+
+  it('should dispatch clearUploads action', () => {
+    uploadsFacade.clearUploads();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearUploads());
+  });
 });

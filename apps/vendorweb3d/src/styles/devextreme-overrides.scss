@@ -50,12 +50,8 @@
 }
 
 .dx-column-indicators {
-  margin-top: 13px;
+  margin-top: 12px;
   margin-right: 20px;
-}
-
-.dx-datagrid .dx-header-filter {
-  font-size: 12px !important;
 }
 
 .dx-overlay-wrapper {
@@ -118,7 +114,7 @@
     
     span.dx-header-filter-empty 
     {
-      color: $buildable-content-primary !important;
+      color: $primary-prog-grey6 !important;
     }
 
     div.dx-datagrid-text-content {
