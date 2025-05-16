@@ -82,11 +82,31 @@
         [allowSorting]="false"
         dataField="userEmail"
         dataType="string"
-        cssClass="truncate"
         caption="Requestor"
         alignment="left"
         [width]="155"
+        cellTemplate="userEmailTemplate"
       >
+      <div *dxTemplate="let mkc of 'userEmailTemplate'">
+          <div class="user-email-cell truncate" id="user-email-{{ mkc.data.id }}">
+            {{ mkc.data.userEmail }}
+          </div>
+          <dx-tooltip
+            target="#user-email-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 5',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+              {{ mkc.data.userEmail }}
+            </div>
+          </dx-tooltip>
+        </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
