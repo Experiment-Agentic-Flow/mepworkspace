@@ -2,6 +2,16 @@ import { initialState, uploadsReducer } from './uploads.reducer';
 import * as UploadsActions from './uploads.actions';
 import { Action } from '@ngrx/store';
 
+const emptyPaginatedState = {
+  items: [],
+  itemCount: null,
+  totalPages: null,
+  totalItems: null,
+  pageNumber: null,
+  pageSize: null,
+  loading: false,
+};
+
 describe('Uploads Reducer', () => {
   it('should return the initial state', () => {
     const action = {} as Action;
@@ -228,6 +238,15 @@ describe('Uploads Reducer', () => {
 
       const newState = uploadsReducer(initialState, action);
       expect(newState.reloadUploads).toBeFalsy();
+    });
+  });
+
+  describe('Clear Uploads', () => {
+    it('should update the state with the clearUploads', () => {
+      const action = UploadsActions.clearUploads();
+
+      const newState = uploadsReducer(initialState, action);
+      expect(newState.uploads).toEqual(emptyPaginatedState);
     });
   });
 });
