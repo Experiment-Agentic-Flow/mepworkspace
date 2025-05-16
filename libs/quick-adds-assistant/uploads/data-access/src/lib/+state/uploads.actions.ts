@@ -23,6 +23,7 @@ export const loadUploadsSuccess = createAction(
 );
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const loadUploadsFailure = createAction('[Uploads] Load Uploads Failure', props<{ errorMessage: any }>());
+export const clearUploads = createAction('[Uploads] Clear Uploads');
 
 export const reloadUploads = createAction('[Uploads] Reload Uploads');
 export const resetReloadUploads = createAction('[Uploads] Reset Reload Uploads');
