@@ -251,7 +251,7 @@ export class AssembliesEffects {
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
         let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests };
+        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests, assemblyType: action.assemblyType };
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           description: action.name,
@@ -360,7 +360,7 @@ export class AssembliesEffects {
             };
 
             let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests };
+            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests, assemblyType: action.assemblyType };
 
             return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
               switchMap((saveItemsResponse) => {
