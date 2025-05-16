@@ -1364,8 +1364,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   });
 
   describe('Save Overlay Popup Dialog', () => {
-    // Add new tests for setOverlayName
-    describe('setOverlayName', () => {
+    // Add new tests for getOverlayName
+    describe('getOverlayName', () => {
       beforeEach(() => {
         // Mock the translation service for 'versus' text
         const translocoService = TestBed.inject(TranslocoService);
@@ -1403,7 +1403,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         component.versus = 'vs';
 
         // Create spy for the original getFullname function
-        const getFullnameSpy = jest.spyOn<any, any>(component, 'setOverlayName');
+        const getFullnameSpy = jest.spyOn<any, any>(component, 'getOverlayName');
 
         // Call the method under test
         component.onSaveOverlay();
