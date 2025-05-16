@@ -1,11 +1,18 @@
-<dx-list
-  [ngClass]="{ allowItemReordering: allowItemReordering }"
-  #PropertyList
-  [dataSource]="dataSource"
-  keyExpr="id"
-  pageLoadMode="scrollBottom"
->
-  <div class="row col-12 column-option-row" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
+<div class="row col-12 column-option-row" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
+  <div *ngIf="!isActiveList" class="filter-results-header">{{ t('filterResultsHeader') }}</div>
+
+  <dx-list
+    *ngIf="!isActiveList"
+    class="inactive-dx-list"
+    [ngClass]="{ allowItemReordering: allowItemReordering }"
+    #PropertyList
+    [dataSource]="dataSource"
+    keyExpr="id"
+    pageLoadMode="scrollBottom"
+    [searchEnabled]="!isActiveList"
+    [searchExpr]="['name', 'setName']"
+    [noDataText]="!isActiveList ? t('noItemsToDisplay') : ''"
+  >
     <dxo-item-dragging
       *ngIf="allowItemReordering"
       group="draggablePropertyColumns"
@@ -15,8 +22,7 @@
       [onAdd]="insertItemAtPosition"
       [onRemove]="removeItemFromSource"
       [onReorder]="handleColumnReordering"
-    >
-    </dxo-item-dragging>
+    ></dxo-item-dragging>
     <div *dxTemplate="let item of 'item'" class="manage-property-template">
       <div class="col-1 btn img-button" (click)="emitItemStateChange(item.id)" *ngIf="!isActiveList">
         <i class="modus-icons add-circle">add_circle</i>
@@ -49,12 +55,11 @@
         </div>
         <div *ngIf="quantityTypes.includes(item.type)" class="summation" #tooltipTarget>
           <img src="assets/images/summation.svg" />
-
           <dx-tooltip [target]="tooltipTarget" showEvent="mouseenter" hideEvent="mouseleave" position="top">
             {{ t('summationTooltip') }}
           </dx-tooltip>
         </div>
       </div>
     </div>
-  </div>
-</dx-list>
+  </dx-list>
+</div>

@@ -4,7 +4,14 @@
   border-top: none;
   min-height: 0px;
   padding-bottom: 5px;
-  display: none;
+}
+
+:host ::ng-deep .dx-list {
+  width: 100%; 
+  padding-right: 0; 
+  margin-right: 0; 
+  margin-top: 0; 
+  padding-top: 0; 
 }
 
 :host ::ng-deep .dx-list .dx-list-item {
@@ -32,6 +39,41 @@
   color: unset !important;
 }
 
+:host ::ng-deep .column-option-row {
+  display: flex;
+  justify-content: space-between; 
+  width: 100%; 
+  padding: 0; 
+  margin: 0;
+}
+
+:host ::ng-deep .filter-results-header {
+  position: sticky; 
+  top: 0;
+  z-index: 1000;
+  text-align: left;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: block;
+}
+
+:host ::ng-deep .dx-searchbox {
+  position: sticky; 
+  top: 20px; 
+  z-index: 1000;
+  width: 50%;
+  margin: 0 0 30px 0;
+  background-color: var(--neutral-white, #fff);
+}
+:host ::ng-deep .search-bar {
+  background-color: var(--neutral-white, #fff); 
+  padding: 8px; 
+}
+// :host ::ng-deep .inactive-dx-list {
+//   margin-top: 30px; 
+// }
 .manage-property-template {
   display: flex;
   height: 48px;
@@ -102,7 +144,6 @@
   margin-left: 30px;
 }
 
-
 .modelNameStyle {
   font-family: $primary-font;
   font-size: 13px;
@@ -111,3 +152,4 @@
   margin-top: 2px;
   display: block;
 }
+
