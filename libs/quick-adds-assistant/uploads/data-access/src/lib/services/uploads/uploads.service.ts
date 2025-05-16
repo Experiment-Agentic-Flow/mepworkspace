@@ -38,15 +38,10 @@ export class UploadsService {
   }
 
   downloadFile(fileUrl: string, fileName: string): void {
-    fetch(fileUrl)
-      .then((response) => response.blob())
-      .then((blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = fileName;
-        anchor.click();
-        window.URL.revokeObjectURL(url);
-      });
+    const anchor = document.createElement('a');
+    anchor.href = fileUrl;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
   }
 }
