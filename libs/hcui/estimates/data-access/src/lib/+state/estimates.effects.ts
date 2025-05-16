@@ -332,10 +332,10 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           switchMap(() => {
             return EMPTY;
           }),
-          catchError(() => {
+          catchError((error) => {
             return of(
               HcuiEstimateActions.createEstimateWithTakeoffFailed({
-                createEstimateInformation: { success: false, errorMessage: 'Error copying estimate' },
+                createEstimateInformation: { success: false, errorMessage: error.message },
               })
             );
           })
