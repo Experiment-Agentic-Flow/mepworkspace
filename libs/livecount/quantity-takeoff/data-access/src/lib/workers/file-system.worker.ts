@@ -12,11 +12,8 @@ import {
   ConnectFilesLoadRequest,
   ConnectFileSaveRequest,
   ConnectFileDeleteRequest,
-  ConnectFileGroupRequest,
-  ModelsMergeRequest,
   ConnectFileExistsRequest,
   ErrorResponse,
-  ProcessingSummary,
   InitResponse,
   ConnectFileSaveResponse,
   ConnectFileLoadResponse,
@@ -24,7 +21,10 @@ import {
   ConnectFileListResponse,
   ConnectFileDeleteResponse,
   ConnectFileExistsResponse,
-  GroupingResult,
+  EstimateItemsSaveRequest,
+  EstimateItemsSaveResponse,
+  EstimateElementsSaveRequest,
+  EstimateElementsSaveResponse,
 } from './file-system.messages';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 
@@ -169,73 +169,60 @@ self.addEventListener('message', async (event: MessageEvent<FileSystemMessage>) 
         const { connectFileId } = payload as ConnectFileExistsRequest;
         const exists = await opfsManager.connectFileExists(connectFileId);
         sendResponse<ConnectFileExistsResponse>(
-          FileSystemMessageType.Success, 
+          exists ? FileSystemMessageType.Success : FileSystemMessageType.Error, 
           { connectFileId, exists }, 
           requestId
         );
         break;
       }
 
-      case FileSystemMessageType.GroupConnectFileItems: {
-        // Group items in a connect file based on specified fields
-        const { connectFileId, groupBy } = payload as ConnectFileGroupRequest;
-        
-        // Load the connect file data
-        const modelToGroup = await opfsManager.loadConnectFileData(connectFileId);
-
-        // Group the items
-        const result = connectFileProcessor.groupItemsWithAggregation(modelToGroup, groupBy);
-
-        // Create result object with shorthand notation
-        const groupingResult: GroupingResult = {
-          modelId: connectFileId,
-          result,
-        };
-
-        sendResponse<GroupingResult>(FileSystemMessageType.Success, groupingResult, requestId);
+      case FileSystemMessageType.SaveEstimateItems: {
+        // Save parent items for an estimate
+        const { estimateId, items } = payload as EstimateItemsSaveRequest;
+        const success = await opfsManager.saveEstimateItems(estimateId, items);
+        if (success) {
+          sendResponse<EstimateItemsSaveResponse>(
+            FileSystemMessageType.Success,
+            { 
+              estimateId, 
+              itemCount: items.length,
+              success: true
+            },
+            requestId
+          );
+        } else {
+          handleError(
+            new Error(`Failed to save estimate items for ${estimateId}`),
+            type,
+            undefined,
+            requestId
+          );
+        }
         break;
       }
 
-      case FileSystemMessageType.MergeModels: {
-        // Merge multiple models and save results
-        const { modelIds, destinationFile } = payload as ModelsMergeRequest;
-        const startTime = performance.now();
-
-        // Load all specified models
-        const modelDataToMerge: ConnectFileItem[][] = [];
-        for (const modelId of modelIds) {
-          try {
-            const data = await opfsManager.loadConnectFileData(modelId);
-            modelDataToMerge.push(data);
-          } catch (modelError) {
-            console.error(`Error loading model ${modelId} for merge:`, modelError);
-          }
+      case FileSystemMessageType.SaveEstimateElements: {
+        // Save child elements for an estimate
+        const { estimateId, elements } = payload as EstimateElementsSaveRequest;
+        const success = await opfsManager.saveEstimateElements(estimateId, elements);
+        if (success) {
+          sendResponse<EstimateElementsSaveResponse>(
+            FileSystemMessageType.Success,
+            { 
+              estimateId, 
+              elementCount: elements.length,
+              success: true
+            },
+            requestId
+          );
+        } else {
+          handleError(
+            new Error(`Failed to save estimate elements for ${estimateId}`),
+            type,
+            undefined,
+            requestId
+          );
         }
-
-        // Merge the models
-        const mergedItems = connectFileProcessor.mergeItems(modelDataToMerge);
-
-        // Assign IDs to items that don't have them
-        const itemsWithIds = connectFileProcessor.assignItemIds(mergedItems);
-
-        // Save the merged data
-        await opfsManager.saveAggregatedData(destinationFile, itemsWithIds);
-
-        // Create a processing summary
-        const endTime = performance.now();
-        const processedModels = modelIds;
-        const totalItems = itemsWithIds.length;
-        const totalGroups = 1; // Just one merged file in this case
-        const processingTimeMs = endTime - startTime;
-        
-        const summary: ProcessingSummary = {
-          processedModels,
-          totalItems,
-          totalGroups,
-          processingTimeMs,
-        };
-
-        sendResponse<ProcessingSummary>(FileSystemMessageType.ProcessingComplete, summary, requestId);
         break;
       }
 

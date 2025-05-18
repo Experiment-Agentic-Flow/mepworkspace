@@ -15,7 +15,6 @@ export interface ModelsState {
   allModelMetadata: ModelMetadata[];
   allModelMetadataLoaded: boolean;
   connectModelsDataDownloaded?: boolean;
-  connectModelsDataGroupingAndAggregationComplete?: boolean;
   properties: PropertyInfo[];
   templates: Template[];
   templatesLoaded?: boolean;
@@ -30,7 +29,6 @@ export const initialState: ModelsState = {
   allModelMetadata: [],
   allModelMetadataLoaded: false,
   connectModelsDataDownloaded: false,
-  connectModelsDataGroupingAndAggregationComplete: false,
   properties: undefined,
   templates: [],
   templatesLoaded: false,
@@ -73,7 +71,6 @@ export const modelsReducer = createReducer<ModelsState>(
     allModelMetadata: undefined, // Reset the metadata when a new model is added
     allModelMetadataLoaded: false,
     connectModelsDataDownloaded: false,
-    connectModelsDataGroupingAndAggregationComplete: false,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
@@ -101,7 +98,6 @@ export const modelsReducer = createReducer<ModelsState>(
     allModelMetadata: undefined, // Reset the metadata when a model is deleted
     allModelMetadataLoaded: false,
     connectModelsDataDownloaded: false,
-    connectModelsDataGroupingAndAggregationComplete: false,
   })),
   on(ModelsActions.updateModelSuccess, (state, action) => {
     const updatedModelsList = state.modelsList.map((model) =>
@@ -152,10 +148,19 @@ export const modelsReducer = createReducer<ModelsState>(
     allModelMetadata: action.allModelMetadata,
     allModelMetadataLoaded: true,
     connectModelsDataDownloaded: false, // Reset the flag when new metadata is loaded
-    connectModelsDataGroupingAndAggregationComplete: false, // Reset the flag when new metadata is loaded
+  })),
+  on(ModelsActions.getAllModelMetadataForAnEstimateFailure, (state, action) => ({
+    ...state,
+    allModelMetadata: [],
+    allModelMetadataLoaded: false,
+    connectModelsDataDownloaded: false,
   })),
   on(ModelsActions.downloadConnectModelsSuccess, (state, action) => ({
     ...state,
     connectModelsDataDownloaded: action.result,
+  })),
+  on(ModelsActions.downloadConnectModelsFailure, (state, action) => ({
+    ...state,
+    connectModelsDataDownloaded: false,
   }))
 );

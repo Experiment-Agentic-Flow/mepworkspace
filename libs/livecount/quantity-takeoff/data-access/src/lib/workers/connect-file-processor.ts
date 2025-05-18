@@ -3,8 +3,12 @@
  * Handles connect file data processing tasks like grouping and merging
  */
 
+import { Injectable } from "@angular/core";
 import { ConnectFileItem } from "../models/connect-file-data.interface";
 
+@Injectable({
+  providedIn: 'root'
+})
 export class ConnectFileProcessor {
   /**
    * Groups ConnectFileItems by specified fields and creates header records with aggregated values

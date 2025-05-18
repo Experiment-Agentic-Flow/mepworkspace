@@ -1,25 +1,28 @@
 import { inject } from "@angular/core";
 import { ResolveFn } from "@angular/router";
 import { EstimatesApi } from "@hcworkspace/shared/estimating/estimates/api";
-import { ModelsFacade } from "@hcworkspace/livecount/models/data-access";
-import { Actions, ofType } from "@ngrx/effects";
-import * as ModelsActions from "@hcworkspace/livecount/models/data-access";
-import { map, merge, of, switchMap, take, tap } from "rxjs";
+import { Observable, catchError, merge, of, switchMap, take, timeout } from "rxjs";
+import { ModelsApi } from "@hcworkspace/livecount/models/api";
 
+/**
+ * Resolver that ensures the models data is downloaded before allowing navigation to the quantity takeoff view.
+ * This resolver follows the pattern of checking for an existing state before initiating data loading,
+ * and waiting for specific actions to complete before resolving.
+ */
 export const QuantityTakeoffResolver: ResolveFn<boolean> = () => {
     const estimatesApi = inject(EstimatesApi);
-    const modelsFacade = inject(ModelsFacade);
-    const actions$ = inject(Actions);
+    const modelsApi = inject(ModelsApi);
 
     return estimatesApi.selectedEstimateId$.pipe(
         take(1),
         switchMap((estimateId) => {
             if (!estimateId) {
+                console.warn('QuantityTakeoffResolver: No estimate selected');
                 return of(false); // No estimate selected
             }
 
             // Check if models data is already downloaded
-            return modelsFacade.connectModelsDataDownloaded$.pipe(
+            return modelsApi.connectModelsDataDownloaded$.pipe(
                 take(1),
                 switchMap((dataDownloaded) => {
                     // If data is already downloaded, allow navigation
@@ -28,24 +31,26 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = () => {
                     }
 
                     // Otherwise, load the model metadata
-                    modelsFacade.getAllModelMetadataForAnEstimate(estimateId);
-
-                    const success$ = actions$.pipe(
-                        ofType(ModelsActions.getAllModelMetadataForAnEstimateSuccess),
-                        map(() => true)
+                    modelsApi.getAllModelMetadataForAnEstimate(estimateId);
+                    
+                    return merge(
+                        modelsApi.downloadConnectModelsSuccess$,
+                        modelsApi.downloadConnectModelsFailure$
+                    ).pipe(
+                        take(1),
+                        timeout(30000),
+                        catchError((error) => {
+                            console.error('QuantityTakeoffResolver: Timeout or error waiting for models actions:', error);
+                            return of(false);
+                        })
                     );
-
-                    const error$ = actions$.pipe(
-                        ofType(ModelsActions.getAllModelMetadataForAnEstimateFailure),
-                        tap((error) => {
-                            console.error('Error loading model metadata:', error);
-                        }),
-                        map(() => false)
-                    );
-
-                    return merge(success$, error$).pipe(take(1));
                 })
             );
+        }),
+        // Add error handling to prevent Observable from erroring out
+        catchError((error) => {
+            console.error('QuantityTakeoffResolver error:', error);
+            return of(false); // Return false on error to block navigation
         })
     );
 };

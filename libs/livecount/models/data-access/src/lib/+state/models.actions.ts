@@ -109,10 +109,6 @@ export const getAllModelMetadataForAnEstimateFailure = createAction(
   ModelsActionTypes.getAllModelMetadataForAnEstimateFailure,
   props<{ error: any }>()
 );
-export const downloadConnectModelsForAnEstimate = createAction(
-  ModelsActionTypes.downloadConnectModelsForAnEstimate,
-  props<{ estimateId: string }>()
-);
 export const downloadConnectModelsSuccess = createAction(
   ModelsActionTypes.downloadConnectModelsSuccess,
   props<{ result: boolean }>()

@@ -21,10 +21,6 @@ export enum FileSystemMessageType {
   ListEstimates = 'ListEstimates',
   DeleteEstimate = 'DeleteEstimate',
   
-  // Processing Operations
-  GroupConnectFileItems = 'GroupConnectFileItems',
-  MergeConnectFiles = 'MergeConnectFiles',
-  
   // Response Types
   ProcessingComplete = 'ProcessingComplete',
   Error = 'Error',
@@ -60,14 +56,14 @@ export interface ConnectFileDeleteRequest {
   connectFileId: string;
 }
 
-export interface ConnectFileGroupRequest {
-  connectFileId: string;
-  groupBy: string[]; // Fields to group by
+export interface EstimateItemsSaveRequest {
+  estimateId: string;
+  items: ConnectFileItem[];
 }
 
-export interface ModelsMergeRequest {
-  modelIds: string[];
-  destinationFile: string;
+export interface EstimateElementsSaveRequest {
+  estimateId: string;
+  elements: ConnectFileItem[];
 }
 
 // Response Payloads
@@ -99,33 +95,24 @@ export interface ConnectFileSaveResponse {
   success: boolean;
 }
 
+export interface EstimateItemsSaveResponse {
+  estimateId: string;
+  itemCount: number;
+  success: boolean;
+}
+
+export interface EstimateElementsSaveResponse {
+  estimateId: string;
+  elementCount: number;
+  success: boolean;
+}
+
 export interface InitResponse {
   initialized: boolean;
-}
-
-export interface ModelLoadResponse {
-  modelId: string;
-  data: any;
-}
-
-export interface ModelListResponse {
-  models: string[]; // List of model IDs
 }
 
 export interface ErrorResponse {
   message: string;
   operation: FileSystemMessageType;
   connectFileId?: string;
-}
-
-export interface GroupingResult {
-  modelId: string;
-  result: ConnectFileItem[];
-}
-
-export interface ProcessingSummary {
-  processedModels: string[];
-  totalItems: number;
-  totalGroups: number;
-  processingTimeMs: number;
 }
