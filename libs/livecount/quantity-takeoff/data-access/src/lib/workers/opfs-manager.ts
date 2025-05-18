@@ -206,46 +206,52 @@ export class OPFSManager {
    * Save cumulative items data for an estimate
    * This stores consolidated data from multiple connect files associated with an estimate
    * The data is saved to items.json in the estimate's subfolder
+   * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async saveEstimateItems(estimateId: string, items: ConnectFileItem[]): Promise<void> {
-    await this.saveEstimateFile(estimateId, 'items.json', items);
+  async saveEstimateItems(estimateId: string, items: ConnectFileItem[]): Promise<boolean> {
+    return this.saveEstimateFile(estimateId, 'items.json', items);
   }
   
   /**
    * Save cumulative elements data for an estimate
    * This stores consolidated elements from multiple connect files associated with an estimate
    * The data is saved to elements.json in the estimate's subfolder
+   * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async saveEstimateElements(estimateId: string, elements: ConnectFileItem[]): Promise<void> {
-    await this.saveEstimateFile(estimateId, 'elements.json', elements);
+  async saveEstimateElements(estimateId: string, elements: ConnectFileItem[]): Promise<boolean> {
+    return this.saveEstimateFile(estimateId, 'elements.json', elements);
   }
   
   /**
    * Helper method to save a file within an estimate's subfolder
    * Creates the estimate subfolder if it doesn't exist
+   * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  private async saveEstimateFile(estimateId: string, filename: string, data: ConnectFileItem[]): Promise<void> {
-    // Get or create the estimates directory
-    const estimatesDirHandle = await this.getEstimatesDirectory();
-    
-    // Get or create the specific estimate subfolder
-    const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
-    
-    // Create or get the file within the estimate's subfolder
-    const fileHandle = await estimateSubDirHandle.getFileHandle(filename, { create: true });
-    
-    // Use SyncAccessHandle for fast write operations
-    const writableStream = await fileHandle.createWritable();
-    
+  private async saveEstimateFile(estimateId: string, filename: string, data: ConnectFileItem[]): Promise<boolean> {
     try {
+      // Get or create the estimates directory
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      
+      // Get or create the specific estimate subfolder
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
+      
+      // Create or get the file within the estimate's subfolder
+      const fileHandle = await estimateSubDirHandle.getFileHandle(filename, { create: true });
+      
+      // Use SyncAccessHandle for fast write operations
+      const writableStream = await fileHandle.createWritable();
+      
       // Convert data to JSON
       const jsonString = JSON.stringify(data);
       
       // Write data to file
       await writableStream.write(jsonString);
       await writableStream.close(); // Ensure data is written to disk
+      
+      return true; // Operation completed successfully
     } catch (err) {
-      console.error(`Failed to write estimate data for ${estimateId}:`, err);
+      console.error(`Failed to write estimate data for ${estimateId} to ${filename}:`, err);
+      return false; // Operation failed
     }
   }
   

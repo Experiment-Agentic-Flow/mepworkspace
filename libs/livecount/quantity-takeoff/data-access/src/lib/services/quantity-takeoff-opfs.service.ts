@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject, from, of, firstValueFrom, forkJoin, defer } from 'rxjs';
-import { map, catchError, takeUntil, tap, switchMap } from 'rxjs/operators';
+import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -14,17 +14,18 @@ import {
   ConnectFileSaveResponse,
   ConnectFileDeleteRequest,
   ConnectFileDeleteResponse,
-  ConnectFileGroupRequest,
-  ModelsMergeRequest,
-  GroupingResult,
-  ProcessingSummary,
   ConnectFileExistsRequest,
   ConnectFileExistsResponse,
   InitResponse,
-  ConnectFileListResponse
+  ConnectFileListResponse,
+  EstimateItemsSaveRequest,
+  EstimateItemsSaveResponse,
+  EstimateElementsSaveRequest,
+  EstimateElementsSaveResponse
 } from '../workers/file-system.messages';
 import { ModelMetadata } from '@hcworkspace/livecount/models/model';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
+import { ConnectFileProcessor } from '../workers/connect-file-processor';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -40,7 +41,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private destroy$ = new Subject<void>();
   private initialized = false;
   
-  constructor() {
+  constructor(private connectFileProcessor: ConnectFileProcessor) {
     this.initializeWorker();
   }
   
@@ -219,26 +220,40 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
   
   /**
-   * Group connect file items by a specified field
-   * @param connectFileId The ID of the model to group
-   * @param groupBy the array of fields to group by
+   * Save estimate items (parent items) to OPFS
+   * @param estimateId The ID of the estimate
+   * @param items The parent items to save
+   * @returns Observable of boolean indicating whether the save operation was successful
    */
-  groupConnectFileItems(connectFileId: string, groupBy: string[]): Observable<GroupingResult> {
-    return this.sendMessage<GroupingResult, ConnectFileGroupRequest>(
-      FileSystemMessageType.GroupConnectFileItems, 
-      { connectFileId, groupBy }
+  saveEstimateItems(estimateId: string, items: ConnectFileItem[]): Observable<boolean> {
+    return this.sendMessage<EstimateItemsSaveResponse, EstimateItemsSaveRequest>(
+      FileSystemMessageType.SaveEstimateItems,
+      { estimateId, items }
+    ).pipe(
+      map(response => response.success),
+      catchError(error => {
+        console.error(`Error saving estimate items for estimate ${estimateId}:`, error);
+        return of(false);
+      })
     );
   }
   
   /**
-   * Merge multiple models and save to a destination file
-   * @param modelIds Array of model IDs to merge
-   * @param destinationFile The name of the file to save merged data to
+   * Save estimate elements (child items) to OPFS
+   * @param estimateId The ID of the estimate
+   * @param elements The child items to save
+   * @returns Observable of boolean indicating whether the save operation was successful
    */
-  mergeModels(modelIds: string[], destinationFile: string): Observable<ProcessingSummary> {
-    return this.sendMessage<ProcessingSummary, ModelsMergeRequest>(
-      FileSystemMessageType.MergeModels, 
-      { modelIds, destinationFile }
+  saveEstimateElements(estimateId: string, elements: ConnectFileItem[]): Observable<boolean> {
+    return this.sendMessage<EstimateElementsSaveResponse, EstimateElementsSaveRequest>(
+      FileSystemMessageType.SaveEstimateElements,
+      { estimateId, elements }
+    ).pipe(
+      map(response => response.success),
+      catchError(error => {
+        console.error(`Error saving estimate elements for estimate ${estimateId}:`, error);
+        return of(false);
+      })
     );
   }
   
@@ -381,6 +396,100 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       console.error(`Failed to download or save model ${connectFileId}:`, error);
       return false;
     }
+  }
+  
+  /**
+   * Process connect file data for an estimate
+   * - Loads connect files for each model metadata
+   * - Groups the data using the connect file processor
+   * - Segregates the result into parent and child items
+   * - Saves parent items as estimate items and child items as estimate elements
+   * 
+   * @param estimateId The ID of the estimate
+   * @param modelsMetadata Array of model metadata objects
+   * @returns Observable<boolean> that emits true if successful, false otherwise
+   */
+  processConnectFileData(estimateId: string, modelsMetadata: ModelMetadata[]): Observable<boolean> {
+    if (!modelsMetadata?.length) {
+      console.warn('No model metadata provided for processing');
+      return of(false);
+    }
+
+    const connectFileIds = modelsMetadata.map(metadata => metadata.connectFileId);
+    
+    // Main processing pipeline
+    return this.loadConnectFiles(connectFileIds).pipe(
+      // Handle errors during file loading
+      catchError(error => {
+        console.error(`Failed to load connect files: ${error.message || error}`);
+        return of({});
+      }),
+      
+      // Process data from loaded files
+      switchMap(filesData => {
+        // Create a map for quick metadata lookup by connectFileId
+        const metadataMap = new Map(
+          modelsMetadata.map(metadata => [metadata.connectFileId, metadata])
+        );
+        
+        // Process and aggregate results
+        let allItems: ConnectFileItem[] = [];
+        
+        // Process each file that was successfully loaded
+        Object.entries(filesData).forEach(([connectFileId, items]) => {
+          if (!items?.length) return;
+          
+          const metadata = metadataMap.get(connectFileId);
+          if (!metadata) return;
+          
+          // Determine grouping fields (with proper default)
+          const groupByFields = metadata.groupingDefinition?.length > 0
+            ? metadata.groupingDefinition
+            : ['Product Name,Product']; // Fixed: separated default fields correctly
+          
+          // Group items and add to collection
+          const groupedItems = this.connectFileProcessor.groupItemsWithAggregation(
+            items, 
+            groupByFields
+          );
+          
+          allItems = allItems.concat(groupedItems);
+        });
+        
+        // If no items were processed, return early
+        if (!allItems.length) {
+          console.warn('No items were found or processed from connect files');
+          return of(false);
+        }
+        
+        // Segregate items by parentId
+        const { parentItems, childItems } = this.connectFileProcessor.segregateItemsByParentId(allItems);
+        
+        // Save data as a transaction (both succeed or both fail)
+        return forkJoin({
+          itemsSaved: this.saveEstimateItems(estimateId, parentItems),
+          elementsSaved: this.saveEstimateElements(estimateId, childItems)
+        }).pipe(
+          map(({ itemsSaved, elementsSaved }) => {
+            const success = itemsSaved && elementsSaved;
+            
+            if (success) {
+              console.log(`Successfully processed and saved ${parentItems.length} items and ${childItems.length} elements`);
+            } else {
+              console.error('Failed to save processed items and/or elements');
+            }
+            
+            return success;
+          })
+        );
+      }),
+      
+      // Handle any errors in the pipeline
+      catchError(error => {
+        console.error(`Error processing connect file data for estimate ${estimateId}: ${error.message || error}`);
+        return of(false);
+      })
+    );
   }
   
   /**

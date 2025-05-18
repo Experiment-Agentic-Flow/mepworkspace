@@ -9,6 +9,7 @@ import {
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { map, Observable, shareReplay, Subject, takeUntil } from 'rxjs';
+import { ModelMetadata } from '@hcworkspace/livecount/models/model';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -89,6 +90,10 @@ export class QuantityTakeoffManagerFacade {
 
   loadActiveProperties(estimateId: string) {
     this.store.dispatch(quantityTakeoffManagerAction.loadActiveProperties({ estimateId }));
+  }
+
+  processConnectFileDataForAnEstimate(estimateId: string,  allModelMetadata: ModelMetadata[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.processConnectFileDataForAnEstimate({ estimateId, allModelMetadata }));
   }
 
   ngOnDestroy() {
