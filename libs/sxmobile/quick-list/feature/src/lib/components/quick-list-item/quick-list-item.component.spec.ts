@@ -24,7 +24,7 @@ describe('QuickListItemComponent', () => {
     changeProductQuantity: jest.fn(),
     removeFromQuickList: jest.fn(),
     addQuickListItemComment: jest.fn(),
-    updateCustomQuickListItemName: jest.fn(),
+    updateCustomQuickListItemDescription: jest.fn(),
   });
 
   const toastService: CustomToastControlService = <any>{
@@ -80,9 +80,9 @@ describe('QuickListItemComponent', () => {
   });
 
   it('should call onCustomNameChange', () => {
-    component.productName = ' Test product name';
+    component.description = ' Test description';
     component.onCustomNameChange('');
-    expect(component.productName).toBe('Test product name');
+    expect(component.description).toBe('Test description');
   });
 
   it('should handle handleCounterChange', () => {
@@ -349,29 +349,29 @@ describe('QuickListItemComponent', () => {
       jest.clearAllMocks();
     });
 
-    it('should revert to productItem.productName if productName is empty and isNameInEditMode is true', () => {
+    it('should revert to productItem.description if description is empty and isNameInEditMode is true', () => {
       const component = fixture.componentInstance;
       const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
       jest.spyOn(component, 'isNameInEditMode', 'get').mockReturnValue(true);
-      jest.spyOn(quickListFacade, 'updateCustomQuickListItemName');
-      component.productName = '';
-      component.productItem = { productName: 'OriginalName', isCustom: true, id: '1' } as ProductItem;
+      jest.spyOn(quickListFacade, 'updateCustomQuickListItemDescription');
+      component.description = '';
+      component.productItem = { description: 'OriginalDescription', isCustom: true, id: '1' } as ProductItem;
 
       component.onCustomNameFocusOut();
 
-      expect(component.productName).toBe('OriginalName');
-      expect(quickListFacade.updateCustomQuickListItemName).toHaveBeenCalled();
+      expect(component.description).toBe('OriginalDescription');
+      expect(quickListFacade.updateCustomQuickListItemDescription).toHaveBeenCalled();
     });
 
-    it('should call removeFromQuickList if productName is empty and isNameInEditMode is false', () => {
+    it('should call removeFromQuickList if description is empty and isNameInEditMode is false', () => {
       const component = fixture.componentInstance;
       const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
       jest.spyOn(component, 'isNameInEditMode', 'get').mockReturnValue(false);
       jest.spyOn(quickListFacade, 'removeFromQuickList');
-      jest.spyOn(quickListFacade, 'updateCustomQuickListItemName');
-      component.productName = '';
+      jest.spyOn(quickListFacade, 'updateCustomQuickListItemDescription');
+      component.description = '';
       component.productItem = { id: '123' } as ProductItem;
       component.selectedProject = mockProjects[0];
 
@@ -380,47 +380,47 @@ describe('QuickListItemComponent', () => {
       expect(quickListFacade.removeFromQuickList).toHaveBeenCalledWith(mockProjects[0]?.id, '123');
     });
 
-    it('should call updateCustomQuickListItemName if productName is not empty', () => {
+    it('should call updateCustomQuickListItemName if description is not empty', () => {
       const component = fixture.componentInstance;
       const projectsFacade = TestBed.inject(SxmobileQuickListFacade);
 
       jest.spyOn(component, 'isNameInEditMode', 'get').mockReturnValue(false);
       jest.spyOn(projectsFacade, 'removeFromQuickList');
-      jest.spyOn(projectsFacade, 'updateCustomQuickListItemName');
+      jest.spyOn(projectsFacade, 'updateCustomQuickListItemDescription');
 
       component.selectedProject = mockProjects[0];
       component.productItem = { id: '123', productName: 'OldName', isCustom: true } as ProductItem;
 
-      component.productName = 'NewName';
+      component.description = 'NewDescription';
       component.onCustomNameFocusOut();
 
-      expect(projectsFacade.updateCustomQuickListItemName).toHaveBeenCalledWith(
+      expect(projectsFacade.updateCustomQuickListItemDescription).toHaveBeenCalledWith(
         mockProjects[0]?.id,
         component.productItem,
-        component.productName
+        component.description
       );
     });
 
     describe('onCustomNameFocusOut', () => {
-      it('should revert to productItem.productName and set isEditingName to false if productName is empty and isNameInEditMode is true', () => {
+      it('should revert to productItem.description and set isEditingName to false if description is empty and isNameInEditMode is true', () => {
         const component = fixture.componentInstance;
 
         jest.spyOn(component, 'isNameInEditMode', 'get').mockReturnValue(true);
-        jest.spyOn(component, 'productItem', 'get').mockReturnValue({ productName: 'OriginalName' } as ProductItem);
+        jest.spyOn(component, 'productItem', 'get').mockReturnValue({ description: 'OriginalDescription' } as ProductItem);
 
-        component.productName = '';
+        component.description = '';
 
         component.onCustomNameFocusOut();
 
         expect(component.isEditingName).toBe(false);
-        expect(component.productName).toBe('OriginalName');
+        expect(component.description).toBe('OriginalDescription');
       });
     });
   });
 
   describe('when isNameInEditMode is true', () => {
-    it('should return true if productItem.isCustom is true and productItem.productName is empty', () => {
-      jest.spyOn(component, 'productItem', 'get').mockReturnValue({ isCustom: true, productName: '' } as ProductItem);
+    it('should return true if productItem.isCustom is true and productItem.description is empty', () => {
+      jest.spyOn(component, 'productItem', 'get').mockReturnValue({ isCustom: true, description: '' } as ProductItem);
       component.isEditingName = false;
 
       expect(component.isNameInEditMode).toBe(true);
@@ -429,7 +429,7 @@ describe('QuickListItemComponent', () => {
     it('should return true if productItem.isCustom is true and isEditingName is true', () => {
       jest.spyOn(component, 'productItem', 'get').mockReturnValue({
         isCustom: true,
-        productName: 'SomeName',
+        description: 'SomeDescription',
       } as ProductItem);
       component.isEditingName = true;
 
@@ -439,7 +439,7 @@ describe('QuickListItemComponent', () => {
     it('should return true if productItem.isCustom is true and isEditingName is true', () => {
       jest.spyOn(component, 'productItem', 'get').mockReturnValue({
         isCustom: true,
-        productName: 'SomeName',
+        description: 'SomeDescription',
       } as ProductItem);
       component.isEditingName = true;
 

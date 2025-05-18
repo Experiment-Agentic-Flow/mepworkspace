@@ -156,16 +156,16 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('updateQuickListItemName', () => {
-    it('should dispatch a updateQuickListItemName action', () => {
+  describe('updateQuickListItemDescription', () => {
+    it('should dispatch a updateQuickListItemDescription action', () => {
       const projectsFacade = TestBed.inject(SxmobileQuickListFacade);
-      projectsFacade.updateCustomQuickListItemName('projectId', CUSTOM_ITEM, 'name');
+      projectsFacade.updateCustomQuickListItemDescription('projectId', CUSTOM_ITEM, 'description');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        QuickListActions.updateCustomQuickListItemName({
+        QuickListActions.updateCustomQuickListItemDescription({
           projectId: 'projectId',
           productItem: CUSTOM_ITEM,
-          name: 'name',
+          description: 'description',
         })
       );
     });
