@@ -63,8 +63,8 @@ export class SxmobileQuickListFacade {
     this.store.dispatch(QuickListActions.submitQuickList({ requisitionPayload }));
   }
 
-  updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
-    this.store.dispatch(QuickListActions.updateCustomQuickListItemName({ projectId, productItem, name }));
+  updateCustomQuickListItemDescription(projectId: string, productItem: ProductItem, description: string) {
+    this.store.dispatch(QuickListActions.updateCustomQuickListItemDescription({ projectId, productItem, description }));
   }
 
   updateRequisitionName(projectId: string, name: string) {

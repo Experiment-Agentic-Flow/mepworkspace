@@ -310,10 +310,6 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
           return obj;
         }, {} as ProductItem);
 
-      if (item.isCustom) {
-        transformedItem.description = item.productName;
-      }
-
       return transformedItem;
     });
   }
