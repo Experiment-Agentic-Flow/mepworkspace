@@ -8,11 +8,9 @@
 
   .page-container {
     position: relative;
-    // height: calc(100vh - 64px); /* Adjust height to be 64 pixels shorter to avoid overlapping with the navigation bar */
   }
 
   .tab-content {
-    // margin-top: 16px;
     overflow-y: auto;
     height: calc(100dvh - 242px);
   }
@@ -198,7 +196,7 @@
   }
 
   .modus-tab-container {
-    padding: 0 16px; /* Apply padding to the left and right of the tab container */
+    padding: 0 16px;
   }
 
   .dropdown-body-container {
