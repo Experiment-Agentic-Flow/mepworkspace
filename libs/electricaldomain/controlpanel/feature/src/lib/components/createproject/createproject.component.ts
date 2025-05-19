@@ -16,12 +16,14 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   regulations: any[] = [
     { reg: Regulation.Uk, display: "UK" },
     { reg: Regulation.UkAmendment2, display: "UK Amd 2" },
+    { reg: Regulation.UkAmendment3, display: "UK Amd 3" },
     { reg: Regulation.Dewa, display: "DEWA" },
     { reg: Regulation.Addc, display: "ADDC" },
     { reg: Regulation.Nen, display: "NEN" },
     { reg: Regulation.Nen2020, display: "NEN 2020" },
     { reg: Regulation.Iec, display: "IEC" },
-    { reg: Regulation.Vde, display: "VDE" }
+    { reg: Regulation.Vde, display: "VDE" },
+    { reg: Regulation.Vde2023, display: "VDE 2023" },
   ];
   regulation: string = '';
   myProjectIds$: BehaviorSubject<string[]>;

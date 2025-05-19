@@ -135,3 +135,9 @@
     background-color: transparent !important;
   }
 }
+
+.disable-text-selection {
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}

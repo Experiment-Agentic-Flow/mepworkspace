@@ -67,3 +67,27 @@ Scenario: Verify typicals after changing the drawing scale in split window
 Examples:
   | regionIndustry | 
   | USPro          |
+
+Scenario: Adding items without bends to existing typical in split window
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  And the estimator takeoff and commit a count based item in Primary Drawing Window
+  And the estimator creates custom items and typical in graphical takeoff in split window
+  When the estimator add items without bends to existing typical
+  Then typical details should be updated in audit trail grid after adding items to existing typical in split window
+
+  Examples:
+  | regionIndustry | 
+  | USPro          |
+
+  Scenario: Editing a typical in split window
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  And the estimator takeoff and commit a length based item with bends in Primary Drawing Window
+  And the estimator creates typical in graphical takeoff in split window
+  When the estimator edits typical in split window
+  Then edited typical details should be displayed in audit trail grid after editing typical in split window
+
+  Examples:
+  | regionIndustry | 
+  | USPro          |

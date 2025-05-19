@@ -4,29 +4,30 @@ import { ReportFittingIssuesPopupFormComponent } from './report-fitting-issues-p
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { MockService } from 'ng-mocks';
 
 describe('ReportFittingIssuesPopupFormComponent', () => {
   let component: ReportFittingIssuesPopupFormComponent;
   let fixture: ComponentFixture<ReportFittingIssuesPopupFormComponent>;
-  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
+  let fittingIssuesFacade: Vendorweb3dFittingIssuesFacade;
 
   beforeEach(async () => {
-    const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
+    const fittingIssuesFacadeMock = MockService(Vendorweb3dFittingIssuesFacade, {
       reportFittingIssue: jest.fn(),
     });
+
     await TestBed.configureTestingModule({
       declarations: [ReportFittingIssuesPopupFormComponent],
       providers: [
         { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
-        { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
+        { provide: Vendorweb3dFittingIssuesFacade, useValue: fittingIssuesFacadeMock },
       ],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
-    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
+    fittingIssuesFacade = TestBed.inject(Vendorweb3dFittingIssuesFacade);
     fixture = TestBed.createComponent(ReportFittingIssuesPopupFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -138,7 +139,7 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
 
       component.onSubmit();
 
-      const reportFittingIssueMock = downloadFilesFacade.reportFittingIssue as jest.Mock;
+      const reportFittingIssueMock = fittingIssuesFacade.reportFittingIssue as jest.Mock;
 
       expect(reportFittingIssueMock).toHaveBeenCalled();
       const formData = reportFittingIssueMock.mock.calls[0][0];

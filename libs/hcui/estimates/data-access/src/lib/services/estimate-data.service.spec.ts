@@ -129,7 +129,7 @@ describe('HcuiEstimateDataService', () => {
         customerForest: 'customerForestId',
       } as EstimateToCreate;
 
-      service.copyEstimate(estimateToCreate).subscribe();
+      service.copyEstimateWithTakeoff(estimateToCreate).subscribe();
 
       const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/copy');
       expect(requestResult.request.method).toEqual('POST');
