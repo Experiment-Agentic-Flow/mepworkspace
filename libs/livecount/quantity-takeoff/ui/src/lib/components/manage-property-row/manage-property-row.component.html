@@ -1,9 +1,8 @@
 <div class="row col-12 column-option-row" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-  <div *ngIf="!isActiveList" class="filter-results-header">{{ t('filterResultsHeader') }}</div>
+  <p *ngIf="!isActiveList" class="filter-results-header">{{ t('filterResultsHeader') }}</p>
 
   <dx-list
     [ngClass]="{ allowItemReordering: allowItemReordering }"
-    #PropertyList
     [dataSource]="dataSource"
     keyExpr="id"
     pageLoadMode="scrollBottom"
