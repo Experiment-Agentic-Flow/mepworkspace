@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 import { AssemblyDetailsComponent } from './assembly-details.component';
-import { of } from 'rxjs';
+import { of, take } from 'rxjs';
 import { MockService } from 'ng-mocks'
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
@@ -79,6 +79,39 @@ describe('AssemblyDetailsComponent', () => {
 
       expect(spy).toHaveBeenCalledWith('test');
     });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should set the take off input values if the assembly is a designation and the takeoff Type has changed', () => {
+      const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
+      component.takeoffType = AssemblyType.Length;
+      component.assemblyCategory = 'designation';
+
+      component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count } });
+
+      expect(spy).toHaveBeenCalledWith(AssemblyType.Length);
+    });
+
+     it('should not set the take off input values if the assembly is not a designation', () => {
+      const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
+      component.takeoffType = AssemblyType.Count;
+      component.assemblyCategory = 'assembly';
+
+      component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count } });
+
+      expect(spy).not.toHaveBeenCalled();
+     });
+
+      it('should not set the take off input values if the assembly is a designation and the takeoff Type has not changed', () => {
+        const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
+        component.takeoffType = AssemblyType.Count;
+        component.assemblyCategory = 'designation';
+
+        component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count } });
+
+        expect(spy).not.toHaveBeenCalled();
+      });
+
   });
 
   describe('assemblyDetailsForm', () => {
