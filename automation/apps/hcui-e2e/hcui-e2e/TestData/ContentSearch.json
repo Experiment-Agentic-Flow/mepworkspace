@@ -1903,5 +1903,52 @@
     "Area": "",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  // 81 NA Elec Length based Assembly updated DRAWING after multiduplicate
+  {
+    "SearchString": "2 x 3\" EB Duct Bank",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "2 x 3\" EB Duct Bank",
+    "Labor": "0.084",
+    "MeasureType": "Length Based",
+    "NetPrice": "117.98",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "117.98",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Quantity": "10.00",
+    "Length": "15.08",
+    "TotalLabor": "1.266",
+    "Size": "",
+    "Source": "Trimble Assemblies",
+    "TotalPrice": "1,779.17",
+    "Area": ""
+  },
+  // 82 NA Elec L&C Assembly with new filtered WBS
+  {
+    "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "Labor": "0.455",
+    "MeasureType": "",
+    "NetPrice": "14.24",
+    "Count": "10.00",
+    "Length": "10.00",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "14.24",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Quantity": "10.00",
+    "TotalLabor": "4.547",
+    "Size": "",
+    "Source": "Trimble Assemblies",
+    "TotalPrice": "142.38",
+    "Area": "Area 2"
   }
 ]

@@ -81,7 +81,33 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.IsGreenToastDisplayed();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
     }
-
+    public void MultiDuplicateByFilteringDrawing()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailPage.ClickOnMultiDuplicateAllItems();
+      _auditTrailPage.ClickDuplicateButton();
+      _auditTrailPage.ClickDrawingOpenDropDown();
+      _auditTrailPage.EnterDrawingName("SinglePage");
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+    }
+    public void MultiDuplicateByFilteringWBS(string wbs)
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailPage.ClickOnMultiDuplicateAllItems();
+      _auditTrailPage.ClickDuplicateButton();
+      _auditTrailPage.FilterWBS(wbs);
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+    }
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
       switch (contentType)
