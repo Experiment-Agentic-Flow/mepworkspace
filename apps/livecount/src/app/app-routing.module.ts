@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { AUX_OUTLET_NAME, TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { DrawingsResolver, drawingRoutes } from '@hcworkspace/shared/estimating/drawings/feature';
+import { drawingRoutes, drawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
 import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
 import {
@@ -163,7 +163,7 @@ const routes: Routes = [
       canActivateWithValidSelectedCustomerAndRegion,
       canActivateWithSelectedJob,
     ],
-    resolve: [DrawingsResolver],
+    resolve: [drawingsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
