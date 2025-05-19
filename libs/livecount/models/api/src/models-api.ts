@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 export abstract class ModelsApi {
   // State-based observable
   abstract readonly connectModelsDataDownloaded$: Observable<boolean>;
+  abstract readonly allModelMetadata$: Observable<ModelMetadata[]>;
+  abstract readonly allModelMetadataLoaded$: Observable<boolean>;
   
   // Action-based observables
   abstract readonly downloadConnectModelsSuccess$: Observable<boolean>;

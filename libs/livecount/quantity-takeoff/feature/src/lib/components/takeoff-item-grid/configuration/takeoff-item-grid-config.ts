@@ -12,8 +12,10 @@ import DataSource from 'devextreme/data/data_source';
 import {
   QuantityTakeoffService,
   RequestOptions,
+  QuantityTakeoffOPFSService
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom, Subject } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
 
@@ -44,7 +46,8 @@ export class TakeoffItemGridConfig {
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -122,17 +125,31 @@ export class TakeoffItemGridConfig {
   };
 
   getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
-    let filter = {
-      estimateId: selectedEstimateId,
-    };
-    if (parentId) {
-      filter['parentId'] = parentId;
-    }
-    let requestOptions: RequestOptions = {
-      filterOptions: filter,
-    };
-
-    return this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
+    // Create a new DataSource that will use the OPFS service to load data
+    return new DataSource({
+      key: 'id',
+      load: (loadOptions) => {
+        // If parentId is provided, load elements (child items) from elements.json
+        // Otherwise load parent items from items.json
+        const observable = parentId 
+          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId)
+            .pipe(map(elements => elements.filter(element => element.parentId === parentId))) // Filter elements by parentId
+          : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId);
+        
+        // Return a Promise that resolves with just the loaded items array
+        return firstValueFrom(observable)
+          .then(items => {
+            return items; // Return the items array directly
+          })
+          .catch(error => {
+            console.error('Error loading data from OPFS:', error);
+            return []; // Return empty array on error
+          });
+      },
+      // Configure the DataSource options to support DevExtreme DataGrid features
+      sort: loadOptions => loadOptions,
+      filter: loadOptions => loadOptions,
+    });
   }
 
   loadItemTypeCellLookupData = (cell) => {

@@ -20,6 +20,8 @@ export class ModelsFacade {
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
   connectModelsDataDownloaded$ = this.store.select(ModelsQuery.getConnectModelsDataDownloaded);
+  allModelMetadata$ = this.store.select(ModelsQuery.getAllModelMetadata);
+  allModelMetadataLoaded$ = this.store.select(ModelsQuery.getAllModelMetadataLoaded);
   templateSaveResponse$ = merge(
     this.actions$.pipe(
       ofType(ModelsActions.saveTemplateSuccess),

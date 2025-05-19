@@ -22,6 +22,8 @@ const getConnectModelsDataDownloaded = createSelector(
   getModelsState,
   (state: ModelsState) => state.connectModelsDataDownloaded
 );
+const getAllModelMetadata = createSelector(getModelsState, (state: ModelsState) => state.allModelMetadata);
+const getAllModelMetadataLoaded = createSelector(getModelsState, (state: ModelsState) => state.allModelMetadataLoaded);
 
 export const ModelsQuery = {
   getAllModels,
@@ -34,4 +36,6 @@ export const ModelsQuery = {
   getTemplates,
   getTemplatesLoaded,
   getConnectModelsDataDownloaded,
+  getAllModelMetadata,
+  getAllModelMetadataLoaded,
 };

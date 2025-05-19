@@ -127,7 +127,7 @@ export const processConnectFileDataForAnEstimate = createAction(
 
 export const processConnectFileDataForAnEstimateSuccess = createAction(
   QuantityTakeoffManagerActionTypes.ProcessConnectFileDataForAnEstimateSuccess,
-  props<{ estimateId: string, itemCount: number, elementCount: number }>()
+  props<{ estimateId: string, processed: boolean }>()
 );
 
 export const processConnectFileDataForAnEstimateFailure = createAction(
