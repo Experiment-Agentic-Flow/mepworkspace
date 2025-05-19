@@ -45,7 +45,7 @@ import { CheckmarkListItemComponent } from './components/checkmark-list-item/che
     CheckboxAccordionComponent,
     CustomToastComponent,
     SkeletonImageLoaderComponent,
-    CheckmarkListItemComponent,
+    CheckmarkListItemComponent
   ],
   exports: [
     CheckboxDropdownComponent,
