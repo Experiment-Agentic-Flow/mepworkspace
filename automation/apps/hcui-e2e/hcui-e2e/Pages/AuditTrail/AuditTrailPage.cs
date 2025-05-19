@@ -17,6 +17,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byArea = By.CssSelector("[data-test-field=\"workBreakdown4\"]");
     private By _byDropdown = By.CssSelector(".ng-arrow-wrapper");
     private By _byAreaInputField = By.CssSelector("[data-test-field=\"WorkBreakdown4\"]");
+    private By _byAreaFilter = By.CssSelector("[data-test-field='wbsTagSearchFilter']");
     private By _byAssembliesLink = By.Id("assembliesTakeoff");
     private By _byAuditTrailLink = By.Id("estimateTakeoffAuditTrail");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
@@ -30,11 +31,15 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
+    private By _byDrawingOption = By.CssSelector(".drawing-option");
+    private By _byDrawingInput = By.CssSelector("[data-test-field='drawingSearchFilter']");
+    private By _byDrawingOpenDropDown = By.CssSelector("[data-test-field='openDrawingSelect']");
     private By _byDrawingListDropDown = By.CssSelector(".drawing-list .ng-arrow-wrapper");
     private By _byDuplicateAuditTrailForm = By.Id("duplicateAuditTrailForm");
     private By _byDuplicateButton = By.Id("duplicate");
     private By _byDuplicateTakeoffButton = By.Id("duplicateTakeoffButton");
     private By _byDuplicateMultipleItems = By.Id("btnDuplicateMultipleItems");
+    private By _byDuplicateAllItems = By.CssSelector("div[aria-label=\"Select all\"]");
     private By _byEditAssemblyIcon = By.Id("editAssemblyOrTypical");
     private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
@@ -77,6 +82,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCustomItemLink);
 
     public void ClickDuplicateButton() => ActionsHelper.Click(_byDuplicateButton);
+    public void ClickDrawingOpenDropDown() => ActionsHelper.Click(_byDrawingOpenDropDown);
+    public void ClickDrawingOption() => ActionsHelper.Click(_byDrawingOption);
 
     public void ClickDuplicateTakeoffButton() => ActionsHelper.Click(_byDuplicateTakeoffButton);
 
@@ -101,6 +108,7 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickOnModalDialogDeleteButton() => ActionsHelper.Click(_byModalDialogDeleteButton);
 
     public void ClickOnMultipleLineItem(int index) => ActionsHelper.ClickMultipleRows(_byItemDescription, index);
+    public void ClickOnMultiDuplicateAllItems() => ActionsHelper.Click(_byDuplicateAllItems);
 
     public void ClickOnReplaceIcon() => ActionsHelper.Click(_byReplaceIcon);
 
@@ -124,6 +132,13 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
+    public void EnterDrawingName(string drawingName)
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byDrawingInput);
+      ActionsHelper.Click(_byDrawingInput);
+      ActionsHelper.SendKeys(_byDrawingInput, drawingName + Keys.Enter);
+    }
+
 
     public void EnterLengthForDuplicateAssembly(string quantity)
     {
@@ -170,6 +185,13 @@ namespace hcui_e2e.Pages.AuditTrail
         }
       }
       ActionsHelper.Click(_byCreateNewAreaTagButton);
+    }
+    public void FilterWBS(string wbs)
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byAreaInputField);
+      ActionsHelper.Click(_byAreaInputField);
+      ActionsHelper.SendKeys(_byAreaFilter, wbs + Keys.Enter);
+      WaitHelper.PowerNap("large");
     }
 
     public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
