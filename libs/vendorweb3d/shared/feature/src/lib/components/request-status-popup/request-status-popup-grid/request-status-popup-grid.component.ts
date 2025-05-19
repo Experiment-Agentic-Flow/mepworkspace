@@ -59,8 +59,14 @@ export class RequestStatusPopupGridComponent implements OnChanges {
       } else {
         this.dataGrid.instance.filter([['submissionDate', '>=', startDate], 'and', ['submissionDate', '<=', endDate]]);
       }
-    } else {
-      this.dataGrid.instance.clearFilter('submissionDate');
+    } else if (start === null && end === null) {
+      // clear filters when date-range filter is reset 
+      this.dataGrid.instance.clearFilter();
+
+      // apply again filter by status if necessary
+      if (this.selectedStatus !== 'All') {
+        this.dataGrid.instance.filter([['status', '=', this.selectedStatus]]);
+      }
     }
   }
 

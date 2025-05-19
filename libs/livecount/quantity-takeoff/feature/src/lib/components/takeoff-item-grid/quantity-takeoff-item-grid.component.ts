@@ -116,10 +116,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
-  connectFileIds: Set<string>;
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
   show3DView: any = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
+  activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -168,9 +168,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((activeProperties) => {
         if (activeProperties) {
-          this.activePropertiesList = activeProperties;
-          this.gridConfig.activePropertiesList(this.activePropertiesList);
-        }
+        // Process activeProperties and map to activePropertyDefinitionsWithIds
+        this.activePropertiesList = activeProperties;
+        this.gridConfig.activePropertiesList(this.activePropertiesList);
+        this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
+          ...propertyInfo,
+          activeProperties: propertyInfo.activeProperties.map((property) => ({
+            ...property,
+            id: `${property.propertyName},${property.pSetName}`,
+          })),
+        }));
+      }
       });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
@@ -955,25 +963,22 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private get3DPropertyInfos(column: MEPColumnOptions): PropertyInfo[] {
-    // Check if the column is a 3D property and return the corresponding PropertyInfo objects
-    return this.activePropertiesList?.reduce((result, propInfo: ActivePropertiesInfo) => {
-      // Check if the property info has active properties
-      // and map them to PropertyInfo objects
-      if (propInfo?.activeProperties?.length) {
-        return [
-          ...result,
-          ...propInfo.activeProperties.map((item) => {
-            const propertyInfo = this.createPropertyInfoFromDefinition(item);
-            // Set isHidden directly during the map operation
-            if (column.caption === ProductPsetProperties.ProductName) {
-              propertyInfo['isHidden'] = true;
-            }
-            return propertyInfo;
-          }),
-        ];
+    // Find the index of the relevant propInfo in activePropertiesList based on the column argument
+    const propInfoIndex = this.activePropertiesList?.findIndex((propInfo) =>
+      propInfo.activeProperties?.some((item) => item.propertyName === column.caption)
+    );
+    if (propInfoIndex === -1 || propInfoIndex === undefined) {
+      return [];
+    }
+    const propInfo = this.activePropertiesList[propInfoIndex];
+    const matchingProperties = propInfo.activeProperties.filter((item) => item.propertyName === column.caption);
+    return matchingProperties.map((item) => {
+      const propertyInfo = this.createPropertyInfoFromDefinition(item);
+      if (column.caption === ProductPsetProperties.ProductName) {
+        propertyInfo['isHidden'] = true;
       }
-      return result;
-    }, []);
+      return propertyInfo;
+    });
   }
 
   private createPropertyInfo(name: string, id: string, type?: PropertyType): PropertyInfo {

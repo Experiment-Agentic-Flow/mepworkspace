@@ -1,104 +1,141 @@
-using ecui_e2e.Helper.Common;
+using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
+using ecui_e2e.TestData.Common;
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using OpenQA.Selenium;
 
 namespace ecui_e2e.Helper.CostLibraries
 {
   public class CostLibrariesHelper
   {
     private CostLibrariesPage _costLibrariesPage;
+    private CostLibraryItemTabsPage _costLibraryItemTabsPage;
     private CostLibraryCreationWizardPage _costLibraryCreationWizardPage;
-    private SpinnerContainerPage _spinnerContainerPage;
     private ItemsPage _itemsPage;
-    private ActionsHelper _actionsHelper;
-    private SnackbarPage _snackbarPage;
-    private MemoImageTab _memoImageTab;
-    private RandomGeneratorHelper _randomGeneratorHelper;
+    private NavigationMenuHelper _navigationMenuHelper;
+    private SpinnerContainerPage _spinnerContainerPage;
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private const string _costLibraryName = "costLibraryName";
 
-    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage, CostLibrariesPage costLibrariesPage, ItemsPage itemsPage, ActionsHelper actionsHelper, SnackbarPage snackbarPage, MemoImageTab memoImageTab, RandomGeneratorHelper randomGeneratorHelper, WebDriverManager webDriverManager)
+    public CostLibrariesHelper(CostLibrariesPage costLibrariesPage, CostLibraryCreationWizardPage costLibraryCreationWizardPage,
+      CostLibraryItemTabsPage costLibraryItemTabsPage, ItemsPage itemsPage,
+      NavigationMenuHelper navigationMenuHelper, SpinnerContainerPage spinnerContainerPage,
+      WaitHelper waitHelper, WebDriverManager webDriverManager)
     {
-      _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
-      _spinnerContainerPage = spinnerContainerPage;
       _costLibrariesPage = costLibrariesPage;
+      _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
+      _costLibraryItemTabsPage = costLibraryItemTabsPage;
       _itemsPage = itemsPage;
-      _actionsHelper = actionsHelper;
-      _snackbarPage = snackbarPage;
-      _memoImageTab = memoImageTab;
-      _randomGeneratorHelper = randomGeneratorHelper;
+      _navigationMenuHelper = navigationMenuHelper;
+      _spinnerContainerPage = spinnerContainerPage;
+      _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
-    }
-
-    public void ClickCreateButtonInTheCLCreationWizard()
-    {
-      _costLibraryCreationWizardPage.ClickCreateButton();
-      _spinnerContainerPage.WaitForSpinnerToBeVisible();
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-    }
-
-    public void ClickCostLibraryCardByIndex(int index)
-    {
-      _costLibrariesPage.ClickCostLibraryCardByIndex(index);
-      _spinnerContainerPage.WaitForSpinnerToBeVisible();
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
 
     public void CreateNewCostLibrary()
     {
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      _navigationMenuHelper.ClickCostLibrariesLink();
       _costLibrariesPage.ClickAddCostLibraryButton();
-      _costLibraryCreationWizardPage.EditCostLibraryName(_randomGeneratorHelper.RandomString(5));
-      this.ClickCreateButtonInTheCLCreationWizard();
+      _costLibraryCreationWizardPage.AddCostLibraryName(_costLibraryName);
+      _costLibraryCreationWizardPage.ClickWbsName();
+      _costLibraryCreationWizardPage.ClickCreateButton();
+      _spinnerContainerPage.WaitForSpinnerToBeVisible();
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
-
-    // Opens a user-defined cost library if one already exists; if not, a new cost library is created.
-    public void OpenAUserDefinedCostLibrary()
+    public void CreateCostLibraryAndAddItem(List<CostLibraryItem> costLibraryItems)
     {
-      List<string> libraries = _costLibrariesPage.GetListOfCostLibraries();
-      if (libraries.Count > 1)
-      {
-        ClickCostLibraryCardByIndex(1);
-      }
-      else
-      {
-        this.CreateNewCostLibrary();
-      }
+      CreateNewCostLibrary();
+      CreateItem(costLibraryItems);
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
-
-    public void AddAnItem(string itemCode)
+    public void CreateItem(List<CostLibraryItem> costLibraryItems)
     {
       _itemsPage.ClickAddButton();
-      _itemsPage.EnterItemCodeForUndefinedRow(itemCode);
-      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
-      _snackbarPage.WaitForSnackbarToBeVisible();
-      _snackbarPage.WaitForSnackbarToBeInvisible();
-    }
-
-    public void AddAnItemIfThereIsNotOne(string itemCode)
-    {
-      int count = _itemsPage.GetCountOfItemRows();
-      if (count < 1)
+      foreach (var item in costLibraryItems)
       {
-        AddAnItem(itemCode);
+        AddItemCode(item.Code);
+        _itemsPage.EnterItemDescription(0, item.Description);
+        SelectCostType(item.CostType);
+        SelectTakeoffUnit();
+        SelectFormulaName(item.FormulaName);
+        SelectTaxable(item.Taxable);
+        CostsTab(item.Costs.Productivity, item.Costs.Rate);
+        _waitHelper.PowerNap("large");
+        WorkBreakdownStructuresTab();
+        AddItemImage(item.MemoImage.Image);
       }
     }
-
-    public void ClickMemoImageTab()
+    public void AddItemCode(string itemCode)
     {
-      _memoImageTab.ClickMemoImageTab();
-      if(_spinnerContainerPage.IsSpinnerVisible())
-      {
-        _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      }
+      _itemsPage.ClickItemCode();
+      _itemsPage.EnterItemCode(itemCode);
+      _itemsPage.PressEnterOnItemCode(itemCode);
     }
-
     public void AddItemImage(string filePath)
     {
-      _memoImageTab.AddImage(filePath);
-      _snackbarPage.WaitForSnackbarToBeVisible();
-      _snackbarPage.WaitForSnackbarToBeInvisible();
+      _costLibraryItemTabsPage.ClickMemoImageTab();
+      _costLibraryItemTabsPage.AddImage(filePath);
+    }
+    public void CostsTab(double prod, double rate)
+    {
+      _costLibraryItemTabsPage.EnterProductivity(0, prod);
+      _costLibraryItemTabsPage.EnterRate(0, rate);
+    }
+    public void CommonStepsForDeleteOrDuplicateItem(List<CostLibraryItem> costLibraryItems)
+    {
+      CreateCostLibraryAndAddItem(costLibraryItems);
+      _itemsPage.ClickCostLibraryBreadcrumb();
+      _itemsPage.ClickMoreButton(0);
+    }
+    public void DeleteCostLibrary()
+    {
+      _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries");
+      _costLibrariesPage.RetunCountOfCostLibraries();
+
+      for (int i = 0; i < _costLibrariesPage.RetunCountOfCostLibraries(); i++)
+      {
+        _costLibrariesPage.ClickCostLibraryMoreButton();
+        _costLibrariesPage.ClickCostLibraryDeleteButton();
+        _costLibrariesPage.ClickOnConfirmationModal();
+        _costLibrariesPage.EnterDeleteConfirmationText("Delete");
+        _costLibrariesPage.ClickModalDeleteButton();
+        _waitHelper.PowerNap("large");
+      }
+    }
+    public void SelectCostType(string description)
+    {
+      _itemsPage.ClickCostTypeDropdownButton();
+      _itemsPage.WaitUntilCostTypeDropdownListIsVisible();
+      _itemsPage.ClickCostTypeDropdownList();
+    }
+    public void SelectFormulaName(string formulaName)
+    {
+      _itemsPage.ClickFormulaDropdownButton();
+      _itemsPage.ClickFormulaAreaOption();
+    }
+    public void SelectTakeoffUnit()
+    {
+      _itemsPage.ClickTakeoffUnitDropdownButton();
+      _itemsPage.ClickTakeoffUnitDropdownList();
+      _itemsPage.ClickTakeoffUnitAcreOption();
+    }
+    public void SelectTaxable(string taxableValue)
+    {
+      _itemsPage.ClickTaxableDropdownButton();
+      _itemsPage.ClickTaxableOption();
+    }
+    public void WorkBreakdownStructuresTab()
+    {
+      _costLibraryItemTabsPage.ClickWBSTabHeader();
+      _waitHelper.PowerNap("medium");
+      _costLibraryItemTabsPage.SelectWbsDivision();
+      _waitHelper.PowerNap("large");
+      _costLibraryItemTabsPage.SelectWbsDivisionItem();
+      _waitHelper.PowerNap("large");
     }
   }
 }
