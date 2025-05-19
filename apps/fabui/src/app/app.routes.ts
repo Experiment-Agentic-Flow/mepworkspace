@@ -8,25 +8,26 @@ import {
 export const appRoutes: Route[] = [
   {
     path: '',
-    canActivate: [canActivateWithValidAuthentication],
-    pathMatch: 'full'
-},
+    pathMatch: 'full',
+    redirectTo: 'home',
+  },
   {
     path: 'login',
     component: LoginComponent,
-    data: {
-    },
+    data: {},
   },
   {
     path: 'login/:code',
     component: LoginComponent,
-    data: {
-    },
+    data: {},
   },
   {
     path: 'logout',
     component: LogoutComponent,
-    data: {
-    },
+    data: {},
+  },
+  {
+    path: 'home',
+    loadComponent: () => import('./hello-world-page.component').then(m => m.HelloWorldPageComponent),
   },
 ];
