@@ -5,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { DrawingsEffects } from './drawings.effects';
-import { handleScaleChangeRequested  } from './drawings.actions';
+import { handleScaleChangeRequested } from './drawings.actions';
 
 describe('HcuiAppDrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -62,7 +62,7 @@ describe('HcuiAppDrawingsEffects', () => {
           drawingId: mockDrawingId,
           scaleMultiplier,
         };
-        const inputAction = handleScaleChangeRequested (actionPayload);
+        const inputAction = handleScaleChangeRequested(actionPayload);
 
         actions$ = hot('-a', { a: inputAction });
         effects = TestBed.inject(DrawingsEffects);
@@ -70,8 +70,7 @@ describe('HcuiAppDrawingsEffects', () => {
         const subscription = effects.handleScaleChangeRequested$.subscribe();
         flush();
 
-        expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).toHaveBeenCalledTimes(1);
-        expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).toHaveBeenCalledWith(
+        expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).toHaveBeenCalledExactlyOnceWith(
           newScale,
           mockDrawingId,
           scaleMultiplier
