@@ -21,7 +21,11 @@ import {
   EstimateItemsSaveRequest,
   EstimateItemsSaveResponse,
   EstimateElementsSaveRequest,
-  EstimateElementsSaveResponse
+  EstimateElementsSaveResponse,
+  EstimateItemsLoadRequest,
+  EstimateItemsLoadResponse,
+  EstimateElementsLoadRequest,
+  EstimateElementsLoadResponse
 } from '../workers/file-system.messages';
 import { ModelMetadata } from '@hcworkspace/livecount/models/model';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
@@ -54,46 +58,50 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       return;
     }
     
-    // Create the worker
-    this.worker = new Worker(new URL('../workers/file-system.worker.ts', import.meta.url));
-    
-    // Set up message handling
-    this.worker.onmessage = ({ data }: MessageEvent<FileSystemMessage>) => {
-      // Handle response for a specific request
-      if (data.requestId && this.pendingRequests.has(data.requestId)) {
-        // Get the subject from the map and cast it back to the appropriate type
-        const subject = this.pendingRequests.get(data.requestId)! as Subject<unknown>;
-        
-        if (data.type === FileSystemMessageType.Error) {
-          subject.error(data.payload);
-        } else {
-          subject.next(data.payload);
-          subject.complete();
+    try {
+      // Create the worker - using webpack worker-plugin syntax
+      this.worker = new Worker(new URL('./workers/file-system.worker', import.meta.url), { type: 'module' });
+      
+      // Set up message handling
+      this.worker.onmessage = ({ data }: MessageEvent<FileSystemMessage>) => {
+        // Handle response for a specific request
+        if (data.requestId && this.pendingRequests.has(data.requestId)) {
+          // Get the subject from the map and cast it back to the appropriate type
+          const subject = this.pendingRequests.get(data.requestId)! as Subject<unknown>;
+          
+          if (data.type === FileSystemMessageType.Error) {
+            subject.error(data.payload);
+          } else {
+            subject.next(data.payload);
+            subject.complete();
+          }
+          
+          this.pendingRequests.delete(data.requestId);
         }
         
-        this.pendingRequests.delete(data.requestId);
-      }
+        // Broadcast message for subscribers
+        this.messageSubject.next(data);
+      };
       
-      // Broadcast message for subscribers
-      this.messageSubject.next(data);
-    };
-    
-    // Error handling
-    this.worker.onerror = (error) => {
-      console.error('Worker error:', error);
-      this.messageSubject.error(error);
-    };
-    
-    // Initialize the OPFS in the worker
-    this.initialize().pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (result) => {
-        console.log('OPFS initialized:', result);
-        this.initialized = true;
-      },
-      error: (err) => console.error('Failed to initialize OPFS:', err)
-    });
+      // Error handling
+      this.worker.onerror = (error) => {
+        console.error('Worker error:', error);
+        this.messageSubject.error(error);
+      };
+      
+      // Initialize the OPFS in the worker
+      this.initialize().pipe(
+        takeUntil(this.destroy$)
+      ).subscribe({
+        next: (result) => {
+          console.log('OPFS initialized:', result);
+          this.initialized = true;
+        },
+        error: (err) => console.error('Failed to initialize OPFS:', err)
+      });
+    } catch (error) {
+      console.error('Failed to initialize web worker:', error);
+    }
   }
   
   /**
@@ -253,6 +261,42 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       catchError(error => {
         console.error(`Error saving estimate elements for estimate ${estimateId}:`, error);
         return of(false);
+      })
+    );
+  }
+  
+  /**
+   * Load estimate items (parent items) from OPFS
+   * @param estimateId The ID of the estimate
+   * @returns Observable of the loaded parent items
+   */
+  loadEstimateItems(estimateId: string): Observable<ConnectFileItem[]> {
+    return this.sendMessage<EstimateItemsLoadResponse, EstimateItemsLoadRequest>(
+      FileSystemMessageType.LoadEstimateItems,
+      { estimateId }
+    ).pipe(
+      map(response => response.items),
+      catchError(error => {
+        console.error(`Error loading estimate items for estimate ${estimateId}:`, error);
+        return of([]);
+      })
+    );
+  }
+  
+  /**
+   * Load estimate elements (child items) from OPFS
+   * @param estimateId The ID of the estimate
+   * @returns Observable of the loaded child items
+   */
+  loadEstimateElements(estimateId: string): Observable<ConnectFileItem[]> {
+    return this.sendMessage<EstimateElementsLoadResponse, EstimateElementsLoadRequest>(
+      FileSystemMessageType.LoadEstimateElements,
+      { estimateId }
+    ).pipe(
+      map(response => response.elements),
+      catchError(error => {
+        console.error(`Error loading estimate elements for estimate ${estimateId}:`, error);
+        return of([]);
       })
     );
   }

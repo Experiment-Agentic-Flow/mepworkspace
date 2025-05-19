@@ -66,6 +66,14 @@ export interface EstimateElementsSaveRequest {
   elements: ConnectFileItem[];
 }
 
+export interface EstimateItemsLoadRequest {
+  estimateId: string;
+}
+
+export interface EstimateElementsLoadRequest {
+  estimateId: string;
+}
+
 // Response Payloads
 export interface ConnectFileLoadResponse {
   connectFileId: string;
@@ -105,6 +113,16 @@ export interface EstimateElementsSaveResponse {
   estimateId: string;
   elementCount: number;
   success: boolean;
+}
+
+export interface EstimateItemsLoadResponse {
+  estimateId: string;
+  items: ConnectFileItem[];
+}
+
+export interface EstimateElementsLoadResponse {
+  estimateId: string;
+  elements: ConnectFileItem[];
 }
 
 export interface InitResponse {

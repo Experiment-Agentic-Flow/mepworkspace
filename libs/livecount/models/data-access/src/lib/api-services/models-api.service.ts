@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import * as ModelsActions from '../+state/models.actions';
 import { map, Observable } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
-import { ModelsQuery } from '../+state/models.selectors';
+import { ModelMetadata } from '@hcworkspace/livecount/models/model';
+import { ModelsFacade } from '../+state/models.facade';
 
 @Injectable({
   providedIn: 'root',
@@ -12,16 +12,20 @@ import { ModelsQuery } from '../+state/models.selectors';
 export class ModelsApiService implements ModelsApi {
   // State-based observable
   readonly connectModelsDataDownloaded$: Observable<boolean>;
+  readonly allModelMetadata$: Observable<ModelMetadata[]>;
+  readonly allModelMetadataLoaded$: Observable<boolean>;
   
   // Action-based observables
   readonly downloadConnectModelsSuccess$: Observable<boolean>;
   readonly downloadConnectModelsFailure$: Observable<boolean>;
 
   constructor(
-    private store: Store,
-    private actions$: Actions
+    private actions$: Actions,
+    private modelsFacade: ModelsFacade
   ) {
-    this.connectModelsDataDownloaded$ = this.store.select(ModelsQuery.getConnectModelsDataDownloaded);
+    this.connectModelsDataDownloaded$ = this.modelsFacade.connectModelsDataDownloaded$;
+    this.allModelMetadata$ = this.modelsFacade.allModelMetadata$;
+    this.allModelMetadataLoaded$ = this.modelsFacade.allModelMetadataLoaded$;
 
     // Action-based observables
     this.downloadConnectModelsSuccess$ = this.actions$.pipe(
@@ -36,6 +40,6 @@ export class ModelsApiService implements ModelsApi {
   }
 
   getAllModelMetadataForAnEstimate(estimateId: string): void {
-    this.store.dispatch(ModelsActions.getAllModelMetadataForAnEstimate({ estimateId }));
+    this.modelsFacade.getAllModelMetadataForAnEstimate(estimateId);
   }
 }

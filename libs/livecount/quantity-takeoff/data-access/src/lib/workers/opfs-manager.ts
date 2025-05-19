@@ -4,6 +4,7 @@
  */
 
 // Import type declarations for the FileSystem Access API
+import { AnyAaaaRecord } from 'node:dns';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import '../types/file-system-api';
 
@@ -136,7 +137,7 @@ export class OPFSManager {
     const connectFiles: string[] = [];
 
     // Iterate through all entries in the directory
-    for await (const [name, entry] of connectFilesDirHandle.entries()) {
+    for await (const [name, entry] of (connectFilesDirHandle as any).entries()) {
       // Only include files with .json extension
       if (entry.kind === 'file' && name.endsWith('.json')) {
         connectFiles.push(name.slice(0, -5));
@@ -315,7 +316,7 @@ export class OPFSManager {
     const estimates: string[] = [];
     
     // Iterate through all entries in the directory
-    for await (const [name, entry] of estimatesDirHandle.entries()) {
+    for await (const [name, entry] of (estimatesDirHandle as any).entries()) {
       // Only include directories (which represent estimates)
       if (entry.kind === 'directory') {
         estimates.push(name);

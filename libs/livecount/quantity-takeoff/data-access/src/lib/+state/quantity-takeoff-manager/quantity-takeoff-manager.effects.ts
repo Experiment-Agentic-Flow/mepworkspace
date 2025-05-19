@@ -8,12 +8,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
   constructor(
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private toastService: MepToastService,
     private translocoService: TranslocoService
   ) {}
@@ -100,6 +102,29 @@ export class QuantityTakeoffManagerEffects {
           catchError((error) =>
             of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error }))
           )
+        )
+      )
+    )
+  );
+
+  processConnectFileDataForAnEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.processConnectFileDataForAnEstimate),
+      switchMap(({ estimateId, allModelMetadata }) =>
+        this.quantityTakeoffOPFSService.processConnectFileData(estimateId, allModelMetadata).pipe(
+          map((success) => {
+            if (success) {
+              return QuantityTakeoffManagerAction.processConnectFileDataForAnEstimateSuccess({
+                estimateId,
+                processed: true
+              });
+            } else {
+              return QuantityTakeoffManagerAction.processConnectFileDataForAnEstimateFailure({
+                estimateId,
+                error: 'Failed to process connect file data'
+              });
+            }
+          })
         )
       )
     )

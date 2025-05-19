@@ -25,6 +25,10 @@ import {
   EstimateItemsSaveResponse,
   EstimateElementsSaveRequest,
   EstimateElementsSaveResponse,
+  EstimateItemsLoadRequest,
+  EstimateItemsLoadResponse,
+  EstimateElementsLoadRequest,
+  EstimateElementsLoadResponse,
 } from './file-system.messages';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 
@@ -218,6 +222,54 @@ self.addEventListener('message', async (event: MessageEvent<FileSystemMessage>) 
         } else {
           handleError(
             new Error(`Failed to save estimate elements for ${estimateId}`),
+            type,
+            undefined,
+            requestId
+          );
+        }
+        break;
+      }
+      
+      case FileSystemMessageType.LoadEstimateItems: {
+        // Load parent items for an estimate
+        const { estimateId } = payload as EstimateItemsLoadRequest;
+        try {
+          const items = await opfsManager.loadEstimateItems(estimateId);
+          sendResponse<EstimateItemsLoadResponse>(
+            FileSystemMessageType.Success,
+            { 
+              estimateId, 
+              items
+            },
+            requestId
+          );
+        } catch (error) {
+          handleError(
+            error,
+            type,
+            undefined,
+            requestId
+          );
+        }
+        break;
+      }
+
+      case FileSystemMessageType.LoadEstimateElements: {
+        // Load child elements for an estimate
+        const { estimateId } = payload as EstimateElementsLoadRequest;
+        try {
+          const elements = await opfsManager.loadEstimateElements(estimateId);
+          sendResponse<EstimateElementsLoadResponse>(
+            FileSystemMessageType.Success,
+            { 
+              estimateId, 
+              elements
+            },
+            requestId
+          );
+        } catch (error) {
+          handleError(
+            error,
             type,
             undefined,
             requestId
