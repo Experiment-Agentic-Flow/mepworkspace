@@ -2,8 +2,6 @@
   <div *ngIf="!isActiveList" class="filter-results-header">{{ t('filterResultsHeader') }}</div>
 
   <dx-list
-    *ngIf="!isActiveList"
-    class="inactive-dx-list"
     [ngClass]="{ allowItemReordering: allowItemReordering }"
     #PropertyList
     [dataSource]="dataSource"
