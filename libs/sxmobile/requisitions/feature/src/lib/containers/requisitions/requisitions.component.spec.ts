@@ -415,6 +415,8 @@ describe('RequsitionsComponent', () => {
 
       expect(component.isDropDownOpen).toBeFalsy();
       expect(component.selectedProject).toEqual(mockProject);
+      expect(component.pageToLoad).toEqual(1);
+      expect(component.requisitionItems).toBeNull();
     });
 
     it('should call loadRequisitionsHandler', () => {
@@ -423,7 +425,16 @@ describe('RequsitionsComponent', () => {
       component.selectItem(mockProject);
 
       expect(loadRequisitionsSpy).toHaveBeenCalled();
-    }); 
+    });
+
+    it('should call resetRequisitionSummary', () => {
+      const requisitionsFacade = TestBed.inject(SxmobileRequisitionsFacade);
+      const resetRequisitionSummarySpy = jest.spyOn(requisitionsFacade, 'resetRequisitionSummary');
+
+      component.selectItem(mockProject);
+
+      expect(resetRequisitionSummarySpy).toHaveBeenCalled();
+    })
 
   });
 });
