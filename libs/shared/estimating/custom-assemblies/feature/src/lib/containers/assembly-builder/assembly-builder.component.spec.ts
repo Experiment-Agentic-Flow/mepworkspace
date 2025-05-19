@@ -245,6 +245,25 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.hasItems).toBeTruthy();
     });
 
+     it('should set hasItems to false and takeofftype to the assembly assemblyType if items array is 0', () => {
+      const expectedSelectedAssembly = {
+        id: '123456',
+        description: 'name',
+        assemblyType: AssemblyType.LengthAndCount,
+      } as Assembly;
+      const assemblyItems = [];
+      assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      initComponent();
+      component.hasItems = true;
+
+      component.ngOnInit();
+     
+      expect(component.hasItems).toEqual(false);
+      expect(component.takeoffType).toEqual(AssemblyType.LengthAndCount);
+    });
+
     it('should make isAssemblyValid false when assembly has more than 100 items', () => {
       const expectedSelectedAssembly = {
         id: '123456',
@@ -391,6 +410,85 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
 
       expect(component.assemblyName).toEqual(undefined);
+    });
+  });
+
+  describe('getTakeoffTypeFromAssemblyItems', () => {
+    it('should return undefined if there are not items in the assembly', () => {
+      const assemblyItems = [ ];
+     
+      initComponent();
+
+      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined if the items array is null', () => {
+      const assemblyItems = null;
+     
+      initComponent();
+
+      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return Count if all the items in the Assembly have a calculationbase type of count', () => {
+      const assemblyItems = [
+        {
+          id: '1',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+        {
+          id: '2',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+     
+      initComponent();
+
+      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+
+      expect(result).toEqual(AssemblyType.Count);
+    });
+
+   it('should return Length if all the items in the Assembly have a calculationbase type of length', () => {
+       const assemblyItems = [
+        {
+          id: '1',
+          calculationBase: CalculationBaseType.Length,
+        } as AssemblyItemUi,
+        {
+          id: '2',
+          calculationBase: CalculationBaseType.Length,
+        } as AssemblyItemUi,
+      ];
+     
+      initComponent();
+
+      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+
+      expect(result).toEqual(AssemblyType.Length);
+    });
+
+      it('should return LengthAndCount if the items in the Assembly have calculationbase types of both length and count', () => {
+       const assemblyItems = [
+        {
+          id: '1',
+          calculationBase: CalculationBaseType.Length,
+        } as AssemblyItemUi,
+        {
+          id: '2',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+     
+      initComponent();
+
+      const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
+
+      expect(result).toEqual(AssemblyType.LengthAndCount);
     });
   });
 
