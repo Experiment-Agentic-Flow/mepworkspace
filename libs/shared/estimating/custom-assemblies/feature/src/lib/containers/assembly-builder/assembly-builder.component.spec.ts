@@ -177,6 +177,33 @@ describe('AssemblyBuilderComponent', () => {
     })
   );
 
+  it(`should set isAssemblyValid to false when onValidateAssembly is triggered and assembly is a designation 
+      and assembly assembly type is not set`, () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyName = 'test';
+      const assemblyItems = [
+        {
+          id: '1',
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 2,
+        } as AssemblyItemUi,
+      ];
+      component.assemblyItems = assemblyItems;      
+      component.hasItems = true;
+      component.onValidateAssembly(true);
+
+      expect(component.isAssemblyValid).toEqual(false);
+    })
+
+ 
+
   describe('ngOnInit', () => {
     it('selectedCustomerId', () => {
       const customerApi = TestBed.inject(CustomerApi);
@@ -262,6 +289,25 @@ describe('AssemblyBuilderComponent', () => {
      
       expect(component.hasItems).toEqual(false);
       expect(component.takeoffType).toEqual(AssemblyType.LengthAndCount);
+    });
+
+      it('should set the items array to an empty array if null', () => {
+      const expectedSelectedAssembly = {
+        id: '123456',
+        description: 'name',
+        assemblyType: AssemblyType.LengthAndCount,
+      } as Assembly;
+
+      assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
+      assembliesFacade.assemblyItems$ = of(null);
+
+      initComponent();
+      component.hasItems = true;
+
+      component.ngOnInit();
+     
+      expect(component.hasItems).toEqual(false);
+      expect(component.assemblyItems).toEqual([]);
     });
 
     it('should make isAssemblyValid false when assembly has more than 100 items', () => {

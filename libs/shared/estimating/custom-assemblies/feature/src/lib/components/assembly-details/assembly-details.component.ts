@@ -79,7 +79,7 @@ export class AssemblyDetailsComponent implements OnInit {
     }
   }
 
-  private setTakeoffTypeInputs(takeoffType: AssemblyType) {
+  setTakeoffTypeInputs(takeoffType: AssemblyType) {
     if (takeoffType) {
       this.assemblyDetailsForm?.get('takeoffTypeCount')?.setValue(takeoffType === AssemblyType.Count || takeoffType === AssemblyType.LengthAndCount);
       this.assemblyDetailsForm?.get('takeoffTypeLength')?.setValue(takeoffType === AssemblyType.Length || takeoffType === AssemblyType.LengthAndCount);
