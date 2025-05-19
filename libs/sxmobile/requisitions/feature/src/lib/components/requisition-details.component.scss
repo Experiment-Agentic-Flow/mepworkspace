@@ -132,10 +132,6 @@
   max-height: calc(100dvh - 175px);
   overflow-y: auto;
 
-  @media screen and (min-width: 767px) {
-    max-height: calc(100dvh - 230px);
-  }
-
   .requisition-additional-details{
     padding: 15px 15px 16px 15px !important;
     background: $col_neutral_gray_light;
