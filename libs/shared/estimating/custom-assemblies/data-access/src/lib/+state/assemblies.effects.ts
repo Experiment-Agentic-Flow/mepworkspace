@@ -323,6 +323,7 @@ export class AssembliesEffects {
               description: replaceAssemblyRequest.description,
               created: new Date(editAssemblyResponse.created),
               modified: new Date(editAssemblyResponse.modified),
+              assemblyType: action.assemblyType,
             };
 
             return of(

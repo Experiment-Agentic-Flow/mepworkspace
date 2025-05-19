@@ -104,10 +104,17 @@
   "assemblyDetails": {
     "assemblyNameLabel": "Assembly Name",
     "designationNameLabel": "Designation Name",
+    "takeoffTypeLabel": "Takeoff Type",
+    "countLabel": "Count",
+    "lengthLabel": "Length",
     "namePlaceholder": "Enter name",
     "priceLaborLabel": "Pricing and Labor",
     "assemblyUnitPrice": "Price per Assembly Unit",
-    "assemblyUnitLabor": "Labor per Assembly Unit (Hrs)"
+    "assemblyUnitLabor": "Labor per Assembly Unit (Hrs)",
+    "takeoffType_C": "Count",
+    "takeoffType_L": "Length",
+    "takeoffType_LnC": "Count & Length",
+    "takeoffTypeIsRequiredMessage": "At least one takeoff type is required"
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",
