@@ -139,7 +139,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   getTakeoffTypeFromAssemblyItems(items: AssemblyItemUi[]): AssemblyType {
-    if (items?.length === 0) {
+    if (!items || items?.length === 0) {
       return undefined;
     }
     const takeoffTypes = items.map((item) => item.calculationBase);

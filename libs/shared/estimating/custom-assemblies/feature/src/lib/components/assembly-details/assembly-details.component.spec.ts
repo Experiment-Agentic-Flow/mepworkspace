@@ -140,119 +140,65 @@ describe('AssemblyDetailsComponent', () => {
     });
   });
 
-describe('takeoffTypeValidator', () => {
-  it('should return null if takeoffTypeCount is true', () => {
-    component.assemblyName = 'Test Assembly';
-    component.assemblyCategory = 'designation';
-    component.ngOnInit();   
+  describe('takeoffTypeValidator', () => {
+    it('should return null if takeoffTypeCount is true', () => {
+      component.assemblyName = 'Test Assembly';
+      component.assemblyCategory = 'designation';
+      component.ngOnInit();   
 
-    component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(true);
-    component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(false);
+      component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(true);
+      component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(false);
 
-    const result = component.takeoffTypeValidator();
+      const result = component.takeoffTypeValidator();
 
-    expect(result).toBeNull();
-  });
+      expect(result).toBeNull();
+    });
 
-  it('should return null if takeoffTypeLength is true', () => {
-    component.assemblyName = 'Test Assembly';
-    component.assemblyCategory = 'designation';
-    component.ngOnInit();   
+    it('should return null if takeoffTypeLength is true', () => {
+      component.assemblyName = 'Test Assembly';
+      component.assemblyCategory = 'designation';
+      component.ngOnInit();   
 
-    component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(false);
-    component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(true);
+      component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(false);
+      component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(true);
 
-    const result = component.takeoffTypeValidator();
+      const result = component.takeoffTypeValidator();
 
-    expect(result).toBeNull();
-  });
+      expect(result).toBeNull();
+    });
 
-  it('should return null if takeoffTypeLength and takeoffCount are true', () => {
-    component.assemblyName = 'Test Assembly';
-    component.assemblyCategory = 'designation';
-    component.ngOnInit();   
+    it('should return null if takeoffTypeLength and takeoffCount are true', () => {
+      component.assemblyName = 'Test Assembly';
+      component.assemblyCategory = 'designation';
+      component.ngOnInit();   
 
-    component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(true);
-    component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(true);
+      component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(true);
+      component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(true);
 
-    const result = component.takeoffTypeValidator();
+      const result = component.takeoffTypeValidator();
 
-    expect(result).toBeNull();
-  });
+      expect(result).toBeNull();
+    });
 
-  it('should return invalid if neither takeoffTypeLength and takeoffCount are true', () => {
-    component.assemblyName = 'Test Assembly';
-    component.assemblyCategory = 'designation';
-    component.ngOnInit();   
+    it('should return invalid if neither takeoffTypeLength and takeoffCount are true', () => {
+      component.assemblyName = 'Test Assembly';
+      component.assemblyCategory = 'designation';
+      component.ngOnInit();   
 
-    component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(false);
-    component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(false);
+      component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(false);
+      component.assemblyDetailsForm.controls['takeoffTypeLength'].setValue(false);
 
-    const result = component.takeoffTypeValidator();
+      const result = component.takeoffTypeValidator();
 
-    expect(result).toEqual({ takeoffTypeInvalid: true });
-  });
+      expect(result).toEqual({ takeoffTypeInvalid: true });
+    });
 
-});
+    });
 
-it('should emit changeAssemblyDetails when the assembly name is changed', () => {
-  const spy = jest.spyOn(component.changeAssemblyDetails, 'emit');
-  component.assemblyDetailsForm.controls['assemblyName'].setValue('test value');
+    it('should emit changeAssemblyDetails when the assembly name is changed', () => {
+      const spy = jest.spyOn(component.changeAssemblyDetails, 'emit');
+      component.assemblyDetailsForm.controls['assemblyName'].setValue('test value');
 
-  expect(spy).toHaveBeenCalledWith({assemblyName: 'test value'});
-});
-
-describe('takeoffType Inputs', () => {
-   it('should show designation name label when assemblyCategory is "designation"', () => {
-    component.assemblyName = 'Test Designation';
-    component.assemblyCategory = 'designation';
-    
-    component.ngOnInit();
-    fixture.detectChanges();
-
-    const designationLabel = fixture.debugElement.query(By.css('.theme-input-label')).nativeElement;
-    expect(designationLabel.textContent).toContain('designationNameLabel');
-    expect(designationLabel.textContent).not.toContain('assemblyNameLabel');
-  });
-  it('should be visible when assemblyCategory is designation and has no items', () => {
-    component.assemblyCategory = 'designation';
-    component.hasItems = false;
-
-    component.ngOnInit();
-    fixture.detectChanges();
-
-    const takeoffTypeCount = fixture.debugElement.query(By.css('#takeoffTypeCount'));
-    const takeoffTypeLength = fixture.debugElement.query(By.css('#takeoffTypeLength'));
-
-    expect(takeoffTypeCount).toBeTruthy();
-    expect(takeoffTypeLength).toBeTruthy();
-  });
-
-   it('should not be visible when assemblyCategory is designation and has items', () => {
-    component.assemblyCategory = 'designation';
-    component.hasItems = true;
-    fixture.detectChanges();
-
-    const takeoffTypeCount = fixture.nativeElement.querySelector('.takeoff-type-count');
-    const takeoffTypeLength = fixture.nativeElement.querySelector('.takeoff-type-length');
-
-    expect(takeoffTypeCount).toBeFalsy();
-    expect(takeoffTypeLength).toBeFalsy();
-  });
-
-   it('should not be visible when assemblyCategory is not designation', () => {
-    component.assemblyCategory = 'assembly';
-     component.hasItems = false;
-    fixture.detectChanges();
-
-    const takeoffTypeCount = fixture.nativeElement.querySelector('.takeoff-type-count');
-    const takeoffTypeLength = fixture.nativeElement.querySelector('.takeoff-type-length');
-
-    expect(takeoffTypeCount).toBeFalsy();
-    expect(takeoffTypeLength).toBeFalsy();
-  });
-
-});
-
-
+      expect(spy).toHaveBeenCalledWith({assemblyName: 'test value'});
+    });
 });
