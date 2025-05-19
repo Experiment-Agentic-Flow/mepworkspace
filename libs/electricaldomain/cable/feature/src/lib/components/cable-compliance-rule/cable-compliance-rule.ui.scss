@@ -14,7 +14,7 @@
 .compliance-sub-container {
     display: flex;
     width: 550px;
-    padding: 16px 16px 0px 0px;
+    padding: 0 16px 0px 0px;
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
@@ -40,6 +40,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    padding-bottom: 16px;
 }
 
 .rcd-required-icon-text-container {

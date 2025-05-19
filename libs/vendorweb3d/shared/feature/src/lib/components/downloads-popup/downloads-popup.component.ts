@@ -21,6 +21,7 @@ import {
   getDownloadHistoryLoading,
   ChallengeService,
   getIsReportIssueSuccess,
+  Vendorweb3dFittingIssuesFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
@@ -85,6 +86,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   constructor(
     private popupControlService: PopupControlService,
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
+    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
     private store: Store,
@@ -229,6 +231,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.resetPopupState();
   }
 
+  openRequestStatus(): void {
+    this.switchPopups();
+  }
+
   resetPopupState(): void {
     this.selectedFiles = [];
     this.isToastVisible = false;
@@ -252,7 +258,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   openReportFittingIssuesPopup(selectedFileId: string | undefined): void {
     this.popupControlService.switchPopup(true, PopupType.ReportFittingIssues);
     const selectedFile = this.historyFiles.find((file) => file.id === selectedFileId);
-    this.downloadFilesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType);
+    this.fittingIssuesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType);
   }
 
   private initializeDownloadProcess(): void {
@@ -408,6 +414,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         this.displayToastNotification();
       }
     });
+  }
+  
+  private switchPopups(): void {
+    this.popupControlService.switchPopup(false, PopupType.Downloads);
+    this.popupControlService.switchPopup(true, PopupType.RequestStatus);
   }
 
   ngOnDestroy(): void {

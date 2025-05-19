@@ -1,12 +1,12 @@
-using MEP.automation.core.Configuration;
-using TechTalk.SpecFlow;
-using ecui_e2e.Pages.SystemLevelTables;
-using ecui_e2e.Pages.Common;
-using Xunit;
-using MEP.automation.core;
 using ecui_e2e.Helper.Common;
 using ecui_e2e.Helper.SystemLevelTables;
+using ecui_e2e.Pages.Common;
+using ecui_e2e.Pages.SystemLevelTables;
+using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using TechTalk.SpecFlow;
+using Xunit;
 
 namespace ecui_e2e.Steps.SystemLevelTables
 {
@@ -58,12 +58,6 @@ namespace ecui_e2e.Steps.SystemLevelTables
       {
         _costTypeTablePage.EnterCostTypeNameForTheUndefinedRow(_randomGeneratorHelper.RandomString(4));
       }
-    }
-
-    [When(@"the admin enters the name of the cost type")]
-    public void WhenTheAdminEntersTheNameOfTheCostType()
-    {
-      
     }
 
     [When(@"selects a cost category")]

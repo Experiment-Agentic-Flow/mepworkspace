@@ -82,6 +82,7 @@
         [needToShow]="isClearanceCategory"
         (numberBoxItemsChanged)="onTextInputChanged($event)"
         (onWireFillChanged)="onWireFillValueChanged($event)"
+        [resetEvent]="resetNumberBoxEvent"
       ></sysque-cable-tray-system>
 
       <div class="apply-container mt-2" *ngIf="isPanelSystem">

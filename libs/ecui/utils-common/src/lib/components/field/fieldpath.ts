@@ -34,7 +34,7 @@ export class FieldPath {
     }
 
     static getValueFromPropertyPath(dataItem: object, fieldName: string): any {
-        if (dataItem === undefined || fieldName === undefined)
+        if (dataItem == undefined || fieldName == undefined)
             return undefined;
 
         let havePath = fieldName.indexOf(".") > 0;
@@ -47,7 +47,7 @@ export class FieldPath {
 
             for (let ix = 0; ix < parts.length; ++ix) {
                 const part = parts[ix];
-                if (obj === undefined || typeof obj !== "object" || obj[part] === undefined) // || !obj.hasOwnProperty(part))
+                if (obj == undefined || typeof obj !== "object" || obj[part] == undefined)
                     return undefined;
 
                 obj = obj[part];
@@ -61,7 +61,7 @@ export class FieldPath {
 
     // returns the object that had the property set (normally dataItem, may be a descendant property of dataItem)
     static setValueFromPropertyPath(dataItem: object, fieldName: string, value: any/*DVRBCB, createPath: boolean = true*/): any {
-        if (dataItem === undefined || fieldName === undefined)
+        if (dataItem == undefined || fieldName == undefined)
             return undefined;
 
         let havePath = fieldName.indexOf(".") > 0;
@@ -75,7 +75,7 @@ export class FieldPath {
 
             for (let ix = 0; ix < parts.length; ++ix) {
                 part = parts[ix];
-                if (obj === undefined || typeof obj !== "object" || obj[part] === undefined) { // || !obj.hasOwnProperty(part.toString())) {
+                if (obj == undefined || typeof obj !== "object" || obj[part] == undefined) {
                     // DVRBCBif (!createPath || !obj)
                     if ( ! obj || typeof obj !== "object") {
                         return undefined;
@@ -92,7 +92,7 @@ export class FieldPath {
                 obj = obj[part];
             }
 
-            if (value !== undefined) 
+            if (value != undefined) 
                 obj[part] = value;
             else if (obj[part])
                 delete obj[part];
@@ -100,7 +100,7 @@ export class FieldPath {
             return obj;
         }
 
-        if (value !== undefined)
+        if (value != undefined)
             dataItem[fieldName] = value;
         else
             delete dataItem[fieldName];
@@ -110,7 +110,7 @@ export class FieldPath {
 
     // returns the object that had the property set (normally dataItem, may be a descendant property of dataItem)
     static resolveRecordAndPropertyPath(dataItem: object, fieldName: string): { record: any, fieldName: string } | undefined {
-        if (dataItem === undefined)
+        if (dataItem == undefined)
             return undefined;
 
         let havePath = fieldName.indexOf(".") > 0;
@@ -124,10 +124,10 @@ export class FieldPath {
 
             for (let ix = 0; ix < parts.length; ++ix) {
                 part = parts[ix];
-                if (obj === undefined || typeof obj !== "object")
+                if (obj == undefined || typeof obj !== "object")
                     return undefined;
 
-                if (obj[part] === undefined) { //!obj.hasOwnProperty(part.toString())) {
+                if (obj[part] == undefined) {
 
                     if (ix < parts.length - 1)
                         obj[part] = {};
@@ -161,7 +161,7 @@ export class FieldPath {
     }
 
     static getObjectPathLength(path: string): number {
-        if (path === undefined)
+        if (path == undefined)
             return 0;
 
         return path.split(".").length;

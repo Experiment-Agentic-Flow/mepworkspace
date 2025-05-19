@@ -19,15 +19,15 @@ namespace hcui_e2e.Helpers.AssertHelper
     {
       _assembliesHelper = assembliesHelper;
       _assembliesPage = assembliesPage;
-      _assemblyBuilderHelper = assemblyBuilderHelper;      
+      _assemblyBuilderHelper = assemblyBuilderHelper;
       _spinner = spinner;
     }
 
-    public void AssemblyNamePresent(string assemblyName)
+    public void AssemblyNamePresent(string assemblyName, int index)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
+      Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName(index));
     }
 
     public void AssemblyBuilderPageOpened()

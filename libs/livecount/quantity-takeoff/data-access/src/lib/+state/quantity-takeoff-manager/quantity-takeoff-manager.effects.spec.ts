@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  ApplyActivatedProperties,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -20,6 +21,7 @@ import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effect
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
 import * as quantityTakeoffQuery from './quantity-takeoff-manager.selectors';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -283,6 +285,104 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.drawingSelected$.subscribe((action) => emits.push(action));
       actions$.next(DrawingsEvents.drawingSelected);
       expect(emits[0]).toEqual(QuantityTakeoffAction.setDrawingSelected({ drawingSelected: true }));
+    });
+  });
+
+  describe('applyActivatedProperties$', () => {
+    it('should call quantityTakeoffService.applyActivatedProperties with the correct parameters', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      let service = TestBed.inject(QuantityTakeoffService);
+      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
+        estimateId: '123',
+        activatedProperties: [
+          {
+            propertyName: 'Family Name',
+            pSetName: 'Trimble Connect Identity Data',
+            propertyType: PropertyType.StringValue
+          }
+        ]
+      }
+      
+      const serviceSpy = jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(of(undefined));
+      
+      effect.applyActivatedProperties$.subscribe();
+      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
+      
+      expect(serviceSpy).toHaveBeenCalledWith(applyActivatedPropertiesPayload);
+    });
+
+    it('should dispatch loadActiveProperties on success', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
+        estimateId: '123',
+        activatedProperties: [
+          {
+            propertyName: 'Family Name',
+            pSetName: 'Trimble Connect Identity Data',
+            propertyType: PropertyType.StringValue
+          }
+        ]
+      };
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(of(undefined));
+      jest.spyOn(service, 'getActiveProperties').mockReturnValue(of([]));
+
+      effect.applyActivatedProperties$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActiveProperties({ estimateId: '123' }));
+    });
+
+    it('should dispatch loadActivePropertiesFailure on error', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
+        estimateId: '123',
+        activatedProperties: [
+          {
+            propertyName: 'Family Name',
+            pSetName: 'Trimble Connect Identity Data',
+            propertyType: PropertyType.StringValue
+          }
+        ]
+      };
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(throwError('error'));
+
+      effect.applyActivatedProperties$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesFailure({ error: 'error' }));
+    });
+  });
+
+  describe('loadActiveProperties$', () => {
+    it('should load active properties', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const estimateId = '123';
+      const activeProperties = [{ id: '1', name: 'Property 1' }];
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'getActiveProperties').mockReturnValue(of(activeProperties));
+
+      effect.loadActiveProperties$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadActiveProperties({ estimateId }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesSuccess({ activeProperties }));
+    });
+
+    it('should handle error when loading active properties', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const estimateId = '123';
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'getActiveProperties').mockReturnValue(throwError('error'));
+
+      effect.loadActiveProperties$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadActiveProperties({ estimateId }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesFailure({ error: 'error' }));
     });
   });
 
