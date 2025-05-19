@@ -1,13 +1,16 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, Signal, computed } from '@angular/core';
 import { NavigationSkipped, Router } from '@angular/router';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
-import { TabbedTakeoffContainerComponent } from '../../components/tabbed-takeoff-container/tabbed-takeoff-container.component';
+import { AdaptiveTakeoffContainerComponent } from '../../components/adaptive-takeoff-container/adaptive-takeoff-container.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../takeoff-flags';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
 // Import the enum to use for view types
 enum TakeoffViewType {
@@ -23,7 +26,7 @@ enum TakeoffViewType {
   standalone: false
 })
 export class EstimateTakeoffComponent implements OnInit, OnDestroy {
-  @ViewChild(TabbedTakeoffContainerComponent) takeoffContainer: TabbedTakeoffContainerComponent;
+  @ViewChild(AdaptiveTakeoffContainerComponent) takeoffContainer: AdaptiveTakeoffContainerComponent;
 
   isDestroyed$ = new Subject<void>();
 
@@ -31,15 +34,28 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   activeBottomPanel: TakeoffBottomPanelType = TakeoffBottomPanelType.AuditTrail;
   
   // Flag that determines whether the application is in separate windows mode
-  // Default to true since we always want the split view unless explicitly in combined mode
-  private separateWindowsModeSubject = new BehaviorSubject<boolean>(true);
-  isSplitWindowMode$: Observable<boolean> = this.separateWindowsModeSubject.asObservable();
+  private separateWindowsModeSubject = new BehaviorSubject<boolean>(false);
+  
+  // Get the feature flag status as a signal
+  private readonly isSplitAuditEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.MD_Split_Audit);
+  
+  // Convert separate windows mode to a signal
+  private readonly separateWindowsMode = toSignal(this.separateWindowsModeSubject.asObservable(), { initialValue: false });
+  
+  // Computed signal that combines both conditions
+  private readonly shouldUseSplitView = computed(() => 
+    this.separateWindowsMode() && this.isSplitAuditEnabled()
+  );
+  
+  // Convert the computed signal to an observable for backward compatibility
+  isSplitWindowMode$: Observable<boolean> = toObservable(this.shouldUseSplitView);
 
   constructor(
     private router: Router,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
     public coreTakeoffFacade: CoreTakeoffFacade,
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.router.events
       .pipe(
@@ -47,8 +63,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe(() => {
-        if (this.takeoffContainer?.activeViewType === TakeoffViewType.Classic && 
-            this.takeoffContainer?.activePanel !== TakeoffBottomPanelType.AuditTrail) {
+        if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
           this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
         }
       });
@@ -61,9 +76,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(isDetached => {
         // Set the separate windows mode based on whether windows are separate or combined
-        // Note: This is different from isWindowDrawingDetached
-        // We might need to adjust this logic based on user settings or other application state
-        this.separateWindowsModeSubject.next(true); // Always enable split view for now
+        this.separateWindowsModeSubject.next(isDetached);
       });
   }
 
@@ -71,35 +84,17 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.isDestroyed$)).subscribe((takeoff) => {
       this.disableTakeoff = takeoff.isLinked;
     });
-    
-    // Switch to split view automatically when in separate windows mode
-    this.isSplitWindowMode$.pipe(
-      distinctUntilChanged(),
-      filter(isSplitMode => isSplitMode === true),
-      takeUntil(this.isDestroyed$)
-    ).subscribe(() => {
-      if (this.takeoffContainer && this.takeoffContainer.activeViewType !== TakeoffViewType.Split) {
-        setTimeout(() => {
-          this.takeoffContainer.changeViewType(TakeoffViewType.Split);
-        }, 0);
-      }
-    });
   }
 
   private setActiveBottomPanel(panel: TakeoffBottomPanelType) {
-    // Set the active panel but don't change the view type
+    // Set the active panel
     this.activeBottomPanel = panel;
     
-    // Make sure Split view is preserved when in separate windows mode
-    if (this.takeoffContainer && 
-        this.takeoffContainer.isSplitWindowMode && 
-        this.takeoffContainer.activeViewType === TakeoffViewType.Split) {
-      // Ensure we refresh the audit trail if that's the panel being shown
-      if (panel === TakeoffBottomPanelType.AuditTrail) {
-        setTimeout(() => {
-          this.takeoffContainer.refreshAuditTrail();
-        }, 0);
-      }
+    // If the panel being set is the audit trail, make sure to refresh it
+    if (panel === TakeoffBottomPanelType.AuditTrail && this.takeoffContainer) {
+      setTimeout(() => {
+        this.takeoffContainer.refreshAuditTrail();
+      }, 0);
     }
   }
 

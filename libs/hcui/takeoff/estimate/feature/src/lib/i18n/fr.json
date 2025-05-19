@@ -28,12 +28,9 @@
   "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
   "takeoff": "Prélèvement",
-  "classicView": "Vue classique",
-  "splitView": "Vue divisée",
   "search": "Recherche",
   "auditTrail": "Historique d'audit",
-  "maximizeAuditTrail": "Agrandir l'historique d'audit",
-  "restoreSplitView": "Restaurer la vue divisée",
+  "maximizeAuditTrail": "Maximiser la piste d'audit",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Référence catalogue",

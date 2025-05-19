@@ -18,12 +18,9 @@
   "automaticBendUnlinkButtonToolTip": "Um die Verknüpfung dieses Artikels aufzuheben, wählen Sie das entsprechende Längenelement",
   "disabledLinkButtonTooltip": "Um den Artikel mit der Anmerkung zu verknüpfen, wählen Sie einen unverknüpften Artikel aus",
   "takeoff": "Aufmaß",
-  "classicView": "Klassische Ansicht",
-  "splitView": "Geteilte Ansicht",
   "search": "Suche",
   "auditTrail": "Audit Trail",
-  "maximizeAuditTrail": "Audit Trail maximieren",
-  "restoreSplitView": "Geteilte Ansicht wiederherstellen",
+  "maximizeAuditTrail": "Prüfpfad maximieren",
   "grid": {
     "source": "Quelle",
     "catalogueNumber": "Katalognummer",
