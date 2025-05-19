@@ -7,7 +7,6 @@ import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CommonModule } from '@angular/common';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { ta } from 'date-fns/locale';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
@@ -22,7 +21,6 @@ import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assembli
     ReactiveFormsModule,
     SharedLegacyUiModule,
     AssemblyDetailsGridComponent,
-    AssemblyPriceLaborComponent
   ],
   providers: [
     {
@@ -68,8 +66,8 @@ export class AssemblyDetailsComponent implements OnInit {
   }
 
   takeoffTypeValidator() {
-    const isCount = this.assemblyDetailsForm?.get('takeoffTypeCount').value;
-    const isLength = this.assemblyDetailsForm?.get('takeoffTypeLength').value;
+    const isCount = this.assemblyDetailsForm?.get('takeoffTypeCount')?.value;
+    const isLength = this.assemblyDetailsForm?.get('takeoffTypeLength')?.value;
 
     return isCount || isLength ? null : { takeoffTypeInvalid: true };
 
@@ -81,13 +79,13 @@ export class AssemblyDetailsComponent implements OnInit {
     }
   }
 
-  setTakeoffTypeInputs(takeoffType: AssemblyType) {
+  private setTakeoffTypeInputs(takeoffType: AssemblyType) {
     if (takeoffType) {
-      this.assemblyDetailsForm?.get('takeoffTypeCount').setValue(takeoffType === AssemblyType.Count || takeoffType === AssemblyType.LengthAndCount);
-      this.assemblyDetailsForm?.get('takeoffTypeLength').setValue(takeoffType === AssemblyType.Length || takeoffType === AssemblyType.LengthAndCount);
+      this.assemblyDetailsForm?.get('takeoffTypeCount')?.setValue(takeoffType === AssemblyType.Count || takeoffType === AssemblyType.LengthAndCount);
+      this.assemblyDetailsForm?.get('takeoffTypeLength')?.setValue(takeoffType === AssemblyType.Length || takeoffType === AssemblyType.LengthAndCount);
     } else {
-      this.assemblyDetailsForm?.get('takeoffTypeCount').setValue(true);
-      this.assemblyDetailsForm?.get('takeoffTypeLength').setValue(false);
+      this.assemblyDetailsForm?.get('takeoffTypeCount')?.setValue(true);
+      this.assemblyDetailsForm?.get('takeoffTypeLength')?.setValue(false);
     }
   }
 

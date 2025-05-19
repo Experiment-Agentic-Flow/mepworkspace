@@ -203,12 +203,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
     if (!this.hasItems && this.assemblyCategory !== AssemblyCategory.Designation) {
-      this.saveButtonTooltipEntries.push({ 
-        key: (this.assemblyCategory === AssemblyCategory.Designation)
-          ? 'disabledDesignationSaveButtonTooltip' 
-          : 'disabledSaveButtonTooltip',
-        value: undefined 
-      });
+      this.saveButtonTooltipEntries.push({key:'disabledSaveButtonTooltip', value: undefined });
       return false;
     }
 

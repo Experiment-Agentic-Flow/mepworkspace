@@ -45,6 +45,7 @@ import { ItemConverterFactoryService } from '../services/item-converter-factory.
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -897,12 +898,14 @@ describe('AssembliesEffects', () => {
           description: 'Asset',
           created: '10.02.2023',
           modified: '10.02.2023',
+          assemblyType: AssemblyType.LengthAndCount,
         },
         {
           id: '466752',
           description: 'Asset Creation ',
           created: '09.02.2023',
           modified: '09.02.2023',
+          assemblyType: AssemblyType.Count,
         },
       ]);
       const serviceSpy = jest.spyOn(serviceStub, 'getAllAssemblies').mockReturnValue(assembliesResponse);
@@ -1263,7 +1266,7 @@ describe('AssembliesEffects', () => {
           },
         };
 
-        const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
+        const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: testCase.assemblyCategory };
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           description: 'New Assembly',
           listId: selectedList.id,
@@ -1329,11 +1332,14 @@ describe('AssembliesEffects', () => {
           isQuotedItem: false,
         },
       };
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
+
+      const assemblyCategory = AssemblyCategory.Assembly;
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: assemblyCategory };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
         listId: selectedList.id,
+        assemblyType: AssemblyType.Length,
       };
 
       const editAssemblyResponse = {
@@ -1344,13 +1350,13 @@ describe('AssembliesEffects', () => {
       };
 
       const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
-      const assemblyCategory = AssemblyCategory.Assembly;
-
+      
       actions$ = hot('-a', {
         a: AssembliesActions.saveAssembly({
           name: 'New Assembly',
           assemblyItems: assemblyItemsUi,
           assemblyCategory: assemblyCategory,
+          assemblyType: AssemblyType.Length,
         }),
       }) as any;
 
@@ -1360,6 +1366,7 @@ describe('AssembliesEffects', () => {
           description: editAssemblyResponse.description,
           created: expect.any(Date),
           modified: expect.any(Date),
+          assemblyType: AssemblyType.Length,
         },
         itemsResponse: saveItemsResponse,
       });
@@ -1468,7 +1475,7 @@ describe('AssembliesEffects', () => {
           isQuotedItem: false,
         },
       };
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: AssemblyCategory.Designation };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1536,7 +1543,7 @@ describe('AssembliesEffects', () => {
           isQuotedItem: false,
         },
       };
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: AssemblyCategory.Designation };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1610,7 +1617,7 @@ describe('AssembliesEffects', () => {
           isQuotedItem: false,
         },
       };
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: AssemblyCategory.Designation };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1704,7 +1711,7 @@ describe('AssembliesEffects', () => {
             isQuotedItem: false,
           },
         };
-        const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
+        const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: testCase.assemblyCategory };
 
         const createAssemblyResponse = {
           assemblyId: selectedAssembly.id,
@@ -1834,7 +1841,8 @@ describe('AssembliesEffects', () => {
           isQuotedItem: false,
         },
       };
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
+
+      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: AssemblyCategory.Assembly };
 
       const createAssemblyRequest = {
         assemblyId: null,
