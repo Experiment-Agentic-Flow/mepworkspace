@@ -43,7 +43,6 @@ import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffContainerComponent } from './components/takeoff-container/takeoff-container.component';
-import { TabbedTakeoffContainerComponent } from './components/tabbed-takeoff-container/tabbed-takeoff-container.component';
 import { AdaptiveTakeoffContainerComponent } from './components/adaptive-takeoff-container/adaptive-takeoff-container.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
@@ -126,7 +125,6 @@ import { AngularSplitModule } from 'angular-split';
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
-    TabbedTakeoffContainerComponent,
     AdaptiveTakeoffContainerComponent,
     UnableToEditAssemblyPopup,
     TakeoffAuditTrailMasterDetailFactoryComponent,
@@ -145,7 +143,6 @@ import { AngularSplitModule } from 'angular-split';
     TakeoffAuditTrailComponent,
     TakeoffReplaceItemComponent,
     TakeoffContainerComponent,
-    TabbedTakeoffContainerComponent,
     AdaptiveTakeoffContainerComponent,
     EstimateTakeoffComponent,
   ],
