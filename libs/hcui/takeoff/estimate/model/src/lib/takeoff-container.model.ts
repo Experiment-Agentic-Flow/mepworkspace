@@ -7,6 +7,10 @@ export enum TakeoffBottomPanelType {
   EstimateAssemblies = 'estimate-assemblies',
   HVAC = 'hvac',
   Recommended = 'recommended',
-  Designations = 'designations',
-  SplitView = 'split-view'
+  Designations = 'designations'
+}
+
+export enum TakeoffViewType {
+  Classic = 'classic',
+  Adaptive = 'adaptive'
 } 

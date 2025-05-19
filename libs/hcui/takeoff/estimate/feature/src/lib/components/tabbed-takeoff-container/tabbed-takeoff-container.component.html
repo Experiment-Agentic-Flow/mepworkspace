@@ -1,22 +1,4 @@
 <div class="tabbed-takeoff-container" *transloco="let t; read: 'estimateTakeoffFeature'">
-  <!-- View Type Selector Tabs -->
-  <div class="view-type-tabs">
-    <button 
-      class="tab-button" 
-      [class.active]="activeViewType === viewTypes.Classic"
-      (click)="changeViewType(viewTypes.Classic)">
-      {{ t('classicView') }}
-    </button>
-    <!-- Split view tab only shown when in separate windows mode -->
-    <button 
-      *ngIf="isSplitWindowMode"
-      class="tab-button" 
-      [class.active]="activeViewType === viewTypes.Split"
-      (click)="changeViewType(viewTypes.Split)">
-      {{ t('splitView') }}
-    </button>
-  </div>
-
   <!-- Classic View -->
   <div class="view-container" *ngIf="activeViewType === viewTypes.Classic">
     <div id="takeoff-toolbar">

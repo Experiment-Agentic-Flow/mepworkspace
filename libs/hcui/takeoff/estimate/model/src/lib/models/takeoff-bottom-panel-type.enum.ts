@@ -8,5 +8,5 @@ export enum TakeoffBottomPanelType {
   EstimateAssemblies = 'EstimateAssemblies',
   Recommended = 'Recommended',
   Designations = 'Designations',
-  SplitView = 'SplitView',
+  Adaptive = 'Adaptive',
 }

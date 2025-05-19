@@ -36,7 +36,8 @@ export class TabbedTakeoffContainerComponent implements OnInit, OnDestroy, OnCha
   
   /** 
    * Flag indicating if the application is in separate windows mode.
-   * When true, the split view tab is shown and can be selected.
+   * When true, shows split view with search and audit trail panels.
+   * When false, shows classic view with single panel.
    * This is based on the application configuration and not related to whether
    * windows are actually detached.
    */
@@ -45,6 +46,8 @@ export class TabbedTakeoffContainerComponent implements OnInit, OnDestroy, OnCha
   set isSplitWindowMode(value: boolean) {
     if (this._isSplitWindowMode !== value) {
       this._isSplitWindowMode = value;
+      // Automatically update the view type based on split window mode
+      this.updateViewType();
     }
   }
   get isSplitWindowMode(): boolean {
@@ -78,31 +81,46 @@ export class TabbedTakeoffContainerComponent implements OnInit, OnDestroy, OnCha
       .subscribe(() => {
         this.refreshAuditTrail();
       });
+    
+    // Initialize the view type based on current split window mode
+    this.updateViewType();
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    // If isSplitWindowMode has changed
-    if (changes.isSplitWindowMode) {
-      const newValue = changes.isSplitWindowMode.currentValue;
-      
-      // If we're switching to split window mode, we might want to 
-      // automatically switch to split view
-      if (newValue === true && this.activeViewType === TakeoffViewType.Classic) {
-        // Optional: Auto-switch to split view when separate windows mode is enabled
-        // this.changeViewType(TakeoffViewType.Split);
-      } 
-      // If split mode was disabled and we're in split view, switch to classic view
-      else if (newValue === false && this.activeViewType === TakeoffViewType.Split) {
-        this.changeViewType(TakeoffViewType.Classic);
-      }
-    }
-
+    // If isSplitWindowMode has changed, the setter will handle view updates
+    
     // If activePanel changed to audit trail and we're in split view already,
     // ensure the audit trail in split view is refreshed
     if (changes.activePanel && 
         changes.activePanel.currentValue === TakeoffBottomPanelType.AuditTrail && 
         this.activeViewType === TakeoffViewType.Split) {
       setTimeout(() => this.refreshAuditTrail(), 0);
+    }
+  }
+
+  /**
+   * Updates the view type based on the split window mode setting
+   */
+  private updateViewType() {
+    // Use split view if in split window mode, otherwise use classic view
+    const viewType = this.isSplitWindowMode ? TakeoffViewType.Split : TakeoffViewType.Classic;
+    this.setActiveViewType(viewType);
+  }
+
+  /**
+   * Sets the active view type and handles related state changes
+   */
+  private setActiveViewType(viewType: TakeoffViewType) {
+    this.activeViewType = viewType;
+    
+    // Reset maximized state when changing view type
+    this.isAuditTrailMaximized = false;
+    
+    // If switching to split view, ensure the split sizes are initialized correctly
+    if (viewType === TakeoffViewType.Split && this.splitInstance) {
+      setTimeout(() => {
+        this.splitInstance.setVisibleAreaSizes(this.originalSplitSizes);
+      }, 0);
     }
   }
 
@@ -149,29 +167,6 @@ export class TabbedTakeoffContainerComponent implements OnInit, OnDestroy, OnCha
         return TakeoffBottomPanelType.Designations;
       default:
         return TakeoffBottomPanelType.Library;
-    }
-  }
-
-  /**
-   * Change the active view type between Classic and Split
-   * The Split view is only available when in separate windows mode (isSplitWindowMode=true)
-   */
-  changeViewType(viewType: TakeoffViewType) {
-    // Prevent changing to split view when not in separate windows mode
-    if (viewType === TakeoffViewType.Split && !this.isSplitWindowMode) {
-      return;
-    }
-    
-    this.activeViewType = viewType;
-    
-    // Reset maximized state when changing view type
-    this.isAuditTrailMaximized = false;
-    
-    // If switching to split view, ensure the split sizes are initialized correctly
-    if (viewType === TakeoffViewType.Split && this.splitInstance) {
-      setTimeout(() => {
-        this.splitInstance.setVisibleAreaSizes(this.originalSplitSizes);
-      }, 0);
     }
   }
 

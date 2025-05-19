@@ -11,3 +11,4 @@ export * from './lib/services/graphical-or-estimate-takeoff.guard';
 export * from './lib/services/takeoff-content.service';
 export * from './lib/services/wbs-nodes-resolver.service';
 export * from './lib/transloco.scope';
+export * from './lib/components/adaptive-takeoff-container/adaptive-takeoff-container.component';
