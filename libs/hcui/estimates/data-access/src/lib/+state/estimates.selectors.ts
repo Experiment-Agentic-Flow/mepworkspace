@@ -37,7 +37,7 @@ const getIsInvalidMcaaToken = createSelector(getEstimatesState, (state) => state
 
 const getEstimateToCreate = createSelector(getEstimatesState, (state) => state.estimateToCreate);
 
-const getIsOnCopyEstimateTakeoff = createSelector(getEstimatesState, (state) => state.isOnCopyEstimateTakeoff);
+const getIsOnCopyEstimateWithTakeoff = createSelector(getEstimatesState, (state) => state.isOnCopyEstimateWithTakeoff);
 
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
@@ -48,5 +48,5 @@ export const hcuiEstimatesQuery = {
   getIsOnManageEstimate,
   getIsInvalidMcaaToken,
   getEstimateToCreate,
-  getIsOnCopyEstimateTakeoff,
+  getIsOnCopyEstimateWithTakeoff,
 };
