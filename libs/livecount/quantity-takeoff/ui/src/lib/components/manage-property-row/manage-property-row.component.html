@@ -11,6 +11,9 @@
     [searchExpr]="['name', 'setName']"
     [noDataText]="!isActiveList ? t('noItemsToDisplay') : ''"
   >
+    <dxo-search-editor-options 
+      [placeholder]="t('searchPlaceholder')"
+    ></dxo-search-editor-options>
     <dxo-item-dragging
       *ngIf="allowItemReordering"
       group="draggablePropertyColumns"
