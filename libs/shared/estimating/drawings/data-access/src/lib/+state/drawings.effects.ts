@@ -788,6 +788,7 @@ export class DrawingsEffects implements OnInitEffects {
             scaleMultiplier !== Infinity;
           if (isUpdateAnnotationValid) {
             this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
+            this.estimatesApi.updateEstimateItemsScale(drawing.id, scaleMultiplier);
           }
         })
       ),

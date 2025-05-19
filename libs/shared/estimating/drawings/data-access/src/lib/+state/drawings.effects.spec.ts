@@ -137,6 +137,7 @@ describe('DrawingsEffects', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: of('estimate-id'),
+      updateEstimateItemsScale: jest.fn(),
     });
 
     config = {
@@ -2113,8 +2114,7 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.scaleChange$).toSatisfyOnFlush(() => {
-        expect(injectedConfigService.handleScaleChange).toHaveBeenCalledTimes(1);
-        expect(injectedConfigService.handleScaleChange).toHaveBeenCalledWith(
+        expect(injectedConfigService.handleScaleChange).toHaveBeenCalledExactlyOnceWith(
           mockScale,
           mockDrawing.id,
           mockScaleMultiplier
@@ -2133,6 +2133,7 @@ describe('DrawingsEffects', () => {
       const effects = TestBed.inject(DrawingsEffects);
       const currentFacade = TestBed.inject(DrawingsFacade);
       const currentApi = TestBed.inject(AnnotationsApi);
+      const currentEstimatesApi = TestBed.inject(EstimatesApi);
 
       actions$ = hot('-a', {
         a: scaleChange({
@@ -2143,10 +2144,9 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.scaleChange$).toSatisfyOnFlush(() => {
-        expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
         expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
-        expect(currentApi.updateAnnotationsScale).toHaveBeenCalledTimes(1);
         expect(currentApi.updateAnnotationsScale).toHaveBeenCalledWith(mockDrawing.id, mockScaleMultiplier);
+        expect(currentEstimatesApi.updateEstimateItemsScale).toHaveBeenCalledWith(mockDrawing.id, mockScaleMultiplier);
       });
     });
 
@@ -2161,6 +2161,7 @@ describe('DrawingsEffects', () => {
       const effects = TestBed.inject(DrawingsEffects);
       const currentFacade = TestBed.inject(DrawingsFacade);
       const currentApi = TestBed.inject(AnnotationsApi);
+      const currentEstimatesApi = TestBed.inject(EstimatesApi);
 
       actions$ = hot('-a', {
         a: scaleChange({
@@ -2171,9 +2172,9 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.scaleChange$).toSatisfyOnFlush(() => {
-        expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
         expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        expect(currentEstimatesApi.updateEstimateItemsScale).not.toHaveBeenCalled();
       });
     });
 
@@ -2189,6 +2190,7 @@ describe('DrawingsEffects', () => {
       const effects = TestBed.inject(DrawingsEffects);
       const currentFacade = TestBed.inject(DrawingsFacade);
       const currentApi = TestBed.inject(AnnotationsApi);
+      const currentEstimatesApi = TestBed.inject(EstimatesApi);
 
       actions$ = hot('-a', {
         a: scaleChange({
@@ -2199,9 +2201,13 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.scaleChange$).toSatisfyOnFlush(() => {
-        expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
-        expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
+        expect(currentFacade.editDrawingScale).toHaveBeenCalledExactlyOnceWith(
+          mockDrawing.id,
+          mockScale,
+          mockDrawing.scaleId
+        );
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        expect(currentEstimatesApi.updateEstimateItemsScale).not.toHaveBeenCalled();
       });
     });
 
@@ -2217,6 +2223,7 @@ describe('DrawingsEffects', () => {
       const effects = TestBed.inject(DrawingsEffects);
       const currentFacade = TestBed.inject(DrawingsFacade);
       const currentApi = TestBed.inject(AnnotationsApi);
+      const currentEstimatesApi = TestBed.inject(EstimatesApi);
 
       actions$ = hot('-a', {
         a: scaleChange({
@@ -2227,9 +2234,13 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.scaleChange$).toSatisfyOnFlush(() => {
-        expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
-        expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, noScaleType, mockDrawing.scaleId);
+        expect(currentFacade.editDrawingScale).toHaveBeenCalledExactlyOnceWith(
+          mockDrawing.id,
+          noScaleType,
+          mockDrawing.scaleId
+        );
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        expect(currentEstimatesApi.updateEstimateItemsScale).not.toHaveBeenCalled();
       });
     });
 
@@ -2248,6 +2259,7 @@ describe('DrawingsEffects', () => {
       const effects = TestBed.inject(DrawingsEffects);
       const currentFacade = TestBed.inject(DrawingsFacade);
       const currentApi = TestBed.inject(AnnotationsApi);
+      const currentEstimatesApi = TestBed.inject(EstimatesApi);
 
       actions$ = hot('-a', {
         a: scaleChange({
@@ -2258,13 +2270,13 @@ describe('DrawingsEffects', () => {
       });
 
       expect(effects.scaleChange$).toSatisfyOnFlush(() => {
-        expect(currentFacade.editDrawingScale).toHaveBeenCalledTimes(1);
-        expect(currentFacade.editDrawingScale).toHaveBeenCalledWith(
+        expect(currentFacade.editDrawingScale).toHaveBeenCalledExactlyOnceWith(
           drawingWithNoScale.id,
           mockScale,
           drawingWithNoScale.scaleId
         );
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        expect(currentEstimatesApi.updateEstimateItemsScale).not.toHaveBeenCalled();
       });
     });
 
@@ -2277,6 +2289,7 @@ describe('DrawingsEffects', () => {
       const effects = TestBed.inject(DrawingsEffects);
       const currentFacade = TestBed.inject(DrawingsFacade);
       const currentApi = TestBed.inject(AnnotationsApi);
+      const currentEstimatesApi = TestBed.inject(EstimatesApi);
 
       actions$ = hot('-a', {
         a: scaleChange({
@@ -2289,6 +2302,7 @@ describe('DrawingsEffects', () => {
       expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).not.toHaveBeenCalled();
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        expect(currentEstimatesApi.updateEstimateItemsScale).not.toHaveBeenCalled();
       });
     });
 
@@ -2301,6 +2315,7 @@ describe('DrawingsEffects', () => {
       const effects = TestBed.inject(DrawingsEffects);
       const currentFacade = TestBed.inject(DrawingsFacade);
       const currentApi = TestBed.inject(AnnotationsApi);
+      const currentEstimatesApi = TestBed.inject(EstimatesApi);
 
       actions$ = hot('-a', {
         a: scaleChange({
@@ -2313,6 +2328,7 @@ describe('DrawingsEffects', () => {
       expect(effects.scaleChange$).toSatisfyOnFlush(() => {
         expect(currentFacade.editDrawingScale).not.toHaveBeenCalled();
         expect(currentApi.updateAnnotationsScale).not.toHaveBeenCalled();
+        expect(currentEstimatesApi.updateEstimateItemsScale).not.toHaveBeenCalled();
       });
     });
   });
