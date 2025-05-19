@@ -86,8 +86,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
           this.showSpinner = false;
           this.showSmallSpinner = false;
           this.hasFailed = true;
-          console.log('Error loading requisitions');
-          console.log(this.hasFailed);
         })
       )
       .subscribe();
@@ -116,7 +114,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   private isLastPage():boolean {
     return this.requisitionItems?.totalPages < this.pageToLoad;
   }
-
 
   private isUserNearBottom(target: HTMLElement): boolean {
     const threshold = 150;
@@ -172,7 +169,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   private setSpinner(){
     if(this.pageToLoad === 1) {
       this.showSpinner = true;
-    } else{
+    } else {
       this.showSmallSpinner = true;
     }
   }
