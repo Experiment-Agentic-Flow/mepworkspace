@@ -26,21 +26,10 @@
 <div class="page-container">
   <div class="requisition-tabs-container position-relative">
     <div class="tab-content" (scroll)="onScroll($event)">
-      <ng-container *ngIf="hasFailed; else dataCheck">
-        <ng-template #hasFailed>
-        <div>
-          <span [ngClass]="icon-cancel-circle-outline"></span>
-        </div>
-        <div class="error-message">Oops, something went wrong</div>
-        <button class="reload-button theme-button-primary-outline align-items-center d-flex">
-          Reload the page
-        </button>
-      </ng-template>
-      </ng-container>
-      <ng-template #dataCheck>
-        <ng-container *ngIf="requisitionItems?.items?.length; else noData">
+      <!-- Data State -->
+      <div *ngIf="!hasFailed && requisitionItems?.items?.length">
         <div class="items-header">
-        {{ requisitionItems.totalItems || 0 }} items
+          {{ requisitionItems.totalItems || 0 }} items
         </div>
         <mep-card
           [showBorders]="false"
@@ -114,16 +103,22 @@
           </ng-template>
         </mep-card>
         <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="medium"></div>
-      </ng-container>
-      </ng-template>
-      <ng-template #noData>
-        <div class="no-data-text d-flex align-items-center flex-column" *ngIf="!showSpinner && !showSmallSpinner">
-          <i class="d-inline-block icon icon-clipboard-black"></i>
-          <span class="bold-empty-list-text">This list is empty.</span> 
-          <br>
-          <span class="empty-list-text">Requisitions will appear once they match the selected status. Check back later to see updates</span>
-        </div>
-      </ng-template>
+      </div>
+      <!-- No Data State -->
+      <div class="no-data-text d-flex align-items-center flex-column" *ngIf="!hasFailed && !requisitionItems?.items?.length && !showSpinner && !showSmallSpinner">
+        <i class="d-inline-block icon icon-clipboard-black"></i>
+        <span class="bold-empty-list-text">This list is empty.</span> 
+        <br>
+        <span class="empty-list-text">Requisitions will appear once they match the selected status. Check back later to see updates</span>
+      </div>
+      <!-- Error State -->
+      <div *ngIf="hasFailed" class="error-container">
+        <span [ngClass]="icon-cancel-circle-outline"></span>
+        <div class="error-message">Oops, something went wrong</div>
+        <button class="reload-button theme-button-primary-outline align-items-center d-flex" (click)="reloadPage()">
+          Reload the page
+        </button>
+      </div>
     </div>
   </div>
 </div>

@@ -4,7 +4,7 @@ import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
-import { ProcurementProject, requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
+import { ProcurementProject, requisitionTabsConst, allProjectConst} from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
   selector: 'mep-requisitions',
@@ -41,21 +41,12 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     },
   ];
   paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 15 };
-  mockAllProject: ProcurementProject = { //this is needed for the first element in the dropdown
-    id: 'all-project-id',
-    projectName: 'All',
-    formattedAddress: 'mock address',
-    createdAt: '2023-01-01T00:00:00Z',
-    startDate: '2023-01-01T00:00:00Z',
-
-  }
   activeTabId: number;
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
   requisitionItems: Paginated<RequisitionDetails>;
   productImageLoadStateMap = {};
   projects: ProcurementProject[];
   selectedProject: ProcurementProject = null;
-  totalItems: number = 0;
   currentTab: string = RequisitionStatuses.All;
   displayHeaderContent = true;
   isDropDownOpen = false;
@@ -73,7 +64,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     this.requisitionsFacade.resetRequisitionSummary();
 
     this.projectFacade.allUserProjectsItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((projects) => {
-      this.projects = [this.mockAllProject, ...projects];
+      this.projects = [allProjectConst, ...projects];
       this.selectedProject = this.projects[0]
     })
 
@@ -95,6 +86,8 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
           this.showSpinner = false;
           this.showSmallSpinner = false;
           this.hasFailed = true;
+          console.log('Error loading requisitions');
+          console.log(this.hasFailed);
         })
       )
       .subscribe();
@@ -143,7 +136,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   private resetPage(){
     this.pageToLoad = 1;
-    this.totalItems = 0;
     this.requisitionItems = null;
     this.requisitionsFacade.resetRequisitionSummary();
     this.clearProductImageLoadStateMap();
@@ -162,7 +154,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
     this.setSpinner();
 
-    const projectId = this.selectedProject?.id !== this.mockAllProject.id ? this.selectedProject.id : undefined;
+    const projectId = this.selectedProject?.id !== allProjectConst.id ? this.selectedProject?.id : undefined;
     this.requisitionsFacade.loadRequisitions(
       this.activeTabName as RequisitionStatuses,
       this.paginationDetails.pageSize,
@@ -174,7 +166,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       this.pageToLoad++;
       this.requisitionItems = requisitionItems;
 
-    })
+    });
   }
 
   private setSpinner(){
@@ -212,11 +204,13 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     this.resetPage();
     this.loadRequisitionsHandler();
   }
-
+  
+  reloadPage(){
+    window.location.reload();
+  }
 
   ngOnDestroy() {
     this.projectFacade.setActiveMainRoute('projects');
-    //we need to reset the summary, so next time when we enter, to not have dublicates. Maybe we can improve in the future?????
     this.unsubscribe$.next();
   }
 }
