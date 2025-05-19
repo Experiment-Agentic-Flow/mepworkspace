@@ -26,6 +26,7 @@ export class UploadsComponent implements OnInit {
   toastConfig: ToastConfig;
   uploadedFileName: string;
   totalResultCount: number;
+  loading: boolean;
 
   constructor(
     private store: Store,
@@ -34,6 +35,7 @@ export class UploadsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loading = true;
     this.subscribeToLastLoaded();
     this.subscribeToUploadedFileName();
     this.subscribeToCSVUploading();
@@ -102,5 +104,6 @@ export class UploadsComponent implements OnInit {
 
   setTotalResultCount(totalResultCount: number): void {
     this.totalResultCount = totalResultCount;
+    this.loading = false;
   }
 }
