@@ -664,7 +664,7 @@ describe('Quick List Reducer', () => {
     });
   });
 
-  describe('updateCustomQuickListItemName', () => {
+  describe('updateCustomQuickListItemDescription', () => {
     const mockProjectId = '1';
 
     it('should add a comment of the product', () => {
@@ -677,16 +677,16 @@ describe('Quick List Reducer', () => {
         },
       };
 
-      const action = QuickListActions.updateCustomQuickListItemName({
+      const action = QuickListActions.updateCustomQuickListItemDescription({
         projectId: mockProjectId,
         productItem: CUSTOM_ITEM,
-        name: 'name',
+        description: 'description',
       });
 
       const result = quickListReducer(initialStateWithProduct, action);
       const expectedQuickList = {
         [mockProjectId]: {
-          items: [{ ...CUSTOM_ITEM, productName: 'name' }],
+          items: [{ ...CUSTOM_ITEM, description: 'description' }],
         },
       };
 
@@ -703,10 +703,10 @@ describe('Quick List Reducer', () => {
         },
       };
 
-      const action = QuickListActions.updateCustomQuickListItemName({
+      const action = QuickListActions.updateCustomQuickListItemDescription({
         projectId: mockProjectId,
         productItem: CUSTOM_ITEM,
-        name: 'name',
+        description: 'description',
       });
 
       const result = quickListReducer(initialStateWithProduct, action);

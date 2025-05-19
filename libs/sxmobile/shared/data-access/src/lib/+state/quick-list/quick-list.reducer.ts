@@ -230,7 +230,7 @@ export const quickListReducer = createReducer(
       quickLists: updatedQuickLists,
     };
   }),
-  on(quickListActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
+  on(quickListActions.updateCustomQuickListItemDescription, (state, { projectId, productItem, description }) => {
     const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
     const index = existingList.findIndex((item) => item.id === productItem.id);
@@ -238,7 +238,7 @@ export const quickListReducer = createReducer(
     if (index !== -1) {
       existingList[index] = {
         ...existingList[index],
-        productName: name,
+        description: description,
       };
     }
 
