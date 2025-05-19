@@ -1,51 +1,46 @@
-import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { Navigation, ResolveFn, Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsFacade, drawingsLoadError, drawingsLoaded } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Actions, ofType } from '@ngrx/effects';
-import { Observable, merge, of, throwError } from 'rxjs';
-import { switchMap, take } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Actions, ofType } from '@ngrx/effects';
+import { merge, of, throwError } from 'rxjs';
+import { switchMap, take } from 'rxjs/operators';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class DrawingsResolver {
-  constructor(
-    private actions$: Actions,
-    private autocountApi: AutocountApi,
-    private drawingsFacade: DrawingsFacade,
-    private router: Router,
-    private estimatesApi: EstimatesApi,
-  ) {}
+export const drawingsResolver: ResolveFn<boolean> = () => {
+  const actions$ = inject(Actions);
+  const autocountApi = inject(AutocountApi);
+  const drawingsFacade = inject(DrawingsFacade);
+  const router = inject(Router);
+  const estimatesApi = inject(EstimatesApi);
 
-  resolve(): Observable<boolean> {
-    this.estimatesApi.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
-      this.drawingsFacade.loadAll(estimateId);
-      this.autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
-    });
+  estimatesApi.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
+    drawingsFacade.loadAll(estimateId);
+    autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
+  });
 
-    const waitForResolver = this.router.getCurrentNavigation().extras?.state?.waitForResolver ?? false;
-    if (!waitForResolver) {
-      return of(true);
-    }
+  const currentNav: Navigation | null = router.getCurrentNavigation();
+  const waitForResolver = currentNav?.extras?.state?.waitForResolver ?? false;
 
-    const success$ = this.actions$.pipe(
-      ofType(drawingsLoaded),
-      switchMap((action) => {
-        if (action.drawings.filter((x) => x.isDigitalDrawing).length > 0) {
-          this.router.navigate(['estimate-takeoff']);
-        } else {
-          this.router.navigate(['graphical-takeoff']);
-        }
-        return of(true);
-      })
-    );
-
-    const error$ = merge(this.actions$.pipe(ofType(drawingsLoadError))).pipe(
-      switchMap((drawingsError) => throwError(drawingsError))
-    );
-
-    return merge(success$, error$).pipe(take(1));
+  if (!waitForResolver) {
+    return of(true);
   }
-}
+
+  const success$ = actions$.pipe(
+    ofType(drawingsLoaded),
+    switchMap((action) => {
+      if (action.drawings.filter((x) => x.isDigitalDrawing).length > 0) {
+        router.navigate(['estimate-takeoff']);
+      } else {
+        router.navigate(['graphical-takeoff']);
+      }
+      return of(true);
+    })
+  );
+
+  const error$ = merge(actions$.pipe(ofType(drawingsLoadError))).pipe(
+    switchMap((drawingsError) => throwError(() => drawingsError))
+  );
+
+  return merge(success$, error$).pipe(take(1));
+};
