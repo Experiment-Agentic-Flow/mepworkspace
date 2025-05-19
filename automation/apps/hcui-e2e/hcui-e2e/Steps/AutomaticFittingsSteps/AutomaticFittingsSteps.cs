@@ -1,34 +1,16 @@
 using hcui_e2e.Helpers.AssertHelper;
-using hcui_e2e.Helpers.AuditTrail;
-using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
-using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
-using hcui_e2e.Helpers.Takeoff.WBS;
-using hcui_e2e.Helpers.Typicals;
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.GraphicalTakeOff;
-using hcui_e2e.Pages.NavigationMenu;
-using hcui_e2e.Pages.Typicals;
-using hcui_e2e.Pages.WBS;
-using hcui_e2e.Steps.CloseoutSteps;
-using hcui_e2e.Steps.TakeOffSteps;
 using hcui_e2e.TestData;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Steps.AutomaticFittingsSteps
@@ -44,15 +26,20 @@ namespace hcui_e2e.Steps.AutomaticFittingsSteps
     private EstimateLineItemData _lengthBasedTradeService2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[75];
     private string _scenarioRegionIndustry;
     private List<EstimateLineItemData> automaticFittingsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/AutomaticFittings.json"));
-    public AutomaticFittingsSteps(ProjectHelper projectHelper, AssertHelper assertHelper, CommonHelper commonHelper, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper)
+    private ContentSearchPage _contentSearchPage;
+    private AuditTrailPage _auditTrailPage;
+
+    public AutomaticFittingsSteps(ProjectHelper projectHelper, AssertHelper assertHelper, CommonHelper commonHelper, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ContentSearchPage contentSearchPage, AuditTrailPage auditTrailPage)
     {
       _projectHelper = projectHelper;
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
       _graphicalTakeOffPage = graphicalTakeOffPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
+      _contentSearchPage = contentSearchPage;
+      _auditTrailPage = auditTrailPage;
     }
-    [Given("the estimator takeoff length item with bends")]
+    [When("the estimator takeoff length item with bends")]
     public void GivenTheEstimatorTakeoffLengthItemWithBends()
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
@@ -62,10 +49,12 @@ namespace hcui_e2e.Steps.AutomaticFittingsSteps
     [Then("the length item and bends should be displayed in the audit trail")]
     public void ThenTheLengthItemAndBendsShouldBeDisplayedInTheAuditTrail()
     {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[0], 0);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[1], 1);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[2], 2);
-      _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _projectHelper.DeleteAllProjects();
     }
 

@@ -1,9 +1,10 @@
 [
+  // [0] Verify automatic fittings of the length item in audit trail
   {
     "ItemDescription": "Bend 90 degree | Wire THHN / T90 - Copper | #12 Red",
     "CatalogNumber": "",
     "MeasureType": "",
-    "Quantity": "1.00",
+    "Quantity": "",
     "Area": "",
     "SizeOne": "",
     "SizeTwo": "",
@@ -15,23 +16,24 @@
     "PriceUnit": "1",
     "Labor": "0.000",
     "LaborUnit": "1",
-    "DiscountMultiplier": "1.000",
+    "DiscountMultiplier": "",
     "NetPrice": "0.00",
     "TotalPrice": "0.00",
     "TotalLabor": "0.000",
     "Origin": "Automatic",
-    "Source": "Estimate",
+    "Source": "Estimate Items",
     "Measure": "",
     "Drawing": "SinglePage",
     "Length": "",
-    "Count": ""
+    "Count": "1.00"
   },
 
+  // [1] Verify automatic fittings of the length item in audit trail
   {
     "ItemDescription": "Bend 45 degree | Wire THHN / T90 - Copper | #12 Red",
     "CatalogNumber": "",
     "MeasureType": "",
-    "Quantity": "1.00",
+    "Quantity": "",
     "Area": "",
     "SizeOne": "",
     "SizeTwo": "",
@@ -43,23 +45,24 @@
     "PriceUnit": "1",
     "Labor": "0.000",
     "LaborUnit": "1",
-    "DiscountMultiplier": "1.000",
+    "DiscountMultiplier": "",
     "NetPrice": "0.00",
     "TotalPrice": "0.00",
     "TotalLabor": "0.000",
     "Origin": "Automatic",
-    "Source": "Estimate",
+    "Source": "Estimate Items",
     "Measure": "",
     "Drawing": "SinglePage",
     "Length": "",
-    "Count": ""
+    "Count": "1.00"
   },
 
+  // [2] Verify length item with automatic fittings in audit trail
   {
     "ItemDescription": "Wire THHN / T90 - Copper",
     "CatalogNumber": "THHN-12-RED-19STR-CU-500S/R",
     "MeasureType": "",
-    "Quantity": "56.61",
+    "Quantity": "",
     "Area": "",
     "SizeOne": "",
     "SizeTwo": "",
@@ -76,10 +79,10 @@
     "TotalPrice": "34.55",
     "TotalLabor": "0.292",
     "Origin": "Manual",
-    "Source": "Trade",
+    "Source": "Trade Service",
     "Measure": "",
     "Drawing": "SinglePage",
-    "Length": "",
+    "Length": "56.61",
     "Count": ""
   }
 
