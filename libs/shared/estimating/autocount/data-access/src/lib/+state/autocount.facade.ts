@@ -10,9 +10,10 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
-  SearchPatchOption,
+  SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
+  SubSearchPatch,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -136,12 +137,12 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options));
   }
 
-  patchSearch(searchId: string, searchPatchOptions: SearchPatchOption[]) {
-    this.store.dispatch(AutocountActions.patchSearch(searchId, searchPatchOptions));
+  patchSearch(searchId: string, patch: SearchPatch) {
+    this.store.dispatch(AutocountActions.patchSearch({ searchId, patch }));
   }
 
-  updateSubSearch(subSearchModel: UpdateSubSearchModel) {
-    this.store.dispatch(AutocountActions.updateSubSearch({ subSearchModel }));
+  patchSubSearch(searchId: string, subSearchId: string, patch: SubSearchPatch) {
+    this.store.dispatch(AutocountActions.patchSubSearch({ searchId, subSearchId, patch }));
   }
 
   reviewOnDrawing() {
