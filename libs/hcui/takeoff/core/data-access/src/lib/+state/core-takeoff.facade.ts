@@ -29,7 +29,7 @@ export class CoreTakeoffFacade {
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
   
-  // Added properties for the tabbed container
+  // Properties for the adaptive container
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
