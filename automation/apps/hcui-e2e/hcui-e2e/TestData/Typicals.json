@@ -877,5 +877,32 @@
     "TotalLabor": "4,037.570",
     "Origin": "Manual",
     "Source": "Typical"
+  },
+  // [36] Edit Typicals In Graphical Takeoff split window
+  {
+    "TypicalName": "TypicalUpdated1",
+    "ItemDescription": "TypicalUpdated1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "2.00",
+    "Price": "126.66",
+    "DiscountMultiplier": "",
+    "NetPrice": "126.66",
+    "PriceUnit": "",
+    "Labor": "2.080",
+    "LaborUnit": "",
+    "TotalPrice": "253.31",
+    "TotalLabor": "4.160",
+    "Origin": "Manual",
+    "Source": "Typical"
   }
 ]

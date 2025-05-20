@@ -48,6 +48,9 @@ export class UploadsGridComponent {
             map((state) => {
               this.totalResultCount = state.totalItems;
               this.totalResultCountChange.emit(state.totalItems);
+              setTimeout(() => {
+                this.dataGrid.instance?.updateDimensions();
+              });
               return {
                 data: state.items,
                 totalCount: state.totalItems,
@@ -69,6 +72,7 @@ export class UploadsGridComponent {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((reloadUploads) => {
         if (reloadUploads) {
+          this.uploadsFacade.clearUploads();
           this.dataGrid.instance.pageIndex(0);
           this.dataGrid.instance.refresh();
           this.uploadsFacade.resetReloadUploads();
