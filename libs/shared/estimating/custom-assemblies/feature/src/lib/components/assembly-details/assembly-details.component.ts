@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
-import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -45,7 +44,6 @@ export class AssemblyDetailsComponent implements OnInit {
   constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
-
     if (this.assemblyCategory === AssemblyCategory.Designation) {
       this.assemblyDetailsForm = this.formBuilder.group({
         assemblyName: this.assemblyName,
@@ -74,8 +72,15 @@ export class AssemblyDetailsComponent implements OnInit {
   }
 
   ngOnChanges(changes) {
-    if (this.assemblyCategory === AssemblyCategory.Designation && this.takeoffType !== changes.takeoffType?.currentValue) {
-      this.setTakeoffTypeInputs(this.takeoffType);
+     if (this.assemblyCategory === AssemblyCategory.Designation && (changes.takeoffType?.previousValue !== changes.takeoffType?.currentValue
+      ||changes.hasItems?.previousValue !== changes.hasItems?.currentValue)) {
+      if (!!changes.takeoffType?.currentValue) {
+        //Remove any validation errors as takeoff type is valid
+        this.assemblyDetailsForm?.get('takeoffTypeCount')?.setErrors(null);
+        this.assemblyDetailsForm?.get('takeoffTypeLength')?.setErrors(null);
+        this.setTakeoffTypeInputs(changes.takeoffType?.currentValue);
+      }
+     // 
     }
   }
 

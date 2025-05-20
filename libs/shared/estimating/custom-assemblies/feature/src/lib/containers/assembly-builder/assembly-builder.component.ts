@@ -70,7 +70,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
   trackingAssemblyName: string;
-  assemblyName: string;
+  assemblyName: string = null;
   assemblyItems: AssemblyItemUi[];
   saveButtonTooltipEntries: { key: string; value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
@@ -113,6 +113,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
         if (this.hasItems) {
           this.takeoffType = this.getTakeoffTypeFromAssemblyItems(items);
+          this.assemblyType = this.takeoffType;
         }
         else{
           this.takeoffType = assembly?.assemblyType;
@@ -182,9 +183,15 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   onChangeAssemblyDetails(e) {
-    this.assemblyName = e.assemblyName;
-    this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
-    this.isAssemblyValid = this.isValidAssembly();
+    //To stop expression changed errors changing from null to undefined
+    if (!this.assemblyName && !e.assemblyName) {
+      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
+      this.isAssemblyValid = this.isValidAssembly();
+    } else {
+      this.assemblyName = e.assemblyName;
+      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
+      this.isAssemblyValid = this.isValidAssembly();
+    }
   }
 
   getTakeoffType(takeoffTypeCount: boolean, takeoffTypeLength: boolean): AssemblyType {
