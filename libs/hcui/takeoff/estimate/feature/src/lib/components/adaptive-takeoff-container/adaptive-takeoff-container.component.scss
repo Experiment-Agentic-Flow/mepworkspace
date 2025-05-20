@@ -1,3 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+
 .adaptive-takeoff-container {
   display: flex;
   flex-direction: column;
@@ -10,7 +12,7 @@
     height: 100%;
     
     &.classic-view {
-      background-color: white;
+      background-color: $col_neutral_white;
     }
   }
   
@@ -35,8 +37,8 @@
       
       .search-header {
         padding: 0.5rem 1rem;
-        background-color: #f0f0f0;
-        border-bottom: 1px solid #ddd;
+        background-color: $col_gray_half;
+        border-bottom: 1px solid $col_gray_1;
         
         h3 {
           margin: 0;
@@ -46,7 +48,7 @@
       }
       
       .search-toolbar {
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid $col_gray_1;
       }
       
       .search-content {
@@ -61,8 +63,8 @@
       
       .audit-trail-header {
         padding: 0.5rem 1rem;
-        background-color: #f0f0f0;
-        border-bottom: 1px solid #ddd;
+        background-color: $col_gray_half;
+        border-bottom: 1px solid $col_gray_1;
         
         h3 {
           margin: 0;
@@ -86,8 +88,8 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background-color: white;
-    border: 1px solid #ddd;
+    background-color: $col_gray_half;
+    border: 1px solid $col_gray_1;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -95,7 +97,7 @@
     z-index: 10;
     
     &:hover {
-      background-color: #f5f5f5;
+      background-color: $col_gray_half;
     }
   }
 } 
