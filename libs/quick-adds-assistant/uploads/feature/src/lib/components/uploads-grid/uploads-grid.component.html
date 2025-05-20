@@ -11,13 +11,14 @@
       #dataGrid
       id="product-grid-container"
       [dataSource]="dataSource"
-      [height]="'76vh'"
+      [height]="'75vh'"
       [showBorders]="false"
       [remoteOperations]="{ paging: true }"
       [columnAutoWidth]="true"
       [paging]="{ pageSize: 15 }"
-      [scrolling]="{ useNative: false }">
+      [scrolling]="{ useNative: false }"
     >
+      >
       <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
       <dxi-column
         [allowEditing]="false"

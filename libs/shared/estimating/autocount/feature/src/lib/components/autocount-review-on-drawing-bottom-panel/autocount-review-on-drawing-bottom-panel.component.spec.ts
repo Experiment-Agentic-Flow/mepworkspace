@@ -10,6 +10,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountReviewOnDrawingBottomPanelComponent } from './autocount-review-on-drawing-bottom-panel.component';
 
 describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
@@ -44,6 +45,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       ],
       declarations: [
         AutocountReviewOnDrawingBottomPanelComponent,
+        MockComponent(AutoCountEditableNameComponent),
         MockComponent(AutocountDrawComponent),
         MockComponent(ToggleButtonComponent),
       ],
