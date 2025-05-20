@@ -9,9 +9,7 @@
         [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
         [showDesignationsTakeoff]="designationsEnabled()"
         [isAddTakeoffDisabled]="isAddTakeoffDisabled"
-        [activeToolbarItem]="activePanel === takeoffBottomPanelType.SplitView 
-          ? takeoffBottomPanelType.AuditTrail 
-          : activePanel"
+        [activeToolbarItem]="activePanel"
         [showNextButton]="showNextButton"
         [nextButtonText]="t('nextSummary')"
         [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
@@ -96,9 +94,7 @@
                 [showAuditTrail]="false"
                 [showFavoritesTakeoff]="true"
                 [isAddTakeoffDisabled]="isAddTakeoffDisabled"
-                [activeToolbarItem]="activeSearchPanel === takeoffBottomPanelType.AuditTrail 
-                  ? takeoffBottomPanelType.Library 
-                  : activeSearchPanel"
+                [activeToolbarItem]="activeSearchPanel"
                 [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
                 (activeToolbarItemChange)="onSplitViewSearchItemChange($event)"
               ></mep-takeoff-toolbar>
