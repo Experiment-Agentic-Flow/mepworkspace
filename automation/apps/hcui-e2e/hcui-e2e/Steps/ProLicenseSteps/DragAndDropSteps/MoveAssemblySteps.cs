@@ -29,7 +29,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
     [Given(@"the estimator adds an unique folder")]
     public void GivenTheEstimatorAddsAnUniqueFolder()
     {
-      _assembliesHelper.AddFolder(_assemblyData[0].folderUniqueName);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderUniqueName, false);
     }
 
     [Given(@"the estimator creates an assembly")]

@@ -37,22 +37,26 @@ namespace hcui_e2e.Helpers.Assemblies
 
     public void AddAssembly(int index)
     {
-      _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Navigate().Refresh();
-      _waitHelper.PowerNap("large");
+      _assembliesPage.WaitForNoSelectedListCardToBeVisible();
       _assembliesPage.SelectFolderByIndex(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap();
+      _assembliesPage.WaitForNoAssemblyCardToBeVisible();
       _assembliesPage.ClickCreateAssembly();
     }
 
-    public void AddFolder(string folderName)
+    public void AddFolder(string folderName, bool necessaryForTwoFoldersCreated = true)
     {
+      if (necessaryForTwoFoldersCreated)
+      { 
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assembliesPage.WaitUntilNoDataMessageIsVisible();
+      _assembliesPage.WaitUntilCreateInitialListCardIsVisible();
+      }
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assembliesPage.WaitForGreenToastMessageToBeInVisible();
     }
 
     public void AddSubFolder(string folderName)
