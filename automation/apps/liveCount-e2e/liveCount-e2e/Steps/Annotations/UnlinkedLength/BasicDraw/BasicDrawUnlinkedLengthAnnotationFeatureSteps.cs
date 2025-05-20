@@ -434,13 +434,15 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationWithUniqueAdderValues()
     {
       PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
-      PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
-      PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
+      PointCoords[] DrawCoords2 = { new(250, 85) };
+      PointCoords[] DrawCoords3 = { new(350, 85) };
+      PointCoords[] DrawCoords4 = { new(450, 85) };
+      PointCoords[] DrawCoords5 = { new(550, 85) };
       PointCoords[] selectCoords = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _lengthHelper.SetVerticalTakeoffMode("adders");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("adders", DrawCoords1, DrawCoords2, DrawCoords3);
+      _lengthHelper.DrawUnlinkedLengthWithMultipleAdders(DrawCoords1, DrawCoords2, DrawCoords3, DrawCoords4, DrawCoords5);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -527,7 +529,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _lengthHelper.SetVerticalTakeoffMode("elevation");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("elevation", DrawCoords1, DrawCoords2, DrawCoords3);
+      _lengthHelper.DrawUnlinkedLengthWithElevationChange("elevation", DrawCoords1, DrawCoords2, DrawCoords3);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
