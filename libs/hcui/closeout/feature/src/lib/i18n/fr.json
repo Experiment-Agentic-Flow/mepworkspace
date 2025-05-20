@@ -22,6 +22,12 @@
       "total": "Total",
       "supplier": "Fournisseur"
     },
+    "validation": {
+      "descriptionRequired": "Une description doit être saisie",
+      "taxInvalid": "Le pourcentage de taxe doit être un nombre positif",
+      "overheadInvalid": "Le pourcentage de frais généraux doit être un nombre positif",
+      "markupInvalid": "Le pourcentage de marge doit être un nombre positif"
+    },
     "noQuotesPlaceholderTitle": "Pas de devis",
     "noQuotesPlaceholderMessage": "Cliquez sur « Ajouter un devis » pour ajouter un nouveau devis.",
     "addQuote": "Ajouter un devis"
