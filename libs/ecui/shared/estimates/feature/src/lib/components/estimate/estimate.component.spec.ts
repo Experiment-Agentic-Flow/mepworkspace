@@ -101,7 +101,7 @@ import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { FormulaEngineServiceStub } from 'libs/ecui/shared/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
-import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
+import { FormulaServiceStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec';
 import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
