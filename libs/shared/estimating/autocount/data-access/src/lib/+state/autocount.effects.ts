@@ -284,29 +284,21 @@ export class AutocountEffects {
     this.actions$.pipe(
       ofType(AutocountActions.patchSearch),
       concatMap((action) => {
-        return this.autocountService.patchSearch(action.searchId, action.searchPatchOptions).pipe(
-          map(() => {
-            return AutocountActions.patchSearchSuccess(action.searchId, action.searchPatchOptions);
-          }),
-          catchError((error) => {
-            return of(AutocountActions.patchSearchFailure(error));
-          })
+        return this.autocountService.patchSearch(action.searchId, action.patch).pipe(
+          map((updatedSearch) => AutocountActions.patchSearchSuccess({ updatedSearch })),
+          catchError((error) => of(AutocountActions.patchSearchFailure(error)))
         );
       })
     )
   );
 
-  updateSubSearch$ = createEffect(() =>
+  patchSubSearch$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AutocountActions.updateSubSearch),
+      ofType(AutocountActions.patchSubSearch),
       concatMap((action) => {
-        return this.autocountService.updateSubSearch(action.subSearchModel).pipe(
-          map(() => {
-            return AutocountActions.updateSubSearchSuccess({ subSearchModel: action.subSearchModel });
-          }),
-          catchError((error) => {
-            return of(AutocountActions.updateSubSearchFailure(error));
-          })
+        return this.autocountService.patchSubSearch(action.searchId, action.subSearchId, action.patch).pipe(
+          map((updatedSubSearch) => AutocountActions.patchSubSearchSuccess({ updatedSubSearch })),
+          catchError((error) => of(AutocountActions.patchSubSearchFailure(error)))
         );
       })
     )
