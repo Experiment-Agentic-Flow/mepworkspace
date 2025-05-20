@@ -85,6 +85,16 @@ describe('SxmobileRequisitionsFacade', () => {
     });
   });
 
+  describe('resetRequisitionsSummary', () => {
+    it('should dispatch a resetRequisitionSummary action', () => {
+      const requisitionsFacade = TestBed.inject(SxmobileRequisitionsFacade);
+
+      requisitionsFacade.resetRequisitionSummary();
+
+      expect(store.dispatch).toHaveBeenCalledWith(RequisitionsActions.resetRequisitionSummary());
+    });
+  });
+
   describe('setActiveTabId', () => {
     it('should dispatch a setActiveTabId action', () => {
       const requisitionsFacade = TestBed.inject(SxmobileRequisitionsFacade);

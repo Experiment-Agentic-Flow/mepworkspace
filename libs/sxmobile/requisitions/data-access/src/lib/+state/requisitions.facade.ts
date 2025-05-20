@@ -21,8 +21,8 @@ export class SxmobileRequisitionsFacade {
     protected actions$: Actions
   ) {}
 
-  loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
-    this.store.dispatch(RequisitionsActions.loadRequisitions({ status, pageNumber, pageSize }));
+  loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number, projectId?: string) {
+    this.store.dispatch(RequisitionsActions.loadRequisitions({ status, pageNumber, pageSize, projectId }));
   }
 
   loadRequisitionById(id: string) {
@@ -35,6 +35,10 @@ export class SxmobileRequisitionsFacade {
 
   resetRequisitionDetails() {
     this.store.dispatch(RequisitionsActions.resetRequisitionDetails());
+  }
+
+  resetRequisitionSummary(){
+    this.store.dispatch(RequisitionsActions.resetRequisitionSummary());
   }
 
   setActiveTabId(tabId: number) {
