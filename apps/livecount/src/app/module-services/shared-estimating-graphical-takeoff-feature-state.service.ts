@@ -8,16 +8,11 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import {
-  CanvasSettings,
-  KeyboardShortcuts,
-  SegmentLengths,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SegmentLengths } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 @Injectable({
@@ -29,14 +24,14 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
-    map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
+    map((userSettings) => userSettings?.canvasSettings)
   );
   canvasSettings = toSignal(this.canvasSettings$);
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
-    map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
+    map((settings) => settings?.keyboardShortcuts)
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;

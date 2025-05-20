@@ -91,16 +91,10 @@ export class SharedGraphicalTakeoffFacade {
     .pipe(map((enabled) => !enabled));
   takeoffEditingDisabled = toSignal(this.takeoffEditingDisabled$);
 
-  polarMode$ = this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode);
-  polarMode = toSignal(this.polarMode$);
-
   isInitializedCanvasManager$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager);
   isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
 
   isCanvasViewportSet$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet);
-
-  isCrossHairEnabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled);
-  isCrossHairEnabled = toSignal(this.isCrossHairEnabled$);
 
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
@@ -424,20 +418,12 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.disableTakeoffEditing());
   }
 
-  setPolarMode(isActive: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setPolarMode({ isActive }));
-  }
-
   toggleIsInitializedCanvasManager(initialize: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({ initialize }));
   }
 
   toggleIsCanvasViewportSet(isSet: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
-  }
-
-  toggleIsCrossHairEnabled(isEnabled: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled }));
   }
 
   setPointText(isActive: boolean) {
