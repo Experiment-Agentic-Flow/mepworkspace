@@ -115,9 +115,11 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
       component.ngOnInit();
 
-      component.gridOptions.onInitNewRow = (e) => {
-        expect(e.data).toEqual(defaultNewRow);
-      }
+      const newRowArgs: { data: PromiseLike<any> } = { data: null };
+      component.gridOptions.onInitNewRow(newRowArgs as any);
+      const newRowData = await newRowArgs.data;
+
+      expect(newRowData).toEqual(defaultNewRow);
     });
   });
 
