@@ -420,10 +420,10 @@ describe('AutocountDrawComponent', () => {
         addingMissedSymbols: false,
         annotationDescription: undefined,
       });
-      expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', [
-        { op: 'replace', path: '/layerId', value: 'layer-id' },
-        { op: 'replace', path: '/styleId', value: 'style-id' },
-      ]);
+      expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', {
+        layerId: 'layer-id',
+        styleId: 'style-id',
+      });
       expect(component.selectAll).toHaveBeenCalledWith(false);
     });
 
@@ -458,11 +458,8 @@ describe('AutocountDrawComponent', () => {
         addingMissedSymbols: false,
         annotationDescription: undefined,
       });
-      expect(autocountFacade.updateSubSearch).toHaveBeenCalledWith({
-        searchId: 'search-id',
-        subSearchId: 'subSearch-id',
+      expect(autocountFacade.patchSubSearch).toHaveBeenCalledWith('search-id', 'subSearch-id', {
         styleId: 'style-id',
-        layerId: 'layer-id',
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
     });
@@ -498,10 +495,7 @@ describe('AutocountDrawComponent', () => {
         addingMissedSymbols: false,
         annotationDescription: undefined,
       });
-      expect(autocountFacade.updateSubSearch).toHaveBeenCalledWith({
-        searchId: 'search-id',
-        subSearchId: 'subSearch-id',
-        styleId: 'style-id',
+      expect(autocountFacade.patchSubSearch).toHaveBeenCalledWith('search-id', 'subSearch-id', {
         layerId: 'layer-id',
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
@@ -539,7 +533,7 @@ describe('AutocountDrawComponent', () => {
         addingMissedSymbols: false,
         annotationDescription: undefined,
       });
-      expect(autocountFacade.updateSubSearch).not.toHaveBeenCalled();
+      expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
       expect(component.selectAll).toHaveBeenCalledWith(false);
     });
 
@@ -689,10 +683,10 @@ describe('AutocountDrawComponent', () => {
         addingMissedSymbols: false,
         annotationDescription: undefined,
       });
-      expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', [
-        { op: 'replace', path: '/layerId', value: 'layer-id' },
-        { op: 'replace', path: '/styleId', value: 'style-id' },
-      ]);
+      expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', {
+        layerId: 'layer-id',
+        styleId: 'style-id',
+      });
       expect(component.selectAll).toHaveBeenCalledWith(false);
       expect(component.close.emit).toHaveBeenCalled();
     });

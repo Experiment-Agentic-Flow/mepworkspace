@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RefreshUploadsComponent } from './refresh-uploads.component';
+import { DxTooltipModule } from 'devextreme-angular';
 
 describe('RefreshUploadsComponent', () => {
   let component: RefreshUploadsComponent;
@@ -8,6 +9,7 @@ describe('RefreshUploadsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RefreshUploadsComponent],
+      imports: [DxTooltipModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RefreshUploadsComponent);

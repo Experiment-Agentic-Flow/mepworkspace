@@ -11,8 +11,8 @@ export class FittingIssueStatusClassPipe implements PipeTransform {
         return 'submitted';
       case 'UnderReview':
         return 'under-review';
-      case 'Completed':
-        return 'completed';
+      case 'Complete':
+        return 'complete';
       case 'Denied':
         return 'denied';
       default:

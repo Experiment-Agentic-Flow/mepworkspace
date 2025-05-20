@@ -30,7 +30,7 @@ export class RequestStatusPopupComponent implements OnInit, OnDestroy {
   };
 
   selectedTabIndex: number = 0;
-  selectedStatus: string;
+  selectedStatus: string = 'All';
 
   tabs = [
     {
@@ -50,7 +50,7 @@ export class RequestStatusPopupComponent implements OnInit, OnDestroy {
     },
     {
       id: 3,
-      text: 'Completed',
+      text: 'Complete',
       icon: '/assets/images/icons/check-circle-icon.svg',
     },
     {
