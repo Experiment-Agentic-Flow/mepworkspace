@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { PaginatedUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/quick-adds-assistant/uploads/tokens';
 
@@ -18,10 +18,12 @@ export class UploadsService {
     return this.httpClient.post<{ uploadUrl: string }>(`${baseUrl}/fileUploads`, { fileName });
   }
 
-  getUploads(pageSize: number, pageNumber: number): Observable<PaginatedUploads> {
+  getUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<PaginatedUploads>> {
     const baseUrl = 'https://dev-content.mepdevelopment.net/quick-adds-assistant/v1';
     const url = `${baseUrl}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}`;
-    return this.httpClient.get<PaginatedUploads>(url);
+    return this.httpClient.get<PaginatedUploads>(url, {
+      observe: 'response',
+    });
   }
 
   async uploadFileToBlob(file: File, sasUrl: string): Promise<void> {
@@ -38,15 +40,10 @@ export class UploadsService {
   }
 
   downloadFile(fileUrl: string, fileName: string): void {
-    fetch(fileUrl)
-      .then((response) => response.blob())
-      .then((blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = fileName;
-        anchor.click();
-        window.URL.revokeObjectURL(url);
-      });
+    const anchor = document.createElement('a');
+    anchor.href = fileUrl;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
   }
 }

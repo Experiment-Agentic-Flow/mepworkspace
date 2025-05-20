@@ -106,7 +106,7 @@ export const uploadsReducer = createReducer(
       ...action.uploads,
       loading: false,
     },
-    lastLoadedAt: !state.lastLoadedAt || action.uploads.pageNumber === 1 ? new Date() : state.lastLoadedAt,
+    lastLoadedAt: !state.lastLoadedAt || action.uploads?.pageNumber === 1 ? new Date() : state.lastLoadedAt,
   })),
   on(UploadsActions.loadUploadsFailure, (state) => {
     return {
