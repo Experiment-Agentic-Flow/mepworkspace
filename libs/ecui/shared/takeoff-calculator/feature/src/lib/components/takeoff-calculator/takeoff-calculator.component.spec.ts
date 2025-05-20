@@ -457,7 +457,6 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should set_estimateItem', () => {
-    //soooo much setup to do a proper test
     const formula = new Formula();
     formula.id = '1';
     formula.name = 'Length';
