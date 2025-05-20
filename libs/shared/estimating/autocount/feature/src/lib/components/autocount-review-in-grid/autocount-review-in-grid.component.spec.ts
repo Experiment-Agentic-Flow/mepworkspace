@@ -16,6 +16,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './autocount-review-in-grid.component';
 
@@ -59,6 +60,7 @@ describe('AutoCountReviewInGridComponent', () => {
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(AutocountDrawComponent),
+        MockComponent(AutoCountEditableNameComponent),
         DxSliderTestDoubleComponent,
         DxoTooltipTestDoubleComponent,
         DxTooltipTestDoubleComponent,
@@ -145,30 +147,6 @@ describe('AutoCountReviewInGridComponent', () => {
           expect(emitted).toBeFalse();
           done();
         },
-      });
-    });
-  });
-
-  describe('searchTitle$', () => {
-    it('should call SearchResultService to get title of search result', () => {
-      const searchResult = { startDate: '1900-01-01', name: 'test' } as SearchResult;
-      autocountFacade.selectedSearch$ = of(searchResult);
-      createComponent();
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith(searchResult);
-    });
-
-    it('should emit the correct search title', (done) => {
-      autocountFacade.selectedSearch$ = of({
-        name: 'test-search',
-      } as SearchResult);
-
-      jest.spyOn(searchResultService, 'getSearchTitle').mockReturnValue('test-search');
-
-      createComponent();
-
-      component.searchTitle$.subscribe((searchTitle) => {
-        expect(searchTitle).toEqual('test-search');
-        done();
       });
     });
   });

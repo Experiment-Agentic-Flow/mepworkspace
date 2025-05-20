@@ -23,6 +23,7 @@ import {
 } from 'devextreme-angular';
 import { AiSymbolRequestComponent } from './components/ai-symbol-request/ai-symbol-request.component';
 import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
+import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
@@ -56,6 +57,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceToggleButtonModule,
     TranslocoModule,
     AiSymbolRequestComponent,
+    AutoCountEditableNameComponent,
   ],
   declarations: [
     AutoCountContainerComponent,

@@ -9,8 +9,9 @@ import {
   MatchExtended,
   MatchSelection,
   ResultsToDraw,
-  SearchPatchOption,
+  SearchPatch,
   SearchResult,
+  SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
@@ -20,7 +21,7 @@ import { SearchResultService } from '../../application-services/search-result.se
   selector: 'mep-autocount-draw',
   templateUrl: './autocount-draw.component.html',
   styleUrls: ['./autocount-draw.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AutocountDrawComponent implements OnDestroy {
   @Output() close = new EventEmitter();
@@ -167,39 +168,22 @@ export class AutocountDrawComponent implements OnDestroy {
   }
 
   private updateSearchStyleAndLayer(styleId: string) {
+    const patch: SearchPatch | SubSearchPatch = {};
+    if (this.selectedAutoCountLayerId !== this.searchResult.layerId) {
+      patch.layerId = this.selectedAutoCountLayerId;
+    }
+    if (styleId !== this.searchResult.styleId) {
+      patch.styleId = styleId;
+    }
+
+    if (Object.keys(patch).length < 1) {
+      return;
+    }
+
     if (this.subSearchId) {
-      // update secondary search by updating
-      if (styleId !== this.searchResult.styleId || this.selectedAutoCountLayerId !== this.searchResult.layerId) {
-        this.autocountFacade.updateSubSearch({
-          layerId: this.selectedAutoCountLayerId,
-          searchId: this.searchId,
-          styleId: styleId,
-          subSearchId: this.subSearchId,
-        });
-      }
+      this.autocountFacade.patchSubSearch(this.searchId, this.subSearchId, patch);
     } else {
-      // update primary search by patching
-      const searchPatchOptions: SearchPatchOption[] = [];
-
-      if (this.selectedAutoCountLayerId !== this.searchResult.layerId) {
-        searchPatchOptions.push({
-          op: 'replace',
-          path: '/layerId',
-          value: this.selectedAutoCountLayerId,
-        });
-      }
-
-      if (styleId !== this.searchResult.styleId) {
-        searchPatchOptions.push({
-          op: 'replace',
-          path: '/styleId',
-          value: styleId,
-        });
-      }
-
-      if (searchPatchOptions.length > 0) {
-        this.autocountFacade.patchSearch(this.searchResult.searchId, searchPatchOptions);
-      }
+      this.autocountFacade.patchSearch(this.searchResult.searchId, patch);
     }
   }
 

@@ -3,7 +3,8 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Pipe({
   name: 'drawingFullName',
-  pure: false
+  pure: false,
+  standalone: true
 })
 export class DrawingFullNamePipe implements PipeTransform {
   transform(drawing: Drawing): string {
