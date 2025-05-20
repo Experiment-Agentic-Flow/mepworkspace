@@ -245,7 +245,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.isAssemblyValid).toBeTruthy();
     });
 
-     it('should set hasItems to true if items array is greater than 0', () => {
+     it('should set hasItems to true and calculate the takeofftype and then set the assembly type to the calculated takeofftype if items array is greater than 0', () => {
       const expectedSelectedAssembly = {
         id: '123456',
         description: 'name',
@@ -270,6 +270,8 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.isAssemblyValid).toBeTruthy();
       expect(component.hasItems).toBeTruthy();
+      expect(component.takeoffType).toEqual(AssemblyType.Count);
+      expect(component.assemblyType).toEqual(AssemblyType.Count);
     });
 
      it('should set hasItems to false and takeofftype to the assembly assemblyType if items array is 0', () => {
@@ -664,10 +666,26 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyName).toEqual(assemblyName);
     });
 
+    it('should not update the assembly name if the assembly name was null and is passed undefined', () => {
+      component.assemblyName = null;
+
+      component.onChangeAssemblyDetails({assemblyName: undefined, takeoffTypeCount: true, takeoffTypeLength: false});
+      
+      expect(component.assemblyName).toEqual(null);
+    });
+
+     it('should not update the assembly name if the assembly name was undefined and is passed null', () => {
+      component.assemblyName = undefined;
+
+      component.onChangeAssemblyDetails({assemblyName: null, takeoffTypeCount: true, takeoffTypeLength: false});
+
+      expect(component.assemblyName).toEqual(undefined);
+    });
+
     [null, undefined, '', '  '].forEach((name) => {
       it(`should set isAssemblyValid on false if name is ${JSON.stringify(name)}`, () => {
-        const assemblyName = name;
-
+        component.assemblyName = "test";
+         const assemblyName = name;
         component.onChangeAssemblyDetails({assemblyName: assemblyName});
 
         expect(component.isAssemblyValid).toBeFalsy();
