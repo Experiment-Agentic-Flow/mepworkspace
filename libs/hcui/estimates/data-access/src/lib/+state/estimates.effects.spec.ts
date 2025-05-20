@@ -1062,7 +1062,7 @@ describe('HcuiEstimatesEffects', () => {
       const action = HcuiEstimateActions.copyEstimateWithTakeoff();
       const createEstimateInformation = {
         success: false,
-        errorMessage: 'Error copying estimate',
+        errorMessage: 'error',
       };
       const output = HcuiEstimateActions.copyEstimateWithTakeoffFailure({ createEstimateInformation });
 

@@ -69,6 +69,13 @@
       border-radius: 12px;
     }
 
+    .description-cell, .user-email-cell {
+      height: 24px;
+      line-height: 24px;
+      font-size: $font-size-12;
+      padding-right: 10px;
+    }
+
     .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
       width: 280px !important;
       height: 40px;
@@ -91,13 +98,14 @@
 
   .top-bar-container {
     z-index: 1;
-    width: 650px;
+    width: 70%;
     height: 40px;
     display: flex;
     position: absolute;
     justify-content: space-between;
     top: 4px;
     align-items: end;
+    padding-right: 10px;
 
     .requests-counter-container {
       p {
