@@ -59,6 +59,7 @@
       ],
       "@hcworkspace/ecui/shared/formula-engine/feature": ["libs/ecui/shared/formula-engine/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas/data-access-testing": ["libs/ecui/shared/formulas/data-access/src/index-testing.ts"],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [

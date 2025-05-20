@@ -56,6 +56,6 @@ export class CostLibraryItemService extends CrudService {
     return this.client.post<ItemDto[]>(this.getApiUri('ItemsByIds'), itemIds);
   }
   updateItemsByIds(updates: { [itemId: string]: JsonPatch }): Observable<Item[]> {
-    return this.client.patch<Item[]>(this.getApiUri('BatchUpdateNew'), updates);
+    return this.client.patch<Item[]>(this.getApiUri('BatchUpdate'), updates);
   }
 }
