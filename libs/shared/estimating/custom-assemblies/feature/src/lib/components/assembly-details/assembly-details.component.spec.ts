@@ -84,17 +84,28 @@ describe('AssemblyDetailsComponent', () => {
   describe('ngOnChanges', () => {
     it('should set the take off input values if the assembly is a designation and the takeoff Type has changed', () => {
       const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-      component.takeoffType = AssemblyType.Length;
       component.assemblyCategory = 'designation';
 
-      component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count } });
+      component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Length } });
 
-      expect(spy).toHaveBeenCalledWith(AssemblyType.Length);
+      expect(spy).toHaveBeenCalledWith(AssemblyType.Count);
+    });
+
+     it('should set the take off input values if the assembly is a designation and the has items has changed', () => {
+      const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
+      component.assemblyCategory = 'designation';
+      component.hasItems = true;
+
+      component.ngOnChanges({ 
+        hasItems: { currentValue: false, previousValue: true },
+        takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count }
+      });
+
+      expect(spy).toHaveBeenCalledWith(AssemblyType.Count);
     });
 
      it('should not set the take off input values if the assembly is not a designation', () => {
       const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-      component.takeoffType = AssemblyType.Count;
       component.assemblyCategory = 'assembly';
 
       component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count } });
@@ -104,10 +115,21 @@ describe('AssemblyDetailsComponent', () => {
 
       it('should not set the take off input values if the assembly is a designation and the takeoff Type has not changed', () => {
         const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-        component.takeoffType = AssemblyType.Count;
         component.assemblyCategory = 'designation';
 
-        component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count } });
+        component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count } });
+
+        expect(spy).not.toHaveBeenCalled();
+      });
+
+       it('should not set the take off input values if the assembly is a designation and there are no changes', () => {
+        const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
+        component.assemblyCategory = 'designation';
+
+        component.ngOnChanges({ 
+          hasItems: { currentValue: true, previousValue: true },
+          takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count }
+        });
 
         expect(spy).not.toHaveBeenCalled();
       });
