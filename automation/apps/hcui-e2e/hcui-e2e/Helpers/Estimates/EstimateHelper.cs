@@ -312,6 +312,20 @@ namespace hcui_e2e.Helpers.Estimates
       Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(rowIndex));
       Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(rowIndex));
     }
+    public void VerifyDuplicatedEstimateInEditEstimateDialog(CreateEstimateDataModel estimateGridData)
+    {
+      _estimatesPage.ClickFirstEstimateDisplayed();
+      _estimatesPage.IsEditEstimateButtonVisible();
+      _estimatesPage.ClickEditEstimateButton();
+      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateNameFromEditDialog());
+      Assert.Equal(estimateGridData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateIdFromEditDialog());
+      Assert.Equal(estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustryFromEditDialog());
+      Assert.Equal(estimateGridData.LaborUnits, _estimatesPage.ReturnTextForEstimateLaborUnitsFromEditDialog());
+      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatusFromEditDialog());
+      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTimeFromEditDialog());
+      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForProjectNameFromEditDialog());
+      _estimatesPage.ClickCancelEditButton();
+    }
 
     private void CommonStepsToCreateATemplateEstimate
     (string regionIndustry, CreateEstimateDataModel createEstimateData, string randomEstimateName)

@@ -50,12 +50,24 @@ export class TrimbleConversionPageReviewer {
     try {
       const renderCanvas = await this.pdfRenderer.renderPdfToCanvas(review.pdfDownloadUrl, 150);
 
-      // fire and forget
-      this.canvasToPngBlob(renderCanvas).then((blob) => {
-        firstValueFrom(this.uploadFile(blob, review.pngUploadUrl)).catch((error) => {
-          console.error(`Failed to upload reviewed page PNG ${review.id}`, error);
-        });
+      // Create and upload the full-size PNG
+      const pngBlob = await this.canvasToPngBlob(renderCanvas);
+
+      let canCreateThumbnail = true;
+      // Upload the PNG to the S3 bucket
+      await firstValueFrom(this.uploadFile(pngBlob, review.pngUploadUrl)).catch((error) => {
+        canCreateThumbnail = false;
+        console.error(`Failed to upload reviewed page PNG ${review.id}`, error);
       });
+
+      if (canCreateThumbnail) {
+        // Create and upload the thumbnail
+        // fire and forget - because server does not check the thumbnail to be on S3 bucket
+        const thumbnailBlob = await this.createThumbnailImageBlob(renderCanvas, 100, 100);
+        firstValueFrom(this.uploadFile(thumbnailBlob, review.thumbnailUploadUrl)).catch((error) => {
+          console.error(`Failed to upload reviewed page thumbnail ${review.id}`, error);
+        });
+      }
     } catch (error) {
       console.error('Failed to render reviewed page PNG', error);
     }
@@ -74,6 +86,75 @@ export class TrimbleConversionPageReviewer {
           reject(new Error('Failed to convert canvas to blob'));
         }
       }, 'image/png');
+    });
+  }
+
+  /**
+   * Creates a resized image blob from a canvas element.
+   * @param sourceCanvas The source canvas containing the image to resize
+   * @param targetWidth The target width of the resized image
+   * @param targetHeight The target height of the resized image
+   * @param preserveAspectRatio Whether to preserve the aspect ratio (default: true)
+   * @returns Promise resolving to the resized image as a Blob
+   */
+  private createThumbnailImageBlob(
+    sourceCanvas: HTMLCanvasElement,
+    targetWidth: number,
+    targetHeight: number
+  ): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      try {
+        // Create a new canvas for the resized image
+        const resizedCanvas = document.createElement('canvas');
+        const resizedContext = resizedCanvas.getContext('2d');
+
+        let finalWidth = targetWidth;
+        let finalHeight = targetHeight;
+
+        // Calculate dimensions to maintain aspect ratio if requested
+        const sourceAspectRatio = sourceCanvas.width / sourceCanvas.height;
+        const targetAspectRatio = targetWidth / targetHeight;
+
+        if (sourceAspectRatio > targetAspectRatio) {
+          // Source is wider than target - constrain by width
+          finalHeight = targetWidth / sourceAspectRatio;
+        } else {
+          // Source is taller than target - constrain by height
+          finalWidth = targetHeight * sourceAspectRatio;
+        }
+
+        // Set canvas size
+        resizedCanvas.width = finalWidth;
+        resizedCanvas.height = finalHeight;
+
+        // Apply optional rendering optimizations
+        resizedContext.imageSmoothingEnabled = true;
+        resizedContext.imageSmoothingQuality = 'high';
+
+        // Draw the source canvas to the resized canvas
+        resizedContext.drawImage(
+          sourceCanvas,
+          0,
+          0,
+          sourceCanvas.width,
+          sourceCanvas.height,
+          0,
+          0,
+          finalWidth,
+          finalHeight
+        );
+
+        // Convert the resized canvas to blob
+        resizedCanvas.toBlob((blob) => {
+          if (blob) {
+            resolve(blob);
+          } else {
+            reject(new Error('Failed to convert resized canvas to blob'));
+          }
+        }, 'image/png');
+      } catch (error) {
+        reject(error);
+      }
     });
   }
 

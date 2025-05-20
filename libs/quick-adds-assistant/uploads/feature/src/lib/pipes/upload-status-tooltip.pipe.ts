@@ -10,6 +10,14 @@ export class UploadStatusTooltipPipe implements PipeTransform {
     if (status === UploadStatus.Failed) {
       return statusDetail;
     }
+    if (status === UploadStatus.Processing) {
+      const [currentStr, totalStr] = statusDetail.split('/');
+      const current = Number(currentStr);
+      const total = Number(totalStr);
+
+      const percentage = Math.round((current / total) * 100);
+      return `File is processing (${percentage}%): ${statusDetail} products`;
+    }
     return UploadStatusTooltips[status];
   }
 }
