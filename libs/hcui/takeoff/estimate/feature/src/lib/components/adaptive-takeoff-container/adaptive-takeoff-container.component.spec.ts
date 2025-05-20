@@ -40,7 +40,6 @@ describe('AdaptiveTakeoffContainerComponent', () => {
     
     coreTakeoffFacadeMock = {
       takeoffSuccess$: takeoffSuccessSubject.asObservable(),
-      // Mock other required properties/methods
       designationsEnabled: (() => true) as unknown as Signal<boolean>
     };
 
@@ -54,7 +53,7 @@ describe('AdaptiveTakeoffContainerComponent', () => {
         { provide: TRANSLOCO_LOADER, useClass: MockTranslocoLoader },
         { provide: TranslocoService, useValue: mockTranslocoService }
       ],
-      schemas: [NO_ERRORS_SCHEMA] // Ignore unknown elements like mep-takeoff-toolbar
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
   });
 
@@ -92,17 +91,14 @@ describe('AdaptiveTakeoffContainerComponent', () => {
     });
 
     it('should automatically switch view when isSplitWindowMode changes', () => {
-      // Start with classic view
       component.isSplitWindowMode = false;
       fixture.detectChanges();
       expect(component.activeViewType).toBe(TakeoffViewType.Classic);
       
-      // Switch to split view
       component.isSplitWindowMode = true;
       fixture.detectChanges();
       expect(component.activeViewType).toBe(TakeoffViewType.Split);
       
-      // Switch back to classic view
       component.isSplitWindowMode = false;
       fixture.detectChanges();
       expect(component.activeViewType).toBe(TakeoffViewType.Classic);
@@ -132,6 +128,86 @@ describe('AdaptiveTakeoffContainerComponent', () => {
       expect(component.mapToolbarOptionToPanelType(ToolbarOptions.AuditTrail)).toBe(TakeoffBottomPanelType.AuditTrail);
       expect(component.mapToolbarOptionToPanelType(ToolbarOptions.CustomItem)).toBe(TakeoffBottomPanelType.CustomItem);
       expect(component.mapToolbarOptionToPanelType(ToolbarOptions.Search)).toBe(TakeoffBottomPanelType.Library);
+    });
+
+    it('should handle invalid toolbar options gracefully', () => {
+      const invalidOption = 'InvalidOption' as ToolbarOptions;
+      expect(() => component.mapToolbarOptionToPanelType(invalidOption)).not.toThrow();
+    });
+  });
+
+  describe('Feature flags and visibility', () => {
+    it('should respect HVAC feature flag', () => {
+      component.showHvacTakeoff$ = of(false);
+      fixture.detectChanges();
+      
+      const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
+      component.onClassicToolbarItemChange(ToolbarOptions.HVAC);
+      
+      expect(emitSpy).not.toHaveBeenCalledWith(TakeoffBottomPanelType.HVAC);
+    });
+
+    it('should respect Assemblies feature flag', () => {
+      component.showAssembliesTakeoff$ = of(false);
+      fixture.detectChanges();
+      
+      const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
+      component.onClassicToolbarItemChange(ToolbarOptions.Assemblies);
+      
+      expect(emitSpy).not.toHaveBeenCalledWith(TakeoffBottomPanelType.Assemblies);
+    });
+
+    it('should respect Recommended feature flag', () => {
+      component.showRecommendedTakeoff$ = of(false);
+      fixture.detectChanges();
+      
+      const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
+      component.onClassicToolbarItemChange(ToolbarOptions.Recommended);
+      
+      expect(emitSpy).not.toHaveBeenCalledWith(TakeoffBottomPanelType.Recommended);
+    });
+  });
+
+  describe('Designations functionality', () => {
+    it('should check designations enabled state', () => {
+      expect(component.designationsEnabled()).toBeTruthy();
+    });
+
+    it('should handle designations panel type correctly', () => {
+      const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
+      component.onClassicToolbarItemChange(ToolbarOptions.Designations);
+      
+      expect(emitSpy).toHaveBeenCalledWith(TakeoffBottomPanelType.Designations);
+    });
+  });
+
+  describe('Split view transitions', () => {
+    beforeEach(() => {
+      component.isSplitWindowMode = true;
+      fixture.detectChanges();
+    });
+
+    it('should maintain panel state when switching between views', () => {
+      const testPanel = TakeoffBottomPanelType.Favorites;
+      component.activeSearchPanel = testPanel;
+      
+      component.isSplitWindowMode = false;
+      fixture.detectChanges();
+      component.isSplitWindowMode = true;
+      fixture.detectChanges();
+      
+      expect(component.activeSearchPanel).toBe(testPanel);
+    });
+
+    it('should reset audit trail maximized state when switching views', () => {
+      component.isAuditTrailMaximized = true;
+      
+      component.isSplitWindowMode = false;
+      fixture.detectChanges();
+      component.isSplitWindowMode = true;
+      fixture.detectChanges();
+      
+      expect(component.isAuditTrailMaximized).toBeFalsy();
     });
   });
 
@@ -193,6 +269,19 @@ describe('AdaptiveTakeoffContainerComponent', () => {
       component.onDragEnd(testSizes);
       
       expect(component.originalSplitSizes).toEqual(initialSizes);
+    });
+  });
+
+  describe('Error handling', () => {
+    it('should handle invalid toolbar options gracefully', () => {
+      const invalidOption = 'InvalidOption' as ToolbarOptions;
+      expect(() => component.mapToolbarOptionToPanelType(invalidOption)).not.toThrow();
+    });
+
+    it('should handle undefined panel type gracefully', () => {
+      const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
+      component.onClassicToolbarItemChange(undefined as unknown as ToolbarOptions);
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 }); 
