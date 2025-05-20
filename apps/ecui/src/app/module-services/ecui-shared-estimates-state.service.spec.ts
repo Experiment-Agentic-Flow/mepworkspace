@@ -19,7 +19,7 @@ describe('EcuiSharedEstimatesStateService', () => {
 
   beforeEach(() => {
     sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
-      graphicalTakeoffSettings$: of({}),
+      graphicalTakeoffSettings$: of({} as any),
     });
 
     annotationsFacade = MockService(AnnotationsFacade);
