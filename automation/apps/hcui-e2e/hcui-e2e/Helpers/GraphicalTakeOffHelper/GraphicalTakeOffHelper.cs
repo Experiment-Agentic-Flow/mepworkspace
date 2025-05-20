@@ -152,8 +152,8 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       if (navigateToPrimaryDrawingWindow)
       {
         NavigateToPrimaryDrawingWindow();
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       if (numberOfPoints == 2)
       {

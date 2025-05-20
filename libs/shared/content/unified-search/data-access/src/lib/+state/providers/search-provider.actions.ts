@@ -1,6 +1,11 @@
 import { createAction, props } from '@ngrx/store';
 import { ContentSearchProvider } from '../../models/content-search-provider';
 
+export const addSearchProvider = createAction(
+  '[Content Search] ADD_SEARCH_PROVIDER',
+  props<{ provider: ContentSearchProvider }>()
+);
+
 export const searchProviderAdded = createAction(
   '[Content Search] SEARCH_PROVIDER_ADDED',
   props<{ provider: Pick<ContentSearchProvider, 'id' | 'name' | 'key'> }>()

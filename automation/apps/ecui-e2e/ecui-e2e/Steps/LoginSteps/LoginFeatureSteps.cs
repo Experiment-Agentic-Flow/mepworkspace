@@ -1,0 +1,38 @@
+using MEP.automation.core;
+using MEP.automation.core.Configuration;
+using MEP.automation.core.Helpers;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace ecui_e2e.Steps.LoginSteps
+{
+  [Binding]
+  public class LoginFeatureSteps
+  {
+    private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
+    private NavigationHelper _navigationHelper;
+
+    public LoginFeatureSteps(WebDriverManager webDriverManager, WaitHelper waitHelper, NavigationHelper navigation)
+    {
+      _webDriverManager = webDriverManager;
+      _waitHelper = waitHelper;
+      _navigationHelper = navigation;
+    }
+
+    [Given(@"the estimator for (.*) has logged in")]
+    public void GivenTheEstimatorForHasLoggedIn(string regionIndustry)
+    {
+      _webDriverManager.SwitchWebDriver(regionIndustry);
+    }
+
+    [Then(@"the estimator is presented with the estimates page")]
+    public void ThenTheEstimatorIsPresentedWithTheAllEstimatesPage()
+    {
+      _waitHelper.WaitUntilUrlContains("estimates");
+
+      string URL = _navigationHelper.GetCurrentUrl();
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates", URL);
+    }
+  }
+}
