@@ -882,7 +882,7 @@
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
-    "lastNameRequired": "Last name is required",
+    "companyRequired": "Company Name is required",
     "emailIsInvalid": "Email is invalid",
     "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
     "emailAddressRequired": "Please add a contact first",
