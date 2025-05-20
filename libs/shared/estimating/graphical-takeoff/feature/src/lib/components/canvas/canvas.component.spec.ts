@@ -64,7 +64,6 @@ describe('CanvasComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       calculateCanvasViewPort$: EMPTY,
-      isCrossHairEnabled$: EMPTY,
       takeoffInProgress$: EMPTY,
       takeoffEditingDisabled$: EMPTY,
       get areAnnotationsHidden() {
@@ -82,8 +81,12 @@ describe('CanvasComponent', () => {
       polarSettings$: of(polarSettings),
       canvasSettings$: of({
         maxZoomLevel: 5,
+        crossHairEnabled: false,
+        polarModeEnabled: false,
       } as CanvasSettings),
-      canvasSettings: signal({ adderValue: 0 } as CanvasSettings),
+      get canvasSettings() {
+        return signal({ adderValue: 0, crossHairEnabled: false, polarModeEnabled: false } as CanvasSettings);
+      },
     });
     spyOnAllFunctions(stateService);
 
@@ -463,17 +466,18 @@ describe('CanvasComponent', () => {
   });
 
   describe('crosshairMode', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     [false, true].forEach((status) =>
-      it(`should set crossModeEnabled ${status}`, fakeAsync(() => {
-        sharedGraphicalTakeoffFacade.isCrossHairEnabled$ = of(status);
-        component.ngOnInit();
-        tick();
-        expect(component.isCrosshairEnabled).toBe(status);
-      }))
+      it(`should set crossModeEnabled ${status}`, () => {
+        jest.spyOn(stateService, 'canvasSettings').mockImplementation(
+          signal({
+            crossHairEnabled: status,
+          } as CanvasSettings)
+        );
+
+        createComponent();
+
+        expect(component.isCrosshairEnabled()).toBe(status);
+      })
     );
 
     [
@@ -482,7 +486,7 @@ describe('CanvasComponent', () => {
     ].forEach((value) =>
       it(`should set crossModeEnabled crosshairLeft: ${value.offsetX} & crosshairTop: ${value.offsetY}`, () => {
         const eventArgs = { ...value };
-        component.onMouseMove(eventArgs);
+        createComponent().onMouseMove(eventArgs);
         expect(component.crosshairLeft).toEqual(value.offsetX + 'px');
         expect(component.crosshairTop).toEqual(value.offsetY + 'px');
       })

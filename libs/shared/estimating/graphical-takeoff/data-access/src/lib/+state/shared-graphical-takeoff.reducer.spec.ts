@@ -304,18 +304,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  describe('setPolarMode', () => {
-    it('should set polarMode', () => {
-      const action = SharedGraphicalTakeoffActions.setPolarMode({
-        isActive: true,
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.polarMode).toBe(true);
-    });
-  });
-
   describe('toggleIsInitializedCanvasManager', () => {
     it('should set isInitializedCanvasManager', () => {
       const action = SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({
@@ -337,18 +325,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.isCanvasViewportSet).toBe(true);
-    });
-  });
-
-  describe('toggleIsCrossHairEnabled', () => {
-    it('should set isCrossHairEnabled', () => {
-      const action = SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({
-        isEnabled: true,
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.isCrossHairEnabled).toBe(true);
     });
   });
 
