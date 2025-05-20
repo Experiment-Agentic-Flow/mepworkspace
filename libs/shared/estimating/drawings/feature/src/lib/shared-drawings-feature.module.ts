@@ -7,6 +7,7 @@ import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -131,6 +132,7 @@ export const drawingRoutes: Route[] = [
     SharedMepLicenseDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
     ScaleSelectComponent,
+    DrawingFullNamePipe,
   ],
   declarations: [
     AddDrawingsComponent,
