@@ -310,6 +310,51 @@ describe('QuantityTakeoffManagerEffects', () => {
       
       expect(serviceSpy).toHaveBeenCalledWith(applyActivatedPropertiesPayload);
     });
+
+    it('should dispatch loadActiveProperties on success', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
+        estimateId: '123',
+        activatedProperties: [
+          {
+            propertyName: 'Family Name',
+            pSetName: 'Trimble Connect Identity Data',
+            propertyType: PropertyType.StringValue
+          }
+        ]
+      };
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(of(undefined));
+      jest.spyOn(service, 'getActiveProperties').mockReturnValue(of([]));
+
+      effect.applyActivatedProperties$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActiveProperties({ estimateId: '123' }));
+    });
+
+    it('should dispatch loadActivePropertiesFailure on error', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
+        estimateId: '123',
+        activatedProperties: [
+          {
+            propertyName: 'Family Name',
+            pSetName: 'Trimble Connect Identity Data',
+            propertyType: PropertyType.StringValue
+          }
+        ]
+      };
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(throwError('error'));
+
+      effect.applyActivatedProperties$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesFailure({ error: 'error' }));
+    });
   });
 
   describe('loadActiveProperties$', () => {

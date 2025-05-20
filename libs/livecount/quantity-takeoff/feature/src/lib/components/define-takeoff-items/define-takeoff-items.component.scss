@@ -17,6 +17,21 @@
   }
 }
 
+::ng-deep .selected-property-chip .chip-container {
+  padding: 5px 0px 0px 5px;
+
+  .colored-chip {
+    background-color: transparent !important;
+    border-color: #90939F !important;
+
+    .clear-chip-btn {
+      margin-left: -4px;
+      margin-right: -3px !important;
+      margin-top: 1px !important;
+    }
+  }
+}
+
 .define-takeoff-items-content {
   flex-grow: 1;
   overflow-y: auto;
@@ -55,4 +70,28 @@
 
 .image-button {
   @include trimble-toolbar-icon-wrapper;
+}
+
+.property-name {
+  position: relative;
+
+  .hover-only {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  &:hover .hover-only {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+.setname-style {
+  font-size: 10px;
+  color: black;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: #cbcdd6;
+  padding: 0px 2px;
+  margin-left: 6px;
 }

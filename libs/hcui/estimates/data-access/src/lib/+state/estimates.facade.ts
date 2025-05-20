@@ -26,7 +26,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
   isOnManageEstimate = this.store.selectSignal(hcuiEstimatesQuery.getIsOnManageEstimate);
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
-  isOnCopyEstimateTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff);
+  isOnCopyEstimateWithTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateWithTakeoff);
   isInvalidMcaaToken = this.store.selectSignal(hcuiEstimatesQuery.getIsInvalidMcaaToken);
 
   constructor(
@@ -40,8 +40,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
 
-  setIsOnCopyEstimateTakeoff(isOnCopyEstimateTakeoff: boolean) {
-    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff }));
+  setIsOnCopyEstimateWithTakeoff(isOnCopyEstimateWithTakeoff: boolean) {
+    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: isOnCopyEstimateWithTakeoff }));
   }
 
   setIsInvalidMcaaToken(invalid: boolean) {

@@ -44,7 +44,7 @@ export class ProductListItemComponent implements OnChanges {
 
   handleCheckboxClick(event: ValueChangedEvent, product: Product): void {
     event.event?.stopPropagation();
-    const isShiftPressed = (event.event as KeyboardEvent).shiftKey;
+    const isShiftPressed = (event.event as MouseEvent)?.shiftKey ?? false;
     const eventParam = { product, isShiftPressed: isShiftPressed };
 
     if (event.value) {
