@@ -20,7 +20,7 @@
       </div>
       <div class="card-image-wrapper" [class.compact-view]="isCompactView">
         <div class="card-image-inner-wrapper">
-            <mep-skeleton-image-loader width="72px" height="72px" *ngIf="!isProductImageLoaded"></mep-skeleton-image-loader>
+            <mep-skeleton-image-loader width="40px" height="40px" *ngIf="!isProductImageLoaded"></mep-skeleton-image-loader>
 
             <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
                  class="card-image"
