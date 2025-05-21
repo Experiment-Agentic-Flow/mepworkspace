@@ -548,7 +548,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     });
   });
 
-    describe('Grid Options stateStoring', () => {
+  describe('Grid Options stateStoring', () => {
     it('should be disabled when customSave is not defined', () => {
       const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
       const component = fixture.componentInstance;
