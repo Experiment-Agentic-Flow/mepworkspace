@@ -125,6 +125,7 @@ export class TakeoffItemGridConfig {
   };
 
   getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
+    console.log('Selected Estimate ID:', selectedEstimateId);
     // Create a new DataSource that will use the OPFS service to load data
     return new DataSource({
       key: 'id',
@@ -139,7 +140,7 @@ export class TakeoffItemGridConfig {
         // Return a Promise that resolves with just the loaded items array
         return firstValueFrom(observable)
           .then(items => {
-            return items; // Return the items array directly
+            return { data : items, totalCount: items.length }; // Return the items array directly
           })
           .catch(error => {
             console.error('Error loading data from OPFS:', error);

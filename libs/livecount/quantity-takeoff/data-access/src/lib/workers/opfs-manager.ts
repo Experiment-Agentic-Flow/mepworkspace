@@ -4,18 +4,16 @@
  */
 
 // Import type declarations for the FileSystem Access API
-import { AnyAaaaRecord } from 'node:dns';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import '../types/file-system-api';
 
 export class OPFSManager {
-  private root: FileSystemDirectoryHandle | null = null;
+  //private root: FileSystemDirectoryHandle | null = null;
   private readonly connectFilesDir = 'connect-files';
   private readonly estimatesDir = 'estimates';
 
   // Add cached directory handles
-  private connectFilesDirHandle: FileSystemDirectoryHandle | null = null;
-  private estimatesDirHandle: FileSystemDirectoryHandle | null = null;
+  //private connectFilesDirHandle: FileSystemDirectoryHandle | null = null;
+  //private estimatesDirHandle: FileSystemDirectoryHandle | null = null;
   
   // Text encoding/decoding utilities - initialized once at the class level
   private readonly encoder = new TextEncoder();
@@ -27,53 +25,60 @@ export class OPFSManager {
   async initialize(): Promise<boolean> {
     try {
       // Access the root directory of OPFS
-      this.root = await navigator.storage.getDirectory();
+      const root = await this.getRootDirectoryHandle();
       
-      // Create directories if they don't exist and cache them
-      this.connectFilesDirHandle = await this.getConnectFilesDirectory();
-      this.estimatesDirHandle = await this.getEstimatesDirectory();
-      
+      // // Create directories if they don't exist and cache them
+      // this.connectFilesDirHandle = await this.getConnectFilesDirectory();
+      // this.estimatesDirHandle = await this.getEstimatesDirectory();
+      if(!root) {
+        return false;
+      }
       return true;
     } catch (err) {
       console.error('Failed to initialize OPFS:', err);
       return false;
     }
   }
+
+  private async getRootDirectoryHandle(): Promise<FileSystemDirectoryHandle> {
+
+    const root = await navigator.storage.getDirectory();
+    if (!root) {
+      throw new Error('Root directory not initialized');
+    }
+    return root;
+  }
   
   /**
    * Get or create the connect files directory
    */
   private async getConnectFilesDirectory(): Promise<FileSystemDirectoryHandle> {
-    // Return cached handle if available
-    if (this.connectFilesDirHandle) {
-      return this.connectFilesDirHandle;
-    }
+    // // Return cached handle if available
+    // if (this.connectFilesDirHandle) {
+    //   return this.connectFilesDirHandle;
+    // }
     
-    if (!this.root) {
-      throw new Error('OPFS not initialized');
-    }
+    const root = await this.getRootDirectoryHandle();
     
     // Simply get the directory handle without caching it here
     // since it should've been cached in initialize()
-    return this.root.getDirectoryHandle(this.connectFilesDir, { create: true });
+    return root.getDirectoryHandle(this.connectFilesDir, { create: true });
   }
   
   /**
    * Get or create the estimates data directory
    */
   private async getEstimatesDirectory(): Promise<FileSystemDirectoryHandle> {
-    // Return cached handle if available
-    if (this.estimatesDirHandle) {
-      return this.estimatesDirHandle;
-    }
+    // // Return cached handle if available
+    // if (this.estimatesDirHandle) {
+    //   return this.estimatesDirHandle;
+    // }
     
-    if (!this.root) {
-      throw new Error('OPFS not initialized');
-    }
+    const root = await this.getRootDirectoryHandle();
     
     // Simply get the directory handle without caching it here
     // since it should've been cached in initialize()
-    return this.root.getDirectoryHandle(this.estimatesDir, { create: true });
+    return root.getDirectoryHandle(this.estimatesDir, { create: true });
   }
   
   /**
@@ -81,7 +86,7 @@ export class OPFSManager {
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
   async saveConnectFileData(connectFileId: string, data: ConnectFileItem[]): Promise<boolean> {    
-    const connectFilesDirHandle = this.connectFilesDirHandle || await this.getConnectFilesDirectory();
+    const connectFilesDirHandle = await this.getConnectFilesDirectory();
     if (!connectFilesDirHandle) {
       throw new Error('Connect files directory not initialized');
     }
@@ -109,7 +114,7 @@ export class OPFSManager {
    * Load connect file data from a JSON file
    */
   async loadConnectFileData(connectFileId: string): Promise<ConnectFileItem[]> {
-    const connectFilesDirHandle = this.connectFilesDirHandle || await this.getConnectFilesDirectory();
+    const connectFilesDirHandle = await this.getConnectFilesDirectory();
     if (!connectFilesDirHandle) {
       throw new Error('Connect files directory not initialized');
     }

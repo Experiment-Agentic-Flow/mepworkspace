@@ -93,6 +93,7 @@ export class QuantityTakeoffManagerFacade {
   }
 
   processConnectFileDataForAnEstimate(estimateId: string,  allModelMetadata: ModelMetadata[]) {
+    console.log('processConnectFileDataForAnEstimate', estimateId, allModelMetadata);
     this.store.dispatch(quantityTakeoffManagerAction.processConnectFileDataForAnEstimate({ estimateId, allModelMetadata }));
   }
 
