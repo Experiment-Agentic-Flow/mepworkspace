@@ -2,7 +2,8 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsRowComponent } from './wbs-row';
-import { AssemblyDto, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { Item as ItemVM, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { Subject, of, throwError } from 'rxjs';
@@ -333,19 +334,26 @@ describe(WbsRowComponent.name, () => {
     const selectEmitterspy = spyOn(comp.select, 'emit');
     comp.initDropDown(null, '5');
     expect(selectEmitterspy).toHaveBeenCalled();
+    expect(comp.focusIsInList).toEqual(true);
 
+    comp.focusIsInList=false;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     fixture.detectChanges();
     helper.mustHaveIds([`droplist${comp.wbsItems[0].wbsType.id}`]);
+    expect(comp.focusIsInList).toEqual(true);
 
+    comp.focusIsInList=false;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '3');
     fixture.detectChanges();
     helper.mustHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`]);
+    expect(comp.focusIsInList).toEqual(true);
 
+    comp.focusIsInList=false;
     comp.isItemExplorer = true;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
     fixture.detectChanges();
     helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`]);
+    expect(comp.focusIsInList).toEqual(true);
   });
 
   it('should select a choice from the dropdown', () => {

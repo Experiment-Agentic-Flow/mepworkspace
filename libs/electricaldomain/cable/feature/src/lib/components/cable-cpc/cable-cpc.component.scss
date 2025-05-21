@@ -1,15 +1,16 @@
-@import '../cable/cable.component.scss';
+@use '../cable/cable.component.scss' as *;
 
 .section-header-text {
     // @extend .length-section-header;
-    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    color: var(--Neutral-Gray-8, #464B52);
+    /* Standard/H3 */
     font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
+    font-size: 18px;
     font-style: normal;
-    font-weight: 400;
-    line-height: 16px;
-    /* 133.333% */
-    letter-spacing: 0.018px;
+    font-weight: 600;
+    line-height: 27px;
+    /* 150% */
+    letter-spacing: 0.027px;
 }
 
 .cpc-container {
@@ -27,6 +28,7 @@
 
 .cpc-sub-container.error {
     @extend .cpc-error;
+    padding: 3px 0px 0px 3px;
 }
 
 .cpc-error{

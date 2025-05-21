@@ -4,11 +4,14 @@
     [gridOptions]="gridOptions"
     [hideCreateEstimateButton]="hideCreateEstimateButton"
     [hideEditEstimateButton]="hideEditEstimateButton"
-    [hideCopyEstimateTakeoffButton]="hideCopyEstimateTakeoffButton"
+    [hideCopyEstimateWithTakeoffButton]="hideCopyEstimateWithTakeoffButton"
     (rowDoubleClickEvent)="onRowDblClick($event)"
     (createEstimateEvent)="onCreateEstimate()"
     (editEstimateEvent)="onEditEstimate($event)"
-    (copyEstimateTakeoffEvent)="onCopyEstimateTakeoff($event)"
+    (copyEstimateWithTakeoffEvent)="onCopyEstimateWithTakeoff($event)"
+    [mepSpinner]="isBusy()"
+    mepSpinnerSize="large"
+    mepSpinnerPosition="centre"
   >
     <mep-manage-estimate
       manageEstimateComponent

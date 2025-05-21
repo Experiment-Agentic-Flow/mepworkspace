@@ -2,24 +2,37 @@
   <div id="leftDiv" class="left-division">
     <div
       id="saveOverlayDrawingNamesText"
-      *ngIf="drawingCompareConfig().originalDrawing.name && drawingCompareConfig().revisedDrawing.name && !isInManualAlignMode"
+      *ngIf="
+        drawingCompareConfig().originalDrawing.name &&
+        drawingCompareConfig().revisedDrawing.name &&
+        !isInManualAlignMode
+      "
       class="drawing-name-row"
     >
-      <div class ="drawing-name-label">{{ drawingCompareConfig().originalDrawing.name }}</div>
-      <div class ="versus-name-label">{{ t('versusAbbreviation') }}</div>
-      <div class ="drawing-name-label">{{ drawingCompareConfig().revisedDrawing.name }}</div>
+      <div class="drawing-name-label">{{ drawingCompareConfig().originalDrawing | drawingFullName }}</div>
+      <div class="versus-name-label">{{ t('versusAbbreviation') }}</div>
+      <div class="drawing-name-label">{{ drawingCompareConfig().revisedDrawing | drawingFullName }}</div>
     </div>
 
-    <div id="drawing1Div" class="drawing-name-row" *ngIf="drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1">
+    <div
+      id="drawing1Div"
+      class="drawing-name-row"
+      *ngIf="drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1"
+    >
       <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.name }}</div>
     </div>
-    <div id="drawing2Div" class="drawing-name-row" *ngIf="drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2">
+    <div
+      id="drawing2Div"
+      class="drawing-name-row"
+      *ngIf="drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2"
+    >
       <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.name }}</div>
     </div>
 
     <div>
       <button
         id="manualAlignButton"
+        data-product-id="manualAlignButton"
         *ngIf="!isInManualAlignMode"
         class="theme-button-secondary manual-align-button"
         (click)="beginManualAlignment()"
@@ -31,7 +44,12 @@
   </div>
 
   <div class="right-division">
-    <button id="cancelButton" *ngIf="isInManualAlignMode" class="theme-button-tertiary cancel-button" (click)="onCancel()">
+    <button
+      id="cancelButton"
+      *ngIf="isInManualAlignMode"
+      class="theme-button-tertiary cancel-button"
+      (click)="onCancel()"
+    >
       {{ t('cancelButton') }}
     </button>
 
@@ -46,12 +64,17 @@
       class="theme-button-primary"
       (click)="onManualAlignNext()"
     >
-      {{ drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2 ? t('finishButton') : t('nextButton') }}
+      {{
+        drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2
+          ? t('finishButton')
+          : t('nextButton')
+      }}
     </button>
 
     <button
       *ngIf="showSaveOverlayButton"
       id="saveOverlayButton"
+      data-product-id="saveOverlayButton"
       [ngClass]="saveOverlayButtonIsPrimary ? 'theme-button-primary' : 'theme-button-secondary save-overlay-button'"
       (click)="onSaveOverlay()"
     >
@@ -61,6 +84,7 @@
     <button
       *ngIf="showCopyAllAnnotationsButton"
       id="copyAllAnnotationsButton"
+      data-product-id="copyAllAnnotationsButton"
       class="theme-button-primary"
       (click)="onCopyAllAnnotations()"
     >
@@ -70,6 +94,7 @@
     <button
       *ngIf="!isInManualAlignMode && drawingCompareConfig().realignMode"
       id="realignDrawingsButton"
+      data-product-id="realignDrawingsButton"
       class="theme-button-primary"
       (click)="onRealignDrawingOverlay()"
     >

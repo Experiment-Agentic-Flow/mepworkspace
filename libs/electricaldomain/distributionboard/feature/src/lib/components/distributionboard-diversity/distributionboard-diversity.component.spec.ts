@@ -366,13 +366,17 @@ describe('DistributionboardDiversityComponent', () => {
 
   it('should L1  available for manual diversity and return true', () => {
     expect(component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBeTrue();
+
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
   });
 
   it('should L1 available for defined loads and return true', () => {
     expect(component.showL1L2L3(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBeTrue();
+
+    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
   });
 
-  it('should L1 not available for manual diversity and return true', () => {
+  it('should L1 not available for manual diversity and return false', () => {
     let manualDiversityNumberOptions = {
       available: false,
       notAvailableReason: '',
@@ -394,6 +398,8 @@ describe('DistributionboardDiversityComponent', () => {
       }
     };
     expect(component.showL1L2L3(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBeFalse();
+
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeFalse();
   });
 
   it('should L1 not available for defined loads and return false', () => {
@@ -444,6 +450,110 @@ describe('DistributionboardDiversityComponent', () => {
       }
     };
     expect(component.showL1L2L3(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA)).toBeFalse();
+
+    expect(component.showDiversityLabel(DiversityMode.DefineLoad, diversityOptions.diversityBreakdownByPhase)).toBeFalse();
+  });
+
+  it('showDiversityLabel: undefined arguments', () => {
+    expect(component.showDiversityLabel(DiversityMode.Manual, undefined)).toBeFalse();
+
+    let diversityOptions = {
+      diversityBreakdownByPhase: {
+        threePhaseOrSinglePhaseA: undefined,
+        singlePhaseB: undefined,
+        singlePhaseC: undefined
+      }
+    };
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeFalse();
+  });
+
+  it('showDiversityLabel: defined arguments', () => {
+    let diversityOptions = {
+      diversityBreakdownByPhase: {
+        threePhaseOrSinglePhaseA: {
+          manualDiversity: {
+            available: false,
+            notAvailableReason: '',
+            minValue: 0,
+            maxValue: 2,
+            minValueInclusive: true,
+            maxValueInclusive: true,
+            decimalPlaces: 2,
+            selectAlternativeStep: 1,
+            preferredAlternativeValue: 0,
+            additionalInfo: ''
+          },
+        },
+        singlePhaseB: {
+          manualDiversity: {
+            available: false,
+            notAvailableReason: '',
+            minValue: 0,
+            maxValue: 2,
+            minValueInclusive: true,
+            maxValueInclusive: true,
+            decimalPlaces: 2,
+            selectAlternativeStep: 1,
+            preferredAlternativeValue: 0,
+            additionalInfo: ''
+          },
+        },
+        singlePhaseC: {
+          manualDiversity: {
+            available: false,
+            notAvailableReason: '',
+            minValue: 0,
+            maxValue: 2,
+            minValueInclusive: true,
+            maxValueInclusive: true,
+            decimalPlaces: 2,
+            selectAlternativeStep: 1,
+            preferredAlternativeValue: 0,
+            additionalInfo: ''
+          },
+        }
+      }
+    };
+
+    diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = false;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = false;
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeFalse();
+
+    diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = false;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = true;
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+
+    diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = true;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = false;
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+
+    diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = false;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = true;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = true;
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+
+    diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = true;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = false;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = false;
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+
+    diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = true;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = false;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = true;
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+
+    diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = true;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = true;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = false;
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
+
+    diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity.available = true;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseB.manualDiversity.available = true;
+    diversityOptions.diversityBreakdownByPhase.singlePhaseC.manualDiversity.available = true;
+    expect(component.showDiversityLabel(DiversityMode.Manual, diversityOptions.diversityBreakdownByPhase)).toBeTrue();
   });
 
   it('should call update manual diversity L1', () => {

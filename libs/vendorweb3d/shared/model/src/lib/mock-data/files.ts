@@ -35,7 +35,7 @@ export const DOWNLOAD_LIST_EMPTY_STATE = {
   items: [],
   screenType: null,
   addedItemsCount: null,
-  testField: null
+  testField: null,
 };
 
 export const MOCK_DOWNLOAD_FILES: DownloadFile[] = [

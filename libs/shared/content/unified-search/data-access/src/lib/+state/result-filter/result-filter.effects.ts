@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { of, race } from 'rxjs';
+import { combineLatest, Observable, of, race } from 'rxjs';
 import { catchError, filter, map, mapTo, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { ScopeService } from '../scope/scope.service';
@@ -10,6 +10,8 @@ import * as SearchActions from '../search/search.actions';
 import * as ResultFilterActions from '../result-filter/result-filter.actions';
 import { ResultFilterFacade } from './result-filter.facade';
 import { SearchFilterFacade } from '../filters/search-filter.facade';
+import { SearchFilterCategory } from '../../models/search-filter-category';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class ResultFilterEffects extends ScopedEffects {
@@ -25,19 +27,23 @@ export class ResultFilterEffects extends ScopedEffects {
   }
 
   loadResultFilters$ = this.createScopedEffect(() =>
-    this.scopeActions$.pipe(ofType(ResultFilterActions.loadResultFilters)).pipe(
+    this.scopeActions$.pipe(ofType(
+      ResultFilterActions.loadResultFilters,
+      SearchActions.loadSearchResultsSuccess,
+      SearchActions.loadPagedSearchResultsSuccess,
+    )).pipe(
       withLatestFrom(
         this.searchProviderFacade.selectedSearchProvider$,
         this.searchFacade.searchTerm$,
-        this.searchFilterFacade.selectedFilterCategories$
+        this.searchFilterFacade.combinedSelectedFilterCategories$
       ),
-      switchMap(([_, selectedProvider, searchTerm, selectedFilterCategories]) => {
+      switchMap(([_, selectedProvider, searchTerm, combinedSelectedFilterCategories]) => {
         return race(
           this.scopeActions$.pipe(
             ofType(ResultFilterActions.closeResultFilterPanel),
             mapTo(ResultFilterActions.loadResultFiltersCancelled())
           ),
-          selectedProvider.searchAdapter.loadResultFilters(searchTerm, selectedFilterCategories).pipe(
+          selectedProvider.searchAdapter.loadResultFilters(searchTerm, combinedSelectedFilterCategories).pipe(
             map((filterCategories) => {
               return ResultFilterActions.loadResultFiltersSuccess({ filterCategories });
             }),
@@ -46,6 +52,9 @@ export class ResultFilterEffects extends ScopedEffects {
             })
           )
         );
+      }),
+      catchError(() => {
+        return of(ResultFilterActions.loadResultFiltersFailure());
       })
     )
   );

@@ -29,6 +29,7 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -43,17 +44,18 @@ import { AddImageComponent } from './components/add-image/add-image.component';
 import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasWorkflowToolbarComponent } from './components/canvas-workflow-toolbar/canvas-workflow-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { CanvasLayoutComponent } from './components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelItemComponent } from './components/drawings-list-panel-item/drawings-list-panel-item.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
+import { IsoQuantityPopupComponent } from './components/iso-quantity-popup/iso-quantity-pop.component';
 import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
-import { IsoQuantityPopupComponent } from './components/iso-quantity-popup/iso-quantity-pop.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -101,6 +103,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
     DrawingScaleSelectComponent,
+    DrawingFullNamePipe,
   ],
   declarations: [
     AddImageComponent,
@@ -110,6 +113,7 @@ import { featureScopeFactory } from './transloco.scope';
     CanvasContextMenuComponent,
     CanvasLayoutComponent,
     CanvasNavigationToolbarComponent,
+    CanvasWorkflowToolbarComponent,
     DetachedGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffToolbarComponent,
     DrawingsListPanelComponent,
@@ -127,6 +131,7 @@ import { featureScopeFactory } from './transloco.scope';
     CalibrateScalePaneComponent,
     CanvasComponent,
     CanvasNavigationToolbarComponent,
+    CanvasWorkflowToolbarComponent,
     HoverPanelComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,

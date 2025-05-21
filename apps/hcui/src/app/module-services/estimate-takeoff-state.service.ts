@@ -181,7 +181,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
 
-  startDeleteTakeoff(deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) {
+  startDeleteTakeoff(deleteItems: {
+    estimateLineItemIdList: string[];
+    annotationGroupIdList: string[];
+    estimateId: string;
+  }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItems);
   }
 

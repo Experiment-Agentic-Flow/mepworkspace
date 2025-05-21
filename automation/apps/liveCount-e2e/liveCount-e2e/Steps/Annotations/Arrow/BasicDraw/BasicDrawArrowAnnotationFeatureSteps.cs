@@ -112,13 +112,15 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheArrowOnTheSameDrawing()
     {
       PointCoords[] deSelectArrowCoords = { new(150, 150) };
-      RectangleCoords selectRecArrowCoords = new(230, 180, 330, 370);
+      PointCoords[] selectArrowCoords = { new(333, 267) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 250, "paste");
-      _waitHelper.PowerNap("medium");
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(selectRecArrowCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }
@@ -134,18 +136,22 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [When(@"the estimator draws an arrow annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsAnArrowAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      PointCoords[] selectArrowCoords = { new(85, 200) };
+      PointCoords[] selectArrowCoords = { new(200, 85) };
+      PointCoords[] deselectArrowCoords = { new(500, 500) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _arrowHelper.DrawArrowAnnotationOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectArrowCoords);
     }
 
     [When(@"the estimator updates the arrow style properties")]
     public void WhenTheEstimatorUpdatesTheArrowStyleProperties()
     {
+      PointCoords[] selectArrowCoords = { new(200, 85) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
       _arrowHelper.UpdateArrowAnnotationStyleProperties();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -165,9 +171,9 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [Then(@"the estimator copy and pastes the arrow on a different drawing")]
     public void ThenTheEstimatorCopyAndPastesTheArrowOnADifferentDrawing()
     {
-      PointCoords[] selectArrowCoords = { new(130, 227) };
+      PointCoords[] selectArrowCoords = { new(205, 220) };
 
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 300, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _waitHelper.PowerNap("large");
@@ -195,16 +201,18 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [When(@"the estimator resizes the arrow annotation")]
     public void WhenTheEstimatorResizesTheArrowAnnotation()
     {
-      RectangleCoords moveStartEndCoords = new(85, 200, 85, 300);
+      RectangleCoords moveStartEndCoords = new(200, 85, 250, 300);
       PointCoords[] deSelectArrowCoords = { new(100, 100) };
-      PointCoords[] selectArrowCoords = { new(85, 300) };
+      PointCoords[] selectMovedArrowCoords = { new(200, 300) };
+      PointCoords[] selectArrowCoords = { new(200, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectMovedArrowCoords);
     }
 
     #endregion Scenario: Draw an Arrow Annotation with on custom layer and style, resize and copy paste
@@ -234,10 +242,12 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [Then(@"the estimator moves the arrow to a new location")]
     public void ThenTheEstimatorMovesTheArrowToANewLocation()
     {
-      RectangleCoords moveStartEndCoords = new(85, 200, 250, 250);
+      RectangleCoords boxInCoords = new(65, 65, 230, 120);
+      RectangleCoords moveStartEndCoords = new(200, 85, 300, 300);
       PointCoords[] deSelectArrowCoords = { new(100, 100) };
-      PointCoords[] selectArrowCoords = { new(250, 250) };
+      PointCoords[] selectArrowCoords = { new(182, 300) };
 
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(boxInCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
@@ -248,7 +258,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [When(@"the estimator draws an arrow annotation on custom layer with custom style using polar mode")]
     public void WhenTheEstimatorDrawsAnArrowAnnotationOnCustomLayerWithCustomStyleUsingPolarMode()
     {
-      PointCoords[] selectArrowCoords = { new(85, 200) };
+      PointCoords[] selectArrowCoords = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _arrowHelper.DrawArrowAnnotationWithPolarMode();
@@ -261,7 +271,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [When(@"the estimator updates the arrow layer")]
     public void WhenTheEstimatorUpdatesTheArrowLayer()
     {
-      PointCoords[] selectArrowCoords = { new(85, 200) };
+      PointCoords[] selectArrowCoords = { new(85, 85) };
       PointCoords[] deselectArrowCoords = { new(100, 100) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);

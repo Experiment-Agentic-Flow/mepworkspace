@@ -26,36 +26,33 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
   filter: FilterOptions;
-  isDuplicateTakeoffPanelOpen = false;
   isReplaceTakeoffPanelOpen = false;
   isEditTakeoffPanelOpen = false;
-  duplicateItem: EstimateLineItem;
   editItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
-  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_Typicals
-  );
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
+  transactionId: string = Guid.create().toString();
 
   @Input() hasGraphicalTakeoff: boolean;
 
-  @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
@@ -65,7 +62,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private typicalsApi: TypicalsApi,
     private takeoffFacade: EstimateTakeoffFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   ngOnInit() {
@@ -92,14 +89,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         .subscribe(([selectedEstimateId, userId]) => {
           this.userId = userId;
           this.selectedEstimateId = selectedEstimateId;
-          this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
+          this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
         });
     }
 
-    combineLatest([
-      this.typicalsApi.isTypicalSuccessfullyCreated$,
-      this.typicalsApi.isTypicalSuccessfullyUpdated$,
-    ])
+    combineLatest([this.typicalsApi.isTypicalSuccessfullyCreated$, this.typicalsApi.isTypicalSuccessfullyUpdated$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
         if (this.isTypicalsEnabled() && (isTypicalCreated || isTypicalUpdated)) {
@@ -127,11 +121,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isReplaceTakeoffPanelOpen = true;
   }
 
-  onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
-    this.duplicateItem = cloneDeep(item);
-    this.isDuplicateTakeoffPanelOpen = true;
-  }
-
   onMultipleDuplicateItemsPopUpVisible(isVisible: boolean) {
     this.isMultipleDuplicateItemsPopUpVisible = isVisible;
   }
@@ -141,16 +130,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isEditTakeoffPanelOpen = true;
   }
 
-  onDuplicateItemPanelOpenChange(isOpen) {
-    this.duplicateItemPanelOpenChange.emit(isOpen);
-    if (!isOpen) {
-      this.duplicateItem = undefined;
-    }
-  }
-
   ngOnDestroy() {
     if (!this.hasGraphicalTakeoff) {
-      this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+      this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
     }
 
     this.alive = false;
@@ -172,12 +154,5 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   reloadAuditTrail() {
     this.auditTrailGrid.reloadGrid();
-  }
-
-  showDuplicateItemPanel(): boolean {
-    if (!this.duplicateItem?.isAssembly) {
-      return true;
-    }
-    return false;
   }
 }

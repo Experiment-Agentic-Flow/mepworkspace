@@ -1,11 +1,16 @@
-@import 'trimbleThemes/theme.scss';
-@import 'ferguson-colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 
 .actions {
   display: flex;
   gap: 8px;
 
-  &.download-history, &.download-list {
+  .download-action {
+    position: relative;
+  }
+
+  &.download-history,
+  &.download-list {
     justify-content: end;
   }
 

@@ -9,3 +9,5 @@ type FilteredUnion<T, K extends string> = T extends { [Key in K]?: any } ? T : n
  * type AnnotationsWithCircleStyle = ManualCountTakeoffAnnotation | LengthTakeoffCircleAnnotation | AutoCountTakeoffAnnotation;
  */
 export type AnnotationWith<TKey extends string> = FilteredUnion<Annotation, TKey>;
+
+export const annotationDetailsCanvasPanelId = 'annotationDetails';

@@ -21,13 +21,13 @@ import {
   WbsCreateComponent,
   WbsHierarchyTableComponent,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
-import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   canActivateWithValidAuthentication,
+  LoginComponent,
   LogoutComponent,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
+import { drawingRoutes, drawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { ROUTE_PATHS } from './app.constants';
@@ -166,7 +166,7 @@ const appRoutes: Routes = [
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
     canActivate: [...authGuards],
-    resolve: [DrawingsResolver, UnitsResolver],
+    resolve: [drawingsResolver, UnitsResolver],
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   {

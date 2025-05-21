@@ -1,22 +1,14 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { NgModule, inject, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
-import {
-  HcuiCloseoutFeatureModule,
-} from '@hcworkspace/hcui/closeout/feature';
-import {
-  StateService as ContentProvidersStateServiceInterface,
-  HcuiContentProvidersFeatureModule,
-} from '@hcworkspace/hcui/content-providers/feature';
+import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
-import {
-  StateService as EstimateExportStateService,
-  HcuiEstimateExportDataAccessModule,
-} from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import {
   StateService as EstimatesStateServiceInterface,
   HcuiEstimatesFeatureModule,
@@ -123,21 +115,19 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import {
-  StateService as DrawingsDataAccessStateServiceInterface,
-  SharedDrawingsDataAccessModule,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
@@ -145,6 +135,7 @@ import {
   SharedEstimatingItemLibraryFeatureModule,
 } from '@hcworkspace/shared/estimating/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -178,16 +169,18 @@ import {
   StateService as EstimateTakeoffStateServiceInterface,
   HcuiTakeoffEstimateFeatureModule,
 } from '@hcworkspace/takeoff/estimate/feature';
+
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { StoreModule } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
@@ -219,14 +212,12 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
+import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
-import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
-import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
-import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { EstimateTakeoffDataAccessStateService } from './module-services/estimate-takeoff-data-access-state.service';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
@@ -254,7 +245,6 @@ import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from 
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
@@ -275,7 +265,10 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-
+import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access'
+import { FeatureFlags } from '../hcui-flags';
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
@@ -317,8 +310,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
-    { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
     { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
@@ -331,11 +322,9 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
-    { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
@@ -354,6 +343,15 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideSharedGraphicalTakeoffConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      return {
+        feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
+        feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
+        feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
+        feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
+      };
+    }),
     {
       provide: McaaFeatureStateServiceInterface,
       useExisting: McaaFeatureStateService,
@@ -415,6 +413,10 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useValue: projectsConfig,
     },
     {
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+      useValue: sharedEstimatingDrawingsConfig,
+    },
+    {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
@@ -447,6 +449,20 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+    provideDrawingsConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange)();
+      if (isScaleChangeEnabled) {
+        const store = inject(Store);
+        return {
+          handleScaleChange: (scale, drawingId, multiplier) => {
+            store.dispatch(
+              handleScaleChangeRequested ({ newScale: scale, drawingId: drawingId, scaleMultiplier: multiplier })
+            );
+          },
+        };
+      }
+    }),
   ],
   imports: [
     AppEndpointModule,
@@ -486,6 +502,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
       ProjectsEffects,
+      DrawingsEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
@@ -508,6 +525,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     HcuiEstimateExportDataAccessModule,
+    HcuiTakeoffSummaryDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
@@ -551,6 +569,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingItemLibraryUtilModule,
     ReportsComponent,
     ManageTypicalsComponent,
+    SharedEstimatingUserInterfaceDirectivesModule,
   ],
   bootstrap: [AppComponent],
 })

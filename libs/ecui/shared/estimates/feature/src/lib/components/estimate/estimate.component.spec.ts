@@ -19,12 +19,12 @@ import {
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   CostLibrariesFacade,
-  CostLibraryConfig,
   DuplicateImage,
   AssembliesFacade,
   CostCategory,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -95,7 +95,7 @@ import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-ac
 import { CostLibraryAssemblyServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryassembly.service.spec';
 import { CostLibrariesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
 import { CostTypeServiceStub } from 'libs/ecui/shared/cost-types/data-access/src/lib/services/costtypes.service.spec';
-import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
@@ -124,7 +124,7 @@ import { LabEqTradeServiceStub } from "libs/ecui/shared/labor-equip-databases/da
 import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 //import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
-import { Pass } from "../../data/pass";
+import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
@@ -1000,7 +1000,7 @@ describe('EstimateComponent', () => {
     expect(component.takeoffCalculatorEstimateItem).toBeUndefined();
 
     component.takeoffCalculator = takeoffCalculatorComponent;
-    component.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem = jasmine.createSpy();
+    component.takeoffCalculator.setupTakeoffCalculatorOnEstimateItem = jasmine.createSpy();
     component.takeoffCalculator.isAutoFormulaLoaded = jasmine.createSpy('isAutoFormulaLoaded').and.returnValue(true);
     component.panelToolbarItemTakeoffCalc.selected = true;
     component.spreadSheetSelectedItemChanged(new ViewRow(new EstimateItem('eid', 'id')));
@@ -1034,8 +1034,7 @@ describe('EstimateComponent', () => {
 
     component.itemFieldChanged('id2', 'takeoffUnit', ChangeMethod.CellEdit);
 
-    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(component.takeoffCalculatorEstimateItem);
-    expect(component.sendMultiWindowMessage).toHaveBeenCalledWith('estimateItemSelected', component.takeoffCalculatorEstimateItem);
+    expect(component.sendMultiWindowMessage).not.toHaveBeenCalled();
   });
 
   it('should not emit estimate item to redux and multi window service if costItems field is changed', () => {
@@ -1060,7 +1059,7 @@ describe('EstimateComponent', () => {
     expect(component.sendMultiWindowMessage).not.toHaveBeenCalled();
   });
 
-  describe('setupTakeoffCalculatorOnEstmateItem', () => {
+  describe('setupTakeoffCalculatorOnEstimateItem', () => {
     const eid = 'eid';
 
     it('most cases', () => {
@@ -1140,7 +1139,7 @@ describe('EstimateComponent', () => {
     expect(component.wbsCreateCaller).toBe(data.caller);
 
     // Coverage
-    component.onEditWbsItems({wbsHierarchyOrWbsTypeId : wbsHierarchy.id, caller: "alternate"});
+    component.onEditWbsItems({wbsTypeId : wbsHierarchy.id, caller: "alternate"});
 
     let wbsType = { code: '1', id: '1', isOnline: false, name: 'wbs' } as WbsType;
     wbsType.wbsItems = new RepositoryById<WbsItem>();
@@ -1490,6 +1489,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(undefined);
     component.takeoffQuantityChange.onSubtractFromQuantity(undefined);
+    component.takeoffQuantityChange.onUpdateQuantity(undefined);
 
     const resultValue = new TakeoffCalculatorResult();
     resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
@@ -1497,7 +1497,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(resultValue);
     component.takeoffQuantityChange.onSubtractFromQuantity(resultValue);
-    component.takeoffQuantityChange.onUpdatePass(resultValue);
+    component.takeoffQuantityChange.onUpdateQuantity(resultValue);
     component.takeoffQuantityChange.onReplacePass(resultValue);
     component.takeoffQuantityChange.onRemovePass(resultValue);
 
@@ -1641,6 +1641,17 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
 
     expect(component.isCanvasTabOpening).toBeTruthy();
+  });
+
+  it('should hideItemExplorer', () => {
+    const spy = spyOn(component, 'sendMultiWindowMessage');
+    const estimateItem = new EstimateItem("estid", "estItemId");
+
+    component.hideItemExplorer(undefined);
+    expect(spy).not.toHaveBeenCalled();
+
+    component.hideItemExplorer(estimateItem);
+    expect(spy).toHaveBeenCalled();
   });
 
   afterEach(() => {

@@ -21,7 +21,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
+import { LifeCycleService } from './services/life-cycle.service';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';

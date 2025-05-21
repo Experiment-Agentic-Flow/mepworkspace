@@ -11,9 +11,9 @@ import {
   takeoffManagerLoadedSuccess,
 } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { firstValueFrom, Observable } from 'rxjs';
-import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ApplyActivatedProperties, ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -93,6 +93,13 @@ export class QuantityTakeoffService {
     );
   }
 
+  applyActivatedProperties(applyActivatedProperties: ApplyActivatedProperties) {
+    return this.httpClient.put<boolean>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ApplyActivatedProperties`,
+      applyActivatedProperties
+    );
+  }
+
   private beforeSendFn = async (method: any, options: any) => {
     this.store.dispatch(loadTakeoffManager());
     const accessToken = await firstValueFrom(this.stateService.accessToken$);
@@ -120,5 +127,25 @@ export class QuantityTakeoffService {
       .subscribe((token) => (header = new HttpHeaders({ Authorization: `Bearer ${token}` })));
 
     return header;
+  }
+
+  getPsetDefinitions(connectIds: string[]) {
+    let params = new HttpParams();
+    
+    // Add each connectId as an indexed parameter (connectIds0, connectIds1, etc.)
+    connectIds.forEach((id, index) => {
+      params = params.append(`connectIds`, id);
+    });
+    
+    return this.httpClient.get<any>(
+      `${this.quantityTakeoffBaseURI}/connect3DModel/Properties`,
+      { params }
+    );
+  }
+
+  getActiveProperties(estimateId: string): Observable<any> {
+    return this.httpClient.get<any>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ActiveProperties/${estimateId}`
+    );
   }
 }

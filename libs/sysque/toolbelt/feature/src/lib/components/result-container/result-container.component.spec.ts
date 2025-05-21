@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxContextMenuModule } from 'devextreme-angular';
+import { DxContextMenuComponent } from 'devextreme-angular';
 import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ResultContainerComponent } from './result-container.component';
 import { CommonModule } from '@angular/common';
@@ -18,8 +18,8 @@ import { Subscription } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { FormsModule } from '@angular/forms';
-import { MockModule } from 'ng-mocks';
-import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
+import { MockComponent } from 'ng-mocks';
+import { SysqueProgressBarComponent } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
 
 describe('ResultContainerComponent', () => {
   let component: ResultContainerComponent;
@@ -44,8 +44,8 @@ describe('ResultContainerComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ResultContainerComponent],
-      imports: [CommonModule, FormsModule, MockModule(DxContextMenuModule), MockModule(SysqueProgressBarModule)],
+      declarations: [ResultContainerComponent, MockComponent(SysqueProgressBarComponent), MockComponent(DxContextMenuComponent)],
+      imports: [CommonModule, FormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade },
@@ -163,11 +163,18 @@ describe('ResultContainerComponent', () => {
   });
 
   it('should update resultInformation when notifySelectorChange$ emits SELECTED_TAB_CURATE_SEARCH', () => {
-    const testResultInformation = [new ResultInformation()];
+    // Arrange
+    const testResultInformation = null;
+    component.resultInformation = [];
+    component.resultsFromCurate = [];
+    facade.notifySelectorChange$ = new BehaviorSubject('');
+
+    // Act
     facade.selectCurateSearchResult = jest.fn().mockReturnValue(of(testResultInformation));
-    facade.notifySelectorChange$.next(GlobalConstants.SELECTED_TAB_CURATE_SEARCH);
     component.ngOnInit();
-    expect(component.resultInformation).toEqual(testResultInformation);
+
+    // Assert
+    expect(component.resultInformation.length).toBe(1);
   });
 
   it('should clear resultInformation when notifySelectorChange$ emits SELECTED_TAB_TREE_VIEW', () => {

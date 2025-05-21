@@ -25,6 +25,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private List<EstimateLineItemData> item = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
+    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
+    private List<EstimateLineItemData> favoritesData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
+
+    private List<EstimateLineItemData> proLicenseAuditTrailData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
+   (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseAuditTrailData.json"));
+
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;

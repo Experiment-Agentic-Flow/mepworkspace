@@ -146,6 +146,18 @@ export const editDrawingNameError = createAction(
   props<{ drawingId: string; oldName: string }>()
 );
 
+export const editDrawingNumberText = createAction(
+  '[Drawings] Edit Drawing Number Text',
+  props<{ drawingId: string; newNumberText: string; oldNumberText: string }>()
+);
+
+export const editDrawingNumberTextSuccess = createAction('[Drawings] Edit Drawing Number Text Success');
+
+export const editDrawingNumberTextError = createAction(
+  '[Drawings] Edit Drawing Number Text Error',
+  props<{ drawingId: string; oldNumberText: string }>()
+);
+
 export const editDrawingVersionText = createAction(
   '[Drawings] Edit Drawing Version Text',
   props<{ drawingId: string; newVersionText: string; oldVersionText: string }>()
@@ -419,4 +431,9 @@ export const deleteDrawingOverlaySuccess = createAction(
 export const deleteDrawingOverlayError = createAction(
   '[Drawings] Delete Drawing Overlay Error',
   props<{ error: any }>()
+);
+
+export const scaleChange = createAction(
+  '[Drawings] Scale Change',
+  props<{ newScale: Scale; drawing: Drawing; scaleMultiplier: number }>()
 );

@@ -1,16 +1,14 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   ElementRef,
-  EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
   OnInit,
-  Output,
   SimpleChanges,
   ViewChild,
-  computed,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
@@ -27,7 +25,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MODES, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject, combineLatest } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { IntervalUtils } from './interval-utils';
@@ -36,13 +34,12 @@ import { IntervalUtils } from './interval-utils';
   selector: 'mep-canvas',
   templateUrl: './canvas.component.html',
   styleUrls: ['./canvas.component.css'],
-  standalone: false
+  standalone: false,
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Input() userSettings: {
     userId: string;
     userName: string;
-    subJobId: string;
   };
   @Input() activeAnnotations: UngroupedAnnotation[];
   @Input() activeDrawing: Drawing;
@@ -68,7 +65,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   crosshairLeft = '0px';
   crosshairTop = '0px';
-  isCrosshairEnabled = false;
+  isCrosshairEnabled = computed(() => {
+    return this.stateService.canvasSettings().crossHairEnabled;
+  });
 
   private unsubscribe$ = new Subject<void>();
   private canvasMaxZoomLevel: number;
@@ -117,7 +116,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         perimeterText: this.translocoService.translate('canvas.perimeter'),
         areaText: this.translocoService.translate('canvas.area'),
         stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
-        subJobId: this.userSettings ? this.userSettings.subJobId : '',
         maxZoomLevel: this.canvasMaxZoomLevel,
       });
 
@@ -134,10 +132,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.clearSelection();
         this.canvasManager.bindConnectedObjects();
         this.canvasManager.bindObjectDecorations();
-      });
-
-      this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-        this.isCrosshairEnabled = status;
       });
 
       combineLatest([

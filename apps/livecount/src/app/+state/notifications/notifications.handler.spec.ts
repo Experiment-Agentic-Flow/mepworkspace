@@ -18,6 +18,7 @@ import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/share
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of } from 'rxjs';
@@ -181,8 +182,6 @@ describe('NotificationsHandler', () => {
       });
 
       it('should throw if takeoffMode is unknown', () => {
-        jest.spyOn(console, 'error');
-
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.addTakeoff,
           actionParams: {
@@ -194,7 +193,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(console.error).toHaveBeenCalled();
+        expect(TestBed.inject(Logger).error).toHaveBeenCalled();
       });
 
       it('should navigate to drawing canvas page if the actual route is not graphical takeoff', () => {
@@ -1063,10 +1062,11 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(
-          ['test-takeoffId1', 'test-takeoffId2'],
-          true
-        );
+        expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith({
+          takeoffIds: ['test-takeoffId1', 'test-takeoffId2'],
+          drawingId: undefined,
+          isExternal: true,
+        });
       });
 
       it('should not select annotations by takeoffId if canvas is not initialized', () => {

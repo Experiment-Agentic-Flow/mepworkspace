@@ -1,8 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
+  AltchaState,
   DownloadFilesData,
   DownloadHistory,
   DownloadScreenType,
@@ -12,19 +13,27 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, Observable, Subject, takeUntil } from 'rxjs';
+import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
-import { Vendorweb3dDownloadFilesFacade, getDownloadHistoryLoading } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  Vendorweb3dDownloadFilesFacade,
+  getDownloadHistoryLoading,
+  ChallengeService,
+  getIsReportIssueSuccess,
+  Vendorweb3dFittingIssuesFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
+import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
 @Component({
   selector: 'mep-downloads-popup',
   templateUrl: './downloads-popup.component.html',
   styleUrls: ['./downloads-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
+  @ViewChild('altchaWidget') altchaWidget: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -56,6 +65,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
   hideRoutePopup: boolean;
+  challengeUrl: string;
+  isAltchaStatusVisible$: Observable<boolean>;
 
   tabs = [
     {
@@ -75,19 +86,31 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   constructor(
     private popupControlService: PopupControlService,
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
+    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
-    private store: Store
+    private store: Store,
+    private challengeService: ChallengeService,
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
+    this.challengeUrl = this.challengeService.getChallengeUrl();
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
+      filter(
+        (altchaStatusVisibility) =>
+          altchaStatusVisibility.screenType === DownloadScreenType.DownloadPopup || !altchaStatusVisibility.screenType
+      ),
+      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
+    );
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToDownloading();
+    this.subscribeToFittingIssueRequest();
     this.fileDownloadService.openHistoryTab
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -177,6 +200,19 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     }
   }
 
+  onAltchaComplete(event: CustomEvent): void {
+    this.altchaVerificationService.setStatus(event?.detail?.state);
+    const eventState = event?.detail?.state;
+    if (eventState=== AltchaState.VERIFIED) {
+      this.fileDownloadService.challenge.next(event.detail.payload);
+    }
+
+    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+      const element = this.altchaWidget.nativeElement;
+      element.reset();
+    }
+  }
+
   updateDownloadHistory(): void {
     this.historyFiles = [];
     this.downloadFilesFacade.clearDownloadsHistory();
@@ -193,6 +229,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.selectedTabIndex = 1;
     this.currentContentType = DownloadsPopupContentType.DownloadHistory;
     this.resetPopupState();
+  }
+
+  openRequestStatus(): void {
+    this.switchPopups();
   }
 
   resetPopupState(): void {
@@ -215,6 +255,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     });
   }
 
+  openReportFittingIssuesPopup(selectedFileId: string | undefined): void {
+    this.popupControlService.switchPopup(true, PopupType.ReportFittingIssues);
+    const selectedFile = this.historyFiles.find((file) => file.id === selectedFileId);
+    this.fittingIssuesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType);
+  }
+
   private initializeDownloadProcess(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.DownloadPopup,
@@ -227,7 +273,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadInitState) => {
         if (downloadInitState.initDownload) {
-          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.DownloadPopup);
+          this.fileDownloadService.initDownloadFiles(
+            this.getFilesToDownload(),
+            DownloadScreenType.DownloadPopup,
+            this.altchaWidget
+          );
         }
       });
     this.handleDownloadSuccess();
@@ -349,6 +399,26 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       .subscribe((downloadState: DownloadState) => {
         this.downloading = downloadState.isDownloading;
       });
+  }
+  
+  private subscribeToFittingIssueRequest(): void {
+    this.store.select(getIsReportIssueSuccess).subscribe((isSuccess) => {
+      if (isSuccess) {
+        this.popupControlService.switchPopup(false, PopupType.ReportFittingIssues);
+        this.toastConfig = this.toastControlService.getSuccessToastConfig(
+          ActionType.ReportFittingIssue,
+          null,
+          '700px',
+          true
+        );
+        this.displayToastNotification();
+      }
+    });
+  }
+  
+  private switchPopups(): void {
+    this.popupControlService.switchPopup(false, PopupType.Downloads);
+    this.popupControlService.switchPopup(true, PopupType.RequestStatus);
   }
 
   ngOnDestroy(): void {

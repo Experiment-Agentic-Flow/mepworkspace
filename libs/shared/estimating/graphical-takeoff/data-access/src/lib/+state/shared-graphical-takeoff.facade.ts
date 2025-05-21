@@ -28,11 +28,13 @@ import {
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
-  LeftNavigationContext,
-  LeftNavigationType,
+  LeftCanvasPanelContext,
+  LeftCanvasPanelType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
+  RightCanvasPanelData,
+  SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
@@ -47,7 +49,6 @@ import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.sel
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
-  private readonly selectedSubJob = toSignal(this.estimatesApi.selectedSubJob$);
   private readonly selectedEstimate = toSignal(this.estimatesApi.selectedEstimate$);
 
   constructor(
@@ -65,7 +66,7 @@ export class SharedGraphicalTakeoffFacade {
     const currentAdderOrElevationValue = this.annotationsApi.currentAdderOrElevationValue();
     const settingsAdderValue = this.stateService.canvasSettings().adderValue;
 
-    return currentAdderOrElevationValue || (adderOrElevationMode === verticalLength.adder ? settingsAdderValue : 0);
+    return currentAdderOrElevationValue ?? (adderOrElevationMode === verticalLength.adder ? settingsAdderValue : 0);
   });
 
   readonly isAdderEnabled = computed(
@@ -90,16 +91,10 @@ export class SharedGraphicalTakeoffFacade {
     .pipe(map((enabled) => !enabled));
   takeoffEditingDisabled = toSignal(this.takeoffEditingDisabled$);
 
-  polarMode$ = this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode);
-  polarMode = toSignal(this.polarMode$);
-
   isInitializedCanvasManager$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager);
   isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
 
   isCanvasViewportSet$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet);
-
-  isCrossHairEnabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled);
-  isCrossHairEnabled = toSignal(this.isCrossHairEnabled$);
 
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
@@ -182,14 +177,15 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  readonly leftNavigationContext = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
+  readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
+  readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
 
-  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal }));
+  selectAnnotationsByTakeoffIds(selectTakeoffsRequest: SelectTakeoffsRequest) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds(selectTakeoffsRequest));
   }
 
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false) {
@@ -283,12 +279,37 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
   }
 
-  toggleLeftNavigation(leftNavigationContext: LeftNavigationContext) {
-    if (this.leftNavigationContext().type === leftNavigationContext.type) {
-      this.leftNavigationContext.set({ type: LeftNavigationType.None });
+  toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext) {
+    if (this.leftCanvasPanelContext().type === leftCanvasPanelContext.type) {
+      this.leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
     } else {
-      this.leftNavigationContext.set(leftNavigationContext);
+      this.leftCanvasPanelContext.set(leftCanvasPanelContext);
     }
+  }
+
+  setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData) {
+    this.rightCanvasPanelData.update((existingNav) => {
+      if (existingNav && existingNav.id !== rightCanvasPanelData.id) {
+        existingNav.onClose();
+      }
+
+      return rightCanvasPanelData;
+    });
+  }
+
+  closeRightCanvasPanel(idOfPanelToClose?: string) {
+    this.rightCanvasPanelData.update((existingNav) => {
+      if (!existingNav) {
+        return undefined;
+      }
+
+      if (idOfPanelToClose && existingNav.id !== idOfPanelToClose) {
+        return existingNav;
+      }
+
+      existingNav.onClose();
+      return undefined;
+    });
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
@@ -397,20 +418,12 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.disableTakeoffEditing());
   }
 
-  setPolarMode(isActive: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setPolarMode({ isActive }));
-  }
-
   toggleIsInitializedCanvasManager(initialize: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({ initialize }));
   }
 
   toggleIsCanvasViewportSet(isSet: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
-  }
-
-  toggleIsCrossHairEnabled(isEnabled: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled }));
   }
 
   setPointText(isActive: boolean) {
@@ -560,7 +573,7 @@ export class SharedGraphicalTakeoffFacade {
       serializedAnnotationObjects,
       this.loadedDrawingId(),
       this.selectedEstimate()?.id,
-      this.selectedSubJob()?.id
+      this.estimatesApi.selectedSubJob()?.id
     );
     this.annotationsApi.setCurrentAnnotationGroup(annotationGroup);
   }

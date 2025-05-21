@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .graphical-takeoff-layout {
   display: flex;
@@ -42,10 +42,6 @@ mep-found-scale-ai-notification {
   right: 50px;
 }
 
-.properties-panel-open {
-  right: 432px !important;
-}
-
 ::ng-deep .graphical-takeoff-dialog {
   & .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-inherit-height {
     box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
@@ -83,6 +79,13 @@ mep-found-scale-ai-notification {
   /* in front of .side-panel */
 
   padding: $spacing-02;
+}
+
+mep-rename-drawing {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1002; // in front of .canvas-alert-container
 }
 
 ::ng-deep .scale-change-notification-dialog {

@@ -1,5 +1,5 @@
-@import 'trimbleThemes/theme.scss';
-@import 'ferguson-colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 
 
 .help-container {
@@ -48,16 +48,14 @@
     background-color: $primary-prog-grey1;
 
     .dx-accordion-item {
-      // TODO Put #E7ECEE to color schema when ux complete design
-      background-color: #E7ECEE;
+      background-color: $secondary-prog-grey0_5;
       border-radius: 8px;
       border: none;
       padding: 0 16px 16px 16px;
 
       &.dx-state-hover, &.dx-state-focused {
         &>.dx-accordion-item-title {
-          // TODO Put #E7ECEE to color schema when ux complete design
-          background-color: #E7ECEE;
+          background-color: $secondary-prog-grey0_5;
         }
       }
 

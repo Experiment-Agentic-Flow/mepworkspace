@@ -13,7 +13,9 @@
     "unlinked": "Niet gelinkt",
     "unknown": "Onbekend",
     "estimatingFilters": "Calculatie filters",
-    "estimatingFiltersEnabledWarning": "Doordat de calculatie filters actief zijn, worden LiveCount filters uitgeschakeld. Om het gebruik van LiveCount filters mogelijk te maken, schakel de calculatie filters uit."
+    "estimatingFiltersEnabledWarning": "Doordat de calculatie filters actief zijn, worden LiveCount filters uitgeschakeld. Om het gebruik van LiveCount filters mogelijk te maken, schakel de calculatie filters uit.",
+    "takeoff": "Hoeveelheden",
+    "workspaces": "Werkruimtes"
   },
   "views": {
     "views": "Weergaves"
@@ -22,11 +24,9 @@
     "adder": "Verhoging",
     "elevation": "Hoogte",
     "commit": "Toepassen",
-    "confirmAdderValue": "Verhogingswaarde bevestigen",
-    "changeAdderValue": "Verhogingswaarde wijzigen",
+    "clickToPlaceAdder": "Klik om absolute hoogte toe te passen.",
     "confirmElevationValue": "Hoogtewaarde bevestigen",
     "changeElevationValue": "Hoogtewaarde wijzigen",
-    "adderTooltipText": "Voer de verhogingswaarde in om toe te passen op het volgende punt en klik op de knop Toepassen",
     "elevationTooltipText": "Voer de hoogte van dit punt in en klik op de knop Toepassen"
   },
   "linkTakeoff": {
@@ -39,6 +39,7 @@
   "annotationDetails": {
     "annotationProperties": "Annotatie eigenschappen",
     "style": "Stijl",
+    "layer": "Laag",
     "highlighter": "Vrije hand markeerstift",
     "highlighterLine": "Lijn markeerstift",
     "pen": "Pen",
@@ -82,12 +83,9 @@
     "customDescription": "Annotatie Beschrijving",
     "enterDescription": "Beschrijving invoeren",
     "sourceName": "Bronnaam",
-    "enterSourceName": "Voer de bronnaam in"
-  },
-  "sidebar": {
+    "enterSourceName": "Voer de bronnaam in",
     "annotationDetails": "Annotatiegegevens",
-    "apply": "Toepassen",
-    "close": "Sluiten",
+    "autoOpen": "Automatisch openen",
     "fill-label": "Opvul",
     "outline-label": "Omtrek",
     "line-label": "Lijn",

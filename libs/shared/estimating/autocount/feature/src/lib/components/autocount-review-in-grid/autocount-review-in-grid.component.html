@@ -1,24 +1,29 @@
 <div id="autoCountSearchResult" *transloco="let t; read: 'autoCount.searchResult'">
   <div id="autoCountSearchResultHeader">
     <div id="autoCountSearchResultHeaderDetails">
-      <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
-      <h3 id="autoCountSearchResultName">
+      <h4 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h4>
+      <h5 id="autoCountSearchResultName">
         {{
           (isAutomatedSearch$ | async)
             ? t('automatedSearchLabel')
             : subSearchId
-            ? t('secondarySearchLabel')
-            : t('primarySearchLabel')
+              ? t('secondarySearchLabel')
+              : t('primarySearchLabel')
         }}
-        {{ searchTitle$ | async }}
-      </h3>
-      <h5 id="autoCountSearchResultDate" *ngIf="selectedSearchStartDate$ | async as startDate">
-        <strong>{{ startDate + 'Z' | date: dateTimeFormat }}</strong>
+        <mep-autocount-editable-name
+          [search]="selectedSearch$ | async"
+          [primarySearchId]="primarySearchId"
+          textStyle="h5text"
+        ></mep-autocount-editable-name>
       </h5>
+      <h6 id="autoCountSearchResultDate" *ngIf="selectedSearchStartDate$ | async as startDate">
+        <strong>{{ startDate + 'Z' | date: dateTimeFormat }}</strong>
+      </h6>
     </div>
     <div *ngIf="!subSearchId" id="autoCountSearchResultEditSearch">
       <button
         id="autoCountSearchResultEditSearchButton"
+        data-product-id="autoCountSearchResultEditSearchButton"
         class="theme-button-outline"
         (click)="onEditSearch()"
         [disabled]="isAutomatedSearch$ | async"
@@ -56,7 +61,7 @@
             id="autoCountSelectAllResultsInput"
             type="checkbox"
             [ngModel]="allUncountedMatchesSelected$ | async"
-            (change)="selectAll($event.target.checked)"
+            (change)="selectAll($event.target['checked'])"
           />
           <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
         </div>
@@ -71,7 +76,12 @@
         </div>
       </div>
     </div>
-    <button id="autoCountSearchResultReviewOnDrawing" class="theme-button-outline" (click)="onReviewOnDrawing()">
+    <button
+      id="autoCountSearchResultReviewOnDrawing"
+      data-product-id="autoCountSearchResultReviewOnDrawing"
+      class="theme-button-outline"
+      (click)="onReviewOnDrawing()"
+    >
       {{ t('reviewOnDrawingButton') }}
     </button>
   </div>

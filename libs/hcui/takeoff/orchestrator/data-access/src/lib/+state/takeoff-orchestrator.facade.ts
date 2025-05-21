@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 @Injectable({
   providedIn: 'root',
@@ -14,13 +15,12 @@ export class TakeoffOrchestratorFacade {
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   linkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getLinkErrorInformation);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
+  deleteTakeoffInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffInformation);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
   updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
 
-  constructor(
-    private store: Store<TakeoffOrchestratorPartialState>
-  ) {}
+  constructor(private store: Store<TakeoffOrchestratorPartialState>) {}
 
   createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     this.store.dispatch(
@@ -44,7 +44,11 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }
 
-  startDeleteTakeoff(deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) {
+  startDeleteTakeoff(deleteItems: {
+    estimateLineItemIdList: string[];
+    annotationGroupIdList: string[];
+    estimateId: string;
+  }) {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: deleteItems }));
   }
 
@@ -52,5 +56,9 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(
       TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
     );
+  }
+
+  updateTakeoffByScaleChange(updateByScale: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number }) {
+    this.store.dispatch(TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale }));
   }
 }

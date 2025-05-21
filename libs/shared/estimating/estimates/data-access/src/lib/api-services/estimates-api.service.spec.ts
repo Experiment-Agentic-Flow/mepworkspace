@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
-import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { sub } from 'date-fns';
 
 describe('EstimatesApiService', () => {
   let storeMock: MockStore;
@@ -32,6 +31,28 @@ describe('EstimatesApiService', () => {
       subject.selectedEstimateId$.subscribe((estimateId) => (selectedEstimateId = estimateId));
 
       expect(selectedEstimateId).toEqual('estimate-id');
+    });
+  });
+
+  describe('isMetric$', () => {
+    it('should return true if is metric', () => {
+      storeMock.overrideSelector(estimatesQuery.getIsMetric, true);
+
+      let isMetricValue = false;
+      subject.isMetric$.subscribe((isMetric) => (isMetricValue = isMetric));
+
+      expect(isMetricValue).toEqual(true);
+    });
+  });
+
+  describe('selectedEstimateMeasurementSystem$', () => {
+    it('should return the selectedEstimateMeasurementSystem', () => {
+      storeMock.overrideSelector(estimatesQuery.getSelectedEstimateMeasurementSystem, MeasurementSystem.UsScale);
+
+      let measurementSystem;
+      subject.selectedEstimateMeasurementSystem$.subscribe((selectedEstimateMeasurementSystem) => (measurementSystem = selectedEstimateMeasurementSystem));
+
+      expect(measurementSystem).toEqual(MeasurementSystem.UsScale);
     });
   });
 
@@ -144,6 +165,20 @@ describe('EstimatesApiService', () => {
       });
 
       expect(selectedEstimateProjectId).toEqual('project-id');
+    });
+  });
+
+  describe('updateEstimateItemsScale', () => {
+    it('should dispatch the updateEstimateItemsScale action', () => {
+      const drawingId = 'drawing-123';
+      const scaleMultiplierRatio = 2.5;
+      const storeSpy = jest.spyOn(storeMock, 'dispatch');
+
+      subject.updateEstimateItemsScale(drawingId, scaleMultiplierRatio);
+
+      expect(storeSpy).toHaveBeenCalledWith(
+        EstimateActions.updateEstimateItemsScale({ drawingId, scaleMultiplierRatio })
+      );
     });
   });
 });

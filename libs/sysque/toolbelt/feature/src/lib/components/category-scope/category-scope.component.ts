@@ -17,7 +17,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import { from, Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
@@ -140,7 +140,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onItemClick(item: Item): Promise<void> {
     // If the active window from where the item was clicked is not Dockable return
-    if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
+    if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog || item.isDisabled) {
       return;
     }
  
@@ -152,11 +152,20 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     ) {
       return;
     }
+
     const circuitsLabels = (this.dockedState.checkBoxConfigs || [])
       .filter((config) => config && config.order !== undefined && config.label !== undefined)
       .sort((a, b) => a.order - b.order)
       .map((config) => config.label)
       .join('_');
+
+    // Set value 0 for the options that are undefined, null or empty string
+    const cableTrayNumberText = (this.dockedState.cableTrayNumberText || []).map(option => ({
+      ...option,
+      value:
+        option.value === undefined || option.value === null ||
+        (typeof option.value === 'string' && option.value === '') ? 0 : option.value
+    }));
 
     const dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
@@ -166,7 +175,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       isProcessOnlyFitting: this.dockedState.onlyFittingProcess,
       isSysQueConnectOn: this.categoryFacade.getSysqueConnectState(),
       isHangerNeeded: this.dockedState.isHangerNeeded,
-      cableTrayNumberText: this.dockedState.cableTrayNumberText,
+      cableTrayNumberText: cableTrayNumberText,
       projectName: this.dockedState.projectName,
       panelName: this.dockedState.panelName,
       wireFillSpec: this.dockedState.wirefillSpec,

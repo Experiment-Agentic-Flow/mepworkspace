@@ -136,8 +136,7 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
       Assert.Equal(commonAnnotationData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(commonAnnotationData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      // I commented on the validation of the transparency in order not to fail the tests, until the HON-29619 ticket is resolved.
-      //Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+      Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
     public void CanvasStylePropertiesAssertHelperNoLine(CommonAnnotationData commonAnnotationData)
@@ -247,6 +246,15 @@ namespace liveCount_e2e.Helper
       Assert.Equal(noteData.fontSize, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontSizeDropdown());
       Assert.Equal(noteData.fontWeight, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontWeightDropdown());
       Assert.Equal(noteData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+    }
+
+    public void PenToolAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string transparency)
+    {
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(commonAnnotationData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
     public void PointPropertiesAssertHelper(CommonAnnotationData commonAnnotationData)

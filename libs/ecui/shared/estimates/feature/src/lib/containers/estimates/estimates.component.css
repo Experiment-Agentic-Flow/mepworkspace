@@ -65,6 +65,15 @@
   min-height: 0;
 }
 
+.search-section {
+  float: right;
+}
+
+.search-combobox {
+  margin-right: 5px;
+}
+
+
 .container {
   overflow-y: auto;
   overflow-x: hidden;

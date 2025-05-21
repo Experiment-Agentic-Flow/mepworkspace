@@ -13,6 +13,9 @@ import {
   DxLoadIndicatorModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxTagBoxModule,
+  DxTextAreaModule,
+  DxDateRangeBoxModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -65,6 +68,24 @@ import {
 import { 
   ConfirmDownloadPopupTitleComponent
  } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
+import { AltchaStatusComponent } from './components/altcha-status/altcha-status.component';
+import { ReportFittingIssuesPopupComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup.component';
+import { 
+  ReportFittingIssuesPopupTitleComponent 
+} from './components/report-fitting-issues-popup/report-fitting-issues-popup-title/report-fitting-issues-popup-title.component';
+import { 
+  ReportFittingIssuesPopupFormComponent 
+} from './components/report-fitting-issues-popup/report-fitting-issues-popup-form/report-fitting-issues-popup-form.component';
+import { RequestStatusPopupComponent } from './components/request-status-popup/request-status-popup.component';
+import { 
+  RequestStatusPopupTitleComponent
+ } from './components/request-status-popup/request-status-popup-title/request-status-popup-title.component';
+import { 
+  RequestStatusPopupGridComponent
+ } from './components/request-status-popup/request-status-popup-grid/request-status-popup-grid.component';
+import { FittingIssueStatusIconPipe } from './pipes/fitting-issue-status-icon.pipe';
+import { FittingIssueStatusClassPipe } from './pipes/fitting-issue-status-class.pipe';
+import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
 
 @NgModule({
   imports: [
@@ -86,7 +107,13 @@ import {
     DxTextBoxModule,
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
+    FittingIssueStatusIconPipe,
+    FittingIssueStatusClassPipe,
+    FittingIssueTypesPipe,
     DxTooltipModule,
+    DxTagBoxModule,
+    DxTextAreaModule,
+    DxDateRangeBoxModule,
   ],
   declarations: [
     ProductTileComponent,
@@ -124,7 +151,14 @@ import {
     NavbarIconComponent,
     ConfirmDownloadPopupComponent,
     ConfirmDownloadPopupActionsComponent,
-    ConfirmDownloadPopupTitleComponent
+    ConfirmDownloadPopupTitleComponent,
+    AltchaStatusComponent,
+    ReportFittingIssuesPopupComponent,
+    ReportFittingIssuesPopupFormComponent,
+    ReportFittingIssuesPopupTitleComponent,
+    RequestStatusPopupComponent,
+    RequestStatusPopupTitleComponent,
+    RequestStatusPopupGridComponent
   ],
   exports: [
     ProductTileComponent,
@@ -145,7 +179,15 @@ import {
     SkeletonImageLoaderComponent,
     NavbarIconComponent,
     ToastComponent,
-    ConfirmDownloadPopupComponent
+    ConfirmDownloadPopupComponent,
+    AltchaStatusComponent,
+    ReportFittingIssuesPopupComponent,
+    ReportFittingIssuesPopupFormComponent,
+    ReportFittingIssuesPopupTitleComponent,
+    RequestStatusPopupComponent,
+    RequestStatusPopupTitleComponent,
+    RequestStatusPopupGridComponent,
+    ReportFittingIssuesPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

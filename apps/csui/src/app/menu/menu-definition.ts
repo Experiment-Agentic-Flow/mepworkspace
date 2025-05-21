@@ -22,6 +22,7 @@ export class MenuDefinition {
           link: '/materials',
           icon: 'icon-submenu.svg',
           items: [],
+          dataProductId: 'materialsTab',
         },
         {
           id: 'menuStandards',
@@ -29,8 +30,10 @@ export class MenuDefinition {
           link: '/standards',
           icon: 'icon-submenu.svg',
           items: [],
+          dataProductId: 'standardsTab',
         },
       ],
+      dataProductId: 'companyHvacTab',
     };
   }
   projects(): Menu {
@@ -40,6 +43,7 @@ export class MenuDefinition {
       link: '/projects',
       icon: 'icon-project.svg',
       items: [],
+      dataProductId: 'projectsTab',
     };
   }
 }

@@ -29,6 +29,7 @@ import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/ap
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { EditFormulaDefinitionComponent } from './components/assemblies/edit-formula-definition/edit-formula-definition.component';
 
 const authGuards: any[] = [canActivateWithValidAuthentication];
 
@@ -73,11 +74,12 @@ export const librariesRoutes: Route[] = [
     EditAssembliesContainerComponent,
     EditAssemblyMemberComponent,
     EditVariableComponent,
+    EditFormulaDefinitionComponent,
     SystemlevelTablesComponent,
     AssembliesContainerComponent,
   ],
   providers: [CreateCostlibraryComponent],
-  exports: [EditVariableComponent],
+  exports: [EditVariableComponent, EditFormulaDefinitionComponent],
 })
 export class SharedCostLibraryFeatureModule {
   constructor(modalUrlService: ModalUrlService) {

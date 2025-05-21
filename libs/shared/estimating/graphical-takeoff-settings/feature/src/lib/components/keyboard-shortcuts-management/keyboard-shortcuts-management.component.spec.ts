@@ -1,29 +1,33 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { KeyboardShortcutsManagementComponent } from './keyboard-shortcuts-management.component';
 
 describe('KeyboardShortcutsManagementComponent', () => {
   let component: KeyboardShortcutsManagementComponent;
   let fixture: ComponentFixture<KeyboardShortcutsManagementComponent>;
   let featureFlagsApi: FeatureFlagsApi;
-  let stateService: StateService;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
 
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: jest.fn().mockReturnValue(signal(true)),
     });
 
-    stateService = MockService(StateService, {
-      userSettings$: EMPTY,
-      defaultKeyboardShortcuts$: EMPTY,
-      enableAddersElevationFeature$: EMPTY,
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      addersElevation: signal(true),
+    });
+
+    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -41,7 +45,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
       declarations: [KeyboardShortcutsManagementComponent],
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: SharedGraphicalTakeoffSettingsFacade, useValue: sharedGraphicalTakeoffSettingsFacade },
       ],
     }).compileComponents();
   });
@@ -60,7 +65,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
   describe('constructor', () => {
     it('should initialize clientKeyboardShortcutsByCategory', () => {
-      stateService.enableAddersElevationFeature$ = of(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(true);
@@ -70,7 +75,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -113,7 +118,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
 
     it('should not include toggleAddersAndElevations and search from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation and TruEst_LC_AutoCount feature flags are false', () => {
-      stateService.enableAddersElevationFeature$ = of(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(false);
@@ -122,7 +127,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -164,7 +169,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
     it('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        stateService.enableAddersElevationFeature$ = of(false);
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(true);
         }
@@ -172,7 +177,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -214,7 +219,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
     it('should not include search from clientKeyboardShortcutsByCategory if TruEst_LC_AutoCount feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        stateService.enableAddersElevationFeature$ = of(true);
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(false);
         }
@@ -222,7 +227,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -307,7 +312,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         const serverKeyboardShortcuts = {
           [keybindingLabel]: 'l',
         } as KeyboardShortcuts;
-        stateService.userSettings$ = of({
+        sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
           keyboardShortcuts: serverKeyboardShortcuts,
         });
         const keyboardEvent = {
@@ -353,7 +358,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       };
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -392,7 +397,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -434,7 +439,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -469,7 +474,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: keyboardShortcuts,
       });
 
@@ -506,7 +511,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: keyboardShortcuts,
       });
 
@@ -522,7 +527,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         [KEY_BINDING_ACTION.count]: 'c',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -550,14 +555,14 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         [KEY_BINDING_ACTION.count]: 'd',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
       const defaultKeyboardShortcuts = {
         [KEY_BINDING_ACTION.count]: 'c',
       } as KeyboardShortcuts;
-      stateService.defaultKeyboardShortcuts$ = of(defaultKeyboardShortcuts);
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(defaultKeyboardShortcuts);
 
       createComponent().restoreToDefaults();
 
@@ -576,7 +581,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         [KEY_BINDING_ACTION.length]: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -600,7 +605,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         [KEY_BINDING_ACTION.length]: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 

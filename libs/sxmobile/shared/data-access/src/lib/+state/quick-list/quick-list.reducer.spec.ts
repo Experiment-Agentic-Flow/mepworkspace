@@ -678,6 +678,7 @@ describe('Quick List Reducer', () => {
       };
 
       const action = QuickListActions.updateCustomQuickListItemDescription({
+      const action = QuickListActions.updateCustomQuickListItemDescription({
         projectId: mockProjectId,
         productItem: CUSTOM_ITEM,
         description: 'description',
@@ -703,6 +704,7 @@ describe('Quick List Reducer', () => {
         },
       };
 
+      const action = QuickListActions.updateCustomQuickListItemDescription({
       const action = QuickListActions.updateCustomQuickListItemDescription({
         projectId: mockProjectId,
         productItem: CUSTOM_ITEM,

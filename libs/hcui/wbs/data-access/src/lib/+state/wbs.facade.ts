@@ -21,7 +21,7 @@ export class WbsFacade {
   allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
   wbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
-  wbsNodes = toSignal(this.wbsNodes$);
+  wbsNodes = this.store.selectSignal(wbsQuery.getFilteredActiveNodes);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
@@ -33,7 +33,7 @@ export class WbsFacade {
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
   categoryWbsTagId: WritableSignal<string> = signal('');
   createNodeSuccess$: Observable<void>;
-  customerForestId =  this.store.selectSignal(wbsQuery.getForestId);
+  customerForestId = this.store.selectSignal(wbsQuery.getForestId);
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
@@ -148,5 +148,17 @@ export class WbsFacade {
         return companyCategories;
       })
     );
+  }
+
+  isForestTreeDataLoaded(forestId: string, treeIds: string[]): boolean {
+    const wbsActiveNodes = this.wbsNodes();
+    if (!wbsActiveNodes || wbsActiveNodes.length === 0) {
+      return false;
+    }
+
+    const allTreeIdsExist = treeIds.every((treeId) =>
+      wbsActiveNodes.some((node) => node.treeId === treeId && node.forestId === forestId)
+    );
+    return allTreeIdsExist;
   }
 }

@@ -1,6 +1,8 @@
 using hcui_e2e.Helpers.Assemblies;
 using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
@@ -24,7 +26,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AssembliesHelper _assemblyLibraryHelper;
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
+    private AuditTrailHelper _auditTrailHelper;
     private CommonHelper _commonHelper;
+    private EstimateHelper _estimateHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private ProjectHelper _projectHelper;
     private SummaryHelper _summaryHelper;
@@ -37,6 +41,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData _editCompanyLaborToUserLaborForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[64];
     private EstimateLineItemData _editCompanyNetPriceToUserPriceForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[63];
     private EstimateLineItemData _editNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
+    private EstimateLineItemData _tradeServicePriceTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[78];
+    private EstimateLineItemData _tradeServicePriceTradeServiceItemInSummary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[66];
     private EstimateLineItemData _TrimbleAssemblyLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[71];
     private EstimateLineItemData _TrimbleAssemblyNecaLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[72];
     private EstimateLineItemData _netPriceCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
@@ -49,14 +55,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private string quantityAssembly = "  1  ";
     private int index = 0;
 
-    public TakeoffCompanyValuesInFullscreenSteps(AssembliesHelper assemblyLibraryHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper, CommonHelper commonHelper, ItemLibraryHelper itemLibraryHelper,
+    public TakeoffCompanyValuesInFullscreenSteps(AssembliesHelper assemblyLibraryHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, EstimateHelper estimateHelper, ItemLibraryHelper itemLibraryHelper,
       NavigationMenuPage navigationMenuPage,
       ProjectHelper projectHelper, SummaryHelper summaryHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper)
     {
       _assembliesHelper = assembliesHelper;
       _assemblyLibraryHelper = assemblyLibraryHelper;
       _assertHelper = assertHelper;
+      _auditTrailHelper = auditTrailHelper;
       _commonHelper = commonHelper;
+      _estimateHelper = estimateHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
@@ -109,6 +117,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorCreatesAnEstimateAndTakeoffAFavoriteWithAnItemWithCompanyNetPrice()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(true);
+    }
+
+    [Given(@"the estimator creates an estimate and takeoff a Trade Service item")]
+    public void GivenTheEstimatorCreatesAnEstimateAndTakeoffATradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      _tradeServiceHelper.SearchForContent(_netPriceCompanyValueForTradeServiceItem.Source, _netPriceCompanyValueForTradeServiceItem.CatalogNumber);
+      _commonHelper.Takeoff(_netPriceCompanyValueForTradeServiceItem, quantity, true);
     }
 
     [Given(@"the estimator creates an estimate and takeoff a Trade Service item with company net price")]
@@ -186,6 +202,15 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0);
     }
 
+    [When(@"the estimator retakeoff the same Trade Service item")]
+    public void WhenTheEstimatorRetakeoffTheSameTradeServiceItem()
+    {
+      _estimateHelper.NavigateToAllEstimates();
+      _estimateHelper.OpenEstimate();
+      _tradeServiceHelper.SearchForContent(_netPriceCompanyValueForTradeServiceItem.Source, _netPriceCompanyValueForTradeServiceItem.CatalogNumber);
+      _commonHelper.Takeoff(_netPriceCompanyValueForTradeServiceItem, quantity, true);
+    }
+
     [Then(@"the Audit Trail Grid contains the Trade Service item with company labor")]
     public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithCompanyLabor()
     {
@@ -235,13 +260,37 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Then(@"the Summary and Audit Trail values are calculated using user price values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserPriceValues()
     {
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem, false, false);
     }
 
     [Then(@"the Summary and Audit Trail values are calculated using user labor values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserLaborValues()
     {
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem, false, false);
+    }
+
+    [Then(@"the original price values are used in Audit Trail and Summary")]
+    public void ThenTheOriginalPriceValuesAreUsedInAuditTrailAndSummary()
+    {
+      _navigationMenuPage.ClickTakeoffLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 1);
+      _navigationMenuPage.ClickSummaryLink();
+      _assertHelper.AssertHelper_SummaryGrid(_tradeServicePriceTradeServiceItemInSummary, 0);
+    }
+
+    [Then(@"the original labor values are used in Audit Trail and Summary")]
+    public void ThenTheOriginalLaborValuesAreUsedInAuditTrailAndSummary()
+    {
+      _navigationMenuPage.ClickTakeoffLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 1);
+      _navigationMenuPage.ClickSummaryLink();
+      _assertHelper.AssertHelper_SummaryGrid(_tradeServicePriceTradeServiceItemInSummary, 0);
     }
 
     [Then(@"the estimator deletes the Assembly")]

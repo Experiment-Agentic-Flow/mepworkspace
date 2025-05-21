@@ -10,14 +10,14 @@ import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData, Dev
 import { GlobalConstants } from '../../../constants/global-constants';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule } from 'devextreme-angular';
-import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
-import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
-import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
-import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
-import { MockModule } from 'ng-mocks';
+import { DxButtonComponent } from 'devextreme-angular';
+import { SysquePropertiesListComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownConnectorsComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysquePdfLocationComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
+import { MockComponent } from 'ng-mocks';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
-import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('DeviceEquipmentFamilyInformationComponent', () => {
@@ -69,15 +69,16 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     TestBed.configureTestingModule({
-      declarations: [DeviceEquipmentFamilyInformation],
+      declarations: [
+        DeviceEquipmentFamilyInformation,
+        MockComponent(SysquePropertiesListComponent), 
+        MockComponent(SysqueNumberBoxOptionsLineComponent), 
+        MockComponent(SysqueDropdownConnectorsComponent),
+        MockComponent(SysquePdfLocationComponent),
+        MockComponent(AlertComponent),
+        MockComponent(DxButtonComponent)],
       imports: [
-        CommonModule,
-        MockModule(SysquePropertiesListModule),
-        MockModule(SysqueNumberBoxOptionsLineModule),
-        MockModule(SysqueDropdownConnectorsModule),
-        MockModule(SysquePdfLocationModule),
-        MockModule(AlertModule),
-        MockModule(DxButtonModule)
+        CommonModule
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
@@ -318,7 +319,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
   it('should call handleStorageEvent when handleStorageEvent is called', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: 'deviceEquipmentDetailsApplyDataResponse',
+      key: GlobalConstants.DeviceEquipmentDetailsApplyDataResponse,
       newValue: JSON.stringify(DeviceEquipmentDetailsReturnCodes.Success),
     });
     // Act

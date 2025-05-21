@@ -24,7 +24,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   parentGridScrollValue: number;
-  private _gridState: any;
   private unsubscribe$ = new Subject<void>();
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
@@ -37,6 +36,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
+  @Output() isOnlyRemainingElement: EventEmitter<boolean> = new EventEmitter()
   isRowSelected: boolean;
   isItemRowSelected: boolean;
   doNotTriggerOnSelectionChanged = false;
@@ -76,7 +76,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       changes.gridState.currentValue &&
       !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
     ) {
-      this._gridState = changes.gridState.currentValue;
       this.setGridState();
     }
   }
@@ -97,8 +96,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private setGridState() {
-    this.elementGrid.dxGrid?.instance.state(this._gridState);
-    this._gridState?.columns?.forEach((col) => {
+    this.elementGrid.dxGrid?.instance.state(this.gridState);
+    this.gridState?.columns?.forEach((col) => {
       this.elementGrid.dxGrid?.instance.columnOption(
         col.dataField,
         'width',
@@ -164,6 +163,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       this.selectedRows.next(e.selectedRowsData || []);
       this.selectedRow = selectedData;
       this.isRowSelected = false;
+      this.isOnlyRemainingElement.emit(e.component.getDataSource().items().length === 1);
     }
   }
 

@@ -1,4 +1,4 @@
-import { signal, WritableSignal } from '@angular/core';
+import { ApplicationRef, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -82,7 +82,7 @@ describe('StylesFacade', () => {
 
       TestBed.inject(StylesFacade);
 
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
@@ -97,7 +97,7 @@ describe('StylesFacade', () => {
 
       TestBed.inject(StylesFacade);
 
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(mockStore.dispatch).not.toHaveBeenCalledWith(action);
     });
@@ -112,7 +112,7 @@ describe('StylesFacade', () => {
 
       TestBed.inject(StylesFacade);
 
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(mockStore.dispatch).not.toHaveBeenCalledWith(action);
     });
@@ -125,16 +125,17 @@ describe('StylesFacade', () => {
       const mockStore = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(mockStore, 'dispatch');
 
-      TestBed.inject(StylesFacade);
-
-      await Promise.resolve();
+      const facade = TestBed.inject(StylesFacade);
+      
+      // Wait for the next tick to allow effects to process
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(dispatchSpy.mock.calls[0]).toEqual([action1]);
 
       licenseAccountIdSignal.set('test2');
 
       const action2 = StylesActions.loadCompanyStyles({ region: 'US' });
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(dispatchSpy.mock.calls.length).toBe(2);
       expect(dispatchSpy.mock.calls[1]).toEqual([action2]);

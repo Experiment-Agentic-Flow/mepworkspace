@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
+  AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
   UnlinkTakeoffId,
@@ -157,6 +159,37 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       });
 
       expect(effects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(expected);
+    });
+  });
+
+  describe('updateAnnotationGroupsUpdateTakeoffSagaSuccess$', () => {
+    it('should notify active annotations updated and dispatch updateAnnotationGroupsUpdateTakeoffSagaSuccess action', () => {
+      const payload: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            id: 'annotationGroup1',
+            estimateId: 'estimate1',
+            estimateLineItemId: 'lineItem1',
+            annotations: [],
+            drawingId: 'drawing1',
+            order: 0,
+          } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateLinkedView,
+        },
+      ];
+
+      actions$ = hot('a', {
+        a: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(payload),
+      });
+
+      expect(effects.updateAnnotationGroupsUpdateTakeoffSagaSuccess$).toSatisfyOnFlush(() => {
+        expect(effects.updateAnnotationGroupsUpdateTakeoffSagaSuccess$).toBeObservable(
+          hot('a', {
+            a: AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(payload),
+          })
+        );
+      });
     });
   });
 });

@@ -40,8 +40,8 @@ export class Vendorweb3dDownloadFilesFacade {
     this.store.dispatch(DownloadFilesActions.clearDownloadsHistory());
   }
 
-  downloadFiles(files: FileDownloadParams[]): void {
-    this.store.dispatch(DownloadFilesActions.downloadFiles({ params: files }));
+  downloadFiles(files: FileDownloadParams[], challenge: string): void {
+    this.store.dispatch(DownloadFilesActions.downloadFiles({ params: files, challenge }));
   }
 
   clearDownloadFiles(): void {

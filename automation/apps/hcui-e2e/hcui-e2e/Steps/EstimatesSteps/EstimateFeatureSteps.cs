@@ -63,6 +63,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     }
 
     [When(@"the estimator click create estimate,enter valid data and click on create button")]
+    [Given(@"the estimator click create estimate,enter valid data and click on create button")]
     public void WhenTheEstimatorClickCreateEstimateEnterValidDataAndClickOnCreateButton()
     {
       _estimateHelper.CreateEstimate();

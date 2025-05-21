@@ -1,0 +1,36 @@
+$pageHeaderHeight: 60px;
+
+.uploads-container {
+  padding-top: $pageHeaderHeight;
+
+  .header-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+  }
+
+  .uploads-view-container {
+    margin: 0 24px;
+  }
+
+  .uploads-toolbar {
+    margin: 34px 24px 0 24px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .uploads-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .toast-container {
+    bottom: 60px;
+    left: 50%;
+    transform: translate(-50%, 0);
+    position: absolute;
+  }
+}

@@ -4,7 +4,7 @@
     "itemType": "Type d'élément",
     "origin": "Origine",
     "documentName": "Nom du document",
-    "count": "Compter"
+    "count": "Nombre"
   },
   "itemTypes": {
     "other": "Autre",
@@ -44,6 +44,13 @@
       "addTakeoffElement": "Ajouter un composante de relevé"
     }
   },
+  "defineTakeoffItems": {
+    "defineTakeoffItemsTooltip": "Définir les éléments de métré",
+    "defineTakeoffItemsHeader": "Définir les éléments de métré",
+    "description": "Grouper les éléments du modèle par leurs valeurs de propriétés communes. <b>Les propriétés doivent être activées</b> dans 'Gérer les propriétés et les colonnes' avant de pouvoir être utilisées pour définir les éléments de métré.",
+    "cancel": "Annuler",
+    "applyChanges": "Appliquer les modifications"
+  },
   "deleteTakeoff": {
     "deleteItem": "Effacer l'article",
     "deleteSuccessful": "Supprimé avec succès",
@@ -51,7 +58,8 @@
     "deleteTakeoffHeader": "Supprimer définitivement l'article?",
     "deleteTakeoffMessage": "Cette action supprimera l'élément de relevé ainsi que les éléments de relevé associés et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
     "delete": "Oui, supprimer",
-    "deleteTakeoffElementMessage": "Cette action supprimera l'composante de relevé et toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
+    "deleteTakeoffElementMessage": "Cette action supprimera l'composante de relevé et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
+    "deleteOnlyRemainingElementMessage ": "La suppression du seul élément de relevé dans un élément de relevé supprimera également l'élément de relevé ainsi que toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
@@ -72,7 +80,8 @@
   "itemDescription": {
     "unassigned": "Non attribué"
   },
-  "columnOptions": "Options de colonne",
+
+  "managePropertiesColumnsTooltip": "Options de propriété et de colonne",
   "downloadTakeoffData": {
     "tooltip": "Télécharger les données de relevé de quantité",
     "label": "Takeoff Items"

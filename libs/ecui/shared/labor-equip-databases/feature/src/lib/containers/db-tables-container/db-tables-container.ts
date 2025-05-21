@@ -163,7 +163,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   setBreadcrumbs() {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases')
+      BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases/list')
     );
     this.breadcrumbItems.push(
       BreadcrumbItem.createLabelItem(this.translation.translate(this.database?.name))
@@ -362,7 +362,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const id = item.id;
     const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
     this.labEqDbsFacade.setSelectedRateTableId(id);
-    this.router.navigate([laborOrEquip + "/ratetable/" + id]);
+    this.router.navigate([laborOrEquip + "/ratetables/" + id]);
   }  
 
   onBlendedRateTableCreate(item: LabEqItem) {

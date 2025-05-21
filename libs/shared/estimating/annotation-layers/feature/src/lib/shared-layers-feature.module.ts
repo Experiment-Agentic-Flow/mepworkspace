@@ -57,7 +57,7 @@ import { featureScopeFactory } from './transloco.scope';
     CreateEditLayerTemplateComponent,
     ImportLayersFromLayerTemplateComponent,
   ],
-  exports: [AnnotationLayerComponent, LayerSelectorComponent, LayerTemplatesComponent],
+  exports: [AnnotationLayerComponent, LayerSelectorComponent, LayerTemplatesComponent, ManageAnnotationLayerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

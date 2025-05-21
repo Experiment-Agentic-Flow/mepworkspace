@@ -2,7 +2,12 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroupType,
+  CircleStyle,
+  DrawingCount,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -727,11 +732,14 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build circles and lines with adder value', () => {
+        // Arrange
         jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderEnabled').mockImplementation(signal(true));
         jest.spyOn(sharedGraphicalTakeoffFacade, 'adderOrElevationValue').mockImplementation(signal(45));
 
+        // Act
         tool.onMouseUp({ e: event });
 
+        // Assert
         const addedCircle = jest.spyOn(canvas, 'add').mock.calls[0][0] as any;
 
         expect(addedCircle.adder).toEqual(45);
@@ -751,6 +759,27 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(decorationAttachArgs[2]).toEqual(true);
 
         expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+
+        // per HON-28528: When the user clicks on the drawing to place the next point, then the adder pop-up disappears
+        expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalledAfter(
+          sharedGraphicalTakeoffFacade.isAdderEnabled as any
+        );
+      });
+
+      it('should not build circles with adder if adder value is 0', () => {
+        // Arrange
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderEnabled').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'adderOrElevationValue').mockImplementation(signal(0));
+
+        // Act
+        tool.onMouseUp({ e: event });
+
+        // Assert
+        const addedCircle = jest.spyOn(canvas, 'add').mock.calls[0][0] as any;
+        expect(addedCircle.adder).toBeFalsy();
+        expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+
+        expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
       });
 
       describe('pointText', () => {
@@ -1205,6 +1234,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         notify: true,
         context: null,
         runEnded: true,
+        actionType: ActionType.createGroup,
       });
     });
 
@@ -1228,6 +1258,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         notify: true,
         context: null,
         runEnded: true,
+        actionType: ActionType.addToRun,
       });
     });
 
@@ -1417,6 +1448,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           notify: false,
           context: null,
           runEnded: true,
+          actionType: ActionType.createGroup,
         });
 
         expect(canvas.requestRenderAll).toHaveBeenCalled();

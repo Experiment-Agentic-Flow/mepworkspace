@@ -6,7 +6,7 @@ import { initialCostTypeState, COSTTYPES_FEATURE_KEY, costtypesReducer } from '.
 import { EffectsModule } from '@ngrx/effects';
 import { CosttypesEffects } from './+state/costtypes.effects';
 import { CosttypeService } from './services/costtypes.service';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 
 @NgModule({
   imports: [CommonModule,

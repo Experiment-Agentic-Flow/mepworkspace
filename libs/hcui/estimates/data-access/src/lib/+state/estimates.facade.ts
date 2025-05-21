@@ -7,6 +7,8 @@ import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
+import { Actions, ofType } from '@ngrx/effects';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -24,11 +26,12 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
   isOnManageEstimate = this.store.selectSignal(hcuiEstimatesQuery.getIsOnManageEstimate);
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
-  isOnCopyEstimateTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff);
+  isOnCopyEstimateWithTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateWithTakeoff);
   isInvalidMcaaToken = this.store.selectSignal(hcuiEstimatesQuery.getIsInvalidMcaaToken);
 
   constructor(
-    protected store: Store<fromEstimates.EstimatesPartialState>
+    protected store: Store<fromEstimates.EstimatesPartialState>,
+    private actions$: Actions
   ) {
     super(store);
   }
@@ -37,22 +40,19 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
 
-  setIsOnCopyEstimateTakeoff(isOnCopyEstimateTakeoff: boolean) {
-    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff }));
+  setIsOnCopyEstimateWithTakeoff(isOnCopyEstimateWithTakeoff: boolean) {
+    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: isOnCopyEstimateWithTakeoff }));
   }
 
   setIsInvalidMcaaToken(invalid: boolean) {
     this.store.dispatch(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid }));
   }
 
-  startCreateEstimate(estimateToCreate: {
-    transactionId: string;
-    estimateViewModel: Estimate,
-    generateNewProject: boolean,
-    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
-    templateEstimateId?: string,
-    customerForest: string,
-  }) {
+  startCreateEstimate(estimateToCreate: EstimateToCreate) {
     this.store.dispatch(HcuiEstimateActions.startCreateEstimate({ estimateToCreate }));
+  }
+
+  setEstimateToCreateForCopy(estimateToCreate: EstimateToCreate) {
+    this.store.dispatch(HcuiEstimateActions.setEstimateToCreateForCopy({ estimateToCreate }));
   }
 }

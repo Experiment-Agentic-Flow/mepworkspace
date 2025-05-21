@@ -3,21 +3,25 @@ import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/m
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { EstimatesPartialState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
+import { ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('HcuiEstimatesFacade', () => {
   let store: MockStore;
   let hcuiEstimatesFacade: HcuiEstimatesFacade;
+  let actions$: ReplaySubject<Action>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject<Action>(null);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [HcuiEstimatesFacade, provideMockStore({})],
+      providers: [HcuiEstimatesFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(MockStore);
     hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -149,12 +153,12 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('isOnCopyEstimateTakeoff', () => {
+  describe('isOnCopyEstimateWithTakeoff', () => {
     [true, false].forEach((value) =>
-      it('should return isOnCopyEstimateTakeoff from state', () => {
-        store.overrideSelector(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff, value);
+      it('should return isOnCopyEstimateWithTakeoff from state', () => {
+        store.overrideSelector(hcuiEstimatesQuery.getIsOnCopyEstimateWithTakeoff, value);
 
-        expect(hcuiEstimatesFacade.isOnCopyEstimateTakeoff()).toEqual(value);
+        expect(hcuiEstimatesFacade.isOnCopyEstimateWithTakeoff()).toEqual(value);
       })
     );
   });
@@ -172,7 +176,7 @@ describe('HcuiEstimatesFacade', () => {
   describe('setIsOnManageEstimate', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsOnManageEstimate action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
         hcuiEstimatesFacade.setIsOnManageEstimate(value);
 
@@ -183,15 +187,15 @@ describe('HcuiEstimatesFacade', () => {
     );
   });
 
-  describe('setIsOnCopyEstimateTakeoff', () => {
+  describe('setIsOnCopyEstimateWithTakeoff', () => {
     [true, false].forEach((value) =>
-      it('should dispatch a setIsOnCopyEstimateTakeoff action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
+      it('should dispatch a setIsOnCopyEstimateWithTakeoff action', () => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
-        hcuiEstimatesFacade.setIsOnCopyEstimateTakeoff(value);
+        hcuiEstimatesFacade.setIsOnCopyEstimateWithTakeoff(value);
 
         expect(dispatchSpy).toHaveBeenCalledWith(
-          HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: value })
+          HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: value })
         );
       })
     );
@@ -200,13 +204,11 @@ describe('HcuiEstimatesFacade', () => {
   describe('setIsInvalidMcaaToken', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsInvalidMcaaToken action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
         hcuiEstimatesFacade.setIsInvalidMcaaToken(value);
 
-        expect(dispatchSpy).toHaveBeenCalledWith(
-          HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: value })
-        );
+        expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: value }));
       })
     );
   });
@@ -287,4 +289,25 @@ describe('HcuiEstimatesFacade', () => {
       );
     });
   });
+
+  describe('setEstimateToCreateForCopy', () => {
+    it('should dispatch a setEstimateToCreateForCopy action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const estimateToCreate = {
+        transactionId: '1',
+        estimateViewModel: {} as Estimate,
+        generateNewProject: false,
+        projectInfo: undefined,
+        templateEstimateId: 'estimateId',
+      };
+
+      hcuiEstimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.setEstimateToCreateForCopy({ estimateToCreate: estimateToCreate })
+      );
+    });
+  });
+
 });

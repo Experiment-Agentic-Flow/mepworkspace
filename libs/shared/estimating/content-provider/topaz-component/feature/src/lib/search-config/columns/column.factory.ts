@@ -1,11 +1,12 @@
 import { Inject, Injectable, Signal } from '@angular/core';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { featureScopeName } from '../../transloco.scope';
-import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../topaz-component-flags';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -14,7 +15,7 @@ export class ColumnFactory {
   readonly newTopazResultsFilterEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_FilterTopazResults);
 
   constructor(
-    private translocoService: TranslocoService, 
+    private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private featureFlagsApi: FeatureFlagsApi,
   ) {
@@ -31,25 +32,38 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'size',
+        customFilterKey: 'componentName', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'itemType',
+        customFilterKey: 'productType', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'installationType',
+        customFilterKey: 'installType',
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'manufacturerName',
+        customFilterKey: 'manufacturerName', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
         allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'material',
+        customFilterKey: 'material', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'color',
+        customFilterKey: 'color', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'finish',
+        customFilterKey: 'finish', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'unitPrice',
@@ -59,7 +73,10 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'laborHours',
-        cellTemplate: 'precisionThreeCell',
+        customCellTemplate: {
+          templateName: 'mepTimeFormattedTooltip',
+          component: TimeFormattedTooltipCellTemplateComponent
+        },
       }),
       createColumnOptions({
         dataField: 'priceQuantity',

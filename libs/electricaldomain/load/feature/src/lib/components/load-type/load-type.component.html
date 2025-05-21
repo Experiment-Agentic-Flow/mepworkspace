@@ -128,13 +128,11 @@
 
                 <!-- LengthToFirstFitting -->
                 @if(this.loadType && this.loadTypeOptions.lengthToFirstFitting.available) {
-                    <div id="lengthToFirstFittingBlock" class="modus-text-input">
-                        <div class="label-block">
-                            <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
-                        </div>
-                        <div class="input-container medium" style="width:160px; float:left;"
-                            [ngClass]="{'error' : isValidLengthToFirstFitting === false }">
-                            
+                    <div id="lengthToFirstFittingBlock" class="modus-text-input" style="width:210px;">
+                        <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
+                        <div class="input-container medium"
+                            [class.error]="!isValidLengthToFirstFitting">
+                        
                             <input id="lengthToFirstFitting" 
                                 name="{{lengthToFirstFittingInputName}}"
                                 type="number" 
@@ -146,20 +144,8 @@
                                 />
                         </div>
                         @if (!isValidLengthToFirstFitting) {
-                            @let decimalPlaces = loadTypeOptions.lengthToFirstFitting.decimalPlaces;
-                            @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                            @let minComparison = loadTypeOptions.lengthToFirstFitting.minValueInclusive ? '≤' : '<';
-                            @let maxComparison = loadTypeOptions.lengthToFirstFitting.maxValueInclusive ? '≤' : '<';
-
                             <label class="sub-text error">
-                                {{t('load.general.numberRangeError', {
-                                    propertyName: t('load.type.lengthToFirstFitting'),
-                                    decimalPlaces: loadTypeOptions.lengthToFirstFitting.decimalPlaces,
-                                    min: loadTypeOptions.lengthToFirstFitting.minValue | number: decimalPlacesFormat,
-                                    minComparison: minComparison,
-                                    max: loadTypeOptions.lengthToFirstFitting.maxValue | number: decimalPlacesFormat,
-                                    maxComparison: maxComparison,
-                                    measurementUnit: 'm'})}}
+                                {{getStringError(t('load.type.lengthToFirstFitting') + ' (m)', loadTypeOptions.lengthToFirstFitting)}}
                             </label>
                         }
                     </div>

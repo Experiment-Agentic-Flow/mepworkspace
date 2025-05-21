@@ -1,13 +1,4 @@
-@import 'trimbleThemes/theme.scss';
-
-:host ::ng-deep #manageLayerSlider {
-  .side-panel {
-    .panel-content {
-      display: flex;
-      flex-direction: column;
-    }
-  }
-}
+@use 'trimbleThemes/theme.scss' as *;
 
 .manage-layer-grid-container {
   overflow: hidden;
@@ -15,6 +6,7 @@
   display: flex;
   flex-wrap: nowrap;
   flex-direction: column;
+  padding-right: $spacing-02;
 
   ::ng-deep {
     .mep-toolbar-compact .dx-toolbar-after {
@@ -43,7 +35,7 @@
     }
   }
 
-  #manageLayerGrid{
+  #manageLayerGrid {
     overflow: hidden;
   }
 }

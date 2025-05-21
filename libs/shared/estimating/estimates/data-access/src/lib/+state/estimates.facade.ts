@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { select, Store } from '@ngrx/store';
-import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
 import { EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
@@ -30,6 +29,8 @@ export class EstimatesFacade {
 
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
   selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
+  selectedEstimatePhysicalDrawings = this.store.selectSignal(estimatesQuery.getSelectedEstimatePhysicalDrawings);
+
   selectedEstimateRegion$ = this.store.select(estimatesQuery.getRegion);
   selectedEstimateIndustry$ = this.store.select(estimatesQuery.getIndustry);
 
@@ -46,8 +47,8 @@ export class EstimatesFacade {
   selectedSubJob = toSignal(this.selectedSubJob$);
 
   pendingUpdate$ = this.store.select(estimatesQuery.getPendingUpdate);
+  pendingUpdate = toSignal(this.pendingUpdate$);
   nextEstimate$ = this.store.select(estimatesQuery.getNextEstimate);
-
 
   constructor(protected store: Store<EstimatePartialState>) {}
 

@@ -6,6 +6,8 @@ import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
 import { stripInvisibleUnicodeCharacters } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
+import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -100,22 +102,46 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
+  count = createColumnOptions({
+    width: 85,
+    alignment: 'left',
+    dataField: 'count' + '.value',
+    dataType: 'number',
+    name: 'count',
+    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.count'),
+    allowEditing: true,
+    allowSearch: true,
+    allowFiltering: true,
+    visible: true,
+    customCellTemplate: {
+      templateName: 'cellValidationTemplate',
+      component: CellValidationComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'cellValidationEditTemplate',
+      component: CellValidationEditTemplateComponent,
+    },
+  });
+
   getPropertiesColumnConfigurations(columnName: string) {
     return createColumnOptions({
       width: 85,
       dataField: columnName,
       name: columnName,
       dataType: 'string',
-      visible: false,
+      visible: true,
       caption: columnName.split(',')[0], // to show only propertyName
-      allowEditing: false,
+      allowEditing: true,
       allowSorting: true,
       allowSearch: true,
       allowFiltering: true,
-      cellTemplate: 'customCellTemplate' as any, //For dynamic columns, the Custom cell templates are not rendered properly so defining cellTemplate explicitly
       customCellTemplate: {
-        templateName: 'customCellTemplate',
-        component: CustomCellTemplateComponent,
+        templateName: 'cellValidationTemplate',
+        component: CellValidationComponent,
+      },
+      customEditCellTemplate: {
+        templateName: 'cellValidationEditTemplate',
+        component: CellValidationEditTemplateComponent,
       },
     });
   }

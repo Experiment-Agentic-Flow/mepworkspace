@@ -1,4 +1,4 @@
-@import '../../../../../../common/styles/common.styles.scss';
+@use '../../../../../../common/styles/common.styles.scss' as *;
 
 .length-container {
     display: flex;
@@ -6,6 +6,12 @@
     flex-direction: column;
     align-items: flex-start;
     align-self: stretch;
+}
+
+.length-section-container {
+    display:flex;
+    gap: 5px; 
+    padding-top: 16px;
 }
 
 .length-section-header {
@@ -19,6 +25,18 @@
     @extend .length-section-header;
     color: var(--Primary-Palette-Trimble-Gray, #252A2E);
     font-family: 'Open Sans', sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 16px;
+    /* 133.333% */
+    letter-spacing: 0.021px;
+}
+
+.length-section-designallowance-header-text {
+    @extend .length-section-header;
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -29,7 +47,7 @@
 
 .length-details-section {
     display: flex;
-    padding: 8px 16px;
+    padding: 8px 16px 8px 0px;
     align-items: flex-start;
     gap: 16px;
     align-self: stretch;

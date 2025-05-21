@@ -73,7 +73,7 @@ describe('ProjectsFacade', () => {
   describe('setProjectBreadcrumbs', () => {
     it('should dispatch an action to set projects breadcrumbs', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(SxmobileProjectsFacade);
       subject.setProjectBreadcrumbs([{ name: 'project', path: '/project' }]);
@@ -87,7 +87,7 @@ describe('ProjectsFacade', () => {
   describe('addNewBreadcrumb', () => {
     it('should dispatch an action to add new breadcrumb', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
+      storeMock.dispatch = jest.fn();
       const subject = TestBed.inject(SxmobileProjectsFacade);
       subject.addNewBreadcrumb({ name: 'projects', path: '/projects' });
 
@@ -100,7 +100,7 @@ describe('ProjectsFacade', () => {
   describe('projectBreadcrumbsChanged', () => {
     it('should dispatch an action to change breadcrumbs', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(SxmobileProjectsFacade);
       subject.projectBreadcrumbsChanged(2);

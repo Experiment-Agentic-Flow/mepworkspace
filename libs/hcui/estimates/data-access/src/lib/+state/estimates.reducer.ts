@@ -1,10 +1,10 @@
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { EstimateToCreate, HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import {
   EstimatesState,
   initialState,
   reducer as sharedEstimatesReducer,
-  EstimateActions as SharedEstimatesActions
+  EstimateActions as SharedEstimatesActions,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -18,16 +18,9 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
-  isOnCopyEstimateTakeoff?: boolean;
+  isOnCopyEstimateWithTakeoff?: boolean;
   isInvalidMcaaToken?: boolean;
-  estimateToCreate?: {
-    transactionId: string;
-    estimateViewModel: Estimate;
-    generateNewProject: boolean;
-    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
-    templateEstimateId?: string;
-    customerForest?: string;
-  };
+  estimateToCreate?: EstimateToCreate;
 }
 
 export interface EstimatesPartialState {
@@ -42,7 +35,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   createEstimateInformation: null,
   isOnManageEstimate: false,
   estimateToCreate: null,
-  isOnCopyEstimateTakeoff: false,
+  isOnCopyEstimateWithTakeoff: false,
   isInvalidMcaaToken: false,
 };
 
@@ -85,6 +78,10 @@ const estimatesReducer = createReducer(
     ...state,
     estimateToCreate: null,
   })),
+  on(HcuiEstimateActions.setEstimateToCreateForCopy, (state, action) => ({
+    ...state,
+    estimateToCreate: action.estimateToCreate,
+  })),
   on(HcuiEstimateActions.createEstimateByOrchestratorFailed, (state, action) => ({
     ...state,
     createEstimateInformation: action.createEstimateInformation,
@@ -95,26 +92,34 @@ const estimatesReducer = createReducer(
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
   })),
-  on(HcuiEstimateActions.setIsOnCopyEstimateTakeoff, (state, action) => ({
+  on(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff, (state, action) => ({
     ...state,
-    isOnCopyEstimateTakeoff: action.isOnCopyEstimateTakeoff,
+    isOnCopyEstimateWithTakeoff: action.isOnCopyEstimateWithTakeoff,
   })),
   on(HcuiEstimateActions.setIsInvalidMcaaToken, (state, action) => ({
     ...state,
     isInvalidMcaaToken: action.invalid,
   })),
-  on(HcuiEstimateActions.copyEstimateTakeoffSuccess, (state) => ({
+  on(HcuiEstimateActions.copyEstimateWithTakeoffSuccess, (state, action) => ({
     ...state,
-    isOnCopyEstimateTakeoff: false,
+    createEstimateInformation: action.createEstimateInformation,
+    allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
+    selectedEstimate: action.createEstimateInformation.estimate,
+    isOnCopyEstimateWithTakeoff: false,
   })),
-  on(HcuiEstimateActions.copyEstimateTakeoffFailed, (state) => ({
+  on(HcuiEstimateActions.copyEstimateWithTakeoffFailure, (state, action) => ({
     ...state,
-    isOnCopyEstimateTakeoff: false,
+    isOnCopyEstimateWithTakeoff: false,
     isInvalidMcaaToken: false,
+    createEstimateInformation: action.createEstimateInformation,
   })),
   on(SharedEstimatesActions.selectEstimate, (state, action) => ({
     ...state,
     isInvalidMcaaToken: false,
+  })),
+  on(SharedEstimatesActions.selectEstimateFailure, (state, action) => ({
+    ...state,
+    isOnCopyEstimateWithTakeoff: false,
   }))
 );
 

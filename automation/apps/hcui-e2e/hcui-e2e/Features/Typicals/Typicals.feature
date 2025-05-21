@@ -55,12 +55,13 @@ Examples:
   | regionIndustry |
   | USPro          |
 
-Scenario:Create Typical assigning quantity to the estimate wbs tag
+Scenario:Create Typical assigning quantity to the estimate wbs tag 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates an estimate with wbs tag and items in full screen 
   When the estimator creates a typical 
   Then created typical should be displayed in audit trail grid
-  And items added to typicals doesn't exist in Audit Trail grid
+  And items added to typicals should not be displayed in Audit Trail grid
+  And items added to typicals exist in estimate items grid
 
 Examples:
   | regionIndustry |
@@ -82,6 +83,7 @@ Scenario:Delete Typicals
   And the estimator creates a typical in an estimate
   When the estimator deletes a typical
   Then deleted typical should not be displayed in audit trail grid
+  And deleted item not exist in estimate items grid
 
 Examples:
   | regionIndustry |
@@ -115,6 +117,7 @@ Scenario:Edit Typicals - Delete all item from items grid
   When the estimator deletes all items from items grid
   Then the count price labor and total should be updated in audit trail grid
   And items should be deleted from edit typical dialog
+  And deleted item not exist in estimate items grid
     
 Examples:
   | regionIndustry |
@@ -229,3 +232,39 @@ Scenario:Change values of typical line items in Summary page
   Examples:
   | regionIndustry |
   | USPro          |
+
+Scenario: Edit estimate items of typicals in Estimate items tab
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical in an estimate
+  When the estimator edits typicals estimate item in Estimate items tab
+  Then the typicals estimate item values should be updated in Typical dialog
+  And the edited typical estimate item values should be updated in Audit trail grid
+  And the typicals estimate item values should be updated in Summary grid
+
+  Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario: Verify adding work breakdown factor for typical items in closeout 
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with library items in an estimate
+  And the estimator adds area breakdown in closeout breakdown factoring page
+  When the estimator edits work breakdown factor in closeout
+  Then area workbreakdown values and the total labor hours in final pricing should be updated
+   
+  Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario: Verify deleting breakdown for typical items in closeout 
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with library items in an estimate
+  And the estimator adds area breakdown in closeout breakdown factoring page
+  When the estimator deletes area breakdown
+  Then area workbreakdown values and the total labor hours in final pricing should be updated after deleting work breakdown
+
+  Examples:
+  | regionIndustry |
+  | USPro          |
+
+

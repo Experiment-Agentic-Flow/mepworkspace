@@ -132,6 +132,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   private isHangerFromCopyPaste = false;
   private previousSystem: string = '';
   private readonly closed$ = new Subject<void>();
+  private resetNumberBoxEvent = new EventEmitter<void>();
 
   //#endregion
 
@@ -197,11 +198,12 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   @ViewChild(RootPathSelectorComponent) roothPath: RootPathSelectorComponent;
-  public ngAfterViewInit(): void {
+  public async ngAfterViewInit(): Promise<void> {
     if (this.roothPath) {
-      this.roothPath.rootPathChanged.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.roothPath.rootPathChanged.pipe(takeUntil(this.closed$)).subscribe(async (value) => {
         if (value === true) {
           this.checkIfUnreferencedFamilies();
+          await this.updateFittingsList();
           this.cd.detectChanges();
         }
       });
@@ -436,6 +438,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.checkBoxConfigs = [];
     this.panelsList = [];
     this.disableApplyBtn = true;
+    this.resetNumberBoxEvent.emit();
+    this.cd.markForCheck();
   }
 
   private async initializeSystem(selectedSystem: any): Promise<void> {
@@ -615,7 +619,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.showAddFittingBtn = false;
   }
 
-  public storageEventListener(event: StorageEvent): void {
+  public async storageEventListener(event: StorageEvent): Promise<void> {
     if (!event) return;
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
@@ -742,6 +746,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.UPDATE_PANEL_TYPE:
         this.isPanelSystem = JSON.parse(event.newValue);
         this.cd.detectChanges();
+        break;
+      case GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings:
+        this.isClearanceCategory = !(
+          this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
+        );
+        if(!this.isClearanceCategory){
+          this.dockedState.isCableTrayClearanceNeeded = false;          
+        }
+        await this.initializeSystemTypeInfo(this.dockedState.selectedSystem);
+        this.cd.markForCheck();
+        localStorage.removeItem(GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings);        
         break;
     }
   }

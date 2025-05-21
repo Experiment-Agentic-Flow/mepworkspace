@@ -1,27 +1,27 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EcuiSharedEstimatesStateService } from './ecui-shared-estimates-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { MockService } from 'ng-mocks';
 
 describe('EcuiSharedEstimatesStateService', () => {
   let service: EcuiSharedEstimatesStateService;
-
   let annotationsFacade: AnnotationsFacade;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
 
   const sharedUserSettingsFacadeStub = <any>{
     saveUserSettings(settings) {},
   };
 
-  const sharedGraphicalTakeoffSettingsStateServiceStub = <any>{
-    userSettings$: of(),
-  };
-
   beforeEach(() => {
+    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: of({} as any),
+    });
+
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
 
@@ -31,8 +31,8 @@ describe('EcuiSharedEstimatesStateService', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedUserSettingsFacade, userFactory: () => sharedUserSettingsFacadeStub },
         {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useFactory: () => sharedGraphicalTakeoffSettingsStateServiceStub,
+          provide: SharedGraphicalTakeoffSettingsFacade,
+          useValue: sharedGraphicalTakeoffSettingsFacade,
         },
       ],
     });

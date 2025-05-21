@@ -10,10 +10,10 @@ import { of, Subject } from 'rxjs';
 import { Annotation, CurrentSelectionResult } from '../../../../models/annotation-settings';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SysqueTabModule } from '../../../../../../../../shared/ui/src/lib/components/sysque-tab';
-import { ConduitSettingsModule } from './conduit-settings';
-import { CableTrayModule } from './cable-tray';
-import { MockModule } from 'ng-mocks';
+import { SysqueTabComponent } from '../../../../../../../../shared/ui/src/lib/components/sysque-tab';
+import { ConduitSettingsComponent } from './conduit-settings';
+import { CableTrayComponent } from './cable-tray';
+import { MockComponent } from 'ng-mocks';
 
 describe('AnnotationSettingsTabComponent', () => {
   let component: AnnotationSettingsTabComponent;
@@ -60,8 +60,8 @@ describe('AnnotationSettingsTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AnnotationSettingsTabComponent],
-      imports: [CommonModule, MockModule(SysqueTabModule), MockModule(ConduitSettingsModule), MockModule(CableTrayModule)],
+      declarations: [AnnotationSettingsTabComponent, MockComponent(SysqueTabComponent), MockComponent(ConduitSettingsComponent), MockComponent(CableTrayComponent)],
+      imports: [CommonModule],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

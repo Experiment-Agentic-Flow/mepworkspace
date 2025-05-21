@@ -12,9 +12,9 @@ import {
   LibraryData as LibraryDataVM,
   AssembliesFacade,
   AssemblyToggleItem,
-  CostLibraryConfig,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -158,9 +158,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     const translocoService = TestBed.inject(TranslocoService);
     const createTypeTextMapsSpy = spyOn(component, 'createTypeTextMaps');
     component.tableComponent = new TableComponent(translocoService);
-    component.addNewAssemblyMember(AssemblyMemberType.Item);
+    component.addNewAssemblyMember();
 
     expect(component.assemblyMembers.length).toBeGreaterThan(0);
+    expect(component.assemblyMembers.last().memberType).toBe(AssemblyMemberType.Item);
     expect(component.memberTypeTextMap.length).toBe(0);
     expect(createTypeTextMapsSpy).toHaveBeenCalled();
 

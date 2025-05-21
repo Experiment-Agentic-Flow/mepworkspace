@@ -348,7 +348,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       }
       if (!string.IsNullOrEmpty(item.Area))
       {
-        _wbsHelper.SetWBSTag(item.Area);
+        _wbsHelper.SetWBSTag(item.Area, item);
       }
     }
 
@@ -372,6 +372,11 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
           break;
 
         case "labor":
+          // Fill the labor field
+          _summaryHelper.UpdateLabor(searchItem.Labor, index, scroll, updateInItemLibrary);
+          break;
+
+        case "NECA":
           // Fill the labor field
           _summaryHelper.UpdateLabor(searchItem.Labor, index, scroll, updateInItemLibrary);
           break;

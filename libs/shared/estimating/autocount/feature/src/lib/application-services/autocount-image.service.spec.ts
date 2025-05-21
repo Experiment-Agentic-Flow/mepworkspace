@@ -73,7 +73,8 @@ describe('AutocountImageService', () => {
         },
       ];
 
-      const patternDataURL = await service.generatePatternDataUrl(searchResult, 'subSearchId:1');
+      const patternDataURL = await service.generatePatternDataUrl(searchResult.subSearches[0]);
+
       expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
       expect(patternDataURL).toBe(undefined);
     });
@@ -137,7 +138,7 @@ describe('AutocountImageService', () => {
         },
       ];
 
-      const patternDataURL = await service.generatePatternDataUrl(searchResult, 'subSearchId:2');
+      const patternDataURL = await service.generatePatternDataUrl(searchResult.subSearches[1]);
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
         [{ width: 30, height: 41, x: 3, y: 4 }],

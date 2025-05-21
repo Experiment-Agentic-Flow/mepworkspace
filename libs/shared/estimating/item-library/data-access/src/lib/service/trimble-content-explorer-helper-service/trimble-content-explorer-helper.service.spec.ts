@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
@@ -82,8 +82,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           laborHours: 30,
           laborType: LaborUnits.TrimbleLabor,
           netPrice: 50,
-          priceOrigin: null,
-          discountOrigin: null,
+          priceOrigin: PriceOrigin.None,
           discountMultiplier: 1,
           laborOrigin: null,
           laborValues: {},
@@ -103,7 +102,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           unitPrice: 50,
           laborHours: 30,
           laborType: LaborUnits.TrimbleLabor,
-          laborValues: { 'NECA Normal': 33 },
+          laborValues: { 'NECA Normal': 3, 'Labor 2': 7.5, 'Labor 3': 9 },
           catalogNumber: '123',
           manufacturerName: 'testManufacturer',
           measureType: ItemMeasureType.Count,
@@ -163,10 +162,9 @@ describe('TrimbleContentExplorerHelperService', () => {
           laborType: LaborUnits.TrimbleLabor,
           netPrice: 75,
           priceOrigin: PriceOrigin.CompanyDefined,
-          discountOrigin: null,
           discountMultiplier: 1.5,
           laborOrigin: LaborOrigin.CompanyDefined,
-          laborValues: { 'NECA Normal': 33, 'Custom Labor': 6 },
+          laborValues: { 'NECA Normal': 3, 'Custom Labor': 6, 'Labor 2': 7.5, 'Labor 3': 9 },
         },
         {
           itemId: '531467',
@@ -183,8 +181,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           laborHours: 30,
           laborType: LaborUnits.TrimbleLabor,
           netPrice: 100,
-          priceOrigin: null,
-          discountOrigin: DiscountOrigin.CompanyDefined,
+          priceOrigin: PriceOrigin.CompanyDiscounted,
           discountMultiplier: 2,
           laborOrigin: null,
           laborValues: { 'NECA Normal': 33 },
@@ -197,16 +194,100 @@ describe('TrimbleContentExplorerHelperService', () => {
     }));
 
     [
-      LaborUnits.Labor2,
-      LaborUnits.Labor3,
       LaborUnits.MCAALabor,
       LaborUnits.NECANormal,
       LaborUnits.NECADifficult,
       LaborUnits.NECAVeryDifficult,
       LaborUnits.UKLabour,
       LaborUnits.CustomLabor,
+      LaborUnits.Labor2,
+      LaborUnits.Labor3,
     ].forEach((testLaborUnit) => {
-      it(`should return contentItems updated correctly with custom properties: without customLabor when laborUnit=${testLaborUnit}`, fakeAsync(async () => {
+      it(`should return contentItems updated correctly with custom properties and calculate labor2 and labor3 base on customLabor: when laborUnit=${testLaborUnit} and customLaborManuallyChanged is true`, fakeAsync(async () => {
+        const contentItems: ContentItem[] = [
+          {
+            itemId: '548730',
+            itemDescription: 'testItem',
+            quantity: 1,
+            unitPrice: 50,
+            laborHours: 30,
+            laborType: LaborUnits.TrimbleLabor,
+            laborValues: { 'NECA Normal': 33 },
+            catalogNumber: '123',
+            manufacturerName: 'testManufacturer',
+            measureType: ItemMeasureType.Count,
+            size: '1',
+            priceQuantity: 1,
+            laborQuantity: 1,
+            catalog: '123',
+          },
+        ];
+        const customLabor = 6;
+        trimbleContentExplorerFacade.extendedData$ = of([
+          {
+            id: '21757',
+            itemProps: {
+              netPrice: 75,
+              customLabor: customLabor,
+            },
+            sourceIdentifier: '548730',
+          },
+        ] as TrimbleContentListItem[]);
+
+        const laborValues = {
+          'NECA Normal': 33,
+          'Custom Labor': 6,
+          'Labor 2': customLabor * 1.25,
+          'Labor 3': customLabor * 1.5,
+        };
+        let laborHours = testLaborUnit === LaborUnits.Labor2 ? customLabor * 1.25 : 30;
+        laborHours = testLaborUnit === LaborUnits.Labor3 ? customLabor * 1.5 : laborHours;
+        const laborOrigin =
+          testLaborUnit === LaborUnits.TrimbleLabor ||
+          testLaborUnit === LaborUnits.Labor2 ||
+          testLaborUnit === LaborUnits.Labor3
+            ? LaborOrigin.CompanyDefined
+            : null;
+        const expectedContentItems: ContentItem[] = [
+          {
+            itemId: '548730',
+            itemDescription: 'testItem',
+            quantity: 1,
+            unitPrice: 50,
+            catalogNumber: '123',
+            manufacturerName: 'testManufacturer',
+            measureType: ItemMeasureType.Count,
+            size: '1',
+            priceQuantity: 1,
+            laborQuantity: 1,
+            catalog: '123',
+            laborHours: laborHours,
+            laborType: testLaborUnit,
+            netPrice: 75,
+            priceOrigin: PriceOrigin.CompanyDefined,
+            discountMultiplier: 1.5,
+            laborOrigin: laborOrigin,
+            laborValues: laborValues,
+          },
+        ];
+
+        const result = await service.updateContentItemsWithCustomProperties(contentItems, testLaborUnit);
+
+        expect(result).toEqual(expectedContentItems);
+      }));
+    });
+
+    [
+      LaborUnits.MCAALabor,
+      LaborUnits.NECANormal,
+      LaborUnits.NECADifficult,
+      LaborUnits.NECAVeryDifficult,
+      LaborUnits.UKLabour,
+      LaborUnits.CustomLabor,
+      LaborUnits.Labor2,
+      LaborUnits.Labor3,
+    ].forEach((testLaborUnit) => {
+      it(`should return contentItems updated correctly with custom properties and not calculate labor2 and labor3 base on customLabor: when laborUnit=${testLaborUnit} and customLaborManuallyChanged is false`, fakeAsync(async () => {
         const contentItems: ContentItem[] = [
           {
             itemId: '548730',
@@ -230,11 +311,15 @@ describe('TrimbleContentExplorerHelperService', () => {
             id: '21757',
             itemProps: {
               netPrice: 75,
-              customLabor: 6,
             },
             sourceIdentifier: '548730',
           },
         ] as TrimbleContentListItem[]);
+
+        const laborValues = {
+          'NECA Normal': 33
+        };
+
         const expectedContentItems: ContentItem[] = [
           {
             itemId: '548730',
@@ -252,10 +337,9 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborType: testLaborUnit,
             netPrice: 75,
             priceOrigin: PriceOrigin.CompanyDefined,
-            discountOrigin: null,
             discountMultiplier: 1.5,
             laborOrigin: null,
-            laborValues: { 'NECA Normal': 33, 'Custom Labor': 6 },
+            laborValues: laborValues,
           },
         ];
 
@@ -310,8 +394,7 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborHours: testValue,
             laborType: LaborUnits.TrimbleLabor,
             netPrice: testValue,
-            priceOrigin: null,
-            discountOrigin: DiscountOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyDiscounted,
             discountMultiplier: 2,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33 },
@@ -370,7 +453,6 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborType: LaborUnits.TrimbleLabor,
             netPrice: 200,
             priceOrigin: PriceOrigin.CompanyDefined,
-            discountOrigin: null,
             discountMultiplier: 1,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33 },
@@ -419,8 +501,7 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborHours: testValue,
             laborType: LaborUnits.TrimbleLabor,
             netPrice: testValue,
-            priceOrigin: null,
-            discountOrigin: null,
+            priceOrigin: PriceOrigin.None,
             discountMultiplier: 1,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33 },
@@ -433,7 +514,7 @@ describe('TrimbleContentExplorerHelperService', () => {
       }));
     });
 
-    it('should reject the Promise if extended data didn\'t load successfully', fakeAsync(async () => {
+    it("should reject the Promise if extended data didn't load successfully", fakeAsync(async () => {
       const contentItems: ContentItem[] = [
         {
           itemId: '548730',
@@ -456,7 +537,9 @@ describe('TrimbleContentExplorerHelperService', () => {
 
       trimbleContentExplorerFacade.extendedData$ = of([]);
 
-      await expect(service.updateContentItemsWithCustomProperties(contentItems, LaborUnits.TrimbleLabor)).rejects.toEqual(undefined);
+      await expect(
+        service.updateContentItemsWithCustomProperties(contentItems, LaborUnits.TrimbleLabor)
+      ).rejects.toEqual(undefined);
     }));
   });
 
@@ -497,6 +580,7 @@ describe('TrimbleContentExplorerHelperService', () => {
     }));
 
     it('should update laborHours from customLabor of the extendedDiscoveryItem if laborUnit is LaborUnits.TrimbleLabor', fakeAsync(() => {
+      discoveryItem.laborValues = {};
       const trimbleContentListItem: TrimbleContentListItem = {
         id: '87269',
         listId: '5423972',
@@ -507,7 +591,7 @@ describe('TrimbleContentExplorerHelperService', () => {
         sourceIdentifier: '548730',
       } as TrimbleContentListItem;
 
-      const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+      const extendedDiscoveryItem = {
         id: '548730',
         itemDescription: 'testItem',
         laborHours: 10,
@@ -519,7 +603,8 @@ describe('TrimbleContentExplorerHelperService', () => {
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: true,
         discountMultiplierManuallyChanged: false,
-      } as ExtendedDiscoveryItem;
+        laborValues: { 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5, 'Custom Labor': 10 },
+      };
       trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
       trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
@@ -532,7 +617,7 @@ describe('TrimbleContentExplorerHelperService', () => {
       expect(result).toEqual([extendedDiscoveryItem]);
     }));
 
-    it('should not update laborHours from customLabor of the extendedDiscoveryItem if laborUnit is different than LaborUnits.TrimbleLabor', fakeAsync(() => {
+    it('should update laborHours from customLabor * 1.25 if laborUnit is LaborUnits.Labor2', fakeAsync(() => {
       const trimbleContentListItem: TrimbleContentListItem = {
         id: '87269',
         listId: '5423972',
@@ -543,7 +628,82 @@ describe('TrimbleContentExplorerHelperService', () => {
         sourceIdentifier: '548730',
       } as TrimbleContentListItem;
 
-      const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+      const extendedDiscoveryItem = {
+        id: '548730',
+        itemDescription: 'testItem',
+        laborHours: 12.5,
+        unitPrice: 90,
+        discountMultiplier: 1.8,
+        netPrice: 90,
+        customLabor: 10,
+        extendedDataId: '87269',
+        customLaborManuallyChanged: true,
+        netPriceManuallyChanged: true,
+        discountMultiplierManuallyChanged: false,
+        laborValues: { 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5, 'Custom Labor': 10 },
+      };
+      trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
+      trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
+      discoveryItem.laborValues = {};
+      let result;
+      service
+        .updateDiscoveryItemsWithCustomProperties([discoveryItem], LaborUnits.Labor2)
+        .then((res) => (result = res));
+      tick(100);
+
+      expect(result).toEqual([extendedDiscoveryItem]);
+    }));
+
+    it('should update laborHours from customLabor * 1.5 if laborUnit is LaborUnits.Labor3', fakeAsync(() => {
+      const trimbleContentListItem: TrimbleContentListItem = {
+        id: '87269',
+        listId: '5423972',
+        itemProps: {
+          netPrice: 90,
+          customLabor: 10,
+        } as TrimbleContentProps,
+        sourceIdentifier: '548730',
+      } as TrimbleContentListItem;
+
+      const extendedDiscoveryItem = {
+        id: '548730',
+        itemDescription: 'testItem',
+        laborHours: 15,
+        unitPrice: 90,
+        discountMultiplier: 1.8,
+        netPrice: 90,
+        customLabor: 10,
+        extendedDataId: '87269',
+        customLaborManuallyChanged: true,
+        netPriceManuallyChanged: true,
+        discountMultiplierManuallyChanged: false,
+        laborValues: { 'Custom Labor': 10, 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5 },
+      };
+      trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
+      trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
+
+      let result;
+      discoveryItem.laborValues = {};
+      service
+        .updateDiscoveryItemsWithCustomProperties([discoveryItem], LaborUnits.Labor3)
+        .then((res) => (result = res));
+      tick(100);
+
+      expect(result).toEqual([extendedDiscoveryItem]);
+    }));
+
+    it('should not update laborHours from customLabor of the extendedDiscoveryItem if laborUnit is different than LaborUnits.Labor2 and LaborUnits.Labor3', fakeAsync(() => {
+      const trimbleContentListItem: TrimbleContentListItem = {
+        id: '87269',
+        listId: '5423972',
+        itemProps: {
+          netPrice: 90,
+          customLabor: 10,
+        } as TrimbleContentProps,
+        sourceIdentifier: '548730',
+      } as TrimbleContentListItem;
+
+      const extendedDiscoveryItem = {
         id: '548730',
         itemDescription: 'testItem',
         laborHours: 30,
@@ -555,7 +715,8 @@ describe('TrimbleContentExplorerHelperService', () => {
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: true,
         discountMultiplierManuallyChanged: false,
-      } as ExtendedDiscoveryItem;
+        laborValues: { 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5, 'Custom Labor': 10 },
+      };
       trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
       trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
@@ -571,7 +732,7 @@ describe('TrimbleContentExplorerHelperService', () => {
 
   describe('extendDiscoveryItemsWithCustomProperties', () => {
     it('should return ExtendedDiscoveryItem with default values if no extended data exist and needRefreshData is false', fakeAsync(() => {
-      const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+      const extendedDiscoveryItem = {
         id: '548730',
         itemDescription: 'testItem',
         laborHours: 30,
@@ -583,7 +744,8 @@ describe('TrimbleContentExplorerHelperService', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-      } as ExtendedDiscoveryItem;
+        laborValues: { 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5, 'Custom Labor': 10 },
+      };
       trimbleContentExplorerFacade.extendedData$ = of([]);
 
       let result;
@@ -594,7 +756,7 @@ describe('TrimbleContentExplorerHelperService', () => {
     }));
 
     it('should return ExtendedDiscoveryItem with default values if no extended data exist and needRefreshData is true', fakeAsync(() => {
-      const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+      const extendedDiscoveryItem = {
         id: '548730',
         itemDescription: 'testItem',
         laborHours: 30,
@@ -606,7 +768,8 @@ describe('TrimbleContentExplorerHelperService', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-      } as ExtendedDiscoveryItem;
+        laborValues: { 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5, 'Custom Labor': 10 },
+      };
       trimbleContentExplorerFacade.extendedData$ = of([]);
       jest.spyOn(trimbleContentExplorerFacade, 'getExtendedData').mockImplementation(() => EMPTY);
 
@@ -621,9 +784,9 @@ describe('TrimbleContentExplorerHelperService', () => {
     it('should throw an error if extended data has not been successfully loaded', () => {
       trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(false);
 
-      expect(
-        service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false)
-      ).rejects.toThrowError('Unable to load extended data');
+      expect(service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false)).rejects.toThrowError(
+        'Unable to load extended data'
+      );
     });
 
     [null, undefined].forEach((laborHours) => {
@@ -635,7 +798,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           unitPrice: 12,
         } as DiscoveryItem;
 
-        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+        const extendedDiscoveryItem = {
           id: '548730',
           itemDescription: 'testItem',
           laborHours: laborHours,
@@ -647,7 +810,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: false,
           discountMultiplierManuallyChanged: false,
-        } as ExtendedDiscoveryItem;
+        };
 
         let result;
         service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false).then((res) => (result = res));
@@ -667,7 +830,7 @@ describe('TrimbleContentExplorerHelperService', () => {
         sourceIdentifier: '548730',
       } as TrimbleContentListItem;
 
-      const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+      const extendedDiscoveryItem = {
         id: '548730',
         itemDescription: 'testItem',
         laborHours: 30,
@@ -679,7 +842,8 @@ describe('TrimbleContentExplorerHelperService', () => {
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-      } as ExtendedDiscoveryItem;
+        laborValues: { 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5, 'Custom Labor': 10 },
+      };
       trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
       trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
@@ -701,7 +865,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           sourceIdentifier: '548730',
         } as TrimbleContentListItem;
 
-        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+        const extendedDiscoveryItem = {
           id: '548730',
           itemDescription: 'testItem',
           laborHours: 30,
@@ -713,7 +877,8 @@ describe('TrimbleContentExplorerHelperService', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: true,
           discountMultiplierManuallyChanged: false,
-        } as ExtendedDiscoveryItem;
+          laborValues: { 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5, 'Custom Labor': 10 },
+        };
         trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
@@ -730,6 +895,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           itemDescription: 'testItem',
           laborHours: 30,
           unitPrice: null,
+          laborValues: {},
         } as DiscoveryItem;
 
         const trimbleContentListItem: TrimbleContentListItem = {
@@ -742,7 +908,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           sourceIdentifier: '548730',
         } as TrimbleContentListItem;
 
-        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+        const extendedDiscoveryItem = {
           id: '548730',
           itemDescription: 'testItem',
           laborHours: 30,
@@ -754,7 +920,8 @@ describe('TrimbleContentExplorerHelperService', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: true,
           discountMultiplierManuallyChanged: false,
-        } as ExtendedDiscoveryItem;
+          laborValues: {},
+        };
         trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
@@ -777,7 +944,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           sourceIdentifier: '548730',
         } as TrimbleContentListItem;
 
-        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+        const extendedDiscoveryItem = {
           id: '548730',
           itemDescription: 'testItem',
           laborHours: 30,
@@ -789,7 +956,8 @@ describe('TrimbleContentExplorerHelperService', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: false,
           discountMultiplierManuallyChanged: true,
-        } as ExtendedDiscoveryItem;
+          laborValues: { 'Labor 2': 10 * 1.25, 'Labor 3': 10 * 1.5, 'Custom Labor': 10 },
+        };
         trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
@@ -806,6 +974,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           itemDescription: 'testItem',
           laborHours: 30,
           unitPrice: null,
+          laborValues: {},
         } as DiscoveryItem;
 
         const trimbleContentListItem: TrimbleContentListItem = {
@@ -817,7 +986,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           sourceIdentifier: '548730',
         } as TrimbleContentListItem;
 
-        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+        const extendedDiscoveryItem = {
           id: '548730',
           itemDescription: 'testItem',
           laborHours: 30,
@@ -829,7 +998,8 @@ describe('TrimbleContentExplorerHelperService', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: false,
           discountMultiplierManuallyChanged: true,
-        } as ExtendedDiscoveryItem;
+          laborValues: {},
+        };
         trimbleContentExplorerFacade.extendedData$ = of([trimbleContentListItem]);
         trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 

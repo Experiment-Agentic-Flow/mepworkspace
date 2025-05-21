@@ -10,6 +10,9 @@ describe('PreviousDrawingsGridConfig', () => {
     blank1: {
       dataField: 'blank1',
     },
+    numberText: {
+      dataField: 'numberText',
+    },
     name: {
       dataField: 'name',
     },
@@ -57,6 +60,7 @@ describe('PreviousDrawingsGridConfig', () => {
     const dataFields = [
       'highlighter',
       'blank1',
+      'numberText',
       'name',
       'versionText',
       'blank2',

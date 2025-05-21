@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
   AddEstimateItemFromTakeoffCalculator,
   AnnotationsChange,
@@ -21,7 +21,7 @@ import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { Pass } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -40,34 +40,32 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   @Input() isIsometric = false;
   @Input() showAddersElevation = false;
   @Input('selectedEstimateItem')
-  set set_selectedEstimateItem(value: EstimateItem) {
+  set set_selectedEstimateItem(value: EstimateItemModel) {
     this.setSelectedEstimateItem(value);
   }
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
-  @Output() isInvalidLink = new EventEmitter<boolean>();
+  @Output() isInvalidLink = new EventEmitter<{ value: number, unit: string, annotationUnitTypeName: string }>();
   @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
 
-  selectedEstimateItem: EstimateItem;
+  selectedEstimateItem: EstimateItemModel;
 
   private readonly unsubscribe$ = new Subject<void>();
 
   showInputConsoleMessages = true;
 
-  estimate: Estimate;
   showItemPicker = true;
   disableItemPicker = false;
 
   variableKey = 'variable';
   showAddItemScreen: boolean;
   parentTabId: string;
-  estimateItemsList: EstimateItem[];
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
   estimateItemAddInProgress = false;
   selectedAnnotationGroup: AnnotationGroup;
   keepAnnotationSelected: boolean;
 
   public itemCalculatorHeaderPrefix = '';
-  public passesByNumber: { [passNumberAsString: string]: Pass };
+  public passesByNumber: { [passNumberAsString: string]: PassModel };
 
   @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
@@ -80,9 +78,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     private multiWindowService: MultiWindowService
   ) {}
 
-  setSelectedEstimateItem(value: EstimateItem) {
-    this.selectedEstimateItem = value;
-    this.passesByNumber = value ? value.passesByNumber : {};
+  setSelectedEstimateItem(estimateItem : EstimateItemModel) {
+    this.selectedEstimateItem = estimateItem;
+    this.passesByNumber = estimateItem ? estimateItem.passesByNumber : {};
   }
 
   ngOnInit() {
@@ -103,19 +101,16 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     });
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
-      if (value.event === 'estimateItemSelected') {
+      if (value.event === 'selectedItem') {
+        // we only seem to care about setting up the parentTab based on the estimateId, regardless of what the current item selection is
+        const selectedItemData: { estimateId: string, type: string, item: object} = value.data;
         this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
 
-        if (this.estimateHasChildWindow(value.data?.estimateId)) {
-          this.setParentTabId(value.data?.estimateId);
-        }
-      }
-      if (value.event === 'emptyItemSelected') {
-        this.keepAnnotationSelected = false;
-        this.onEmptyEstimateItemSelected(value);
-      }
-      if (value.event === 'estimateItemAddedSuccessfully') {
+        if (this.estimateHasChildWindow(selectedItemData.estimateId)) {
+          this.setParentTabId(selectedItemData.estimateId);
+        }       
+      } else if (value.event === 'estimateItemAddedSuccessfully') {
         if (this.estimateItemAddInProgress && this.selectedAnnotationGroup) {
           this.keepAnnotationSelected = true;
           this.selectAnnotationAndValue();
@@ -123,11 +118,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
         this.estimateItemAddInProgress = false;
       }
     });
-
-    let isEmptyEstimateItemSelected = JSON.parse(localStorage.getItem('emptyItemSelected'));
-    if (isEmptyEstimateItemSelected) {
-      this.onEmptyEstimateItemSelected();
-    }
 
     if (this.takeoffCalculatorService) {
       this.takeoffCalculatorService.changes$.subscribe((change) => {
@@ -165,10 +155,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.RemovePass, results);
   }
 
-  onUpdatePass(results: TakeoffCalculatorResult) {
-    this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.UpdatePass);
+  onUpdateQuantity(results: TakeoffCalculatorResult) {
+    this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.Update);
 
-    this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.UpdatePass, results);
+    this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.Update, results);
   }
 
   onShowPassReview(pass: { passNumber: number; type: string }) {
@@ -218,11 +208,22 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
+  hideModalBackdrop() {
+    const modalBackdrops = document.getElementsByClassName('modal-backdrop show');
+    if (modalBackdrops && modalBackdrops.length > 0) {
+      for (let i = 0; i < modalBackdrops.length; i++) {
+        if (modalBackdrops && modalBackdrops.item) {
+          modalBackdrops.item(i).remove();
+        }
+      }
+    }
+  }
+
   showAddItemPopup() {
     if (this.estimateAddItemPopup) {
       this.showAddItemScreen = true;
-
       this.estimateAddItemPopup.show();
+      this.hideModalBackdrop();
     }
   }
 
@@ -239,7 +240,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
         addEstimateTakeoffItems[0].id,
         addEstimateTakeoffItems[0].costCenterId
       );
-      this.estimateItemAddInProgress = true;
 
       if (!this.parentTabId) {
         const estimate = JSON.parse(localStorage.getItem('estimate'));
@@ -250,35 +250,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
-  // TODO: DineshDanDiscuss
-  // addEstimateItem(isLinked: boolean) {
-  //   this.keepAnnotationSelected = isLinked;
-  //   if (this.showItemPicker && isLinked) {
-  //     this.showItemPicker = false;
-  //     this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { costLibraryItemId: this.addEstimateTakeoffItem.id, costLibraryId: this.addEstimateTakeoffItem.costLibraryId, costCenterId: this.addEstimateTakeoffItem.costCenterId });
-  //     this.estimateItemAddInProgress = true;
-  //   }
-  // }
-
-  onEmptyEstimateItemSelected(value?: Message) {
-    this.selectedEstimateItem = undefined;
-
-    if (value) {
-      this.estimate = value.data;
-      this.parentTabId = value.senderId;
-
-      if (this.estimateHasChildWindow(this.estimate?.id)) {
-        this.setParentTabId(this.estimate?.id);
-      }
-    } else {
-      // TODO: Fix - you canot just pass around a whole estimate as JSON!
-      this.estimate = JSON.parse(localStorage.getItem('estimate'));
-      this.parentTabId = localStorage.getItem(this.estimate.id + '-parentTabId');
-    }
-  }
-
-  setInvalidLink(isInvalid: boolean) {
-    this.isInvalidLink.emit(isInvalid);
+  setInvalidLink(result: { value: number, unit: string, annotationUnitTypeName: string }) {
+    this.isInvalidLink.emit(result);
   }
 
   selectAnnotationAndValue() {

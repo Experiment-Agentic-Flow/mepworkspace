@@ -99,7 +99,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.duplicateAssembly.type: {
+    case EstimateTakeoffActions.duplicateEstimateLineItems.type: {
       state = {
         ...state,
         isDuplicatedSuccessfully: false,
@@ -107,26 +107,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.duplicateAssemblySuccess.type: {
-      state = {
-        ...state,
-        selectedEstimateLineItem: undefined,
-        isDuplicatedSuccessfully: true,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.duplicateEstimateLineItems.type:
-    case EstimateTakeoffActions.duplicateEstimateLineItem.type: {
-      state = {
-        ...state,
-        isDuplicatedSuccessfully: false,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type:
-    case EstimateTakeoffActions.duplicateEstimateLineItemSuccess.type: {
+    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
@@ -290,6 +271,16 @@ export function estimatesTakeoffReducer(
       if (index > -1) {
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
         auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+      }
+      else{
+        //Check if part of a typical
+        auditTrailExpandedDetails.forEach((item) => {
+          if (item.lineItems.some((lineItem) => lineItem.id === action.lineItemId)) {
+            const index = auditTrailExpandedDetails.findIndex((row) => row.lineItemId === item.lineItemId);
+            const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
+            auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+          }
+        });
       }
       state = {
         ...state,
