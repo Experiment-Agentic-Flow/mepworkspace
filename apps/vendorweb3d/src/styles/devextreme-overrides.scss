@@ -26,13 +26,13 @@
   margin-bottom: 16px;
 }
 
-.dx-row.dx-freespace-row {
+.dx-row.dx-freespace-row { 
   display: none !important;
 }
 
 .dx-header-filter-menu {
   .dx-popup-content {
-    padding: 20px 20px 0 20px !important;
+    padding: 20px 20px 0 20px !important;  
 
     .dx-list-item {
       padding: 9px 0 8px !important;
@@ -104,10 +104,15 @@
 .dx-datagrid {
   color: $trimble_gray;
 
+  .dx-template-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
   tr.dx-header-row td {
     background: $white !important;
-
-    span.dx-header-filter-empty
+    
+    span.dx-header-filter-empty 
     {
       color: $primary-prog-grey6 !important;
     }
@@ -504,7 +509,7 @@
 
 .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
   background-color: $buildable-content-primary !important;
-    &::before {
+  &::before { 
     color: $primaty-prog-white !important;
   }
 }
