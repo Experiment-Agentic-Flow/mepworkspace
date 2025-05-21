@@ -594,11 +594,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   public onItemRowClicked(itemRow: ItemRow) {
-    const id = ItemsContainerComponent.generateElementId(itemRow);     
-    const element = document.getElementById(id);
-    if (element)
-      element.focus();
-
     this.itemRows.forEach((ir) => ir.focused = false);
     itemRow.focused = true;
 
