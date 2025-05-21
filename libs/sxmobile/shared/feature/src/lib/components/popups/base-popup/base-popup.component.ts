@@ -19,9 +19,21 @@ export class BasePopupComponent {
   }
 
   onOutsideClick(event: MouseEvent): boolean {
-    // exceptionElement - Close button in the toast message
-    const exceptionElement = document.querySelector('.sx-mobile-custom-toast .dx-toast-custom');
+    // Return false if any spinner is visible
+    const spinnerElements = document.querySelectorAll('.mep-spinner-background');
+    const spinnerVisible = Array.from(spinnerElements).some(
+      el => window.getComputedStyle(el as HTMLElement).display !== 'none'
+    );
+    if (spinnerVisible) {
+      return false;
+    }
 
-    return exceptionElement ? !exceptionElement.contains(event.target as Node) : true;
+    // Return false if exception element contains the event target
+    const exceptionElement = document.querySelector('.sx-mobile-custom-toast .dx-toast-custom');
+    if (exceptionElement && exceptionElement.contains(event.target as Node)) {
+      return false;
+    }
+
+    return true;
   }
 }
