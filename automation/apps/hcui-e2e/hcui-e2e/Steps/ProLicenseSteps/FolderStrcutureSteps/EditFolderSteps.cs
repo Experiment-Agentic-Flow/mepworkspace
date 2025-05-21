@@ -6,6 +6,8 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using System.Collections.Generic;
 using System.IO;
+using TechTalk.SpecFlow;
+using Newtonsoft.Json;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
 {
