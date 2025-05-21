@@ -100,7 +100,6 @@
       "message": "Êtes-vous sûr de vouloir annuler les modifications apportées au {{templateName}} modèle? Cela ne peut pas être annulé.",
       "cancel": "Annuler",
       "discard": "Annuler les modifications"
-
   },
     "saveAs": {
       "copy": "Copie",
@@ -115,10 +114,8 @@
     "successMessage": "Les modifications ont été enregistrées dans le modèle {{templateName}}",
     "failMessage": "Échec de l'enregistrement"
     },
-
     "validations": {
       "modelNameRequiredMessage": "Le nom du modèle est requis"
     },
     "modelSelectionDisabledFileTooltip": "e fichier doit être converti au format TrimBIM avant de pouvoir être ajouté à un travail. Pour vérifier l'état ou initier la conversion, ouvrez ce fichier dans Trimble Connect ou dans le Gestionnaire de documents de LiveCount."
   }
-
