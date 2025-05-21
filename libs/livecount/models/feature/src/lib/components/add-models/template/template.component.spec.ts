@@ -382,7 +382,7 @@ describe('TemplateComponent', () => {
     ];
     const toiBuilderProperties = ['Assembly Code,Identity Data'];
     const templateId = '12345';
-
+    
     beforeEach(() => {
       createComponent();
       component.selectedTemplate = { name: saveTemplateName, id: templateId } as Template;
@@ -390,15 +390,15 @@ describe('TemplateComponent', () => {
     });
 
     describe('when update is successful', () => {
-      const updatedTemplate = {
-        name: saveTemplateName,
+      const updatedTemplate = { 
+        name: saveTemplateName, 
         id: templateId,
         itemTypes: selectedItemTypes,
         modelProperties: selectedModelProperties,
         quantityMappings: quantityFieldMappings,
         groupProperties: toiBuilderProperties
       } as Template;
-
+      
       beforeEach(() => {
         modelsFacade.templateUpdateResponse$ = of({
           isSuccess: true,
@@ -442,7 +442,7 @@ describe('TemplateComponent', () => {
 
       it('should not set the template as selected', async () => {
         jest.clearAllMocks();
-
+        
         await component['updateTemplate']();
 
         expect(addModelDialogService.setSelectedTemplate).not.toHaveBeenCalled();
@@ -465,7 +465,7 @@ describe('TemplateComponent', () => {
     it('should show dialog with correct configuration', async () => {
       mepDialogServiceSpy.mockReturnValue({ afterClosed$: of(true) });
       modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template });
-
+      
       const translatedTitle = 'Delete Template';
       const translatedMessage = 'Are you sure you want to delete Template1?';
       const translatedDeleteButton = 'Delete';
@@ -559,7 +559,7 @@ describe('TemplateComponent', () => {
       expect(deleteTemplateSpy).toHaveBeenCalledWith(template);
     });
   });
-
+  
   describe('templateEdited', () => {
     it('should update editedTemplate on templateEdited$ change', () => {
       createComponent();

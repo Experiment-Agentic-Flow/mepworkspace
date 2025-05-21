@@ -387,15 +387,15 @@ describe('AddModelDialogService', () => {
             { id: 'bottomSurfaceArea' as keyof typeof MappingQuantities, name: 'BottomSurfaceArea' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
         ];
         const toiBuilderProperties = ['Assembly Code,Identity Data'];
-
+  
         // Act
         service.setSelectedItemTypes(selectedItemTypes);
         service.setSelectedProperties(selectedModelProperties);
         service.setSelectedQuantityFieldMappings(quantityFieldMappings);
         service.setSelectedToiBuilderProperties(toiBuilderProperties);
-
+        
         const result = service.getCurrentSelectedData();
-
+  
         // Assert
         expect(result).toEqual({
           selectedItemTypes: ['wall'],
