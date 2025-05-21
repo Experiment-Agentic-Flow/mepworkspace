@@ -6,7 +6,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { SharedDrawingsUiModule, DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
+import { SharedDrawingsUiModule, DrawingFullNamePipe, DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -132,6 +132,7 @@ export const drawingRoutes: Route[] = [
     SharedUserInterfaceMepSnackbarModule,
     ScaleSelectComponent,
     DrawingFullNamePipe,
+    DrawingFullNameCellTemplateComponent,
   ],
   declarations: [
     AddDrawingsComponent,
