@@ -1,3 +1,4 @@
+import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MappingQuantities } from '../../../feature/src/lib/assets/default-data/mapping-quantities';
 
 export interface AddModelDetails {
@@ -20,8 +21,15 @@ export interface AddModelDetails {
 export interface PropertyInfo {
   id: string;
   name: string;
-  setName: string;
-  type: string;
+  setName?: string;
+  type?: PropertyType;
+  isHidden?: boolean;
+  modelName?: string;
+}
+
+export interface ActivePropertiesInfo {
+  jobModelId: string;
+  activeProperties: PsetDefinition[];
 }
 export interface SelectedQuantityFieldMapping {
   id: keyof typeof MappingQuantities;
@@ -60,4 +68,19 @@ export enum AdditionalPsets {
   ReferenceObject = 'Reference Object',
   PresentationLayers = 'Presentation Layers',
   Product = 'Product',
+}
+
+export enum PropertyType {
+  LengthMeasure = 0,
+  AreaMeasure = 1,
+  VolumeMeasure = 2,
+  MassMeasure = 3,
+  AngleMeasure = 4,
+  StringValue = 5,
+  IntValue = 6,
+  DoubleValue = 7,
+  DateTime = 8,
+  Logical = 9,
+  Boolean = 10,
+  Number = 11 
 }

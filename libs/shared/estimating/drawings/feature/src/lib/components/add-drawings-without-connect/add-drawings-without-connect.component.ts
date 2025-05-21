@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-add-drawings-without-connect',
@@ -26,9 +26,9 @@ export class AddDrawingsWithoutConnectComponent {
 
   constructor(
     private readonly drawingsFacade: DrawingsFacade,
-    private readonly stateService: StateService
+    private estimatesApi: EstimatesApi
   ) {
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.selectedEstimateId = selectedEstimate.id;
     });

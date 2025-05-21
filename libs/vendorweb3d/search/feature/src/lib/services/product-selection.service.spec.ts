@@ -177,4 +177,35 @@ describe('ProductSelectionService', () => {
     expect(service.selectedProductsPerPage[pageNumber].has(3)).toBe(false);
     expect(service.selectedProductsPerPage[pageNumber].has(4)).toBe(true);
   });
+
+  it('isSelected should return true if the product is selected on the given page', () => {
+    const productId = 1;
+    const pageNumber = 2;
+
+    service.addToSelectedProductsPerPage(productId, pageNumber);
+
+    const result = service.isSelected(productId, pageNumber);
+
+    expect(result).toBe(true);
+  });
+
+  it('isSelected should return false if the product is not selected on the given page', () => {
+    const productId = 1;
+    const pageNumber = 2;
+
+    service.removeFromSelectedProductsPerPage(productId, pageNumber);
+
+    const result = service.isSelected(productId, pageNumber);
+
+    expect(result).toBe(false);
+  });
+
+  it('isSelected should return false if the page does not exist', () => {
+    const productId = 1;
+    const pageNumber = 999;
+
+    const result = service.isSelected(productId, pageNumber);
+
+    expect(result).toBe(false);
+  });
 });

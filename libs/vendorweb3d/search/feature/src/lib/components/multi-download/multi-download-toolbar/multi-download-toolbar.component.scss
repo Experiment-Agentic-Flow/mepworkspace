@@ -1,7 +1,8 @@
-@import 'trimbleThemes/theme.scss';
-@import 'ferguson-colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 
 .dropdown-boxes-container {
+  position: relative;
   display: flex;
   gap: 8px;
 }

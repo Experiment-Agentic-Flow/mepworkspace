@@ -36,7 +36,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
     private By _byCheckedDrawing = By.CssSelector("[aria-colindex=\"1\"] [aria-checked=\"true\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
-    private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
+    private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"6\"] .dx-texteditor-input");
     private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
     private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
@@ -56,8 +56,8 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-field=\"status\"]");
-    private By _byPreviousDrawingVersion = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
-    private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"3\"] .dx-texteditor-input");
+    private By _byPreviousDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
+    private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
     private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
     private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
@@ -74,7 +74,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byValidationErrorMessage = By.Id("dxInvalidMessage");
     private By _byVersionDrawingsContainer = By.Id("versionDrawingsContainer");
     private By _byVersionDrawingsMenuButton = By.Id("versionDrawingsMenuButton");
-    private By _byVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
+    private By _byVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
 
     #endregion By Locators
 
@@ -223,7 +223,17 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextNoDrawingsMessage() => ActionsHelper.ReturnText(_byNoDrawingsMessage);
 
-    public string ReturnTextStatusComboBox() => ActionsHelper.ReturnText(_byNonActivatedStatusComboBox);
+    public string ReturnTextStatusComboBox()
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byNonActivatedStatusComboBox);
+      }
+      catch (System.Exception)
+      {
+        return ActionsHelper.ReturnText(_byNonActivatedStatusComboBox);
+      }
+    }
 
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
 

@@ -1,10 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
-
+import { FiltersService } from './filters.service';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
-import { AdViewModel } from 'apps/analytics-portal/src/app/models/ad-view-model';
+import { StateService } from './state.service';
+import { MockStateService } from '../../testing/mocks/mock-state.service';
+import { AdViewModel } from '../models/ad-view-model';
 import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { ResponseModel } from '../models/responses/response-model';
@@ -45,7 +44,7 @@ describe('AlertsService', () => {
   it('should make the correct get call when get alerts is called', fakeAsync(() => {
     const response = new ResponseModel<AdViewModel[]>();
     response.data = [new AdViewModel()];
-    const getSpy = spyOn(http, 'get').and.returnValue(of(response));
+    const getSpy = jest.spyOn(http, 'get').mockReturnValue(of(response));
     service.getAds();
 
     expect(getSpy).toHaveBeenCalled();
@@ -54,7 +53,7 @@ describe('AlertsService', () => {
   it('should make the correct get call when get search is called', fakeAsync(() => {
     const response = new ResponseModel<SearchFiltersViewModel[]>();
     response.data = [new SearchFiltersViewModel()];
-    const getSpy = spyOn(http, 'get').and.returnValue(of(response));
+    const getSpy = jest.spyOn(http, 'get').mockReturnValue(of(response));
     service.getSearch();
 
     expect(getSpy).toHaveBeenCalled();
@@ -63,7 +62,7 @@ describe('AlertsService', () => {
   it('should make the correct get call when get regions is called', fakeAsync(() => {
     const response = new ResponseModel<RegionalFiltersViewModel[]>();
     response.data = [new RegionalFiltersViewModel()];
-    const getSpy = spyOn(http, 'get').and.returnValue(of(response));
+    const getSpy = jest.spyOn(http, 'get').mockReturnValue(of(response));
     service.getRegions();
 
     expect(getSpy).toHaveBeenCalled();

@@ -8,7 +8,10 @@
                     *ngIf="!inGroudProperties.opts.showSoilResistivityDropDown"
                     style="width: 240px; padding: 0px;">
                     <div class="label-container">
-                        <label class="label-text-normal" style="white-space: pre-wrap;">{{t('cable.details.soilThermalRes')}}</label>
+                        <label class="correction-factor-label-text" style="white-space: pre-wrap;">{{t('cable.details.soilThermalRes')}}</label>
+                    </div>
+                    <div class="details-section-dropdown-header-container">
+                        <label class="details-section-dropdown-header-label-text">{{t('cable.details.soilThermalResMeasure')}}</label>
                     </div>
                     <div class="input-container medium"
                         [ngClass]="{
@@ -47,7 +50,10 @@
                 <!---->
                 <div class="dropdown-container" style="width: 240px;"
                     *ngIf="inGroudProperties.opts.showSoilResistivityDropDown">
-                    <label class="cable-label-text" style="white-space: pre-wrap;">{{t('cable.details.soilThermalRes')}} </label>
+                    <label class="correction-factor-label-text" style="white-space: pre-wrap;">{{t('cable.details.soilThermalRes')}} </label>
+                    <div class="details-section-dropdown-header-container">
+                        <label class="details-section-dropdown-header-label-text">{{t('cable.details.soilThermalResMeasure')}}</label>
+                    </div>
                     <div class="dropdown-input-container" style="width: 224px; height: 16px;">
                         <mat-select id="strdropdown" class="dropdown-input-text dropdown-icon-16"
                             [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
@@ -61,8 +67,7 @@
                     </div>
                 </div>
                 <!---->
-                <div class="modus-text-input correction-factor-label-inputtext-container"
-                    style="width: 240px; line-height: 34px; padding: 0px;">
+                <div class="modus-text-input correction-factor-label-inputtext-container override-container">
                     <div class="label-container">
                         <label class="label-text-normal" style="width: 184px;">Cs</label>
                         <div class="correction-factor-override-button-container">

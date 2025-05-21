@@ -177,7 +177,28 @@ export const initialState: SxmobileProjectsState = {
     manufacturer: [],
     itemType: [],
   },
-  filterState: initialFilterState,
+  filterState: [
+    {
+      type: null,
+      shouldUpdate: null,
+    },
+    {
+      type: null,
+      shouldUpdate: null,
+    },
+    {
+      type: null,
+      shouldUpdate: null,
+    },
+    {
+      type: null,
+      shouldUpdate: null,
+    },
+    {
+      type: null,
+      shouldUpdate: null,
+    }
+  ],
   activeMainRoute: null,
 };
 
@@ -229,7 +250,28 @@ const emptyStateCopy = {
     manufacturer: [],
     itemType: [],
   },
-  filterState: Object.keys(FilterType).map(() => ({ ...defaultFilterStateItem })),
+  filterState: [
+    {
+      type: null,
+      shouldUpdate: null,
+    },
+    {
+      type: null,
+      shouldUpdate: null,
+    },
+    {
+      type: null,
+      shouldUpdate: null,
+    },
+    {
+      type: null,
+      shouldUpdate: null,
+    },
+    {
+      type: null,
+      shouldUpdate: null,
+    }
+  ],
   activeMainRoute: null,
 };
 

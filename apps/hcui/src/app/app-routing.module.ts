@@ -31,16 +31,17 @@ import {
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { AssemblyCategory, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   canActivateAssemblyBuilder,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
-  DrawingsResolver,
   TakeoffOptionsComponent,
   drawingRoutes,
+  drawingsResolver,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
@@ -252,6 +253,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
+      AllEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
@@ -574,7 +576,7 @@ const appRoutes: Routes = [
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
       canActivateWithSelectedEstimate,
     ],
-    resolve: [DrawingsResolver],
+    resolve: [drawingsResolver],
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },

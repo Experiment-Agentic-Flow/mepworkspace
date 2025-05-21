@@ -29,7 +29,7 @@ import {
   TakeoffCalculatorService,
   TakeoffCalculatorMessageKey,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { Pass, PassType, PassValue } from "../../data/pass";
+import { Pass, PassType, PassValue } from '../../data/pass';
 import { TakeoffQuantityChange } from './takeoff-quantity-change';
 
   
@@ -48,7 +48,7 @@ describe('TakeoffQuantityChange', () => {
   let createResult = (value: number = 30, unit: string = "ft", passNumber = 2) => {
     const result = new FormulaResult(subject.takeoffCalculatorEstimateItem.id, "varname", value, unit);
     const values = [new VariableValue("name", value, unit, "", "", "")];
-    const takeoffCalculatorResult: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: "", values: values, results: [result] };
+    const takeoffCalculatorResult: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: "", formulaId: "", values: values, results: [result] };
     return takeoffCalculatorResult;
   }
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
@@ -162,12 +162,12 @@ describe('TakeoffQuantityChange', () => {
     expect(storeSpy).toHaveBeenCalled();
   });
 
-  it('should call updateItemTakeoffQty and store when click on onUpdatePass button ', () => {
+  it('should call updateItemTakeoffQty and store when click on onUpdateQuantity button ', () => {
     let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
     const takeoffCalculatorResult = createResult();
 
     let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
-    subject.onUpdatePass(takeoffCalculatorResult);
+    subject.onUpdateQuantity(takeoffCalculatorResult);
     expect(updateSpy).toHaveBeenCalled();     
 
     expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
@@ -230,10 +230,10 @@ describe('TakeoffQuantityChange', () => {
   });
 
   it('should call onUpdatePass when processTakeoffCalculatorServiceChanges ', () => {
-    let spy = spyOn(subject, 'onUpdatePass');
+    let spy = spyOn(subject, 'onUpdateQuantity');
     const takeoffCalculatorResult = createResult();
 
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.UpdatePass , takeoffCalculatorResult);
+    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Update , takeoffCalculatorResult);
 
     expect(spy).toHaveBeenCalled();
   });    

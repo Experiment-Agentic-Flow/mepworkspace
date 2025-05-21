@@ -165,7 +165,7 @@ describe('AnnotationMergeProcessor', () => {
 
       boolSignal.set(false);
 
-      tick();
+      TestBed.flushEffects();
 
       expect(annotationMergeProcessor.annotationsSelectedSubscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
@@ -378,7 +378,8 @@ describe('AnnotationMergeProcessor', () => {
       expect(annotationMergeProcessor.mergeGroups).not.toHaveBeenCalled();
     });
 
-    it('should call endMerge', () => {
+    it('should call endMerge', async () => {
+      jest.useFakeTimers();
       jest.spyOn(annotationMergeProcessor, 'mergeGroups').mockImplementation();
       jest.spyOn(annotationMergeProcessor, 'isMergeSelectionValid').mockReturnValue(true);
 
@@ -390,9 +391,12 @@ describe('AnnotationMergeProcessor', () => {
         { groupId: 'group2' }
       );
 
+      await jest.runAllTimersAsync();
+
       expect(annotationMergeProcessor.annotationsSelectedSubscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setMergeMode).toHaveBeenCalledWith(false);
+      jest.useRealTimers();
     });
   });
 

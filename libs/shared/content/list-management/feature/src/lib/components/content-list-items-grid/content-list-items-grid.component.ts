@@ -129,13 +129,16 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.isReadonlyContentList = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
 
     runInInjectionContext(this.environmentInjector, () => {
-      effect(() => {
-        this.selectedListId.set(this.contentListFacade.selectedList()?.id);
-        this.mepGrid?.dxGrid?.instance.cancelEditData();
-        this.reloadGrid();
-      }, {
-        allowSignalWrites: true,
-      });
+      effect(
+        () => {
+          this.selectedListId.set(this.contentListFacade.selectedList()?.id);
+          this.mepGrid?.dxGrid?.instance.cancelEditData();
+          this.reloadGrid();
+        },
+        {
+          allowSignalWrites: true,
+        }
+      );
 
       this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.reloadGrid();
@@ -169,6 +172,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   onRowMoved(e: RowMove) {
     this.contentListItemFacade.moveListItem(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
+    this.mepGrid.dxGrid.instance.selectRows([e.itemToMove.id], false);
   }
 
   private configureGridOptions() {
@@ -272,9 +276,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   // HON-25599: Improve encapsulation of toolbar configuration
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.reorderItems.isVisible = this.listItemOptions.isReorderingEnabled;
-    this.gridOptions.toolbarOptions.reorderItems.isDisabled = this.contextFacade.isSanitizedContentShown;
-    this.gridOptions.toolbarOptions.reorderItems.disabledText = signal(
-      this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.reorderDisabledTooltip`)
+    this.gridOptions.toolbarOptions.reorderItems.isDisabled = computed(
+      () => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()
+    );
+    this.gridOptions.toolbarOptions.reorderItems.disabledText = computed(() =>
+      this.translocoService.translate(
+        `${featureScopeName}.contentListsGrid.toolbar.${this.isReadonlyContentList() ? 'reorderDisabledReadonlyListTooltip' : 'reorderDisabledTooltip'}`
+      )
     );
     this.gridOptions.toolbarOptions.items = [
       getDeleteToolbarItem({
@@ -297,7 +305,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: computed(() => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
-        itemClicked: () => this.addItemClicked.emit(true),
+        itemClicked: () => {
+          this.addItemClicked.emit(true),
+          this.mepGridApi.deactivateReordering();
+        },
       }),
       getPrimaryToolbarItem({
         id: 'createContentListItem',

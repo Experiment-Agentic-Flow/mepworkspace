@@ -1,4 +1,4 @@
-@import '../../../../styles.scss';
+@use '../../../../styles.scss' as *;
 
 #drawingCanvasContainer {
   overflow: hidden;
@@ -96,16 +96,6 @@
     z-index: 1002 !important;
   }
 
-  #annotationPropertiesSlider,
-  #manageLayerSlider,
-  #autoCountSlider,
-  #drawingCompareSlider,
-  #drawingAutoRenameSlider {
-    > .side-panel-right {
-      height: calc(100% - 119px) !important;
-    }
-  }
-
   &.hasBreadcrumbs {
     .side-panel-right {
       height: calc(100% - 153px) !important;
@@ -115,22 +105,6 @@
     .additional-button-area {
       z-index: 1002;
       margin-top: 153px !important;
-    }
-
-    #annotationPropertiesSlider,
-    #manageLayerSlider,
-    #autoCountSlider,
-    #drawingCompareSlider,
-    #drawingAutoRenameSlider {
-      > .side-panel-right {
-        height: calc(100% - 153px) !important;
-      }
-    }
-
-    #annotationPropertiesSlider.source-name {
-      > .side-panel-right {
-        height: calc(100% - 197px) !important;
-      }
     }
   }
 }

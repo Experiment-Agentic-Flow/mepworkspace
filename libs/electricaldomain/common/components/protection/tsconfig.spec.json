@@ -10,7 +10,7 @@
         ]
     },
     "files": [
-        "src/test-setup.ts"
+        "src/test.ts"
     ],
     "include": [
         "jest.config.ts",

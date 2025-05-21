@@ -1,10 +1,8 @@
 using hcui_e2e.Pages.AssemblyBuilder;
-using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +15,7 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
     private Spinners _spinner;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
 
@@ -29,6 +28,14 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
       _webDriverManager = webDriverManager;
     }
 
+    public void CreateAnAssembly(string assemblyName, string itemName)
+    {
+      AddAssemblyName(assemblyName);
+      AddItem(itemName);
+      SaveAssembly();
+      CloseAssembly();
+    }
+
     public void AddAssemblyName(string assemblyName)
     {
       _assemblyBuilderPage.InsertAssemblyName(assemblyName);
@@ -39,7 +46,7 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
       _assemblyBuilderPage.SearchItem(itemName);
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assemblyBuilderPage.SelectItemByCatalogNumber(_assemblyData[1].catalogNumber);
+      _assemblyBuilderPage.SelectItemByItemType(_assemblyData[1].itemType);
       _assemblyBuilderPage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

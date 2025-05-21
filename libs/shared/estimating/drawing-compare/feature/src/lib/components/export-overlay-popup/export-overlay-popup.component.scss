@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep #exportOverlayDialog .dx-overlay-content.dx-popup-normal {
     background-color: $col_neutral_gray_light;

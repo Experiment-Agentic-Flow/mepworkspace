@@ -27,6 +27,8 @@
     "conversionsFailed": "conversions échouées",
     "drawingsFailedConversion": "dessins n'ont pas pu être convertis.",
     "drawingsFailedConversionPopover": "Ces dessins n'ont pas pu être convertis",
+    "editDrawingNumberTextUpdateError": "Erreur lors de la mise à jour du numéro du dessin en {{numberText}}",
+    "editDrawingVersionTextUpdateError": "Erreur lors de la mise à jour du numéro de version du dessin en {{versionText}}",
     "dismiss": "Rejeter"
   },
   "takeoff": {
@@ -107,6 +109,7 @@
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Télécharger",
     "name": "Nom",
+    "numberText": "Nombre",
     "versionText": "Version",
     "status": "Statut",
     "scale": "Échelle",
@@ -212,8 +215,8 @@
     "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
     "runAIProcesses": "Exécuter des processus d'IA",
     "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
-    "receptacleRecognition": "Reconnaissance des prises",
-    "switchRecognition": "Reconnaissance des commutateurs",
+    "receptacleRecognition": "Prises et réceptacles",
+    "switchRecognition": "Interrupteurs et capteurs",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
     "beta": "Bêta"

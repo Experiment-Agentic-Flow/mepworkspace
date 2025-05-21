@@ -1,4 +1,4 @@
-@import '../../../../../../common/styles/common.modus.scss';
+@use '../../../../../../common/styles/common.modus.scss' as *;
 
 .details-container {
     display: flex;
@@ -30,14 +30,18 @@
 }
 
 .details-section-header-label-text {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
     color: var(--primary-palette-trimble-gray, #252A2E);
     font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 700;
     line-height: 16px;
     /* 133.333% */
-    letter-spacing: 0.018px;
+    letter-spacing: 0.021px;
 }
 
 .details-section-tooltip {
@@ -148,7 +152,7 @@
 .details-section-dropdown-header-container {
     display: flex;
     height: 32px;
-    padding: 7px 0px;
+    padding: 7px 0 0 0;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;

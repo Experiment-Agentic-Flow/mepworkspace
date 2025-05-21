@@ -13,7 +13,9 @@
     "unlinked": "Unlinked",
     "unknown": "Unknown",
     "estimatingFilters": "Estimating Filters",
-    "estimatingFiltersEnabledWarning": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off."
+    "estimatingFiltersEnabledWarning": "While Estimating filters are active, LiveCount filters will be disabled. To enable the use of LiveCount filters, please switch Estimating filters off.",
+    "takeoff": "Takeoff",
+    "workspaces": "Workspaces"
   },
   "views": {
     "views": "Views"
@@ -22,11 +24,9 @@
     "adder": "Adder",
     "commit": "Commit",
     "elevation": "Elevation",
-    "confirmAdderValue": "Confirm adder value",
-    "changeAdderValue": "Change adder value",
+    "clickToPlaceAdder": "Click to place adder.",
     "confirmElevationValue": "Confirm elevation value",
     "changeElevationValue": "Change elevation value",
-    "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button",
     "elevationTooltipText": "Enter elevation value of this point and click the Commit button"
   },
   "linkTakeoff": {
@@ -39,6 +39,7 @@
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
     "style": "Style",
+    "layer": "Layer",
     "highlighter": "Freehand Highlighter",
     "highlighterLine": "Line Highlighter",
     "pen": "Pen",
@@ -82,12 +83,9 @@
     "itemDescription": "Item Description",
     "enterDescription": "Enter description",
     "sourceName": "Source Name",
-    "enterSourceName": "Enter source name"
-  },
-  "sidebar": {
+    "enterSourceName": "Enter source name",
     "annotationDetails": "Annotation Details",
-    "apply": "Apply",
-    "close": "Close",
+    "autoOpen": "Auto-open",
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line",

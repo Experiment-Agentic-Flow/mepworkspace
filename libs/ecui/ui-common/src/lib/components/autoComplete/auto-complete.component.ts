@@ -18,7 +18,7 @@ import { TextInputComponent } from "../textinput/textinput.component";
     styleUrls: ['../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css'],
   standalone: false
 })
-export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
+export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {  
     @Input() searchProvider: SearchProvider;
     @Input() textInput: TextInputLogic;
     @Input() maxLength: number;
@@ -69,6 +69,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() isReadOnly = false;
     @Input() isReadOnlyCell = false;
     @Input() items: any[];
+    @Input() dataTestField: string;
+    @Input() dropListSelectedIndex = 0;
 
     dropdownFocused = false;
     isSelected = false;
@@ -77,7 +79,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     clickOnEnter = true;
     private visByRightIcon = false;
     tabPressed = false;
-    public droplistselectedindex = 0;
 
     get inputDivHeight(): string {
         if (this._inputDivHeight !== undefined) {
@@ -245,39 +246,42 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
         this.textInput.focused = false;
 
-        if (!this.usedByFlexGrid)
-            {
-                //Due to 3063 made this changes...not emiting editingcomplete here
-                setTimeout(() => {
-                    if (!this.textInput.focused && !this.dropdownFocused) {
-                        const dropdown = document.getElementById(this.id + "DropDown");
-                       if (dropdown && dropdown.classList.contains('show'))
-                          dropdown.classList.remove('show');
-                    }
-                }, 500);
-                // Commenting the below line for MEPTW-3619
-                // this.suggestionEntered.emit(this.id);
-
-                this.textInput.errorCode = '';
-                if (this.fieldNameOfSuggestions1 && this.textInput.hasValue && this.items && this.items.length) {
-                    const value = this.textInput.value.toLowerCase();
-                    const found = this.items.find(i => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
-                    if (!found)
-                        this.textInput.errorCode = 'noMatchesFound';
-                } else if (this.textInput.hasValue) {
-                  const value = this.searchProvider.getEnteredValue(this.textInput.value);
-                  if (!value && !this.turnOffError && this.textInput.hasChanges) {
-                    
-                    const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
-                    if (!option){
-                      this.textInput.errorCode = 'noMatchesFound';
-                    }
-                    
-                  }
-                  
+        if (!this.usedByFlexGrid) {
+            //Due to 3063 made this changes...not emiting editingcomplete here
+            setTimeout(() => {
+                if (!this.textInput.focused && !this.dropdownFocused) {
+                    const dropdown = document.getElementById(this.id + "DropDown");
+                    if (dropdown && dropdown.classList.contains('show'))
+                        dropdown.classList.remove('show');
                 }
+            }, 500);
+            // Commenting the below line for MEPTW-3619
+            // this.suggestionEntered.emit(this.id);
+
+            this.textInput.errorCode = '';
+            if (this.fieldNameOfSuggestions1 && this.textInput.hasValue && this.items && this.items.length) {
+                const value = this.textInput.value.toLowerCase();
+                const found = this.items.find(i => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
+                if (!found)
+                    this.textInput.errorCode = 'noMatchesFound';
+            } else if (this.textInput.hasValue) {
+                const value = this.searchProvider.getEnteredValue(this.textInput.value);
+                if (!value && !this.turnOffError && this.textInput.hasChanges) {
+                
+                const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
+                if (!option){
+                    this.textInput.errorCode = 'noMatchesFound';
+                }
+                
+                }
+                
             }
-        
+        }
+        else { //usedByFlexGrid 
+            if (!this.textInput.errorCode) {
+                this.enterSuggestion();
+            }
+        }
 
         //this.hideDropdown();
 
@@ -315,7 +319,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         //console.log(`autocomplete onFocus`);
         //this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
-        this.droplistselectedindex = 0;
         this.visible = !document.getElementById(this.id + "DropDown")?.classList.contains('show');
 
         if (this.searchProvider.suggestions?.length > 0 && this.textInput.value?.length > 0) {
@@ -491,9 +494,9 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                         this.gotSuggestions();
                         let index = this.suggestions.findIndex((suggestion) => this.suggestionToTextInputValue(suggestion) === this.textInput.value);
                         if(index >= 0) {
-                            this.droplistselectedindex = index;
+                            this.dropListSelectedIndex = index;
                         } else {
-                            this.droplistselectedindex = 0;
+                            this.dropListSelectedIndex = 0;
                         }
 
                     } else if (!this.turnOffError && ret === 0) {
@@ -515,23 +518,23 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         } else if (event.key === KeyboardEventKey.ArrowDown) {
             //this is part a work around for down key stops working occasionally
             //select the first choice...
-            let index = this.droplistselectedindex + 1;
-            if (this.droplistselectedindex == undefined)
+            let index = this.dropListSelectedIndex + 1;
+            if (this.dropListSelectedIndex == undefined)
                {
-                   this.droplistselectedindex = 0;
+                   this.dropListSelectedIndex = 0;
                 }
             const suggestion = document.getElementById(this.id + "Suggestion" + index);
             if (suggestion) {
                 suggestion.focus();
-                this.droplistselectedindex = undefined
+                this.dropListSelectedIndex = undefined
             }
         }
         else if (event.key === KeyboardEventKey.ArrowUp) {
-            let index = this.droplistselectedindex - 1;
+            let index = this.dropListSelectedIndex - 1;
             const suggestion = document.getElementById(this.id + "Suggestion" + index);
             if (suggestion) {
                 suggestion.focus();
-                this.droplistselectedindex = undefined
+                this.dropListSelectedIndex = undefined
             }
         }
     }
@@ -550,7 +553,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     textInputClick() {
-        this.tabPressed = false
+        this.tabPressed = false;
         this.showDropdown();
         this.clickOnEnter = true;
     }
@@ -644,7 +647,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private showDropdown () {
-        this.droplistselectedindex = 0;
         const dropdown = document.getElementById(this.id + "DropDown");
         if (dropdown && !dropdown.classList.contains('show') && this.clickOnEnter)
             dropdown.classList.add('show');

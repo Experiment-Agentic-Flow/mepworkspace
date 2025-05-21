@@ -20,6 +20,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { cloneDeep } from 'lodash';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
@@ -40,6 +41,7 @@ export class NotificationsHandler {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
+    private logger: Logger,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
@@ -64,7 +66,7 @@ export class NotificationsHandler {
             try {
               this.addTakeoff(takeoffId, takeoffMode, drawingId, systemId, systemName);
             } catch (error) {
-              console.error(error);
+              this.logger.error(error);
             }
           });
 
@@ -151,9 +153,10 @@ export class NotificationsHandler {
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
         const takeoffIds: string[] = message.actionParams.takeoffId;
+        const drawingId: string = message.actionParams.drawingId;
 
         if (this.sharedGraphicalTakeoffApi.isInitializedCanvasManager()) {
-          this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
+          this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal: true, drawingId });
         }
         break;
       }
@@ -215,7 +218,7 @@ export class NotificationsHandler {
         break;
       }
       default: {
-        console.warn('handler not implemented', message);
+        this.logger.warn('handler not implemented', message);
         break;
       }
     }

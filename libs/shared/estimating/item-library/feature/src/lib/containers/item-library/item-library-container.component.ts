@@ -24,9 +24,6 @@ export class ItemLibraryContainerComponent {
   activeToolbarItem: ItemLibraryToolbarOptions = ItemLibraryToolbarOptions.TrimbleLibrary;
   showBusy: Signal<boolean>;
   private readonly isUkLicense: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
-  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_MigrateLegacyItems
-  );
 
   constructor(
     private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition,
@@ -38,7 +35,7 @@ export class ItemLibraryContainerComponent {
     this.contentListOptions = createContentListOptions({
       scope: FEATURE_SCOPE_IDENTIFIER,
       categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
-      isImportEnabled: this.featureMigrateLegacyItems() && !this.isUkLicense(),
+      isImportEnabled: !this.isUkLicense(),
       listItemOptions: {
         isCreateItemEnabled: signal(true),
         isAddItemEnabled: signal(false),

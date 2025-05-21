@@ -1,18 +1,29 @@
+import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
 export const startCreateEstimate = createAction(
   '[Estimates] Start Create Estimate',
   props<{
-    estimateToCreate: {
-      transactionId: string;
-      estimateViewModel: Estimate;
-      generateNewProject: boolean;
-      projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
-      templateEstimateId?: string;
-      customerForest: string;
-    }
+    estimateToCreate: EstimateToCreate;
   }>()
+);
+
+export const setEstimateToCreateForCopy = createAction(
+  '[Estimates] Set Estimate To Create For Copy',
+  props<{
+    estimateToCreate: EstimateToCreate;
+  }>()
+);
+
+export const copyEstimateWithTakeoffSuccess = createAction(
+  '[Estimates] Copy Estimate With Takeoff Success',
+  props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
+);
+
+export const copyEstimateWithTakeoffFailure = createAction(
+  '[Estimates] Copy Estimate With Takeoff Failed',
+  props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 
 export const clearEstimateToCreate = createAction('[Estimates] Clear Estimate To Create');
@@ -56,9 +67,9 @@ export const setIsOnManageEstimate = createAction(
   props<{ isOnManageEstimate: boolean }>()
 );
 
-export const setIsOnCopyEstimateTakeoff = createAction(
-  '[Estimates] Set isOnCopyEstimateTakeoff',
-  props<{ isOnCopyEstimateTakeoff: boolean }>()
+export const setIsOnCopyEstimateWithTakeoff = createAction(
+  '[Estimates] Set isOnCopyEstimateWithTakeoff',
+  props<{ isOnCopyEstimateWithTakeoff: boolean }>()
 );
 
 export const setIsInvalidMcaaToken = createAction(
@@ -66,11 +77,7 @@ export const setIsInvalidMcaaToken = createAction(
   props<{ invalid: boolean }>()
 );
 
-export const startCopyEstimateTakeoff = createAction(
-  '[Estimates] Start Copy Estimate Takeoff')
+export const createEstimateByOrchestrator = createAction('[Estimates] Create Estimate By Orchestrator');
 
-export const copyEstimateTakeoffSuccess = createAction(
-  '[Estimates] Copy Estimate Takeoff Success');
-
-export const copyEstimateTakeoffFailed  = createAction('[Estimates] Copy Estimate Takeoff Failed');
+export const copyEstimateWithTakeoff = createAction('[Estimates] Copy Estimate With Takeoff');
 

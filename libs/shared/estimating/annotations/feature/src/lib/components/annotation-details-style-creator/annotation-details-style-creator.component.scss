@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 #create-style-title-popup-id {
   font-size: 12px;
@@ -32,7 +32,7 @@
   gap: $spacing-03;
 }
 
-.button-common{
+.button-common {
   padding: $spacing-02;
 }
 

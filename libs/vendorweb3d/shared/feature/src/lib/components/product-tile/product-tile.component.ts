@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
@@ -8,14 +8,14 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   styleUrl: './product-tile.component.scss',
   standalone: false,
 })
-export class ProductTileComponent implements OnInit {
+export class ProductTileComponent implements OnChanges {
   @Input() item: Product;
   @Input() hasExtendedAccess: boolean;
   @Input() selected = false;
   @Input() isMaxSelectionReached: boolean;
   @Output() productClicked = new EventEmitter<Product>();
-  @Output() selectProducts = new EventEmitter<Product>();
-  @Output() removeSelectedProduct = new EventEmitter<number>();
+  @Output() selectProducts = new EventEmitter<{ product: Product; isShiftPressed: boolean }>();
+  @Output() removeSelectedProduct = new EventEmitter<{ product: Product; isShiftPressed: boolean }>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   isProductImageLoaded = false;
@@ -23,20 +23,33 @@ export class ProductTileComponent implements OnInit {
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
 
-  ngOnInit() {
-    this.isDisabled = !this.selected && this.isMaxSelectionReached;
+  ngOnChanges({ isMaxSelectionReached }: SimpleChanges): void {
+    this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;
   }
 
-  handleProductClick(product: Product) {
-    this.productClicked.emit(product);
-  }
-
-  handleCheckboxClick(event: ValueChangedEvent, data: Product): void {
-    event.event?.stopPropagation();
-    if (event.value) {
-      this.selectProducts.emit(data);
+  handleProductClick(event: MouseEvent, product: Product) {
+    event.stopPropagation();
+    if (this.isDisabled || !this.hasExtendedAccess || (!event.shiftKey && !event.ctrlKey)) {
+      this.productClicked.emit(product);
     } else {
-      this.removeSelectedProduct.emit(data.id);
+      const eventParam = { product, isShiftPressed: event.shiftKey };
+
+      if (!this.selected) {
+        this.selectProducts.emit(eventParam);
+      } else {
+        this.removeSelectedProduct.emit(eventParam);
+      }
+    }
+  }
+
+  handleCheckboxClick(event: ValueChangedEvent, product: Product): void {
+    event.event?.stopPropagation();
+    const isShiftPressed = (event.event as MouseEvent)?.shiftKey ?? false;
+    const eventParam = { product, isShiftPressed: isShiftPressed };
+    if (event.value) {
+      this.selectProducts.emit(eventParam);
+    } else {
+      this.removeSelectedProduct.emit(eventParam);
     }
   }
 

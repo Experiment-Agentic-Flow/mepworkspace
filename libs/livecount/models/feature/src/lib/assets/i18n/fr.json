@@ -68,8 +68,8 @@
       "selectTemplate": "Sélectionner le modèle...",
       "templateEdited": "Édité"
     },
-      "addModelTakeoffItemsCompleted":"Décrochement 3D terminé",
-      "addModelTakeoffItemsFailed":"Le décollage 3D a échoué"
+      "addModelSuccessMessage":"Les éléments de relevé ont été créés avec succès",
+      "addModelFailureMessage":"Échec de la création des éléments de relevé"
     },
     "saveTemplate": {
       "title": "Enregistrer le modèle",

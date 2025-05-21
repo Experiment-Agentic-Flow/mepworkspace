@@ -9,7 +9,9 @@ import { EstimateItem } from '../../data/EstimateItem';
 import { Estimate } from '../../data/Estimate';
 import { CostType } from '../../data/CostType';
 import { CostItem } from '../../data/CostItem';
-import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
+import { FormulaSearchProvider, FormulaSearchType } from '@hcworkspace/ecui/shared/components';
+import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 
 describe('EstimateAutoCompleteCustomEditor', () => {
     let subject: EstimateAutoCompleteCustomEditor;
@@ -34,7 +36,6 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         subject = new EstimateAutoCompleteCustomEditor(() => { return true; }, undefined);
         let costTypes = [{ code: "labor", name: "Labor", costCategory: CostCategory.Labor }, { code: "equip", name: "equip", costCategory: CostCategory.Equipment }];
         subject.setCostTypes(costTypes);
-
     });
 
     it('should create', () => {
@@ -361,5 +362,56 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.labEqRateTableColumnName");
         expect(spy).toHaveBeenCalled();
 
-    })
+        let spyFormulas = spyOn(subject, "reloadFormulaSuggestions");
+        subject.reloadSuggestions(estimateItem, "formulaName");
+        expect(spyFormulas).toHaveBeenCalled();        
+    });
+
+    it("should reload Suggestions", () => {
+        let estimateItem = new EstimateItem('1', 'Estimate');
+        subject.reloadSuggestions(estimateItem, "code");
+
+        estimateItem.estimate = new Estimate('1');
+        const costType = new CostType("estId", "ctId", "labor", "labor");
+        costType.costCategory = CostCategory.Labor;
+        estimateItem.estimate.costTypes.add(costType);
+        estimateItem.costItemsByCode = { "labor": new CostItem('1', '1') };
+
+        let spy = spyOn(subject, "filterByLabEqDatabaseId");
+        subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.code");
+        expect(spy).toHaveBeenCalled();
+
+        subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.labEqRateTableColumnName");
+        expect(spy).toHaveBeenCalled();
+
+        let spyFormulas = spyOn(subject, "reloadFormulaSuggestions");
+        subject.reloadSuggestions(estimateItem, "formulaName");
+        expect(spyFormulas).toHaveBeenCalled();        
+    });
+
+    it("should reloadFormulaSuggestions", () => {
+        const formula = new Formula();
+        formula.id = "1";
+        formula.name = "test1";
+        let formulas = [formula];
+
+        subject.setFormulas(formulas);
+        let sp = subject.getSearchProvider("formulaName") as FormulaSearchProvider;
+
+        expect(sp.findItem("test1")).toBeTruthy();
+    });
+
+    it("should canConvertUnits", () => {
+        const unit1 = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
+        const unit2 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
+        const unit3 = UnitWithCode.createBasic("ft", "ft", "Length", "Length");
+        const repositoryByKey = new RepositoryByKey<UnitWithCode>("code");
+        repositoryByKey.add(unit1);
+        repositoryByKey.add(unit2);
+        repositoryByKey.add(unit3);
+        subject.setUnitByCodeRepository(repositoryByKey);
+        
+        expect(subject.canConvertUnits("ft", "metre")).toBe(true);
+        expect(subject.canConvertUnits("sqft", "metre")).toBe(false);
+    });
 });

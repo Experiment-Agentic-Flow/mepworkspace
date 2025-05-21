@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   Count,
   Match,
@@ -10,9 +10,10 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
-  SearchPatchOption,
+  SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
+  SubSearchPatch,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -31,7 +32,8 @@ export class AutocountFacade {
   activeContext$ = this.store.select(AutocountSelectors.getActiveContext);
   activeContext = toSignal(this.activeContext$);
 
-  activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
+  activeDrawingSearches = this.store.selectSignal(AutocountSelectors.getActiveDrawingSearches);
+  activeDrawingSearches$ = toObservable(this.activeDrawingSearches);
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   areAllUncountedMatchesSelected$ = this.store.select(AutocountSelectors.areAllUncountedMatchesSelected);
   activeContextRequiresCanvas$ = this.store.select(AutocountSelectors.getActiveContextRequiresCanvas);
@@ -135,12 +137,12 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options));
   }
 
-  patchSearch(searchId: string, searchPatchOptions: SearchPatchOption[]) {
-    this.store.dispatch(AutocountActions.patchSearch(searchId, searchPatchOptions));
+  patchSearch(searchId: string, patch: SearchPatch) {
+    this.store.dispatch(AutocountActions.patchSearch({ searchId, patch }));
   }
 
-  updateSubSearch(subSearchModel: UpdateSubSearchModel) {
-    this.store.dispatch(AutocountActions.updateSubSearch({ subSearchModel }));
+  patchSubSearch(searchId: string, subSearchId: string, patch: SubSearchPatch) {
+    this.store.dispatch(AutocountActions.patchSubSearch({ searchId, subSearchId, patch }));
   }
 
   reviewOnDrawing() {

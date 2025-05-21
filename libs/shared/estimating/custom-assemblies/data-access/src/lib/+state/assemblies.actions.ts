@@ -57,21 +57,19 @@ export const saveAssemblyEditAssemblySucces = createAction('[Assemblies] Save As
 export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
 export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
 
-export const addSearchItem = createAction('[Assemblies] Add Search Item', 
+export const addSearchItem = createAction('[Assemblies] Add Search Item',
   props<{ item: any, assemblyCategory: string }>()
 );
 
-export const addSearchedAssemblyItems = createAction('[Assemblies] Add Searched Assembly Items', 
+export const addSearchedAssemblyItems = createAction('[Assemblies] Add Searched Assembly Items',
   props<{ item: any }>()
 );
 
-export const addSearchedAssemblyItemsSuccess = createAction('[Assemblies] Add Searched Assembly Items Success', 
+export const addSearchedAssemblyItemsSuccess = createAction('[Assemblies] Add Searched Assembly Items Success',
   props<{ assemblyItems: AssemblyItemUi[] }>()
 );
 
-
-
-export const addSearchItemSuccess = createAction('[Assemblies] Add Assembly Item Success', 
+export const addSearchItemSuccess = createAction('[Assemblies] Add Assembly Item Success',
   props<{ assemblyItem: AssemblyItemUi }>()
 );
 
@@ -88,14 +86,6 @@ export const searchForItemsFailure = createAction(
   '[Assemblies] Search Items Failure',
   props<{ error: any }>()
 );
-
-export const moveAssembly = createAction(
-  '[Assemblies] Move Assembly',
-  props<{ assemblyId: string; moveRequest: ReplaceAssemblyRequest }>()
-);
-
-export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success', props<{ assemblyId: string }>());
-export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
 
 export const loadAssemblies = createAction('[Assemblies] Load Assemblies', props<{ listId: string }>());
 export const loadAssembliesSuccess = createAction(
@@ -122,3 +112,16 @@ export const saveSplitterConfiguration = createAction(
   '[Assemblies] Save Splitter Configuration',
   props<{ config: SplitterConfig }>()
 );
+
+export const moveAssembly = createAction(
+  '[Assemblies] Move Assembly',
+  props<{ assemblyId: string; lowerBoundId?: string; upperBoundId?: string, destinationListId?: string }>()
+);
+
+export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success');
+
+export const moveAssemblyToDifferentListSuccess = createAction('[Assemblies] Move Assembly To Different List Success', props<{ assemblyId: string }>());
+
+export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
+
+export const showOrderedContent = createAction('[Assemblies] Show ordered content');

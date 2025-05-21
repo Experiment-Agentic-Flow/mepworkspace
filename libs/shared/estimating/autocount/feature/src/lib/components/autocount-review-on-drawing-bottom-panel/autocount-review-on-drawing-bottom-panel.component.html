@@ -7,7 +7,11 @@
             <i class="modus-icons" aria-hidden="true">stars</i>
           </span>
         }
-        {{ getSearchTitle(selectedSearch) }}
+        <mep-autocount-editable-name
+          [search]="selectedSearch"
+          [primarySearchId]="primarySearchId"
+          textStyle="h3text"
+        ></mep-autocount-editable-name>
       </div>
       <div id="remainingSelectionCount">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</div>
     </section>
@@ -15,6 +19,7 @@
     <section class="inputs">
       <mep-toggle-button
         id="addMissedSymbolsToggle"
+        data-product-id="addMissedSymbolsToggle"
         [labelValue]="t('addMissedSymbols')"
         [value]="addingMissedSymbols$ | async"
         (valueChanged)="onToggleAddingMissedSymbols($event)"
@@ -22,6 +27,7 @@
 
       <button
         id="autoCountReviewInGridButton"
+        data-product-id="autoCountReviewInGridButton"
         class="theme-button-outline-compact"
         (click)="onReviewInGrid()"
       >

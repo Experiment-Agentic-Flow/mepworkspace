@@ -2,7 +2,7 @@ import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
@@ -31,6 +31,8 @@ export class EstimatesApiService implements EstimatesApi {
   currency$: Observable<string>;
   readonly loaded: Signal<boolean>;
   readonly currency: Signal<string>;
+  isMetric$: Observable<boolean>;
+  selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   readonly selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
   
 
@@ -42,6 +44,7 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedSubJob = toSignal(this.selectedSubJob$);
     this.currency = toSignal(this.store.select(estimatesQuery.getCurrency));
     this.currency$ = this.store.select(estimatesQuery.getCurrency);
+    
     this.selectedEstimateIndustry = toSignal(this.store.select(estimatesQuery.getIndustry));
 
     this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));    
@@ -54,6 +57,8 @@ export class EstimatesApiService implements EstimatesApi {
       )
     );
     this.selectedEstimateProjectId$ = store.select(estimatesQuery.getSelectedEstimateProjectId);
+    this.isMetric$ = store.select(estimatesQuery.getIsMetric);
+    this.selectedEstimateMeasurementSystem$ = store.select(estimatesQuery.getSelectedEstimateMeasurementSystem);
   }
 
   editEstimate(estimate: Estimate) {
@@ -66,5 +71,9 @@ export class EstimatesApiService implements EstimatesApi {
 
   loadAllEstimatesInfo(userProjects: ProjectResponse[]) {
     this.store.dispatch(EstimateActions.loadAllEstimatesInfo({ userProjects }));
+  }
+
+  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.store.dispatch(EstimateActions.updateEstimateItemsScale({ drawingId, scaleMultiplierRatio }));
   }
 }

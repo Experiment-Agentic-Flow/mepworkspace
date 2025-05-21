@@ -6,8 +6,10 @@
                 <div class="modus-text-input correction-factor-label-inputtext-container"
                      style="width: 240px; line-height: 32px; padding: 0px;">
                     <div class="label-container">
-                        <label class="label-text-normal" style="line-height: 32px;">{{t('cable.details.distance')}} (m)</label>
+                        <label class="correction-factor-label-text">{{t('cable.details.distance')}}</label>
                     </div>
+                    <div><label>m</label></div>
+
                     <div class="input-container medium"
                         [ngClass]="{'error' : !checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance) }">
 
@@ -26,7 +28,7 @@
                         {min:cableThermalIns.opts.distance.minValue, max: cableThermalIns.opts.distance.maxValue})}}</label>
                 </div>
 
-                <div class="modus-text-input correction-factor-label-inputtext-container" tyle="width: 240px; line-height: 32px; padding: 0px;">
+                <div class="modus-text-input correction-factor-label-inputtext-container override-container">
                     <div class="label-container">
                         <label class="label-text-normal" style="width: 184px; line-height: 32px;">Ci</label>
                         <div class="correction-factor-override-button-container">

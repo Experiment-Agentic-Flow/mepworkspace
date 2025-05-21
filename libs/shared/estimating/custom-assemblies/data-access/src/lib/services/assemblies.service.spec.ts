@@ -58,6 +58,44 @@ describe('AssembliesService', () => {
         }
       });
     });
+
+    it('get All Assemblies - should get assembly headers based on list id and orderBy', async () => {
+      const dummyListId = 'dummyListId';
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: AssembliesService = TestBed.inject(AssembliesService);
+      let emission = undefined;
+
+      const assemblyURI = TestBed.inject(ASSEMBLY_BASE_URI);
+
+      service.getAllAssemblies(dummyListId, 'orderBy').subscribe((e) => (emission = e));
+
+      const pageResponse = {
+        items: [
+          { id: 'assembly1Id', description: 'Assembly 1' },
+          { id: 'assembly2Id', description: 'Assembly 2' },
+        ],
+        itemCount: 2,
+        totalItems: 2,
+        totalPages: 1,
+      };
+      const expectedItems = [
+        { id: 'assembly1Id', description: 'Assembly 1' },
+        { id: 'assembly2Id', description: 'Assembly 2' },
+      ];
+
+      AssembliesHelper.setHttpTestRequest(
+        httpTestController,
+        pageResponse,
+        assemblyURI + `/assemblies?listId=${dummyListId}&pageNumber=1&pageSize=100&orderBy=orderBy`,
+        'GET'
+      );
+
+      expect(emission.length).toEqual(expectedItems.length);
+
+      for (let i = 0; i < emission.length; i++) {
+        expect(emission[i]).toEqual(expectedItems[i]);
+      }
+    });
   });
 
   describe('deleteAssembly', () => {
@@ -190,5 +228,23 @@ describe('AssembliesService', () => {
         }
       });
     });
+  });
+
+  it('moveAssembly - should move assembly position in the list or into another list, by adjusting the orderKey property', async () => {
+    const assemblyURI = TestBed.inject(ASSEMBLY_BASE_URI);
+    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const service: AssembliesService = TestBed.inject(AssembliesService);
+    const emits = [];
+
+    service
+      .moveAssembly('assemblyId', 'lowerBoundId', 'upperBoundId', 'destinationListId')
+      .subscribe((response) => emits.push(response));
+
+    const testRequest = httpTestController.expectOne(`${assemblyURI}/assemblies/assemblyId/move`);
+    testRequest.flush({ data: {} });
+
+    expect(testRequest.request.body).toEqual({ lowerBoundId: 'lowerBoundId', upperBoundId: 'upperBoundId', destinationListId: 'destinationListId' });
+    expect(testRequest.request.method).toEqual('POST');
+    expect(emits[0]).toBeTruthy();
   });
 });

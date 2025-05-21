@@ -1,6 +1,8 @@
 export * from '../../feature/src/lib/directives/image-fallback.directive';
 export * from '../../feature/src/lib/pipes/format-file-size.pipe';
 export * from '../../feature/src/lib/pipes/split-camel-case.pipe';
+export * from '../../feature/src/lib/pipes/fitting-issue-status-icon.pipe';
+export * from '../../feature/src/lib/pipes/fitting-issue-status-class.pipe';
 export * from '../../feature/src/lib/services/popup/popup-control.service';
 export * from '../../feature/src/lib/services/download-files/download-files.service';
 export * from '../../feature/src/lib/services/query-params/query-params.service';
@@ -11,3 +13,4 @@ export * from '../../feature/src/lib/services/environments/environments.service'
 export * from '../../feature/src/lib/components/skeleton-image-loader/skeleton-image-loader.component';
 export * from './lib/vendorweb3d-shared-feature.module';
 export * from '../../feature/src/lib/components/search-bar/search-bar.component';
+export * from '../../feature/src/lib/services/altcha-verification/altcha-verification.service'

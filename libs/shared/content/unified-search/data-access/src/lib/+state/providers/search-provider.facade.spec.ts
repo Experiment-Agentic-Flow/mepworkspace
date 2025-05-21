@@ -6,13 +6,20 @@ import { of, EMPTY } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { MockService } from 'ng-mocks';
 import { ScopedStore } from '../scope/scoped.store';
+import { SearchAdapterResolverService } from '../../service/search-adapter-resolver.service';
+import { ContentSearchAdapter } from '../../models/content-search-adapter';
 
 describe('SearchProviderFacade', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     const scopedStoreStub = MockService(ScopedStore, { select: () => EMPTY });
+    const searchAdapterResolverService = MockService(SearchAdapterResolverService);
     TestBed.configureTestingModule({
-      providers: [SearchProviderFacade, { provide: ScopedStore, useFactory: () => scopedStoreStub }],
+      providers: [
+        SearchProviderFacade,
+        { provide: ScopedStore, useFactory: () => scopedStoreStub },
+        { provide: SearchAdapterResolverService, useFactory: () => searchAdapterResolverService },
+      ],
     });
   });
 
@@ -25,15 +32,30 @@ describe('SearchProviderFacade', () => {
     it('should emit a list of the providers that have been added that includes the search adapter', () => {
       let providerId = '';
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchProviderQuery.getSearchProviders) {
-          return of([{ id: providerId, name: 'search-provider-name', key: 'search-provider-key' }]).pipe(
-            tap((providers) => (providers[0].id = providerId))
-          );
-        } else {
-          return EMPTY;
-        }
-      });
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchProviderQuery.getSearchProviders) {
+            return of([{ id: providerId, name: 'search-provider-name', key: 'search-provider-key' }]).pipe(
+              tap((providers) => (providers[0].id = providerId))
+            );
+          } else {
+            return EMPTY;
+          }
+        });
+
+
+      const searchAdapterResolverService = TestBed.inject(SearchAdapterResolverService);
+      searchAdapterResolverService.getSearchAdapter = jest
+        .fn()
+        .mockName('getSearchAdapter')
+        .mockImplementation((id: string) => {
+          if (id === providerId) {
+            return {} as ContentSearchAdapter;
+          }
+          return undefined;
+        });
 
       const subject = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       providerId = subject.addSearchProvider('search-provider-name', 'search-provider-key', <any>{});
@@ -50,15 +72,18 @@ describe('SearchProviderFacade', () => {
   describe('selectedSearchProvider$', () => {
     it('should emit the currently selected provider', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchProviderQuery.getSearchProviders) {
-          return of([{ id: 'provider-id-1' }, { id: 'provider-id-2' }]);
-        } else if (selector === SearchProviderQuery.getSelectedProvider) {
-          return of('provider-id-1');
-        } else {
-          return EMPTY;
-        }
-      });
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchProviderQuery.getSearchProviders) {
+            return of([{ id: 'provider-id-1' }, { id: 'provider-id-2' }]);
+          } else if (selector === SearchProviderQuery.getSelectedProvider) {
+            return of('provider-id-1');
+          } else {
+            return EMPTY;
+          }
+        });
       const subject = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
 
       const emits = [];
@@ -71,13 +96,16 @@ describe('SearchProviderFacade', () => {
   describe('selectedSearchProviderId$', () => {
     it('should emit the currently selected provider Id', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
-        if (selector === SearchProviderQuery.getSelectedProvider) {
-          return of('provider-id-1');
-        } else {
-          return EMPTY;
-        }
-      });
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === SearchProviderQuery.getSelectedProvider) {
+            return of('provider-id-1');
+          } else {
+            return EMPTY;
+          }
+        });
       const subject = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
 
       const emits = [];
@@ -96,8 +124,8 @@ describe('SearchProviderFacade', () => {
       const providerId = subject.addSearchProvider('provider-name', 'provider-key', <any>{});
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SearchProviderActions.searchProviderAdded(<any>{
-          provider: { id: providerId, name: 'provider-name', key: 'provider-key' },
+        SearchProviderActions.addSearchProvider(<any>{
+          provider: { id: providerId, name: 'provider-name', key: 'provider-key', searchAdapter: {} },
         })
       );
     });

@@ -1,8 +1,16 @@
 import { Inject, Injectable } from '@angular/core';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  CrudOperation,
+  TakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -16,9 +24,12 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { Guid } from 'guid-typescript';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -35,6 +46,8 @@ export class TakeoffOrchestratorEffects {
     private takeoffOrchestratorService: TakeoffOrchestratorService,
     private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private authenticateApi: AuthenticateApi,
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub
   ) {}
 
@@ -135,6 +148,49 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
+        const onUpdateTakeoffSuccess$ = hub
+          .on<{ success: boolean; annotationGroups: AnnotationGroup[] }>('UpdateTakeoffCompleted')
+          .pipe(
+            mergeMap((updateResultInformation) => {
+              const annotationGroupSaveObjects = updateResultInformation.annotationGroups.map(
+                (group) =>
+                  ({
+                    annotationGroup: group,
+                    crudOperation: CrudOperation.save,
+                  }) as AnnotationGroupSaveObject
+              );
+
+              return of(
+                TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects }),
+                AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects)
+              );
+            })
+          );
+
+        const onUpdateTakeoffError$ = hub.on<{ errorMessage: string }>('UpdateTakeoffError').pipe(
+          map((errorMessage) => {
+            return TakeoffOrchestratorEvents.updateTakeoffFailed(errorMessage);
+          })
+        );
+
+        const onUpdateByScaleChangeSuccess$ = hub
+          .on<{ success: boolean; drawingId: string }>('UpdateByScaleChangeCompleted')
+          .pipe(
+            map((updateInformation) => {
+              return TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+                updateInformation: updateInformation,
+              });
+            })
+          );
+
+        const onUpdateByScaleChangeError$ = hub.on<{ errorMessage: string }>('UpdateByScaleChangeError').pipe(
+          map((updateErrorInformation) => {
+            return TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+              errorMessage: updateErrorInformation.errorMessage,
+            });
+          })
+        );
+
         return merge(
           onTakeoffCreated$,
           onTakeoffError$,
@@ -144,6 +200,10 @@ export class TakeoffOrchestratorEffects {
           onLinkAnnotationFailed$,
           onDeleteTakeoffSuccess$,
           onDeleteTakeoffError$,
+          onUpdateTakeoffSuccess$,
+          onUpdateTakeoffError$,
+          onUpdateByScaleChangeSuccess$,
+          onUpdateByScaleChangeError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })
@@ -197,18 +257,24 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.createLineItemsAnnotations),
       switchMap((action) =>
-        this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup).pipe(
-          switchMap(() => {
-            return EMPTY;
-          }),
-          catchError((error) => {
-            return of(
-              TakeoffOrchestratorActions.takeoffError({
-                takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
-              })
-            );
-          })
-        )
+        this.takeoffOrchestratorService
+          .createLineItemsAnotations(
+            action.lineItems,
+            action.annotationGroup,
+            this.takeoffOrchestratorApi.transactionIdSignal()
+          )
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(
+                TakeoffOrchestratorActions.takeoffError({
+                  takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
+                })
+              );
+            })
+          )
       )
     )
   );
@@ -228,16 +294,18 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotation),
       switchMap((action) =>
-        this.takeoffOrchestratorService.unlinkLineItemAnnotation(action.unlinkItem).pipe(
-          switchMap(() => {
-            return EMPTY;
-          }),
-          catchError((error) => {
-            return of(
-              TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: { errorMessage: error } })
-            );
-          })
-        )
+        this.takeoffOrchestratorService
+          .unlinkLineItemAnnotation(action.unlinkItem, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(
+                TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: { errorMessage: error } })
+              );
+            })
+          )
       )
     )
   );
@@ -252,7 +320,9 @@ export class TakeoffOrchestratorEffects {
         if (annotationGroupIdList != null) {
           const takeoffIds = new Set<string>();
           annotationGroupIdList.forEach((groupId) => {
-            const annotationGroup = annotationGroups?.find((annotationGroup) => annotationGroup.id === groupId) as AnnotationGroup<TakeoffAnnotation>;
+            const annotationGroup = annotationGroups?.find(
+              (annotationGroup) => annotationGroup.id === groupId
+            ) as AnnotationGroup<TakeoffAnnotation>;
             if (annotationGroup) {
               annotationGroup.annotations.forEach((annotation) => {
                 //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
@@ -260,7 +330,7 @@ export class TakeoffOrchestratorEffects {
               });
             }
           });
-           //get the line item id from the action and the fittings ids from the annotation group
+          //get the line item id from the action and the fittings ids from the annotation group
           estimateLineItemIdsToDelete = [...new Set([...action.deleteItems.estimateLineItemIdList, ...takeoffIds])];
         }
         return TakeoffOrchestratorActions.deleteTakeoff({
@@ -278,18 +348,23 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.deleteTakeoff),
       switchMap((action) =>
-        this.takeoffOrchestratorService.deleteTakeoff(action.deleteItems).pipe(
-          switchMap(() => {
-            return EMPTY;
-          }),
-          catchError((error) => {
-            return of(
-              TakeoffOrchestratorActions.deleteTakeoffFailed({
-                deleteErrorInformation: { errorMessage: error, annotationGroupIdList: action.deleteItems.annotationGroupIdList },
-              })
-            );
-          })
-        )
+        this.takeoffOrchestratorService
+          .deleteTakeoff(action.deleteItems, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(
+                TakeoffOrchestratorActions.deleteTakeoffFailed({
+                  deleteErrorInformation: {
+                    errorMessage: error,
+                    annotationGroupIdList: action.deleteItems.annotationGroupIdList,
+                  },
+                })
+              );
+            })
+          )
       )
     )
   );
@@ -323,16 +398,20 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotation),
       switchMap((action) =>
-        this.takeoffOrchestratorService.linkLineItemAnnotation(action.linkItem).pipe(
-          switchMap(() => {
-            return EMPTY;
-          }),
-          catchError((error) => {
-            return of(
-              TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: error } })
-            );
-          })
-        )
+        this.takeoffOrchestratorService
+          .linkLineItemAnnotation(action.linkItem, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(
+                TakeoffOrchestratorActions.linkLineItemAnnotationFailed({
+                  linkErrorInformation: { errorMessage: error },
+                })
+              );
+            })
+          )
       )
     )
   );
@@ -348,6 +427,132 @@ export class TakeoffOrchestratorEffects {
     { dispatch: false }
   );
 
+  updateTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoff),
+      map((action) => {
+        switch (action.actionType) {
+          case ActionType.addToRun:
+          case ActionType.addPoint:
+          case ActionType.includeCount:
+          case ActionType.includeLength:
+          case ActionType.modifyAnnotations:
+            return TakeoffOrchestratorActions.addToRun({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+          case ActionType.excludeCount:
+          case ActionType.excludeLength:
+            return TakeoffOrchestratorActions.excludeAnnotation({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+          case ActionType.deleteAnnotations:
+            return TakeoffOrchestratorActions.deleteAnnotations({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+        }
+      })
+    )
+  );
+
+  addToRun$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addToRun),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .addToRun(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.addToRunFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  addToRunFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addToRunFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  deleteAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteAnnotations),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .deleteAnnotations(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.deleteAnnotationsFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  deleteAnnotationsFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteAnnotationsFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  excludeAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.excludeAnnotation),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .excludeAnnotation(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.excludeAnnotationFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  excludeAnnotationFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.excludeAnnotationFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  updateTakeoffByScaleChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChange),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .updateTakeoffByScaleChange(action.updateByScaleChange, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrDisconnected),
@@ -356,5 +561,35 @@ export class TakeoffOrchestratorEffects {
         return TakeoffOrchestratorActions.takeoffOrchestratorDisconnected();
       })
     )
+  );
+
+  createTakeoffHubConnection$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(DrawingsEvents.drawingsPageInitialized),
+        map((action) => {
+          this.takeoffOrchestratorApi.createTakeoffHubConnection(
+            action.estimateId,
+            this.authenticateApi.userId(),
+            Guid.create().toString(),
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  disconnectTakeoffHub$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(DrawingsEvents.drawingsPageDestroyed),
+        map((action) => {
+          this.takeoffOrchestratorApi.disconnectTakeoffHub(
+            action.estimateId,
+            this.authenticateApi.userId(),
+            this.takeoffOrchestratorApi.transactionIdSignal()
+          );
+        })
+      ),
+    { dispatch: false }
   );
 }

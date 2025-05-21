@@ -7,6 +7,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 describe('Service: TakeoffOrchestrator', () => {
   beforeEach(() => {
@@ -20,7 +21,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('createLineItemsAnnotations() should dispatch an createLineItemsAnnotations() action with the line items and annotation group', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const lineItems = [{ id: '123' } as EstimateLineItem];
     const annotation = {
@@ -38,7 +39,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item id, estimate id and annotation group id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       estimateLineItemId: 'estimateLineItemId1',
@@ -72,7 +73,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('startDeleteTakeoff() should dispatch a startDeleteTakeoff() action with the line item id, estimate id and annotationGroup id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       estimateLineItemIdList: ['estimateLineItemId1'],
@@ -89,7 +90,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('linkLineItemAnnotation() should dispatch an linkLineItemAnnotation() action with the line item, estimate and annotationGroup ids', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       annotationGroupId: 'annotationGroupId1',
@@ -126,15 +127,17 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('linkErrorInformation$ should return an error message if the link failed', () => {
+  it('deleteTakeoffInformation$ should return delete takeoff information', () => {
     const storeMock = TestBed.inject(Store);
-    const linkErrorInformation = {
-      errorMessage: 'error message',
+    const deleteTakeoffInformation = {
+      success: true,
+      annotationGroupId: 'annotationGroupId',
+      annotationGroupIdList: ['annotationGroupId1'],
     };
 
     jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
-      if (selector === TakeoffOrchestratorSelectors.getLinkErrorInformation) {
-        return of({ linkErrorInformation: linkErrorInformation });
+      if (selector === TakeoffOrchestratorSelectors.getDeleteTakeoffInformation) {
+        return of({ deleteTakeoffInformation: deleteTakeoffInformation });
       }
       return EMPTY;
     });
@@ -142,8 +145,8 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const emits = [];
-    subject.linkErrorInformation$.subscribe((result) => emits.push(result));
-    expect(emits[0]).toEqual({ linkErrorInformation: linkErrorInformation });
+    subject.deleteTakeoffInformation$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual({ deleteTakeoffInformation: deleteTakeoffInformation });
   });
 
   it('deleteErrorInformation$ should return an error message if the delete failed', () => {
@@ -168,7 +171,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const drawingId = 'id';
     const scaleMultiplierRatio = 1;
@@ -195,5 +198,24 @@ describe('Service: TakeoffOrchestrator', () => {
     const emits = [];
     subject.updateScaleInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
+  });
+
+  it('updateTakeoffByScaleChange() should dispatch an updateTakeoffByScaleChange() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn();
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const drawingId = 'drawingId';
+    const scaleMultiplierRatio = 1;
+    const newScale = <Scale>{
+      id: 'scaleId',
+    };
+
+    const updateByScale = { newScale, drawingId, scaleMultiplierRatio };
+
+    subject.updateTakeoffByScaleChange(updateByScale);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale })
+    );
   });
 });

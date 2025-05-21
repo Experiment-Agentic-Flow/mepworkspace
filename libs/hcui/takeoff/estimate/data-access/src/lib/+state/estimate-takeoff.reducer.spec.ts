@@ -587,58 +587,8 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('duplicateAssembly & duplicateAssemblySuccess', () => {
-    it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateAssembly()', () => {
-      const action = EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{} });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+  describe('duplicateEstimateLineItems Success', () => {
 
-      expect(result).toBeDefined();
-      expect(result.isDuplicatedSuccessfully).toBe(false);
-      expect(result.isEstimateItemError).toBe(false);
-    });
-
-    it('should clear properties when duplicateAssemblySuccess()', () => {
-      const action = EstimateTakeoffActions.duplicateAssemblySuccess({ assembly: <EstimateLineItem>{} });
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        selectedEstimateLineItem: <any>{},
-      };
-
-      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(resultState).toBeDefined();
-
-      expect(resultState.isDuplicatedSuccessfully).toBe(true);
-      expect(resultState.isEstimateItemError).toBe(false);
-      expect(resultState.selectedEstimateLineItem).toBeUndefined();
-    });
-  });
-
-  describe('duplicateEstimateLineItem(s) & duplicateEstimateLineItem(s)Success', () => {
-    it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateEstimateLineItem()', () => {
-      const action = EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{} });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result).toBeDefined();
-      expect(result.isDuplicatedSuccessfully).toBe(false);
-      expect(result.isEstimateItemError).toBe(false);
-    });
-
-    it('should clear properties when duplicateEstimateLineItemSuccess()', () => {
-      const action = EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem: <EstimateLineItem>{} });
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        selectedEstimateLineItem: <EstimateLineItem>{},
-      };
-
-      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(resultState).toBeDefined();
-
-      expect(resultState.isDuplicatedSuccessfully).toBe(true);
-      expect(resultState.isEstimateItemError).toBe(false);
-      expect(resultState.selectedEstimateLineItem).toBeUndefined();
-    });
 
     it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateEstimateLineItem()', () => {
       const action = EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId: '123', lineItems: [] });
@@ -769,6 +719,40 @@ describe('EstimateTakeoff Reducer', () => {
         }
       ]);
     });
+
+    it('should set the rowUpdated flag to true if the expanded row is part of a typical and the lineitem exists in the lineitems in the expanded row ', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: 'typical',
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", id: '123456' }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112" }]
+          }
+        ],
+      };
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '123456' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: 'typical',
+          rowUpdated: true,
+          lineItems: [<any>{ drawingId: "DRAW_123", id: '123456' }]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: false,
+          lineItems : [<any>{drawingId: "DRAW_101112" }]
+        }
+      ]);
+    });
+   
   });
 
   describe('saveLineItemsSuccess', () => {

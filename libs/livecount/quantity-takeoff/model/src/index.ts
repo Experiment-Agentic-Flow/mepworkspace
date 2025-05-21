@@ -9,3 +9,5 @@ export * from './lib/quantity-origin-type';
 export * from './lib/quantity-origin-type-translated';
 export * from './lib/restore-takeoff-quantity';
 export * from './lib/standard-columns';
+export * from './lib/connect-file-pset-definition-type';
+export * from './lib/apply-activated-properties';

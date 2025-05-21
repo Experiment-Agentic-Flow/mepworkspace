@@ -10,20 +10,18 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
-  SearchPatchOption,
-  SearchResult,
+  SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
-  UpdateSubSearchModel,
+  SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
 import { AutocountPartialState, initialState } from './autocount.reducer';
-import * as AutocountSelectors from './autocount.selectors';
 
 describe('AutocountFacade', () => {
   let autocountFacade: AutocountFacade;
@@ -38,26 +36,6 @@ describe('AutocountFacade', () => {
     store = TestBed.inject(Store) as MockStore<AutocountPartialState>;
     jest.spyOn(store, 'dispatch').mockImplementation();
     jest.spyOn(store, 'select').mockReturnValue(of({}));
-  });
-
-  it('activeDrawingSearches$ should return selected from store', (done) => {
-    const activeDrawingSearches: SearchResult[] = [
-      { name: 'test1' } as SearchResult,
-      { name: 'test2' } as SearchResult,
-    ];
-
-    (store.select as jest.Mock).mockImplementation((selector) => {
-      if (selector === AutocountSelectors.getActiveDrawingSearches) {
-        return of(activeDrawingSearches);
-      }
-      return EMPTY;
-    });
-    autocountFacade = TestBed.inject(AutocountFacade);
-
-    autocountFacade.activeDrawingSearches$.subscribe((data) => {
-      expect(data).toEqual(activeDrawingSearches);
-      done();
-    });
   });
 
   describe('toggleListingResults', () => {
@@ -310,31 +288,28 @@ describe('AutocountFacade', () => {
     it('should dispatch patch search action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       const searchId = 'searchId';
-      const searchPatchOptions: SearchPatchOption[] = [
-        {
-          op: 'replace',
-          path: '/prop-name',
-          value: 'something',
-        },
-      ];
+      const patch: SearchPatch = {
+        layerId: 'layerId',
+        styleId: 'styleId',
+      };
 
-      autocountFacade.patchSearch(searchId, searchPatchOptions);
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchSearch(searchId, searchPatchOptions));
+      autocountFacade.patchSearch(searchId, patch);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchSearch({ searchId, patch }));
     });
   });
 
-  describe('updateSubSearch()', () => {
-    it('should dispatch update sub-Search action', () => {
+  describe('patchSubSearch()', () => {
+    it('should dispatch patchSubSearch', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
-      const subSearchModel: UpdateSubSearchModel = {
+      const searchId = 'searchId';
+      const subSearchId = 'sub-SearchId';
+      const patch: SubSearchPatch = {
         layerId: 'layerId',
-        searchId: 'searchId',
         styleId: 'styleId',
-        subSearchId: 'sub-SearchId',
       };
 
-      autocountFacade.updateSubSearch(subSearchModel);
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.updateSubSearch({ subSearchModel }));
+      autocountFacade.patchSubSearch(searchId, subSearchId, patch);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchSubSearch({ searchId, subSearchId, patch }));
     });
   });
 

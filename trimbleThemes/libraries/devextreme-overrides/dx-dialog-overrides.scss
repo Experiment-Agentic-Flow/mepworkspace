@@ -1,3 +1,6 @@
+@use '../../core/font.scss' as font;
+@use '../../core/colors.scss' as colors;
+
 .dx-popup-normal {
   .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-bottom.dx-dialog-buttons {
     padding-top: 24px;
@@ -62,7 +65,7 @@
 
 .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-dialog-message {
   font-size: 12px;
-  font-family: $primary-font;
+  font-family: font.$primary-font;
   word-break: break-word;
 }
 
@@ -81,29 +84,29 @@
   justify-content: center;
 }
 .dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button {
-  background-color: $col_red;
-  color: white;
+  background-color: colors.$col_red;
+  color: colors.$col_white;
 }
 .dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button {
-  background-color: $col_blue;
-  color: $col_white;
+  background-color: colors.$col_blue;
+  color: colors.$col_white;
 
   &:hover {
-    background-color: $col_blue_light;
+    background-color: colors.$col_blue_light;
   }
 
   &:focus {
     outline: none;
-    background-color: $col_trimble_brand_blue_dark;
+    background-color: colors.$col_trimble_brand_blue_dark;
   }
 
   &:disabled {
-    background-color: rgba($col_trimble_brand_blue_dark, 0.3);
+    background-color: rgba(colors.$col_trimble_brand_blue_dark, 0.3);
   }
 }
 
 .dx-template-wrapper.dx-popup-title .popup-center-title {
   font-size: 20px;
   text-align: center;
-  font-family: $primary-font;
+  font-family: font.$primary-font;
 }

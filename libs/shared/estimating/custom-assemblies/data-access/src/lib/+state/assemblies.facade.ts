@@ -6,19 +6,19 @@ import {
   ContentList,
   CreateAssemblyRequest,
   ListCategories,
-  ReplaceAssemblyRequest,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) {}
+  constructor(protected store: Store<AssembliesPartialState>, private actions$: Actions,) {}
 
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
   selectedList$ = this.store.select(assembliesQuery.getSelectedList);
@@ -36,6 +36,9 @@ export class AssembliesFacade {
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
     assembliesQuery.getSplitterConfigurationForAssemblyBuilder
   );
+
+  assemblyMovedSuccess$ = this.actions$.pipe(ofType(AssembliesActions.moveAssemblySuccess));
+  isOrderedContentShown = this.store.selectSignal(assembliesQuery.getIsOrderedContentShown);
 
   setSelectedCategories(categories: ListCategories) {
     this.store.dispatch(AssembliesActions.setSelectedCategories({ categories }));
@@ -89,10 +92,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.updateAssemblyItem({ assemblyItemUpdate }));
   }
 
-  moveAssembly(assemblyId: string, moveRequest: ReplaceAssemblyRequest) {
-    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, moveRequest }));
-  }
-
   loadAssemblies(listId: string) {
     this.store.dispatch(AssembliesActions.loadAssemblies({ listId }));
   }
@@ -107,5 +106,13 @@ export class AssembliesFacade {
 
   saveSplitterConfiguration(config: SplitterConfig) {
     this.store.dispatch(AssembliesActions.saveSplitterConfiguration({ config }));
+  }
+
+  moveAssembly(assemblyId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string) {
+    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, lowerBoundId, upperBoundId, destinationListId }));
+  }
+
+  showOrderedContent() {
+    this.store.dispatch(AssembliesActions.showOrderedContent());
   }
 }

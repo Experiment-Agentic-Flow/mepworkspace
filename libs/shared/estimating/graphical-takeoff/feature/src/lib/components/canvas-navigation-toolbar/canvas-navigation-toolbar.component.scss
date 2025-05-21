@@ -1,6 +1,6 @@
-@import 'trimbleThemes/theme';
+@use 'trimbleThemes/theme.scss' as *;
 
-.side-bar {
+:host {
   position: absolute;
   margin: 0;
   width: 41px;

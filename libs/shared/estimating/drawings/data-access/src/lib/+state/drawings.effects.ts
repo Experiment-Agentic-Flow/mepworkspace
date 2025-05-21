@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,7 +16,6 @@ import {
   tap,
   withLatestFrom,
 } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
@@ -46,6 +45,9 @@ import {
   editDrawingName,
   editDrawingNameError,
   editDrawingNameSuccess,
+  editDrawingNumberText,
+  editDrawingNumberTextError,
+  editDrawingNumberTextSuccess,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingOrderSuccess,
@@ -100,6 +102,7 @@ import {
   saveLegend,
   saveLegendError,
   saveLegendSuccess,
+  scaleChange,
   selectDrawing,
   setCurrentDrawingsSelection,
   setScaleDetectionVerified,
@@ -113,28 +116,37 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsEffects implements OnInitEffects {
   constructor(
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
+    private drawingsConfigService: DrawingsConfigService,
     private actions$: Actions,
     private drawingFacade: DrawingsFacade,
     private drawingService: DrawingsService,
+    private estimatesApi: EstimatesApi,
     private notificationsDotnetCoreService: NotificationsDotnetCoreService,
-    private stateService: StateService,
     private store: Store<any>,
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private trimbleConversionPageReviewer: TrimbleConversionPageReviewer,
-    private trimbleConversionService: TrimbleConversionService
+    private trimbleConversionService: TrimbleConversionService,
+    private annotationsApi: AnnotationsApi,
+    private drawingsFacade: DrawingsFacade
   ) {}
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(loadDrawings, refreshDrawings),
-      withLatestFrom(this.stateService.isNoDrawingRequired$),
+      withLatestFrom(this.config.isNoDrawingRequired$),
       switchMap(([action, isNoDrawingRequired]) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((drawings) => {
@@ -243,7 +255,7 @@ export class DrawingsEffects implements OnInitEffects {
   drawingCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(drawingCreated),
-      withLatestFrom(this.stateService.selectedEstimateId$),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
       mergeMap(([action, selectedEstimateId]) => {
         const result: (ReturnType<typeof lowPriorityRefreshDrawings> | ReturnType<typeof convertDrawingSuccess>)[] = [];
         if (selectedEstimateId === action.estimateId) {
@@ -295,7 +307,7 @@ export class DrawingsEffects implements OnInitEffects {
   loadAfterDeleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(deleteDrawingSuccess, deleteDrawingsSuccess, deleteDrawingsError),
-      withLatestFrom(this.stateService.selectedEstimateId$),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
       map(([_action, selectedEstimateId]) => loadDrawings({ estimateId: selectedEstimateId }))
     )
   );
@@ -315,6 +327,25 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  editDrawingNumberText$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(editDrawingNumberText),
+      concatMap(({ drawingId, newNumberText, oldNumberText }) => {
+        return this.drawingService.updateDrawingNumberText(drawingId, newNumberText).pipe(
+          map(() => editDrawingNumberTextSuccess()),
+          catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('drawingsFeature.drawings.editDrawingNumberTextUpdateError', {
+                numberText: newNumberText,
+              })
+            );
+            return of(editDrawingNumberTextError({ drawingId, oldNumberText }));
+          })
+        );
+      })
+    )
+  );
+
   editDrawingVersionText$ = createEffect(() =>
     this.actions$.pipe(
       ofType(editDrawingVersionText),
@@ -323,7 +354,7 @@ export class DrawingsEffects implements OnInitEffects {
           map(() => editDrawingVersionTextSuccess()),
           catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', {
+              this.translocoService.translate('drawingsFeature.drawings.editDrawingVersionTextUpdateError', {
                 versionText: newVersionText,
               })
             );
@@ -342,7 +373,7 @@ export class DrawingsEffects implements OnInitEffects {
           map(() => setScaleDetectionVerifiedSuccess()),
           catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionStatus')
+              this.translocoService.translate('drawingsFeature.drawingAiScale.editDrawingAIScaleDetectionFailed')
             );
             return of(setScaleDetectionVerifiedError());
           })
@@ -512,7 +543,7 @@ export class DrawingsEffects implements OnInitEffects {
   restoreDrawingSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(restoreDrawingSuccess),
-      withLatestFrom(this.stateService.selectedEstimateId$),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
       map(([_action, selectedEstimateId]) => {
         return refreshDrawings({ estimateId: selectedEstimateId });
       })
@@ -736,6 +767,34 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  scaleChange$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(scaleChange),
+        map((action) => {
+          const { newScale, drawing, scaleMultiplier } = action;
+          if (!newScale || !drawing) {
+            return;
+          }
+          if (this.drawingsConfigService.handleScaleChange) {
+            this.drawingsConfigService.handleScaleChange(newScale, drawing.id, scaleMultiplier);
+            return;
+          }
+          this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
+          const isUpdateAnnotationValid =
+            newScale?.scaleType !== ScaleType.NoScale &&
+            drawing?.scale?.scaleType !== ScaleType.NoScale &&
+            scaleMultiplier !== 1 &&
+            scaleMultiplier !== Infinity;
+          if (isUpdateAnnotationValid) {
+            this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
+            this.estimatesApi.updateEstimateItemsScale(drawing.id, scaleMultiplier);
+          }
+        })
+      ),
+    { dispatch: false }
+  );
+
   ngrxOnInitEffects() {
     if (!window['stateOptions']?.isDetached) {
       this.notificationsDotnetCoreService.startConnection();
@@ -755,7 +814,7 @@ export class DrawingsEffects implements OnInitEffects {
       });
 
       this.notificationsDotnetCoreService.drawingDetectedScaleSet$
-        .pipe(withLatestFrom(this.stateService.selectedEstimateId$))
+        .pipe(withLatestFrom(this.estimatesApi.selectedEstimateId$))
         .subscribe(([args, selectedEstimateId]) => {
           if (selectedEstimateId === args.estimateId) {
             // refresh drawings - don't implemented refresh drawing because it is possible to received multiple drawingDetectedScaleSet events

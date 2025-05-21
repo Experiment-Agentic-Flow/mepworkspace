@@ -1,8 +1,22 @@
 # Monorepo
 
-## URL to Monorepo Bitbucket:
+## URL to Monorepo Bitbucket
 
 [https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse)
+
+## Table of Contents
+
+- [npmrc generation](#npmrc-generation)
+- [DevExtreme license](#devextreme-license)
+- [Wijmo license](#wijmo-license)
+- [Getting Started](#getting-started)
+- [Creating Project From Scratch](#creating-project-from-scratch)
+- [Importing Existing Project](#importing-existing-project)
+- [About Code Owners](#about-code-owners)
+- [Troubleshooting](#troubleshooting-problems-building-apps-in-the-monorepo)
+- [Environment Variables](#environment-variables)
+- [Other Info](#other-info)
+- [Helpful Links](#helpful-links)
 
 ## npmrc generation
 
@@ -17,18 +31,21 @@ Before running it make sure that you have the artifactory API Key. To get the ar
 Starting with [DevExtreme v23.2](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) every developer is required to have a license key and validate it using the `config` function in the application entry point. This can be achieved by calling the `validateDevExtremeLicense` helper function within each corresponding `app.component.ts` file for every application that uses DevExtreme components.
 
 Sample code for adding validation:
+
 ```ts
 import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 ```
 
 The `devextreme-license.ts` file is generated automatically as a post install command but you can also run it directly in your terminal.
+
 ```bash
 npm run setup-dx
 ```
 
 Before running it, make sure you have your DevExtreme license key added in environment variables with `DEVEXTREME_LICENSE_KEY` as the variable name and the license key as the variable value. Keep in mind that a Visual Studio Code or terminal window restart is required for the changes to take effect. For more details about how to set environment variables, see [Environment variables](#environment-variables).
 You can verify the value of the environment variable in the terminal by using the node command.
+
 ```bash
 node -e "console.log(process.env.DEVEXTREME_LICENSE_KEY)"
 ```
@@ -37,21 +54,81 @@ The license key can be found at [DevExpress Download Manager](https://www.devexp
 
 To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
 
-## Helpful Links
+## Wijmo license
 
-NgRx site: [https://ngrx.io/](https://ngrx.io/)
+To use Wijmo, each developer must obtain a license key and validate it using the `config` function in the application entry point. This is accomplished by calling the `validateWijmoLicense` helper function within the `app.component.ts` file of every application which use Wijmo components.
 
-NgRx Tutorial: [https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents](https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents)
+Sample code for adding validation:
 
-Nx/Nrwl Site: [https://nx.dev/](https://nx.dev/)
+```ts
+import { validateWijmoLicense } from 'wijmo-validator';
+import { environment } from '../environments/environment';
 
-Creating a Nx/Nrwl Lib w/ NgRx State: [https://confluence.trimble.tools/pages/viewpage.action?pageId=85804272](https://confluence.trimble.tools/pages/viewpage.action?pageId=85804272)
+validateWijmoLicense(environment);import { validateWijmoLicense } from 'wijmo-validator';
+import { environment } from '../environments/environment';
 
-Monorepo Structure: [https://docs.google.com/document/d/10D1QD0OVvZvykaT-9w0bgOlT-btH2xrMJk0P52F4DQw/edit?usp=sharing](https://docs.google.com/document/d/10D1QD0OVvZvykaT-9w0bgOlT-btH2xrMJk0P52F4DQw/edit?usp=sharing)
+validateWijmoLicense(environment);
+```
 
-Monorepo discussions, literature, and tooling from the Nrwl team: [Getting Started with Angular](https://confluence.trimble.tools/display/MEPG/Getting+Started+with+Angular)
+The `wijmo-license.ts` file is generated automatically as a post install command but you can also run it directly in your terminal.
 
-Setting up a new application - adding it in the monorepo, creating the build plan in Bamboo Specs, creating the deployment pipeline: [Steps for setting up a new application](https://docs.google.com/document/d/1Ta0n7FnEXEkaUnPZbHgNnPd2FUuXwZPNJG1ZsfObta0/edit).
+```bash
+npm run setup-wijmo
+```
+
+Before running it, make sure you have your Wijmo license key added in environment variables with `WIJMO_LICENSE_KEY` as the variable name and the license key as the variable value. Keep in mind that a Visual Studio Code or terminal window restart is required for the changes to take effect. For more details about how to set environment variables, see [Environment variables](#environment-variables).
+You can verify the value of the environment variable in the terminal by using the node command.
+
+```bash
+node -e "console.log(process.env.WIJMO_LICENSE_KEY)"
+```
+
+To generate a Wijmo distribution license key obtain the necessary serial license key from your manager. Then access the Mescius developer portal at <https://developer.mescius.com/my-account> and create an account with your work email as needed. Generate your designated distribution key by using the host name of the application. The generated distribution key will be used within environment variables for validation.
+
+To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (version 16.x or higher recommended)
+- npm (version 7.x or higher)
+- Git
+
+### Initial Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace.git
+   cd mepworkspace
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   npm ci --legacy-peer-deps
+   ```
+
+   Note: The `--legacy-peer-deps` flag is required to handle dependency conflicts that may arise with some packages.
+
+3. Generate necessary configuration files:
+
+   ```bash
+   npm run setup
+   ```
+
+### Available Commands
+
+- `npm run start` - Serves the default application
+- `npm run build` - Builds the default application
+- `npm run test` - Runs tests for all projects
+- `npm run lint` - Lints all projects
+- `npx nx serve [app-name]` - Serves a specific application
+- `npx nx build [app-name]` - Builds a specific application
+- `npx nx test [app-name]` - Tests a specific application
+- `npx nx affected:build` - Builds all projects affected by changes
+- `npx nx affected:test` - Tests all projects affected by changes
 
 ## Creating Project From Scratch
 
@@ -99,7 +176,7 @@ To define groups you have to add @@@{GroupName} followed by the users emails lik
 
 Much like a .gitignore file, each line of this file specifies a file pattern and one or more teams or individuals that “own” those files. Here’s an abbreviated example:
 
-```
+```text
 *.ts         @@ts-experts
 /build/logs/ @user1-logs-owner@example.com
 docs/*       @@tehnical-writers-group
@@ -126,10 +203,13 @@ It is also possible to specify `--max-old-space-size=8192` as a switch on the No
 To verify heap size is configured correctly you can run the following:
 
 - on Windows
+
   ```ps
   node -e "console.log(require('v8').getHeapStatistics().heap_size_limit / (1024 * 1024))"
   ```
+
 - on Linux
+
   ```bash
   node -e 'console.log(`node heap limit = ${require("v8").getHeapStatistics().heap_size_limit / (1024 * 1024)} Mb`)'
   ```
@@ -158,7 +238,41 @@ To set up the environment variable:
   1. You can set the environment variable in the `.bash_profile` or `.profile` configuration files.
   1. Restart the shell.
 
+## Monorepo Structure
 
+The monorepo is organized as follows:
+
+```text
+mepworkspace/
+├── apps/                  # Applications
+├── libs/                  # Shared libraries
+│   ├── core/              # Core utilities and services
+│   ├── feature-modules/   # Feature modules
+│   ├── ui/                # UI components
+│   └── util/              # Utility functions
+├── tools/                 # Build and development tools
+├── nx.json                # Nx configuration
+├── package.json           # Workspace package definition
+└── tsconfig.base.json     # Base TypeScript configuration
+```
+
+## CI/CD Pipeline
+
+The monorepo uses Bamboo for continuous integration and deployment. After creating your application, fill out the CI/CD form to set up automated builds and deployments.
+
+### Setting up CI/CD
+
+1. Complete your application development
+2. Fill out the CI/CD request form (available in the MEP Monorepo General chat)
+3. The DevOps team will set up the necessary build and deployment pipelines
+
+## Contributing
+
+1. Create a feature branch from the main branch
+2. Make your changes following the established coding standards
+3. Write appropriate tests for your changes
+4. Create a pull request with a clear description of your changes
+5. Address any feedback from code reviewers
 
 ## Other Info
 
@@ -168,10 +282,26 @@ An intro video to NgRx can be found [here](https://app.pluralsight.com/library/c
 
 The Monorepo has weekly meetings to discuss what is happening between teams. This helps make sure everyone is aware of shared changes.
 
-To be invited to the weekly meetings (1 representative from each team), contact Matthew Dexter, matthew_dexter@trimble.com.
+To be invited to the weekly meetings (1 representative from each team), contact Matthew Dexter, <matthew_dexter@trimble.com>.
 
 In addition, they have two Google Chat rooms.
 
 [MEP Monorepo Hotline](https://chat.google.com/room/AAAALWa8jSQ)
 
 [MEP Monorepo General](https://chat.google.com/room/AAAA9wXSrbQ)
+
+## Helpful Links
+
+NgRx site: [https://ngrx.io/](https://ngrx.io/)
+
+NgRx Tutorial: [https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents](https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents)
+
+Nx/Nrwl Site: [https://nx.dev/](https://nx.dev/)
+
+Creating a Nx/Nrwl Lib w/ NgRx State: [https://confluence.trimble.tools/pages/viewpage.action?pageId=85804272](https://confluence.trimble.tools/pages/viewpage.action?pageId=85804272)
+
+Monorepo Structure: [https://docs.google.com/document/d/10D1QD0OVvZvykaT-9w0bgOlT-btH2xrMJk0P52F4DQw/edit?usp=sharing](https://docs.google.com/document/d/10D1QD0OVvZvykaT-9w0bgOlT-btH2xrMJk0P52F4DQw/edit?usp=sharing)
+
+Monorepo discussions, literature, and tooling from the Nrwl team: [Getting Started with Angular](https://confluence.trimble.tools/display/MEPG/Getting+Started+with+Angular)
+
+Setting up a new application - adding it in the monorepo, creating the build plan in Bamboo Specs, creating the deployment pipeline: [Steps for setting up a new application](https://docs.google.com/document/d/1Ta0n7FnEXEkaUnPZbHgNnPd2FUuXwZPNJG1ZsfObta0/edit).

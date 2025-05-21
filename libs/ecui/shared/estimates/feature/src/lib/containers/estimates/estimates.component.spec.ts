@@ -9,28 +9,29 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
-  EstimateTotalsService,
   MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimatesComponent } from './estimates.component';
 import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/shared/projects/data-access';
-import { MEPEstimateDto, EstimatesFacade, EstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MEPEstimateDto, EstimatesFacade} from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
   WbsTypeClients,
   WbsTypeService,
   WbsItemDto,
+  WbsLoadSaveService,
+  WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import {
   UiCommonModule,
   MoreKeys,
   SnackbarEntryActionType,
-  TextInputErrorCodes,
   KeyboardEventKey,
   SnackbarEntryMessageType,
 } from '@hcworkspace/ecui/ui-common';
@@ -42,10 +43,13 @@ import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/d
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItem } from '../../data/EstimateItem';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
+  let searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
 
   beforeEach(
     async() => {
@@ -92,6 +96,14 @@ describe('EstimatesComponent', () => {
         },
       };
 
+      const userAppSettingManagerStub = <any>{
+        getSettingByKeys(key) {
+          return of(searchSettings);
+        },
+  
+        setSettingByKeys(value, key) {},
+      };   
+
       await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
@@ -116,10 +128,12 @@ describe('EstimatesComponent', () => {
           { provide: ProjectService, useFactory: () => projectServiceStub },
           WbsTypeServiceStub.provide(),
           WbsServiceStub.provide(),
+          WbsLoadSaveServiceStub.provide(),          
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
           EstimateTotalsServiceStub.provide(),
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
+          { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
           {
             provide: CostLibraryConfig,
             useValue: {
@@ -166,37 +180,6 @@ describe('EstimatesComponent', () => {
     component.projectId = '1';
 
     component.init([{ id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as MEPEstimateDto]);
-
-    //const helper = new TestHelper(fixture.debugElement);
-    // fixture.detectChanges();
-    // helper.mustHaveIds(['arrow3']);
-    // expect(component.sortAscending).toBeFalsy();
-
-    // // Sort again, to be ascending
-    // let sortBy = nameof<MEPEstimateDto>('modifiedDate');
-    // component.sort(sortBy);
-    // fixture.detectChanges();
-    // expect(component.sortAscending).toBeTruthy();
-
-    // Sort by name twice
-    // sortBy = nameof<MEPEstimateDto>('name');
-    // component.sort(sortBy);
-    // component.onKeyUpColumnHeader({ keyCode: Key.Escape } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // component.onKeyUpColumnHeader({ keyCode: Key.Space } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // expect(component.showSortIcon(sortBy)).toBeTruthy();
-    // helper.mustHaveIds(['arrow1']);
-
-    // sortBy = nameof<MEPEstimateDto>('estimatorName');
-    // component.sort(sortBy);
-    // component.onKeyUpColumnHeader({ keyCode: Key.Enter } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // expect(component.showSortIcon(sortBy)).toBeTruthy();
-    // helper.mustHaveIds(['arrow2']);
   });
 
   function createEstimate(id: string, name: string): MEPEstimateDto {
@@ -219,7 +202,7 @@ describe('EstimatesComponent', () => {
     component.ngOnInit();
     expect(loadedSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
-    expect(component.estimateIndex).toBe(0);
+    expect(component.estimateDeletedIndex).toBe(0);
   });
 
   it('should load estimate collection', () => {
@@ -239,18 +222,18 @@ describe('EstimatesComponent', () => {
     const helper = new TestHelper(fixture.debugElement);
     component.estimates = [createEstimate('1', 'Estimate 1')];
 
-    // Click Delete
-    component.wbsCache.allHierarchyWbsTypes = [new WbsTypeDto()];
-    component.wbsCache.allHierarchyWbsTypes[0].clientId = component.estimates[0].id;
-    component.wbsCache.allHierarchyWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
+    const hier = WbsHierarchy.createSimpleHierarchy("test", 1, component.estimates[0].id);
 
+    // Click Delete
+    const wbsSrv = TestBed.inject(WbsLoadSaveService);
+    const spy2 = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([hier]) as any);
+    
     component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
     fixture.detectChanges();
 
     const eventArg = { id: component.estimates[0].id };
     helper.mustHaveIds(['dialog-bs-confirm']);
     expect(component.estimates[0].isDeleted).toBeFalsy();
-    expect(component.allEstimateWbsTypes.length).toBe(1);
 
     //OK delete
     const facadeStub = TestBed.inject(EstimatesFacade);
@@ -264,7 +247,6 @@ describe('EstimatesComponent', () => {
     const wbsType = new WbsTypeDto();
     wbsType.clientId = component.estimates[0].id;
     wbsType.wbsTypeClient = WbsTypeClients.estimate;
-    component.allEstimateWbsTypes = [wbsType];
     const svc1 = spyOn(facadeStub, 'updateEstimate');
     component.onSnackbarUndo({ action: 'removeEstimate', item: component.estimates[0] });
     fixture.detectChanges();
@@ -274,12 +256,12 @@ describe('EstimatesComponent', () => {
     component.confirmCancel();
   });
 
-  it('should navigate correctly with navToCreate & navigateToEstimate', () => {
+  it('should navigate correctly with navigateToCreate & navigateToEstimate', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const facadeStub = TestBed.inject(EstimatesFacade);
     const selectEstimateSpy = spyOn(facadeStub, 'selectEstimate');
-    component.navToCreate();
+    component.navigateToCreate();
     expect(routerSpy).toHaveBeenCalled();
 
     component.navigateToEstimate('123');
@@ -746,111 +728,104 @@ describe('EstimatesComponent', () => {
     expect(component.isNotFound).toBeFalsy();
   });
 
-  //   it('sortByColumn with "name" if sortAscending is true', () => {
-  //     component.sortColumn = 'name';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeFalsy();
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.name = 'est name';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.name = 'estimate name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeTruthy();
-  //   });
+  it('should performWbsHierarchiesRequiredOperation irrelevant command', () => {
+    const spy = spyOn(component, 'deleteEstimateOperation');
+    const operation = { commandKey: MoreKeys.Pin, estimateId: "1" };
 
-  //   it('sortByColumn with "name" if sortAscending is false', () => {
-  //     component.sortColumn = 'name';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeFalsy();
+    component.performWbsHierarchiesRequiredOperation(operation, []);
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.name = 'est name';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.name = 'estimate name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeTruthy();
-  //   });
+    expect(spy).not.toHaveBeenCalled();
+  });
 
-  //   it('sortByColumn with "estimatorName" if sortAscending is true', () => {
-  //     component.sortColumn = 'estimatorName';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeFalsy();
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.estimatorName = 'test estimator';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.estimatorName = 'test estimator name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeTruthy();
-  //   });
+  it('should performWbsHierarchiesRequiredOperation delete', () => {
+    const spy = spyOn(component, 'deleteEstimateOperation');
+    const operation = { commandKey: MoreKeys.Delete, estimateId: "1" };
 
-  //   it('sortByColumn with "estimatorName" if sortAscending is false', () => {
-  //     component.sortColumn = 'estimatorName';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeFalsy();
+    component.performWbsHierarchiesRequiredOperation(operation, []);
+    expect(spy).toHaveBeenCalled();
+  });
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.estimatorName = 'test estimator';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.estimatorName = 'test estimator name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeTruthy();
-  //   });
+  it('should performWbsHierarchiesRequiredOperation edit', () => {
+    const spy = spyOn(component, 'navigateToEstimateOperation');
+    const operation = { commandKey: MoreKeys.Edit, estimateId: "1" };
 
-  //   it('sortByColumn with "modifiedDate" if sortAscending is true', () => {
-  //     component.sortColumn = 'modifiedDate';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeFalsy();
+    component.performWbsHierarchiesRequiredOperation(operation, []);
+    expect(spy).toHaveBeenCalled();
+  });
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.modifiedDate = new Date(2019, 7, 21);
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.modifiedDate = new Date(2019, 7, 21);
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeTruthy();
-  //   });
+  it('should performWbsHierarchiesRequiredOperation create', () => {
+    const spy = spyOn(component, 'navigateToCreateOperation');
+    const operation = { commandKey: EstimatesComponent.createKey, estimateId: "1" };
 
-  //   it('sortByColumn with "modifiedDate" if sortAscending is false', () => {
-  //     component.sortColumn = 'modifiedDate';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeFalsy();
+    component.performWbsHierarchiesRequiredOperation(operation, []);
+    expect(spy).toHaveBeenCalled();
+  });
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.modifiedDate = new Date(2019, 7, 21);
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.modifiedDate = new Date(2019, 7, 21);
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeTruthy();
-  //   });
+  it('should resortedRows', () => {
+    createEstimates();
+    component.columnHeadersLogic.rows = [...component.estimates];
+    component.displayedEstimates = [];
+    component.resortedRows();
+    expect(component.displayedEstimates.length).toBe(component.columnHeadersLogic.rows.length);
+  });
+
+  it('should onSearchGo', () => {
+    component.estimates = [createEstimate('1', 'Concrete Estimate 0'), createEstimate('1', 'Roof Estimate 1'), createEstimate('2', ' roofestimate2')];
+
+    const entries = [ 
+      { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
+      { event: { searchText: "Estimate", matchCase: false, matchWholeWord: false }, resultsLength: 3 },
+      { event: { searchText: "Estimate", matchCase: true, matchWholeWord: false }, resultsLength: 2 },
+      { event: { searchText: "roof", matchCase: false, matchWholeWord: true }, resultsLength: 1 },
+      { event: { searchText: "roof", matchCase: true, matchWholeWord: true }, resultsLength: 0 },
+      { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
+    ];
+    
+    entries.forEach((entry) => {
+      component.onSearchGo(entry.event);
+      expect(component.displayedEstimates.length).toBe(entry.resultsLength);
+    });
+  });
+
+  it('should onSearchClear', () => {
+    component.estimates = [createEstimate('1', 'Concrete Estimate 0'), createEstimate('1', 'Roof Estimate 1'), createEstimate('2', ' roofestimate2')];
+    component.displayedEstimates = [];
+    component.onSearchClear();
+    expect(component.displayedEstimates.length).toBe(component.estimates.length);
+  });
+
+  it('should onSearchSettingsChanged', () => {
+    component.searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true, showSearch: true };
+
+    component.onSearchSettingsChanged({property: "recentTexts", value: ["test1", "test2"]});
+    expect(component.searchSettings.recentTexts[0]).toBe("test1");
+    expect(component.searchSettings.recentTexts[1]).toBe("test2");
+
+    component.onSearchSettingsChanged({property: "matchCase", value: false});
+    expect(component.searchSettings.matchCase).toBe(false);
+
+    component.onSearchSettingsChanged({property: "matchWholeWord", value: false});
+    expect(component.searchSettings.matchWholeWord).toBe(false);
+
+    component.onSearchSettingsChanged({property: "showSearch", value: false});
+    expect(component.searchSettings.showSearch).toBe(false);
+
+    component.onSearchSettingsChanged(undefined);
+  });
+
+  it('should loadUserAppDataForSearch', () => {
+    searchSettings = { recentTexts: undefined, matchCase: undefined, matchWholeWord: undefined };
+    component.loadUserAppDataForSearch();
+    expect(component.searchSettings.matchCase).toBe(false);
+    expect(component.searchSettings.matchWholeWord).toBe(false);
+    expect(component.searchSettings.recentTexts.length).toBe(0);
+
+    searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
+    component.loadUserAppDataForSearch();
+    expect(component.searchSettings.matchCase).toBe(true);
+    expect(component.searchSettings.matchWholeWord).toBe(true);
+    expect(component.searchSettings.recentTexts.length).toBe(1);   
+  });
 });

@@ -36,7 +36,10 @@ export const loadDownloadHistoryFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const downloadFiles = createAction('[DownloadFiles] Download Files', props<{ params: FileDownloadParams[] }>());
+export const downloadFiles = createAction(
+  '[DownloadFiles] Download Files',
+  props<{ params: FileDownloadParams[]; challenge: string }>()
+);
 export const downloadFilesSuccess = createAction(
   '[DownloadFiles] Download Files Success',
   props<{ downloadFiles: DownloadFile[] }>()

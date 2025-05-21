@@ -25,6 +25,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import { LegendProcessor } from '../legend/legend.processor';
+import { FabricAction } from '../models/fabric-action.enum';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -88,6 +89,7 @@ export default class DataSerializer {
       context: null,
       recalcOrdinal: false,
       runEnded: false,
+      actionType: options.actionType,
     };
     options = Object.assign(defaultOptions, options);
 
@@ -109,16 +111,36 @@ export default class DataSerializer {
       options
     );
 
-    this.annotationsApi.handleGroupPersistence({
-      groupsToCreate,
-      groupsToUpdate,
-      groupIdsToDelete,
-      takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
-        // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
-        (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
-      ),
-      actionType: options.actionType,
-    });
+    if (
+      annotationGroupSaveData.length === 1 &&
+      annotationGroupSaveData[0].group?.length === 1 &&
+      annotationGroupSaveData[0].group[0].groupType === AnnotationGroupType.linkedView &&
+      options.action === FabricAction.drag
+    ) {
+      // update the viewport when moving a linked view annotation
+      const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+      const linkedViewViewport = {
+        a: viewport.zoomValue,
+        b: 0,
+        c: 0,
+        d: viewport.zoomValue,
+        tx: viewport.absolutePanX,
+        ty: viewport.absolutePanY,
+      };
+
+      this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
+    } else {
+      this.annotationsApi.handleGroupPersistence({
+        groupsToCreate,
+        groupsToUpdate,
+        groupIdsToDelete,
+        takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
+          // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
+          (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
+        ),
+        actionType: options.actionType,
+      });
+    }
   }
 
   private parseAnnotationGroupSaveData(
@@ -150,7 +172,7 @@ export default class DataSerializer {
             commandData.objects,
             this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
             this.estimatesApi.selectedEstimateId(),
-            ActiveCanvas.subJobId
+            this.estimatesApi.selectedSubJob()?.id
           );
           if (options.isNew) {
             groupsToCreate.push(group);
@@ -279,7 +301,7 @@ export default class DataSerializer {
     });
   }
 
-  updateAndSaveCollidingObjects(workspace) {
+  updateAndSaveCollidingObjects(workspace, actionType: ActionType) {
     if (!workspace) {
       return;
     }
@@ -300,6 +322,7 @@ export default class DataSerializer {
       notify: true,
       context: null,
       recalcOrdinal: true,
+      actionType,
     });
   }
 }
@@ -317,10 +340,11 @@ interface CanvasDataSaveOptions {
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
-  actionType?: ActionType;
+  actionType: ActionType;
   /**
    * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
    * represents a fitting (an estimate line item that itself requires deletion).
    */
   takeoffIdsToDelete?: string[];
+  action?: FabricAction;
 }

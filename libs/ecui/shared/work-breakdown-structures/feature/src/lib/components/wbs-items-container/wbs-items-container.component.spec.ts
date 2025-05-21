@@ -2,7 +2,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
 import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
@@ -18,14 +18,15 @@ import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
 import { WbsItemsContainerComponent } from './wbs-items-container.component';
-import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
 describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
   let fixture: ComponentFixture<WbsItemsContainerComponent>;
-
+  let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("wh1");
+  
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of([]);
@@ -71,7 +72,7 @@ describe('WbsItemsContainerComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemsContainerComponent);
     component = fixture.componentInstance;
-    component.setLevel = new EditingWbsRow(new WbsItem());
+    component.wbsItemRow = new EditingWbsRow(wbsHierarchy.wbsTypes[0].wbsItems[0]);
     fixture.detectChanges();
   });
 
@@ -79,7 +80,7 @@ describe('WbsItemsContainerComponent', () => {
     expect(component).toBeTruthy();
 
     // else part for code coverage
-    component.setLevel = null;
+    component.wbsItemRow = null;
   });
 
   it('should emit loader status for checking wbs in use', () => {

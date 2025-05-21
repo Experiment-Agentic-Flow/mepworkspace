@@ -1,6 +1,7 @@
 import { SearchProviderState, searchProviderReducer, initialSearchProviderState } from './search-provider.reducer';
 import * as SearchProviderActions from './search-provider.actions';
 import * as SearchActions from '../search/search.actions';
+import { ContentSearchAdapter } from '../../models/content-search-adapter';
 
 describe('Search Provider Reducer', () => {
   it('should return initial state', () => {
@@ -10,14 +11,14 @@ describe('Search Provider Reducer', () => {
     expect(newState).toBe(initialSearchProviderState);
   });
 
-  describe('addSearchProvider', () => {
+  describe('searchProviderAdded', () => {
     it('should update the providers list to be a new list that contains both the existing providers and the one being added', () => {
       const initialState: SearchProviderState = {
         ...initialSearchProviderState,
         searchProviders: [{ id: '1', name: 'provider 1', key: 'provider-1-key' }],
       };
       const payload = { id: '2', name: 'provider 2', key: 'provider-2-key' };
-      const action = SearchProviderActions.searchProviderAdded({ provider: payload });
+      const action = SearchProviderActions.searchProviderAdded({ provider: payload});
       const newState: SearchProviderState = searchProviderReducer(initialState, action);
 
       expect(newState.searchProviders).not.toBe(initialState.searchProviders);

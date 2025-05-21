@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConnectFileOrFolderItem,
   DocumentToConvert,
@@ -9,6 +9,7 @@ import {
   DrawingsSelectionOptions,
   Legend,
   RunScaleDetectionOption,
+  StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -18,7 +19,6 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -30,6 +30,7 @@ import {
   dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
+  editDrawingNumberText,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -52,6 +53,7 @@ import {
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
+  scaleChange,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -65,11 +67,11 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api'
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let trimbleConversionService: TrimbleConversionService;
-  let stateService: StateService;
   let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
@@ -77,11 +79,8 @@ describe('DrawingsFacade', () => {
       getFlagStatus: () => signal(false),
     });
 
-    estimatesApi = MockService(EstimatesApi);
-
-    stateService = MockService(StateService, {
+    estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: of('estimate-id-1'),
-      enableAutomateTakeoff$: of(true),
     });
 
     trimbleConversionService = MockService(TrimbleConversionService);
@@ -91,7 +90,6 @@ describe('DrawingsFacade', () => {
       providers: [
         provideMockStore(),
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: StateService, useValue: stateService },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
@@ -592,6 +590,24 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('editDrawingNumberText', () => {
+    it('should dispatch an editDrawingNumberText action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingNumberText('drawing-id', 'new numberText', 'old numberText');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        editDrawingNumberText({
+          drawingId: 'drawing-id',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        })
+      );
+    });
+  });
+
   describe('editDrawingName', () => {
     it('should dispatch an editDrawingName action', () => {
       const mockStore = TestBed.inject(Store);
@@ -1076,6 +1092,86 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } })
+      );
+    });
+  });
+
+  describe('scaleChange', () => {
+    it('should dispatch a scaleChange action with the provided parameters', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const scaleMultiplier = 2;
+
+      const newScale: Scale = {
+        id: 'scale-1',
+        name: '1/4"=1\'',
+        drawingLength: 100,
+        screenLength: 25,
+        scaleType: ScaleType.Imperial,
+      };
+
+      const mockDrawing: Drawing = {
+        id: 'drawing-123',
+        name: 'Drawing Name',
+        status: StatusType.InProgress,
+        createdDate: '2023-05-01T00:00:00',
+        estimateId: 'estimate-1',
+        scale: {
+          id: 'scale-2',
+          name: '1/10"=1\'',
+          drawingLength: 100,
+          screenLength: 25,
+          scaleType: ScaleType.Imperial,
+        },
+        scaleId: 'scale-1',
+        rotation: 0,
+        pageNumber: 1,
+        userId: 'user-1',
+      } as Drawing;
+
+      subject.scaleChange(newScale, mockDrawing, scaleMultiplier);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        scaleChange({
+          newScale,
+          drawing: mockDrawing,
+          scaleMultiplier,
+        })
+      );
+    });
+  });
+
+  describe('drawingsPageInitialized', () => {
+    it('should dispatch DrawingsEvents.drawingsPageInitialized action with the provided estimateId', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      
+      const testEstimateId = 'est-init-123';
+
+      subject.drawingsPageInitialized(testEstimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(1);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        DrawingsEvents.drawingsPageInitialized({ estimateId: testEstimateId })
+      );
+    });
+  });
+
+  describe('drawingsPageDestroyed', () => {
+    it('should dispatch DrawingsEvents.drawingsPageDestroyed action with the provided estimateId', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const testEstimateId = 'est-destroy-456';
+
+      subject.drawingsPageDestroyed(testEstimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(1);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        DrawingsEvents.drawingsPageDestroyed({ estimateId: testEstimateId })
       );
     });
   });

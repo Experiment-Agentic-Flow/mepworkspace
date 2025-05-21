@@ -14,7 +14,7 @@ import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.compone
   selector: 'mep-drawing-compare-side-panel',
   templateUrl: './compare-drawing-side-panel.component.html',
   styleUrls: ['./compare-drawing-side-panel.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   @ViewChild('savedOverlays') savedOverlaysComponent: SavedOverlaysComponent;
@@ -49,39 +49,40 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     private canvasManager: CanvasManager,
     private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
-    private estimatesApi: EstimatesApi,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
-    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
-      this.drawingsApi.getDrawingOverlays(estimateId);
-    });
-
-    this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe))
-      .subscribe(allDrawings => this.allDrawings = allDrawings);
+    this.drawingsApi.allActiveDrawings$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
     this.allOverlaysForEstimate$ = this.drawingsApi.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
   }
 
   ngOnInit(): void {
-    this.overlaysForDrawing$ = combineLatest([this.drawingsApi.drawingOverlays$, this.drawingsApi.selectedDrawing$]).pipe(
+    this.overlaysForDrawing$ = combineLatest([
+      this.drawingsApi.drawingOverlays$,
+      this.drawingsApi.selectedDrawing$,
+    ]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
-
         const drawingChanged = this.activeDrawing !== selectedDrawing;
 
         this.activeDrawing = selectedDrawing;
 
-        this.overlaysForDrawing = savedOverlays.filter(
-          (overlay) =>
-            (selectedDrawing?.id) && (overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id)
-        ).sort((a,b) => a.name.localeCompare(b.name));
+        this.overlaysForDrawing = savedOverlays
+          .filter(
+            (overlay) =>
+              selectedDrawing?.id &&
+              (overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id)
+          )
+          .sort((a, b) => a.name.localeCompare(b.name));
 
-    	  // if we have no overlays or if the active drawing changed, reset
+        // if we have no overlays or if the active drawing changed, reset
         if (this.overlaysForDrawing.length === 0 || drawingChanged) {
           this.setCurrentOverlay(null);
         }
 
-    	  if ( ! this.currentOverlay) {
+        if (!this.currentOverlay) {
           this.savedOverlaysComponent?.deselectAll();
         }
 
@@ -98,7 +99,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.compareDrawingClicked.emit();
   }
 
-  onSelectedItemChanged(item: DrawingOverlay){
+  onSelectedItemChanged(item: DrawingOverlay) {
     this.selectedItem = item;
   }
 
@@ -135,31 +136,53 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.isExportOverlayPopupOpen = false;
   }
 
-  onChangedOverlaySettings(event: { isOverlayImage: boolean; color?: string, transparency?: number }) {
+  onChangedOverlaySettings(event: { isOverlayImage: boolean; color?: string; transparency?: number }) {
     if (this.currentOverlay && event) {
       this.currentOverlay = this.cloneAndReplaceOverlay(this.overlaysForDrawing, this.currentOverlay);
 
       if (this.activeDrawing.id === this.currentOverlay.initialDrawingId) {
         if (!event.isOverlayImage) {
-          this.updateOverlayProperties('initialDrawingColor', 'initialDrawingTransparency', event.color, event.transparency);
+          this.updateOverlayProperties(
+            'initialDrawingColor',
+            'initialDrawingTransparency',
+            event.color,
+            event.transparency
+          );
+        } else {
+          this.updateOverlayProperties(
+            'revisedDrawingColor',
+            'revisedDrawingTransparency',
+            event.color,
+            event.transparency
+          );
         }
-        else{
-          this.updateOverlayProperties('revisedDrawingColor', 'revisedDrawingTransparency', event.color, event.transparency);
-        }
-      }
-      else {
+      } else {
         if (!event.isOverlayImage) {
-          this.updateOverlayProperties('revisedDrawingColor', 'revisedDrawingTransparency', event.color, event.transparency);
-        }else{
-          this.updateOverlayProperties('initialDrawingColor', 'initialDrawingTransparency', event.color, event.transparency);
+          this.updateOverlayProperties(
+            'revisedDrawingColor',
+            'revisedDrawingTransparency',
+            event.color,
+            event.transparency
+          );
+        } else {
+          this.updateOverlayProperties(
+            'initialDrawingColor',
+            'initialDrawingTransparency',
+            event.color,
+            event.transparency
+          );
         }
-
       }
       this.drawingsApi.updateDrawingOverlay(this.currentOverlay);
     }
   }
 
-  private updateOverlayProperties(drawingColor: string, drawingTransparency: string, color?: string, transparency?: number) {
+  private updateOverlayProperties(
+    drawingColor: string,
+    drawingTransparency: string,
+    color?: string,
+    transparency?: number
+  ) {
     if (color !== undefined) {
       this.currentOverlay[drawingColor] = color;
     }
@@ -259,12 +282,11 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   }
 
   private getDrawingName(drawingId): string {
-    const drawing = this.allDrawings.find(drawing => drawing.id === drawingId);
+    const drawing = this.allDrawings.find((drawing) => drawing.id === drawingId);
 
-    if (drawing){
+    if (drawing) {
       return drawing.name;
-    }
-    else{
+    } else {
       return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
     }
   }

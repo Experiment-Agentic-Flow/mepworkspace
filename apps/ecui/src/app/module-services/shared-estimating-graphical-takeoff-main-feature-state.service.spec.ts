@@ -1,30 +1,35 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import {
+  CanvasSettings,
+  defaultData,
+  KeyboardShortcuts,
+  PerformanceSettings,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
-import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
-  let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
-      userSettings$: of({
+    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: of({
         canvasSettings: {
-          canvasWidth: 100,
-          canvasHeight: 100,
           polarSettings: {
             polarCountEnabled: false,
-            angleInterval: 45
-          }
-        },
+            angleInterval: 45,
+          },
+          polarModeEnabled: true,
+          crossHairEnabled: true,
+        } as CanvasSettings,
+        performanceSettings: {} as PerformanceSettings,
+        keyboardShortcuts: {} as KeyboardShortcuts,
       }),
     });
 
@@ -44,8 +49,8 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       ],
       providers: [
         {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useValue: sharedGraphicalTakeoffSettingsStateService,
+          provide: SharedGraphicalTakeoffSettingsFacade,
+          useValue: sharedGraphicalTakeoffSettingsFacade,
         },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
@@ -57,46 +62,32 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('Should get canvas settings from the sharedGraphicalTakeoffSettingsStateService', () => {
+  it('Should get canvas settings from the sharedGraphicalTakeoffSettingsFacade', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
-    const emits = [];
+    const emits: CanvasSettings[] = [];
 
     service.canvasSettings$.subscribe((canvasSettings) => emits.push(canvasSettings));
 
-    expect(emits[0].canvasWidth).toEqual(100);
-    expect(emits[0].canvasHeight).toEqual(100);
+    expect(emits[0].polarModeEnabled).toEqual(true);
+    expect(emits[0].crossHairEnabled).toEqual(true);
   });
 
-  describe('enableAddersElevation$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.addersElevation = false;
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+  it('should ensureCanvasSettings', () => {
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
+    let canvasSettingsResult: CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(undefined);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
 
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
+    let emptySettings = {} as CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
 
-        expect(service.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
+    let settings = defaultData.canvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(settings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+    expect(canvasSettingsResult).toEqual(settings);
   });
-
-    it('should ensureCanvasSettings', () => {
-      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
-      let canvasSettingsResult: CanvasSettings;
-      canvasSettingsResult = subject.ensureCanvasSettings(undefined);
-      expect(canvasSettingsResult).toBeDefined();
-      expect(canvasSettingsResult.polarSettings).toBeDefined();
-      
-      let emptySettings = {} as CanvasSettings;
-      canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
-      expect(canvasSettingsResult).toBeDefined();
-      expect(canvasSettingsResult.polarSettings).toBeDefined();
-  
-      let settings = defaultData.canvasSettings;
-      canvasSettingsResult = subject.ensureCanvasSettings(settings);
-      expect(canvasSettingsResult).toBeDefined();
-      expect(canvasSettingsResult.polarSettings).toBeDefined();
-      expect(canvasSettingsResult).toEqual(settings);
-    });  
 });

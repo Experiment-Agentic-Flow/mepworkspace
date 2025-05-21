@@ -1,18 +1,18 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { PdfLoader } from '@hcworkspace/shared/utilities/pdf';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from './trimble-conversion.service';
 
 describe('TrimbleConversionService', () => {
   let httpTestingController: HttpTestingController;
   let pdfLoader: PdfLoader;
-  let stateService: StateService;
+  let authenticateApi: AuthenticateApi;
   let trimbleConversionService: TrimbleConversionService;
 
   const conversionBaseUri = 'https://conversion.service/conversionservice';
@@ -21,16 +21,16 @@ describe('TrimbleConversionService', () => {
     pdfLoader = MockService(PdfLoader);
     spyOnAllFunctions(pdfLoader);
 
-    stateService = {
-      currentUserId$: of('current-user-id'),
-    } as StateService;
+    authenticateApi = MockService(AuthenticateApi, {
+      userId$: of('current-user-id'),
+    });
 
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: PdfLoader, useValue: pdfLoader },
-        { provide: StateService, useValue: stateService },
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: CONVERSION_BASE_URI, useValue: conversionBaseUri },
       ],
     });
@@ -41,6 +41,7 @@ describe('TrimbleConversionService', () => {
 
   describe('uploadFiles()', () => {
     it('should call given callback after uploading the given file', async () => {
+      jest.useFakeTimers();
       jest.spyOn(trimbleConversionService, 'getNewUploads').mockReturnValue(
         of([
           {
@@ -66,6 +67,8 @@ describe('TrimbleConversionService', () => {
       await jest.runAllTimersAsync();
 
       expect(callback).toHaveBeenCalledWith('file-name.pdf', 'drawing-id', 'connect-file-id');
+
+      jest.useRealTimers();
     });
   });
 

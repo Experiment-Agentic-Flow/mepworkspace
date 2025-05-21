@@ -200,25 +200,97 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('setIsOnCopyEstimateTakeoff', () => {
+  describe('setEstimateToCreateForCopy', () => {
+    it('should set estimateToCreate in state', () => {
+      const initialState = {
+        estimateToCreate: undefined,
+      } as HcuiEstimatesState;
+
+      const result = reducer(
+        initialState,
+        HcuiEstimateActions.setEstimateToCreateForCopy({
+          estimateToCreate: {
+            transactionId: 'test',
+            estimateViewModel: { id: 'test' } as Estimate,
+            generateNewProject: false,
+          },
+        })
+      );
+
+      expect(result.estimateToCreate).toEqual({
+        transactionId: 'test',
+        estimateViewModel: { id: 'test' } as Estimate,
+        generateNewProject: false,
+      });
+    });
+  });
+
+  describe('setIsOnCopyEstimateWithTakeoff', () => {
     [
       { initialState: false, currentState: true },
       { initialState: true, currentState: false },
     ].forEach((testCase) => {
-      it('should set isOnCopyEstimateTakeoff', () => {
+      it('should set isOnCopyEstimateWithTakeoff', () => {
         const state = {
-          isOnCopyEstimateTakeoff: testCase.initialState,
+          isOnCopyEstimateWithTakeoff: testCase.initialState,
         } as HcuiEstimatesState;
 
         const result = reducer(
           state,
-          HcuiEstimateActions.setIsOnCopyEstimateTakeoff({
-            isOnCopyEstimateTakeoff: testCase.currentState,
+          HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
+            isOnCopyEstimateWithTakeoff: testCase.currentState,
           })
         );
 
-        expect(result.isOnCopyEstimateTakeoff).toEqual(testCase.currentState);
+        expect(result.isOnCopyEstimateWithTakeoff).toEqual(testCase.currentState);
       });
+    });
+  });
+
+  describe('copyEstimateWithTakeoffSuccess', () => {
+    it('should update createEstimateInformation and allEstimatesInfo', () => {
+      const initialState = {
+        createEstimateInformation: null,
+        allEstimatesInfo: [],
+        selectedEstimate: null,
+        isOnCopyEstimateWithTakeoff: true,
+      } as HcuiEstimatesState;
+
+      const estimate = {
+        id: 'id-1',
+        name: 'First Estimate',
+      } as Estimate;
+
+      const createEstimateInformation = { estimate: estimate, success: true, errorMessage: 'unknown' };
+      const result = reducer(
+        initialState,
+        HcuiEstimateActions.copyEstimateWithTakeoffSuccess({
+          createEstimateInformation,
+        })
+      );
+
+      expect(result.createEstimateInformation).toEqual(createEstimateInformation);
+      expect(result.allEstimatesInfo).toEqual([estimate]);
+      expect(result.selectedEstimate).toEqual(estimate);
+      expect(result.isOnCopyEstimateWithTakeoff).toBe(false);
+    });
+  });
+
+  describe('copyEstimateWithTakeoffFailure', () => {
+    it('should update createEstimateInformation', () => {
+      const initialState = {
+        createEstimateInformation: null,
+      } as HcuiEstimatesState;
+
+      const createEstimateInformation = { success: false, errorMessage: 'unknown' };
+      const result = reducer(
+        initialState,
+        HcuiEstimateActions.copyEstimateWithTakeoffFailure({
+          createEstimateInformation,
+        })
+      );
+
+      expect(result.createEstimateInformation).toEqual(createEstimateInformation);
     });
   });
 
@@ -244,20 +316,6 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('copyEstimateTakeoffSuccess', () => {
-    it('should set isOnCopyEstimateTakeoff to false', () => {
-      const state = {
-        isOnCopyEstimateTakeoff: true,
-      } as HcuiEstimatesState;
-
-      const result = reducer(
-        state,
-        HcuiEstimateActions.copyEstimateTakeoffSuccess()
-      );
-
-      expect(result.isOnCopyEstimateTakeoff).toBe(false);
-    });
-  });
 
   describe('SharedEstimatesActions.selectEstimate', () => {
     it('should set isInvalidMcaaToken to false', () => {
@@ -274,20 +332,36 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('HcuiEstimateActions.copyEstimateTakeoffFailed', () => {
-    it('should set isInvalidMcaaToken and isOnCopyEstimateTakeoff to false', () => {
+  describe('HcuiEstimateActions.copyEstimateWithTakeoffFailure', () => {
+    it('should set isInvalidMcaaToken and isOnCopyEstimateWithTakeoff to false', () => {
       const state = {
         isInvalidMcaaToken: true,
-        isOnCopyEstimateTakeoff: true,
+        isOnCopyEstimateWithTakeoff: true,
+      } as HcuiEstimatesState;
+
+      const createEstimateInformation = { success: false, errorMessage: 'unknown' };
+      const result = reducer(
+        state,
+        HcuiEstimateActions.copyEstimateWithTakeoffFailure({ createEstimateInformation })
+      );
+
+      expect(result.isInvalidMcaaToken).toBe(false);
+      expect(result.isOnCopyEstimateWithTakeoff).toBe(false);
+    });
+  });
+
+  describe('selectEstimateFailure', () => {
+    it('should set isOnCopyEstimateWithTakeoff to false', () => {
+      const state = {
+        isOnCopyEstimateWithTakeoff: true,
       } as HcuiEstimatesState;
 
       const result = reducer(
         state,
-        HcuiEstimateActions.copyEstimateTakeoffFailed()
+        SharedEstimatesActions.selectEstimateFailure({error: 'Error'})
       );
 
-      expect(result.isInvalidMcaaToken).toBe(false);
-      expect(result.isOnCopyEstimateTakeoff).toBe(false);
+      expect(result.isOnCopyEstimateWithTakeoff).toBe(false);
     });
-  });
+  })
 });

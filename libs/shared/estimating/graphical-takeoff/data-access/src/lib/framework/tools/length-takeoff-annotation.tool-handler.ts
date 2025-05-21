@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
+  ActionType,
   AnnotationGroupType,
   DrawingCount,
   LengthTakeoffLineAnnotation,
@@ -191,8 +192,10 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.add(this.lineInProgress);
 
     // Call after adding circle so decorations get attached to the correct canvas
-    if (this.sharedGraphicalTakeoffFacade.isAdderEnabled()) {
-      circle.adder = this.sharedGraphicalTakeoffFacade.adderOrElevationValue();
+    const adder =
+      this.sharedGraphicalTakeoffFacade.isAdderEnabled() && this.sharedGraphicalTakeoffFacade.adderOrElevationValue();
+    if (adder) {
+      circle.adder = adder;
 
       const adderText = Decoration.drawAdderText(
         circle.adder + this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
@@ -201,6 +204,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.decoration.attach(circle, adderText, true);
       circle.updateDecorations(false);
       circle.showDecorations(true);
+
+      this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations();
     }
 
     const pointText = this.annotationStylesApi.activeStyle().pointText;
@@ -436,6 +441,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         notify: args.notify,
         context: null,
         runEnded: true,
+        actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
       });
 
       this.resetToolState();

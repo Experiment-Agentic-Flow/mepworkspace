@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -17,8 +18,8 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasTool,
-  LeftNavigationContext,
-  LeftNavigationType,
+  LeftCanvasPanelContext,
+  LeftCanvasPanelType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -54,15 +55,24 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let multiWindowService: MultiWindowService;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(async () => {
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal('userId');
+      },
+      userName$: of('userName'),
+    });
+    spyOnAllFunctions(authenticateApi);
+
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
     (annotationSerializer.ungroup as jest.Mock).mockReturnValue([]);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
-      leftNavigationContext: signal<LeftNavigationContext>({ type: LeftNavigationType.None }),
+      leftCanvasPanelContext: signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -135,15 +145,16 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(ViewsPanelComponent),
       ],
       providers: [
-        { provide: StateService, useValue: stateService },
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
-        { provide: ToastService, useValue: toastService },
-        { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
+        { provide: MultiWindowService, useValue: multiWindowService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: ToastService, useValue: toastService },
       ],
     }).compileComponents();
   });
@@ -176,27 +187,29 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       expect(component.isOpenAddImage).toBeTrue();
     });
 
-    it('should set leftCanvasPanelTitleText based on leftNavigationContext', () => {
-      const leftNavigationContextSignal = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContextSignal);
+    it('should set leftCanvasPanelTitleText based on leftCanvasPanelContext', () => {
+      const leftCanvasPanelContextSignal = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'leftCanvasPanelContext')
+        .mockImplementation(leftCanvasPanelContextSignal);
 
       createComponent();
 
       expect(component.leftCanvasPanelTitleText()).toBeNull();
 
-      leftNavigationContextSignal.set({ type: LeftNavigationType.Drawings });
+      leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.Drawings });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.drawingsPanel.drawings');
 
-      leftNavigationContextSignal.set({ type: LeftNavigationType.AnnotationFilters });
+      leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.AnnotationFilters });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.filters.annotationFilters');
 
-      leftNavigationContextSignal.set({ type: LeftNavigationType.Views });
+      leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.Views });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.views.views');
 
-      leftNavigationContextSignal.set({ type: LeftNavigationType.Debug });
+      leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.Debug });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('Debug');
     });
@@ -329,8 +342,8 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
       component.closeLeftCanvasPanel();
 
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledExactlyOnceWith({
-        type: LeftNavigationType.None,
+      expect(sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel).toHaveBeenCalledExactlyOnceWith({
+        type: LeftCanvasPanelType.None,
       });
     });
   });
@@ -351,6 +364,17 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         { description: 'togglePolarOverride + uncount' } as KeyboardShortcutData,
         keyboardShortcutConfig.addToRun,
       ]);
+    });
+  });
+
+  describe('defaultUserSettings', () => {
+    it('should return default user settings', () => {
+      createComponent();
+
+      expect(component.defaultUserSettings).toEqual({
+        userId: 'userId',
+        userName: 'userName',
+      });
     });
   });
 });

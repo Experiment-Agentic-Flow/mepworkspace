@@ -7,18 +7,13 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import {
-  CanvasSettings,
-  KeyboardShortcuts,
-  SegmentLengths,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SegmentLengths } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -28,30 +23,15 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-    map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
+  canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+    map((userSettings) => userSettings?.canvasSettings)
   );
   canvasSettings = toSignal(this.canvasSettings$);
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
-  );
-  enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
-  );
-  enableDebugTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.LC_DebugTools || environment.features.debugTools)
-  );
-  enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
-  );
-  enableMultiPageRuns$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
-  );
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
-  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-    map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
+  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+    map((settings) => settings?.keyboardShortcuts)
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -87,7 +67,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private featureFlagsApi: FeatureFlagsApi,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private stylesFacade: StylesFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {

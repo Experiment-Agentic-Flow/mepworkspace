@@ -127,7 +127,7 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   function initializeComponent(withDetectChanges = true, overrideItemOptions: Partial<ListItemOptions> = {}) {
-    const gridApi = { isNewRowActive: signal(false), isRowDirty: signal(false) };
+    const gridApi = { isNewRowActive: signal(false), isRowDirty: signal(false), deactivateReordering: jest.fn() };
     fixture = TestBed.createComponent(ContentListItemsGridComponent);
     component = fixture.componentInstance;
     component.listItemOptions = {
@@ -159,6 +159,7 @@ describe('ContentListItemsGridComponent', () => {
         deleteRow: jest.fn(),
         getRowIndexByKey: jest.fn(),
         getVisibleRows: jest.fn(),
+        selectRows: jest.fn()
       }),
     } as DxDataGridComponent;
   }
@@ -447,6 +448,17 @@ describe('ContentListItemsGridComponent', () => {
 
       const addItemToolbarItem = queryAddToolbarItem();
       expect(addItemToolbarItem.isDisabled()).toBeTruthy();
+    });
+
+    it('deactivate item reordering', () => {
+      var gridApi = initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
+      // Act
+      const addItemToolbarItem = queryAddToolbarItem();
+      addItemToolbarItem.itemClicked('test');
+
+      expect(gridApi.deactivateReordering).toHaveBeenCalled();
     });
   });
 
@@ -1245,6 +1257,8 @@ describe('ContentListItemsGridComponent', () => {
         isReorderingEnabled: signal(true),
       });
 
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
       // Act
       const rowMoved = {
         lowerBoundKey: 'B',
@@ -1256,6 +1270,25 @@ describe('ContentListItemsGridComponent', () => {
 
       // Assert
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(rowMoved.itemToMove.id, 'B', 'C');
+    });
+
+    it('should select the moved row', () => {
+      initializeComponent(true, {
+        isReorderingEnabled: signal(true),
+      });
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
+      // Act
+      const rowMoved = {
+        lowerBoundKey: 'B',
+        upperBoundKey: 'C',
+        itemToMove: { id: 'A' } as ContentListItem,
+      } as RowMove;
+      component.onRowMoved(rowMoved);
+
+      // Assert
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith([rowMoved.itemToMove.id], false);
     });
   });
 
@@ -1330,6 +1363,19 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeTruthy();
     });
 
+    it('should set the reorder button disabled when selected list is seeded', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeTruthy();
+    });
+
     it('should set the reorder button enabled when sanitize content is not shown', () => {
       const contextFacade = TestBed.inject(ContextFacade);
       contextFacade.isSanitizedContentShown = signal(false);
@@ -1351,6 +1397,21 @@ describe('ContentListItemsGridComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual(
         'listManagement.contentListsGrid.toolbar.reorderDisabledTooltip'
+      );
+    });
+
+    it('should set the reorder button disable tooltip when selected list is seeded', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual(
+        'listManagement.contentListsGrid.toolbar.reorderDisabledReadonlyListTooltip'
       );
     });
   });

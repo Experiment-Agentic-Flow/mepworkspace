@@ -58,11 +58,21 @@ describe('DrawingGridColumnDefinition', () => {
       },
       {
         propertyName: 'selection',
-        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '7%' },
+        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '3%' },
       },
       {
         propertyName: 'thumbnailPath',
-        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
+        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '12%' },
+      },
+      {
+        propertyName: 'numberText',
+        expected: {
+          dataField: 'numberText',
+          alignment: 'left',
+          allowSorting: true,
+          cssClass: 'read-only-cell',
+          width: '6%'
+        },
       },
       {
         propertyName: 'name',
@@ -71,7 +81,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '20%',
+          width: '15%',
         },
       },
       {
@@ -81,16 +91,16 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '8%',
+          width: '6%',
         },
       },
       {
         propertyName: 'hasAnnotations',
-        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '3%' },
+        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '4%' },
       },
       {
         propertyName: 'hasAIDetections',
-        expected: { dataField: 'hasPendingAIDetection', alignment: 'left', cssClass: 'read-only-cell', width: '3%' },
+        expected: { dataField: 'hasPendingAIDetection', alignment: 'left', cssClass: 'read-only-cell', width: '4%' },
       },
       {
         propertyName: 'status',
@@ -107,6 +117,7 @@ describe('DrawingGridColumnDefinition', () => {
         expected: {
           dataField: 'scaleId',
           allowSorting: true,
+          width: '10%',
         },
       },
       {
@@ -116,7 +127,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '8%',
+          width: '10%',
         },
       },
       {
@@ -169,6 +180,28 @@ describe('DrawingGridColumnDefinition', () => {
 
     drawingsFacade.allActiveDrawings$.subscribe((drawings) => {
       expect(definitions.drawings).toEqual(drawings);
+    });
+  });
+
+  describe('numberText calculateCellValue', () => {
+    it(`should show first 250 characters if name exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const langLengthText =
+        'This is a free online calculator which counts the number of characters or letters in a text, useful for your tweets on Twitter, as well as a multitude of other applications This is a free online calculator which counts the number of characters or test';
+
+      expect(definitions.numberText.calculateCellValue({ numberText: langLengthText })).not.toEqual(langLengthText);
+    });
+
+    it(`should show numberText if numberText not exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.numberText.calculateCellValue({ numberText: 'Test' })).toEqual('Test');
+    });
+
+    it(`should check rowData have numberText property`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.numberText.calculateCellValue({ status: '' })).toBeUndefined();
     });
   });
 
