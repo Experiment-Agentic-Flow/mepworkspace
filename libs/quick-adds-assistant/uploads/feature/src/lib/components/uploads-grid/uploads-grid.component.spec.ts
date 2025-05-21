@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import { UploadsGridComponent } from './uploads-grid.component';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import { DxiColumnModule } from 'devextreme-angular/ui/nested';
@@ -38,7 +38,7 @@ describe('UploadsGridComponent', () => {
       uploads$: of(mockUploads),
       loadUploads: jest.fn(),
       resetReloadUploads: jest.fn(),
-      clearUploads: jest.fn()
+      clearUploads: jest.fn(),
     } as unknown as jest.Mocked<QuickAddsAssistantUploadsFacade>;
 
     storeStub = {
@@ -63,6 +63,7 @@ describe('UploadsGridComponent', () => {
       instance: {
         pageIndex: jest.fn(),
         refresh: jest.fn(),
+        updateDimensions: jest.fn(),
       },
     } as unknown as DxDataGridComponent;
 
@@ -87,6 +88,19 @@ describe('UploadsGridComponent', () => {
     expect(component.totalResultCount).toBe(mockUploads.totalItems);
     expect(emitSpy).toHaveBeenCalledWith(mockUploads.totalItems);
   });
+
+  it('should call updateDimensions after data is loaded and timeout completes', fakeAsync(() => {
+    const updateDimensionsSpy = jest.spyOn(component.dataGrid.instance!, 'updateDimensions');
+
+    component.ngOnInit();
+
+    component.dataSource.load({ skip: 0, take: 10 });
+
+    flushMicrotasks();
+
+    tick();
+    expect(updateDimensionsSpy).toHaveBeenCalled();
+  }));
 
   it('should call downloadFile with correct arguments on download()', () => {
     const event = {

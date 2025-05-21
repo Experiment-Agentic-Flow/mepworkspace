@@ -8,6 +8,8 @@ import * as UploadsActions from './uploads.actions';
 import { initialState, UPLOADS_FEATURE_KEY } from './uploads.reducer';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { UploadsService } from '../services/uploads/uploads.service';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { PaginatedUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 
 describe('HomePageEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -26,11 +28,11 @@ describe('HomePageEffects', () => {
       },
     ],
 
-    itemCount: 100,
-    totalPages: 2,
-    totalItems: 100,
+    itemCount: 15,
+    totalPages: 1,
+    totalItems: 15,
     pageNumber: 1,
-    pageSize: 50,
+    pageSize: 15,
     loading: false,
   };
 
@@ -111,7 +113,9 @@ describe('HomePageEffects', () => {
 
   describe('loadUploads$', () => {
     it('should fetch all uploads for the user and dispatch loadUploadsSuccess', () => {
-      jest.spyOn(uploadsService, 'getUploads').mockReturnValue(of(mockedUploadsData));
+      jest
+        .spyOn(uploadsService, 'getUploads')
+        .mockReturnValue(of({ body: mockedUploadsData } as HttpResponse<PaginatedUploads>));
       let result = null;
       effects.loadUploads$.subscribe((action) => (result = action));
 
@@ -127,6 +131,34 @@ describe('HomePageEffects', () => {
           uploads: mockedUploadsData,
         })
       );
+    });
+
+    it('should return 204(NoContent) response and dispatch loadUploadsSuccess action', () => {
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response,
+      };
+
+      const mockUploadsResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 1,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 15,
+      } as PaginatedUploads;
+
+      jest.spyOn(uploadsService, 'getUploads').mockReturnValue(of(response as HttpResponse<PaginatedUploads>));
+
+      let result;
+      effects.loadUploads$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.loadUploads({ pageNumber: 1, pageSize: 1 }));
+
+      expect(uploadsService.getUploads).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(UploadsActions.loadUploadsSuccess({ uploads: mockUploadsResponse }));
     });
 
     it('should dispatch loadUploadsFailure action when error is thrown', () => {
@@ -165,9 +197,7 @@ describe('HomePageEffects', () => {
         })
       );
       expect(uploadsService.uploadCSVFile).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        UploadsActions.reloadUploads()
-      );
+      expect(result).toEqual(UploadsActions.reloadUploads());
     });
 
     it('should dispatch uploadCSVFileFailure if uploadCSVFile fails', () => {
