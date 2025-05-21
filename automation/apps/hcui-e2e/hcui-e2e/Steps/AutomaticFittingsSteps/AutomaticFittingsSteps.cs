@@ -28,6 +28,7 @@ namespace hcui_e2e.Steps.AutomaticFittingsSteps
     private List<EstimateLineItemData> automaticFittingsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/AutomaticFittings.json"));
     private ContentSearchPage _contentSearchPage;
     private AuditTrailPage _auditTrailPage;
+    private int[] xyCoords = { 0, 0, 348, 0 };
 
     public AutomaticFittingsSteps(ProjectHelper projectHelper, AssertHelper assertHelper, CommonHelper commonHelper, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ContentSearchPage contentSearchPage, AuditTrailPage auditTrailPage)
     {
@@ -52,9 +53,10 @@ namespace hcui_e2e.Steps.AutomaticFittingsSteps
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _graphicalTakeOffPage.MoveSplitGutterIcon();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[0], 0);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[1], 1);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[2], 2);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[0], 0, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[1], 1, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[2], 2, typicalGraphical: true);
+      _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _projectHelper.DeleteAllProjects();
     }
 
