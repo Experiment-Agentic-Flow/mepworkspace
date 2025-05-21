@@ -51,6 +51,7 @@
       "@hcworkspace/ecui/shared/cost-library/data-access": ["libs/ecui/shared/cost-library/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-library/feature": ["libs/ecui/shared/cost-library/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-types/data-access": ["libs/ecui/shared/cost-types/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/cost-types/data-access-testing": ["libs/ecui/shared/cost-types/data-access/src/index-testing.ts"],
       "@hcworkspace/ecui/shared/cost-types/feature": ["libs/ecui/shared/cost-types/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/data-access": ["libs/ecui/shared/estimates/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/feature": ["libs/ecui/shared/estimates/feature/src/index.ts"],
@@ -60,12 +61,13 @@
       ],
       "@hcworkspace/ecui/shared/formula-engine/feature": ["libs/ecui/shared/formula-engine/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas/data-access-testing": ["libs/ecui/shared/formulas/data-access/src/index-testing.ts"],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [
         "libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"
       ],
-      "@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing": ["libs/ecui/shared/keyquantitytypes/data-access/src/index.spec.ts"],
+      "@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing": ["libs/ecui/shared/keyquantitytypes/data-access/src/index-testing.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/feature": ["libs/ecui/shared/keyquantitytypes/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/labor-equip-databases/data-access": [
         "libs/ecui/shared/labor-equip-databases/data-access/src/index.ts"
@@ -81,6 +83,7 @@
         "libs/ecui/shared/takeoff-calculator/feature/src/index.ts"
       ],
       "@hcworkspace/ecui/shared/units/data-access": ["libs/ecui/shared/units/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/units/data-access-testing": ["libs/ecui/shared/units/data-access/src/index-testing.ts"],
       "@hcworkspace/ecui/shared/units/feature": ["libs/ecui/shared/units/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/work-breakdown-structures/data-access": [
         "libs/ecui/shared/work-breakdown-structures/data-access/src/index.ts"
