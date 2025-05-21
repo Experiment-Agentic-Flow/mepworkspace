@@ -9,10 +9,8 @@ import {
   PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
-  SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -616,46 +614,46 @@ describe('AutocountEffects', () => {
 
   describe('patchSearch$', () => {
     it('should dispatch patchSearchSuccess on success', () => {
-      (autocountService.patchSearch as jest.Mock).mockImplementation(() => {
-        return of(true);
+      const testSearchId = 'test-search-id';
+
+      jest.spyOn(autocountService, 'patchSearch').mockImplementation((searchId, patch) => {
+        return of({
+          searchId,
+          ...patch,
+        } as SearchResult);
       });
 
-      const searchId = 'searchId';
-      const searchPatchOptions: SearchPatchOption[] = [
-        {
-          op: 'replace',
-          path: '/prop-name',
-          value: 'something',
-        },
-      ];
-
       actions$ = hot('-a-|', {
-        a: AutocountActions.patchSearch(searchId, searchPatchOptions),
+        a: AutocountActions.patchSearch({
+          searchId: testSearchId,
+          patch: { layerId: 'new-layer-id' },
+        }),
       });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
       expect(autocountEffects.patchSearch$).toBeObservable(
         hot('-a-|', {
-          a: AutocountActions.patchSearchSuccess(searchId, searchPatchOptions),
+          a: AutocountActions.patchSearchSuccess({
+            updatedSearch: {
+              searchId: testSearchId,
+              layerId: 'new-layer-id',
+            } as SearchResult,
+          }),
         })
       );
     });
 
     it('should dispatch patchSearchFailure on error', () => {
+      const testSearchId = 'test-search-id';
+
       (autocountService.patchSearch as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
 
-      const searchId = 'searchId';
-      const searchPatchOptions: SearchPatchOption[] = [
-        {
-          op: 'replace',
-          path: '/prop-name',
-          value: 'something',
-        },
-      ];
-
       actions$ = hot('-a-|', {
-        a: AutocountActions.patchSearch(searchId, searchPatchOptions),
+        a: AutocountActions.patchSearch({
+          searchId: testSearchId,
+          patch: { layerId: 'new-layer-id' },
+        }),
       });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -668,51 +666,61 @@ describe('AutocountEffects', () => {
     });
   });
 
-  describe('updateSubSearch$', () => {
-    it('should dispatch updateSubSearchSuccess on success', () => {
-      (autocountService.updateSubSearch as jest.Mock).mockImplementation(() => {
-        return of(true);
+  describe('patchSubSearch$', () => {
+    it('should dispatch patchSubSearchSuccess on success', () => {
+      const testSearchId = 'test-search-id';
+      const testSubSearchId = 'test-sub-search-id';
+
+      jest.spyOn(autocountService, 'patchSubSearch').mockImplementation((searchId, subSearchId, patch) => {
+        if (searchId === testSearchId) {
+          return of({
+            searchId: subSearchId,
+            ...patch,
+          } as SearchResult);
+        }
       });
 
-      const subSearchModel: UpdateSubSearchModel = {
-        layerId: 'layerId',
-        searchId: 'searchId',
-        styleId: 'styleId',
-        subSearchId: 'sub-SearchId',
-      };
-
       actions$ = hot('-a-|', {
-        a: AutocountActions.updateSubSearch({ subSearchModel }),
+        a: AutocountActions.patchSubSearch({
+          searchId: testSearchId,
+          subSearchId: testSubSearchId,
+          patch: { name: 'New SecondaryName' },
+        }),
       });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
-      expect(autocountEffects.updateSubSearch$).toBeObservable(
+      expect(autocountEffects.patchSubSearch$).toBeObservable(
         hot('-a-|', {
-          a: AutocountActions.updateSubSearchSuccess({ subSearchModel }),
+          a: AutocountActions.patchSubSearchSuccess({
+            updatedSubSearch: {
+              searchId: testSubSearchId,
+              name: 'New SecondaryName',
+            } as SearchResult,
+          }),
         })
       );
     });
 
-    it('should dispatch updateSubSearchFailure on error', () => {
-      (autocountService.updateSubSearch as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
+    it('should dispatch patchSubSearchFailure on error', () => {
+      const testSearchId = 'test-search-id';
+      const testSubSearchId = 'test-sub-search-id';
 
-      const subSearchModel: UpdateSubSearchModel = {
-        layerId: 'layerId',
-        searchId: 'searchId',
-        styleId: 'styleId',
-        subSearchId: 'sub-SearchId',
-      };
+      (autocountService.patchSubSearch as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
 
       actions$ = hot('-a-|', {
-        a: AutocountActions.updateSubSearch({ subSearchModel }),
+        a: AutocountActions.patchSubSearch({
+          searchId: testSearchId,
+          subSearchId: testSubSearchId,
+          patch: { name: 'New SecondaryName' },
+        }),
       });
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
-      expect(autocountEffects.updateSubSearch$).toBeObservable(
+      expect(autocountEffects.patchSubSearch$).toBeObservable(
         hot('-a-|', {
-          a: AutocountActions.updateSubSearchFailure({ error: 'error' }),
+          a: AutocountActions.patchSubSearchFailure({ error: 'error' }),
         })
       );
     });

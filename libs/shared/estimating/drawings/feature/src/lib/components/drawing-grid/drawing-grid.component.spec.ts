@@ -41,17 +41,18 @@ import {
   GridRowDrawing,
 } from './drawing-grid.component';
 
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({
-  selector: 'dx-file-uploader', template: '',
-  standalone: false
+  selector: 'dx-file-uploader',
+  template: '',
+  standalone: false,
 })
 class DevExtremeFileUploaderStubComponent {
   @Input() maxFileSize: string;
@@ -77,7 +78,6 @@ describe('DrawingGridComponent', () => {
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let drawingsConfig: any;  
   let toastService: ToastService;
 
   const router: Router = <any>{
@@ -239,8 +239,8 @@ describe('DrawingGridComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
-        { 
-          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+        {
+          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
           useFactory: () => configFactory(),
         },
         provideTranslocoLocale(),
@@ -1747,7 +1747,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Run AI modal when click button', () => {
-       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
           return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
         });
@@ -1764,7 +1764,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should disable the button when no drawings are selected', () => {
-       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
           return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
         });
@@ -2190,7 +2190,6 @@ describe('DrawingGridComponent', () => {
       expect(result[0].hasPendingAIDetection).toBe(false);
       expect(result[0].hasDoneAIDetection).toBe(true);
     });
-
     describe('reloadAIDetectionsStatus()', () => {
       it('should not start polling to reload the AI detections status if are no drawings in grid', fakeAsync(() => {
         createComponent();
@@ -2286,6 +2285,21 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('ngOnInit', () => {
+    it('should call drawingsFacade.drawingsPageInitialized with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(drawingFacade, 'drawingsPageInitialized');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledWith(mockEstimateId);
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should call resetTotalDrawingsToConvert', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
@@ -2295,6 +2309,21 @@ describe('DrawingGridComponent', () => {
       component.ngOnDestroy();
 
       expect(drawingFacade.resetTotalDrawingsToConvert).toHaveBeenCalled();
+    });
+
+    it('should call drawingsFacade.drawingsPageDestroyed with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(drawingFacade, 'drawingsPageDestroyed');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledWith(mockEstimateId);
     });
   });
 

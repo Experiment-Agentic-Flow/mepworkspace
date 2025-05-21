@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   ElementRef,
   Input,
   OnChanges,
@@ -8,7 +9,6 @@ import {
   OnInit,
   SimpleChanges,
   ViewChild,
-  computed,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
@@ -25,7 +25,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MODES, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject, combineLatest } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { IntervalUtils } from './interval-utils';
@@ -65,7 +65,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   crosshairLeft = '0px';
   crosshairTop = '0px';
-  isCrosshairEnabled = false;
+  isCrosshairEnabled = computed(() => {
+    return this.stateService.canvasSettings().crossHairEnabled;
+  });
 
   private unsubscribe$ = new Subject<void>();
   private canvasMaxZoomLevel: number;
@@ -130,10 +132,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.clearSelection();
         this.canvasManager.bindConnectedObjects();
         this.canvasManager.bindObjectDecorations();
-      });
-
-      this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-        this.isCrosshairEnabled = status;
       });
 
       combineLatest([
