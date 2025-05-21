@@ -2,7 +2,6 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { MEPColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export class TopazComponentSearchConfig implements ContentSearchProviderConfig {
   components = {
@@ -14,7 +13,7 @@ export class TopazComponentSearchConfig implements ContentSearchProviderConfig {
   };
 
   userId = this.authenticateApi.userId();
-  gridStoreKey = `topaz-content-search-grid-user-state-${this.userId}-estimateId-${this.estimatesApi.selectedEstimateId()}`;
+  gridStoreKey = `topaz-content-search-grid-user-state-${this.userId}`;
 
   constructor(
     public providerKey: string,
@@ -22,7 +21,6 @@ export class TopazComponentSearchConfig implements ContentSearchProviderConfig {
     public searchAdapter: DiscoverySearchAdapter,
     public columns: MEPColumnOptions[],
     private authenticateApi: AuthenticateApi,
-    private estimatesApi: EstimatesApi,
     public currencySymbol?: string
   ) {
     this.components.resultsComponent.componentConfig.gridOptions = createGridOptions({

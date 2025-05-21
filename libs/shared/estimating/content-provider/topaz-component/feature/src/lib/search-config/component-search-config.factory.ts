@@ -15,7 +15,6 @@ import { ResultFilterFactory } from './result-filters/results-filter.factory';
 import { SourceFilterFactory } from './source-filters/source-filter.factory';
 import { TopazComponentSearchConfig } from './topaz-component-search.config';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentSearchConfigFactory {
@@ -29,8 +28,7 @@ export class ComponentSearchConfigFactory {
     private resultFilterFactory: ResultFilterFactory,
     private sourceFilterFactory: SourceFilterFactory,
     private regionService: RegionService,
-    private authenticateApi: AuthenticateApi,
-    private estimatesApi: EstimatesApi
+    private authenticateApi: AuthenticateApi
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -49,7 +47,6 @@ export class ComponentSearchConfigFactory {
           this.adapterFactory.createAdapter(sourceFilters, resultFilters, laborUnits),
           columns,
           this.authenticateApi,
-          this.estimatesApi,
           this.regionService.getCurrencySymbolBasedOnRegion(region)
         );
       })
