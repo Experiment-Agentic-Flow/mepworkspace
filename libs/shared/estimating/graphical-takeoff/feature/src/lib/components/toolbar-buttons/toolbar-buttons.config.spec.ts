@@ -555,13 +555,13 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should have set keyboard shortcut', async () => {
       const keyboardShortcuts: KeyboardShortcuts = {
-        length: 'L',
+        length: { key: 'L' },
       };
       stateService.keyboardShortcuts$ = of(keyboardShortcuts);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
-      expect(await firstValueFrom(config.lengthTakeoff.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.length);
+      expect(await firstValueFrom(config.lengthTakeoff.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.length.key);
       expect(config.lengthTakeoff.keyboardShortcut.description).toEqual('takeoff.footer.length');
     });
   });
@@ -669,13 +669,15 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should have set keyboard shortcut', async () => {
       const keyboardShortcuts: KeyboardShortcuts = {
-        count: 'C',
+        count: { key: 'C' },
       };
       stateService.keyboardShortcuts$ = of(keyboardShortcuts);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
-      expect(await firstValueFrom(config.manualCountTakeoff.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.count);
+      expect(await firstValueFrom(config.manualCountTakeoff.keyboardShortcut.combo$)).toEqual(
+        keyboardShortcuts.count.key
+      );
       expect(config.manualCountTakeoff.keyboardShortcut.description).toEqual('takeoff.footer.count');
     });
   });
@@ -892,13 +894,13 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should have set keyboard shortcut', async () => {
       const keyboardShortcuts: KeyboardShortcuts = {
-        polygon: 'A',
+        polygon: { key: 'A' },
       };
       stateService.keyboardShortcuts$ = of(keyboardShortcuts);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
-      expect(await firstValueFrom(config.polygon.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.polygon);
+      expect(await firstValueFrom(config.polygon.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.polygon.key);
       expect(config.polygon.keyboardShortcut.description).toEqual('takeoff.footer.polygon');
     });
   });
@@ -2536,13 +2538,13 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should have set keyboard shortcut', async () => {
       const keyboardShortcuts: KeyboardShortcuts = {
-        crosshairs: 'H',
+        crosshairs: { key: 'H' },
       };
       stateService.keyboardShortcuts$ = of(keyboardShortcuts);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
-      expect(await firstValueFrom(config.crosshair.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.crosshairs);
+      expect(await firstValueFrom(config.crosshair.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.crosshairs.key);
       expect(config.crosshair.keyboardShortcut.description).toEqual('takeoff.footer.activateCrosshair');
     });
   });

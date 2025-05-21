@@ -7,7 +7,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   selector: 'mep-polar-settings',
   templateUrl: './polar-settings.component.html',
   styleUrls: ['./polar-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class PolarSettingsComponent implements OnChanges {
   isPolarCountEnabled: boolean;
@@ -26,7 +26,10 @@ export class PolarSettingsComponent implements OnChanges {
 
   @Input() polarSettingsViewModel: PolarSettings;
   @Output() polarSettingsChanged: EventEmitter<any> = new EventEmitter();
-  constructor(public formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(
+    public formBuilder: FormBuilder,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.polarSettingsViewModel?.currentValue) {

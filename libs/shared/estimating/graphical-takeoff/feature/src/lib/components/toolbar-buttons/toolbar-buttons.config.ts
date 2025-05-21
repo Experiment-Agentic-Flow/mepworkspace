@@ -125,7 +125,7 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasLengthTakeoff',
     dataProductId: 'lengthTakeoffToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.length)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.length.key)),
       description: this.translocoService.translate('takeoff.footer.length'),
     },
   };
@@ -150,7 +150,7 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolManualCount',
     dataProductId: 'manualCountTakeoffToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.count)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.count.key)),
       description: this.translocoService.translate('takeoff.footer.count'),
     },
   };
@@ -186,7 +186,7 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolPolygon',
     dataProductId: 'polygonToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.polygon)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.polygon.key)),
       description: this.translocoService.translate('takeoff.footer.polygon'),
     },
   };
@@ -428,7 +428,7 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolCrosshair',
     dataProductId: 'crosshairToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.crosshairs)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.crosshairs.key)),
       description: this.translocoService.translate('takeoff.footer.activateCrosshair'),
     },
   };

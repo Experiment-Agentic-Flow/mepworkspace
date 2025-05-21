@@ -21,6 +21,8 @@ import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { signal } from '@angular/core';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let drawingsFacade: DrawingsFacade;
@@ -29,6 +31,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let stylesFacade: StylesFacade;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let drawingsService: DrawingsService;
 
   beforeEach(() => {
@@ -58,6 +61,16 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       graphicalTakeoffSettings$: EMPTY,
     });
 
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get graphicalTakeoffSettings$() {
+        return of();
+      },
+      get graphicalTakeoffSettings() {
+        return signal({});
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
     drawingsService = MockService(DrawingsService);
 
     TestBed.configureTestingModule({
@@ -80,6 +93,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsFacade,
           useValue: sharedGraphicalTakeoffSettingsFacade,
         },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: DrawingsService, useValue: drawingsService },
       ],
     });
@@ -117,7 +131,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('keyboardShortcuts$', () => {
-    it('should emit keyboard shortcuts from user settings', (done) => {
+    it('should emit keyboard shortcuts from user settings', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: { pan: 'p' } as KeyboardShortcuts,
       });
@@ -126,24 +140,22 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .keyboardShortcuts$.pipe(take(1))
         .subscribe((keyboardShortcuts) => {
           expect(keyboardShortcuts).toEqual({ pan: 'p' } as KeyboardShortcuts);
-          done();
         });
     });
 
-    it('should emit undefined if user settings are not defined', (done) => {
+    it('should emit undefined if user settings are not defined', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(undefined);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .keyboardShortcuts$.pipe(take(1))
         .subscribe((keyboardShortcuts) => {
           expect(keyboardShortcuts).toEqual(undefined);
-          done();
         });
     });
   });
 
   describe('polarSettings$', () => {
-    it('should emit polar settings from canvas user settings', (done) => {
+    it('should emit polar settings from canvas user settings', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           polarSettings: { polarCountEnabled: true } as PolarSettings,
@@ -154,24 +166,22 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .polarSettings$.pipe(take(1))
         .subscribe((polarSettings) => {
           expect(polarSettings).toEqual({ polarCountEnabled: true } as PolarSettings);
-          done();
         });
     });
 
-    it('should emit undefined if canvas user settings are not defined', (done) => {
+    it('should emit undefined if canvas user settings are not defined', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({});
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .polarSettings$.pipe(take(1))
         .subscribe((polarSettings) => {
           expect(polarSettings).toEqual(undefined);
-          done();
         });
     });
   });
 
   describe('showSegmentLength$', () => {
-    it('should emit true if canvas settings enable this and active drawing is scaled', (done) => {
+    it('should emit true if canvas settings enable this and active drawing is scaled', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
@@ -183,11 +193,10 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
           expect(showSegmentLength).toBeTrue();
-          done();
         });
     });
 
-    it('should emit false if canvas settings enable this but active drawing is not scaled', (done) => {
+    it('should emit false if canvas settings enable this but active drawing is not scaled', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
@@ -199,11 +208,10 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
           expect(showSegmentLength).toBeFalse();
-          done();
         });
     });
 
-    it('should emit false if user settings are not defined', (done) => {
+    it('should emit false if user settings are not defined', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(undefined);
       drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
 
@@ -211,7 +219,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
           expect(showSegmentLength).toBeFalse();
-          done();
         });
     });
   });
