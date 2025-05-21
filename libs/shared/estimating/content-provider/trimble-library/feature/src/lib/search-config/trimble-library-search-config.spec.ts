@@ -3,7 +3,6 @@ import { TrimbleLibrarySearchConfig } from './trimble-library-search-config';
 import { TrimbleLibrarySearchAdapter } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
 import { signal } from '@angular/core';
 
@@ -12,12 +11,11 @@ describe('TrimbleLibrarySearchConfig', () => {
   let mockColumns: MEPColumnOptions[];
   let searchAdapter: TrimbleLibrarySearchAdapter;
   let authenticateApi: AuthenticateApi;
-  let estimatesApi: EstimatesApi;
   
   beforeEach(() => {
     localStorage = {
       getItem: jest.fn().mockImplementation(() => {
-        return JSON.stringify('library-content-search-grid-user-state-user_123-estimateId-estimate_123');
+        return JSON.stringify('library-content-search-grid-user-state-user_123');
       }),
       setItem: jest.fn()
     };
@@ -38,12 +36,6 @@ describe('TrimbleLibrarySearchConfig', () => {
       },
     });
 
-    estimatesApi = MockService(EstimatesApi, {
-      get selectedEstimateId() {
-        return signal(null);
-      },
-    });
-
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -55,12 +47,10 @@ describe('TrimbleLibrarySearchConfig', () => {
             searchAdapter,
             mockColumns,
             '$',
-            authenticateApi,
-            estimatesApi
+            authenticateApi
           )
         },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
   });
@@ -86,7 +76,6 @@ describe('TrimbleLibrarySearchConfig', () => {
     });
 
     it('should load grid state from local storage', () => {
-      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
       jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
       const spy = jest.spyOn(localStorage, 'getItem');
 
@@ -96,11 +85,10 @@ describe('TrimbleLibrarySearchConfig', () => {
       
       gridOptions.stateStoring.customLoad();
 
-      expect(spy).toHaveBeenCalledWith('library-content-search-grid-user-state-user_123-estimateId-estimate_123');
+      expect(spy).toHaveBeenCalledWith('library-content-search-grid-user-state-user_123');
     });
 
     it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
-      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
       jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
       const spy = jest.spyOn(localStorage, 'setItem');
 
@@ -112,7 +100,7 @@ describe('TrimbleLibrarySearchConfig', () => {
       gridOptions.stateStoring.customSave(gridState);
 
       expect(spy).toHaveBeenCalledWith(
-        'library-content-search-grid-user-state-user_123-estimateId-estimate_123',
+        'library-content-search-grid-user-state-user_123',
         JSON.stringify({ columns: [{ dataField: 'column1' }], selectedRowKeys: [] })
       );
     });

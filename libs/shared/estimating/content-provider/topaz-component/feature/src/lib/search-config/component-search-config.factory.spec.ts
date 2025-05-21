@@ -16,12 +16,10 @@ import { SourceFilterFactory } from './source-filters/source-filter.factory';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 
 describe('ComponentSearchConfigFactory', () => {
   let authenticateApi: AuthenticateApi;
-  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -45,12 +43,6 @@ describe('ComponentSearchConfigFactory', () => {
       },
     });
 
-    estimatesApi = MockService(EstimatesApi, {
-      get selectedEstimateId() {
-        return signal(null);
-      },
-    });	
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -70,7 +62,6 @@ describe('ComponentSearchConfigFactory', () => {
         { provide: RegionService, useFactory: () => regionService },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
-        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     });
   });

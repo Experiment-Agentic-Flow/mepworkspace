@@ -16,14 +16,12 @@ import { of } from 'rxjs';
 import { TrimbleLibrarySearchConfig } from './trimble-library-search-config';
 import { TrimbleLibrarySearchConfigFactory } from './trimble-library-search-config.factory';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 
 describe('TrimbleLibrarySearchConfigFactory', () => {
   let searchAdapterFactory: TrimbleLibrarySearchAdapterFactory;
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
   let authenticateApi: AuthenticateApi;
-  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     const contentExplorerApi = MockService(TrimbleContentExplorerApi);
@@ -41,12 +39,6 @@ describe('TrimbleLibrarySearchConfigFactory', () => {
       },
     });
 
-    estimatesApi = MockService(EstimatesApi, {
-      get selectedEstimateId() {
-        return signal(null);
-      },
-    });	
-
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -55,7 +47,6 @@ describe('TrimbleLibrarySearchConfigFactory', () => {
         { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
         { provide: TrimbleContentExplorerApi, useValue: contentExplorerApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
   });

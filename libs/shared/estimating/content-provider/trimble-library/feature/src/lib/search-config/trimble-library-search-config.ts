@@ -2,7 +2,6 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { TrimbleLibrarySearchAdapter } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
 import { MEPColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export class TrimbleLibrarySearchConfig implements ContentSearchProviderConfig {
   components = {
@@ -14,7 +13,7 @@ export class TrimbleLibrarySearchConfig implements ContentSearchProviderConfig {
   };
 
   userId = this.authenticateApi.userId();
-  gridStoreKey = `library-content-search-grid-user-state-${this.userId}-estimateId-${this.estimatesApi.selectedEstimateId()}`;
+  gridStoreKey = `library-content-search-grid-user-state-${this.userId}`;
 
   constructor(
     public providerKey: string,
@@ -22,8 +21,7 @@ export class TrimbleLibrarySearchConfig implements ContentSearchProviderConfig {
     public searchAdapter: TrimbleLibrarySearchAdapter,
     public columns: MEPColumnOptions[],
     public currencySymbol: string,
-    private authenticateApi: AuthenticateApi,
-    private estimatesApi: EstimatesApi
+    private authenticateApi: AuthenticateApi
   ) {
     this.components.resultsComponent.componentConfig.gridOptions = createGridOptions({
       columns: this.columns,
