@@ -1,65 +1,75 @@
-import { createSelector } from '@ngrx/store';
+import {
+  defaultData,
+  defaultKeyboardShortcuts,
+  GraphicalTakeoffSettings,
+  KeyboardShortcuts,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { userSettingsQuery } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { defaultData, defaultKeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { createSelector } from '@ngrx/store';
 
 const getGraphicalTakeoffSettings = createSelector(
   userSettingsQuery.getUserSettings,
   userSettingsQuery.getIsUserSettingsLoaded,
-  (userSettings, userSettingsLoaded) => {
+  (userSettings, userSettingsLoaded): GraphicalTakeoffSettings => {
     if (!userSettingsLoaded) {
       return undefined;
     }
 
-    let settings: any;
-    if (userSettings) {
-      const keyboardShortcuts: KeyboardShortcuts = { ...defaultKeyboardShortcuts };
-      if (userSettings.keyboardShortcuts) {
-        Object.keys(keyboardShortcuts).forEach((key) => {
-          const keyboardShortcut = userSettings.keyboardShortcuts[key];
-          if (keyboardShortcut) {
-            keyboardShortcuts[key] = keyboardShortcut;
-          }
-        });
-      }
-
-      settings = {
-        ...userSettings,
-        canvasSettings: {
-          ...userSettings.canvasSettings,
-          verticalLength: !!userSettings.canvasSettings?.verticalLength
-            ? userSettings.canvasSettings.verticalLength
-            : defaultData.canvasSettings.verticalLength,
-          showSegmentLength:
-            userSettings.canvasSettings?.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
-          showVerticalLength:
-            userSettings.canvasSettings?.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
-          showPointText: userSettings.canvasSettings?.showPointText ?? defaultData.canvasSettings.showPointText,
-          adderValue: userSettings.canvasSettings?.adderValue ?? defaultData.canvasSettings.adderValue,
-          showOutline: userSettings.canvasSettings?.showOutline ?? defaultData.canvasSettings.showOutline,
-          outlineColor: userSettings.canvasSettings?.outlineColor ?? defaultData.canvasSettings.outlineColor,
-          strokeWidth: userSettings.canvasSettings?.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
-          polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
-        },
-        keyboardShortcuts,
-        performanceSettings: {
-          ...userSettings.performanceSettings,
-          performanceLevel:
-            userSettings.performanceSettings?.performanceLevel ?? defaultData.performanceSettings.performanceLevel,
-          useCaching: userSettings.performanceSettings?.useCaching ?? defaultData.performanceSettings.useCaching,
-          isSkip: userSettings.performanceSettings?.isSkip ?? defaultData.performanceSettings.isSkip,
-          isKeepCaching:
-            userSettings.performanceSettings?.isKeepCaching ?? defaultData.performanceSettings.isKeepCaching,
-          cacheDuration:
-            userSettings.performanceSettings?.cacheDuration ?? defaultData.performanceSettings.cacheDuration,
-        },
-      };
+    if (!userSettings) {
+      return { ...defaultData, keyboardShortcuts: defaultKeyboardShortcuts };
     }
-    const result = settings ?? { ...defaultData, keyboardShortcuts: defaultKeyboardShortcuts };
-    return result;
+
+    const keyboardShortcuts: KeyboardShortcuts = { ...defaultKeyboardShortcuts };
+
+    if (userSettings.keyboardShortcuts) {
+      Object.keys(keyboardShortcuts).forEach((keyboardShortcutKey) => {
+        const keyboardShortcut = userSettings.keyboardShortcuts[keyboardShortcutKey];
+        if (typeof keyboardShortcut === 'string') {
+          keyboardShortcuts[keyboardShortcutKey].key = keyboardShortcut;
+        } else if (keyboardShortcuts[keyboardShortcutKey]) {
+          keyboardShortcuts[keyboardShortcutKey] = keyboardShortcut;
+        }
+      });
+    }
+
+    const settings: GraphicalTakeoffSettings = {
+      ...userSettings,
+      canvasSettings: {
+        ...userSettings.canvasSettings,
+        verticalLength: userSettings.canvasSettings?.verticalLength ?? defaultData.canvasSettings.verticalLength,
+        showSegmentLength:
+          userSettings.canvasSettings?.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
+        showVerticalLength:
+          userSettings.canvasSettings?.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
+        showPointText: userSettings.canvasSettings?.showPointText ?? defaultData.canvasSettings.showPointText,
+        adderValue: userSettings.canvasSettings?.adderValue ?? defaultData.canvasSettings.adderValue,
+        showOutline: userSettings.canvasSettings?.showOutline ?? defaultData.canvasSettings.showOutline,
+        outlineColor: userSettings.canvasSettings?.outlineColor ?? defaultData.canvasSettings.outlineColor,
+        strokeWidth: userSettings.canvasSettings?.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
+        polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
+      },
+      keyboardShortcuts,
+      performanceSettings: {
+        ...userSettings.performanceSettings,
+        performanceLevel:
+          userSettings.performanceSettings?.performanceLevel ?? defaultData.performanceSettings.performanceLevel,
+        useCaching: userSettings.performanceSettings?.useCaching ?? defaultData.performanceSettings.useCaching,
+        isSkip: userSettings.performanceSettings?.isSkip ?? defaultData.performanceSettings.isSkip,
+        isKeepCaching: userSettings.performanceSettings?.isKeepCaching ?? defaultData.performanceSettings.isKeepCaching,
+        cacheDuration: userSettings.performanceSettings?.cacheDuration ?? defaultData.performanceSettings.cacheDuration,
+      },
+    };
+
+    return settings;
   }
 );
 
-export const graphicalTakeoffSetttingsQuery = {
+const getCanvasSettings = createSelector(
   getGraphicalTakeoffSettings,
+  (graphicalTakeoffSettings) => graphicalTakeoffSettings.canvasSettings
+);
+
+export const sharedGraphicalTakeoffSettingsQuery = {
+  getGraphicalTakeoffSettings,
+  getCanvasSettings,
 };

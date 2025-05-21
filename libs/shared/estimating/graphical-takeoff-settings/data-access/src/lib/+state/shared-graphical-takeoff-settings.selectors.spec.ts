@@ -1,6 +1,6 @@
 import { defaultData, defaultKeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SettingsState, USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { graphicalTakeoffSetttingsQuery } from './shared-graphical-takeoff-settings.selectors';
+import { sharedGraphicalTakeoffSettingsQuery } from './shared-graphical-takeoff-settings.selectors';
 
 describe('GraphicalTakeoffSettings Selectors', () => {
   let storeState: {
@@ -30,7 +30,7 @@ describe('GraphicalTakeoffSettings Selectors', () => {
     it('should return undefined if user settings are not loaded', () => {
       storeState[USER_SETTINGS_FEATURE_KEY].isUserSettingsLoaded = false;
 
-      const result = graphicalTakeoffSetttingsQuery.getGraphicalTakeoffSettings(storeState);
+      const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
 
       expect(result).toBeUndefined();
     });
@@ -38,7 +38,7 @@ describe('GraphicalTakeoffSettings Selectors', () => {
     it('should return default settings if userSettings is null', () => {
       storeState[USER_SETTINGS_FEATURE_KEY].settings = null;
 
-      const result = graphicalTakeoffSetttingsQuery.getGraphicalTakeoffSettings(storeState);
+      const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
 
       expect(result).toEqual({
         ...defaultData,
@@ -49,7 +49,7 @@ describe('GraphicalTakeoffSettings Selectors', () => {
     it('should return default settings if userSettings is empty', () => {
       storeState[USER_SETTINGS_FEATURE_KEY].settings = {};
 
-      const result = graphicalTakeoffSetttingsQuery.getGraphicalTakeoffSettings(storeState);
+      const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
 
       expect(result).toEqual({
         ...storeState[USER_SETTINGS_FEATURE_KEY].settings,
@@ -77,13 +77,15 @@ describe('GraphicalTakeoffSettings Selectors', () => {
           useCaching: defaultData.performanceSettings.useCaching,
         },
       });
-
     });
 
     it('should merge user settings with default settings', () => {
-      storeState[USER_SETTINGS_FEATURE_KEY].settings.keyboardShortcuts.pan = '1';
+      storeState[USER_SETTINGS_FEATURE_KEY].settings.keyboardShortcuts.pan = {
+        key: '1',
+        triggerOption: 'pressKeys',
+      };
 
-      const result = graphicalTakeoffSetttingsQuery.getGraphicalTakeoffSettings(storeState);
+      const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
 
       expect(result).toEqual({
         ...storeState[USER_SETTINGS_FEATURE_KEY].settings,
@@ -101,7 +103,7 @@ describe('GraphicalTakeoffSettings Selectors', () => {
         },
         keyboardShortcuts: {
           ...defaultKeyboardShortcuts,
-          pan: '1',
+          pan: { key: '1', triggerOption: 'pressKeys' },
         },
         performanceSettings: {
           ...storeState[USER_SETTINGS_FEATURE_KEY].settings.performanceSettings,
@@ -112,6 +114,18 @@ describe('GraphicalTakeoffSettings Selectors', () => {
           useCaching: true,
         },
       });
+    });
+
+    it('should set only the key property when keyboardShortcut is a string', () => {
+      storeState[USER_SETTINGS_FEATURE_KEY].settings.keyboardShortcuts = {
+        pan: 'p',
+      };
+
+      const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
+
+      expect(result.keyboardShortcuts.pan.key).toBe('p');
+
+      expect(result.keyboardShortcuts.pan.triggerOption).toBe(defaultKeyboardShortcuts.pan.triggerOption);
     });
   });
 });

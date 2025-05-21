@@ -13,6 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   PointTexts,
   PolarSettings,
@@ -76,13 +77,14 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private stateService: StateService,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     intervalUtils: IntervalUtils
   ) {
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
     });
 
-    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasSettings) => {
+    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasSettings) => {
       this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
     });
 

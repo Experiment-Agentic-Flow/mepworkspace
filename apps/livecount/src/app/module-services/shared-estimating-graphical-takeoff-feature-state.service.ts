@@ -7,6 +7,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
@@ -14,10 +15,8 @@ import {
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 @Injectable({
@@ -28,7 +27,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+  canvasSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
   canvasSettings = toSignal(this.canvasSettings$);
@@ -38,6 +37,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
+
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
 
@@ -71,8 +71,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private stylesFacade: StylesFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {

@@ -6,7 +6,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -24,7 +24,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+  canvasSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
   canvasSettings = toSignal(this.canvasSettings$);
@@ -33,7 +33,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   enableTrimbleConnectProjects$ = of(true);
 
-  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
@@ -69,7 +69,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
     private layersFacade: LayersFacade,
-    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private stylesFacade: StylesFacade
   ) {
     super();

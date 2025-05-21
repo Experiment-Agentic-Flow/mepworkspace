@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -6,6 +7,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   KeyboardShortcuts,
@@ -15,11 +17,9 @@ import {
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 
@@ -31,6 +31,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let stylesFacade: StylesFacade;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let drawingsService: DrawingsService;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
 
@@ -66,6 +67,16 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       graphicalTakeoffSettings$: of(),
     });
 
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get graphicalTakeoffSettings$() {
+        return of();
+      },
+      get graphicalTakeoffSettings() {
+        return signal({});
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
     drawingsService = MockService(DrawingsService);
 
     livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
@@ -96,6 +107,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
       ],
     });
   });
@@ -161,7 +173,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('polarSettings$', () => {
-    it('should emit polar settings from canvas user settings', (done) => {
+    it('should emit polar settings from canvas user settings', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           polarSettings: { polarCountEnabled: true } as PolarSettings,
@@ -172,24 +184,22 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .polarSettings$.pipe(take(1))
         .subscribe((polarSettings) => {
           expect(polarSettings).toEqual({ polarCountEnabled: true } as PolarSettings);
-          done();
         });
     });
 
-    it('should emit undefined if canvas user settings are not defined', (done) => {
+    it('should emit undefined if canvas user settings are not defined', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({});
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .polarSettings$.pipe(take(1))
         .subscribe((polarSettings) => {
           expect(polarSettings).toEqual(undefined);
-          done();
         });
     });
   });
 
   describe('showSegmentLength$', () => {
-    it('should emit true if canvas settings enable this and active drawing is scaled', (done) => {
+    it('should emit true if canvas settings enable this and active drawing is scaled', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
@@ -201,11 +211,10 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
           expect(showSegmentLength).toEqual(true);
-          done();
         });
     });
 
-    it('should emit false if canvas settings enable this but active drawing is not scaled', (done) => {
+    it('should emit false if canvas settings enable this but active drawing is not scaled', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
@@ -217,11 +226,10 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
           expect(showSegmentLength).toEqual(false);
-          done();
         });
     });
 
-    it('should emit false if user settings are not defined', (done) => {
+    it('should emit false if user settings are not defined', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(undefined);
       drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
 
@@ -229,7 +237,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
           expect(showSegmentLength).toEqual(false);
-          done();
         });
     });
   });

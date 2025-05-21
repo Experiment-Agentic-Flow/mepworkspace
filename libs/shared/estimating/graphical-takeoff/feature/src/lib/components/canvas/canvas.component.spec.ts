@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasSettings,
   PointTexts,
@@ -31,6 +32,7 @@ describe('CanvasComponent', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
   const polarSettings: PolarSettings = {
@@ -62,6 +64,15 @@ describe('CanvasComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings$() {
+        return of({
+          maxZoomLevel: 5,
+        } as CanvasSettings);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       calculateCanvasViewPort$: EMPTY,
       isCrossHairEnabled$: EMPTY,
@@ -80,9 +91,6 @@ describe('CanvasComponent', () => {
       showVerticalLength$: EMPTY,
       showPointText$: EMPTY,
       polarSettings$: of(polarSettings),
-      canvasSettings$: of({
-        maxZoomLevel: 5,
-      } as CanvasSettings),
       canvasSettings: signal({ adderValue: 0 } as CanvasSettings),
     });
     spyOnAllFunctions(stateService);
@@ -113,6 +121,7 @@ describe('CanvasComponent', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: IntervalUtils, useValue: intervalUtils },
       ],
     }).compileComponents();
@@ -265,7 +274,6 @@ describe('CanvasComponent', () => {
       tick();
 
       expect(canvasManager.init).toHaveBeenCalled();
-
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
@@ -288,7 +296,6 @@ describe('CanvasComponent', () => {
       tick();
 
       expect(canvasManager.init).toHaveBeenCalled();
-
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
