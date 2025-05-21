@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template/link-drawings-cell-template.component';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +21,10 @@ export class NewVersionDrawingsGridColumnDefinition {
       allowEditing: false,
       allowSearch: true,
       width: '70%',
+      customCellTemplate: {
+        templateName: 'drawingFullNameCellTemplate',
+        component: DrawingFullNameCellTemplateComponent,
+      },
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
