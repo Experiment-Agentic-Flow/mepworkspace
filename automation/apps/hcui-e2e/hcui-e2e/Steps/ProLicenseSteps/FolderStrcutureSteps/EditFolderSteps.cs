@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Newtonsoft.Json;
+using hcui_e2e.Helpers.Common;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
 {
@@ -23,6 +24,8 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
 
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+
     public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper, AssembliesPage assembliesPage)
     {
       _webDriverManager = webDriverManager;
@@ -35,7 +38,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
     [Given(@"the estimator adds a folder")]
     public void GivenTheEstimatorAddsAFolder()
     {
-      _assembliesHelper.AddFolder(_assemblyData[0].folderName);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderName, toastMessageDataList[16]);
     }
 
     [Given(@"the estimator selects a folder")]
