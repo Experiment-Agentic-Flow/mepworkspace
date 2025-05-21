@@ -51,7 +51,21 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.IsDuplicateItemPanelDisplayed();
     }
-
+    public void ClickOnDuplicateIconForSelectingMultipleItems()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailPage.ClickOnMultiDuplicateAllItems();
+      _auditTrailPage.ClickDuplicateButton();
+    }
+    public void DuplicateMultipleItems()
+    {
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+    }
     public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
     {
       _waitHelper.PowerNap("large");
@@ -74,39 +88,20 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
       _auditTrailPage.EnterNameForNewWbsTag(data);
-      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
-      _auditTrailPage.ClickMultipleDuplicateButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
-      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      DuplicateMultipleItems();
     }
     public void MultiDuplicateByFilteringDrawing()
     {
-      _auditTrailPage.ClickAuditTrailLink();
-      _auditTrailPage.ClickOnMultiDuplicateAllItems();
-      _auditTrailPage.ClickDuplicateButton();
+      ClickOnDuplicateIconForSelectingMultipleItems();
       _auditTrailPage.ClickDrawingOpenDropDown();
       _auditTrailPage.EnterDrawingName("SinglePage");
-      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
-      _auditTrailPage.ClickMultipleDuplicateButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
-      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      DuplicateMultipleItems();
     }
     public void MultiDuplicateByFilteringWBS(string wbs)
     {
-      _auditTrailPage.ClickAuditTrailLink();
-      _auditTrailPage.ClickOnMultiDuplicateAllItems();
-      _auditTrailPage.ClickDuplicateButton();
+      ClickOnDuplicateIconForSelectingMultipleItems();
       _auditTrailPage.FilterWBS(wbs);
-      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
-      _auditTrailPage.ClickMultipleDuplicateButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
-      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      DuplicateMultipleItems();
     }
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
