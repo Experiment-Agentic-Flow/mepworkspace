@@ -60,6 +60,18 @@ describe('BasePopupComponent', () => {
     document.body.removeChild(mockElement);
   });
 
+  it('should return false when the spinner class is visible in the DOM', () => {
+    const spinner = document.createElement('div');
+    spinner.classList.add('mep-spinner-background');
+    document.body.appendChild(spinner);
+    (spinner as HTMLElement).style.display = 'block';
+
+    const result = component.onOutsideClick(new MouseEvent('click'));
+
+    expect(result).toBe(false);
+    document.body.removeChild(spinner);
+  })
+
   it('should return true when clicking outside the exception element', () => {
     const event = new MouseEvent('click', { bubbles: true });
 

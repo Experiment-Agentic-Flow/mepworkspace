@@ -61,16 +61,16 @@
                   </span>
                   </h5>
                   <div class="item-description-container flex-column d-flex">
+                    <div class="item-description align-items-center d-flex font-weight-bold"
+                         *ngIf="requisition?.formattedAddress?.length">
+                      <span class="icon icon-marker icon-smallest d-inline-flex"></span>
+                      <span class="item-description-label">Deliver to:</span>
+                      <span class="item-description-value">{{ requisition.formattedAddress }}</span>
+                    </div>
                     <div class="item-description align-items-center d-flex font-weight-bold">
                       <span class="icon icon-calendar-outline icon-smallest d-inline-flex"></span>
                       <span class="item-description-label">Need by date: </span>
                       <span class="item-description-value">{{ requisition.needByDate | date: 'MM/dd/yyyy' }}</span>
-                    </div>
-                    <div class="item-description align-items-center d-flex font-weight-bold"
-                         *ngIf="requisition?.formattedAddress?.length">
-                      <span class="icon icon-marker icon-smallest d-inline-flex"></span>
-                      <span class="item-description-label">Address:</span>
-                      <span class="item-description-value">{{ requisition.formattedAddress }}</span>
                     </div>
                     <div class="item-description d-flex font-weight-bold"
                          *ngIf="requisition?.comment?.length">
@@ -106,10 +106,10 @@
       </div>
       <!-- No Data State -->
       <div class="no-data-text d-flex align-items-center flex-column" *ngIf="!hasFailed && !requisitionItems?.items?.length && !showSpinner && !showSmallSpinner">
-        <i class="d-inline-block icon icon-clipboard-black"></i>
+        <i class="d-inline-block icon icon-clipboard-outline"></i>
         <span class="bold-empty-list-text">This list is empty.</span> 
         <br>
-        <span class="empty-list-text">Requisitions will appear once they match the selected status. Check back later to see updates</span>
+        <span class="empty-list-text">Requisitions will appear once they match the selected status. Check back later to see updates.</span>
       </div>
       <!-- Error State -->
       <div *ngIf="hasFailed" class="error-container">
