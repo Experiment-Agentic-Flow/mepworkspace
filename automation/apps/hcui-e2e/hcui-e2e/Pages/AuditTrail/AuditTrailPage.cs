@@ -136,13 +136,6 @@ namespace hcui_e2e.Pages.AuditTrail
       WaitHelper.PowerNap("large");
     }
 
-    public void EnterDrawingName(string drawingName)
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byDrawingInput);
-      ActionsHelper.Click(_byDrawingInput);
-      ActionsHelper.SendKeys(_byDrawingInput, drawingName + Keys.Enter);
-    }
-
     public void EnterLengthForDuplicateAssembly(string quantity)
     {
       ActionsHelper.Clear(_byLengthTextbox);
@@ -188,6 +181,13 @@ namespace hcui_e2e.Pages.AuditTrail
         }
       }
       ActionsHelper.Click(_byCreateNewAreaTagButton);
+    }
+
+    public void FilterDrawing(string drawingName)
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byDrawingInput);
+      ActionsHelper.Click(_byDrawingInput);
+      ActionsHelper.SendKeys(_byDrawingInput, drawingName + Keys.Enter);
     }
 
     public void FilterWBS(string wbs)
