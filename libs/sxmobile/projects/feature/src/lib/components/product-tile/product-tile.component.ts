@@ -121,5 +121,6 @@ export class ProductTileComponent implements OnInit, OnDestroy {
 
   redirectToQuickList(): void {
     this.router.navigate([`quick-list/${this.selectedProject.id}`]);
+    this.popupControlService.switchPopup(false, PopupTypes.QuickSearch);
   }
 }

@@ -230,10 +230,14 @@ describe('ProductTileComponent', () => {
 
   describe('redirectToQuickList', () => {
     it('should navigate to quick-list with selectedProject id', () => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+
       component.selectedProject = { id: 123 } as any;
       component.redirectToQuickList();
 
       expect(routerMock.navigate).toHaveBeenCalledWith(['quick-list/123']);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(false, PopupTypes.QuickSearch);
     });
   });
 });
