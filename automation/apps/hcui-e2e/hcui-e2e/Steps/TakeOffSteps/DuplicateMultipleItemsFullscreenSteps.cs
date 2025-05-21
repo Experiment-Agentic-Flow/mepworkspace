@@ -73,16 +73,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheSelectedItemsAreDuplicatedInAuditTrailInFullscreen()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 3 }, new List<int> { 0 });
-      _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 2 }, new List<int> { 1 });
+      _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 2 }, new List<int> { 0 });
+      _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 3 }, new List<int> { 1 });
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the selected items are duplicated in audit trail with the new WBS")]
     public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithTheNewWBS()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 0, necessaryToMultiDuplicate: true);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 1, necessaryToMultiDuplicate: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 0, necessaryToMultiDuplicate: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 1, necessaryToMultiDuplicate: true);
       _projectHelper.DeleteAllProjects();
     }
 

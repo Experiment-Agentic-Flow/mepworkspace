@@ -82,7 +82,9 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCustomItemLink);
 
     public void ClickDuplicateButton() => ActionsHelper.Click(_byDuplicateButton);
+
     public void ClickDrawingOpenDropDown() => ActionsHelper.Click(_byDrawingOpenDropDown);
+
     public void ClickDrawingOption() => ActionsHelper.Click(_byDrawingOption);
 
     public void ClickDuplicateTakeoffButton() => ActionsHelper.Click(_byDuplicateTakeoffButton);
@@ -108,6 +110,7 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickOnModalDialogDeleteButton() => ActionsHelper.Click(_byModalDialogDeleteButton);
 
     public void ClickOnMultipleLineItem(int index) => ActionsHelper.ClickMultipleRows(_byItemDescription, index);
+
     public void ClickOnMultiDuplicateAllItems() => ActionsHelper.Click(_byDuplicateAllItems);
 
     public void ClickOnReplaceIcon() => ActionsHelper.Click(_byReplaceIcon);
@@ -132,13 +135,13 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
+
     public void EnterDrawingName(string drawingName)
     {
       WaitHelper.WaitUntilElementIsVisible(_byDrawingInput);
       ActionsHelper.Click(_byDrawingInput);
       ActionsHelper.SendKeys(_byDrawingInput, drawingName + Keys.Enter);
     }
-
 
     public void EnterLengthForDuplicateAssembly(string quantity)
     {
@@ -186,6 +189,7 @@ namespace hcui_e2e.Pages.AuditTrail
       }
       ActionsHelper.Click(_byCreateNewAreaTagButton);
     }
+
     public void FilterWBS(string wbs)
     {
       WaitHelper.WaitUntilElementIsVisible(_byAreaInputField);
