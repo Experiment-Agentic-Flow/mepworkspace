@@ -549,6 +549,12 @@ describe('TopazSearchService', () => {
       const result = subject.determineSize('NULL');
       expect(result).toEqual('No Size');
     });
+
+    it('should return "No Size" if the input value is "Not Specified"', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.determineSize('Not Specified');
+      expect(result).toEqual('No Size');
+    });
   });
 
   describe('getValueAsTranslatedString', () => {
