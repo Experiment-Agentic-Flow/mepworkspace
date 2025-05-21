@@ -1,12 +1,6 @@
-using Dynamitey.DynamicObjects;
 using ecui_e2e.Helper.SystemLevelTables;
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Pages.SystemLevelTables
 {
@@ -15,7 +9,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public WorkBreakdown WorkBreakdown;
     public WBSEditorPage(WebDriverManager webDriverManager, WorkBreakdown workBreakdown) : base(webDriverManager)
     {
-      this.WorkBreakdown = workBreakdown;
+      
     }
 
     #region // By Locators
@@ -34,9 +28,9 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     #region // Methods
 
-    public int GetNoOfHierarchyLevelsApplied() 
+    public int GetNoOfHierarchyLevelsApplied()
     {
-      string str = ActionsHelper.ReturnText( _byHierarchyLevelsApplied);
+      string str = ActionsHelper.ReturnText(_byHierarchyLevelsApplied);
       var result = str.Split(": ");
       return Int32.Parse(result[1]);
     }
@@ -66,13 +60,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
 
     public void ClickWBSItemCodeFieldByIndex(int index) => ActionsHelper.Click(_byCodeField, index: index);
-
-    // Activates the edit mode by clicking on a WBS item code field by its index, then enters the value into the code text input.
-    public void EditWBSItemCode(int index, string code)
-    {
-      ClickWBSItemCodeFieldByIndex(index);
-      EnterWBSItemCode(code);
-    }
 
     // Fills in the description for the newly inserted WBS item row that is already in edit mode.
     public void EnterWBSItemDescription(string description)

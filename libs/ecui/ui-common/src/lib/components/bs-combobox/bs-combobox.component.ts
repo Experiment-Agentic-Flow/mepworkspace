@@ -29,6 +29,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
   // Optional
   @Input() placeholder: string;
+  @Input() dataTestField: string;
   // Custom class for the box
   @Input() comboClass = 'combo-outer';
   // Use it to specify color, esp. ng::deep when needed
@@ -49,7 +50,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   @Input() noDataFoundMessage: string;
   @Input() usedByFlexGrid = false;
   @Input() hierarchySeparatorChar: string = "@"; // @ works fine as a separator for GUIDS but could be a problem with other keys 
-
+  
   @Input() editable = false;
   @Input("text") set set_text(value: string) {
     this.editText = value;

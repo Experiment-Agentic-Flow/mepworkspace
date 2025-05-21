@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host #previousDrawingsContainer {
 
@@ -158,6 +158,25 @@
     }
     &[aria-colindex="4"] > div {
       &.dx-texteditor {
+        border-left: none;
+        border-right: none;
+      }
+      &.dx-state-hover {
+        border-right: none;
+        box-shadow: none;
+        & .dx-texteditor-container {
+          box-shadow: 0 1px 0 0 $col_neutral_gray_2;
+        }
+      }
+      & .dx-texteditor-container {
+        margin: 7px;
+        height: 33px;
+        border: 1px solid $col_neutral_gray_1;
+        width: calc(100% - 14px);
+      }
+    }
+    &[aria-colindex="5"] > div {
+      &.dx-texteditor {
         border-right: none;
         border-left: none;
       }
@@ -175,7 +194,7 @@
         width: calc(100% - 14px);
       }
     }
-    &[aria-colindex="6"] > div {
+    &[aria-colindex="7"] > div {
      height:48px !important;
      border-top: 1px solid $col_neutral_gray_2 !important;
      border-bottom: 1px solid $col_neutral_gray_2 !important;
@@ -183,17 +202,17 @@
      border-left: none !important;
      padding: 7px 0 7px 14px !important;
     }
-    &[aria-colindex="7"] > div {
-      padding-left: 22px !important;
-    }
     &[aria-colindex="8"] > div {
       padding-left: 22px !important;
     }
     &[aria-colindex="9"] > div {
+      padding-left: 22px !important;
+    }
+    &[aria-colindex="10"] > div {
       border-radius: 0 5px 5px 0;
       border-right: 1px solid $col_neutral_gray_2;
     }
-    &[aria-colindex="10"] > div {
+    &[aria-colindex="11"] > div {
       border: 0px;
       background-color: $col_neutral_gray_light;
     }

@@ -26,7 +26,7 @@
             </div>
             <div class="length-details-section">
                 <div style="display: flex; flex-direction: row;">
-                    <label class="length-section-header-text"
+                    <label class="length-section-designallowance-header-text"
                         style="display: flex; align-self: center; width: 120px;">{{t('cable.details.designAllowance')}}</label>
                     <div class="override-button-container">
                         <mep-electricaldomain-override-button
@@ -52,7 +52,7 @@
                             </mat-chip>
                         </mat-chip-list>
 
-                        <div style="display:flex; gap: 16px; padding-top: 16px;">
+                        <div class="length-section-container">
                             <!--Overidden Design allowance-->
                             <div class="modus-text-input"
                                 [ngClass]="{'disabled': cableLength.setting.shouldOverrideDesignAllowance === false}">

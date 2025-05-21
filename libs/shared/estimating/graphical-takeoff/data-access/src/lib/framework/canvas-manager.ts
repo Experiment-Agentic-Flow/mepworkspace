@@ -50,6 +50,7 @@ import { fabric } from 'fabric';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
+import { StateService } from '../application-services/state.service';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
@@ -133,7 +134,8 @@ export class CanvasManager {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private stateService: StateService
   ) {
     fabricExtensionsService.initialize();
 
@@ -165,7 +167,7 @@ export class CanvasManager {
     });
 
     effect(() => {
-      PolarUtils.polarMode = sharedGraphicalTakeoffFacade.polarMode();
+      PolarUtils.polarMode = this.stateService.canvasSettings().polarModeEnabled;
     });
 
     effect(() => {
@@ -252,7 +254,6 @@ export class CanvasManager {
 
   init(options: {
     canvasId: string;
-    subJobId: string;
     activeUserId: string;
     activeUserName: string;
     snapAngles: number[];
@@ -290,7 +291,6 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas = new fabric.MepCanvas('foregroundCanvas', foregroundCanvasOptions);
 
     //moving all these to config
-    ActiveCanvas.subJobId = options.subJobId;
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
@@ -999,7 +999,12 @@ export class CanvasManager {
       const objectsToSave = this.updateLayerIdOnGroup(objectGroup, properties.layerId);
 
       ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, actionType: ActionType.updateLayer });
+      this.dataSerializer.saveObjects(objectsToSave, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        actionType: ActionType.updateLayer,
+      });
       this.bindObjectDecorations();
       objectsToSave.length = 0;
     }

@@ -539,67 +539,113 @@ describe('TakeoffElementGridComponent', () => {
         { dataField: 'column1', visibleWidth: 'auto', width: 100, visibleIndex: 0, visible: true },
       ],
     };
-    let changes = {
-      gridState: {
-        currentValue: mockGridState,
-        previousValue: null,
-        firstChange: true,
-        isFirstChange: () => true,
-      },
-    };
-    it('should call updateDimensions and setGridState when gridState changes', () => {
+    
+    it('should call setGridState when gridState changes', () => {
       createComponent();
-      const updateDimensionsSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'updateDimensions');
       const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+      
+      const changes = {
+        gridState: {
+          currentValue: mockGridState,
+          previousValue: null,
+          firstChange: true,
+          isFirstChange: () => true,
+        },
+      };
   
       component.ngOnChanges(changes);
   
-      expect(updateDimensionsSpy).toHaveBeenCalled();
       expect(setGridStateSpy).toHaveBeenCalled();
     });
 
     it('should not call setGridState if gridState has not changed', () => {
       createComponent();
       const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
-      component['_gridState'] = mockGridState;
-      changes.gridState.previousValue = mockGridState;
+      
+      const previousState = { ...mockGridState };
+      const changes = {
+        gridState: {
+          currentValue: mockGridState,
+          previousValue: previousState,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      };
   
       component.ngOnChanges(changes);
   
       expect(setGridStateSpy).not.toHaveBeenCalled();
     });
+
+    it('should call setGridState if gridState has changed even if deeply nested values', () => {
+      createComponent();
+      const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+      
+      const previousState = { 
+        columns: [
+          { dataField: 'column1', visibleWidth: 'auto', width: 50, visibleIndex: 0, visible: true }, // width changed
+        ],
+      };
+      
+      const changes = {
+        gridState: {
+          currentValue: mockGridState,
+          previousValue: previousState,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      };
+  
+      component.ngOnChanges(changes);
+  
+      expect(setGridStateSpy).toHaveBeenCalled();
+    });
   });
 
   describe('setGridState', () => {
-    it('should update grid column options in setGridState', () => {
+    it('should set state and update column options in setGridState', () => {
       createComponent();
       component.gridState = {
         columns: [
           {
             dataField: 'column1',
             visibleWidth: 'auto',
-            width: 100,
-            visibleIndex: 0,
-            visible: true,
+            width: 100
           },
           {
             dataField: 'column2',
-            visibleWidth: 200,
-            visible: false,
+            visibleWidth: 200
           },
         ],
       };
   
-      component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
+      const stateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
+      const columnOptionSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'columnOption');
   
-      expect(component.elementGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
-      expect(component.elementGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
-      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'width', 100);
-      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'visibleIndex', 0);
-      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'visible', true);
-      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'width', 200);
-      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'visibleIndex', 1);
-      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'visible', false);
+      component['setGridState']();
+  
+      expect(stateSpy).toHaveBeenCalledWith(component.gridState);
+      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'width', 100);
+      expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'width', 200);
+    });
+
+    it('should use visibleWidth if not set to auto', () => {
+      createComponent();
+      component.gridState = {
+        columns: [
+          {
+            dataField: 'column1',
+            visibleWidth: 150, // Not 'auto'
+            width: 100
+          }
+        ],
+      };
+  
+      const columnOptionSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'columnOption');
+  
+      component['setGridState']();
+  
+      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'width', 150);
     });
   });
 });

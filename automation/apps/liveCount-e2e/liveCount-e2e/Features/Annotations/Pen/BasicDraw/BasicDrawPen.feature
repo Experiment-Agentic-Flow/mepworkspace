@@ -15,3 +15,11 @@ Scenario: Draw a pen annotation on custom layer and style, copy paste on differe
   When the estimator draws a pen annotation on custom layer with custom style 
   Then the estimator copy and pastes the pen annotation on a different drawing
   And the estimator deletes the custom style
+
+@annotationLock @move @updateLayer
+Scenario: Update pen annotation Layer, Move and Delete Annotation
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a pen annotation on custom layer with custom style
+  And the estimator updates the pen annotation layer
+  Then the estimator moves the pen annotation to a new location
+  And the estimator deletes the pen annotation annotation

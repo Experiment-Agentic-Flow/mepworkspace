@@ -1,5 +1,5 @@
-@import 'ferguson-colors.scss';
-@import 'trimbleThemes/theme.scss';
+@use 'ferguson-colors.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
 
 .list-item {
   display: flex;
@@ -104,4 +104,10 @@
   &:hover {
     background-color: transparent !important;
   }
+}
+
+.disable-text-selection {
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
 }

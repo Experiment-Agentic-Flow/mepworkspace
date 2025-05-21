@@ -20,15 +20,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _annotationPropertiesSidePanel = By.Id("style-title");
+    private By _annotationPropertiesSidePanel = By.Id("style-sub-title");
     private By _byAdderValueField = By.CssSelector("[formcontrolname=\"editAdderOrElevationValue\"]");
-    private By _byAnnotationAdderValues = By.CssSelector("div.annotation-details ul li");
+    private By _byAnnotationAdderValues = By.XPath("//div[@data-test-id='annotation-details-properties-section']//label[normalize-space()='Adders:']/following-sibling::ul/li");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
-    private By _byAnnotationDetailsSidePanel = By.Id("headerTitle");
+    private By _byAnnotationDetailsSidePanel = By.Id("rightCanvasPanelContent");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
-    private By _byAnnotationPropertiesHeaderText = By.Id("annotation-title");
+    private By _byAnnotationPropertiesHeaderText = By.Id("style-sub-title");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.ClassName("annotation-detail-value");
@@ -40,7 +40,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
     private By _byLayerDropdown = By.CssSelector("#rightCanvasPanelContent #layer-selector");
     private By _byLayerDropdownValue = By.XPath("//div[@id='layer-section']//span[@class='ng-value-label']");
-    private By _byLengthWithoutAdders = By.CssSelector("[class=\"annotation-details\"]");
+    private By _byLengthWithoutAdders = By.CssSelector("[class=\"annotation-detail-value\"]");
     private By _byLineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Line')]//input");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
@@ -70,23 +70,25 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byStyleDropdown = By.CssSelector("#rightCanvasPanelContent #style-selector");
+    //private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] span:nth-of-type(2)");
+    private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] > #style-selector");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
-    private By _byStyleHeaderText = By.Id("style-header");
+    private By _byStyleHeaderText = By.Id("style-sub-title");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
-    private By _byTransparency = By.CssSelector(".properties-container > :nth-child(2).label-font");
+    private By _byTransparency = By.CssSelector("[data-test-id='annotationStyleTransparencyValue']");
     private By _byTransparencySlider = By.CssSelector("[formcontrolname=\"transparency\"]");
     private By _byUserName = By.CssSelector("#annotation-content > .annotation-details > .annotation-detail-value");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
+    private By _byLinePatternOption = By.CssSelector("[class=\"dx-item dx-list-item\"]");
 
     #endregion By Locators
 
-    #region Methods
+    #region Click Methods
 
     public void ClickAnnotationDescriptionField() => ActionsHelper.Click(_byAnnotationDescriptionField);
 
@@ -155,10 +157,20 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
 
     public void ClickStyleHeaderText() => ActionsHelper.Click(_byStyleHeaderText);
+    public void ClickStrokeWidthField() => ActionsHelper.Click(_byStrokeWidthField);
 
+    public void ClickPointSizeField() => ActionsHelper.Click(_byPointSizeField);
+
+    #endregion Click Methods
+
+    #region IsVisible Methods
     public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
 
     public void IsVisibleElevationSidePanelField() => ActionsHelper.IsElementVisible(_byAdderValueField);
+
+    #endregion IsVisible Methods
+
+    #region Move Methods
 
     public void MoveAnnotationPropertiesScrollbarDown(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
@@ -192,6 +204,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void MoveToAnnotationPropertiesSidePanel() => ActionsHelper.MoveToElement(_annotationPropertiesSidePanel);
 
+    #endregion Move Methods
+
+    #region Return Methods
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(_byIncludeInCheckBox);
 
     public string ReturnTextAddersValues(int index) => ActionsHelper.ReturnText(_byAnnotationAdderValues, index);
@@ -252,7 +267,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength, index: 3);
 
-    public string ReturnTextTotalLengthWithoutAdders() => ActionsHelper.ReturnText(_byLengthWithoutAdders, 6);
+    public string ReturnTextTotalLengthWithoutAdders() => ActionsHelper.ReturnText(_byLengthWithoutAdders, 4);
 
     public string ReturnTextTotalManualCount() => ActionsHelper.ReturnText(_byTotalManualCount);
 
@@ -265,6 +280,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(_byWorkspaceNameField, "value");
 
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
+    #endregion Return Methods
+
+    #region SendKeys Methods
 
     public void SendKeysAnnotationDescriptionField(string description) => ActionsHelper.SendKeys(_byAnnotationDescriptionField, description);
 
@@ -282,15 +300,19 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void SendKeysPointSizeField(string pointSize)
     {
-      ActionsHelper.Clear(_byPointSizeField);
       ActionsHelper.SendKeys(_byPointSizeField, pointSize);
     }
 
+    public void ClearPointSizeField() => ActionsHelper.Clear(_byPointSizeField);
+
     public void SendKeysStrokeWidthField(string strokeWidth)
     {
-      ActionsHelper.Clear(_byStrokeWidthField);
       ActionsHelper.SendKeys(_byStrokeWidthField, strokeWidth);
     }
+
+    public void ClearStrokeWidthField() => ActionsHelper.Clear(_byStrokeWidthField);
+
+    public void ClearPointTextField() => ActionsHelper.Clear(_byPointTextField);
 
     public void SendKeysToPointTextField(string text) => ActionsHelper.SendKeys(_byPointTextField, text);
 
@@ -300,11 +322,25 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byAdderValueField, verticalValue);
     }
 
+    #endregion SendKeys Methods
+
+    #region Wait Methods
+
+    public void WaitForExpectedStrokeWidth(string strokeWidth) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byStrokeWidth, strokeWidth);
+    public void WaitForExpectedPointSize(string pointStyle) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byPointSizeField, pointStyle);
+
+    public void WaitForExpectedPointText(string pointText) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byPointTextField, pointText);
+
+    public void WaitForExpectedTransparency(string transparencyValue) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byTransparency, transparencyValue);
+
+    public void WaitForExpectedPointStyle(string pointStyle) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byPointStyleField, pointStyle);
+
     // temporary code for investigate the problem of failed tests that use shortcut keys
-    public void WaitForFlyoutText(string text)
-=> WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationFlyout, text);
+    public void WaitForFlyoutText(string text) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationFlyout, text);
 
     public void WaitForIncludeInCheckBoxToBeVisible() => ActionsHelper.IsElementVisible(_byIncludeInCheckBox);
+
+    public void WaitForSelectedColor(string colorHex, int index) => WaitHelper.WaitUntilTextToBePresentInElementValueIndex(_byColorPicker, colorHex, index: index);
 
     /// <summary>
     /// e.g. if given a "totalLengthWithUom" such as "10.00 ft", waits until the text "Total Length: 10.00 ft" is
@@ -314,6 +350,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForVisibilityOfCanvasCreateJobStyleDialog() => WaitHelper.WaitUntilElementIsVisible(_byCanvasCreateJobStyleDialog);
 
-    #endregion Methods
+    public void WaitUntilSidePanelIsClosed()
+    {
+      WaitHelper.WaitUntilElementIsInvisible(_byAnnotationDetailsSidePanel);
+    }
+
+    public void WaitUntilSidePanelIsOpen()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
+    }
+    #endregion Wait Methods
+
   }
 }

@@ -6,7 +6,7 @@ import {
 import { of, throwError } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { UnitsFacade, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';

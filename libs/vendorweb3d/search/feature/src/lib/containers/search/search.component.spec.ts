@@ -153,6 +153,7 @@ describe('SearchComponent', () => {
       clearSelectedProductsPerPage: jest.fn(),
       getProductsPageSelectionState: jest.fn().mockReturnValue({}),
       removeItemsFromAllPages: jest.fn().mockReturnValue({}),
+      isSelected: jest.fn().mockReturnValue(false),
     };
 
     await TestBed.configureTestingModule({
@@ -469,18 +470,209 @@ describe('SearchComponent', () => {
     expect(spy).toHaveBeenCalledWith(component.searchKey, 2);
   });
 
-  it('productSelectRemoved should call removeSelectedProductsWithFiles with the given productId', () => {
-    const productId = 1;
+  it('productSelectRemoved should call removeSelectedProductsWithFiles with the given product', () => {
+    const event = { product: PRODUCT_MOCK, isShiftPressed: false };
+    const index = 22;
 
-    component.productSelectRemoved(productId);
+    component.productSelectRemoved(event, index);
 
-    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([productId]);
+    expect(selectionService.removeFromSelectedProductsPerPage).toHaveBeenCalledWith(
+      event.product.id,
+      component.pageNumber
+    );
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([event.product.id]);
+    expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
+  });
+
+  it('productSelectRemoved should handle shift deselect a range of products', () => {
+    component.items = Array.from({ length: 4 }, (_, i) => ({
+      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      id: i + 1,
+    }));
+
+    component.previousSelectedIndex[component.pageNumber] = 1;
+
+    const index = 3;
+    const event = { product: component.items[index], isShiftPressed: true };
+
+    jest.spyOn(selectionService, 'isSelected').mockReturnValue(true);
+
+    component.productSelectRemoved(event, index);
+
+    expect(selectionService.removeFromSelectedProductsPerPage).not.toHaveBeenCalledWith(1, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).toHaveBeenCalledWith(2, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).toHaveBeenCalledWith(3, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).toHaveBeenCalledWith(4, component.pageNumber);
+
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalledWith([component.items[0].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([component.items[1].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([component.items[2].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([component.items[3].id]);
+
+    expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
+  });
+
+  it('productSelectRemoved should not deselect additional products if none are selected in the range', () => {
+    component.items = Array.from({ length: 4 }, (_, i) => ({
+      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      id: i + 1,
+    }));
+
+    component.previousSelectedIndex[component.pageNumber] = 1;
+
+    const index = 3;
+    const event = { product: component.items[index], isShiftPressed: true };
+
+    jest.spyOn(selectionService, 'isSelected').mockReturnValue(false);
+
+    component.productSelectRemoved(event, index);
+
+    expect(selectionService.removeFromSelectedProductsPerPage).not.toHaveBeenCalledWith(1, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).not.toHaveBeenCalledWith(2, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).not.toHaveBeenCalledWith(3, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).not.toHaveBeenCalledWith(4, component.pageNumber);
+
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalledWith([component.items[0].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalledWith([component.items[1].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalledWith([component.items[2].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalledWith([component.items[3].id]);
+
+    expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
+  });
+
+  it('productSelectRemoved should handle reverse shift deselection', () => {
+    component.items = Array.from({ length: 4 }, (_, i) => ({
+      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      id: i + 1,
+    }));
+
+    component.previousSelectedIndex[component.pageNumber] = 3;
+
+    const index = 1;
+    const event = { product: component.items[index], isShiftPressed: true };
+
+    jest.spyOn(selectionService, 'isSelected').mockReturnValue(true);
+
+    component.productSelectRemoved(event, index);
+
+    expect(selectionService.removeFromSelectedProductsPerPage).not.toHaveBeenCalledWith(1, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).toHaveBeenCalledWith(2, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).toHaveBeenCalledWith(3, component.pageNumber);
+    expect(selectionService.removeFromSelectedProductsPerPage).toHaveBeenCalledWith(4, component.pageNumber);
+
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalledWith([component.items[0].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([component.items[1].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([component.items[2].id]);
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([component.items[3].id]);
+
+    expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
   });
 
   it('productSelected should call selectProductsWithFiles with the given product', () => {
-    component.productSelected(PRODUCT_MOCK);
+    const event = { product: PRODUCT_MOCK, isShiftPressed: false };
+    const index = 22;
 
-    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([PRODUCT_MOCK]);
+    component.productSelected(event, index);
+
+    expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(event.product.id, component.pageNumber);
+    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([event.product]);
+    expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
+  });
+
+  it('productSelected should handle shift selection and select a range of products', () => {
+    component.items = Array.from({ length: 4 }, (_, i) => ({
+      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      id: i + 1,
+    }));
+
+    component.previousSelectedIndex[component.pageNumber] = 1;
+
+    const index = 3;
+    const event = { product: component.items[index], isShiftPressed: true };
+
+    jest.spyOn(selectionService, 'isSelected').mockReturnValue(false);
+
+    component.productSelected(event, index);
+
+    setTimeout(() => {
+      expect(selectionService.addToSelectedProductsPerPage).not.toHaveBeenCalledWith(0, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(1, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(2, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(3, component.pageNumber);
+
+      expect(searchFacade.selectProductsWithFiles).not.toHaveBeenCalledWith([component.items[0]]);
+      expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([component.items[1]]);
+      expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([component.items[2]]);
+      expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([component.items[3]]);
+
+      expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
+    }, 0);
+  });
+
+  it('productSelected should not select additional products if MAX_SELECTION_LIMIT is reached', () => {
+    component.items = Array.from({ length: 4 }, (_, i) => ({
+      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      id: i + 1,
+    }));
+
+    component.previousSelectedIndex[component.pageNumber] = 1;
+
+    const index = 3;
+    const event = { product: component.items[index], isShiftPressed: true };
+
+    component.previousSelectedIndex[component.pageNumber] = 1;
+    component.selectedProducts = Array.from({ length: MAX_SELECTION_LIMIT }, (_, i) => ({
+      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      id: i + 1,
+    }));
+
+    jest.spyOn(selectionService, 'isSelected').mockReturnValue(false);
+
+    component.productSelected(event, index);
+
+    setTimeout(() => {
+      expect(selectionService.addToSelectedProductsPerPage).not.toHaveBeenCalledWith(0, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(1, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).not.toHaveBeenCalledWith(2, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).not.toHaveBeenCalledWith(3, component.pageNumber);
+
+      expect(searchFacade.selectProductsWithFiles).not.toHaveBeenCalledWith([component.items[0]]);
+      expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([component.items[1]]);
+      expect(searchFacade.selectProductsWithFiles).not.toHaveBeenCalledWith([component.items[2]]);
+      expect(searchFacade.selectProductsWithFiles).not.toHaveBeenCalledWith([component.items[3]]);
+
+      expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
+    }, 0);
+  });
+
+  it('productSelected should handle reverse shift selection', () => {
+    component.items = Array.from({ length: 4 }, (_, i) => ({
+      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      id: i + 1,
+    }));
+
+    component.previousSelectedIndex[component.pageNumber] = 3;
+
+    const index = 1;
+    const event = { product: component.items[index], isShiftPressed: true };
+
+    jest.spyOn(selectionService, 'isSelected').mockReturnValue(false);
+
+    component.productSelected(event, index);
+
+    setTimeout(() => {
+      expect(selectionService.addToSelectedProductsPerPage).not.toHaveBeenCalledWith(0, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(1, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(2, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(3, component.pageNumber);
+
+      expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([component.items[0]]);
+      expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([component.items[1]]);
+      expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([component.items[2]]);
+      expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([component.items[3]]);
+
+      expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
+    }, 0);
   });
 
   it('loadProducts should use default param values and call search facade loadProducts', () => {

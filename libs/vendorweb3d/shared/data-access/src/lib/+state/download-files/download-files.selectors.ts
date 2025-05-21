@@ -8,6 +8,7 @@ const getDownloadsList = createSelector(getDownloadFilesState, (state) => state.
 const getDownloadHistoryList = createSelector(getDownloadFilesState, (state) => state.downloadHistory);
 const getDownloadFiles = createSelector(getDownloadFilesState, (state) => state.downloadFiles);
 const getDownloadCSV = createSelector(getDownloadFilesState, (state) => state.downloadCSV);
+
 export const getDownloadHistoryLoading = createSelector(
   getDownloadFilesState,
   (state) => state.downloadHistory.loading

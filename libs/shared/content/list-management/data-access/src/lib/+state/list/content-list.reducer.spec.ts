@@ -170,7 +170,7 @@ describe('ContentList Reducer', () => {
     });
   });
 
-  describe('listsLoadedSuccess', () => {
+  describe('listExpandedSuccess', () => {
     it('should set lists with received value from action', () => {
       const listsResponse = [
         {
@@ -186,7 +186,7 @@ describe('ContentList Reducer', () => {
 
       const newState = contentListReducer(
         state,
-        ContentListActions.listsLoadedSuccess({
+        ContentListActions.listExpandedSuccess({
           loadedLists: listsResponse,
         })
       );
@@ -217,7 +217,7 @@ describe('ContentList Reducer', () => {
 
       const newState = contentListReducer(
         state,
-        ContentListActions.listsLoadedSuccess({
+        ContentListActions.listExpandedSuccess({
           loadedLists: listsResponse,
         })
       );
@@ -234,6 +234,18 @@ describe('ContentList Reducer', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = contentListReducer(state, ContentListActions.listsLoadedFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('listExpandedFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = contentListReducer(state, ContentListActions.listExpandedFailure());
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: false,

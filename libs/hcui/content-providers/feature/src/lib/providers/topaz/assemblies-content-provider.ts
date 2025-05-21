@@ -115,7 +115,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
   }
 
   private determineSize(componentName: string): string {
-    return componentName && componentName !== 'NULL' ? componentName : 'No Size';
+    return componentName && componentName !== 'NULL' && componentName !== 'Not Specified' ? componentName : 'No Size';
   }
 
   private setUnitPrice(component) {

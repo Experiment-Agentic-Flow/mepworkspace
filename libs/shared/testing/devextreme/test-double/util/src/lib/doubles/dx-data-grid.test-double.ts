@@ -40,46 +40,47 @@ export class DxDataGridTestDoubleComponent {
   @Input() wordWrapEnabled;
   @Input() columnResizingMode;
   @Input() scrolling;
+  @Input() focusedRowIndex;
+  @Input() focusedColumnIndex;
   @Output() onSelectionChanged = new EventEmitter<any>();
   @Output() onContentReady = new EventEmitter<any>();
   @Output() onToolbarPreparing = new EventEmitter<any>();
   @Output() onOptionChanged = new EventEmitter<any>();
 
   instance = {
-    option() {}, //: jasmine.createSpy('option'),
-    on(_eventName, _callback) {},
-    columnOption() {},
-    cellValue() {},
-    addRow() {},
-    deleteRow() {},
-    filter() {},
-    clearFilter() {},
-    clearGrouping() {},
-    clearSorting() {},
-    getDataSource() {
-      return { load() {} };
-    },
-    saveEditData() {},
-    hasEditData() {
-      return false;
-    },
-    totalCount() {},
-    getVisibleRows() {
-      return [{ row: { rowIndex: null }, rowIndex: null }];
-    },
-    pageIndex() {
-      return 0;
-    },
-    getVisibleColumns() {
-      return [];
-    },
-    beginUpdate() {},
-    endUpdate() {},
-    repaint() {},
-    element() {
-      return { querySelector() {} };
-    },
-    onEditorPreparing(_event) {},
+    option: jest.fn().mockName('option'),
+    on: jest.fn().mockName('on'),
+    columnOption: jest.fn().mockName('columnOption'),
+    cellValue: jest.fn().mockName('cellValue'),
+    addRow: jest.fn().mockName('addRow'),
+    deleteRow: jest.fn().mockName('deleteRow'),
+    filter: jest.fn().mockName('filter'),
+    clearFilter: jest.fn().mockName('clearFilter'),
+    clearGrouping: jest.fn().mockName('clearGrouping'),
+    clearSorting: jest.fn().mockName('clearSorting'),
+    getDataSource: jest.fn().mockName('getDataSource').mockReturnValue({ 
+      load: jest.fn().mockName('load') 
+    }),
+    saveEditData: jest.fn().mockName('saveEditData'),
+    hasEditData: jest.fn().mockName('hasEditData').mockReturnValue(false),
+    totalCount: jest.fn().mockName('totalCount'),
+    getVisibleRows: jest.fn().mockName('getVisibleRows').mockReturnValue([
+      { row: { rowIndex: null }, rowIndex: null }
+    ]),
+    pageIndex: jest.fn().mockName('pageIndex').mockReturnValue(0),
+    getVisibleColumns: jest.fn().mockName('getVisibleColumns').mockReturnValue([]),
+    beginUpdate: jest.fn().mockName('beginUpdate'),
+    endUpdate: jest.fn().mockName('endUpdate'),
+    repaint: jest.fn().mockName('repaint'),
+    element: jest.fn().mockName('element').mockReturnValue({ 
+      querySelector: jest.fn().mockName('querySelector')
+    }),
+    onEditorPreparing: jest.fn().mockName('onEditorPreparing'),
+    editCell: jest.fn().mockName('editCell'),
+    focus: jest.fn().mockName('focus'),
+    getCellElement: jest.fn().mockName('getCellElement'),
+    getKeyByRowIndex: jest.fn().mockName('getKeyByRowIndex'),
+    getSelectedRowKeys: jest.fn().mockName('getSelectedRowKeys').mockReturnValue([]),
   };
 
   summary = {};

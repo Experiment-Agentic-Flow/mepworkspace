@@ -6,7 +6,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Item } from '../models/viewmodel/item';
 import { ItemDto } from '../models/dto/costlibraries/item';
 import { DuplicateImage } from '../models/viewmodel/duplicateImage';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 
 @Injectable({
   providedIn: 'root',

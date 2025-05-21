@@ -16,8 +16,6 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
-import { DxDropDownBoxModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
@@ -63,7 +61,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [MultiDownloadToolbarComponent],
-      imports: [MockModule(DxDropDownBoxModule), HttpClientTestingModule],
+      imports: [HttpClientTestingModule],
       providers: [
         { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
@@ -196,7 +194,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should add files to download list', () => {
     component.addToDownloads(MultiDownloadOptions.ITM);
-    const productFiles = [{ productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' }];
+    const productFiles = [{ productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' }];
     expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(productFiles, DownloadScreenType.ProductView);
   });
 
@@ -214,7 +212,7 @@ describe('MultiDownloadToolbarComponent', () => {
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
-      [{ productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' }],
+      [{ productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' }],
       DownloadScreenType.ProductView,
       component.altchaWidget
     );
@@ -392,9 +390,9 @@ describe('MultiDownloadToolbarComponent', () => {
       ];
       const result = component['populateSelectedFilesList'](products, MultiDownloadOptions.ALL);
       expect(result).toEqual([
-        { productId: 1, id: '1rfa', fileType: 'rfa', fileName: 'ABB', image: '' },
-        { productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' },
-        { productId: 2, id: '2rfa', fileType: 'rfa', fileName: 'ABB', image: '' },
+        { productId: 1, id: '1rfa', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: '' },
+        { productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' },
+        { productId: 2, id: '2rfa', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: '' },
       ]);
     });
 
@@ -423,8 +421,8 @@ describe('MultiDownloadToolbarComponent', () => {
       ];
       const result = component['populateSelectedFilesList'](products, MultiDownloadOptions.ITM);
       expect(result).toEqual([
-        { productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' },
-        { productId: 2, id: '2itm', fileType: 'itm', fileName: 'ABB', image: '' },
+        { productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' },
+        { productId: 2, id: '2itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' },
       ]);
     });
 
@@ -453,8 +451,8 @@ describe('MultiDownloadToolbarComponent', () => {
       ];
       const result = component['populateSelectedFilesList'](products, MultiDownloadOptions.RFA);
       expect(result).toEqual([
-        { productId: 1, id: '1rfa', fileType: 'rfa', fileName: 'ABB', image: '' },
-        { productId: 2, id: '2rfa', fileType: 'rfa', fileName: 'ABB', image: '' },
+        { productId: 1, id: '1rfa', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: '' },
+        { productId: 2, id: '2rfa', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: '' },
       ]);
     });
   });

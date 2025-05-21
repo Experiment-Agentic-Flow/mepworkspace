@@ -13,6 +13,7 @@ import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/esti
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -23,11 +24,10 @@ import { ChangeAssociatedProjectComponent } from './components/change-associated
 import { CopyJobComponent } from './components/copy-job/copy-job.component';
 import { ManageJobComponent } from './components/manage-job/manage-job.component';
 import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-selector.component';
-import { JobsComponent } from './containers/jobs/jobs.component';
-import { JobsResolverService } from './services/jobs-resolver.service';
-import { featureScopeFactory } from './transloco.scope';
-import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { StatusCellTemplateComponent } from './containers/jobs/configuration/templates/status-cell-template/status-cell-template.component';
+import { JobsComponent } from './containers/jobs/jobs.component';
+import { jobsResolver } from './resolvers/jobs-resolver';
+import { featureScopeFactory } from './transloco.scope';
 
 export const jobsRoutes: Route[] = [
   {
@@ -40,9 +40,7 @@ export const jobsRoutes: Route[] = [
         component: SubJobSelectorComponent,
       },
     ],
-    resolve: {
-      JobsResolverService,
-    },
+    resolve: [jobsResolver],
   },
 ];
 
@@ -76,7 +74,6 @@ export const jobsRoutes: Route[] = [
   ],
   exports: [RouterModule, JobsComponent, SubJobSelectorComponent],
   providers: [
-    JobsResolverService,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
