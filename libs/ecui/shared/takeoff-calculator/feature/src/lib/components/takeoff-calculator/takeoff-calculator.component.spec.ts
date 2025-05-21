@@ -8,7 +8,7 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
@@ -29,6 +29,7 @@ import {
 } from './takeoff-calculator.component';
 import { TakeoffVariable } from './takeoffVariable';
 import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
+import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
@@ -453,6 +454,72 @@ describe('TakeoffCalculatorComponent', () => {
     spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
     component.setupTakeoffCalculatorOnEstimateItem(estItem);
     expect(component.takeoffCalculatorEstimateItem).toBeDefined();
+  });
+
+  it('should set_estimateItem', () => {
+    const formula = new Formula();
+    formula.id = '1';
+    formula.name = 'Length';
+    formula.variables = [new Variable('1', 'Length', 'ft'), new Variable('2', 'Width', 'ft')];
+    formula.formulaDefinition = 'Length * Width';
+    formula.unit = 'sf';
+    component.initializeFromFormula(formula);
+
+    const estimate = new Estimate('1', 'My Estimate');
+    estimate.formulaRepository = new RepositoryById<Formula>();
+    estimate.formulaRepository.add(formula);
+
+    estimate.estimateItems = new RepositoryById<EstimateItem>();
+    const estItem = new EstimateItem(estimate, '222');
+    estItem.description = 'original description';
+    estimate.estimateItems.add(estItem);
+
+    estItem.formulaName = 'Length';
+    expect(estItem.formulaId).toBe("1");
+    expect(estItem.formulaName).toBe("Length");
+
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem).toBeDefined();
+    expect(component.takeoffCalculatorEstimateItem.description).toBe("original description");
+    expect(component.takeoffCalculatorEstimateItem.formulaId).toBe("1");
+    expect(component.takeoffCalculatorEstimateItem.formulaName).toBe("Length");
+    expect(component.takeoffCalculatorEstimateItem.id).toBe("222");
+
+    estItem.takeoffUnit = 'ft';
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.takeoffUnit).toBe('ft');
+
+    estItem.takeoffUnit = 'sf';
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.takeoffUnit).toBe('sf');
+
+    estItem.description = "im an item";
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.description).toBe("im an item");
+
+    const estItem2 = new EstimateItem(estimate, '222');
+    estItem2.formulaName = 'Length';
+    estItem2.description = 'im an item';
+    estItem2.takeoffUnit = 'sf';
+    expect(estItem2.id).toBe("222");
+    expect(estItem2.formulaId).toBe("1");
+    //estItem2 is the same as estItem
+    estItem2.takeoffQuantity = 7; //except this, which is a not setting change
+    component.set_estimateItem = estItem2;
+    //so it should not be set
+    expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(0);
+
+    estItem.formulaName = "Garfunkel";
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.formulaName).toBe("");
+
+    estItem.formulaId = "2";
+    component.set_estimateItem = estItem;
+    expect(component.takeoffCalculatorEstimateItem.formulaId).toBe("2");
+
+    component.set_estimateItem = undefined;
+    expect(component.takeoffCalculatorEstimateItem).toBe(undefined);
+
   });
 
   it('ngOnChanges- On Error message change', () => {

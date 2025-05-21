@@ -27,9 +27,15 @@
   .dx-checkbox-icon {
     width: 16px;
     height: 16px;
-    border: 2px solid $buildable-content-primary;
-    border-color: $buildable-content-primary !important;
-    border-radius: 2px;
+    border: 2px solid $buildable-content-primary !important;
+    border-radius: 2px !important;
+  }
+
+  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+    background-color: $buildable-content-primary !important;
+    &::before { 
+      color: $primaty-prog-white !important;
+    }
   }
 
   .dx-checkbox-text {
@@ -39,14 +45,5 @@
     letter-spacing: 0.15px;
     color: $neutral-prog-grey8;
     margin-left: 2px;
-  }
-
-  .dx-checkbox-checked .dx-checkbox-icon::before {
-    width: 12px;
-    height: 12px;
-    font-size: $font-size-12;
-    color: $buildable-content-primary;
-    font-weight: $font-weight-bold;
-    background-color: $col_neutral_white;
   }
 }
