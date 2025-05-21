@@ -77,7 +77,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
     [When(@"the estimator adds a folder not unique")]
     public void WhenTheEstimatorAddsAFolderNotUnique()
     {
-      _assembliesHelper.AddFolder(_assemblyData[0].folderNameNotUnique, toastMessageDataList[16], false);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderNameNotUnique, null, false);
     }
 
     [Given(@"the estimator adds a folder not unique")]
