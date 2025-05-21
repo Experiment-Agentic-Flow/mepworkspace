@@ -57,9 +57,10 @@
     [(visible)]="showFilterPanel"
     [position]="filterPanelPosition"
     [filterKey]="filterKey"
-    [filterCategories]="filterCategories"
+    [filterCategory]="currentFilterCategory"
     [selectedFilterCategories]="selectedFilterCategories"
     [resultFilterCategoriesLoading]="resultFilterCategoriesLoading"
+    (resultFiltersApplied)="onResultFiltersApplied($event)"
   ></mep-results-grid-column-filter>
 }
 

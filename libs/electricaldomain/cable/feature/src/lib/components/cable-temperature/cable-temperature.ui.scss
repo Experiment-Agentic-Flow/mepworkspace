@@ -1,4 +1,4 @@
-@import '../cable-details/cable-details.component.scss';
+@use '../cable-details/cable-details.component.scss' as *;
 
 //Duplicated
 .cable-temp-container {
@@ -14,7 +14,7 @@
 .cable-temp-sub-container {
     display: flex;
     align-items: flex-start;
-    gap: 16px;
+    gap: 10px;
     align-self: stretch;
 }
 
@@ -37,12 +37,12 @@
     color: var(--Neutral-Gray-8, #464B52);
     /* Standard/Small Body */
     font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
-    font-weight: 400;
-    line-height: 18px;
+    font-weight: 700;
+    line-height: 16px;
     /* 150% */
-    letter-spacing: 0.018px;
+    letter-spacing: 0.021px;
 }
 
 .cable-temp-input-text-container {
@@ -56,4 +56,5 @@
     width: 48px;
     justify-content: flex-end;
     align-items: center;
+    padding: 0 0 7px 7px;
 }

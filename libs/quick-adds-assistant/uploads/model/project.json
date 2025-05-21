@@ -1,0 +1,21 @@
+{
+  "name": "quick-adds-assistant-uploads-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/quick-adds-assistant/uploads/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/quick-adds-assistant/uploads/model/**/*.ts", "libs/quick-adds-assistant/uploads/model/**/*.html"]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:quick-adds-assistant", "type:model"]
+}

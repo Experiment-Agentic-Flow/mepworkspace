@@ -1,5 +1,4 @@
-@import 'trimbleThemes/theme.scss';
-@import 'trimbleStyles/buttons.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 #groupingContainer {
   width: 280px;

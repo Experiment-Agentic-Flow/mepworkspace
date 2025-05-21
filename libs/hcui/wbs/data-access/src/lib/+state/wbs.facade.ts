@@ -33,7 +33,7 @@ export class WbsFacade {
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
   categoryWbsTagId: WritableSignal<string> = signal('');
   createNodeSuccess$: Observable<void>;
-  customerForestId =  this.store.selectSignal(wbsQuery.getForestId);
+  customerForestId = this.store.selectSignal(wbsQuery.getForestId);
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
@@ -148,5 +148,17 @@ export class WbsFacade {
         return companyCategories;
       })
     );
+  }
+
+  isForestTreeDataLoaded(forestId: string, treeIds: string[]): boolean {
+    const wbsActiveNodes = this.wbsNodes();
+    if (!wbsActiveNodes || wbsActiveNodes.length === 0) {
+      return false;
+    }
+
+    const allTreeIdsExist = treeIds.every((treeId) =>
+      wbsActiveNodes.some((node) => node.treeId === treeId && node.forestId === forestId)
+    );
+    return allTreeIdsExist;
   }
 }

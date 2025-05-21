@@ -8,9 +8,9 @@ import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { ItemsContainerComponent, Expanded, TestCollectionField, CostTypeIconUtils } from './ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
-  LibraryData as LibraryDataVM,
-  CostLibraryConfig,
+  LibraryData as LibraryDataVM
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   CostLibraryItemService,
   Item,

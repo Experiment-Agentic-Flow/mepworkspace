@@ -9,7 +9,7 @@ import { OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devext
   selector: 'mep-history-files',
   templateUrl: './history-files.component.html',
   styleUrl: './history-files.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class HistoryFilesComponent implements OnInit, OnDestroy {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
@@ -19,15 +19,12 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   }
   @Output() selectFile: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
   @Output() addFile: EventEmitter<number> = new EventEmitter<number>();
+  @Output() reportFittingIssues: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
 
-  readonly fileTypeIconsMap = {
-    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
-    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
-  };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -48,6 +45,10 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   onAdd(event: RowClickEvent) {
     this.handleSelection(event.data.id);
     this.addFile.emit(event.data.id);
+  }
+
+  onReportFittingIssues(event: RowClickEvent) {
+    this.reportFittingIssues.emit(event.data.id);
   }
 
   handleSelection(fileId: number): void {

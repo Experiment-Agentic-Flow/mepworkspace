@@ -1,4 +1,13 @@
-<ng-container *transloco="let t; read: 'sharedAnnotations.sidebar'">
+<ng-container *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
+  <ng-template #rightCanvasPanelHeaderTemplate>
+    <mep-toggle-button
+      id="autoOpenAnnotationDetailsToggle"
+      [labelValue]="t('autoOpen')"
+      [value]="autoOpenEnabled()()"
+      (valueChanged)="setAutoOpen($event)"
+    ></mep-toggle-button>
+  </ng-template>
+
   <ng-template #rightCanvasPanelTemplate>
     @if (!selectedAnnotationGroupSupported()) {
       <div class="no-annotation-selected-message-container">
@@ -11,44 +20,68 @@
         </div>
       </div>
     } @else {
-      <mep-annotation-style></mep-annotation-style>
-      <div class="colors-container">
-        @if (canApplyFillColor$ | async) {
-          <mep-annotation-color [annotationProperty]="'baseFill'" [label]="t('fill-label')"></mep-annotation-color>
-        }
-        @if (canApplyOutlineColor$ | async) {
-          <mep-annotation-color
-            [annotationProperty]="'baseVertexStroke'"
-            [label]="t('outline-label')"
-          ></mep-annotation-color>
-        }
-        @if (canApplyLineColor$ | async) {
-          <mep-annotation-color
-            [annotationProperty]="'baseStroke'"
-            [label]="getLineLabel$ | async"
-          ></mep-annotation-color>
+      <div id="drag-container" cdkDropList (cdkDropListDropped)="drop($event)">
+        @for (annotationDetailsSection of annotationDetailsSections(); track annotationDetailsSection.id) {
+          <div
+            cdkDrag
+            cdkDragBoundary="#drag-container"
+            class="drag-section"
+            [attr.data-test-id]="annotationDetailsSection.id"
+          >
+            <header *cdkDragPreview>
+              <i class="modus-icons drag-indicator">drag_indicator</i>
+              <div>{{ t(annotationDetailsSection.headerTitle) }}</div>
+              <i class="modus-icons collapse-icon"> expand_more </i>
+            </header>
+
+            <header>
+              <i class="modus-icons drag-indicator" cdkDragHandle>drag_indicator</i>
+              <div>{{ t(annotationDetailsSection.headerTitle) }}</div>
+              <i class="modus-icons collapse-icon" (click)="toggleCollapse(annotationDetailsSection.id)">
+                {{ annotationDetailsSection.collapsed ? 'expand_more' : 'expand_less' }}
+              </i>
+            </header>
+            @if (!annotationDetailsSection.collapsed) {
+              <ng-container [ngTemplateOutlet]="annotationDetailsSection.templateRef"></ng-container>
+            }
+          </div>
         }
       </div>
-      <mep-annotation-style-inputs></mep-annotation-style-inputs>
-      <mep-annotation-details-style-creator></mep-annotation-details-style-creator>
-
-      <mep-annotation-layer></mep-annotation-layer>
-
-      <mep-annotation-details></mep-annotation-details>
-      @if (showAddersElevation && !isIsometric) {
-        <mep-annotation-adder-elevation></mep-annotation-adder-elevation>
-      }
     }
     <ng-container *ngTemplateOutlet="customPanel"></ng-container>
   </ng-template>
 
-  <ng-template #rightCanvasPanelHeaderTemplate>
-    <mep-toggle-button
-      id="autoOpenAnnotationDetailsToggle"
-      data-product-id="autoOpenAnnotationDetailsToggle"
-      [labelValue]="t('autoOpen')"
-      [value]="autoOpenEnabled()()"
-      (valueChanged)="setAutoOpen($event)"
-    ></mep-toggle-button>
+  <ng-template #annotationDetailsStyleTemplate>
+    <mep-annotation-style></mep-annotation-style>
+    <div class="colors-container">
+      @if (canApplyFillColor$ | async) {
+        <mep-annotation-color [annotationProperty]="'baseFill'" [label]="t('fill-label')"></mep-annotation-color>
+      }
+      @if (canApplyOutlineColor$ | async) {
+        <mep-annotation-color
+          [annotationProperty]="'baseVertexStroke'"
+          [label]="t('outline-label')"
+        ></mep-annotation-color>
+      }
+      @if (canApplyLineColor$ | async) {
+        <mep-annotation-color
+          [annotationProperty]="'baseStroke'"
+          [label]="getLineLabel$ | async"
+        ></mep-annotation-color>
+      }
+    </div>
+    <mep-annotation-style-inputs></mep-annotation-style-inputs>
+    <mep-annotation-details-style-creator></mep-annotation-details-style-creator>
+  </ng-template>
+
+  <ng-template #annotationDetailsLayerTemplate>
+    <mep-annotation-layer></mep-annotation-layer>
+  </ng-template>
+
+  <ng-template #annotationDetailsPropertiesTemplate>
+    <mep-annotation-details></mep-annotation-details>
+    @if (showAddersElevation && !isIsometric) {
+      <mep-annotation-adder-elevation></mep-annotation-adder-elevation>
+    }
   </ng-template>
 </ng-container>

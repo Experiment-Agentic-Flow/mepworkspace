@@ -1,0 +1,31 @@
+# Shared Reports Feature Library - Copilot configuration
+library:
+  name: "hcui/shared/reports/feature"
+  type: "angular-feature-module"
+  description: "Feature module for reports functionality in HCUI"
+
+# Library-specific patterns to follow
+patterns:
+  powerbi:
+    embedToken: "Use PowerBI service.embed pattern with proper token refresh"
+    configuration: "Follow IPaginatedReportLoadConfiguration structure for PowerBI reports"
+  architecture:
+    components: "Feature components should use standalone Angular components with minimal dependencies"
+    imports: "Use explicit imports with named module imports for better tree-shaking"
+  
+# Report-specific terminology
+terminology:
+  - term: "PowerBI"
+    description: "Microsoft Power BI reporting integration"
+  - term: "embedUrl"
+    description: "URL used to embed PowerBI reports in the application"
+  - term: "accessToken"
+    description: "Security token required for accessing PowerBI reports"
+  - term: "parameterValues"
+    description: "Values passed to PowerBI reports to filter or customize display"
+
+# Security patterns
+security:
+  - pattern: "token handling"
+    requirement: "Tokens should never be hardcoded in the source code"
+    recommendation: "Use token refresh mechanism via facade pattern"

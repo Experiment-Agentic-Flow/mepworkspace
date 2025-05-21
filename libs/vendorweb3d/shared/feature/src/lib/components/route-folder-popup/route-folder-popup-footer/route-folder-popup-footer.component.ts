@@ -18,12 +18,6 @@ export class RouteFolderPopupFooterComponent {
     private popupControlService: PopupControlService
   ) {}
 
-  onValueChanged(event: ValueChangedEvent) {
-    if (event.value) {
-      this.hideRoutePopup = event.value;
-    }
-  }
-
   close() {
     this.popupControlService.setHideRoutePopup(this.hideRoutePopup);
     this.downloadFilesService.downloadFilesInit.next({

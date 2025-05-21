@@ -37,6 +37,8 @@ namespace hcui_e2e.Pages.Closeout
     private By _byWorkBreakdownInitialHours = By.CssSelector("#gridContainerSystemBreakdown [data-test-field=\"initialHours\"]");
     private By _byWorkBreakdownGlobalAdjHours = By.CssSelector("#gridContainerSystemBreakdown [data-test-field=\"globalAdjHoursDisplay\"]");
     private By _byTotalWorkBreakdownHours = By.CssSelector("[data-test-field=\"totalHours\"]");
+    private By _byAreaBreakdownContent = By.Id("gridDrawingBreakdown");
+    private By _byWorkBreakdownFactorTextBox = By.CssSelector("[class=\"dx-texteditor-input\"][aria-valuenow=\"1\"]");
     #endregion By locators
 
     #region methods
@@ -96,6 +98,14 @@ namespace hcui_e2e.Pages.Closeout
     public string ReturnWorkBreakdownInitialHrs() => ActionsHelper.ReturnText(_byWorkBreakdownInitialHours);
     public string ReturnWorkBreakdownGlobalAdjHours() => ActionsHelper.ReturnText(_byWorkBreakdownGlobalAdjHours);
     public string ReturnTotalWorkBreakdownHours() => ActionsHelper.ReturnText(_byTotalWorkBreakdownHours);
+    public void WaitUntilWorkBreakdownContentIsVisible() => ActionsHelper.IsElementVisible(_byAreaBreakdownContent);
+    public void EnterWorkBreakdownFactor(string workBreakdownFactor)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byFactor);
+      ActionsHelper.SendKeys(_byWorkBreakdownFactorTextBox, workBreakdownFactor + Keys.Enter);
+    }
+
     #endregion methods
   }
 }

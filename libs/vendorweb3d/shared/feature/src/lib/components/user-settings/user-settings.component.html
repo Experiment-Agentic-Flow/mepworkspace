@@ -13,17 +13,24 @@
   [showTitle]="false"
   [wrapperAttr]="{ class: 'user-profile-popup' }"
   [width]="210"
-  [height]="130"
+  [height]="154"
   [shading]="false"
 >
   <div class="user-profile-content">
     <div class="user-name">{{ userName }}</div>
     <div class="user-email">{{ userEmail$ | async }}</div>
     <dx-button
+      icon="/assets/images/icons/white-flag-icon.svg"
+      text="Request Status"
+      stylingMode="text"
+      class="user-settings-button"
+      (onClick)="openRequestStatusPopup()"
+    ></dx-button>
+    <dx-button
       icon="/assets/images/icons/sign-out.svg"
       text="Log Out"
       stylingMode="text"
-      class="logout-button"
+      class="user-settings-button"
       (onClick)="logout()"
     ></dx-button>
   </div>

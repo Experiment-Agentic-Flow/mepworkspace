@@ -24,11 +24,9 @@
     "adder": "Adder",
     "commit": "Commit",
     "elevation": "Elevation",
-    "confirmAdderValue": "Confirm adder value",
-    "changeAdderValue": "Change adder value",
+    "clickToPlaceAdder": "Click to place adder.",
     "confirmElevationValue": "Confirm elevation value",
     "changeElevationValue": "Change elevation value",
-    "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button",
     "elevationTooltipText": "Enter elevation value of this point and click the Commit button"
   },
   "linkTakeoff": {
@@ -41,6 +39,7 @@
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
     "style": "Style",
+    "layer": "Layer",
     "highlighter": "Freehand Highlighter",
     "highlighterLine": "Line Highlighter",
     "pen": "Pen",
@@ -84,13 +83,9 @@
     "itemDescription": "Item Description",
     "enterDescription": "Enter description",
     "sourceName": "Source Name",
-    "enterSourceName": "Enter source name"
-  },
-  "sidebar": {
+    "enterSourceName": "Enter source name",
     "annotationDetails": "Annotation Details",
     "autoOpen": "Auto-open",
-    "apply": "Apply",
-    "close": "Close",
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line",

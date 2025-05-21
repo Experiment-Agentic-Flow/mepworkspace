@@ -12,6 +12,7 @@ import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationSerializer,
+  SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -29,12 +30,12 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LegendProcessor } from '../legend/legend.processor';
+import { FabricAction } from '../models/fabric-action.enum';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
-import { FabricAction } from '../models/fabric-action.enum';
 
 describe('DataSerializer', () => {
   let annotationsApi: AnnotationsApi;
@@ -72,6 +73,7 @@ describe('DataSerializer', () => {
       get selectedEstimateId() {
         return signal(undefined);
       },
+      selectedSubJob: signal(undefined),
     });
     spyOnAllFunctions(estimatesApi);
 
@@ -150,8 +152,8 @@ describe('DataSerializer', () => {
         ],
         {
           notify: true,
-          actionType: ActionType.includeLength
-        },
+          actionType: ActionType.includeLength,
+        }
       );
 
       expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
@@ -165,7 +167,9 @@ describe('DataSerializer', () => {
     it('should call getQuantities', () => {
       annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{});
 
-      dataSerializer.getSaveAnnotationsCommandData([{ id: '1234' }], [{ id: '5678' }], {actionType: ActionType.addPoint});
+      dataSerializer.getSaveAnnotationsCommandData([{ id: '1234' }], [{ id: '5678' }], {
+        actionType: ActionType.addPoint,
+      });
 
       expect(annotationQuantityProcessor.getQuantities).toHaveBeenCalled();
     });
@@ -211,7 +215,7 @@ describe('DataSerializer', () => {
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
         [{ id: '5678' }, { id: '1234' }],
-        { actionType: ActionType.includeLength , unCount: true, recalcOrdinal: true}
+        { actionType: ActionType.includeLength, unCount: true, recalcOrdinal: true }
       );
 
       const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
@@ -352,7 +356,7 @@ describe('DataSerializer', () => {
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
         [{ id: '5678' }, { id: '1234', groupId: '1234' }],
-        { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength}
+        { unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength }
       );
 
       expect(returnedCommand.objects[0]).toEqual(
@@ -368,7 +372,11 @@ describe('DataSerializer', () => {
           },
         })
       );
-      expect(returnedCommand.options).toEqual(<any>{ unCount: true, recalcOrdinal: true, actionType: ActionType.includeLength });
+      expect(returnedCommand.options).toEqual(<any>{
+        unCount: true,
+        recalcOrdinal: true,
+        actionType: ActionType.includeLength,
+      });
       expect(returnedCommand.groupCount).toEqual(<any>{ countedCount: 4, countedLength: 10.1, countedSegments: 8 });
       expect(returnedCommand.viewport).toEqual(null);
       expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).not.toHaveBeenCalled();
@@ -427,6 +435,12 @@ describe('DataSerializer', () => {
         annotations: [{ id: 'testAnnotationsId' }],
       } as AnnotationGroup);
 
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('testEstimateId'));
+      jest
+        .spyOn(estimatesApi, 'selectedSubJob')
+        .mockImplementation(signal({ id: 'testSubJobId', name: 'testSubJobName' }));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingId').mockImplementation(signal('loaded-drawingId'));
+
       const annotationGroupSaveObjects = [
         {
           group: [{ groupId: 'test1' }, { groupId: 'test1' }] as FabricObjectWith<'groupId'>[],
@@ -444,6 +458,12 @@ describe('DataSerializer', () => {
         groupsToCreate: [],
         takeoffIdsToDelete: undefined,
       });
+      expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
+        [{ id: '12345' } as SerializedAnnotationObject],
+        'loaded-drawingId',
+        'testEstimateId',
+        'testSubJobId'
+      );
     });
 
     it('should call annotationsApi updateLinkedViewAnnotation when moving a linked view annotation', () => {
@@ -499,7 +519,7 @@ describe('DataSerializer', () => {
 
       expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
-        groupsToUpdate: [{ annotations: [{ id: 'testAnnotationsId' }]}],
+        groupsToUpdate: [{ annotations: [{ id: 'testAnnotationsId' }] }],
         groupIdsToDelete: [],
         groupsToCreate: [],
         takeoffIdsToDelete: undefined,
@@ -518,15 +538,13 @@ describe('DataSerializer', () => {
       const annotationGroupSaveObjects = [
         {
           group: [
-            { groupId: 'test1', groupType: AnnotationGroupType.linkedView }, 
-            { groupId: 'test2', groupType: AnnotationGroupType.linkedView }
+            { groupId: 'test1', groupType: AnnotationGroupType.linkedView },
+            { groupId: 'test2', groupType: AnnotationGroupType.linkedView },
           ] as FabricObjectWith<'groupId'>[],
           crudOperation: CrudOperation.save,
         },
         {
-          group: [
-            { groupId: 'test3', groupType: AnnotationGroupType.polygon }
-          ] as FabricObjectWith<'groupId'>[],
+          group: [{ groupId: 'test3', groupType: AnnotationGroupType.polygon }] as FabricObjectWith<'groupId'>[],
           crudOperation: CrudOperation.save,
         },
       ];
@@ -537,9 +555,9 @@ describe('DataSerializer', () => {
       expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
         groupsToUpdate: [
-          { annotations: [{ id: 'testAnnotationsId' }]}, 
-          { annotations: [{ id: 'testAnnotationsId' }]}, 
-          { annotations: [{ id: 'testAnnotationsId' }]}
+          { annotations: [{ id: 'testAnnotationsId' }] },
+          { annotations: [{ id: 'testAnnotationsId' }] },
+          { annotations: [{ id: 'testAnnotationsId' }] },
         ],
         groupIdsToDelete: [],
         groupsToCreate: [],
@@ -565,7 +583,13 @@ describe('DataSerializer', () => {
           crudOperation: CrudOperation.save,
         },
       ];
-      const saveOptions = { isNew: true, unCount: false, notify: true, context: null, actionType: ActionType.includeLength };
+      const saveOptions = {
+        isNew: true,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.includeLength,
+      };
 
       dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
 
@@ -595,7 +619,7 @@ describe('DataSerializer', () => {
             unCount: false,
             notify: true,
             context: null,
-            actionType: ActionType.includeLength
+            actionType: ActionType.includeLength,
           }
         );
 
@@ -631,7 +655,7 @@ describe('DataSerializer', () => {
       },
     ];
 
-    dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, {actionType: ActionType.addPoint});
+    dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, { actionType: ActionType.addPoint });
 
     expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
       { top: 10, left: 20, angle: 30, scaleX: 4, scaleY: 5 },

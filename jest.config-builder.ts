@@ -14,7 +14,12 @@ export default (path: string, override = {}) => {
 
   // check if provided path is valid
   // we are expecting a path inside libs/apps folders
-  if (!fs.existsSync(`libs/${path}`) && !fs.existsSync(`apps/${path}`)) {
+  let folder: 'libs' | 'apps';
+  if (fs.existsSync(`libs/${path}`)) {
+    folder = 'libs';
+  } else if (fs.existsSync(`apps/${path}`)) {
+    folder = 'apps';
+  } else {
     throw new Error(`jestConfigBuilder argument path is invalid: "${path}".`);
   }
 
@@ -52,6 +57,12 @@ export default (path: string, override = {}) => {
         },
       ],
     ],
+    globals: {
+      'ts-jest': {
+        tsconfig: `${folder}/${path}/tsconfig.spec.json`,
+        isolatedModules: true,
+      },
+    },
     ...override,
   };
 

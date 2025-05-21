@@ -22,11 +22,9 @@
     "adder": "Addierer",
     "commit": "Verpflichten",
     "elevation": "Höhe",
-    "confirmAdderValue": "Addiererwert bestätigen",
-    "changeAdderValue": "Addiererwert ändern",
+    "clickToPlaceAdder": "[Click to place adder.]",
     "confirmElevationValue": "Höhenwert bestätigen",
     "changeElevationValue": "Höhenwert ändern",
-    "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Verpflichten“",
     "elevationTooltipText": "Geben Sie den Höhenwert dieses Punktes ein und klicken Sie auf die Schaltfläche „Verpflichten“"
   },
   "linkTakeoff": {
@@ -39,6 +37,7 @@
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
     "style": "Stil",
+    "layer": "[Layer]",
     "highlighter": "Freihand-Textmarker",
     "highlighterLine": "Linienmarker",
     "pen": "[Pen]",
@@ -81,13 +80,9 @@
     "customDescription": "Bezeichnung",
     "enterDescription": "Beschreibung eingeben",
     "sourceName": "[Source Name]",
-    "enterSourceName": "[Enter source name]"
-  },
-  "sidebar": {
+    "enterSourceName": "[Enter source name]",
     "annotationDetails": "Details zur Kommentierung",
     "autoOpen": "[Auto-open]",
-    "apply": "Anwenden",
-    "close": "Schliessen",
     "fill-label": "Füllung",
     "outline-label": "Umriss",
     "line-label": "Linie",

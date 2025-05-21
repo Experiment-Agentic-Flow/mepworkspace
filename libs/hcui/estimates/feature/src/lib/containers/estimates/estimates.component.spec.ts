@@ -43,7 +43,7 @@ describe('EstimatesComponent', () => {
       isOnManageEstimate$: of(),
       clearSelectedEstimate() {},
       selectEstimate(id: string) {},
-      isOnCopyEstimateTakeoff: signal(false),
+      isOnCopyEstimateWithTakeoff: signal(false),
     });
 
     activatedRouteStub = <ActivatedRoute>{
@@ -294,12 +294,12 @@ describe('EstimatesComponent', () => {
   });
 
   [
-    { isOnManageEstimate: true, isOnCopyEstimateTakeoff: true, result: false },
-    { isOnManageEstimate: false, isOnCopyEstimateTakeoff: false, result: true },
+    { isOnManageEstimate: true, isOnCopyEstimateWithTakeoff: true, result: false },
+    { isOnManageEstimate: false, isOnCopyEstimateWithTakeoff: false, result: true },
   ].forEach((testData) => {
-    it('should check if component can be deactivated based on isOnManageEstimate and isOnCopyEstimateTakeoff', () => {
+    it('should check if component can be deactivated based on isOnManageEstimate and isOnCopyEstimateWithTakeoff', () => {
       estimateFacadeStub.isOnManageEstimate$ = of(testData.isOnManageEstimate);
-      estimateFacadeStub.isOnCopyEstimateTakeoff = signal(testData.isOnCopyEstimateTakeoff);
+      estimateFacadeStub.isOnCopyEstimateWithTakeoff = signal(testData.isOnCopyEstimateWithTakeoff);
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       const component = fixture.componentInstance;

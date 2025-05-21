@@ -4,7 +4,6 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Pages;
-using System.Threading;
 
 namespace liveCount_e2e.Helper
 {
@@ -12,9 +11,9 @@ namespace liveCount_e2e.Helper
   {
     #region Private Variables
 
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
@@ -58,14 +57,6 @@ namespace liveCount_e2e.Helper
 
     #endregion Constructor
 
-    public void DrawBasicArrowAnnotation()
-    {
-      PointCoords[] xyPointCoords = { new(85, 85), new(85, 200) };
-
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Arrow", xyPointCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    }
-
     public void DrawArrowAnnotationOnLayerStyle(string styleType)
     {
       if (styleType == "default")
@@ -94,24 +85,22 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    // PowerNap code lines are added temporarily until task HON-30325 is resolved.
+    public void DrawBasicArrowAnnotation()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(200, 85) };
+
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Arrow", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
     public void UpdateArrowAnnotationStyleProperties()
     {
-      RectangleCoords selectRecArrowCoords = new(50, 50, 150, 250);
-
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(selectRecArrowCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetOutlineColorPurple();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetLinePattern("Dashed");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelHelper.SetPointTransparency(50);
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
   }
 }

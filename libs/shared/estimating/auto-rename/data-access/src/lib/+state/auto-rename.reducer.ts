@@ -150,6 +150,7 @@ const reducer = createReducer(
           extractedDrawingName: autoRenameResult.name,
           id: drawingImage.id,
           originalDrawingName: drawingImage.name,
+          originalNumberText: drawingImage?.numberText,
         } as DrawingRename;
       })
       .sort((d1, d2) => {

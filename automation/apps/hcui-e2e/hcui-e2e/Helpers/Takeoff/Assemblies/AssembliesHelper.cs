@@ -53,14 +53,21 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
     }
 
-    public void CommonStepsToSearchForAssemblies(string contentSource, string searchString)
+    public void CommonStepsToSearchForAssemblies(string contentSource, string searchString, bool useDrilldown = false)
     {
       _contentSearchPage.ClickAssembliesLink();
       _contentSearchPage.ClickAssemblySourcesDropdownArrow();
       _contentSearchPage.SelectAssemblySource(contentSource);
       _waitHelper.PowerNap("large");
-      _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
-      _contentSearchPage.ClickSearchButton();
+      if (useDrilldown)
+      {
+        _contentSearchPage.ClickRow1Drilldown();
+      }
+      else
+      {
+        _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
+        _contentSearchPage.ClickSearchButton();
+      }
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
@@ -87,6 +94,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickAssembliesLink();
       _contentSearchPage.ClickRow1Drilldown();
+      _contentSearchPage.ClickLevel2Drilldown();
       _contentSearchPage.ClickLevel3Row5Drilldown();
     }
 
