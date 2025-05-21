@@ -249,14 +249,16 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     {
       RectangleCoords moveStartEndCoords = new(200, 85, 300, 300);
       PointCoords[] deSelectDimensionCoords = { new(500, 500) };
-      PointCoords[] selectDimensionCoords = { new(160, 160) };
+      PointCoords[] selectMovedDimensionCoords = { new(160, 160) };
+      PointCoords[] selectDimensionCoords = { new(200, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimensionCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimensionCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectMovedDimensionCoords);
       _assertHelper.DimensionAssertHelper(_customStyleData, _resizedDimensionMetric);
     }
 

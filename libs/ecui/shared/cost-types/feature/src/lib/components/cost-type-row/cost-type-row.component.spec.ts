@@ -4,7 +4,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { CostTypeDto, CosttypeService, CosttypesFacade, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { BsComboBoxComponent, BsSimpleModalComponent, DropdownItem, MoreKeys, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';

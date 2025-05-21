@@ -21,6 +21,8 @@ export class PopupControlService {
   showGuestPopup = new BehaviorSubject<boolean>(false);
   showFileReplacePopup = new BehaviorSubject<boolean>(false);
   showConfirmDownloadPopup = new BehaviorSubject<boolean>(false);
+  showReportFittingIssuesPopup = new BehaviorSubject<boolean>(false);
+  showRequestStatusPopup = new BehaviorSubject<boolean>(false);
   data = new BehaviorSubject<ProductDetails>(null);
   hideRoutePopup = new BehaviorSubject<boolean>(false);
   popupResponse = new BehaviorSubject<PopupResponse>(null);
@@ -52,6 +54,12 @@ export class PopupControlService {
         break;
       case PopupType.ConfirmDownload:
         this.showConfirmDownloadPopup.next(value);
+        break;
+      case PopupType.ReportFittingIssues:
+        this.showReportFittingIssuesPopup.next(value);
+        break;
+      case PopupType.RequestStatus:
+        this.showRequestStatusPopup.next(value);
         break;
     }
   }

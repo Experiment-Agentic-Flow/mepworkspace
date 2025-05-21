@@ -1,9 +1,7 @@
 import { CostType } from './costtype';
 import { CostCenter, CostCategory, CostCenterDto, Item, Cost } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TestBed } from '@angular/core/testing';
 import { CostTypeDto } from '../dto/costtype';
 import { EditingCostTypeRow } from 'libs/ecui/shared/cost-types/feature/src/lib/editing-cost-type-row';
-import { CostTypeServiceStub } from '../../services/costtypes.service.spec';
 import { CostTypeTemplates } from 'libs/ecui/shared/cost-types/feature/src/lib/cost-type-templates';
 
 

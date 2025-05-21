@@ -1,0 +1,17 @@
+import { Observable } from 'rxjs';
+import {
+  CloseoutState
+} from '@hcworkspace/hcui/closeout/data-access';
+
+export abstract class HcuiCloseoutApi {
+  abstract closeoutState$: Observable<CloseoutState>;
+  abstract loadedSub$: Observable<boolean>;
+  abstract loadedEquipment$: Observable<boolean>;
+  abstract loadedGeneralExpense$: Observable<boolean>;
+
+  abstract loadSubcontractors(): void;
+
+  abstract loadEquipment(): void;
+  
+  abstract loadGeneralExpense(): void;
+}

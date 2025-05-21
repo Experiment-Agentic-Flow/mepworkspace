@@ -1,5 +1,5 @@
-@import 'trimbleThemes/theme.scss';
-@import 'ferguson-colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 
 .user-initials-btn {
   width: 32px;
@@ -51,7 +51,7 @@
   margin-bottom: 10px;
 }
 
-.logout-button {
+.user-settings-button {
   display: flex;
   align-items: center;
   justify-content: flex-start;

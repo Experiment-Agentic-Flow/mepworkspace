@@ -1,17 +1,14 @@
+using ecui_e2e.Helper.Common;
+using ecui_e2e.Helper.SystemLevelTables;
+using ecui_e2e.Pages.Common;
+using ecui_e2e.Pages.SystemLevelTables;
+using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using MEP.automation.core;
-using System;
-using TechTalk.SpecFlow;
-using ecui_e2e.Helper.SystemLevelTables;
-using ecui_e2e.Pages.SystemLevelTables;
-using ecui_e2e.Helper.Common;
-using Xunit;
-using System.Linq.Expressions;
-using Shouldly;
-using ecui_e2e.Pages.Common;
-using System.Reflection;
 using OpenQA.Selenium;
+using Shouldly;
+using TechTalk.SpecFlow;
+using Xunit;
 
 namespace ecui_e2e.Steps.SystemLevelTables
 {
@@ -25,12 +22,13 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private RandomGeneratorHelper _randomGeneratorHelper;
     private ScenarioContext _scenarioContext;
     private WBSType _wbsType;
-    //private WorkBreakdown _workBreakdown;
     private WBSEditorPage _wbsEditorPage;
-    private WaitHelper _waitHelper;
     private SnackbarPage _snackbarPage;
 
-    public WBSEditorPageStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, WBSHelper wbsHelper, SystemLevelTablesMenuPage systemLevelTablesMenuPage, RandomGeneratorHelper randomGeneratorHelper, ScenarioContext scenarioContext, WBSType wbsType, WBSEditorPage wbsEditorPage, WaitHelper waitHelper, SnackbarPage snackbarPage, WorkBreakdown workBreakdown)
+    public WBSEditorPageStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager,
+      WBSHelper wbsHelper, SystemLevelTablesMenuPage systemLevelTablesMenuPage, RandomGeneratorHelper randomGeneratorHelper,
+      ScenarioContext scenarioContext, WBSType wbsType, WBSEditorPage wbsEditorPage,
+      SnackbarPage snackbarPage, WorkBreakdown workBreakdown)
     {
       _actionsHelper = actionsHelper;
       _webDriverManager = webDriverManager;
@@ -40,9 +38,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _scenarioContext = scenarioContext;
       _wbsType = wbsType;
       _wbsEditorPage = wbsEditorPage;
-      _waitHelper = waitHelper;
       _snackbarPage = snackbarPage;
-      //_workBreakdown = workBreakdown;
     }
 
     [Given(@"cost libraries page is displayed")]

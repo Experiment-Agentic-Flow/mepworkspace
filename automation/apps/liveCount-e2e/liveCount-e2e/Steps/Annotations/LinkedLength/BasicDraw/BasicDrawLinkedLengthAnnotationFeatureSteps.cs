@@ -206,7 +206,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       PointCoords[] deselectCoords = { new(500, 500) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawBasicLinkedLengthAnnotation(drawCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
     }

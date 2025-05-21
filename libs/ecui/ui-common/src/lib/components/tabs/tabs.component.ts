@@ -28,6 +28,7 @@ export class TabsComponent {
             this.selectTab(this.tabs[value])
         }
     }
+    @Input() dataTestField: string;
 
     tabs: TabComponent[] = [];
 
@@ -92,6 +93,7 @@ export class TabsComponent {
 })
 export class TabComponent {
     @Input() id: string;
+    @Input() datatestfield: string;
     @Input() disabled = false;
     @Input() visible = true;
     @Input() icon: string;

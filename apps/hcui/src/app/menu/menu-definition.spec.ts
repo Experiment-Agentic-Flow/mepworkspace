@@ -1,12 +1,23 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { MenuDefinition } from './menu-definition';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
 
 describe('Service: MenuDefinition', () => {
+  let featureFlagsApi: FeatureFlagsApi;
   const translocoService = {};
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
     TestBed.configureTestingModule({
-      providers: [MenuDefinition, { provide: TranslocoService, useFactory: () => translocoService }],
+      providers: [
+        MenuDefinition, 
+        { provide: TranslocoService, useFactory: () => translocoService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+      ],
     });
   });
 
@@ -267,6 +278,20 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuSubContractors');
   });
 
+  it(`should provide the quotes menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.quotes();
+    expect(data.link).toEqual('/estimate-closeout/quotes');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuQuotes');
+  });
+
   it(`should provide the finalPricing menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -281,18 +306,41 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuFinalPricing');
   });
 
-  it(`should provide the closeout menu item`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'caption';
-    };
+  describe('menuCloseout', () => {
+    it(`should provide the closeout menu item`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+  
+      const definitions = TestBed.inject(MenuDefinition);
+      const data = definitions.closeout();
+      expect(data.link).toEqual('/estimate-closeout');
+      expect(data.icon).toEqual('icon-closeout.svg');
+      expect(data.items.length).toEqual(5);
+      expect(data.id).toEqual('menuCloseout');
+    });
 
-    const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.closeout();
-    expect(data.link).toEqual('/estimate-closeout');
-    expect(data.icon).toEqual('icon-closeout.svg');
-    expect(data.items.length).toEqual(5);
-    expect(data.id).toEqual('menuCloseout');
+    it(`should provide the closeout menu item with quotes when the user has the DEV_TruEst_Quotes feature enabled`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'caption';
+      };
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'DEV_TruEst_Quotes') {
+          return signal(true);
+        }
+      });
+  
+      const definitions = TestBed.inject(MenuDefinition);
+      const data = definitions.closeout();
+      expect(data.link).toEqual('/estimate-closeout');
+      expect(data.icon).toEqual('icon-closeout.svg');
+      expect(data.items.length).toEqual(6);
+      expect(data.items[4].link).toEqual('/estimate-closeout/quotes');
+      expect(data.id).toEqual('menuCloseout');
+    });
   });
 
   it(`should provide the oldCloseout menu item`, () => {

@@ -12,12 +12,8 @@ import {
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
-import { Vendorweb3dDownloadFilesFacade, DownloadService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import {
-  DownloadFilesService,
-  PopupControlService,
-  AltchaVerificationService,
-} from '@hcworkspace/vendorweb3d/shared/feature';
+import { Vendorweb3dDownloadFilesFacade, ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService, PopupControlService, AltchaVerificationService } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
   AltchaState,
   AltchaStatusConfig,
@@ -73,7 +69,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     private searchFacade: Vendorweb3dSearchFacade,
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
-    private downloadService: DownloadService,
+    private challengeService: ChallengeService,
     private altchaVerificationService: AltchaVerificationService
   ) {}
 
@@ -82,7 +78,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   ngOnInit(): void {
-    this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
       filter(
         (altchaStatusVisibility) =>
@@ -144,11 +140,13 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     const selectedFileTypes = this.getSelectedFileTypes(downloadOption);
 
     const result: ProductDetailsFile[] = [];
+    // TODO: Get application version from UI
+    const revitVersion = 2024;
 
     product.forEach((file) => {
       if (downloadOption === MultiDownloadOptions.ALL) {
         if (file.fileTypes.includes(ProductFileTypeEnum.RFA)) {
-          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA));
+          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA, revitVersion));
         }
         if (file.fileTypes.includes(ProductFileTypeEnum.ITM)) {
           result.push(this.createFileDetail(file, ProductFileTypeEnum.ITM));
@@ -156,7 +154,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       } else {
         file.fileTypes.forEach((fileType) => {
           if (selectedFileTypes.has(fileType)) {
-            result.push(this.createFileDetail(file, fileType));
+            result.push(this.createFileDetail(file, fileType, fileType === ProductFileTypeEnum.RFA ? revitVersion : null));
           }
         });
       }
@@ -182,12 +180,13 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     return selectedFileTypes;
   }
 
-  private createFileDetail(file: Product, fileType: string): ProductDetailsFile {
+  private createFileDetail(file: Product, fileType: string, applicationVersion: number | null = null): ProductDetailsFile {
     return {
       id: `${file.id}${fileType}`,
       fileName: file.description,
       image: file.image,
       fileType,
+      applicationVersion,
       productId: file.id,
     };
   }

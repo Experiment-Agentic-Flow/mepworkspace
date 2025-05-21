@@ -130,8 +130,10 @@ describe('AiSymbolRequestComponent', () => {
   });
 
   describe('effect', () => {
-    it('should not set the imgDataURL when the activeContext is not DefiningAISymbolRequest', () => {
+    it('should not set the imgDataURL when the activeContext is not DefiningAISymbolRequest', async () => {
       const component = createComponent();
+
+      await fixture.whenStable();
 
       expect(component.imgDataURL).toBeUndefined();
       expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();

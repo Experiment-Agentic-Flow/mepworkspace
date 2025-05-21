@@ -30,6 +30,8 @@ export const defaultData: {
     outlineColor: '#fbad26',
     strokeWidth: 3,
     maxZoomLevel: 5,
+    crossHairEnabled: false,
+    polarModeEnabled: false,
   },
   performanceSettings: defaultPerformanceData,
   keyboardShortcuts: null,

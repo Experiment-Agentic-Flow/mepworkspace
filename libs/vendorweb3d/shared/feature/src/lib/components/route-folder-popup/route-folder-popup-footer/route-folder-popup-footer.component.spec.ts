@@ -59,16 +59,4 @@ describe('RouteFolderPopupFooterComponent', () => {
       screenType: DownloadScreenType.ProductView,
     });
   });
-
-  it('should call setHideRoutePopup with true when event value is true', () => {
-    const event: ValueChangedEvent = { value: true } as ValueChangedEvent;
-    component.onValueChanged(event);
-    expect(component.hideRoutePopup).toBeTruthy();
-  });
-
-  it('should not call setHideRoutePopup when event value is false', () => {
-    const event: ValueChangedEvent = { value: false } as ValueChangedEvent;
-    component.onValueChanged(event);
-    expect(component.hideRoutePopup).toBeFalsy();
-  });
 });

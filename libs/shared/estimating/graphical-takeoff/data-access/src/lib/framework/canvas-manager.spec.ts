@@ -24,6 +24,7 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -55,6 +56,7 @@ import { take } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock';
+import { StateService } from '../application-services/state.service';
 import ActiveCanvas from './+state/active-canvas';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
@@ -113,6 +115,7 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let stateService: StateService;
 
   let spyResults;
   let spies;
@@ -211,9 +214,6 @@ describe('CanvasManager', () => {
       get multiPageRunInfo() {
         return signal(undefined);
       },
-      get polarMode() {
-        return signal(false);
-      },
       get pointText() {
         return signal(false);
       },
@@ -241,6 +241,12 @@ describe('CanvasManager', () => {
 
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
+
+    stateService = MockService(StateService, {
+      canvasSettings: signal({
+        polarModeEnabled: false,
+      } as CanvasSettings),
+    });
 
     fabric.MepCanvas ||= function () {} as any;
     jest.spyOn(fabric, 'MepCanvas').mockImplementation(function () {
@@ -338,6 +344,7 @@ describe('CanvasManager', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
+        { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
@@ -448,12 +455,14 @@ describe('CanvasManager', () => {
     });
 
     it('should set polar mode', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'polarMode').mockReturnValue(false);
+      stateService.canvasSettings = signal({
+        polarModeEnabled: true,
+      } as CanvasSettings);
 
       TestBed.inject(CanvasManager);
 
       await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
-      expect(PolarUtils.polarMode).toEqual(false);
+      expect(PolarUtils.polarMode).toEqual(true);
     });
 
     it('should set point text', async () => {
@@ -1315,7 +1324,7 @@ describe('CanvasManager', () => {
           { group: supportedGroup1, crudOperation: CrudOperation.save },
           { group: supportedGroup2, crudOperation: CrudOperation.save },
         ],
-        {actionType: ActionType.unlock}
+        { actionType: ActionType.unlock }
       );
     });
   });
@@ -1704,7 +1713,13 @@ describe('CanvasManager', () => {
   describe('updateObjectsNoteText', () => {
     it('should save objects with updated label value', () => {
       let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string };
-      const options = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.updateNoteText };
+      const options = {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.updateNoteText,
+      };
       groupObj1 = {
         groupId: 'gid1',
         id: 'go1',
@@ -1781,7 +1796,13 @@ describe('CanvasManager', () => {
   describe('updateObjectDetailScale', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
-    const options = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.updateWorkspaceScale };
+    const options = {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateWorkspaceScale,
+    };
 
     beforeEach(() => {
       const canvasManager = TestBed.inject(CanvasManager);
@@ -2221,7 +2242,7 @@ describe('CanvasManager', () => {
         unCount: false,
         notify: true,
         context: null,
-        actionType: ActionType.updateProperties
+        actionType: ActionType.updateProperties,
       });
     });
 
@@ -3060,7 +3081,13 @@ describe('CanvasManager', () => {
 
   describe('updateObjectAdderElevationValue', () => {
     let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; dirty: boolean };
-    const options = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.updateAdderElevationValue };
+    const options = {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateAdderElevationValue,
+    };
 
     beforeEach(() => {
       const canvasManager = TestBed.inject(CanvasManager);
@@ -3968,7 +3995,13 @@ describe('CanvasManager', () => {
 
   describe('updateObjectLengthById', () => {
     it('should save objects with updated counted value', () => {
-      const options = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.includeLength };
+      const options = {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.includeLength,
+      };
       let groupObj1: { groupId: string; id: string; counted: boolean; set: any; dirty: boolean };
       groupObj1 = {
         groupId: 'gid1',
@@ -4412,6 +4445,8 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
       const canvasManager = TestBed.inject(CanvasManager);
+
+      await jest.runAllTimersAsync();
 
       jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear(); // call count starts with 1
       jest.spyOn(canvasManager, 'bindConnectedObjects');

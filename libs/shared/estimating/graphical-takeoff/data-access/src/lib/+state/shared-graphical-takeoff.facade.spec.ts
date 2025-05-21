@@ -87,6 +87,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedSubJob$: of(null),
+      selectedSubJob: signal(null),
       selectedEstimate$: of({ id: 'estimate-id' } as Estimate),
     });
 
@@ -165,6 +166,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       expect(subject.adderOrElevationValue()).toBe(5);
+    });
+
+    it('should return 0 if current adder value is 0, even if adder default is available', () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockImplementation(signal({ verticalLength: verticalLength.adder, adderValue: 5 } as CanvasSettings));
+      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(0));
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(subject.adderOrElevationValue()).toBe(0);
     });
 
     it('should return 0 if current adder or elevation value is not defined and elevation is enabled', () => {
@@ -414,21 +426,26 @@ describe('SharedGraphicalTakeoffFacade', () => {
   describe('getExistingCounts', () => {
     it('should dispatch action to get existing counts and return the result', async () => {
       const store = TestBed.inject(Store);
-      const actionsSubject = new Subject<any>();
-      actions$ = actionsSubject.asObservable();
-      const expectedResult = { counts: [{ centerX: 5 }] } as { counts: Count[] };
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      actions$ = new Subject();
+
       const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
-      jest
-        .spyOn(store, 'dispatch')
-        .mockImplementation((arg) => SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }))
-        .mockImplementation(() => {
-          actionsSubject.next(SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts(expectedResult));
-        });
+
+      const expectedCounts = [{ centerX: 5 }] as Count[];
+
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const resultPromise = subject.getExistingCounts(countableAnnotations);
 
-      const result = await subject.getExistingCounts(countableAnnotations);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations })
+      );
+      (actions$ as Subject<any>).next(
+        SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts({ counts: expectedCounts })
+      );
 
-      expect(result).toEqual(expectedResult.counts);
+      const result = await resultPromise;
+
+      expect(result).toEqual(expectedCounts);
     });
   });
 
@@ -837,17 +854,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('setPolarMode', () => {
-    it('should dispatch action to set polar mode', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.setPolarMode(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPolarMode({ isActive: true }));
-    });
-  });
-
   describe('toggleIsInitializedCanvasManager', () => {
     it('should dispatch action to toggle isInitializedCanvasManager', () => {
       const store = TestBed.inject(Store);
@@ -870,19 +876,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.toggleIsCanvasViewportSet(true);
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet: true })
-      );
-    });
-  });
-
-  describe('toggleIsCrossHairEnabled', () => {
-    it('should dispatch action to toggle isCrossHairEnabled', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.toggleIsCrossHairEnabled(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled: true })
       );
     });
   });
@@ -1648,7 +1641,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     it('should set current annotation group if there are annotations', () => {
       estimatesApi.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
-      estimatesApi.selectedSubJob$ = of({ id: 'sub-job-id' } as SubJob);
+      estimatesApi.selectedSubJob = signal({ id: 'sub-job-id' } as SubJob);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       subject.loadedDrawingId = signal('drawing-id');

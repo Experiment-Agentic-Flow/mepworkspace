@@ -183,21 +183,17 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     [
-      { featureMigrateLegacyItems: true, isUKLicense: true, isImportEnabled: false },
-      { featureMigrateLegacyItems: true, isUKLicense: false, isImportEnabled: true },
-      { featureMigrateLegacyItems: false, isUKLicense: true, isImportEnabled: false },
-      { featureMigrateLegacyItems: false, isUKLicense: false, isImportEnabled: false },
+      { isUKLicense: false, isImportEnabled: true },
+      { isUKLicense: true, isImportEnabled: false },
+      { isUKLicense: false, isImportEnabled: true },
+      { isUKLicense: true, isImportEnabled: false },
     ].forEach((testData) => {
       it(`should ${
         testData.isImportEnabled ? '' : 'not'
-      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${testData.featureMigrateLegacyItems} and ${testData.isUKLicense ? 'is UK license' : 'is not UK license'} `, () => {
+      } enable Migrate Legacy Items if ${testData.isUKLicense ? 'is UK license' : 'is not UK license'} `, () => {
         featureFlagsApi.getFlagStatus = (flag) => {
           return signal(
-            flag === 'TruEst_UKLicense'
-              ? testData.isUKLicense
-              : flag === 'TruEst_DEV_MigrateLegacyItems'
-                ? testData.featureMigrateLegacyItems
-                : false
+            flag === 'TruEst_UKLicense' ? testData.isUKLicense : false
           );
         };
 

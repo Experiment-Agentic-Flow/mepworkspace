@@ -22,10 +22,12 @@ export const expandedListsLoadedSuccess = createAction(
   props<{ loadedLists: ContentList[] }>()
 );
 
-export const listsLoadedSuccess = createAction(
-  '[Content List Management] Lists Loaded Success',
+export const listExpandedSuccess = createAction(
+  '[Content List Management] List Expanded Success',
   props<{ loadedLists: ContentList[] }>()
 );
+
+export const listExpandedFailure = createAction('[Content List Management] List Expanded Failure');
 
 export const listsLoadedFailure = createAction('[Content List Management] Lists Loaded Failure');
 
