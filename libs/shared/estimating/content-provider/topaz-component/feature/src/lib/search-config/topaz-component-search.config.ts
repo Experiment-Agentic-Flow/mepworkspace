@@ -12,8 +12,7 @@ export class TopazComponentSearchConfig implements ContentSearchProviderConfig {
     },
   };
 
-  userId = this.authenticateApi.userId();
-  gridStoreKey = `topaz-content-search-grid-user-state-${this.userId}`;
+  gridStoreKey = `topaz-content-search-grid-user-state-${this.authenticateApi.userId()}`;
 
   constructor(
     public providerKey: string,

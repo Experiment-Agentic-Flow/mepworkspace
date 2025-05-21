@@ -12,8 +12,7 @@ export class TrimbleLibrarySearchConfig implements ContentSearchProviderConfig {
     },
   };
 
-  userId = this.authenticateApi.userId();
-  gridStoreKey = `library-content-search-grid-user-state-${this.userId}`;
+  gridStoreKey = `library-content-search-grid-user-state-${this.authenticateApi.userId()}`;
 
   constructor(
     public providerKey: string,
