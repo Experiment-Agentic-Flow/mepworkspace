@@ -224,7 +224,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       scaleChangeRequested$: new Subject<{
-        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
       }>(),
       setScaleOnDrawing: jest.fn(),
     });
@@ -2270,15 +2270,14 @@ describe('GraphicalTakeoffComponent', () => {
 
       const scaleChangeRequestData = {
         changeScaleRequest: {
-          estimateId: selectedEstimateId,
           scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          drawing: { id: 'drawingId', estimateId: selectedEstimateId, name: 'Drawing 1' } as Drawing,
           scaleMultiplier: 2,
         },
       };
 
       const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
       }>;
 
       createComponent();
@@ -2303,15 +2302,14 @@ describe('GraphicalTakeoffComponent', () => {
 
       const scaleChangeRequestData = {
         changeScaleRequest: {
-          estimateId: 'estimate112',
           scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          drawing: { id: 'drawingId', estimateId: 'estimate112', name: 'Drawing 1' } as Drawing,
           scaleMultiplier: 2,
-        }, //as { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number },
+        },
       };
 
       const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
       }>;
 
       createComponent();

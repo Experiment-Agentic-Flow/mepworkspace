@@ -42,7 +42,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
   knownLength = defaultKnownLength;
   isMetric = defaultKnownLength.uom.isMetric;
   titleText: string;
-  selectedEstimateId: string = null;
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly pendingWorkspaceCalibration$ = this.sharedGraphicalTakeoffFacade.getPendingCalibration$;
@@ -81,7 +80,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
 
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
-      this.selectedEstimateId = selectedEstimate.id;
       this.knownLength = {
         ...this.knownLength,
         uom: this.getUnitOfMeasureForKnownLength(this.isMetric),
@@ -167,7 +165,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
   private applyCalculatedScaleToActiveDrawing(calculatedScale: Scale) {
     this.drawingsApi.saveCalibratedDrawingScale(calculatedScale);
     let scaleMultiplier = this.calculateScaleMultiplierRatio(calculatedScale, this.currentScale);
-    this.drawingsApi.requestScaleChange(this.selectedEstimateId, calculatedScale, this.activeDrawing, scaleMultiplier);
+    this.drawingsApi.requestScaleChange(calculatedScale, this.activeDrawing, scaleMultiplier);
   }
 
   private generateScaleName(calibratedScale: Scale) {

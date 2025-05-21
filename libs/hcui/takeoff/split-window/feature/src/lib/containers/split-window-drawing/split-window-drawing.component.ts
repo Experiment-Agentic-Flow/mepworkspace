@@ -147,9 +147,9 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         filter((scaleChange) => !!scaleChange),
         takeUntilDestroyed()
       )
-      .subscribe(({ changeScaleRequest: { estimateId, scale, drawing, scaleMultiplier } }) => {
+      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
         if (this.isScaleChangeEnabled()) {
-          this.splitWindowDrawingFacade.updateTakeoffByScaleChange(estimateId, scale, drawing.id, scaleMultiplier);
+          this.splitWindowDrawingFacade.updateTakeoffByScaleChange(drawing.estimateId, scale, drawing.id, scaleMultiplier);
         } else {
           this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         }
