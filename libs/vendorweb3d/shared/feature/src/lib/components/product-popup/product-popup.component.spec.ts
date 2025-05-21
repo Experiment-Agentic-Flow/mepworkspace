@@ -105,7 +105,7 @@ describe('ProductPopupComponent', () => {
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
-        { provide: ENVIRONMENT_TYPE, useValue: 'dev' }, 
+        { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
         DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -152,12 +152,14 @@ describe('ProductPopupComponent', () => {
           ...PRODUCT_DETAILS_MOCK.files[0],
           id: '1itm',
           productId: 1,
+          applicationVersion: null,
           path: PRODUCT_DETAILS_MOCK.path,
         },
         {
           ...PRODUCT_DETAILS_MOCK.files[1],
           id: '1itm',
           productId: 1,
+          applicationVersion: null,
           path: PRODUCT_DETAILS_MOCK.path,
         },
       ]);
