@@ -8,6 +8,13 @@
   .grid-table {
     overflow-y: auto;
 
+    .dx-datagrid {
+      .dx-template-wrapper {
+        display: flex;
+        align-items: center;
+     }
+    }
+
     .status-data-row {
       height: 20px;
       width: fit-content;
