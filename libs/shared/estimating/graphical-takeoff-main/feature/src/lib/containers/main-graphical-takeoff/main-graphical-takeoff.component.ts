@@ -669,7 +669,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.scaleMultiplier = scaleMultiplier;
     }
     this.drawingsApi.requestScaleChange(
-      this.selectedEstimateId,
       scaleData.newScale,
       this.activeDrawing,
       scaleMultiplier

@@ -421,16 +421,15 @@ describe('DrawingsApiService', () => {
     it('should emit a scale change request', () => {
       const subject = TestBed.inject(DrawingsApiService);
       const scale = (<any>{ scale: 1, drawingId: 'testDrawingId' }) as Scale;
-      const drawing = (<any>{ id: 'testDrawingId', scale }) as Drawing;
+      const drawing = (<any>{ id: 'testDrawingId', estimateId: 'testEstimateId', scale }) as Drawing;
       const scaleMultiplier = 1;
-      const estimateId = 'testEstimateId';
 
       const scaleChangeRequestedSpy = jest.spyOn((subject as any).scaleChangeRequestedSubject, 'next');
 
-      subject.requestScaleChange(estimateId, scale, drawing, scaleMultiplier);
+      subject.requestScaleChange(scale, drawing, scaleMultiplier);
 
       expect(scaleChangeRequestedSpy).toHaveBeenCalledWith({
-        changeScaleRequest: { estimateId, scale, drawing, scaleMultiplier },
+        changeScaleRequest: { scale, drawing, scaleMultiplier },
       });
     });
   });

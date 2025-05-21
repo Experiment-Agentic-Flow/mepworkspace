@@ -124,7 +124,7 @@ describe('SplitWindowDrawingComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       scaleChangeRequested$: new Subject<{
-        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
       }>(),
       setScaleOnDrawing: jest.fn(),
     });
@@ -1142,15 +1142,14 @@ describe('SplitWindowDrawingComponent', () => {
 
       const scaleChangeRequestData = {
         changeScaleRequest: {
-          estimateId: 'estimateId',
           scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          drawing: { id: 'drawingId', estimateId: 'estimateId', name: 'Drawing 1' } as Drawing,
           scaleMultiplier: 2,
         },
       };
 
       const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
       }>;
 
       jest.spyOn(splitWindowDrawingFacade, 'updateTakeoffByScaleChange');
@@ -1160,7 +1159,7 @@ describe('SplitWindowDrawingComponent', () => {
       scaleChangeRequested$.next(scaleChangeRequestData);
 
       expect(splitWindowDrawingFacade.updateTakeoffByScaleChange).toHaveBeenCalledWith(
-        scaleChangeRequestData.changeScaleRequest.estimateId,
+        scaleChangeRequestData.changeScaleRequest.drawing.estimateId,
         scaleChangeRequestData.changeScaleRequest.scale,
         scaleChangeRequestData.changeScaleRequest.drawing.id,
         scaleChangeRequestData.changeScaleRequest.scaleMultiplier
@@ -1177,15 +1176,14 @@ describe('SplitWindowDrawingComponent', () => {
 
       const scaleChangeRequestData = {
         changeScaleRequest: {
-          estimateId: 'estimateId',
           scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          drawing: { id: 'drawingId', estimateId: 'estimateId', name: 'Drawing 1' } as Drawing,
           scaleMultiplier: 2,
         },
       };
 
       const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
       }>;
 
       initComponent();
@@ -1193,7 +1191,6 @@ describe('SplitWindowDrawingComponent', () => {
       scaleChangeRequested$.next(scaleChangeRequestData);
 
       expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
-        scaleChangeRequestData.changeScaleRequest.estimateId,
         scaleChangeRequestData.changeScaleRequest.scale,
         scaleChangeRequestData.changeScaleRequest.drawing,
         scaleChangeRequestData.changeScaleRequest.scaleMultiplier

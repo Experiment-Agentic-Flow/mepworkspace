@@ -39,7 +39,7 @@ export class DrawingsApiService implements DrawingsApi {
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
   private scaleChangeRequestedSubject = new Subject<{
-    changeScaleRequest: { estimateId: string; scale: Scale; drawing: Drawing; scaleMultiplier: number };
+    changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
   }>();
   readonly scaleChangeRequested$ = this.scaleChangeRequestedSubject.asObservable();
 
@@ -153,7 +153,7 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.selectPreviouslySelectedDrawing();
   }
 
-  requestScaleChange(estimateId, scale: Scale, drawing: Drawing, scaleMultiplier: number) {
-    this.scaleChangeRequestedSubject.next({ changeScaleRequest: { estimateId, scale, drawing, scaleMultiplier } });
+  requestScaleChange( scale: Scale, drawing: Drawing, scaleMultiplier: number) {
+    this.scaleChangeRequestedSubject.next({ changeScaleRequest: { scale, drawing, scaleMultiplier } });
   }
 }
