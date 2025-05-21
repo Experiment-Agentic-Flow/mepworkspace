@@ -313,7 +313,6 @@ describe('PurchaseListsComponent', () => {
       elementRef.nativeElement.scrollTop = 0;
       component.purchaseListContainer.nativeElement.dispatchEvent(new Event('scroll'));
 
-      jest.advanceTimersByTime(10);
       expect(component.displaySearchInput).toBeTruthy();
       jest.useRealTimers();
     });
@@ -324,7 +323,6 @@ describe('PurchaseListsComponent', () => {
       elementRef.nativeElement.scrollTop = 100;
       component.purchaseListContainer.nativeElement.dispatchEvent(new Event('scroll'));
 
-      jest.advanceTimersByTime(10);
       expect(component.displaySearchInput).toBeTruthy();
       jest.useRealTimers();
     });
@@ -337,7 +335,6 @@ describe('PurchaseListsComponent', () => {
       });
       component.onContainerScroll();
       component.purchaseListContainer.nativeElement.dispatchEvent(scrollEvent);
-      tick(20);
       expect(component.displaySearchInput).toBe(true);
     }));
   });

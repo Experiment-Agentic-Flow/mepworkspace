@@ -110,7 +110,6 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   onContainerScroll(): void {
     fromEvent(this.purchaseListContainer.nativeElement, 'scroll')
       .pipe(
-        debounceTime(20),
         tap((event: Event) => {
           const scrollTop = (event.target as HTMLElement).scrollTop;
           this.displaySearchInput = scrollTop === 0;
