@@ -30,7 +30,7 @@ import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail
         deps: [HttpClient],
       },
     }),
-    SharedUserInterfaceMepSpinnerModule
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     ThumbnailCellTemplateComponent,
