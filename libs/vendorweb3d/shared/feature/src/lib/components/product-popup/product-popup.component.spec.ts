@@ -152,14 +152,12 @@ describe('ProductPopupComponent', () => {
           ...PRODUCT_DETAILS_MOCK.files[0],
           id: '1itm',
           productId: 1,
-          applicationVersion: null,
           path: PRODUCT_DETAILS_MOCK.path,
         },
         {
           ...PRODUCT_DETAILS_MOCK.files[1],
           id: '1itm',
           productId: 1,
-          applicationVersion: null,
           path: PRODUCT_DETAILS_MOCK.path,
         },
       ]);
