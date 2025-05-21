@@ -1,7 +1,12 @@
-import { createSelector } from '@ngrx/store';
+import {
+  CanvasSettings,
+  defaultData,
+  defaultKeyboardShortcuts,
+  KeyboardShortcuts,
+  PerformanceSettings,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { userSettingsQuery } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { defaultData, defaultKeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { createSelector } from '@ngrx/store';
 
 const getGraphicalTakeoffSettings = createSelector(
   userSettingsQuery.getUserSettings,
@@ -11,7 +16,11 @@ const getGraphicalTakeoffSettings = createSelector(
       return undefined;
     }
 
-    let settings: any;
+    let settings: {
+      canvasSettings: CanvasSettings;
+      performanceSettings: PerformanceSettings;
+      keyboardShortcuts: KeyboardShortcuts;
+    };
     if (userSettings) {
       const keyboardShortcuts: KeyboardShortcuts = { ...defaultKeyboardShortcuts };
       if (userSettings.keyboardShortcuts) {
@@ -40,6 +49,10 @@ const getGraphicalTakeoffSettings = createSelector(
           outlineColor: userSettings.canvasSettings?.outlineColor ?? defaultData.canvasSettings.outlineColor,
           strokeWidth: userSettings.canvasSettings?.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
           polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
+          crossHairEnabled:
+            userSettings.canvasSettings?.crossHairEnabled ?? defaultData.canvasSettings.crossHairEnabled,
+          polarModeEnabled:
+            userSettings.canvasSettings?.polarModeEnabled ?? defaultData.canvasSettings.polarModeEnabled,
         },
         keyboardShortcuts,
         performanceSettings: {
@@ -60,6 +73,6 @@ const getGraphicalTakeoffSettings = createSelector(
   }
 );
 
-export const graphicalTakeoffSetttingsQuery = {
+export const graphicalTakeoffSettingsQuery = {
   getGraphicalTakeoffSettings,
 };

@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -10,21 +12,22 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
+import { Guid } from 'guid-typescript';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 import { MockService } from 'ng-mocks';
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorEffects, ngrxSignalr } from './takeoff-orchestrator.effects';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { signal } from '@angular/core';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -53,6 +56,12 @@ describe('TakeoffOrchestratorEffects', () => {
 
     const takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       transactionIdSignal: signal(''),
+      disconnectTakeoffHub: jest.fn(),
+      createTakeoffHubConnection: jest.fn(),
+    });
+
+    const authenticateApiStub = MockService(AuthenticateApi, {
+      userId: signal(''),
     });
 
     TestBed.configureTestingModule({
@@ -74,6 +83,7 @@ describe('TakeoffOrchestratorEffects', () => {
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
@@ -1707,6 +1717,48 @@ describe('TakeoffOrchestratorEffects', () => {
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('createTakeoffHubConnection$ and disconnectTakeoffHub$', () => {
+    it('should call createTakeoffHubConnection when DrawingsEvents.drawingsPageInitialized is dispatched', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      const authenticateApi = TestBed.inject(AuthenticateApi);
+
+      jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'guid-123' } as any);
+      jest.spyOn(authenticateApi, 'userId').mockReturnValue('user-1');
+
+      const createTakeoffHubConnectionSpy = jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
+
+      actions$ = hot('a', {
+        a: DrawingsEvents.drawingsPageInitialized({ estimateId: 'estimate-1' }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      effect.createTakeoffHubConnection$.subscribe();
+      getTestScheduler().flush();
+
+      expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith('estimate-1', 'user-1', 'guid-123');
+    });
+
+    it('should call disconnectTakeoffHub when DrawingsEvents.drawingsPageDestroyed is dispatched', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      const authenticateApi = TestBed.inject(AuthenticateApi);
+
+      jest.spyOn(takeoffOrchestratorApi, 'transactionIdSignal').mockReturnValue('guid-123');
+      jest.spyOn(authenticateApi, 'userId').mockReturnValue('user-1');
+
+      const disconnectTakeoffHubSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
+
+      actions$ = hot('a', {
+        a: DrawingsEvents.drawingsPageDestroyed({ estimateId: 'estimate-2' }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      effect.disconnectTakeoffHub$.subscribe();
+      getTestScheduler().flush();
+
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith('estimate-2', 'user-1', 'guid-123');
     });
   });
 });
