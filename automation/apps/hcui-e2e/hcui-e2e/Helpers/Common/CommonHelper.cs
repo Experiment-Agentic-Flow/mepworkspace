@@ -1657,6 +1657,7 @@ namespace hcui_e2e.Helpers.Common
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
     public void CommonStepsToTakeoffACountBasedTradeServiceItemInSplitWindow(string source, string catalogNumber)

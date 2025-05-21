@@ -7,7 +7,9 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
+  CanvasSettings,
   KeyboardShortcuts,
+  PerformanceSettings,
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -116,6 +118,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     it('should emit keyboard shortcuts from user settings', (done) => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: { pan: 'p' } as KeyboardShortcuts,
+        canvasSettings: {} as CanvasSettings,
+        performanceSettings: {} as PerformanceSettings,
       });
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
@@ -143,7 +147,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           polarSettings: { polarCountEnabled: true } as PolarSettings,
-        },
+        } as CanvasSettings,
+        keyboardShortcuts: {} as KeyboardShortcuts,
+        performanceSettings: {} as PerformanceSettings,
       });
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
@@ -160,7 +166,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
-        },
+        } as CanvasSettings,
+        keyboardShortcuts: {} as KeyboardShortcuts,
+        performanceSettings: {} as PerformanceSettings,
       });
       drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
 
@@ -176,7 +184,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
-        },
+        } as CanvasSettings,
+        keyboardShortcuts: {} as KeyboardShortcuts,
+        performanceSettings: {} as PerformanceSettings,
       });
       drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.NoScale } } as Drawing);
 

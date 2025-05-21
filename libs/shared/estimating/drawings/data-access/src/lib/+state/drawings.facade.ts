@@ -64,8 +64,10 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
+  scaleChange as scaleChange,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable({
   providedIn: 'root',
@@ -365,5 +367,17 @@ export class DrawingsFacade {
 
   dismissFailedConversionSummary() {
     this.store.dispatch(dismissFailedConversionSummary());
+  }
+
+  scaleChange(newScale: Scale, drawing: Drawing, scaleMultiplier: number) {
+    this.store.dispatch(scaleChange({ newScale, drawing, scaleMultiplier }));  
+  }
+
+  drawingsPageInitialized(estimateId: string ) {
+      this.store.dispatch(DrawingsEvents.drawingsPageInitialized({ estimateId  }));
+    }
+
+  drawingsPageDestroyed(estimateId: string ) {
+    this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId  }));
   }
 }

@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import {
+  CanvasSettings,
+  defaultData,
+  KeyboardShortcuts,
+  PerformanceSettings,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -16,13 +21,15 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
       graphicalTakeoffSettings$: of({
         canvasSettings: {
-          canvasWidth: 100,
-          canvasHeight: 100,
           polarSettings: {
             polarCountEnabled: false,
             angleInterval: 45,
           },
-        },
+          polarModeEnabled: true,
+          crossHairEnabled: true,
+        } as CanvasSettings,
+        performanceSettings: {} as PerformanceSettings,
+        keyboardShortcuts: {} as KeyboardShortcuts,
       }),
     });
 
@@ -57,12 +64,12 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
 
   it('Should get canvas settings from the sharedGraphicalTakeoffSettingsFacade', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
-    const emits = [];
+    const emits: CanvasSettings[] = [];
 
     service.canvasSettings$.subscribe((canvasSettings) => emits.push(canvasSettings));
 
-    expect(emits[0].canvasWidth).toEqual(100);
-    expect(emits[0].canvasHeight).toEqual(100);
+    expect(emits[0].polarModeEnabled).toEqual(true);
+    expect(emits[0].crossHairEnabled).toEqual(true);
   });
 
   it('should ensureCanvasSettings', () => {
