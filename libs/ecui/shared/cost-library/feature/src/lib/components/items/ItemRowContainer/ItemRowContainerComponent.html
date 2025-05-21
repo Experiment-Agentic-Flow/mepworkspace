@@ -203,72 +203,88 @@
                     <div class="col" (click)="onAddImageDivClick($event)" [ngStyle]="{'cursor': (!file && !imgSrc) ? 'pointer' : 'default'}">
                       <!-- File upload -->
                       <div class="row">
-                        <i
-                          *ngIf="!file && !imgSrc"
-                          (click)="fileBrowse($event)"
-                          class="mx-auto"
-                          style="font-size: 80px; color: #9D9DA6;"
-                          click-on-enter-or-space
-                          tabindex="0"
-                          class="ticons ticons-image_outline image-icon mx-auto"
-                        >
-                        </i>
+                        @if (!file && !imgSrc) 
+                        {
+                          <i
+                            (click)="fileBrowse($event)"
+                            class="mx-auto"
+                            style="font-size: 80px; color: #9D9DA6;"
+                            click-on-enter-or-space
+                            tabindex="0"
+                            class="ticons ticons-image_outline image-icon mx-auto"
+                          >
+                          </i>
+                        }
                       </div>
 
                       <div class="row">
-                        <span
-                          *ngIf="!file && !imgSrc"
-                          tabindex="0"
-                          class="d-flex justify-content-center click-to-add-image w-100"
-                        style="line-height: 17px; color: #7B7A86;"
-                        (click)="fileBrowse($event)"
-                        click-on-enter-or-space
-                        >{{ tl('costLibrary.createAssembly.addImage') }}</span
-                      >
-                      <span
-                        *ngIf="!file && !imgSrc"
-                        class="d-flex justify-content-center pb-2 click-to-add-image w-100"
-                        style="line-height: 17px; color: #7B7A86;"
-                        >{{ tl('projects.createProject.supportedImageFormat') }}</span
-                      >
+                        @if (!file && !imgSrc)
+                        {
+                          <span
+                            tabindex="0"
+                            class="d-flex justify-content-center click-to-add-image w-100"
+                            style="line-height: 17px; color: #7B7A86;"
+                            (click)="fileBrowse($event)"
+                            click-on-enter-or-space
+                            >{{ tl('costLibrary.createAssembly.addImage') }}
+                          </span>
+                        }
+
+                        @if (!file && !imgSrc)
+                        {
+                          <span
+                            class="d-flex justify-content-center pb-2 click-to-add-image w-100"
+                            style="line-height: 17px; color: #7B7A86;"
+                            >{{ tl('projects.createProject.supportedImageFormat') }}
+                          </span>
+                        }
                     </div>
                     <!-- Remove file-->
                     <div style="display: flex;">
                       <div style="margin: 15px auto 0 auto;">
                           <div class="centerVertical">
-                            <img
-                              id="img"
-                              *ngIf="file || imgSrc"
-                              src="{{ imgSrc }}"
-                              alt="{{ nomenclatureAssetTypeProject + ' image' }}"
-                              style="height: 80%; max-width: 100%;"
-                            />
-                            <div
-                              *ngIf="file"
-                              class="filename useEllipses"
-                              style="width: 160px; max-width: 160px;"
-                              [title]="file?.name"
-                            >
-                              {{ file?.name }}
-                            </div>
-                            <div
-                              *ngIf="!file && imgSrc"
-                              class="filename useEllipses"
-                              style="width: 160px; max-width: 160px;"
-                              [title]="item?.imageName "
-                            >
-                              {{ item?.imageName }}
-                            </div>
+                            @if (file || imgSrc)
+                            {
+                              <img
+                                id="img"
+                                src="{{ imgSrc }}"
+                                alt="{{ nomenclatureAssetTypeProject + ' image' }}"
+                                style="height: 80%; max-width: 100%;"
+                              />
+                            }
+                            @if (file)
+                            {
+                              <div
+                                class="filename useEllipses"
+                                style="width: 160px; max-width: 160px;"
+                                [title]="file?.name"
+                              >
+                                {{ file?.name }}
+                              </div>
+                            }
+                            @if (!file && imgSrc)
+                            {
+                              <div
+                                class="filename useEllipses"
+                                style="width: 160px; max-width: 160px;"
+                                [title]="item?.imageName "
+                                >
+                                {{ item?.imageName }}
+                              </div>
+                            }
                           </div>
                           <div class="d-flex justify-content-center pb-2 browse">
-                            <a
-                              *ngIf="file || imgSrc"
-                              (click)="fileRemove($event)"
-                              click-on-enter-or-space
-                              tabindex="0"
-                              class="cursor-pointer"
-                              >Remove</a
-                            >
+                            @if (file || imgSrc)
+                            {
+                              <a
+                                (click)="fileRemove($event)"
+                                click-on-enter-or-space
+                                tabindex="0"
+                                class="cursor-pointer"
+                                >
+                                Remove
+                              </a>
+                            }
                           </div>
                         </div>
                       </div>

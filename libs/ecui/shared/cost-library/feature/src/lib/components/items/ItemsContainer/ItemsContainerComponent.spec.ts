@@ -1233,5 +1233,10 @@ it('should set_wbsHierarchies', () => {
     comp.browseByWbsHierarchyId = undefined;
     comp.set_browseByWbsHierarchyId = "1";
     expect(comp.browseByWbsHierarchyId).toBe("1");
-  });   
+  });
+
+  it('should generateElementId', () => {
+    const itemRow = {id: "12345" };
+    expect(ItemsContainerComponent.generateElementId(itemRow)).toBe("item-row:12345");
+  });
 });

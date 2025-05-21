@@ -280,6 +280,12 @@ describe('CreateEstimateComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('else part for estimate duplicate name on blur', () => {
+    component.estimates = undefined;
+    const result = component.name.validateBlur();
+    expect(result).toBe(true);
+  });
+
   it('should display project size and unit', () => {
     spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
     const psSpy = spyOn(TestBed.inject(ProjectService), 'getById');

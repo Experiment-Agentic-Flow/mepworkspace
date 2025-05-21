@@ -83,17 +83,6 @@ export class TestCollectionField<T> {
 })
 export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   private _library: LibraryDataVM;
-
-
-  static generateElementId(itemRow: {id: string}): string {
-    let id = '';
-    if (itemRow) {
-      id = itemRow.id;
-    }
-
-    return 'item-row:' + id;
-  }
-
   imgSrc: any;
   itemIndex: number;
   @Input()
@@ -219,6 +208,15 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     menuItem.key = MoreKeys.Delete;
     this.menuItems.push(menuItem);    
   }
+
+  static generateElementId(itemRow: {id: string}): string {
+    let id = "";
+    if (itemRow) {
+      id = itemRow.id;
+    }
+
+    return "item-row:" + id;
+  }  
 
   ngOnDestroy() {
     if (this.translationLanguageChanged)
