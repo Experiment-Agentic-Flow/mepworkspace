@@ -16,6 +16,7 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = () => {
     return estimatesApi.selectedEstimateId$.pipe(
         take(1),
         switchMap((estimateId) => {
+            console.log('QuantityTakeoffResolver: selectedEstimateId:', estimateId);
             if (!estimateId) {
                 console.warn('QuantityTakeoffResolver: No estimate selected');
                 return of(false); // No estimate selected
