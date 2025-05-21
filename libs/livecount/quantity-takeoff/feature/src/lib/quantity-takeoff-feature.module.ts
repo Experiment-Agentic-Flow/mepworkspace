@@ -19,6 +19,7 @@ import {
   DxPopupModule,
   DxTooltipModule,
   DxSpeedDialActionModule,
+  DxTagBoxModule
 } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
@@ -46,7 +47,8 @@ import { QuantityTakeoffDataAccessModule } from '@hcworkspace/livecount/quantity
 import { TakeoffElementGridComponent } from './components/takeoff-item-grid/quantity-takeoff-element-grid/quantity-takeoff-element-grid.component';
 import { CustomCellTemplateComponent } from './components/takeoff-item-grid/templates/custom-cell-template/custom-cell-template.component';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-
+import { DefineTakeoffItemsComponent } from './components/define-takeoff-items/define-takeoff-items.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -68,6 +70,7 @@ export const takeoffRoutes: Route[] = [
     DxListModule,
     DxPopupModule,
     DxSelectBoxModule,
+    DxTagBoxModule,
     DxTemplateModule,
     DxTooltipModule,
     SharedUserInterfaceMepGridModule,
@@ -95,7 +98,8 @@ export const takeoffRoutes: Route[] = [
     SharedUserInterfaceMepDynamicFormModule,
     QuantityTakeoffUiModule,
     QuantityTakeoffDataAccessModule,
-    SharedEstimatingGraphicalTakeoffMainFeatureModule
+    SharedEstimatingGraphicalTakeoffMainFeatureModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations: [
     TakeoffManagerOverviewComponent,
@@ -107,6 +111,7 @@ export const takeoffRoutes: Route[] = [
     CellValidationComponent,
     CellValidationEditTemplateComponent,
     TakeoffElementGridComponent,
+    DefineTakeoffItemsComponent,
     CustomCellTemplateComponent
   ],
   providers: [

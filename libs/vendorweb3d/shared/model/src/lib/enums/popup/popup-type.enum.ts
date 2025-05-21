@@ -6,5 +6,7 @@ export enum PopupType {
   Disclaimer = 'disclaimer',
   Guest = 'guest',
   Replace = 'replace',
-  ConfirmDownload = 'confirmDownload'
+  ConfirmDownload = 'confirmDownload',
+  ReportFittingIssues = 'reportFittingIssues',
+  RequestStatus = 'requestStatus',
 }

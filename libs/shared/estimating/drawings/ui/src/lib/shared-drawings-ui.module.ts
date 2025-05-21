@@ -46,7 +46,7 @@ import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail
     AIDetectionsCellTemplateComponent,
     ScalesWithoutDropdownCellTemplateComponent,
     ShowHidePreviousVersionsCellTemplateComponent,
-    DownloadPreviousVersionCellTemplateComponent,
+    DownloadPreviousVersionCellTemplateComponent
   ],
 })
 export class SharedDrawingsUiModule {}

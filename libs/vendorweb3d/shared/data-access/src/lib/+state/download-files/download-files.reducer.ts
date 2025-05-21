@@ -1,6 +1,11 @@
 import { createReducer, on } from '@ngrx/store';
 import * as downloadFilesActions from './download-files.actions';
-import { DownloadFile, DownloadHistory, Paginated, ScreenDownloads } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadFile,
+  DownloadHistory,
+  Paginated,
+  ScreenDownloads,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { uniqBy } from 'lodash';
 
 export const DOWNLOAD_FILES_FEATURE_KEY = 'downloadFiles';

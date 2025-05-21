@@ -1,6 +1,8 @@
+@use '../../core/colors.scss' as colors;
+
 ::ng-deep .dx-overlay-content[role='tooltip'] {
-  background-color: $col_trimble_gray;
-  color: $col_white;
+  background-color: colors.$col_trimble_gray;
+  color: colors.$col_white;
   padding: 0;
   font-size: 12px;
   font-weight: 600;
@@ -20,7 +22,7 @@
 }
 
 ::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {
-  background-color: $col_trimble_gray;
+  background-color: colors.$col_trimble_gray;
   border: 0;
 }
 

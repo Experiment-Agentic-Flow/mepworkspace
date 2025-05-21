@@ -5,13 +5,23 @@ import * as SearchFilterQuery from './search-filter.selectors';
 import { SearchFilterFacade } from './search-filter.facade';
 import { MockService } from 'ng-mocks';
 import { ScopedStore } from '../scope/scoped.store';
+import { ResultFilterFacade } from '../result-filter/result-filter.facade';
+import { ResultFilterCategory } from '../../models/result-filter-category';
+import { SearchFilterCategory } from '../../models/search-filter-category';
 
 describe('SearchFilterFacade', () => {
   const scopedStoreStub = MockService(ScopedStore, { select: () => EMPTY });
   beforeEach(() => {
-    jest.clearAllMocks();
+    const resultFilterFacade = MockService(ResultFilterFacade, {
+      selectedFilterCategories$: of([]),
+    });
+
     TestBed.configureTestingModule({
-      providers: [SearchFilterFacade, { provide: ScopedStore, useFactory: () => scopedStoreStub }],
+      providers: [
+        SearchFilterFacade, 
+        { provide: ScopedStore, useFactory: () => scopedStoreStub },
+        { provide: ResultFilterFacade, useFactory: () => resultFilterFacade },
+      ],
     });
   });
 
@@ -52,6 +62,33 @@ describe('SearchFilterFacade', () => {
       expect(emits[0]).toEqual(['selected-filter-1', 'selected-filter-2']);
     });
   });
+
+  describe('combinedSelectedFilterCategories$', () => {
+    it('should combine selected filter categories from the results facade and the store into one list', () => {
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'manufacturer', filterItems: ['ABB, EDD'] } as ResultFilterCategory,
+      ]);
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
+        if (selector === SearchFilterQuery.getSelectedFilterCategories) {
+          return of([{ filterKey: 'productClass', filterValue: ['product-class-1'] }]);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(SearchFilterFacade);
+
+      const emits = [];
+      subject.combinedSelectedFilterCategories$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual([
+        { filterKey: 'productClass', filterValue: ['product-class-1'] },
+        { filterKey: 'manufacturer', filterValue: ['ABB, EDD'] },
+      ]);
+    });
+  });
+
 
   describe('filterCategorySelected', () => {
     it('should dispatch an action to store the selected filter', () => {

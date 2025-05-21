@@ -10,7 +10,8 @@ import { ItemRowContainerComponent } from './ItemRowContainerComponent';
 import { ItemRow, Item, ItemUpdate, GrandCostItem, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { LibraryData as LibraryDataVM, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   Item as ItemVM,
   CostLibraryItemService
@@ -28,7 +29,7 @@ import {
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { RowHelperColors, UtilsCommonModule, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { RowHelperColors, UtilsCommonModule, TrackableChangeUpdate, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
@@ -36,12 +37,14 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent, ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
   const descriptionText = 'Concrete Slab';
-  
+  const repositoryByKeyForUnits = new RepositoryByKey<UnitWithCode>("code");
+    
   const costLibraryItemServiceStub = <any>{
     delete: () => {},
     update(id, patch) {
@@ -59,6 +62,12 @@ describe(ItemRowContainerComponent.name, () => {
     deleteImage(){
       return of(true);
     }
+  };
+
+  const unitRepositoryStub = <any>{
+    getRepositoryByKey: () => {
+      return repositoryByKeyForUnits;
+    },
   };
 
   beforeEach(async() => {
@@ -85,6 +94,7 @@ describe(ItemRowContainerComponent.name, () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
       ]
     }).compileComponents();
   });

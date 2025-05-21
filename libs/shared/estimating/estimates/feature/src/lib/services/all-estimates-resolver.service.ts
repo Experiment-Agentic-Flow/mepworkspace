@@ -28,7 +28,6 @@ export class AllEstimatesResolverService {
 
 
     const success$ =
-      this.estimatesFacade.loaded$ ||
       this.actions$.pipe(
         ofType(EstimateActions.loadAllEstimatesInfoSuccess),
         map(() => true)

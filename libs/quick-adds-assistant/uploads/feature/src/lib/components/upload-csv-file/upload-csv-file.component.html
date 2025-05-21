@@ -1,0 +1,11 @@
+<button class="btn btn-primary upload-csv-button" (click)="onUploadClick()" [disabled]="isCsvUploading">
+  <img src="/assets/images/icons/upload-icon.svg" />
+  <span class="upload-csv-button-text">Upload CSV file</span>
+</button>
+<input 
+  #fileInput 
+  id="input" 
+  type="file" 
+  accept=".csv,text/csv" 
+  hidden="hidden" 
+  (change)="onFileSelected($event)" />

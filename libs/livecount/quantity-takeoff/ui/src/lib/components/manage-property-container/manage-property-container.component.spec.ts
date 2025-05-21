@@ -1,0 +1,185 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ManagePropertyContainerComponent } from './manage-property-container.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { DxScrollViewComponent, DxTooltipComponent } from 'devextreme-angular';
+import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+
+describe('ManagePropertyContainerComponent', () => {
+  let component: ManagePropertyContainerComponent;
+  let fixture: ComponentFixture<ManagePropertyContainerComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [
+        ManagePropertyContainerComponent,
+        MockComponent(SplitComponent),
+        MockDirective(SplitAreaDirective),
+        MockComponent(DxScrollViewComponent),
+        MockComponent(DxTooltipComponent),
+        MockComponent(ManagePropertyRowComponent),
+      ],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ManagePropertyContainerComponent);
+    component = fixture.componentInstance;
+    component.activeColumnsList = [
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'itemDescription', name: 'Item Description' },
+      { id: 'origin', name: 'origin' },
+    ];
+    fixture.detectChanges();
+  });
+
+  it('should initialize component with correct column categorization', () => {
+    expect(component).toBeTruthy();
+    expect(component.fixedColumns).toEqual(['itemType', 'itemDescription']);
+    expect(component.fixedActiveColumnsList).toEqual([
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'itemDescription', name: 'Item Description' },
+    ]);
+    expect(component.draggableActiveColumnsList).toEqual([{ id: 'origin', name: 'origin' }]);
+  });
+
+  it('should emit popup closed event when cancel button is clicked', () => {
+    let cancelSpy = jest.spyOn(component.managePropertyPopupClosed, 'emit');
+    component.closeManagePropertyPopup();
+
+    expect(cancelSpy).toHaveBeenCalled();
+  });
+
+  it('should add column to active list and draggable list when activating a draggable column', () => {
+    component.inactiveColumnsList = [{ id: 'count', name: 'count' }];
+
+    component.activateColumn('count');
+    expect(component.activeColumnsList).toEqual([
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'itemDescription', name: 'Item Description' },
+      { id: 'origin', name: 'origin' },
+      { id: 'count', name: 'count' },
+    ]);
+    expect(component.inactiveColumnsList).toEqual([]);
+    expect(component.fixedActiveColumnsList).toEqual([
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'itemDescription', name: 'Item Description' },
+    ]);
+    expect(component.draggableActiveColumnsList).toEqual([
+      { id: 'origin', name: 'origin' },
+      { id: 'count', name: 'count' },
+    ]);
+  });
+
+  it('should add column to active list and fixed list when activating a fixed column', () => {
+    component.inactiveColumnsList = [{ id: 'itemDescription', name: 'Item Description' }];
+    component.activeColumnsList = [
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'origin', name: 'origin' },
+    ];
+    component.fixedActiveColumnsList = [{ id: 'itemType', name: 'Item Type' }];
+
+    component.activateColumn('itemDescription');
+    expect(component.activeColumnsList).toEqual([
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'origin', name: 'origin' },
+      { id: 'itemDescription', name: 'Item Description' },
+    ]);
+    expect(component.inactiveColumnsList).toEqual([]);
+    expect(component.fixedActiveColumnsList).toEqual([
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'itemDescription', name: 'Item Description' },
+    ]);
+    expect(component.draggableActiveColumnsList).toEqual([{ id: 'origin', name: 'origin' }]);
+  });
+
+  it('should move column to inactive list and remove from fixed list when deactivating a fixed visible item', () => {
+    component.inactiveColumnsList = [{ id: 'origin', name: 'origin' }];
+    component.activeColumnsList = [
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'count', name: 'count' },
+    ];
+    component.fixedActiveColumnsList = [{ id: 'itemType', name: 'Item Type' }];
+
+    component.deactivateColumn('itemType');
+    expect(component.inactiveColumnsList).toEqual([
+      { id: 'origin', name: 'origin' },
+      { id: 'itemType', name: 'Item Type' },
+    ]);
+    expect(component.activeColumnsList).toEqual([{ id: 'count', name: 'count' }]);
+    expect(component.fixedActiveColumnsList).toEqual([]);
+  });
+
+  it('should move column to inactive list and remove from draggable list when deactivating a draggable visible item', () => {
+    component.inactiveColumnsList = [{ id: 'origin', name: 'origin' }];
+    component.activeColumnsList = [
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'count', name: 'count' },
+    ];
+    component.draggableActiveColumnsList = [{ id: 'count', name: 'count' }];
+
+    component.deactivateColumn('count');
+    expect(component.inactiveColumnsList).toEqual([
+      { id: 'origin', name: 'origin' },
+      { id: 'count', name: 'count' },
+    ]);
+    expect(component.activeColumnsList).toEqual([{ id: 'itemType', name: 'Item Type' }]);
+    expect(component.draggableActiveColumnsList).toEqual([]);
+  });
+
+  it('should not deactivate the last remaining active column', () => {
+    component.inactiveColumnsList = [{ id: 'origin', name: 'origin' }];
+    component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' }];
+
+    component.deactivateColumn('itemType');
+    expect(component.inactiveColumnsList).toEqual([{ id: 'origin', name: 'origin' }]);
+    expect(component.activeColumnsList).toEqual([{ id: 'itemType', name: 'Item Type' }]);
+  });
+
+  it('should emit column configuration when apply changes button is clicked', () => {
+    component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' } as PropertyInfo];
+    let applyChangesSpy = jest.spyOn(component.columnConfigApplied, 'emit');
+    component.applyColumnChanges();
+
+    expect(applyChangesSpy).toHaveBeenCalledWith([
+      {
+        id: 'itemType',
+        name: 'Item Type',
+      },
+    ]);
+  });
+
+  it('should update active columns by combining fixed and reordered columns', () => {
+    component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' }];
+    component.fixedActiveColumnsList = [{ id: 'itemType2', name: 'Item Type 2' }];
+
+    component.updateColumnOrder([
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'origin', name: 'origin' },
+    ]);
+
+    expect(component.activeColumnsList).toEqual([
+      { id: 'itemType2', name: 'Item Type 2' },
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'origin', name: 'origin' },
+    ]);
+  });
+
+  it('should update column visibility state when handleColumnVisibilityChange is called', () => {
+    const property = { name: 'Column 1', isHidden: false } as PropertyInfo;
+    component.activeColumnsList = [property];
+
+    component.toggleColumnVisibility({ name: 'Column 1', isHidden: true } as PropertyInfo);
+
+    expect(component.activeColumnsList[0].isHidden).toBe(true);
+  });
+});

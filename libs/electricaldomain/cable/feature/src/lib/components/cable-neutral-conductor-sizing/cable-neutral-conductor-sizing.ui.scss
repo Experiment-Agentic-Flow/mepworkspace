@@ -1,4 +1,4 @@
-@import '../cable-details/cable-details.component.scss';
+@use '../cable-details/cable-details.component.scss' as *;
 
 .neutral-size-container {
     display: flex;
@@ -12,9 +12,9 @@
 
 .neutral-size-dropdown-set-container {
     display: flex;
-    padding: 0px 16px 16px 16px;
+    padding: 0px 16px 16px 0px;
     align-items: flex-end;
-    gap: 16px;
+    gap: 10px;
     align-self: stretch;
 }
 

@@ -71,11 +71,6 @@ export const getTakeoffEditingEnabled = createSelector(
   (state: SharedGraphicalTakeoffState) => state.takeoffEditingEnabled
 );
 
-export const getPolarMode = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.polarMode
-);
-
 export const getIsInitializedCanvasManager = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.isInitializedCanvasManager
@@ -84,11 +79,6 @@ export const getIsInitializedCanvasManager = createSelector(
 export const getIsCanvasViewportSet = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.isCanvasViewportSet
-);
-
-export const getIsCrossHairEnabled = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.isCrossHairEnabled
 );
 
 export const getPointText = createSelector(

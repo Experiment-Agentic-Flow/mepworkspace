@@ -204,7 +204,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   // Deleted rate table
   deleted = false;
-  rateTablesUrl = '/labor/databases';
+  rateTablesUrl = '/labor/databases/list';
 
   @ViewChild('spreadsheet') spreadsheet: SpreadsheetComponent;
   @ViewChild('sidePanel') sidePanel: SidePanelComponent;

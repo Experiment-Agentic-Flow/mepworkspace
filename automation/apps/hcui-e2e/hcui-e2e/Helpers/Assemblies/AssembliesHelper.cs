@@ -17,7 +17,7 @@ namespace hcui_e2e.Helpers.Assemblies
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
-    public AssembliesHelper(AssembliesPage assembliesPage, AssemblyBuilderHelper assemblyBuilderHelper,  AssemblyBuilderPage assemblyBuilderPage,
+    public AssembliesHelper(AssembliesPage assembliesPage, AssemblyBuilderHelper assemblyBuilderHelper, AssemblyBuilderPage assemblyBuilderPage,
       Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _assembliesPage = assembliesPage;
@@ -26,6 +26,13 @@ namespace hcui_e2e.Helpers.Assemblies
       _spinner = spinner;
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
+    }
+
+    public void CreateFolder(string folderName, int index)
+    {
+      _waitHelper.WaitUntilUrlContains("assemblies");
+      AddFolder(folderName);
+      AddAssembly(index);
     }
 
     public void AddAssembly(int index)

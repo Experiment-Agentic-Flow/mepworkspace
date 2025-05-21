@@ -25,7 +25,8 @@ import {
   WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import {
   UiCommonModule,

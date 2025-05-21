@@ -19,12 +19,12 @@ import {
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   CostLibrariesFacade,
-  CostLibraryConfig,
   DuplicateImage,
   AssembliesFacade,
   CostCategory,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -94,16 +94,16 @@ import { estWbsAlterTests } from './est-wbs-alt.spec';
 import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
 import { CostLibraryAssemblyServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryassembly.service.spec';
 import { CostLibrariesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
-import { CostTypeServiceStub } from 'libs/ecui/shared/cost-types/data-access/src/lib/services/costtypes.service.spec';
-import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
+import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { FormulaEngineServiceStub } from 'libs/ecui/shared/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
-import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
+import { FormulaServiceStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec';
-import { UnitServiceStub } from 'libs/ecui/shared/units/data-access/src/lib/services/units.service.spec';
+import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   TakeoffCalculatorComponent,
@@ -1489,6 +1489,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(undefined);
     component.takeoffQuantityChange.onSubtractFromQuantity(undefined);
+    component.takeoffQuantityChange.onUpdateQuantity(undefined);
 
     const resultValue = new TakeoffCalculatorResult();
     resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
@@ -1496,7 +1497,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(resultValue);
     component.takeoffQuantityChange.onSubtractFromQuantity(resultValue);
-    component.takeoffQuantityChange.onUpdatePass(resultValue);
+    component.takeoffQuantityChange.onUpdateQuantity(resultValue);
     component.takeoffQuantityChange.onReplacePass(resultValue);
     component.takeoffQuantityChange.onRemovePass(resultValue);
 

@@ -22,11 +22,9 @@
     "adder": "Additionneur",
     "commit": "Valider",
     "elevation": "Élévation",
-    "confirmAdderValue": "Confirmer la valeur de l'additionneur",
-    "changeAdderValue": "Changer la valeur de l'additionneur",
+    "clickToPlaceAdder": "Cliquez pour placer l'additionneur.",
     "confirmElevationValue": "Confirmer la valeur d'élévation",
     "changeElevationValue": "Modifier la valeur d'élévation",
-    "adderTooltipText": "Entrez la valeur de l'additionneur à appliquer au point suivant et cliquez sur le bouton «Valider»",
     "elevationTooltipText": "Entrez la valeur d'élévation de ce point et cliquez sur le bouton «Valider»"
   },
   "linkTakeoff": {
@@ -39,6 +37,7 @@
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
     "style": "Style",
+    "layer": "Calque",
     "highlighter": "Surligneur à main levée",
     "highlighterLine": "Surligneur de ligne",
     "pen": "Stylo",
@@ -82,13 +81,9 @@
     "customDescription": "Description des annotations",
     "enterDescription": "Entrer une description",
     "sourceName": "[Source Name]",
-    "enterSourceName": "[Enter source name]"
-  },
-  "sidebar": {
+    "enterSourceName": "[Enter source name]",
     "annotationDetails": "Détails de l'annotation",
     "autoOpen": "Ouverture automatique",
-    "apply": "Appliquer",
-    "close": "Fermer",
     "fill-label": "Remplissage",
     "outline-label": "Contour",
     "line-label": "Ligne",

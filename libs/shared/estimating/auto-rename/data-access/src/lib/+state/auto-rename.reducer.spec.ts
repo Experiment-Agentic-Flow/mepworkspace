@@ -1,7 +1,6 @@
 import { Action } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   AutoRenameResult,
   DrawingImage,
@@ -9,9 +8,10 @@ import {
   ExtractedImageText,
   SnapshotMode,
 } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
-import { AutoRenameState, initialAutoRenameState, autoRenameReducer, clearFeatureState } from './auto-rename.reducer';
+import { autoRenameReducer, AutoRenameState, clearFeatureState, initialAutoRenameState } from './auto-rename.reducer';
 
 describe('AutoRename Reducer', () => {
   let state: AutoRenameState;
@@ -283,10 +283,10 @@ describe('AutoRename Reducer', () => {
       clonedState = {
         ...state,
         selectedDrawingImages: [
-          { id: 'id-2', imageUrl: 'image-url-2', name: 'name-2' },
-          { id: 'id-3', imageUrl: 'image-url-3', name: 'name-3' },
-          { id: 'id-1', imageUrl: 'image-url-1', name: 'name-1' },
-          { id: 'id-4', imageUrl: 'image-url-4', name: 'name-1' },
+          { id: 'id-2', imageUrl: 'image-url-2', name: 'name-2', numberText: undefined },
+          { id: 'id-3', imageUrl: 'image-url-3', name: 'name-3', numberText: 'num-3' },
+          { id: 'id-1', imageUrl: 'image-url-1', name: 'name-1', numberText: 'num-1' },
+          { id: 'id-4', imageUrl: 'image-url-4', name: 'name-1', numberText: undefined },
         ],
       };
       autoRenameResult = [
@@ -315,21 +315,25 @@ describe('AutoRename Reducer', () => {
         {
           id: 'id-1',
           originalDrawingName: 'name-1',
+          originalNumberText: 'num-1',
           extractedDrawingName: 'sheet-number-1 - drawing-name-1',
         },
         {
           id: 'id-4',
           originalDrawingName: 'name-1',
+          originalNumberText: undefined,
           extractedDrawingName: 'sheet-number-1 - drawing-name-1',
         },
         {
           id: 'id-2',
           originalDrawingName: 'name-2',
+          originalNumberText: undefined,
           extractedDrawingName: '',
         },
         {
           id: 'id-3',
           originalDrawingName: 'name-3',
+          originalNumberText: 'num-3',
           extractedDrawingName: 'sheet-number-3 - drawing-name-3',
         },
       ]);
@@ -345,16 +349,19 @@ describe('AutoRename Reducer', () => {
         {
           id: 'id-1',
           originalDrawingName: 'name-1',
+          originalNumberText: 'num-1',
           extractedDrawingName: 'sheet-number-1 - drawing-name-1',
         },
         {
           id: 'id-4',
           originalDrawingName: 'name-1',
+          originalNumberText: undefined,
           extractedDrawingName: 'sheet-number-1 - drawing-name-1',
         },
         {
           id: 'id-3',
           originalDrawingName: 'name-3',
+          originalNumberText: 'num-3',
           extractedDrawingName: 'sheet-number-3 - drawing-name-3',
         },
       ]);

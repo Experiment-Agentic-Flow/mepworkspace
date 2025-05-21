@@ -22,7 +22,7 @@ import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastM
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
-import { DownloadService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadService, Vendorweb3dDownloadFilesFacade, Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
@@ -32,6 +32,7 @@ describe('DownloadsPopupComponent', () => {
   let fixture: ComponentFixture<DownloadsPopupComponent>;
   let popupControlService: PopupControlService;
   let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
+  let fittingIssuesFacade: Vendorweb3dFittingIssuesFacade;
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let showPopupSubject: BehaviorSubject<boolean>;
   let downloadCSVSubject: BehaviorSubject<string>;
@@ -39,6 +40,7 @@ describe('DownloadsPopupComponent', () => {
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
   let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
+  let storeStub: Partial<jest.Mocked<Store>>;
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
@@ -88,8 +90,12 @@ describe('DownloadsPopupComponent', () => {
       clearDownloadsHistory: jest.fn(),
     };
 
-    const storeStub = {
-      select() {},
+    const fittingIssuesFacadeStub = {
+      reportFittingIssueProductInfo: jest.fn(),
+    }
+
+    storeStub = {
+      select: jest.fn().mockReturnValue(of(true)),
     };
 
     await TestBed.configureTestingModule({
@@ -105,6 +111,7 @@ describe('DownloadsPopupComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
+        { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
         { provide: Store, useFactory: () => storeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
@@ -118,6 +125,7 @@ describe('DownloadsPopupComponent', () => {
     popupControlService = TestBed.inject(PopupControlService);
     toastControlService = TestBed.inject(ToastControlService);
     downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
+    fittingIssuesFacade = TestBed.inject(Vendorweb3dFittingIssuesFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
     fixture.detectChanges();
   });
@@ -377,7 +385,7 @@ describe('DownloadsPopupComponent', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.DownloadPopup, filesIds: [] });
       expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
-      expect(component.toastConfig).toBeUndefined();
+      expect(component.toastConfig).toEqual({});
     });
 
     it('should handle browser not supported error', () => {
@@ -569,6 +577,58 @@ describe('DownloadsPopupComponent', () => {
       component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
         expect(value).toBe(false);
       });
+    });
+  });
+
+  describe('reportFittingIssue', () => {
+    it('should open the report fitting issue popup', () => {
+      component.historyFiles = [
+        {
+          id: '1itm',
+          fileName: 'file1',
+          fileType: 'itm',
+          image: '',
+          productId: 2,
+          downloadedAt: '',
+          isUpdateAvailable: true,
+        },
+        {
+          id: '2itm',
+          fileName: 'file2',
+          fileType: 'itm',
+          image: '',
+          productId: 2,
+          downloadedAt: '',
+          isUpdateAvailable: true,
+        },
+      ];
+
+      component.openReportFittingIssuesPopup('2itm');
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
+      expect(fittingIssuesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm');
+    });
+
+    it('should display toast when report fitting issue success', () => {
+      const mockSelect$ = of(true);
+      jest.spyOn(storeStub, 'select').mockReturnValue(mockSelect$);
+
+      component.ngOnInit();
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.ReportFittingIssues);
+      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+        ActionType.ReportFittingIssue,
+        null,
+        '700px',
+        true
+      );
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should call switchPopups when openRequestStatus is called', () => {
+      component.openRequestStatus();
+  
+      expect(popupControlService.switchPopup).toHaveBeenCalled();
     });
   });
 });

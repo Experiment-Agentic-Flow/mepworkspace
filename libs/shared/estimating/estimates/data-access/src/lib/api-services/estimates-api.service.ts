@@ -72,4 +72,8 @@ export class EstimatesApiService implements EstimatesApi {
   loadAllEstimatesInfo(userProjects: ProjectResponse[]) {
     this.store.dispatch(EstimateActions.loadAllEstimatesInfo({ userProjects }));
   }
+
+  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.store.dispatch(EstimateActions.updateEstimateItemsScale({ drawingId, scaleMultiplierRatio }));
+  }
 }

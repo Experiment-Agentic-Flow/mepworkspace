@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .title-container {
   display: flex;
@@ -98,8 +98,8 @@
 
 .button-container {
   position: absolute;
-  right: 25px;
-  top: 17px;
+  right: 16px;
+  top: 16px;
 }
 
 .image-container {

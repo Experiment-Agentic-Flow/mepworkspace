@@ -58,6 +58,7 @@
             [files]="historyFiles"
             (selectFile)="setSelectedFiles($event)"
             (addFile)="addFilesToDownloadList($event)"
+            (reportFittingIssues)="openReportFittingIssuesPopup($event)"
           ></mep-history-files>
         </div>
 
@@ -102,6 +103,7 @@
           (showToastNotificationChange)="showToastNotificationChange($event)"
           (reviewList)="openDownloadList()"
           (reviewHistory)="openDownloadHistory()"
+          (reviewStatus)="openRequestStatus()"
         >
         </mep-toast>
         <altcha-widget

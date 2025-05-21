@@ -32,28 +32,38 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'size',
+        customFilterKey: 'componentName', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'itemType',
+        customFilterKey: 'productType', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'installationType',
         customFilterKey: 'installType',
-        allowFiltering: false,
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'manufacturerName',
-        customFilterKey: 'manufacturerName', //Required for custom filtering
+        customFilterKey: 'manufacturerName', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
         allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'material',
+        customFilterKey: 'material', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'color',
+        customFilterKey: 'color', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'finish',
+        customFilterKey: 'finish', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'unitPrice',

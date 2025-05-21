@@ -27,7 +27,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
-  userSettings$: Observable<any>;
+  userSettings$: Observable<{
+    canvasSettings: CanvasSettings;
+    performanceSettings: PerformanceSettings;
+    keyboardShortcuts: KeyboardShortcuts;
+  }>;
 
   popupVisible: boolean;
 
@@ -45,7 +49,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
     this.canvasSettings$ = this.userSettings$.pipe(
       takeWhile(() => this.alive),
-      map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
+      map((userSettings) => userSettings?.canvasSettings)
     );
     this.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((canvasSettings) => {
       this.canvasSettingsData = canvasSettings;

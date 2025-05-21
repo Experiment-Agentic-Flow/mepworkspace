@@ -1,0 +1,33 @@
+{
+  "name": "ecui-shared-cost-library-service-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ecui/shared/cost-library-service/data-access/src",
+  "prefix": "twineworkspace",
+  "tags": ["scope:ecui-shared", "type:data-access"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/cost-library-service/data-access/**/*.ts",
+          "libs/ecui/shared/cost-library-service/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/cost-library-service/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/shared/cost-library-service/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/cost-library-service/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-cost-library-service-data-access"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  }
+}

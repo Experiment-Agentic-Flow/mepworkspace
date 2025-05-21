@@ -1,5 +1,6 @@
 using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -35,6 +36,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -52,6 +54,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      LC_AssertHelper assertHelper,
+     Spinners spinner,
      WaitHelper waitHelper
      )
     {
@@ -64,6 +67,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
+      _spinner = spinner;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _renamedDrawings = data[0];
       _expectedDrawingsNames = new string[] { _renamedDrawings.autoRenamedDrawing1, _renamedDrawings.autoRenamedDrawing2, _renamedDrawings.autoRenamedDrawing3, _renamedDrawings.autoRenamedDrawing4 };
@@ -143,7 +147,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     public void ThenTheEstimatorValidatesTheAutoRenamedDrawingsNameInDropdown()
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
       _assertHelper.AutoRenamedDrawingsDropdownDrawingListAssertHelper(_expectedDrawingsNames);
     }
 

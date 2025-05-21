@@ -147,9 +147,9 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
 
     public void SetWBSTag(string wbsTagName, EstimateLineItemData wbsType = null, bool companyWBS = false)
     {
-      if (wbsType == null || (string.IsNullOrEmpty(wbsType.Area) && string.IsNullOrEmpty(wbsType.Phase)))
+      if (wbsType == null || (string.IsNullOrEmpty(wbsType?.Area) && string.IsNullOrEmpty(wbsType?.Phase)))
       {
-        if(companyWBS)
+        if (companyWBS)
         {
           TrySelectWbsAreaTagFromCombo(wbsTagName);
         }
@@ -157,8 +157,8 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
         {
           _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
         }
+        return;
       }
-
       if (!string.IsNullOrEmpty(wbsType.Area))
       {
         if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
@@ -170,6 +170,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
           _auditTrailPage.EnterNameForNewWbsTag(wbsTagName);
         }
       }
+      // Handle the case where Phase is not null or empty
       else if (!string.IsNullOrEmpty(wbsType.Phase))
       {
         if (_wbsComboAndSliderPage.IsWbsPhaseComboBoxDisplayed())

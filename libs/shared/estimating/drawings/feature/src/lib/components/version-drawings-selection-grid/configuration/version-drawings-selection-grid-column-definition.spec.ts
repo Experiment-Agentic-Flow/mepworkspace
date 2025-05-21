@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { VersionDrawingsSelectionGridColumnDefinition } from './version-drawings-selection-grid-column-definition';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 describe('DrawingsSelectionGridColumnDefinition', () => {
   beforeEach(() => {
@@ -37,6 +38,16 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('customCellTemplate for name column', () => {
+    it('should have a customCellTemplate with correct templateName and component', () => {
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+      const nameCol = definitions.name;
+      expect(nameCol.customCellTemplate).toBeDefined();
+      expect(nameCol.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
+      expect(nameCol.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
     });
   });
 });

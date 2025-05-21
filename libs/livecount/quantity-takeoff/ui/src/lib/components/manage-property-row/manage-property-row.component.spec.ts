@@ -1,0 +1,107 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ManagePropertyRowComponent } from './manage-property-row.component';
+
+describe('ManagePropertyRowComponent', () => {
+  let component: ManagePropertyRowComponent;
+  let fixture: ComponentFixture<ManagePropertyRowComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ManagePropertyRowComponent],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ManagePropertyRowComponent);
+    component = fixture.componentInstance;
+    component.dataSource = [{ id: 'property,pset', name: 'Property,Pset' }];
+    fixture.detectChanges();
+  });
+
+  it('should create component successfully', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should emit item ID through itemStateChanged when notifyItemStateChange is called', () => {
+    const itemStateChangedSpy = jest.spyOn(component.itemStateChanged, 'emit');
+    component.emitItemStateChange('itemType');
+
+    expect(itemStateChangedSpy).toHaveBeenCalledWith('itemType');
+  });
+
+  it('should capture correct item from source array during drag start', () => {
+    const dragStartEvent = { itemData: undefined, fromData: ['item1', 'item2'], fromIndex: 0 };
+    component.captureItemForDrag(dragStartEvent as any);
+
+    expect(dragStartEvent.itemData).toBe('item1');
+  });
+
+  it('should insert dragged item at specified position in target array', () => {
+    const addEvent = { itemData: 'item1', toData: ['item2', 'item3'], toIndex: 1 };
+    component.insertItemAtPosition(addEvent as any);
+
+    expect(addEvent.toData).toEqual(['item2', 'item1', 'item3']);
+  });
+
+  it('should remove item from source array at specified index', () => {
+    const removeEvent = { fromData: ['item1', 'item2', 'item3'], fromIndex: 1 };
+    component.removeItemFromSource(removeEvent as any);
+
+    expect(removeEvent.fromData).toEqual(['item1', 'item3']);
+  });
+
+  it('should update arrays and emit reorderedColumns when column reordering occurs', () => {
+    const reorderEvent = {
+      itemData: 'item2',
+      fromData: ['item1', 'item2', 'item3'],
+      fromIndex: 1,
+      toData: ['item4', 'item5'],
+      toIndex: 1,
+    };
+    component.allowItemReordering = true;
+    const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
+    component.handleColumnReordering(reorderEvent as any);
+
+    expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
+    expect(reorderedColumnsSpy).toHaveBeenCalledWith([{ id: 'property,pset', name: 'Property,Pset' }]);
+  });
+
+  it('should not emit reorderedColumns when allowItemReordering is false', () => {
+    const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
+    const reorderEvent = {
+      itemData: 'item1',
+      fromData: ['item1', 'item2', 'item3'],
+      fromIndex: 0,
+      toData: ['item4', 'item5'],
+      toIndex: 1,
+    };
+    component.allowItemReordering = false;
+
+    component.handleColumnReordering(reorderEvent as any);
+
+    expect(reorderedColumnsSpy).not.toHaveBeenCalled();
+  });
+
+  it('should toggle column visibility and emit updated property state', () => {
+    const property = { id: 'property1', name: 'Property 1', isHidden: false };
+    const columnVisibilityChangedSpy = jest.spyOn(component.columnVisibilityChanged, 'emit');
+
+    component.toggleColumnVisibility(property);
+
+    expect(property.isHidden).toBe(true);
+    expect(columnVisibilityChangedSpy).toHaveBeenCalledWith(property);
+
+    component.toggleColumnVisibility(property);
+
+    expect(property.isHidden).toBe(false);
+    expect(columnVisibilityChangedSpy).toHaveBeenCalledWith(property);
+  });
+});
