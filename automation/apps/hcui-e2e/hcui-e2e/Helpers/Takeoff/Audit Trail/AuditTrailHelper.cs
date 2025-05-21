@@ -94,7 +94,7 @@ namespace hcui_e2e.Helpers.AuditTrail
     {
       ClickOnDuplicateIconForSelectingMultipleItems();
       _auditTrailPage.ClickDrawingOpenDropDown();
-      _auditTrailPage.EnterDrawingName("SinglePage");
+      _auditTrailPage.FilterDrawing("SinglePage");
       DuplicateMultipleItems();
     }
     public void MultiDuplicateByFilteringWBS(string wbs)
