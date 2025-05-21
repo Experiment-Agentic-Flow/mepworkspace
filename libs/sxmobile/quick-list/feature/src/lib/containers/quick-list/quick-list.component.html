@@ -54,7 +54,7 @@
                   role="button"></i>
         </div>
     
-        <ng-container *ngFor="let item of quickList">
+        <ng-container *ngFor="let item of quickList; trackBy: trackByProductId">
           <mep-quick-list-item [productItem]="item" [selectedProject]="selectedProject"></mep-quick-list-item>
         </ng-container>
     

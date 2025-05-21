@@ -377,6 +377,11 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.isNameEditing = false;
   }
 
+  // TrackBy function to optimize rendering of quick-list items
+  trackByProductId(index: number, item: ProductItem): string {
+    return item.id;
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }

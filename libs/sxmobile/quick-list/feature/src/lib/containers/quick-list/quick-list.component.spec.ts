@@ -866,4 +866,25 @@ describe('QuickListComponent', () => {
       jest.useRealTimers();
     });
   });
+
+  describe('trackByProductId', () => {
+    it('should return the id of the item', () => {
+      const item = { id: 'abc123', productName: 'Test Product' } as any;
+      const result = component.trackByProductId(0, item);
+      expect(result).toBe('abc123');
+    });
+
+    it('should return undefined if item has no id', () => {
+      const item = { productName: 'No ID Product' } as any;
+      const result = component.trackByProductId(1, item);
+      expect(result).toBeUndefined();
+    });
+
+    it('should work with different indexes and ids', () => {
+      const item1 = { id: 'id1' } as any;
+      const item2 = { id: 'id2' } as any;
+      expect(component.trackByProductId(0, item1)).toBe('id1');
+      expect(component.trackByProductId(1, item2)).toBe('id2');
+    });
+  });
 });
