@@ -1,4 +1,5 @@
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
@@ -214,5 +215,64 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
     }
+
+    [When(@"the estimator creates then overwrites an existing saved overlay")]
+    public void WhenTheEstimatorCreatesThenOverwritesAnExistingSavedOverlay()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      // creates the initial Saved Overlay
+      _drawingCompareHelper.CreateSavedOverlayNoCompare();
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());
+      // overwrites the existing Saved Overlay
+      _drawingCompareHelper.OverwriteSavedOverlay();
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      Assert.Equal("NewOverlay", _drawingComparePage.ReturnTextSavedOverlayName());
+    }
+
+    [When(@"the estimator modifies transparency settings for red and blue channels")]
+    public void WhenTheEstimatorModifiesTransparencySettingsForRedAndBlueChannels()
+    {
+      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      _drawingComparePage.MoveTransparencySlider(1, 25);
+      _waitHelper.PowerNap("large");
+      _drawingComparePage.MoveTransparencySlider(2, 15);
+      //add method to click off the slider
+      //_waitHelper.PowerNap("large");
+      //_waitHelper.PowerNap("large");
+      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      Assert.Equal("25%", _drawingComparePage.ReturnTextRedBlueChannelTransparencyValue(0));
+      Assert.Equal("15%", _drawingComparePage.ReturnTextRedBlueChannelTransparencyValue(1));
+    }
+
+    [Then(@"the estimator exports the saved overlay")]
+    public void ThenTheEstimatorExportsTheSavedOverlay()
+    {
+      _drawingComparePage.ClickExportOverlayButton();
+      _waitHelper.PowerNap("large");
+      _drawingComparePage.ClickOverlayListItem(0);
+      _drawingComparePage.ClickExportOverlayConfirmButton();
+
+      // Wait for the file to be downloaded
+      bool isFileDownloaded = FileDownloadHelper.WaitForFileDownload("NewOverlay.pdf");
+      Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
+
+      // Get the file size in KB and validate it
+      var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb("NewOverlay.pdf");
+      Assert.Equal(1501, fileSizeInKb);
+    }
+
+    [Then(@"the estimator deletes the saved overlay")]
+    public void ThenTheEstimatorDeletesTheSavedOverlay()
+    {
+      
+    }
+
+
+
   }
 }
