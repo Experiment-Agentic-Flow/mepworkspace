@@ -399,6 +399,7 @@ describe('QuickListItemComponent', () => {
         component.productItem,
         component.description
       );
+      expect(component.isEditingName).toBe(false);
     });
 
     describe('onCustomNameFocusOut', () => {
