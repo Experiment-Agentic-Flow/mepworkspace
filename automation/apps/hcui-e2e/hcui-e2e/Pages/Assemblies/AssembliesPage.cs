@@ -35,11 +35,14 @@ namespace hcui_e2e.Pages.Assemblies
     private By _byEditAssemblyButton = By.Id("editAssemblyButton");
     private By _byEditFolderButton = By.Id("editListButton");
     private By _byFolderName = By.CssSelector("[data-test-field='list-description']");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byInputField = By.Id("listDescription");
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
     private By _byNoAssemblyMessage = By.Id("noAssembliesMessage");
+    private By _byNoListsCard = By.Id("noListsCard");
     private By _byNoDataMessage = By.CssSelector(".dx-treelist-nodata");
     private By _byNoSelectedFolderCard = By.Id("noSelectedListMessage");
+    private By _byNoSelectedListCard = By.Id("noSelectedListCard");
     private By _byWarningAssemblyUniqueName = By.CssSelector(".theme-input-error-message");
 
     #endregion By Locators
@@ -133,6 +136,14 @@ namespace hcui_e2e.Pages.Assemblies
     public void WaitUntilNoDataMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoDataMessage);
 
     public void WaitUntilNoSelectedFolderCardIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoSelectedFolderCard);
+
+    public void WaitUntilCreateInitialListCardIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoListsCard);
+
+    public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
+
+    public void WaitForNoAssemblyCardToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoAssemblyCard);
+
+    public void WaitForNoSelectedListCardToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoSelectedListCard);
 
     #endregion Methods
   }
