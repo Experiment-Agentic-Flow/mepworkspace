@@ -1,53 +1,70 @@
 <div class="product-details-container flex-column justify-content-between">
-  <div class="product-main-info">
-    <div class="product-image">
-      <img
-        [src]="productItem?.thumbnail || '/assets/images/placeholder-image.svg'"
-        alt="Product Image"
-        class="img-fluid"
-      />
-    </div>
-    <div class="product-info">
-      <div class="product-name mb-2">
-        <ng-container *ngIf="!productItem?.isCustom">
-          {{ productItem?.description }}
-        </ng-container>
+  <div class="product-details flex-column justify-content-between">
+    <div class="product-main-info">
+      <div *ngIf="!productItem?.isCustom" class="product-image">
+        <mep-skeleton-image-loader width="64px" height="64px" *ngIf="!isProductImageLoaded"></mep-skeleton-image-loader>
 
-        <div class="d-flex w-100" *ngIf="productItem?.isCustom">
-          <input
-            *ngIf="isNameInEditMode; else commentTmpl"
-            [(ngModel)]="description"
-            (ngModelChange)="onCustomNameChange($event)"
-            maxlength="150"
-            class="theme-input width-100 mt-2"
-            (blur)="onCustomNameFocusOut()"
-            #editNameInput
-            placeholder="Enter a name..."
-          />
+        <img
+          [src]="productItem?.thumbnail || '/assets/images/placeholder-image.svg'"
+          alt="Product Image"
+          class="img-fluid"
+          [ngClass]="{ 'hide-product-img': !isProductImageLoaded }"
+          (load)="isProductImageLoaded = true"
+        />
+      </div>
 
-          <ng-template #commentTmpl>
-            <div class="d-flex w-100 comment-text-container align-items-center" role="button"
-                 (mousedown)="startEditName()">
-              <span class="comment-text">{{ productItem?.description }}</span>
+      <div class="product-info" [ngClass]="{ 'product-info-custom': productItem?.isCustom }">
+        <div class="product-name w-100 mb-2">
+          <ng-container *ngIf="!productItem?.isCustom">
+            {{ productItem?.description }}
+          </ng-container>
+
+          <div class="d-flex w-100" *ngIf="productItem?.isCustom">
+            <div *ngIf="isNameInEditMode; else commentTmpl" class="name-edit-container">
+              <input
+                [(ngModel)]="description"
+                (ngModelChange)="onCustomNameChange($event)"
+                maxlength="150"
+                class="theme-input width-100"
+                (blur)="onCustomNameFocusOut()"
+                #editNameInput
+                placeholder=""
+              />
+
+              <i class="d-inline-block icon icon-close icon-smallest" (mousedown)="onCustomNameFocusOut()"></i>
             </div>
-          </ng-template>
+
+            <ng-template #commentTmpl>
+              <div class="d-flex w-100 comment-text-container align-items-center" role="button"
+                   (mousedown)="startEditName()">
+                <span class="comment-text">{{ productItem?.description }}</span>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+
+        <div class="product-options" *ngIf="!productItem?.isCustom">
+          <ul class="list-unstyled">
+            <li *ngIf="productItem?.manufacturerName">
+              <div class="product-option">
+                <div class="product-option-label">Manufacturer:</div>
+                <div class="product-option-value">{{ productItem?.manufacturerName }}</div>
+              </div>
+            </li>
+            <li *ngIf="productItem?.manufacturerCatalogCode">
+              <div class="product-option">
+                <div class="product-option-label">Catalog Code:</div>
+                <div class="product-option-value">{{ productItem?.manufacturerCatalogCode }}</div>
+              </div>
+            </li>
+          </ul>
         </div>
       </div>
-      <div class="product-options" *ngIf="!productItem?.isCustom">
-        <ul class="list-unstyled">
-          <li *ngIf="productItem?.manufacturerName">
-            <div class="product-option">
-              <div class="product-option-label">Manufacturer:</div>
-              <div class="product-option-value">{{ productItem?.manufacturerName }}</div>
-            </div>
-          </li>
-          <li *ngIf="productItem?.manufacturerCatalogCode">
-            <div class="product-option">
-              <div class="product-option-label">Catalog Code:</div>
-              <div class="product-option-value">{{ productItem?.manufacturerCatalogCode }}</div>
-            </div>
-          </li>
-        </ul>
+
+      <div class="product-comment">
+        <a class="comment-icon d-flex align-self-baseline btn" (mousedown)="handleAddComment()" role="button">
+          <i class="d-inline-block icon icon-comment" [ngClass]="{ 'icon-comment': !isCommentVisible }"></i>
+        </a>
       </div>
     </div>
 
@@ -60,33 +77,38 @@
         ></mep-counter-button>
       </div>
 
-      <a class="comment-icon d-flex align-self-baseline btn" (mousedown)="handleAddComment()" role="button">
-        <i
-          class="d-inline-block icon"
-          [ngClass]="{ 'icon-comment-empty': !isCommentVisible, 'icon-comment': isCommentVisible }"
-        ></i>
-      </a>
       <a class="delete-icon d-flex align-self-baseline btn" (mousedown)="removeFromQuickList()" role="button">
-        <i class="d-inline-block icon icon-trash-bin"></i>
+        <i class="d-inline-block icon icon-trash-outline"></i>
       </a>
     </div>
   </div>
-  <div class="d-flex comment-wrapper w-100 mt-2" *ngIf="isCommentFieldVisible">
+
+  <div class="d-flex comment-wrapper w-100" *ngIf="isCommentFieldVisible">
+    <div *ngIf="isEditing; else commentTmpl" class="comment-edit-container"> 
       <textarea
-        *ngIf="isEditing; else commentTmpl"
         [(ngModel)]="comment"
         maxlength="150"
-        class="theme-input width-100 mt-4 comment-input"
+        class="theme-input width-100 comment-input"
         (blur)="onFocusOut()"
         autofocus
         #editIconEl
-        placeholder="Enter your comment...">
+        placeholder="">
       </textarea>
 
+      <i class="d-inline-block icon icon-comment icon-smallest"></i>
+      <i class="d-inline-block icon icon-close icon-smallest" (mousedown)="onFocusOut()"></i>
+    </div>
+
     <ng-template #commentTmpl>
-      <div class="d-flex w-100 comment-text-container align-items-center" (mousedown)="startEdit()">
-        <i class="d-inline-block icon icon-comment mr-4"></i>
-        <span class="comment-text">{{ comment }}</span>
+      <div class="d-flex w-100 comment-text-container align-items-center">
+        <div class="d-flex w-100 align-items-center" (mousedown)="startEdit()">
+          <i class="d-inline-block icon icon-comment icon-smallest"></i>
+          <span class="comment-text">{{ comment }}</span>
+        </div>
+
+        <a class="btn" (mousedown)="removeItemComment()" role="button">
+          <i class="d-inline-block icon icon-close icon-smallest"></i>
+        </a>
       </div>
     </ng-template>
   </div>
