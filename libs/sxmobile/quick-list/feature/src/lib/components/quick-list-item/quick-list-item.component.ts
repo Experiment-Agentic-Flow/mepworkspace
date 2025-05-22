@@ -156,6 +156,7 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
       this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
     } else {
       this.quickListFacade.updateCustomQuickListItemDescription(this.selectedProject?.id, this.productItem, this.description);
+      this.isEditingName = false; // Ensure input loses focus after entering a description
     }
   }
 
