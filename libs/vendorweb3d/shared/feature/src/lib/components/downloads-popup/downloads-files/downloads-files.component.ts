@@ -52,10 +52,6 @@ export class DownloadsFilesComponent implements OnChanges {
     arrowPosition: 'top',
   };
 
-  readonly fileTypeIconsMap = {
-    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
-    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
-  };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor(private toastControlService: ToastControlService) {}
