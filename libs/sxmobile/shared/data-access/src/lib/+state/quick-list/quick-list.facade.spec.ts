@@ -163,7 +163,6 @@ describe('ProjectsFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(
         QuickListActions.updateCustomQuickListItemDescription({
-        QuickListActions.updateCustomQuickListItemDescription({
           projectId: 'projectId',
           productItem: CUSTOM_ITEM,
           description: 'description',
