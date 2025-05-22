@@ -733,6 +733,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         column: 'id',
         summaryType: 'count'
       });
+      expect(mepGrid.isLoadPanelDisabled).toBeTruthy();
     });
 
     [
@@ -3991,11 +3992,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('deleteTakeoffInformation$', () => {  
+  describe('deleteTakeoffInformation$', () => {
     it('should call auditTrailRowUpdated when a typical is deleted successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      
+
       const deleteResult = { success: true, annotationGroupIdList: ['group1', 'group2'] };
       const auditTrailExpandedRowDetails = [
         {
@@ -4006,7 +4007,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-     
+
       takeoffOrchestratorFacade.deleteTakeoffInformation$ = of(deleteResult);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
@@ -4018,7 +4019,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should not call auditTrailRowUpdated when a typical delete fails', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      
+
       const deleteResult = { success: false, annotationGroupIdList: ['group1', 'group2'] };
       const auditTrailExpandedRowDetails = [
         {
@@ -4029,7 +4030,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-     
+
       takeoffOrchestratorFacade.deleteTakeoffInformation$ = of(deleteResult);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
@@ -4041,7 +4042,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should not call auditTrailRowUpdated when delete information is undefined', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      
+
       const deleteResult = undefined;
       const auditTrailExpandedRowDetails = [
         {
@@ -4052,7 +4053,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-     
+
       takeoffOrchestratorFacade.deleteTakeoffInformation$ = of(deleteResult);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
@@ -4064,7 +4065,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should not call auditTrailRowUpdated when a typical is deleted successfully but not in the list of expanded rows', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      
+
       const deleteResult = { success: true, annotationGroupIdList: ['group1', 'group2'] };
       const auditTrailExpandedRowDetails = [
         {
@@ -4075,7 +4076,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-     
+
       takeoffOrchestratorFacade.deleteTakeoffInformation$ = of(deleteResult);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
@@ -4086,11 +4087,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   });
 
-  describe('updateScaleInformation$', () => {  
+  describe('updateScaleInformation$', () => {
     it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      
+
       const updateResult = { success: true, drawingId: 'draw-1' };
       const auditTrailExpandedRowDetails = [
         {
@@ -4101,7 +4102,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-     
+
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
@@ -4113,7 +4114,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should not call auditTrailRowUpdated when an expanded rows associated drawings scale is not updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      
+
       const updateResult = { success: false, drawingId: 'draw-1' };
       const auditTrailExpandedRowDetails = [
         {
@@ -4124,7 +4125,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-     
+
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
@@ -4136,7 +4137,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should not call auditTrailRowUpdated when the result is undefined', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      
+
       const updateResult = undefined;
       const auditTrailExpandedRowDetails = [
         {
@@ -4147,7 +4148,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-     
+
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
@@ -4159,7 +4160,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should not call auditTrailRowUpdated when a drawing scale is update successfully but not in the list of expanded rows', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      
+
       const updateResult = { success: true, drawingId: 'draw-2' };
       const auditTrailExpandedRowDetails = [
         {
@@ -4170,7 +4171,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-     
+
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 

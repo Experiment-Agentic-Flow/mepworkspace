@@ -22,6 +22,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AutoRenameResultCellTemplateComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/auto-rename-cell-template/auto-rename-result-cell-template.component';
 import { AutoRenameResultEditCellTemplateComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/auto-rename-edit-cell-template/auto-rename-result-edit-cell-template.component';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @NgModule({
   imports: [
@@ -37,7 +38,8 @@ import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepSpinnerModule,
-    SharedEstimatingAutoRenameDataAccessModule
+    SharedEstimatingAutoRenameDataAccessModule,
+    DrawingFullNameCellTemplateComponent
   ],
   declarations: [
     AutoRenameDrawingsContainerComponent,

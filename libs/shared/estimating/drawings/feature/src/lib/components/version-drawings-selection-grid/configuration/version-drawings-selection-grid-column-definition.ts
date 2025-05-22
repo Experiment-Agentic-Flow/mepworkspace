@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 
@@ -14,6 +15,10 @@ export class VersionDrawingsSelectionGridColumnDefinition {
       width: '100%',
       allowSearch: true,
       allowFiltering: true,
+      customCellTemplate: {
+        templateName: 'drawingFullNameCellTemplate',
+        component: DrawingFullNameCellTemplateComponent,
+      },
     });
   }
 }
