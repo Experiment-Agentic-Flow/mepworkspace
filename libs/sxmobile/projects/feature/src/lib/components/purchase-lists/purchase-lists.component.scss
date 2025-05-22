@@ -1,21 +1,19 @@
-$project-details-xs-height: 203px;
-$project-details-md-height: 180px;
-$project-details-margin: 20px;
-$navbar-height: 56px;
+@import 'trimbleThemes/theme.scss';
 
-.breadcrumbs-container {
-  padding: 24px 24px 0;
-  background-color: #fff;
-}
-
-.project-details-container {
-  margin-bottom: $project-details-margin;
-}
+$project-height-normal: 238px;
+$project-height-narrow: 188px;
 
 .purchase-list-container {
-  padding: 0 24px 24px;
-  max-height: calc(100dvh - ($project-details-xs-height + $project-details-margin + $navbar-height + 2px));
+  padding: 0 24px;
   overflow-y: auto;
+
+  &.regular {
+    max-height: calc(100dvh - $project-height-normal);
+  }
+
+  &.narrower {
+    max-height: calc(100dvh - $project-height-narrow);
+  }
 }
 
 mep-purchase-list-item {
@@ -26,17 +24,18 @@ mep-purchase-list-item {
 }
 
 .list-title {
-  font-size: 20px;
-  font-weight: normal;
-  line-height: 30px;
+  font-size: 16px;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  margin-top: 16px;
 
   &:not(:first-child) {
-    margin-top: 24px;
+    margin-top: 18px;
   }
 }
 
 .no-data-text {
-  color: #6a6e79;
   margin-top: 65px;
 
   @media screen and (max-width: 767px) {
