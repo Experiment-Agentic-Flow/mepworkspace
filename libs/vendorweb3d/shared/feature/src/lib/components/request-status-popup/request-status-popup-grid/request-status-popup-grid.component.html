@@ -5,12 +5,13 @@
     </div>
     <div class="date-range-container">
       <dx-date-range-box
-        [multiView]="false"
+        #dateRangeBox
         class="date-range"
         startDateLabel="Start Date"
         endDateLabel="End Date"
         labelMode="floating"
-        showClearButton="true"
+        [multiView]="false"
+        [showClearButton]="true"
         (onValueChanged)="dateChanged($event)"
         >
       </dx-date-range-box>
@@ -29,7 +30,7 @@
     >
       <dxo-header-filter [visible]="true"></dxo-header-filter>
       <dxo-search-panel [visible]="true" placeholder="Search"></dxo-search-panel>
-      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="visibleCount >= 12 ? 'always' : 'never'">
+      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" >
       </dxo-scrolling>
       <dxi-column
         [allowEditing]="false"
@@ -81,11 +82,31 @@
         [allowSorting]="false"
         dataField="userEmail"
         dataType="string"
-        cssClass="truncate"
         caption="Requestor"
         alignment="left"
         [width]="155"
+        cellTemplate="userEmailTemplate"
       >
+      <div *dxTemplate="let mkc of 'userEmailTemplate'">
+          <div class="user-email-cell truncate" id="user-email-{{ mkc.data.id }}">
+            {{ mkc.data.userEmail }}
+          </div>
+          <dx-tooltip
+            target="#user-email-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 5',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+              {{ mkc.data.userEmail }}
+            </div>
+          </dx-tooltip>
+        </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
@@ -126,12 +147,32 @@
         [allowSorting]="false"
         dataField="description"
         dataType="string"
-        cssClass="truncate"
         caption="Description"
         alignment="left"
         [width]="200"
         [allowHeaderFiltering]="false"
+        cellTemplate="descriptionTemplate"
       >
+        <div *dxTemplate="let mkc of 'descriptionTemplate'">
+          <div class="description-cell truncate" id="description-{{ mkc.data.id }}">
+            {{ mkc.data.description }}
+          </div>
+          <dx-tooltip
+            target="#description-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '0 5',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+              {{ mkc.data.description }}
+            </div>
+          </dx-tooltip>
+        </div>
       </dxi-column>
     </dx-data-grid>
   </div>

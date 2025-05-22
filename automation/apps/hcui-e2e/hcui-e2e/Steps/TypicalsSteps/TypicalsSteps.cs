@@ -489,6 +489,21 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.CreateTypical(index3, typicalsDataList[25], wbsAreaTag);
     }
 
+    [Given("the estimator creates typical in graphical takeoff in split window")]
+    public void GivenTheEstimatorCreatesTypicalInGraphicalTakeoffInSplitWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> { 0,1 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[23], wbsAreaTag);
+    }
+
+
     [When(@"the estimator creates typical with multiple items and bends")]
     public void WhenTheEstimatorCreatesTypicalWithMultipleItemsAndBends()
     {
@@ -559,10 +574,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
       _waitHelper.PowerNap("large");
-     // _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-
       _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
       _auditTrailHelper.NavigateToAuditTrailAndWait();
       List<int> index1 = new List<int> { 0, 1 };
@@ -594,6 +607,14 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _projectHelper.DeleteAllProjects();
     }
+
+    [Then("edited typical details should be displayed in audit trail grid after editing typical in split window")]
+    public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailGridAfterEditingTypicalInSplitWindow()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[36], 0, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
+    }
+
 
     [Then("typical details should be updated in audit trail grid after adding items to existing typical in split window")]
     public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItemsToExistingTypicalInSplitWindow()
@@ -640,6 +661,15 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.EditTypical(1, index2, typicalsDataList[32], "Phase", wbsAreaTag);
       _typicalsHelper.EditTypical(2, index3, typicalsDataList[33], "Phase", wbsAreaTag);
     }
+
+    [When("the estimator edits typical in split window")]
+    public void WhenTheEstimatorEditsTypicalInSplitWindow()
+    {
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> {0, 1};
+      _typicalsHelper.EditTypical(0, index1, typicalsDataList[31], "Area", wbsAreaTag);
+    }
+
 
     [Then(@"edited typical details should be displayed in audit trail grid")]
     public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailGrid()

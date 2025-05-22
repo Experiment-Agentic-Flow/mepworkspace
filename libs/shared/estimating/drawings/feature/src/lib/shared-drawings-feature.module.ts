@@ -6,7 +6,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
+import { SharedDrawingsUiModule, DrawingFullNamePipe, DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -77,7 +77,6 @@ import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
 import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
-import { DrawingFullNamePipe } from './pipes/drawing-full-name.pipe';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
@@ -132,6 +131,8 @@ export const drawingRoutes: Route[] = [
     SharedMepLicenseDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
     ScaleSelectComponent,
+    DrawingFullNamePipe,
+    DrawingFullNameCellTemplateComponent,
   ],
   declarations: [
     AddDrawingsComponent,
@@ -164,7 +165,6 @@ export const drawingRoutes: Route[] = [
     ScaleSelectCellTemplateComponent,
     DrawingsConvertedProgressComponent,
     DrawingConversionSummaryComponent,
-    DrawingFullNamePipe,
   ],
   exports: [
     AddDrawingsComponent,
@@ -184,7 +184,6 @@ export const drawingRoutes: Route[] = [
     VersionDrawingsLinkedGridComponent,
     VersionDrawingsSelectionGridComponent,
     FoundScaleAiNotificationComponent,
-    DrawingFullNamePipe,
   ],
   providers: [
     {

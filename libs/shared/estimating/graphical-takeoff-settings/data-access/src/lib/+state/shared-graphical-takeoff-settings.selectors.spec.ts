@@ -64,6 +64,8 @@ describe('GraphicalTakeoffSettings Selectors', () => {
           outlineColor: defaultData.canvasSettings.outlineColor,
           strokeWidth: defaultData.canvasSettings.strokeWidth,
           polarSettings: defaultData.canvasSettings.polarSettings,
+          crossHairEnabled: defaultData.canvasSettings.crossHairEnabled,
+          polarModeEnabled: defaultData.canvasSettings.polarModeEnabled,
         },
         keyboardShortcuts: {
           ...defaultKeyboardShortcuts,
@@ -100,6 +102,8 @@ describe('GraphicalTakeoffSettings Selectors', () => {
           outlineColor: defaultData.canvasSettings.outlineColor,
           strokeWidth: defaultData.canvasSettings.strokeWidth,
           polarSettings: defaultData.canvasSettings.polarSettings,
+          crossHairEnabled: defaultData.canvasSettings.crossHairEnabled,
+          polarModeEnabled: defaultData.canvasSettings.polarModeEnabled,
         },
         keyboardShortcuts: {
           ...defaultKeyboardShortcuts,
