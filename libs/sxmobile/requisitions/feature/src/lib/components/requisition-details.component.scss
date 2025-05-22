@@ -42,6 +42,7 @@
   .requisition-name-info {
     display: flex;
     align-items: center;
+    justify-content: space-between;
 
     @media screen and (max-width: 767px) {
       align-items: start;
