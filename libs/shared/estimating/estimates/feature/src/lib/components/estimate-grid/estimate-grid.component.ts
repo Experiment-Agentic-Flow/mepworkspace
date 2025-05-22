@@ -42,13 +42,13 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   @Input() hideCreateEstimateButton = true;
   @Input() hideCopyEstimateButton = true;
   @Input() hideEditEstimateButton = true;
-  @Input() hideCopyEstimateTakeoffButton = true;
+  @Input() hideCopyEstimateWithTakeoffButton = true;
 
   @Output() rowDoubleClickEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
   @Output() createEstimateEvent: EventEmitter<void> = new EventEmitter();
   @Output() editEstimateEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
   @Output() copyEstimateEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
-  copyEstimateTakeoffEvent = output<Estimate>();
+  copyEstimateWithTakeoffEvent = output<Estimate>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -60,7 +60,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   readonly hideCreateEstimateButton$ = new BehaviorSubject(true);
   readonly hideCopyEstimateButton$ = new BehaviorSubject(true);
   readonly hideEditEstimateButton$ = new BehaviorSubject(true);
-  readonly hideCopyEstimateTakeoffButton$ = new BehaviorSubject(true);
+  readonly hideCopyEstimateWithTakeoffButton$ = new BehaviorSubject(true);
   private readonly selectedRowsBehavior = new BehaviorSubject<Estimate[]>([]);
   readonly unsubscribe$ = new Subject<void>();
   readonly isCopyButtonEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_CopyEstimateWithTakeoff);
@@ -104,8 +104,8 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
       this.hideEditEstimateButton$.next(Boolean(changes.hideEditEstimateButton.currentValue));
     }
 
-    if (changes.hideCopyEstimateTakeoffButton && this.isCopyButtonEnabled()) {
-      this.hideCopyEstimateTakeoffButton$.next(Boolean(changes.hideCopyEstimateTakeoffButton.currentValue));
+    if (changes.hideCopyEstimateWithTakeoffButton && this.isCopyButtonEnabled()) {
+      this.hideCopyEstimateWithTakeoffButton$.next(Boolean(changes.hideCopyEstimateWithTakeoffButton.currentValue));
     }
   }
 
@@ -119,13 +119,13 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
-        hideItem$: this.hideCopyEstimateTakeoffButton$,
+        hideItem$: this.hideCopyEstimateWithTakeoffButton$,
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
-        id: 'copyEstimateTakeoff',
+        id: 'copyEstimateWithTakeoff',
         tooltipText$: this.copyTooltip(),
         templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon',
         itemClicked: (action: MEPToolbarItem) => {
-          this.copyEstimateTakeoff();
+          this.copyEstimateWithTakeoff();
         },
       },
       {
@@ -199,8 +199,8 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
     this.copyEstimateEvent.next({ ...this.selectedRowsBehavior?.value[0] });
   }
 
-  private copyEstimateTakeoff() {
-    this.copyEstimateTakeoffEvent.emit({ ...this.selectedRowsBehavior?.value[0] });
+  private copyEstimateWithTakeoff() {
+    this.copyEstimateWithTakeoffEvent.emit({ ...this.selectedRowsBehavior?.value[0] });
   }
 
   private deleteEstimate(estimate: Estimate) {

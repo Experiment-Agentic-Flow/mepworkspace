@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import {
   CanvasSettings,
   defaultKeyboardShortcuts,
+  GraphicalTakeoffSettings,
+  PerformanceSettings,
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -21,7 +23,9 @@ describe('SharedGraphicalTakeoffSettingsFacade', () => {
 
   describe('graphicalTakeoffSettings$', () => {
     it('should select graphical takeoff settings', (done) => {
-      const settings = {
+      const settings: GraphicalTakeoffSettings = {
+        canvasSettings: {} as CanvasSettings,
+        performanceSettings: {} as PerformanceSettings,
         keyboardShortcuts: defaultKeyboardShortcuts,
       };
       const store = TestBed.inject(MockStore);

@@ -27,6 +27,9 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { Guid } from 'guid-typescript';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -44,6 +47,7 @@ export class TakeoffOrchestratorEffects {
     private annotationsFacade: AnnotationsFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private authenticateApi: AuthenticateApi,
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub
   ) {}
 
@@ -557,5 +561,35 @@ export class TakeoffOrchestratorEffects {
         return TakeoffOrchestratorActions.takeoffOrchestratorDisconnected();
       })
     )
+  );
+
+  createTakeoffHubConnection$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(DrawingsEvents.drawingsPageInitialized),
+        map((action) => {
+          this.takeoffOrchestratorApi.createTakeoffHubConnection(
+            action.estimateId,
+            this.authenticateApi.userId(),
+            Guid.create().toString(),
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  disconnectTakeoffHub$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(DrawingsEvents.drawingsPageDestroyed),
+        map((action) => {
+          this.takeoffOrchestratorApi.disconnectTakeoffHub(
+            action.estimateId,
+            this.authenticateApi.userId(),
+            this.takeoffOrchestratorApi.transactionIdSignal()
+          );
+        })
+      ),
+    { dispatch: false }
   );
 }

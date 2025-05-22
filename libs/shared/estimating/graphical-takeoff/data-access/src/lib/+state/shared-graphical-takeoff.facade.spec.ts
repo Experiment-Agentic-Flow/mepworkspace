@@ -869,17 +869,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('setPolarMode', () => {
-    it('should dispatch action to set polar mode', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.setPolarMode(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPolarMode({ isActive: true }));
-    });
-  });
-
   describe('toggleIsInitializedCanvasManager', () => {
     it('should dispatch action to toggle isInitializedCanvasManager', () => {
       const store = TestBed.inject(Store);
@@ -902,19 +891,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.toggleIsCanvasViewportSet(true);
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet: true })
-      );
-    });
-  });
-
-  describe('toggleIsCrossHairEnabled', () => {
-    it('should dispatch action to toggle isCrossHairEnabled', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.toggleIsCrossHairEnabled(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled: true })
       );
     });
   });

@@ -27,6 +27,8 @@ export const defaultData: GraphicalTakeoffSettings = {
     outlineColor: '#fbad26',
     strokeWidth: 3,
     maxZoomLevel: 5,
+    crossHairEnabled: false,
+    polarModeEnabled: false,
   },
   performanceSettings: defaultPerformanceData,
   keyboardShortcuts: null,

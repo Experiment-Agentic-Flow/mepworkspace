@@ -47,6 +47,8 @@ const getGraphicalTakeoffSettings = createSelector(
         outlineColor: userSettings.canvasSettings?.outlineColor ?? defaultData.canvasSettings.outlineColor,
         strokeWidth: userSettings.canvasSettings?.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
         polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
+        crossHairEnabled: userSettings.canvasSettings?.crossHairEnabled ?? defaultData.canvasSettings.crossHairEnabled,
+        polarModeEnabled: userSettings.canvasSettings?.polarModeEnabled ?? defaultData.canvasSettings.polarModeEnabled,
       },
       keyboardShortcuts,
       performanceSettings: {

@@ -1,10 +1,10 @@
 <div class="audit-trail-grid-container mep-grid mep-grid-compact action-items"
   *transloco="let t; read: 'estimateTakeoffFeature'" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="large"
   mepSpinnerPosition="centre">
-  <mep-grid id="auditTrailGrid" [gridOptions]="gridOptions">
+  <mep-grid id="auditTrailGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true">
     <div *mepTemplate="let itemData of 'expandedRowTemplate'">
       <mep-takeoff-audit-trail-master-detail-factory
-        [rowData]="itemData"     
+        [rowData]="itemData"
       >
       </mep-takeoff-audit-trail-master-detail-factory>
     </div>

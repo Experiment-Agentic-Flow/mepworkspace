@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -14,7 +13,6 @@ import {
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 
@@ -29,7 +27,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
-  canvasSettings = toSignal(this.canvasSettings$);
 
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableTrimbleConnectProjects$ = of(false);
@@ -73,8 +70,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    private stylesFacade: StylesFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private stylesFacade: StylesFacade
   ) {
     super();
   }

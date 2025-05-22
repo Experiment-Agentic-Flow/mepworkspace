@@ -2,7 +2,7 @@
 
 :host {
   .quick-list-page-container {
-    padding: 24px 32px;
+    padding: 8px 16px;
     position: relative;
 
     .close-btn {
@@ -16,14 +16,66 @@
         outline: none;
       }
     }
+
+    .requisition-name-container {
+      .d-flex {
+        width: 90%;
+
+        h5.requisition-name-title {
+          font-size: $font-size-10;
+          color: $col_neutral_gray_6;
+          font-weight: $font-weight-bold;
+          line-height: 15px;
+        }
+
+        span.requisition-name-title {
+          color: $col_trimble_brand_neutral_gray;
+        }
+      }
+
+      .icon-pencil-outline {
+        width: 20px !important;
+        height: 20px !important;
+      }
+    }
   }
 
-  .page-title {
-    line-height: 38px;
-    margin-bottom: 16px;
-    font-size: 24px;
-    font-weight: $font-weight-regular;
-    color: $col_trimble_brand_neutral_gray;
+  .quick-list-subheader-container {
+    padding: 16px;
+    background: $col_neutral_white;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    border-bottom: 1px solid #B7B9C3;
+
+    .info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .icon {
+        cursor: pointer;
+        display: block;
+        width: 24px;
+        height: 24px;
+        background-size: auto;
+      }
+
+      .info-name {
+        font-size: $font-size-14;
+        font-weight: $font-weight-bold;
+        color: $col_trimble_brand_neutral_gray;
+        line-height: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        @media screen and (min-width: 767px) {
+          margin: 0 auto;
+          text-align: center;
+        }
+      }
+    }
   }
 
   mep-quick-list-item {
@@ -33,50 +85,37 @@
     }
   }
 
-  .quick-list-comment {
+  .quick-list-comment,
+  .delivery-details-container,
+  .delivery-date-container {
     background-color: $col_white;
     padding: 16px;
-    margin-bottom: 230px;
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
 
-    @media screen and (max-width: 767px) {
-      margin-bottom: 320px;
-    }
+  .quick-list-wrapper {
+    margin-bottom: 140px;
   }
 
   .quick-list-footer {
-    padding: 16px 24px 48px;
+    border-top: 1px solid #E0E1E9;
+    padding: 12px 16px;
     background-color: $col_white;
     position: fixed;
-    min-height: 100px;
-    bottom: 0;
+    bottom: 64px;
     left: 0;
     right: 0;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-
-    .delivery-details-container,
-    .delivery-date-container {
-      @include fx-flex-width(48%);
-
-      @media screen and (max-width: 767px) {
-        @include fx-flex-width(100%);
-      }
-    }
-
-    .delivery-date-container {
-      @media screen and (max-width: 767px) {
-        margin-top: 16px;
-      }
-
-      @media screen and (min-width: 768px) {
-        margin-left: 16px;
-      }
-    }
+    flex-grow: 1;
 
     .submit-container {
       @include fx-flex-width(100%);
-      margin-top: 16px;
+      margin: 0 !important;
+    }
+
+    #nextButton,
+    #submitRequestButton {
+      font-size: $font-size-16;
     }
   }
 
@@ -91,10 +130,13 @@
     padding: 12px;
     border-radius: 4px;
     resize: none;
+    width: 100% !important;
   }
 
   .theme-button-primary {
-    min-height: 48px;
+    height: 48px;
+    border-radius: 4px;
+    padding: 0;
   }
 
   ng-select {
@@ -117,31 +159,49 @@
     .icon-quick-list {
       background-size: contain;
       opacity: 0.7;
+      width: 40px !important;
+      height: 40px !important;
     }
 
     .quick-list-empty-container-title {
-      font-size: $font-size-14;
+      font-size: $font-size-12;
       color: $col_neutral_gray_6;
-      font-weight: $font-weight-regular;
-      line-height: 21px;
+      font-weight: $font-weight-bold;
+      line-height: 18px;
       text-align: center;
       max-width: 60%;
-      margin-top: 10px;
-      margin-bottom: 32px;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+
+    .quick-list-empty-container-info {
+      font-size: $font-size-12;
+      color: $col_neutral_gray_6;
+      font-weight: $font-weight-regular;
+      line-height: 18px;
+      text-align: center;
+      max-width: 60%;
+      display: flex;
+      flex-flow: column;
+
+      span:nth-child(2) {
+        margin: 10px 0;
+      }
     }
   }
 
   .add-custom-item-container {
     display: flex;
-    padding: 20px;
+    padding: 10px;
     background-color: $col_white;
     margin-top: 10px;
     border-radius: 8px;
   }
 
   .theme-button-ghost {
-    font-size: $font-size-16;
-    font-weight: $font-weight-semi-bold;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    line-height: 20px;
 
     &:hover,
     &:active,
@@ -151,22 +211,19 @@
     }
   }
 
-  #goToProjectBtn {
-    min-width: 312px;
-    margin-top: 0;
-
-    + p {
-      margin-top: 24px;
-      margin-bottom: 24px;
-      line-height: 21px;
-      color: $col_gray_6;
-    }
+  #addCustomItem {
+    min-width: 162px;
+    margin-top: 0 !important;
   }
 
-  #submitRequestButton,
+  #goToProjectBtn {
+    margin-top: 10px;
+  }
+
   #addCustomItem,
   #goToProjectBtn {
-    font-size: $font-size-16;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
   }
 
   .requisition-name {

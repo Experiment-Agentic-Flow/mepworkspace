@@ -10,7 +10,6 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   standalone: false,
 })
 export class PolarSettingsComponent implements OnChanges {
-  isPolarCountEnabled: boolean;
   polarSettingsForm: FormGroup;
   polarOptions: { value: number; label: string }[] = [
     { value: 7.5, label: '7.5° (0, 7.5, 15, 22.5, 30, 37.5, 45, 52.5, 60, 67.5, 75, 82.5, 90)' },
@@ -39,22 +38,20 @@ export class PolarSettingsComponent implements OnChanges {
   }
 
   createPolarSettingsForm() {
-    this.isPolarCountEnabled = this.polarSettingsViewModel.polarCountEnabled;
     this.polarSettingsForm = this.formBuilder.group({
-      polarCountEnabled: [!this.polarSettingsViewModel.polarCountEnabled ? true : false],
+      polarCountEnabled: [!this.polarSettingsViewModel.polarCountEnabled],
       angleInterval: [this.polarSettingsViewModel.angleInterval],
     });
     this.polarFormValuesChanges();
   }
 
-  onCheckboxChange(e) {
-    this.isPolarCountEnabled = e.target.checked ? false : true;
-  }
-
   polarFormValuesChanges() {
     this.polarSettingsForm.valueChanges.pipe(distinctUntilChanged(), debounceTime(500)).subscribe((data) => {
-      this.polarSettingsForm.value.polarCountEnabled = this.isPolarCountEnabled;
-      this.polarSettingsChanged.emit({ value: { polarSettings: this.polarSettingsForm.value } });
+      const polarSettings: PolarSettings = {
+        polarCountEnabled: !data.polarCountEnabled,
+        angleInterval: data.angleInterval,
+      };
+      this.polarSettingsChanged.emit({ value: { polarSettings } });
     });
   }
 }

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DefineTakeoffItemsComponent } from './define-takeoff-items.component';
 import { of } from 'rxjs';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, Model3D, ProductPsetProperties } from '@hcworkspace/livecount/models/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('DefineTakeoffItemsComponent', () => {
@@ -30,14 +30,109 @@ describe('DefineTakeoffItemsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize models$ and set selectedModelName on ngOnInit', (done) => {
-    mockModelsFacade.models$ = of([{ name: 'Model1' } as Model3D, { name: 'Model2' } as Model3D]);
+  it('should initialize models$ and set selectedModelInfo on ngOnInit', (done) => {
+    mockModelsFacade.models$ = of([{ name: 'Model1', id: '12345' } as Model3D, { name: 'Model2', id: '67890' } as Model3D]);
 
     component.ngOnInit();
     mockModelsFacade.models$.subscribe((models) => {
       expect(models.length).toBe(2);
-      expect(component.selectedModelName).toBe('Model1');
+      expect(component.selectedModelInfo.name).toBe('Model1');
+      expect(component.selectedModelInfo.id).toBe('12345');
       done();
+    });
+  });
+
+  describe('initializeSelectedProperties', () => {
+      it('should populate SelectedProperties from active properties list', () => {
+        // Arrange
+        const mockResponse = [{
+            jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
+            activeProperties: [{
+              pSetName: 'Product',
+              propertyName: 'Product Name',
+              propertyType: 5,
+              id: 'Product Name,Product',
+            }],
+          }];
+        component.activePropertiesList = mockResponse;
+
+        const expectedSelectedProperties = [
+          `${ProductPsetProperties.ProductName},${AdditionalPsets.Product}`,
+        ];
+
+        // Act
+        component['initializeSelectedProperties']();
+
+        // Assert
+        expect(component.selectedProperties).toEqual(expectedSelectedProperties);
+      });
+
+      it('should not modify properties if activePropertiesList is empty', () => {
+        // Arrange
+        component.activePropertiesList = [];
+
+        // Act
+        component['initializeSelectedProperties']();
+
+        // Assert
+        expect(component.selectedProperties).toEqual([]);
+      });
+
+      it('should handle undefined activePropertiesList', () => {
+        // Arrange
+        component.activePropertiesList = undefined;
+
+        // Act
+        component['initializeSelectedProperties']();
+
+        // Assert
+        expect(component.selectedProperties).toEqual([]);
+      });
+  });
+
+  describe('getActiveProperties', () => {
+    it('should return the active properties for the selected model', () => {
+      const mockResponse = [
+        {
+          jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
+          activeProperties: [{
+              pSetName: 'Product',
+              propertyName: 'Product Name',
+              propertyType: 5,
+              id: 'Product Name,Product',
+            }],
+        },
+        {
+          jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128c',
+          activeProperties: [{
+              pSetName: 'Product',
+              propertyName: 'Product Description',
+              propertyType: 5,
+              id: 'Product Description,Product',
+            }],
+        },
+      ];
+      component.selectedModelInfo = { id: 'e5309a46-9ce4-a645-31f5-d77ae8be128b', name: 'Model1' };
+      component.activePropertiesList = mockResponse;
+
+      const result = component.getActiveProperties();
+
+      expect(result).toEqual(mockResponse[0]);
+    });
+
+    it('should return null if no matching model is found', () => {
+      const mockResponse = [
+        {
+          jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
+          activeProperties: [],
+        },
+      ];
+      component.activePropertiesList = mockResponse;
+      component.selectedModelInfo = { id: 'non-existent-id', name: 'Model1' };
+
+      const result = component.getActiveProperties();
+
+      expect(result).toBeNull();
     });
   });
 
@@ -51,26 +146,22 @@ describe('DefineTakeoffItemsComponent', () => {
     expect(component.showDefineTakeoffItemsModal).toBe(false);
   });
 
-  it('should set selectedModelName to the 0th model name if models length is > 0', (done) => {
+  it('should set selectedModel to the 0th model name if models length is > 0', (done) => {
     mockModelsFacade.models$ = of([
-      { name: 'Element test 1.ifc' } as Model3D,
-      { name: 'Tekla One Slab.ifc' } as Model3D,
+      { name: 'Element test 1.ifc', id: '12345' } as Model3D,
+      { name: 'Tekla One Slab.ifc', id: '67890' } as Model3D,
     ]);
 
     component.ngOnInit();
     mockModelsFacade.models$.subscribe((models) => {
       if (models.length > 0) {
-        expect(component.selectedModelName).toBe(models[0].name);
-        expect(component.selectedModelName).toBe('Element test 1.ifc');
+        expect(component.selectedModelInfo.name).toBe(models[0].name);
+        expect(component.selectedModelInfo.name).toBe('Element test 1.ifc');
+        expect(component.selectedModelInfo.id).toBe(models[0].id);
+        expect(component.selectedModelInfo.id).toBe('12345');
       }
       done();
     });
-  });
-
-  it('should update selectedModelName when onModelSelect is called', () => {
-    const model = { name: 'Test Model.ifc' } as Model3D;
-    component.onModelSelect(model);
-    expect(component.selectedModelName).toBe('Test Model.ifc');
   });
 
   it('should clean up subscriptions on ngOnDestroy', () => {

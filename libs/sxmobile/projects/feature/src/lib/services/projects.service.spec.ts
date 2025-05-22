@@ -11,7 +11,6 @@ describe('ProjectsService', () => {
   const projectsFacadeStub = {
     allUserProjects$: EMPTY,
     loadProjects() {},
-    refreshProjects() {},
   };
 
   const mockProject1 = {
@@ -209,4 +208,13 @@ describe('ProjectsService', () => {
     expect(sxmobileProjectsFacade.loadPurchaseLists).toHaveBeenCalled();
     expect(sxmobileProjectsFacade.refreshPurchaseLists).toHaveBeenCalled();
   }));
+
+  it('should call getProjectById', () => {
+    const service: ProjectsService = TestBed.inject(ProjectsService);
+    const sxmobileProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const getProjectByIdSpy = jest.spyOn(sxmobileProjectsFacade, 'getProjectById');
+    const testId = 'testId';
+    service.getProjectById(testId);
+    expect(getProjectByIdSpy).toHaveBeenCalledWith(testId);
+  });
 });
