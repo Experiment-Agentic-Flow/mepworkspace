@@ -401,7 +401,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
         ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
-        : drawing.name;
+        : drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
   }
 
   countFilterExpression(filterValue, selectedFilterOperation) {
