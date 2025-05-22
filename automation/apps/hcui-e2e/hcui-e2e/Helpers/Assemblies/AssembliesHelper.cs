@@ -52,10 +52,10 @@ namespace hcui_e2e.Helpers.Assemblies
       _assembliesPage.ClickCreateAssembly();
     }
 
-    public void AddFolder(string folderName, Common.ToastMessage toastMessage = null, bool necessaryForTwoFoldersCreated = true)
+    public void AddFolder(string folderName, Common.ToastMessage toastMessage = null, bool ensureInitialState = true)
     {
-        if (necessaryForTwoFoldersCreated)
-        {
+        if (ensureInitialState)
+      {
           _spinner.WaitForTinyBlueSpinnerToBeInvisible();
           _assembliesPage.WaitUntilNoDataMessageIsVisible();
           _assembliesPage.WaitUntilCreateInitialListCardIsVisible();
