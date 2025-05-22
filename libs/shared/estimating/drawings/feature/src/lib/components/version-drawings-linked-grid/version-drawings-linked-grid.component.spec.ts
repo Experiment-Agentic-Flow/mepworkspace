@@ -35,7 +35,7 @@ describe('VersionDrawingsLinkedGridComponent', () => {
           scrolling: {},
           selection: {},
           columns: [{}],
-          toolbarOptions: { visible: true, items: [] },
+          toolbarOptions: { visible: false, items: [] },
           filterRow: { visible: true },
         };
       },
