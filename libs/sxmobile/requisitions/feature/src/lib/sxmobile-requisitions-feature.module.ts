@@ -9,6 +9,7 @@ import { RequisitionsComponent } from './containers/requisitions/requisitions.co
 import { RequisitionDetailsComponent } from './components/requisition-details.component';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 
 export const requisitionsRoutes: Route[] = [
   {
@@ -20,7 +21,11 @@ export const requisitionsRoutes: Route[] = [
     path: 'requisitions/:requisitionId',
     canActivate: [canActivateWithValidAuthentication],
     component: RequisitionDetailsComponent,
-    data: {
+     data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true
+      } as TopBarElements,
       headerDropdown: true,
       search: true,
       keepSearchValue: true,
