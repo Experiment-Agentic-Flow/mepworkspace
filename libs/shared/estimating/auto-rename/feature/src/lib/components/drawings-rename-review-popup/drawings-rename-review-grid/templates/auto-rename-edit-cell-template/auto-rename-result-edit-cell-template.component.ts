@@ -40,7 +40,8 @@ export class AutoRenameResultEditCellTemplateComponent extends BaseCellTemplateC
 
   onSaveButtonClicked(cell: any) {
     const drawingNameControl = this.renameDrawingForm.get('drawingName');
-    const currentEditedCell = cell;
+    const numberTextControl = this.renameDrawingForm.get('numberText');
+    const currentEditedRow = cell;
     if (drawingNameControl.valid) {
       this.extensionMethods
         .checkIfNameIsUnique(drawingNameControl)
@@ -50,8 +51,8 @@ export class AutoRenameResultEditCellTemplateComponent extends BaseCellTemplateC
             drawingNameControl.setErrors(result);
           } else {
             drawingNameControl.setErrors(null);
-            this.extensionMethods.saveNewDrawingName(currentEditedCell, drawingNameControl.value);
-            currentEditedCell.component.closeEditCell();
+            this.extensionMethods.saveNewDrawingNameAndNumber(currentEditedRow, drawingNameControl.value, numberTextControl.value);
+            currentEditedRow.component.closeEditCell();
           }
         });
     }
