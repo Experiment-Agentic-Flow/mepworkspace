@@ -81,7 +81,7 @@ namespace MEP.automation.core
                 "--disable-background-networking",
                 "--disable-software-rasterizer",
                 "--enable-logging",
-                "--v=1",
+                "--v=3",// Increase this number for even more verbose logs
                 "--log-level=0"
             );
             options.BinaryLocation = "/opt/chrome/chrome";
