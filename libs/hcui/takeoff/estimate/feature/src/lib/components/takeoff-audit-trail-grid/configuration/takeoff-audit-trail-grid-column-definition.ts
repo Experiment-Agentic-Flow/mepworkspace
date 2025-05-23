@@ -25,6 +25,7 @@ import { CountLengthCellTemplateComponent } from '../../templates/count-length-c
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -111,7 +112,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
         lookup: {
           dataSource: this.drawings,
           valueExpr: 'id',
-          displayExpr: 'name',
+          displayExpr: function(item) {
+              return item.numberText ? `${item.numberText} - ${item.name}` : item.name;
+          }
         },
       });
     })();
