@@ -25,6 +25,9 @@ export class AutoRenameResultEditCellTemplateComponent extends BaseCellTemplateC
 
   ngOnInit(): void {
     this.renameDrawingForm = this.formBuilder.group({
+      numberText: [
+        '',
+      ],
       drawingName: [
         '',
         {
