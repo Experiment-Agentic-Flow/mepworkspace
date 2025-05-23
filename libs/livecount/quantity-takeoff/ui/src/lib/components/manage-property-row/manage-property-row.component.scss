@@ -139,7 +139,7 @@
 }
 
 .checkbox-container {
-  opacity: 0;
+  opacity: 1 !important;
   transition: opacity 0.2s ease-in-out;
   display: flex;
   align-items: center;
@@ -166,4 +166,8 @@
   color: gray;
   margin-top: 2px;
   display: block;
+}
+
+.hidden-property {
+  color: gray !important;
 }
