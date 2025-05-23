@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -25,7 +24,6 @@ import { CountLengthCellTemplateComponent } from '../../templates/count-length-c
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
