@@ -4,11 +4,11 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-
   height: 24px;
   width: 24px;
-  padding: 0px;
+  padding: 0;
   border-radius: 4px;
+
   i {
     font-size: 24px;
   }
@@ -30,12 +30,34 @@ button {
 }
 
 .rename-drawing-form {
-  margin: 10px 0 10px 0;
-  max-width: 200px;
+  margin: 10px 0;
+  display: flex;
+  flex-grow: 1;
+}
+
+.input-fields-container,
+.edit-fields-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+input#numberText {
+  width: 80px;
+  margin-right: 8px;
+}
+
+input#drawingName {
+  flex-grow: 1;
+  padding-right: 0 !important;
+  margin-right: 8px;
 }
 
 #buttonSection {
   display: flex;
+  align-items: center;
+  margin-left: 0;
 
   #saveButton {
     margin-right: 10px;
