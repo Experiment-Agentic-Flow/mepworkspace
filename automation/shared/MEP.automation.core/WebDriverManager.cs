@@ -4,6 +4,7 @@ using OpenQA.Selenium.Chrome;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using TechTalk.SpecFlow.Infrastructure;
 
 namespace MEP.automation.core
@@ -54,61 +55,66 @@ namespace MEP.automation.core
 
       if (!WebDriversCache.ContainsKey(featureDriverKey))
       {
-        bool cicd;
-        bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
-        ChromeDriver webDriver;
-        // if cicd variable is true set the chrome options for running inside a docker container
-        if (cicd)
+        ChromeDriver webDriver = null;
+        try
         {
-          ChromeOptions options = new ChromeOptions();
+          bool cicd;
+          bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
 
-          options.AddArguments(
-            "--headless=new",
-             "--lang=en-US",// to set the region to US for ci-cd
-            "--no-sandbox",
-            "--whitelisted-ips",
-            "--disable-extensions",
-            "--disable-infobars",
-            "--disable-dev-shm-usage",
-            "--disable-browser-side-navigation",
-            "--disable-gpu",
-            "--disable-setuid-sandbox",
-            "--ignore-certificate-errors",
-            "--remote-debugging-port=9222",
-            "--disable-crash-reporter",
-            "--disable-background-networking",
-            "--disable-software-rasterizer",
-            "--enable-logging",
-            "--v=1",
-            "--log-level=0"
+          if (cicd)
+          {
+            ChromeOptions options = new ChromeOptions();
+            options.AddArguments(
+                "--headless=new",
+                "--lang=en-US",
+                "--no-sandbox",
+                "--whitelisted-ips",
+                "--disable-extensions",
+                "--disable-infobars",
+                "--disable-dev-shm-usage",
+                "--disable-browser-side-navigation",
+                "--disable-gpu",
+                "--disable-setuid-sandbox",
+                "--ignore-certificate-errors",
+                "--remote-debugging-port=9222",
+                "--disable-crash-reporter",
+                "--disable-background-networking",
+                "--disable-software-rasterizer",
+                "--enable-logging",
+                "--v=1",
+                "--log-level=0"
             );
+            options.BinaryLocation = "/opt/chrome/chrome";
+            string driverPath = "/opt/selenium";
+            string driverExecutableFileName = "chromedriver";
+            ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
-          options.BinaryLocation = "/opt/chrome/chrome";
+            webDriver = new ChromeDriver(service, options);
+          }
+          else
+          {
+            ChromeOptions co = new ChromeOptions();
+            co.AddArguments("--lang=en-US");
+            webDriver = new ChromeDriver(co);
+          }
 
-          string driverPath = "/opt/selenium";
-          string driverExecutableFileName = "chromedriver";
-          ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
+          chromeDriver = webDriver;
+          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
 
-          webDriver = new ChromeDriver(service, options);
+          // Set a page load timeout to avoid indefinite hangs
+          webDriver.Manage().Timeouts().PageLoad = TimeSpan.FromSeconds(60);
+
+          WebDriversCache.TryAdd(featureDriverKey, webDriver);
+
+          webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
         }
-        else
+        catch (Exception ex)
         {
-          ChromeOptions co = new ChromeOptions();
-
-          co.AddArguments(
-            "--lang=en-US" // to set the region to US region for dev/stg run
-          );
-          webDriver = new ChromeDriver(co);
+          _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Failed to start WebDriver for key '{featureDriverKey}': {ex}");
+          try { webDriver?.Quit(); } catch { }
+          try { webDriver?.Dispose(); } catch { }
+          throw;
         }
-
-        // setting this to a private gloabl variable to be used outside this method to log API calls
-        chromeDriver = webDriver;
-
-        webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
-
-        WebDriversCache.TryAdd(featureDriverKey, webDriver);
-
-        webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
       }
 
       ActiveDriverKey = featureDriverKey;
@@ -143,16 +149,34 @@ namespace MEP.automation.core
 
     public void ReleaseWebDrivers()
     {
-      foreach (var key in WebDriversCache.Keys)
+      // Snapshot keys to avoid issues with concurrent modification
+      var driverKeys = WebDriversCache.Keys.ToList();
+      foreach (var key in driverKeys)
       {
         if (WebDriversCache.Remove(key, out IWebDriver webDriver))
         {
-          webDriver.Quit();
-          webDriver.Dispose();
+          try
+          {
+            webDriver.Quit();
+          }
+          catch (Exception ex)
+          {
+            _specFlowOutputHelper?.WriteLine($"Exception during WebDriver.Quit() for key '{key}': {ex.Message}");
+          }
+          try
+          {
+            webDriver.Dispose();
+          }
+          catch (Exception ex)
+          {
+            _specFlowOutputHelper?.WriteLine($"Exception during WebDriver.Dispose() for key '{key}': {ex.Message}");
+          }
         }
       }
 
-      foreach (var key in WebDriverLoginStatus.Keys)
+      // Snapshot keys for login status as well
+      var loginKeys = WebDriverLoginStatus.Keys.ToList();
+      foreach (var key in loginKeys)
       {
         bool isLoggedIn;
         WebDriverLoginStatus.Remove(key, out isLoggedIn);
