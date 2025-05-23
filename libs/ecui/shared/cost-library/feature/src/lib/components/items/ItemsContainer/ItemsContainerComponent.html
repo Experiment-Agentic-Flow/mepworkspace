@@ -182,26 +182,26 @@
                         
                                 <div *cdkVirtualFor="let itemRow of itemRows; let rowIndex = index" 
                                     [id]="'item-row:' + itemRow.id" 
-                                    [data-testid]="'item-row:' + rowIndex" 
+                                    data-testid="item-row" 
                                     [ngClass]="{ focused: itemRow.focused }" 
                                     class="row item-row centerVertical">
                                     <div class="col w-100" style="height: 56px;" (click)="onItemRowClicked(itemRow)" (focus)="itemSetFocus(itemRow)" (focusout)="itemRemoveFocus(itemRow)"
                                         click-on-enter-or-space tabindex="0">
                                         <div class="row">
-                                            <div [data-testid]="'item-row-cell:' + rowIndex + ':icons'" style="text-align: center; font-size: 16px;" class="col-2 centerVertical " [title]="costTypesText(itemRow)" (click)="onItemRowClicked(itemRow)">
+                                            <div data-testid="item-row-cell:icons" style="text-align: center; font-size: 16px;" class="col-2 centerVertical " [title]="costTypesText(itemRow)" (click)="onItemRowClicked(itemRow)">
                                                 <ng-container *ngFor="let icon of costTypesIcons(itemRow)">
                                                     <i *ngIf="icon !== ''" class="ticons ticons-{{ icon }}" style="width: 16px; font-size: 16px; color:#363545;"></i>
                                                     <i *ngIf="icon === ''" class="ticons ticons-image" style="width: 16px; font-size: 16px; color:#363545; opacity: 0"></i>
                                                     <!-- <span *ngIf="icon === ''" style="width: 20px;">&nbsp;</span> -->
                                                 </ng-container>            
                                             </div>
-                                            <div [data-testid]="'item-row-cell:' + rowIndex + ':code'" class="col-2 useEllipses item-row-cell" [title]="itemRow.code" style="width: 'calc(100vw / 4)';" (click)="onItemRowClicked(itemRow)">
+                                            <div data-testid="item-row-cell:code'" class="col-2 useEllipses item-row-cell" [title]="itemRow.code" style="width: 'calc(100vw / 4)';" (click)="onItemRowClicked(itemRow)">
                                                 {{itemRow.code}}
                                             </div>
-                                            <div [data-testid]="'item-row-cell:' + rowIndex + ':description'" class="col-6 useEllipses item-row-cell" [title]="itemRow.description" (click)="onItemRowClicked(itemRow)">
+                                            <div data-testid="item-row-cell:description" class="col-6 useEllipses item-row-cell" [title]="itemRow.description" (click)="onItemRowClicked(itemRow)">
                                                 {{itemRow.description}}
                                             </div>
-                                            <div [data-testid]="'item-row-cell:' + rowIndex + ':takeoffUnit'" class="col-1 item-row-cell useEllipses" [title]="itemRow.takeoffUnit" (click)="onItemRowClicked(itemRow)">
+                                            <div data-testid="item-row-cell:takeoffUnit'" class="col-1 item-row-cell useEllipses" [title]="itemRow.takeoffUnit" (click)="onItemRowClicked(itemRow)">
                                                 {{ itemRow.takeoffUnit}}
                                             </div>
                                         </div>
