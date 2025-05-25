@@ -37,6 +37,9 @@ describe('TakeoffOrchestratorEffects', () => {
       createLineItemsAnotations() {
         return EMPTY;
       },
+      createAssemblyLineItemAnnotation() {
+        return EMPTY;
+      },
     });
 
     const annotationsFacadeStub = MockService(AnnotationsFacade, {
@@ -854,6 +857,67 @@ describe('TakeoffOrchestratorEffects', () => {
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.createLineItemsAnnotations$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.takeoffError({
+            takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage },
+          }),
+        })
+      );
+    });
+  });
+
+  describe('createAssemblyLineItemAnnotation$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using createAssemblyLineItemAnnotation() method', () => {
+      const lineItem = { id: '1' } as EstimateLineItem;
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
+          lineItem: lineItem,
+          annotationGroup: annotation as AnnotationGroup,
+        }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'createAssemblyLineItemAnnotation')
+        .mockReturnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.createAssemblyLineItemAnnotation$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createAssemblyLineItemAnnotation()', () => {
+      const lineItem = { id: '1' } as EstimateLineItem;
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
+          lineItem: lineItem,
+          annotationGroup: annotation as AnnotationGroup,
+        }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      const errorMessage = <any>{ message: 'Server error' };
+      jest
+        .spyOn(takeoffOrchestratorService, 'createAssemblyLineItemAnnotation')
+        .mockReturnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.createAssemblyLineItemAnnotation$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.takeoffError({
             takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage },
