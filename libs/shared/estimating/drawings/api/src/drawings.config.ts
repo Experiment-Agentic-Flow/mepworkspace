@@ -2,7 +2,7 @@ import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export interface DrawingsConfig {
-  handleScaleChange?: (newScale: Scale, drawingId: string, scaleMultiplier: number) => void;
+  handleScaleChange?: (newScale: Scale, drawingId: string, estimateId: string, scaleMultiplier: number) => void;
 }
 
 const DRAWINGS_CONFIG = new InjectionToken<DrawingsConfig>('DRAWINGS_CONFIG');

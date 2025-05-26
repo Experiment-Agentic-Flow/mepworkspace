@@ -777,7 +777,7 @@ export class DrawingsEffects implements OnInitEffects {
             return;
           }
           if (this.drawingsConfigService.handleScaleChange) {
-            this.drawingsConfigService.handleScaleChange(newScale, drawing.id, scaleMultiplier);
+            this.drawingsConfigService.handleScaleChange(newScale, drawing.id, drawing.estimateId, scaleMultiplier);
             return;
           }
           this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
