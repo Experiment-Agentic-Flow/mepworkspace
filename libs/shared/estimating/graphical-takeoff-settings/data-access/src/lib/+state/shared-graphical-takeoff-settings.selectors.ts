@@ -9,12 +9,7 @@ import { createSelector } from '@ngrx/store';
 
 const getGraphicalTakeoffSettings = createSelector(
   userSettingsQuery.getUserSettings,
-  userSettingsQuery.getIsUserSettingsLoaded,
-  (userSettings, userSettingsLoaded): GraphicalTakeoffSettings => {
-    if (!userSettingsLoaded) {
-      return undefined;
-    }
-
+  (userSettings): GraphicalTakeoffSettings => {
     if (!userSettings) {
       return { ...defaultData, keyboardShortcuts: defaultKeyboardShortcuts };
     }

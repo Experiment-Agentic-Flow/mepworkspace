@@ -27,14 +27,6 @@ describe('GraphicalTakeoffSettings Selectors', () => {
   });
 
   describe('getGraphicalTakeoffSettings', () => {
-    it('should return undefined if user settings are not loaded', () => {
-      storeState[USER_SETTINGS_FEATURE_KEY].isUserSettingsLoaded = false;
-
-      const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
-
-      expect(result).toBeUndefined();
-    });
-
     it('should return default settings if userSettings is null', () => {
       storeState[USER_SETTINGS_FEATURE_KEY].settings = null;
 
