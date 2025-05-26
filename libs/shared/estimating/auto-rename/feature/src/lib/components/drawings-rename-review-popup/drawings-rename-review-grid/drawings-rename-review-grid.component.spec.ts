@@ -7,9 +7,9 @@ import { EMPTY, of, throwError } from 'rxjs';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
 import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('DrawingsRenameReviewGridComponent', () => {
   beforeEach(async () => {
@@ -763,9 +763,9 @@ describe('DrawingsRenameReviewGridComponent', () => {
     });
 
     describe('Save Drawing Name', () => {
-      it('should dispatch an event when new drawing name is saved', () => {
+      it('should dispatch an event and update both drawing name and number text when saved', () => {
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
-        jest.spyOn(drawingsRenameReviewPopupFacade, 'drawingNameOverwritten');
+        jest.spyOn(drawingsRenameReviewPopupFacade, 'drawingNameAndNumberOverwritten');
         const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
         const component = fixture.componentInstance;
         component.mepGrid = <any>{
@@ -775,7 +775,6 @@ describe('DrawingsRenameReviewGridComponent', () => {
             },
           },
         };
-
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -789,16 +788,22 @@ describe('DrawingsRenameReviewGridComponent', () => {
         };
         mepGrid.gridOptions.onEditingStart(editCellEvent);
 
-        component.saveNewDrawingName(editCellEvent, 'newName');
+        component.saveNewDrawingNameAndNumber(editCellEvent, 'newName', 'newNumberText');
 
-        expect(drawingsRenameReviewPopupFacade.drawingNameOverwritten).toHaveBeenCalledWith(
+        expect(drawingsRenameReviewPopupFacade.drawingNameAndNumberOverwritten).toHaveBeenCalledWith(
           editCellEvent.data,
-          'newName'
+          'newName',
+          'newNumberText'
         );
         expect(component.mepGrid.dxGrid.instance.cellValue).toHaveBeenCalledWith(
           0,
           'extractedDrawingName' as any,
           'newName'
+        );
+        expect(component.mepGrid.dxGrid.instance.cellValue).toHaveBeenCalledWith(
+          0,
+          'extractedNumberText' as any,
+          'newNumberText'
         );
       });
     });
