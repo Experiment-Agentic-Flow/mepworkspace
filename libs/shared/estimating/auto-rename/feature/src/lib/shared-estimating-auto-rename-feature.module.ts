@@ -23,6 +23,7 @@ import { AutoRenameResultCellTemplateComponent } from './components/drawings-ren
 import { AutoRenameResultEditCellTemplateComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/auto-rename-edit-cell-template/auto-rename-result-edit-cell-template.component';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @NgModule({
   imports: [
@@ -39,7 +40,8 @@ import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estima
     TranslocoLocaleModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatingAutoRenameDataAccessModule,
-    DrawingFullNameCellTemplateComponent
+    DrawingFullNameCellTemplateComponent,
+    DrawingFullNamePipe
   ],
   declarations: [
     AutoRenameDrawingsContainerComponent,
