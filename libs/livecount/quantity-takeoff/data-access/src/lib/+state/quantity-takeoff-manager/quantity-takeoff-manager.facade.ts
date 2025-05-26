@@ -9,7 +9,7 @@ import {
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { map, Observable, shareReplay, Subject, takeUntil } from 'rxjs';
-import { ModelMetadata } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -26,6 +26,8 @@ export class QuantityTakeoffManagerFacade {
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
+  connectModelsDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDownloaded);
+  connectFilesDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectFilesDataProcessed);
   activeProperties$: Observable<any>;
   private destroy$ = new Subject<void>();
   constructor(
@@ -92,9 +94,12 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.loadActiveProperties({ estimateId }));
   }
 
-  processConnectFileDataForAnEstimate(estimateId: string,  allModelMetadata: ModelMetadata[]) {
-    console.log('processConnectFileDataForAnEstimate', estimateId, allModelMetadata);
-    this.store.dispatch(quantityTakeoffManagerAction.processConnectFileDataForAnEstimate({ estimateId, allModelMetadata }));
+  downloadConnectModelsData(jobModelsList: Model3D[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.downloadConnectModels({jobModelsList}));
+  }
+
+  processConnectFilesData(jobModelsList: Model3D[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.processConnectFilesData({ jobModelsList }));
   }
 
   ngOnDestroy() {

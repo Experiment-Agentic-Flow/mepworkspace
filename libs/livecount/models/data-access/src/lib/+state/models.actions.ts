@@ -4,7 +4,6 @@ import {
   PropertyInfo,
   Update3DModelRequest,
   Template,
-  ModelMetadata,
 } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -36,12 +35,6 @@ export enum ModelsActionTypes {
   updateTemplateFailure = '[Models] Update Template Failure',
   getAllTemplates = '[Models] Get All Templates',
   getAllTemplatesSuccess = '[Models] Get All Templates Success',
-  getAllModelMetadataForAnEstimate = '[Models] Get All Model Metadata For An Estimate',
-  getAllModelMetadataForAnEstimateSuccess = '[Models] Get All Model Metadata For An Estimate Success',
-  getAllModelMetadataForAnEstimateFailure = '[Models] Get All Model Metadata For An Estimate Failure',
-  downloadConnectModelsForAnEstimate = '[Models] Download Connect Models For An Estimate',
-  downloadConnectModelsSuccess = '[Models] Download Connect Models Success',
-  downloadConnectModelsFailure = '[Models] Download Connect Models Failure',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ estimateId: string }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -96,25 +89,4 @@ export const getAllTemplates = createAction(ModelsActionTypes.getAllTemplates);
 export const getAllTemplatesSuccess = createAction(
   ModelsActionTypes.getAllTemplatesSuccess,
   props<{ templates: Template[] }>()
-);
-export const getAllModelMetadataForAnEstimate = createAction(
-  ModelsActionTypes.getAllModelMetadataForAnEstimate,
-  props<{ estimateId: string }>()
-);
-export const getAllModelMetadataForAnEstimateSuccess = createAction(
-  ModelsActionTypes.getAllModelMetadataForAnEstimateSuccess,
-  props<{ allModelMetadata: ModelMetadata[] }>()
-);
-export const getAllModelMetadataForAnEstimateFailure = createAction(
-  ModelsActionTypes.getAllModelMetadataForAnEstimateFailure,
-  props<{ error: any }>()
-);
-export const downloadConnectModelsSuccess = createAction(
-  ModelsActionTypes.downloadConnectModelsSuccess,
-  props<{ result: boolean }>()
-);
-
-export const downloadConnectModelsFailure = createAction(
-  ModelsActionTypes.downloadConnectModelsFailure,
-  props<{ error: any }>()
 );

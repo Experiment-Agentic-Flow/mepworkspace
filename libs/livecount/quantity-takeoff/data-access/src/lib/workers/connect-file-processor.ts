@@ -28,9 +28,7 @@ export class ConnectFileProcessor {
     // Populate the map with grouped items
     connectFileItems.forEach((item) => {
       // Create composite key from all groupBy fields
-      const compositeKey = groupBy.map((field) => item[field] || 'unknown').join(' - ');
-
-      
+      const compositeKey = groupBy.map((field) => item[field] || '').join(' - ');
 
       // Set the group in the map
       if (!groups.has(compositeKey)) {

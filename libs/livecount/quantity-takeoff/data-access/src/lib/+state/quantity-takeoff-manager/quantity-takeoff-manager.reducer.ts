@@ -13,6 +13,8 @@ export interface QuantityTakeoffManagerState {
   isTakeoffItemDeleted: boolean;
   isDrawingSelected: boolean;
   show3DView: boolean;
+  connectModelsDownloaded: boolean;
+  connectFilesDataProcessed: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -26,6 +28,8 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffItemDeleted: undefined,
   isDrawingSelected: false,
   show3DView: true,
+  connectModelsDownloaded: false,
+  connectFilesDataProcessed: false,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -97,5 +101,21 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.set3DView, (state, action) => ({
     ...state,
     show3DView: action.value,
+  })),
+  on(quantityTakeoffManagerAction.downloadConnectModelsSuccess, (state, action) => ({
+    ...state,
+    connectModelsDownloaded: action.result,
+  })),
+  on(quantityTakeoffManagerAction.downloadConnectModelsFailure, (state) => ({
+    ...state,
+    connectModelsDownloaded: false,
+  })),
+  on(quantityTakeoffManagerAction.processConnectFilesDataSuccess, (state, action) => ({
+    ...state,
+    connectFilesDataProcessed: action.result,
+  })),
+  on(quantityTakeoffManagerAction.processConnectFilesDataFailure, (state) => ({
+    ...state,
+    connectFilesDataProcessed: false,
   }))
 );

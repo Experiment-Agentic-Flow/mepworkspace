@@ -1,57 +1,67 @@
-import { inject } from "@angular/core";
-import { ResolveFn } from "@angular/router";
-import { EstimatesApi } from "@hcworkspace/shared/estimating/estimates/api";
-import { Observable, catchError, merge, of, switchMap, take, timeout } from "rxjs";
-import { ModelsApi } from "@hcworkspace/livecount/models/api";
+import { inject } from '@angular/core';
+import { ResolveFn } from '@angular/router';
+import { firstValueFrom, } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 /**
- * Resolver that ensures the models data is downloaded before allowing navigation to the quantity takeoff view.
- * This resolver follows the pattern of checking for an existing state before initiating data loading,
- * and waiting for specific actions to complete before resolving.
+ * Resolver that ensures models data is downloaded and processed before allowing navigation.
+ *
+ * Sequential flow:
+ * 1. Wait for models to be loaded
+ * 2. Get the models data
+ * 3. Download connect models data
+ * 4. Wait for download to complete
+ * 5. If download succeeded, process the connect file data
+ * 6. Wait for processing to complete and resolve
  */
-export const QuantityTakeoffResolver: ResolveFn<boolean> = () => {
-    const estimatesApi = inject(EstimatesApi);
-    const modelsApi = inject(ModelsApi);
+export const QuantityTakeoffResolver: ResolveFn<boolean> = async () => {
+  const modelsApi = inject(ModelsApi);
+  const quantityTakeoffManagerFacade = inject(QuantityTakeoffManagerFacade);
 
-    return estimatesApi.selectedEstimateId$.pipe(
-        take(1),
-        switchMap((estimateId) => {
-            console.log('QuantityTakeoffResolver: selectedEstimateId:', estimateId);
-            if (!estimateId) {
-                console.warn('QuantityTakeoffResolver: No estimate selected');
-                return of(false); // No estimate selected
-            }
-
-            // Check if models data is already downloaded
-            return modelsApi.connectModelsDataDownloaded$.pipe(
-                take(1),
-                switchMap((dataDownloaded) => {
-                    // If data is already downloaded, allow navigation
-                    if (dataDownloaded === true) {
-                        return of(true);
-                    }
-
-                    // Otherwise, load the model metadata
-                    modelsApi.getAllModelMetadataForAnEstimate(estimateId);
-                    
-                    return merge(
-                        modelsApi.downloadConnectModelsSuccess$,
-                        modelsApi.downloadConnectModelsFailure$
-                    ).pipe(
-                        take(1),
-                        timeout(30000),
-                        catchError((error) => {
-                            console.error('QuantityTakeoffResolver: Timeout or error waiting for models actions:', error);
-                            return of(false);
-                        })
-                    );
-                })
-            );
-        }),
-        // Add error handling to prevent Observable from erroring out
-        catchError((error) => {
-            console.error('QuantityTakeoffResolver error:', error);
-            return of(false); // Return false on error to block navigation
-        })
+  try {
+    // 1. Wait for models to be loaded
+    await firstValueFrom(
+      modelsApi.modelsLoaded$.pipe(
+        filter(loaded => loaded === true),
+        take(1)
+      )
     );
+
+    // 2. Get the models data
+    const models = await firstValueFrom(modelsApi.models$.pipe(take(1)));
+
+    // 3. Download connect models data
+    quantityTakeoffManagerFacade.downloadConnectModelsData(models);
+
+    // 4. Wait for download to complete
+    const downloadSuccess = await firstValueFrom(
+      quantityTakeoffManagerFacade.connectModelsDownloaded$.pipe(
+        filter(downloaded => downloaded !== null && downloaded !== undefined),
+        take(1)
+      )
+    );
+
+    // 5. If download was not successful, return false
+    if (!downloadSuccess) {
+      return false;
+    }
+
+    // 6. Process the downloaded data
+    quantityTakeoffManagerFacade.processConnectFilesData(models);
+
+    // 7. Wait for processing to complete and return result
+    const processSuccess = await firstValueFrom(
+      quantityTakeoffManagerFacade.connectFilesDataProcessed$.pipe(
+        filter(processed => processed !== null && processed !== undefined),
+        take(1)
+      )
+    );
+
+    return processSuccess;
+  } catch (error) {
+    console.error('Error in QuantityTakeoffResolver:', error);
+    return false; // Return false on error to block navigation
+  }
 };

@@ -19,9 +19,6 @@ export class ModelsFacade {
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
-  connectModelsDataDownloaded$ = this.store.select(ModelsQuery.getConnectModelsDataDownloaded);
-  allModelMetadata$ = this.store.select(ModelsQuery.getAllModelMetadata);
-  allModelMetadataLoaded$ = this.store.select(ModelsQuery.getAllModelMetadataLoaded);
   templateSaveResponse$ = merge(
     this.actions$.pipe(
       ofType(ModelsActions.saveTemplateSuccess),
@@ -99,9 +96,5 @@ export class ModelsFacade {
 
   getAllTemplates() {
     this.store.dispatch(ModelsActions.getAllTemplates());
-  }
-
-  getAllModelMetadataForAnEstimate(estimateId: string) {
-    this.store.dispatch(ModelsActions.getAllModelMetadataForAnEstimate({ estimateId }));
   }
 }

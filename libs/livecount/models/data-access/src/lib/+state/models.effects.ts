@@ -32,46 +32,6 @@ export class ModelsEffects {
     )
   );
 
-  getAllModelMetadataForAnEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.getAllModelMetadataForAnEstimate),
-      switchMap((action) =>
-        this.modelsService.getAllModelMetadataForAnEstimate(action.estimateId).pipe(
-          map((allModelMetadata) =>
-            ModelsActions.getAllModelMetadataForAnEstimateSuccess({
-              allModelMetadata,
-            })
-          ),
-          catchError((error) => of(ModelsActions.getAllModelMetadataForAnEstimateFailure({ error })))
-        )
-      )
-    )
-  );
-
-  downloadConnectModelsAfterMetadata$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.getAllModelMetadataForAnEstimateSuccess),
-      switchMap((action) =>
-        // Download Connect Models will be triggered even if there are no models
-        // but in that case, downloadConnectModels will return false
-        this.quantityTakeoffOPFSService.downloadConnectModels(action.allModelMetadata).pipe(
-          map((result) =>
-            ModelsActions.downloadConnectModelsSuccess({
-              result,
-            })
-          ),
-          catchError((error) =>
-            of(
-              ModelsActions.downloadConnectModelsFailure({
-                error,
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-
   deleteModel$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.deleteModel),
@@ -229,7 +189,6 @@ export class ModelsEffects {
   constructor(
     private actions$: Actions,
     private modelsService: ModelsService,
-    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
     @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
     private readonly licenseApi: LicenseApi

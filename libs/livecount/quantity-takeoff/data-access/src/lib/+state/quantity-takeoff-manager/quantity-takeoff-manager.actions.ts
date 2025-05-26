@@ -4,7 +4,7 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { ModelMetadata } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
@@ -28,9 +28,12 @@ export enum QuantityTakeoffManagerActionTypes {
   LoadActiveProperties = '[Quantity Takeoff Manager] Load Active Properties',
   LoadActivePropertiesSuccess = '[Quantity Takeoff Manager] Load Active Properties Success',
   LoadActivePropertiesFailure = '[Quantity Takeoff Manager] Load Active Properties Failure',
-  ProcessConnectFileDataForAnEstimate = '[Quantity Takeoff Manager] Process Connect File Data For An Estimate',
-  ProcessConnectFileDataForAnEstimateSuccess = '[Quantity Takeoff Manager] Process Connect File Data For An Estimate Success',
-  ProcessConnectFileDataForAnEstimateFailure = '[Quantity Takeoff Manager] Process Connect File Data For An Estimate Failure',
+  DownloadConnectModels = '[Quantity Takeoff Manager] Download Connect Models',
+  DownloadConnectModelsSuccess = '[Quantity Takeoff Manager] Download Connect Models Success',
+  DownloadConnectModelsFailure = '[Quantity Takeoff Manager] Download Connect Models Failure',
+  ProcessConnectFilesData = '[Quantity Takeoff Manager] Process Connect Files Data',
+  ProcessConnectFilesDataSuccess = '[Quantity Takeoff Manager] Process Connect File Data For An Estimate Success',
+  ProcessConnectFilesDataFailure = '[Quantity Takeoff Manager] Process Connect File Data For An Estimate Failure',
 }
 
 export const rowSelected = createAction(
@@ -120,17 +123,32 @@ export const loadActivePropertiesFailure = createAction(
   props<{ error: any }>()
 );
 
-export const processConnectFileDataForAnEstimate = createAction(
-  QuantityTakeoffManagerActionTypes.ProcessConnectFileDataForAnEstimate,
-  props<{ estimateId: string, allModelMetadata: ModelMetadata[] }>()
+export const processConnectFilesData = createAction(
+  QuantityTakeoffManagerActionTypes.ProcessConnectFilesData,
+  props<{ jobModelsList: Model3D[] }>()
 );
 
-export const processConnectFileDataForAnEstimateSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.ProcessConnectFileDataForAnEstimateSuccess,
-  props<{ estimateId: string, processed: boolean }>()
+export const processConnectFilesDataSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.ProcessConnectFilesDataSuccess,
+  props<{ result: boolean }>()
 );
 
-export const processConnectFileDataForAnEstimateFailure = createAction(
-  QuantityTakeoffManagerActionTypes.ProcessConnectFileDataForAnEstimateFailure,
-  props<{ estimateId: string, error: any }>()
+export const processConnectFilesDataFailure = createAction(
+  QuantityTakeoffManagerActionTypes.ProcessConnectFilesDataFailure,
+  props<{ error: any }>()
+);
+
+export const downloadConnectModels = createAction(
+  QuantityTakeoffManagerActionTypes.DownloadConnectModels,
+  props<{ jobModelsList: Model3D[] }>()
+)
+
+export const downloadConnectModelsSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.DownloadConnectModelsSuccess,
+  props<{ result: boolean }>()
+);
+
+export const downloadConnectModelsFailure = createAction(
+  QuantityTakeoffManagerActionTypes.DownloadConnectModelsFailure,
+  props<{ error: any }>()
 );

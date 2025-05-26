@@ -1,18 +1,19 @@
 import { Injectable } from '@angular/core';
-import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import {
-  ItemType,
-  OriginType,
-  OriginTypeTranslated,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+  MEPColumnOptions,
+  MEPGridOptions,
+  createGridOptions,
+  createToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
+import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
   QuantityTakeoffService,
   RequestOptions,
-  QuantityTakeoffOPFSService
+  QuantityTakeoffOPFSService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -124,32 +125,43 @@ export class TakeoffItemGridConfig {
     return originValues;
   };
 
+  /**
+   * Creates a DevExtreme DataSource configured to load quantity takeoff items from OPFS
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param parentId Optional ID to load child elements instead of parent items
+   * @returns Configured DevExtreme DataSource
+   */
   getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
-    console.log('Selected Estimate ID:', selectedEstimateId);
-    // Create a new DataSource that will use the OPFS service to load data
+    // Validate input to prevent unnecessary API calls
+    if (!selectedEstimateId) {
+      console.warn('getDataSourceConfiguration called without a valid estimate ID');
+      return new DataSource({
+        key: 'id',
+        load: () => Promise.resolve({ data: [], totalCount: 0 }),
+      });
+    }
+
     return new DataSource({
       key: 'id',
-      load: (loadOptions) => {
-        // If parentId is provided, load elements (child items) from elements.json
-        // Otherwise load parent items from items.json
-        const observable = parentId 
-          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId)
-            .pipe(map(elements => elements.filter(element => element.parentId === parentId))) // Filter elements by parentId
+      load: () => {
+        // Select the appropriate data source based on whether we're loading
+        // parent items or child elements
+        const dataObservable = parentId
+          ? this.quantityTakeoffOPFSService
+              .loadEstimateElements(selectedEstimateId, parentId)
           : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId);
-        
-        // Return a Promise that resolves with just the loaded items array
-        return firstValueFrom(observable)
-          .then(items => {
-            return { data : items, totalCount: items.length }; // Return the items array directly
-          })
-          .catch(error => {
-            console.error('Error loading data from OPFS:', error);
-            return []; // Return empty array on error
+
+        // Convert observable to promise and handle results
+        return firstValueFrom(dataObservable)
+          .then((items) => ({
+            data: items,
+            totalCount: items.length,
+          }))
+          .catch((error) => {
+            console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
+            return { data: [], totalCount: 0 }; // Return properly structured empty result
           });
       },
-      // Configure the DataSource options to support DevExtreme DataGrid features
-      sort: loadOptions => loadOptions,
-      filter: loadOptions => loadOptions,
     });
   }
 

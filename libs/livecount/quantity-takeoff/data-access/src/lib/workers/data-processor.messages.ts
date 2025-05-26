@@ -1,4 +1,5 @@
 import { ConnectFileItem } from "../models/connect-file-data.interface";
+import { Model3D } from "@hcworkspace/livecount/models/model";
 
 export enum DataProcessorMessageType {
   // Core Operations
@@ -21,7 +22,7 @@ export interface DataProcessorMessage {
 // Request Payloads
 export interface ProcessConnectFileDataRequest {
   connectFilesData: Record<string, ConnectFileItem[]>;
-  metadataMap: Record<string, { groupingDefinition: string[] }>;
+  modelsList: Model3D[]; // Replace metadataMap with the full models list
 }
 
 // Response Payloads

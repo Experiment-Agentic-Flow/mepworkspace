@@ -12,7 +12,7 @@ export interface AddModelDetails {
   createdDate: string;
   status: string;
   versionId?: string;
-  groupProperties: string[];
+  groupingDefinition: string[];
   itemTypes: string[];
   modelProperties: string[];
   quantityMappings: QuantityMappingDetail[];
