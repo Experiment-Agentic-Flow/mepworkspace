@@ -66,33 +66,33 @@ namespace hcui_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
-      ITestOutputHelper outputHelper)
+    public static void BeforeScenarioRun(
+    FeatureContext featureContext,
+    ScenarioContext scenarioContext,
+    WebDriverManager webDriverManager,
+    ITestOutputHelper outputHelper,
+    ISpecFlowOutputHelper specFlowOutputHelper = null)
     {
-      var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      try
+      {
+        var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
-      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
-      {
-        throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
-      }
-      else
-      {
-        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
+        if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
+        {
+          throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
+        }
+
+        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
-
-        // Commenting this method to check the CICD Build issue
-        // webDriverManager.SetupNetworkLogging();
 
         var _estimatesPage = new EstimatesPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
-          outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
+          outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title}");
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-          new LoginHelper(webDriverManager).LoginToSite(
-          login.UserName,
-          login.Password);
+          new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
           _estimatesPage.WaitUntilCreateEstimateButtonVisible();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
@@ -102,17 +102,24 @@ namespace hcui_e2e.Hooks
           webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates");
           _estimatesPage.WaitUntilCreateEstimateButtonVisible();
         }
-      }
 
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates")
-      {
-        var _estimatesPage = new EstimatesPage(webDriverManager);
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates");
-        WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        waitHelper.WaitUntilUrlContains("all-estimates");
-        _estimatesPage.WaitUntilCreateEstimateButtonVisible();
+        if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates")
+        {
+          _estimatesPage = new EstimatesPage(webDriverManager);
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates");
+          WaitHelper waitHelper = new WaitHelper(webDriverManager);
+          waitHelper.WaitUntilUrlContains("all-estimates");
+          _estimatesPage.WaitUntilCreateEstimateButtonVisible();
+        }
+
+        Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
       }
-      Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+      catch (Exception ex)
+      {
+        outputHelper.WriteLine($"[BeforeScenarioRun] Exception: {ex}");
+        specFlowOutputHelper?.WriteLine($"[BeforeScenarioRun] Exception: {ex}");
+        throw;
+      }
     }
 
     [AfterScenario]
@@ -134,14 +141,42 @@ namespace hcui_e2e.Hooks
     [AfterScenario]
     public void CloseExtraBrowserWindowsOnError()
     {
-      IList<string> windowsCount = new List<string>(_webDriverManager.WebDriver.WindowHandles);
-      if (windowsCount.Count > 1)
+      try
       {
-        for (int i = windowsCount.Count - 1; i >= 1; i--)
+        var driver = _webDriverManager.WebDriver;
+        if (driver == null)
+          return;
+
+        var windowHandles = driver.WindowHandles.ToList();
+        if (windowHandles.Count > 1)
         {
-          _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
+          // Close all but the first window
+          for (int i = windowHandles.Count - 1; i >= 1; i--)
+          {
+            try
+            {
+              driver.SwitchTo().Window(windowHandles[i]);
+              driver.Close();
+            }
+            catch (Exception ex)
+            {
+              _specFlowOutputHelper?.WriteLine($"Failed to close window {windowHandles[i]}: {ex.Message}");
+            }
+          }
+          // Switch back to the first window if it still exists
+          try
+          {
+            driver.SwitchTo().Window(windowHandles[0]);
+          }
+          catch (Exception ex)
+          {
+            _specFlowOutputHelper?.WriteLine($"Failed to switch to main window: {ex.Message}");
+          }
         }
-        _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
+      }
+      catch (Exception ex)
+      {
+        _specFlowOutputHelper?.WriteLine($"Exception in CloseExtraBrowserWindowsOnError: {ex.Message}");
       }
     }
 

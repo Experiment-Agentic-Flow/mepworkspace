@@ -48,7 +48,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   contentType = DownloadsPopupContentType;
   popupConfig = {
     class: 'popup',
-    width: '700px',
+    width: '720px',
     height: '',
     popupPosition: {
       my: 'right top',
@@ -400,7 +400,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         this.downloading = downloadState.isDownloading;
       });
   }
-  
+
   private subscribeToFittingIssueRequest(): void {
     this.store.select(getIsReportIssueSuccess).subscribe((isSuccess) => {
       if (isSuccess) {
@@ -415,7 +415,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       }
     });
   }
-  
+
   private switchPopups(): void {
     this.popupControlService.switchPopup(false, PopupType.Downloads);
     this.popupControlService.switchPopup(true, PopupType.RequestStatus);

@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using TechTalk.SpecFlow;
 using System.IO;
+using hcui_e2e.Helpers.Common;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
 {
@@ -17,6 +18,8 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
 
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+
     public AddFolderSteps(AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper)
     {
       _assembliesHelper = assembliesHelper;
@@ -26,7 +29,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
     [When(@"the estimator adds a folder")]
     public void WhenTheEstimatorAddsAFolder()
     {
-      _assembliesHelper.AddFolder(_assemblyData[0].folderName);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderName, toastMessageDataList[16]);
     }
 
     [When(@"the estimator adds a subfolder")]
@@ -74,13 +77,13 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
     [When(@"the estimator adds a folder not unique")]
     public void WhenTheEstimatorAddsAFolderNotUnique()
     {
-      _assembliesHelper.AddFolder(_assemblyData[0].folderNameNotUnique);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderNameNotUnique, null, false);
     }
 
     [Given(@"the estimator adds a folder not unique")]
     public void GivenTheEstimatorAddsAFolderNotUnique()
     {
-      _assembliesHelper.AddFolder(_assemblyData[0].folderNameNotUnique);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderNameNotUnique, toastMessageDataList[16], false);
     }
 
     [Then(@"the folder is not added")]

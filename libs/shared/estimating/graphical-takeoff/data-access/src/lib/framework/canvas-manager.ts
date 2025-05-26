@@ -50,6 +50,7 @@ import { fabric } from 'fabric';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
+import { StateService } from '../application-services/state.service';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
@@ -133,7 +134,8 @@ export class CanvasManager {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private stateService: StateService
   ) {
     fabricExtensionsService.initialize();
 
@@ -165,7 +167,7 @@ export class CanvasManager {
     });
 
     effect(() => {
-      PolarUtils.polarMode = sharedGraphicalTakeoffFacade.polarMode();
+      PolarUtils.polarMode = this.stateService.canvasSettings().polarModeEnabled;
     });
 
     effect(() => {

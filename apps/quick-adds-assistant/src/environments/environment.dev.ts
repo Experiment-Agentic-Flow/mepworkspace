@@ -1,5 +1,5 @@
 import { IEnvironment } from './ienvironment';
-import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -17,7 +17,7 @@ export const environment: IEnvironment = {
   region: 'NA',
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_quickaddsassistant_dev&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_quickaddsassistant_dev%20Construction-Content-Quick-Adds-Assistant-dev&response_type=code&redirect_uri=',
   type: 'dev',
   features: {
     showBreadcrumbs: false,

@@ -1,26 +1,28 @@
 <div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
-<div class="requisition-container-header">
   <ng-container *ngIf="!showSpinner">
-    <div class="breadcrumbs-container">
-      <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
-                      maxItemsShown="2"></mep-breadcrumb>
-    </div>
-    <div class="requisition-details">
-      <div class="d-flex flex-row justify-content-between">
+    <div class="header-container">
+    <mep-subheader class="mep-subheader-class"
+    [displaySearchInput]="false" 
+    [displayInfoContainer]="true"
+    [displayInfoButton]="false" 
+    [displayBackArrowButton]="true" 
+    [subheaderTitle]="'Requisition Details'"
+    [navigateDestination]="'/requisitions'"></mep-subheader>
+  </div>
+  </ng-container>
+
+<div class="requisition-details-content" *ngIf="!showSpinner">
+      <div class="requisition-details">
+       <div class="d-flex flex-row justify-content-between">
         <div class="flex-column d-flex w-100">
           <div class="requisition-name-info">
-            <p class="item-name"> {{ selectedRequisition?.requisitionName }}</p>
+            <span class="item-name">{{ getFormattedRequisitionName() }}</span>
             <span class="badge badge-text-tertiary"
                   [ngClass]="{'badge-dark': selectedRequisition?.status === RequisitionStatuses.Submitted,
                         'badge-success': selectedRequisition?.status === RequisitionStatuses.Approved,
                         'badge-danger': selectedRequisition?.status === RequisitionStatuses.Rejected}">
-                    {{ selectedRequisition.status }}
-                  </span>
-          </div>
-          <div class="item-description-container flex-row flex-wrap d-flex project-description-container">
-            <div class="item-description flex-row align-items-center d-flex">
-              <span class="item-description-value pl-0">{{ selectedRequisition?.projectName }}</span>
-            </div>
+                    {{ selectedRequisition?.status }}
+            </span>
           </div>
           <div class="item-description-container flex-row flex-wrap d-flex">
             <div class="item-description flex-row align-items-center d-flex">
@@ -28,45 +30,51 @@
               <span class="item-description-value">{{ selectedRequisition?.createdAt | date: 'MM/dd/yyyy' }}</span>
             </div>
           </div>
+          <div class="item-description-container flex-row flex-wrap d-flex project-description-container">
+            <div class="item-description flex-row align-items-center d-flex">
+              <span class="item-description-value pl-0">#{{ selectedRequisition?.projectName }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </ng-container>
-</div>
-<div class="requisition-details-content" *ngIf="!showSpinner">
-  <div class="requisition-additional-details">
-    <h5 class="page-title">Details</h5>
+    
+    <div class="requisition-additional-details" *ngIf="!showSpinner && !loadFailure">
+    <div class="page-title">Delivery Details</div>
     <div class="requisition-additional-details-items">
       <div class="item-description-container flex-column d-flex">
+        <div class="item-description align-items-center d-flex font-weight-bold" *ngIf="selectedRequisition?.formattedAddress?.length">
+          <span class="icon icon-marker icon-smallest d-inline-flex"></span>
+          <span class="item-description-label">Deliver To:</span>
+          <span class="item-description-value">{{ selectedRequisition.formattedAddress }}</span>
+         </div>
         <div class="item-description align-items-center d-flex font-weight-bold">
           <span class="icon icon-calendar-outline icon-smallest d-inline-flex"></span>
           <span class="item-description-label">Need by date: </span>
-          <span class="item-description-value">{{ selectedRequisition.needByDate | date: 'MM/dd/yyyy' }}</span>
-        </div>
-        <div class="item-description align-items-center d-flex font-weight-bold"
-             *ngIf="selectedRequisition?.formattedAddress?.length">
-          <span class="icon icon-marker icon-smallest d-inline-flex"></span>
-          <span class="item-description-label">Address:</span>
-          <span class="item-description-value">{{ selectedRequisition.formattedAddress }}</span>
+          <span class="item-description-value">{{ selectedRequisition?.needByDate | date: 'MM/dd/yyyy' }}</span>
         </div>
         <div class="item-description d-flex font-weight-bold"
              *ngIf="selectedRequisition?.comment?.length">
           <span class="icon icon-comment icon-smallest d-inline-flex"></span>
           <span class="item-description-label">Comment: </span>
-          <span class="item-description-value">{{ selectedRequisition.comment }}</span>
+          <span class="item-description-value">{{ selectedRequisition?.comment }}</span>
         </div>
       </div>
     </div>
-    <h5 class="page-title">Items ({{ selectedRequisition?.items?.length }})</h5>
+    <div class="page-title">Items ({{ selectedRequisition?.items?.length }})</div>
     <div class="requisition-items">
       <ng-container *ngFor="let product of selectedRequisition?.items">
         <div class="product-details-container flex-column justify-content-between">
           <div class="product-main-info">
             <div class="product-image">
+              <mep-skeleton-image-loader width="70px" height="70px" *ngIf="!productImageLoadStateMap[product.id]"></mep-skeleton-image-loader>
+
               <img
                 [src]="product?.thumbnail || '/assets/images/placeholder-image.svg'"
                 alt="Product Image"
                 class="img-fluid"
+                [ngClass]="{ 'hide-product-img': !productImageLoadStateMap[product.id] }"
+                (load)="setImageLoadedState(product.id)"
               />
             </div>
             <div class="product-info">
@@ -89,7 +97,7 @@
                   </li>
                   <li>
                     <div class="product-option">
-                      <div class="product-option-label">Cost Code:</div>
+                      <div class="product-option-label">ERP Cost Code:</div>
                       <div class="product-option-value">{{ product?.costCode || '-' }}</div>
                     </div>
                   </li>
@@ -116,4 +124,19 @@
       </ng-container>
     </div>
   </div>
+</div>
+
+<div class="error-container" *ngIf="loadFailure">
+  <div class="error-icon">
+    <span [ngClass]="'icon-cancel-circle-outline'"></span>
+  </div>
+  <div class="error-message">Oops, something went wrong</div>
+  <button
+    class="reload-button theme-button-primary-outline align-items-center d-flex"
+    role="button"
+    type="submit"
+    (click)="reloadPage()"
+  >
+    Reload the page
+  </button>
 </div>
