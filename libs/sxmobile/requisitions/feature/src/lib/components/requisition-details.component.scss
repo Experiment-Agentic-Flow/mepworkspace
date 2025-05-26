@@ -52,10 +52,9 @@
     .item-name { 
       font-size: 12px;
       line-height: 36px;
-      font-weight: $font-weight-regular;
+      font-weight: $font-weight-bold;
       color: $col_trimble_brand_neutral_gray;
       margin-bottom: 0;
-      font-weight: 700 !important;
 
       @media screen and (max-width: 1024px) {
         white-space: nowrap;
@@ -92,9 +91,7 @@
     font-size: 10px;
     margin-bottom: -4px !important;
     line-height: 15px !important;
-  }
 
-  .item-description-container {
     + .item-description-container {
       margin-top: 5px;
     }
