@@ -131,7 +131,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       this.showSpinner = false;
 
       this.projectFacade.setActiveMainRoute(mainRoutes[1].id);
-      this.projectFacade.setSelectedProject(null);
+      this.projectFacade.setSelectedProject(this.selectedProject);
       this.router.navigate([mainRoutes[1].route]);
     });
 
@@ -262,7 +262,6 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   onFormSubmit(): void {
     this.showSpinner = true;
     const needByDateValue = this.form.get('needByDate')?.value;
-
     const selectedDate = new Date(needByDateValue);
     const utcMidnight = new Date(
       Date.UTC(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())

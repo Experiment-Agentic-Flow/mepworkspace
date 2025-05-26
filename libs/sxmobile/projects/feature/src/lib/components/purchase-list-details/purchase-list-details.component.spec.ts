@@ -450,13 +450,11 @@ describe('PurchaseListDetailsComponent', () => {
     const scrollEvent = new Event('scroll');
     nativeElement.scrollTop = 0;
     nativeElement.dispatchEvent(scrollEvent);
-    tick(20);
 
     expect(component.displaySearchInput).toBe(true);
 
     nativeElement.scrollTop = 100;
     nativeElement.dispatchEvent(scrollEvent);
-    tick(20);
 
     expect(component.displaySearchInput).toBe(false);
 
