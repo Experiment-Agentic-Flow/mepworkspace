@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Router } from '@angular/router';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 describe('ProductDetailsPopupFooterComponent', () => {
   let component: ProductDetailsPopupFooterComponent;
@@ -165,10 +166,15 @@ describe('ProductDetailsPopupFooterComponent', () => {
 
   describe('redirectToQuickList', () => {
     it('should navigate to quick-list with selectedProject id', () => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+      
       component.selectedProject = { id: 123 } as any;
       component.redirectToQuickList();
 
       expect(routerMock.navigate).toHaveBeenCalledWith(['quick-list/123']);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(false, PopupTypes.Product);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(false, PopupTypes.QuickSearch);
     });
   });
 

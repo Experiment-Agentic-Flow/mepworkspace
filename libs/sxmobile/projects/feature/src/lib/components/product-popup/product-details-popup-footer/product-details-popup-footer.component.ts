@@ -4,7 +4,7 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
+import { CustomToastControlService, PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { Router } from '@angular/router';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
@@ -26,6 +26,7 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
     private projectsFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
     private customToastControlService: CustomToastControlService,
+    private popupControlService: PopupControlService,
     private router: Router,
     private breakpointObserver: BreakpointObserver
   ) {}
@@ -127,6 +128,8 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
 
   redirectToQuickList(): void {
     this.router.navigate([`quick-list/${this.selectedProject.id}`]);
+    this.popupControlService.switchPopup(false, PopupTypes.Product);
+    this.popupControlService.switchPopup(false, PopupTypes.QuickSearch);
   }
 
   createToastPositionConfig() {

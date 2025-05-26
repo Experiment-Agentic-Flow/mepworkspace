@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { debounceTime, fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
+import { fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import {
   IndustryType,
@@ -256,7 +256,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   onContainerScroll(): void {
     fromEvent(this.productsContainer.nativeElement, 'scroll')
       .pipe(
-        debounceTime(20),
         tap((event: Event) => {
           const scrollTop = (event.target as HTMLElement).scrollTop;
           this.displaySearchInput = scrollTop === 0;
