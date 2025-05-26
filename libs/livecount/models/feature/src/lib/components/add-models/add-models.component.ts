@@ -147,7 +147,7 @@ export class AddModelsComponent implements OnDestroy {
                 estimateId: this.selectedModelDetails.selectedEstimateId,
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
-                groupProperties: selectedData.selectedToiBuilderProperties,
+                groupingDefinition: selectedData.selectedToiBuilderProperties,
                 itemTypes: selectedData.selectedItemTypes,
                 modelProperties: selectedData.selectedProperties,
                 quantityMappings: selectedData.mappedQuantities,

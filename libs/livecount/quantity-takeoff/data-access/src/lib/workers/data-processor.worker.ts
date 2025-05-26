@@ -74,21 +74,34 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
 
       case DataProcessorMessageType.ProcessConnectFileData: {
         // Process full dataset from multiple connect files
-        const { connectFilesData, metadataMap } = payload as ProcessConnectFileDataRequest;
+        const { connectFilesData, modelsList } = payload as ProcessConnectFileDataRequest;
+        
+        // Create a map to hold model processing configurations
+        const modelProcessingConfigMap: Record<string, { 
+          connectFileId: string; 
+          groupingDefinition: string[];
+        }> = {};
+        
+        // Map using model ID as the key
+        modelsList.forEach((model) => {
+          modelProcessingConfigMap[model.id] = {
+            connectFileId: model.connectFileId,
+            groupingDefinition: model.groupingDefinition || [],
+          };
+        });
         
         // Process and aggregate results
         let allItems: ConnectFileItem[] = [];
 
-        // Process each file that was successfully loaded
-        Object.entries(connectFilesData).forEach(([connectFileId, items]) => {
+        // Process each model by ID
+        Object.keys(modelProcessingConfigMap).forEach((modelId) => {
+          const { connectFileId, groupingDefinition } = modelProcessingConfigMap[modelId];
+          const items = connectFilesData[connectFileId];
+          
           if (!items?.length) return;
 
-          const metadata = metadataMap[connectFileId];
-          if (!metadata) return;
-
-          // Determine grouping fields (with proper default)
-          const groupByFields =
-            metadata.groupingDefinition?.length > 0 ? metadata.groupingDefinition : ['Product Name,Product'];
+          // Determine grouping fields
+          const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : ['Product Name,Product'];
 
           // Group items and add to collection
           const groupedItems = connectFileProcessor.groupItemsWithAggregation(items, groupByFields);

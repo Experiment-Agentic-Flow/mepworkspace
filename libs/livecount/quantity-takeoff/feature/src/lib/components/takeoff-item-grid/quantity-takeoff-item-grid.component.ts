@@ -58,9 +58,7 @@ import {
   Model3D,
   PropertyInfo,
   PropertyType,
-  ModelMetadata,
 } from '@hcworkspace/livecount/models/model';
-import { ModelsApi } from '@hcworkspace/livecount/models/api';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -121,7 +119,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
   show3DView: any = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
-  allModelMetadata: ModelMetadata[] = [];
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
 
   constructor(
@@ -138,7 +135,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
     private quantityTakeoffService: QuantityTakeoffService,
-    private modelsApi: ModelsApi
   ) {}
 
   ngOnInit(): void {
@@ -148,10 +144,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private async runInitialization(): Promise<void> {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
-    this.allModelMetadata = await firstValueFrom(this.modelsApi.allModelMetadata$);
     this.selectedEstimateId = estimate.id;
     this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
-    this.quantityTakeoffManagerFacade.processConnectFileDataForAnEstimate(this.selectedEstimateId, this.allModelMetadata);
     await this.gridConfig.initializeConfigurations();
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
     this.setUpGridOptions();

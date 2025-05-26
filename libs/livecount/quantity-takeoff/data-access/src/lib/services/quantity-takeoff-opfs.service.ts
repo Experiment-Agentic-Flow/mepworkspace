@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin } from 'rxjs';
-import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
+import { map, catchError, takeUntil, switchMap, filter, take } from 'rxjs/operators';
 import { v4 as uuidv4 } from 'uuid';
 
 // Import data processor message types
@@ -9,14 +9,11 @@ import {
   DataProcessorMessageType,
   ProcessConnectFileDataRequest,
   ProcessConnectFileDataResponse,
-  InitResponse
+  InitResponse,
 } from '../workers/data-processor.messages';
-
-import { ModelMetadata } from '@hcworkspace/livecount/models/model';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { ConnectFileProcessor } from '../workers/connect-file-processor';
 import { OPFSManager } from '../workers/opfs-manager';
-
+import { Model3D } from '@hcworkspace/livecount/models/model';
 /**
  * Quantity Takeoff OPFS Service
  * Provides an interface to interact with the OPFS for file operations
@@ -29,12 +26,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
-  
+
   // File storage operations handled directly in the service
   private opfsManager: OPFSManager;
   private initialized = false;
 
-  constructor(private connectFileProcessor: ConnectFileProcessor) {
+  constructor() {
     this.opfsManager = new OPFSManager();
     this.initializeOPFS();
     this.initializeWorker();
@@ -63,7 +60,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
 
     // Create the data processor worker for data processing tasks only
-    this.dataProcessorWorker = new Worker(new URL('../workers/data-processor.worker', import.meta.url), { type: 'module' });
+    this.dataProcessorWorker = new Worker(new URL('../workers/data-processor.worker', import.meta.url), {
+      type: 'module',
+    });
 
     // Set up message handling for data processor worker
     this.dataProcessorWorker.onmessage = ({ data }: MessageEvent<DataProcessorMessage>) => {
@@ -132,13 +131,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
     // Return observable that will resolve with the response
     return responseSubject.asObservable();
-  }
-
-  /**
-   * Initialize the OPFS
-   */
-  initialize(): Observable<boolean> {
-    return of(this.initialized);
   }
 
   /**
@@ -256,12 +248,14 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * Load estimate elements (child items) from OPFS
+   * Load estimate elements (child items) from OPFS, optionally filtered by parentId
    * @param estimateId The ID of the estimate
-   * @returns Observable of the loaded child items
+   * @param parentId Optional parent ID to filter elements
+   * @returns Observable of the loaded child items, filtered if parentId is provided
    */
-  loadEstimateElements(estimateId: string): Observable<ConnectFileItem[]> {
+  loadEstimateElements(estimateId: string, parentId?: string): Observable<ConnectFileItem[]> {
     return from(this.opfsManager.loadEstimateElements(estimateId)).pipe(
+      map((elements) => (parentId ? elements.filter((element) => element.parentId === parentId) : elements)),
       catchError((error) => {
         console.error(`Error loading estimate elements for estimate ${estimateId}:`, error);
         return of([]);
@@ -271,24 +265,34 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Download connect models from provided metadata URLs and save to OPFS
-   * @param modelsMetadata Array of model metadata objects containing dataOceanUrl
+   * @param jobModelsList Array of model objects containing connectFileId and fileDownloadUrl
    * @returns Observable of boolean indicating whether all downloads were successful
    */
-  downloadConnectModels(modelsMetadata: ModelMetadata[]): Observable<boolean> {
-    if (!modelsMetadata || modelsMetadata.length === 0) {
-      console.warn('No model metadata provided for download');
+  downloadConnectModels(jobModelsList: Model3D[]): Observable<boolean> {
+    const estimateId = jobModelsList?.[0]?.estimateId;
+    jobModelsList = [
+      {
+        id: 'model-001',
+        estimateId: estimateId,
+        connectFileId: 'connect-file-001',
+        groupingDefinition: ['Product Name,Product'],
+        fileDownloadUrl:
+          'https://us-aws-ro.stage.fileservice.trimblecloud.com/fs_s/599bf28c-8563-45ed-8dea-d7c5e4bf4fb5.e876f637-9302-4fab-9a25-acbfae90ea15?response-content-disposition=attachment%3B+filename%3D%22OSOuEMBQsxU.json%22%3B+filename%2A%3Dutf-8%27%27OSOuEMBQsxU.json&response-content-type=text%2Fplain&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy1hd3Mtcm8uc3RhZ2UuZmlsZXNlcnZpY2UudHJpbWJsZWNsb3VkLmNvbS9mc19zLzU5OWJmMjhjLTg1NjMtNDVlZC04ZGVhLWQ3YzVlNGJmNGZiNS5lODc2ZjYzNy05MzAyLTRmYWItOWEyNS1hY2JmYWU5MGVhMTU~cmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1hdHRhY2htZW50JTNCK2ZpbGVuYW1lJTNEJTIyT1NPdUVNQlFzeFUuanNvbiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3T1NPdUVNQlFzeFUuanNvbiZyZXNwb25zZS1jb250ZW50LXR5cGU9dGV4dCUyRnBsYWluIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzQ4ODU4NDg3fX19XX0_&Signature=DzAUxWuahDpAXdbpNsu6RUDMQLE~pdFZrCLs7LHzxSwkOpbcf-LLsOR0XpIU24F9lcKzLVlWpTjpLKok8w5Ae4xG5ZdWgG-LMpgBtBpvT92jSwSKfp0qP79FysGODk9nzmZZdlLqiLSQ6ctypo~JUaCkle1tko6o~noOuGBSzLkJkBFucYN1S1256sZ5eyryei5Yn-skASZb5gFl9ch0UQWlruRQUDVxAR~RU6~14J41MnRf1lDRGoImZ3pl2x8JCVj0~ZN22bfJv8GzzJ2mVfu7cUoOWJrF4hf1~6iudfkHGJtDAT~RTgKho5ZndxovzCCaWPW4ZWIdz6dtkpfVPg__&Key-Pair-Id=APKAJJH2YHAR4EAJ5QPQ',
+      } as Model3D,
+    ];
+
+    if (!jobModelsList || jobModelsList.length === 0) {
+      console.warn('No models provided for download');
       return of(false);
     }
 
-    console.log(`Processing ${modelsMetadata.length} models for download`);
-
     // Process each model individually, checking if it exists before downloading
-    const downloadObservables = modelsMetadata.map((metadata) => {
-      const connectFileId = metadata.connectFileId;
-      const dataUrl = metadata.dataOceanUrl;
+    const downloadObservables = jobModelsList.map((model) => {
+      const connectFileId = model.connectFileId;
+      const downloadUrl = model.fileDownloadUrl;
 
-      if (!connectFileId || !dataUrl) {
-        console.error('Missing required model metadata', { connectFileId, dataUrl });
+      if (!connectFileId || !downloadUrl) {
+        console.error('Missing required model metadata', { connectFileId, fileDownloadUrl: downloadUrl });
         return of(false);
       }
 
@@ -297,13 +301,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         switchMap((exists) => {
           // Skip download if model already exists
           if (exists) {
-            console.log(`Skipping download for model ${connectFileId} - already exists in OPFS`);
             return of(true);
           }
 
-          console.log(`Downloading model: ${connectFileId}`);
           // Download and save the model
-          return from(this.downloadAndSaveConnectFile(connectFileId, dataUrl));
+          return from(this.downloadAndSaveConnectFile(connectFileId, downloadUrl));
         })
       );
     });
@@ -312,10 +314,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return forkJoin(downloadObservables).pipe(
       map((results) => {
         const successCount = results.filter(Boolean).length;
-        console.log(
-          `Download operation complete: ${successCount}/${modelsMetadata.length} models processed successfully`
-        );
-        return successCount === modelsMetadata.length;
+        return successCount === jobModelsList.length;
       }),
       catchError((error) => {
         console.error('Download operation failed with error:', error);
@@ -326,7 +325,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Downloads and saves a connect file from a URL
-   * Uses async/await for better readability and error handling
    * @param connectFileId The ID of the connect file to save
    * @param dataUrl The URL to download the connect file data from
    * @returns Promise<boolean> indicating whether the operation was successful
@@ -346,8 +344,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
       // Save the model data directly to OPFS
       await this.opfsManager.saveConnectFileData(connectFileId, modelData);
-
-      console.log(`Successfully downloaded and saved model: ${connectFileId}`);
       return true;
     } catch (error) {
       console.error(`Failed to download or save model ${connectFileId}:`, error);
@@ -361,17 +357,33 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * - Offloads data processing to the worker
    * - Saves the processed data directly in the service
    *
-   * @param estimateId The ID of the estimate
-   * @param modelsMetadata Array of model metadata objects
+   * @param jobModelsList Array of model objects containing connectFileId and groupingDefinition
    * @returns Observable<boolean> that emits true if successful, false otherwise
    */
-  processConnectFileData(estimateId: string, modelsMetadata: ModelMetadata[]): Observable<boolean> {
-    if (!modelsMetadata?.length) {
-      console.warn('No model metadata provided for processing');
+  processConnectFilesData(jobModelsList: Model3D[]): Observable<boolean> {
+    const selectedEstimateId = jobModelsList?.[0]?.estimateId;
+    jobModelsList = [
+      {
+        id: 'model-001',
+        estimateId: selectedEstimateId,
+        connectFileId: 'connect-file-001',
+        groupingDefinition: ['Product Name,Product'],
+        fileDownloadUrl:
+          'https://us-aws-ro.stage.fileservice.trimblecloud.com/fs_s/599bf28c-8563-45ed-8dea-d7c5e4bf4fb5.e876f637-9302-4fab-9a25-acbfae90ea15?response-content-disposition=attachment%3B+filename%3D%22OSOuEMBQsxU.json%22%3B+filename%2A%3Dutf-8%27%27OSOuEMBQsxU.json&response-content-type=text%2Fplain&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy1hd3Mtcm8uc3RhZ2UuZmlsZXNlcnZpY2UudHJpbWJsZWNsb3VkLmNvbS9mc19zLzU5OWJmMjhjLTg1NjMtNDVlZC04ZGVhLWQ3YzVlNGJmNGZiNS5lODc2ZjYzNy05MzAyLTRmYWItOWEyNS1hY2JmYWU5MGVhMTU~cmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1hdHRhY2htZW50JTNCK2ZpbGVuYW1lJTNEJTIyT1NPdUVNQlFzeFUuanNvbiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3T1NPdUVNQlFzeFUuanNvbiZyZXNwb25zZS1jb250ZW50LXR5cGU9dGV4dCUyRnBsYWluIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzQ4ODU4NDg3fX19XX0_&Signature=DzAUxWuahDpAXdbpNsu6RUDMQLE~pdFZrCLs7LHzxSwkOpbcf-LLsOR0XpIU24F9lcKzLVlWpTjpLKok8w5Ae4xG5ZdWgG-LMpgBtBpvT92jSwSKfp0qP79FysGODk9nzmZZdlLqiLSQ6ctypo~JUaCkle1tko6o~noOuGBSzLkJkBFucYN1S1256sZ5eyryei5Yn-skASZb5gFl9ch0UQWlruRQUDVxAR~RU6~14J41MnRf1lDRGoImZ3pl2x8JCVj0~ZN22bfJv8GzzJ2mVfu7cUoOWJrF4hf1~6iudfkHGJtDAT~RTgKho5ZndxovzCCaWPW4ZWIdz6dtkpfVPg__&Key-Pair-Id=APKAJJH2YHAR4EAJ5QPQ',
+      } as Model3D,
+    ];
+
+    if (!jobModelsList?.length) {
+      console.warn('No job models provided for processing');
       return of(false);
     }
 
-    const connectFileIds = modelsMetadata.map((metadata) => metadata.connectFileId);
+    const connectFileIds = jobModelsList.map((model) => model.connectFileId);
+    const estimateId = jobModelsList[0].estimateId;
+    if (!estimateId) {
+      console.error('Estimate ID is missing in job models list');
+      return of(false);
+    }
 
     // Main processing pipeline
     return this.loadConnectFiles(connectFileIds).pipe(
@@ -383,23 +395,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
       // Process data in the worker
       switchMap((connectFilesData) => {
-        // Create metadata map for the worker
-        const metadataMap: Record<string, { groupingDefinition: string[] }> = {};
-        modelsMetadata.forEach(metadata => {
-          metadataMap[metadata.connectFileId] = {
-            groupingDefinition: metadata.groupingDefinition || []
-          };
-        });
-
-        // Send data to worker for processing
+        // Send data to worker for processing, including full model information
         return this.sendToDataProcessor<ProcessConnectFileDataResponse, ProcessConnectFileDataRequest>(
           DataProcessorMessageType.ProcessConnectFileData,
           {
             connectFilesData,
-            metadataMap
+            modelsList: jobModelsList, // Send the complete models list to the worker
           }
         ).pipe(
-          catchError(error => {
+          catchError((error) => {
             console.error('Error processing data in worker:', error);
             return of({ parentItems: [], childItems: [] });
           })
@@ -422,12 +426,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           map(({ itemsSaved, elementsSaved }) => {
             const success = itemsSaved && elementsSaved;
 
-            if (success) {
-              console.log(
-                `Successfully processed and saved ${parentItems.length} items and ${childItems.length} elements`
-              );
-            } else {
-              console.error('Failed to save processed items and/or elements');
+            if (!success) {
+              console.error(`Failed to save processed items or elements for estimate ${estimateId}`);
             }
 
             return success;

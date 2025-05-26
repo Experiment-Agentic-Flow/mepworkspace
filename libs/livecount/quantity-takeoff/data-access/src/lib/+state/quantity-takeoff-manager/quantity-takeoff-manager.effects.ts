@@ -89,11 +89,11 @@ export class QuantityTakeoffManagerEffects {
       switchMap((action) =>
         this.quantityTakeoffService.applyActivatedProperties(action.applyActivatedProperties).pipe(
           map(() =>
-            QuantityTakeoffManagerAction.loadActiveProperties({ estimateId: action.applyActivatedProperties.estimateId })
+            QuantityTakeoffManagerAction.loadActiveProperties({
+              estimateId: action.applyActivatedProperties.estimateId,
+            })
           ),
-          catchError((error) =>
-            of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error }))
-          )
+          catchError((error) => of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error })))
         )
       )
     )
@@ -104,35 +104,36 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.loadActiveProperties),
       switchMap(({ estimateId }) =>
         this.quantityTakeoffService.getActiveProperties(estimateId).pipe(
-          map((activeProperties) =>
-            QuantityTakeoffManagerAction.loadActivePropertiesSuccess({ activeProperties })
-          ),
-          catchError((error) =>
-            of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error }))
-          )
+          map((activeProperties) => QuantityTakeoffManagerAction.loadActivePropertiesSuccess({ activeProperties })),
+          catchError((error) => of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error })))
         )
       )
     )
   );
 
-  processConnectFileDataForAnEstimate$ = createEffect(() =>
+  downloadConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.processConnectFileDataForAnEstimate),
-      switchMap(({ estimateId, allModelMetadata }) =>
-        this.quantityTakeoffOPFSService.processConnectFileData(estimateId, allModelMetadata).pipe(
-          map((success) => {
-            if (success) {
-              return QuantityTakeoffManagerAction.processConnectFileDataForAnEstimateSuccess({
-                estimateId,
-                processed: true
-              });
-            } else {
-              return QuantityTakeoffManagerAction.processConnectFileDataForAnEstimateFailure({
-                estimateId,
-                error: 'Failed to process connect file data'
-              });
-            }
-          })
+      ofType(QuantityTakeoffManagerAction.downloadConnectModels),
+      switchMap(({ jobModelsList }) =>
+        this.quantityTakeoffOPFSService.downloadConnectModels(jobModelsList).pipe(
+          map((result) => {
+            return QuantityTakeoffManagerAction.downloadConnectModelsSuccess({ result });
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.downloadConnectModelsFailure({ error })))
+        )
+      )
+    )
+  );
+
+  processConnectFilesData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.processConnectFilesData),
+      switchMap(({ jobModelsList }) =>
+        this.quantityTakeoffOPFSService.processConnectFilesData(jobModelsList).pipe(
+          map((result) => {
+            return QuantityTakeoffManagerAction.processConnectFilesDataSuccess({ result });
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.processConnectFilesDataFailure({ error })))
         )
       )
     )
