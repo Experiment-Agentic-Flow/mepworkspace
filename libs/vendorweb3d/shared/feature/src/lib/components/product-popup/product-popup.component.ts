@@ -10,6 +10,7 @@ import {
   PopupType,
   ProductDetails,
   ProductDetailsFile,
+  ProductFileTypeEnum,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
@@ -187,6 +188,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       ...file,
       id: product.id + file.fileType,
       productId: product.id,
+      // TODO: Get application version from UI
+      applicationVersion: file.fileType === ProductFileTypeEnum.RFA ? 2024 : null,
       path: product.path,
     }));
   }

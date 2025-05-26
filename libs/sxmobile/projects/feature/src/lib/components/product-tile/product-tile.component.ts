@@ -1,36 +1,35 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { PresetList, ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { ProcurementProject, ProductItem, CustomToastTypesEnum } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Router } from '@angular/router';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { CustomToastControlService, PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ProductTileComponent implements OnInit, OnDestroy {
   @Input() item: ProductItem;
-  @Input() type: string;
-  @Input() cardView: boolean;
-  @Input() mobileView: boolean;
-  @Input() cardImageWrapperHeight: number;
+  @Input() isCompactView: boolean = false;
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly ProductTileType = ProductTileType;
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   quickList = [];
+  isProductImageLoaded = false;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
-    private router: Router,
-    private toastService: MepToastService
+    private popupControlService: PopupControlService,
+    private customToastControlService: CustomToastControlService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -43,9 +42,9 @@ export class ProductTileComponent implements OnInit, OnDestroy {
     this.handleProductsAddedToQuickList();
   }
 
-  navigateToDetails(item: ProductItem): void {
+  openProductPopup(item: ProductItem): void {
     this.projectsFacade.setSelectedProduct(item);
-    this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${this.selectedList.id}/${item.id}`]);
+    this.popupControlService.switchPopup(true, PopupTypes.Product);
   }
 
   isInQuickList(product) {
@@ -70,12 +69,33 @@ export class ProductTileComponent implements OnInit, OnDestroy {
 
   addToQuickList(productItem) {
     this.quickListFacade.addToQuickList(this.selectedProject?.id, productItem);
-    this.toastService.success('Product was added to the Quick List successfully', null, 750);
+
+    /* istanbul ignore next */
+    this.customToastControlService.showToast({
+      message: 'Item was added to Quick List.',
+      duration: 7000,
+      width: 295,
+      height: 42,
+      customType: CustomToastTypesEnum.CustomSuccess,
+      showCloseButton: true,
+      actionButton: {
+        text: 'Review',
+        callback: () => this.redirectToQuickList(),
+      },
+    });
   }
 
   removeFromQuickList(productItem) {
     this.quickListFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
-    this.toastService.success('Product was removed from Quick List successfully', null, 750);
+
+    this.customToastControlService.showToast({
+      message: 'Item was removed from Quick List.',
+      duration: 7000,
+      width: 261,
+      height: 42,
+      customType: CustomToastTypesEnum.CustomSuccess,
+      showCloseButton: true,
+    });
   }
 
   findProductInQuickList(product: ProductItem) {
@@ -97,5 +117,10 @@ export class ProductTileComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  redirectToQuickList(): void {
+    this.router.navigate([`quick-list/${this.selectedProject.id}`]);
+    this.popupControlService.switchPopup(false, PopupTypes.QuickSearch);
   }
 }
