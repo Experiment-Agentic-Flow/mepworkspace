@@ -655,6 +655,17 @@ describe('PurchaseListDetailsComponent', () => {
       expect(iconClasses.mainIconClass).toBe('icon-plumbing-black');
       expect(iconClasses.chevronIconClass).toBe('icon icon-chevron-up-black icon-smallest d-inline-flex');
     });
+    
+    it('should return default icon class when industry is neither electrical nor plumbing', () => {
+      component.selectedIndustry = IndustryType.M; 
+      component.userHasSelected = false;
+      component.isPopupVisible = false;
+
+      const iconClasses = component.getIconClasses();
+
+      expect(iconClasses.mainIconClass).toBe('icon-electrical-white');
+      expect(iconClasses.chevronIconClass).toBe('icon icon-chevron-down-black icon-smallest d-inline-flex');
+    });
   });
 
   describe('onIndustrySelected method', () => {

@@ -290,31 +290,25 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   getIconClasses(): { mainIconClass: string, chevronIconClass: string } {
-    let mainIconClass = '';
-    let chevronIconClass = 'icon icon-chevron-down-black icon-smallest d-inline-flex'; // Default chevron class
-  
-    // Determine main icon class based on selected industry and user interaction
-    if (!this.userHasSelected) {
-      if (this.selectedIndustry === IndustryType.E) {
-        mainIconClass = 'icon-electrical-black';
-      } else if (this.selectedIndustry === IndustryType.P) {
-        mainIconClass = 'icon-plumbing-black';
-      }
-    } else {
-      if (this.selectedIndustry === IndustryType.E) {
-        mainIconClass = 'icon-electrical-white';
-      } else if (this.selectedIndustry === IndustryType.P) {
-        mainIconClass = 'icon-plumbing-white';
-      }
-    }
-  
-    // Determine chevron icon class based on popup visibility and user selection
-    if (this.isPopupVisible) {
-      chevronIconClass = this.userHasSelected ? 'icon icon-chevron-up-white icon-smallest d-inline-flex' : 'icon icon-chevron-up-black icon-smallest d-inline-flex';
-    } else {
-      chevronIconClass = this.userHasSelected ? 'icon icon-chevron-down-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex';
-    }
-  
+    const mainIconClass =
+      this.selectedIndustry === IndustryType.E
+        ? this.userHasSelected
+          ? 'icon-electrical-white'
+          : 'icon-electrical-black'
+        : this.selectedIndustry === IndustryType.P
+        ? this.userHasSelected
+          ? 'icon-plumbing-white'
+          : 'icon-plumbing-black'
+        : 'icon-electrical-white';
+
+    const chevronIconClass = this.isPopupVisible
+      ? this.userHasSelected
+        ? 'icon icon-chevron-up-white icon-smallest d-inline-flex'
+        : 'icon icon-chevron-up-black icon-smallest d-inline-flex'
+      : this.userHasSelected
+      ? 'icon icon-chevron-down-white icon-smallest d-inline-flex'
+      : 'icon icon-chevron-down-black icon-smallest d-inline-flex';
+
     return { mainIconClass, chevronIconClass };
   }
 
