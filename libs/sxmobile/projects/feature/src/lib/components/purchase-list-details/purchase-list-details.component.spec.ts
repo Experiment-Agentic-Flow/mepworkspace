@@ -655,6 +655,7 @@ describe('PurchaseListDetailsComponent', () => {
       expect(iconClasses.mainIconClass).toBe('icon-plumbing-black');
       expect(iconClasses.chevronIconClass).toBe('icon icon-chevron-up-black icon-smallest d-inline-flex');
     });
+  });
 
   describe('onIndustrySelected method', () => {
     it('should update currentIndustry if selectedIndustry is different', () => {
