@@ -16,7 +16,7 @@ import { RepositoryById, RepositoryByKey, RepositoryByKeys, Enumerable, TwineExc
 import { TypeId } from './TypeId';
 import { Guid } from 'guid-typescript';
 import { Undefined } from  "@hcworkspace/ecui/utils-common";;
-import { MEPEstimateCustomPayload, MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
+import { EstimateInfoSectionClient, EstimateInfoSectionEstimate, MEPEstimateCustomPayload, MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
@@ -45,13 +45,22 @@ export class EstInfo {
     static typeId = TypeId.EstimateInfo;
     static nameof = (name: keyof EstInfo) => name;
 
-    estimateName: string; // this shadows the actial estimate name, but is here so we have a fieldName for a FieldInfo
-    projectSize: number;
-    projectUnit: string;
+    // 
+    get projectSize(): number { return this.sections.estimate.projectSize; }
+    set projectSize(value: number) { this.sections.estimate.projectSize = value; }
+    get projectUnit(): string { return this.sections.estimate.projectUnit; }
+    set projectUnit(value: string) { this.sections.estimate.projectUnit = value; }
+
     attributeWbsTypeIds: string[] = [];
      // A WBS can be an alternate in estimate A but not in B, so store type IDs here. Storing alternate status/others is FU.
     alternateWbsTypeIds: string[] = [];
     alternateBaseEstimateName: string; 
+
+    sections = {
+        estimate: new EstimateInfoSectionEstimate(),
+        client: new EstimateInfoSectionClient(),
+        // user defined tabs would go here
+    };
 }
 
 export class Estimate extends EstimateBase implements ViewRecParent {
@@ -91,10 +100,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public labEqDatabases: RepositoryById<LabEqDatabase>;
     
     public formulaRepository: RepositoryById<Formula>;
-    //private _nextNewRecordId: string;
-    //OTM private _messageService: MessageService;
-    //private _addItemToDbEstimate: AddItemToEstimate;
-    //private _updateToDbEstimate: UpdateToEstimate;
     private _keyWbsTypeFieldName: string;
     private _mapRepositories: Map<string, RepositoryById<{ id: string }>>;
     private _nextGroupRowId: number;
@@ -112,9 +117,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public tempHideWbsItemEditRows: boolean;
 
     public totalsPageRowItems: TotalsPageRowItem[] = [];
-
-    // putting prodUnits here is handy, but might put it somewhere else someday
-    //public prodUnits: { id: string, name: string }[] = [];
 
     public showTotalsPageDashesWhileRecalculating = true;
     public showGrossColumnDashesWhileRecalculating = true;

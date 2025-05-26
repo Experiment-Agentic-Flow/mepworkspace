@@ -1,4 +1,4 @@
-<div *ngIf="isTextInput" [style.width]="logic.width" class="data-ctrl">
+<div *ngIf="isTextInput" [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
   <!-- Text inputs no longer retain focus upon error to avoid "fighting" for focus -->
   <text-input
     id="{{id}}"
@@ -26,7 +26,7 @@
   >
   </text-input>
 </div>
-<div *ngIf="isAutoComplete" [style.width]="logic.width" class="data-ctrl">
+<div *ngIf="isAutoComplete" [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
   <div [ngClass]="'combo-box-no-border'">
     <auto-complete
       id="{{id}}"
@@ -57,7 +57,7 @@
     </auto-complete>
   </div>
 </div>
-<div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
+<div *ngIf="isComboBox" [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
   <input-label
     *ngIf="logic.alwaysShowLabel"
     [label]="logic.label"
@@ -148,13 +148,35 @@
   </custom-checkbox>
 </div>
 
+@if (isDateTimePicker)
+{
+<div [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
+  <input-label
+    *ngIf="logic.alwaysShowLabel"
+    [label]="logic.label"
+    inputId="{{id}}"
+    [hasValue]="logic.hasValue"
+    [alwaysShowLabel]="logic.alwaysShowLabel"
+    [asterisk]="false"
+  ></input-label>
+  <datetime-input 
+    id="{{id}}"
+    [dateTimeValue]="logic.dateTimeValue" 
+    [showShort]="logic.dateTimeShowShort" 
+    [showDate]="logic.dateTimeShowDate" 
+    [showTime]="logic.dateTimeShowTime" 
+    [isCssMedium]="true"
+    (dateTimeValueChanged)="logic.onDateValueChanged($event)">
+  </datetime-input>       
+</div>
+}
 <div *ngIf="isButton" class="flex-row d-flex align-self-end" [style.width]="logic.width" style="padding-top: 22px; padding-left: 5px;">
   <primary-button
     [dataTestField]="logic.dataEntryInfo.dataTestField"
     [text]="logic.label"
     [title]="logic.label"
     (onButton)="logic.onButtonClick()"
-    isButtonMedium="true"
+    [isButtonMedium]="true"
     width="100%"
     height="37px"
     borderRadius="2px"
