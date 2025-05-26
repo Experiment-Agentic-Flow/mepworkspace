@@ -5,13 +5,12 @@ import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/d
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
+import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
 import { mockRequisitions } from '../../../../data-access/src/lib/assets/constants/mock-requisition-items.const';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -23,15 +22,12 @@ describe('RequisitionDetailsComponent', () => {
   let fixture: ComponentFixture<RequisitionDetailsComponent>;
 
   const requisitionsFacadeStub = MockService(SxmobileRequisitionsFacade, {
-    requisitionBreadcrumbsChanged: jest.fn(),
-    setRequisitionBreadcrumbs: jest.fn(),
     setSelectedRequisitionId: jest.fn(),
     loadRequisitionById: jest.fn(),
-    addNewBreadcrumb: jest.fn(),
     resetRequisitionDetails: jest.fn(),
-    requisitionBreadcrumbs$: of(),
+    getRequisitionItems$: of(),
     getRequisitionDetails$: of(),
-    isRequisitionByIdLoaSuccess$: of(),
+    isRequisitionByIdLoadSuccess$: of(),
     isRequisitionByIdLoadFailure$: of(),
   });
 
@@ -68,44 +64,6 @@ describe('RequisitionDetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call requisitionBreadcrumbsChanged with the correct value', () => {
-    const testValue = 123;
-    const spy = jest.spyOn(requisitionsFacadeStub, 'requisitionBreadcrumbsChanged');
-
-    component.onItemSelected(testValue);
-
-    expect(spy).toHaveBeenCalledWith(testValue);
-  });
-
-  it('should call addNewBreadcrumb when setBreadCrumbs is triggered', () => {
-    const requisitionMock: RequisitionDetails = mockRequisitions[0];
-
-    jest.spyOn(requisitionsFacadeStub, 'addNewBreadcrumb');
-
-    component.selectedRequisition = requisitionMock;
-
-    component.setBreadCrumbs();
-
-    expect(requisitionsFacadeStub.addNewBreadcrumb).toHaveBeenCalledWith({
-      id: 'requisition-details',
-      name: mockRequisitions[0]?.requisitionName,
-    });
-  });
-
-  it('should set breadCrumbs$ to requisitionBreadcrumbs$', () => {
-    component.loadRequisitionDetailsHandler();
-
-    expect(component.breadCrumbs$).toBe(requisitionsFacadeStub.requisitionBreadcrumbs$);
-  });
-
-  it('should call setRequisitionBreadcrumbs with correct values', () => {
-    const spy = jest.spyOn(requisitionsFacadeStub, 'setRequisitionBreadcrumbs');
-
-    component.loadRequisitionDetailsHandler();
-
-    expect(spy).toHaveBeenCalledWith([{ id: 'requisitions', name: 'Requisitions', path: Urls.requisitions }]);
-  });
-
   it('should call setSelectedRequisitionId with correct requisitionId', () => {
     const requisitionId = '123';
     jest.spyOn(activatedRouteStub.snapshot.paramMap, 'get').mockReturnValue(requisitionId);
@@ -134,26 +92,32 @@ describe('RequisitionDetailsComponent', () => {
     expect(spy).toHaveBeenCalledWith(requisitionId);
   });
 
-  it('should update selectedRequisition when getRequisitionDetails$ emits a value', () => {
-    const requisitionMock: RequisitionDetails = mockRequisitions[0];
-    requisitionsFacadeStub.getRequisitionDetails$ = of(requisitionMock);
-    component.loadRequisitionDetailsHandler();
+    it('should update selectedRequisition when requisitionItems$ and getRequisitionDetails$ emit values',  () => {
+      const requisitionId = 'REQ-12345';
+      jest.spyOn(activatedRouteStub.snapshot.paramMap, 'get').mockReturnValue(requisitionId);
+    
+      const requisitionDetailMock = mockRequisitions[0];
+    
+      const paginatedRequisitionMock: Paginated<RequisitionDetails> = {
+        items: [requisitionDetailMock],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 10,
+        loading: false,
+      };
+    
+      requisitionsFacadeStub.getRequisitionItems$ = of(paginatedRequisitionMock);
+      requisitionsFacadeStub.getRequisitionDetails$ = of(requisitionDetailMock);
+    
+      component.loadRequisitionDetailsHandler();
+  
+      expect(component.selectedRequisition).toEqual(requisitionDetailMock);
+    });
 
-    expect(component.selectedRequisition).toEqual(requisitionMock);
-  });
-
-  it('should call setBreadCrumbs when selectedRequisition has an id', () => {
-    const requisitionMock: RequisitionDetails = mockRequisitions[0];
-    requisitionsFacadeStub.getRequisitionDetails$ = of(requisitionMock);
-    const spy = jest.spyOn(component, 'setBreadCrumbs');
-
-    component.loadRequisitionDetailsHandler();
-
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should set showSpinner to false when isRequisitionByIdLoaSuccess$ emits', fakeAsync(() => {
-    jest.spyOn(requisitionsFacadeStub.isRequisitionByIdLoaSuccess$, 'pipe').mockReturnValue(of(true));
+  it('should set showSpinner and loadFailure to false when isRequisitionByIdLoaSuccess$ emits', fakeAsync(() => {
+    jest.spyOn(requisitionsFacadeStub.isRequisitionByIdLoadSuccess$, 'pipe').mockReturnValue(of(true));
 
     component.loadRequisitionDetailsHandler();
     tick();
@@ -162,12 +126,61 @@ describe('RequisitionDetailsComponent', () => {
   }));
   2;
 
-  it('should set showSpinner to false when isRequisitionByIdLoadFailure$ emits', fakeAsync(() => {
+  it('should set showSpinner to false and loadFailure to true when isRequisitionByIdLoadFailure$ emits', fakeAsync(() => {
     jest.spyOn(requisitionsFacadeStub.isRequisitionByIdLoadFailure$, 'pipe').mockReturnValue(of(true));
 
     component.loadRequisitionDetailsHandler();
     tick();
 
     expect(component.showSpinner).toBe(false);
+    expect(component.loadFailure).toBe(true);
   }));
+
+  it('should set product image loaded state', () => {
+    component.productImageLoadStateMap = {};
+
+    component.setImageLoadedState('testId');
+
+    expect(component.productImageLoadStateMap['testId']).toBeTruthy();
+  });
+
+  it('should reload the page', () => {
+    const reloadMock = jest.fn();
+    Object.defineProperty(window, 'location', {
+      value: { reload: reloadMock },
+      writable: true,
+    });
+
+    component.reloadPage();
+
+    expect(reloadMock).toHaveBeenCalled();
+  });
+
+  describe('getFormattedRequisitionName', () => {
+    it('should return an empty string if selectedRequisition is null', () => {
+      component.selectedRequisition = null;
+      expect(component.getFormattedRequisitionName()).toBe('');
+    });
+
+    it('should return an empty string if requisitionName is null', () => {
+      component.selectedRequisition = { requisitionName: null } as any;
+      expect(component.getFormattedRequisitionName()).toBe('');
+    });
+
+    it('should return an empty string if requisitionName is undefined', () => {
+      component.selectedRequisition = { requisitionName: undefined } as any;
+      expect(component.getFormattedRequisitionName()).toBe('');
+    });
+
+    it('should return the requisitionName without commas', () => {
+      component.selectedRequisition = { requisitionName: 'RequisitionName, 06/06/2024 08:01 PM' } as any;
+      expect(component.getFormattedRequisitionName()).toBe('RequisitionName 06/06/2024 08:01 PM');
+    });
+
+    it('should return the requisitionName unchanged if there are no commas', () => {
+      component.selectedRequisition = { requisitionName: 'RequisitionName 06/06/2024 08:01 PM' } as any;
+      expect(component.getFormattedRequisitionName()).toBe('RequisitionName 06/06/2024 08:01 PM');
+    });
+  });
+
 });

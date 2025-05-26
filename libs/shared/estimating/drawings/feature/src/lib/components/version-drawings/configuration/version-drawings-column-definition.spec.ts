@@ -3,6 +3,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
 import { VersionDrawingsColumnDefinition } from './version-drawings-column-definition';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 describe('VersionDrawingsColumnDefinition', () => {
   beforeEach(() => {
@@ -19,6 +20,16 @@ describe('VersionDrawingsColumnDefinition', () => {
       providers: [
         VersionDrawingsColumnDefinition,
       ],
+    });
+  });
+
+  describe('customCellTemplate for name column', () => {
+    it('should have a customCellTemplate with correct templateName and component', () => {
+      const definitions = TestBed.inject(VersionDrawingsColumnDefinition);
+      const nameCol = definitions.name;
+      expect(nameCol.customCellTemplate).toBeDefined();
+      expect(nameCol.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
+      expect(nameCol.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
     });
   });
 

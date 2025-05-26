@@ -4,8 +4,6 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { CosttypeService } from './costtypes.service';
 import { CostTypeDto } from '../models/dto/costtype';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
-import { of } from 'rxjs';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 describe(CosttypeService.name, () => {
@@ -191,11 +189,3 @@ describe(CosttypeService.name, () => {
   });
 });
 
-export class CostTypeServiceStub extends CrudServiceStub {
-  static provide() { return { provide: CosttypeService, useFactory: () => new CostTypeServiceStub() } }
-
-  getAllCostTypes() { return of([]); }
-  duplicateCostType(id: string) { return of(undefined); }
-  getExisitingCostTypeData(newCostTypeText: string, currentTypeId?: string) { return of(undefined); } 
-  hardDeleteCostType(id: string) { return of(undefined) } 
-}

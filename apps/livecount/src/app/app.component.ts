@@ -12,6 +12,7 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { locale } from 'devextreme/localization';
 import jwt_decode from 'jwt-decode';
 import { ISignalRHub, createSignalRHub } from 'ngrx-signalr';
@@ -22,7 +23,6 @@ import { AppState, Storage } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
-import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
 
@@ -30,7 +30,7 @@ validateDevExtremeLicense();
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'livecount';
@@ -72,6 +72,7 @@ export class AppComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe((sessionToken) => {
+        // if is standalone browser app then don't connect to signalR
         if (sessionToken.idToken) {
           return;
         }
