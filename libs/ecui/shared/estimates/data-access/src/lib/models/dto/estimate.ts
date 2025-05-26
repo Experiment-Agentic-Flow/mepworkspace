@@ -108,3 +108,34 @@ export class CreateMEPEstimateDto {
     this.customPayload = payload.toString();
   }
 }
+
+export class EstimateInfoSectionEstimate {
+  attributeWbsTypeIds: string[] = [];
+  alternateWbsTypeIds: string[] = [];
+  alternateBaseEstimateName = "";
+  projectSize = 0;
+  projectUnit = "";
+  projectCode = "";
+  projectDuration = "";
+  estimator = "";
+  estimateType = "";
+  estimateStatus = "";
+  bidStatus = "";
+  startDate = "";
+  bidDueDate = "";
+}
+
+export class EstimateInfoSectionClient {
+  name = "";
+  contact = "";
+  address1 = "";
+  address2 = "";
+  city = "";
+  stateOrProvince = "";
+  postalCode = "";
+  country = "";
+  phoneNumber = "";
+  faxNumber = "";
+  emailAddress = "";
+  websiteAddress = "";
+}

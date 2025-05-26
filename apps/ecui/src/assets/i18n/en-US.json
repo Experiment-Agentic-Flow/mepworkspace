@@ -1439,9 +1439,66 @@
       "isDeleted": "Is Deleted"
     },
     "estimate": {
-      "name": "Name",
-      "info_projectSize": "Project Size",
-      "info_projectUnit": "Project Unit"
+      "name": "Name"
+    },
+    "estimateInfo": {
+      "dropLists": {
+        "bidStatus": {
+          "cancelled": "Cancelled",
+          "lost": "Lost",
+          "submitted": "Submitted",
+          "won": "Won"
+        },
+        "estimateStatus": {
+          "approved": "Approved",
+          "cancelled": "Cancelled",
+          "draft": "Draft",
+          "pending": "Pending",
+          "submitted": "Submitted",
+          "workInProgress": "Work In Progress"
+        },
+        "estimateType": {
+          "commercial": "Commercial",
+          "residential": "Residential",
+          "industrial": "Industrial",
+          "government": "Government",
+          "other": "Other"
+        }        
+      },
+      "tabNames": {
+        "estimate": "Estimate",  
+        "client": "Client",  
+        "custom": "Custom"  
+      },
+      "tabs": {
+        "estimate": {
+          "name": "Name",
+          "projectSize": "Project Size",
+          "projectUnit": "Project Unit",
+          "projectCode": "Project Code",
+          "projectDuration": "Project Duration",
+          "estimateType": "Estimate Type",
+          "estimateStatus": "Estimate Status",
+          "estimator": "Estimator",
+          "startDate": "Start Date",
+          "bidDueDate": "Bid Due Date and Time",
+          "bidStatus": "Bid Status"
+        },
+        "client": {
+          "name": "Name",
+          "contact": "Contact",
+          "address1": "Address 1",
+          "address2": "Address 2",
+          "city": "City",
+          "stateOrProvince": "State or Province",
+          "postalCode": "ZIP/Postal Code",
+          "country": "Country",
+          "phoneNumber": "Phone Number",
+          "emailAddress": "Email Address",
+          "websiteAddress": "Website Address",
+          "faxNumber": "Fax Number"
+        }
+      }
     },
     "estimateItem": {
       "id": "Id",

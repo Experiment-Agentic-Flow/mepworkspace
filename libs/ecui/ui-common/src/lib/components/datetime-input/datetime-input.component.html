@@ -2,7 +2,7 @@
   <wj-input-date
     #wjInputDate
     [id]="'wj-input-date-' + id"
-    class="datetime-input"
+    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
     [(value)]="dateTimeValueInOut"
     [format]="wijmoFormat"
     (valueChanged)="valueChanged()"
@@ -15,7 +15,7 @@
   <wj-input-date-time
     #wjInputDateTime
     [id]="'wj-input-date-time-' + id"    
-    class="datetime-input"
+    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
     [(value)]="dateTimeValueInOut"
     [format]="wijmoFormat"
     (valueChanged)="valueChanged()"
@@ -28,7 +28,7 @@
   <wj-input-time
     #wjInputTime
     [id]="'wj-input-time-' + id"    
-    class="datetime-input"
+    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
     [(value)]="dateTimeValueInOut"
     [format]="wijmoFormat"
     (valueChanged)="valueChanged()"

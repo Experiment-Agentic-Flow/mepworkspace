@@ -602,7 +602,7 @@ describe(SpreadsheetComponent.name, () => {
     const column2 = new ViewColumnInfo('description', 'Description', DataType.String);
     const column3 = new ViewColumnInfo('takeoffQuantity', 'Qty', DataType.Number);
     const column4 = new ViewColumnInfo('takeoffUnit', 'Unit', DataType.String);
-    column4.dataEntryMode = DataEntryMode.UnitComboBox;
+    column4.dataEntryMode = DataEntryMode.UnitAutoComplete;
 
     const column5 = new ViewColumnInfo('formulaId', 'Formula', DataType.String);
     column5.dataEntryMode = DataEntryMode.ComboBox;

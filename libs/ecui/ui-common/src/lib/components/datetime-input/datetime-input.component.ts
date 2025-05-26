@@ -22,6 +22,8 @@ export class DateTimeInputComponent implements OnInit, OnChanges {
     @Input() dateTimeValue: Date;
     @Input() showDate = true;
     @Input() showTime = false;
+    @Input() showShort = false;
+    @Input() isCssMedium = false;
     @Output() dateTimeValueChanged = new EventEmitter<Date>();
 
     isDroppedDownChanging = false;
@@ -42,16 +44,15 @@ export class DateTimeInputComponent implements OnInit, OnChanges {
         } 
     }
 
-
     ngOnInit() {
         if (this.showDate && this.showTime) {
-            this.wijmoFormat = this.dateTimeFormats.wijmoDateAndTimeControlFormat;
+            this.wijmoFormat = this.showShort ? this.dateTimeFormats.wijmoDateAndTimeControlFormatShort : this.dateTimeFormats.wijmoDateAndTimeControlFormat;
         } else if ( ! this.showDate && this.showTime) {
-            this.wijmoFormat = this.dateTimeFormats.wijmoTimeControlFormat;
+            this.wijmoFormat = this.showShort ? this.dateTimeFormats.wijmoTimeControlFormatShort : this.dateTimeFormats.wijmoTimeControlFormat;
         } else {
             // you can't have neither
             this.showDate = true;
-            this.wijmoFormat = this.dateTimeFormats.wijmoDateControlFormat;
+            this.wijmoFormat = this.showShort ? this.dateTimeFormats.wijmoDateControlFormatShort : this.dateTimeFormats.wijmoDateControlFormat;
         }
 
         this.dateTimeValueInitialISO = this.dateTimeValue ? this.dateTimeValue.toISOString() : undefined;

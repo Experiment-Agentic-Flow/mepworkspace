@@ -43,6 +43,14 @@ export class DateTimeFormats {
         return "dddd, MMMM dd yyyy";
     }
 
+    get wijmoDateAndTimeControlFormatShort(): string {
+        return this.wijmoDateControlFormatShort + " " + this.wijmoTimeControlFormatShort;
+    }
+
+    get wijmoDateControlFormatShort(): string {
+        return "ddd, MMM dd yyyy";
+    }
+
     get wijmoDateFormat(): string {
         return "dddd, MMMM dd, yyyy";
     }
@@ -53,4 +61,12 @@ export class DateTimeFormats {
 
         return "hh:mm:ss tt";
     }
+
+    get wijmoTimeControlFormatShort(): string {
+        if (this.use24HourTime)
+            return "HH:mm";
+
+        return "hh:mm tt";
+    }
+
 }
