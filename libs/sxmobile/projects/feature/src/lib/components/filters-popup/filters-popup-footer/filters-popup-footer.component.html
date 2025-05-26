@@ -1,0 +1,20 @@
+<div class="filters-popup-footer">
+  <div class="clear-all-container">
+    <dx-button
+      stylingMode="text"
+      class="clear-all-filters-btn"
+      text="Clear all"
+      type="default"
+      [disabled]="!isClearFiltersButtonEnabled"
+      (click)="clearAllFilters()">
+    </dx-button>
+  </div>
+
+  <dx-button
+    stylingMode="outlined"
+    class="mobile-btn-outlined show-results-btn"
+    type="default"
+    (click)="showResults()">
+    Show results ({{ (totalItems$ | async) || 0 }})
+  </dx-button>
+</div>

@@ -9,7 +9,7 @@ export const addToQuickList = createAction(
   props<{ projectId: string; productItem: ProductItem }>()
 );
 
-export const updateCustomQuickListItemDescription = createAction(
+export const updateCustomQuickListItemDescription  = createAction(
   '[Quick List] Update custom item description',
   props<{ projectId: string; productItem: ProductItem; description: string }>()
 );
@@ -37,6 +37,11 @@ export const addQuickListItemComment = createAction(
 export const updateQuickListComment = createAction(
   '[Quick List] Update quick list comment',
   props<{ projectId: string; comment: string }>()
+);
+
+export const removeQuickListItemComment = createAction(
+  '[Quick List] Remove quick list item comment',
+  props<{ projectId: string; productItem: ProductItem; }>()
 );
 
 export const updateQuickListDate = createAction(

@@ -185,7 +185,7 @@ describe('AssembliesContentProvider', () => {
     });
 
     describe('Assembly components size mapping', () => {
-      [undefined, 'NULL'].forEach((componentName) => {
+      [undefined, 'NULL', 'Not Specified'].forEach((componentName) => {
         it('should have no size for an assembly component if component name is ' + componentName, (done) => {
           const subject = TestBed.inject(AssembliesContentProvider);
           const assemblySearchService = TestBed.inject(AssemblySearchService);

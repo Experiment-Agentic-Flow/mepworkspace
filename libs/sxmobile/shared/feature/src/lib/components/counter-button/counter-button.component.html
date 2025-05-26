@@ -2,6 +2,7 @@
   id="counterBtn"
   stylingMode="outlined"
   class="mobile-btn-outlined"
+  [ngClass]="{'invalid-counter': config?.counter === 0}"
   type="default"
 >
   <img src="/assets/icons/icon-minus-black.svg"
@@ -14,7 +15,7 @@
     </span>
     <input class="item-counter-input"
            pattern="\d*"
-           maxlength="7"
+           maxlength="5"
            type="text"
            #counterInput
            [(ngModel)]="config.counter"
