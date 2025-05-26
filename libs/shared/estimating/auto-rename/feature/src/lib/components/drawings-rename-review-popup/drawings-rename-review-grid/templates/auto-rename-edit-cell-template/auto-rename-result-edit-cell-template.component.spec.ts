@@ -54,21 +54,22 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
   });
 
   describe('On Save Button,', () => {
-    it('should save the drawing name and close the edit cell if name is valid', () => {
+    it('should save the drawing name and number text and close the edit cell if name is valid', () => {
       const cell = {
         component: {
           closeEditCell: jest.fn().mockName('closeEditCell'),
         },
       };
       component.renameDrawingForm.get('drawingName')?.setValue('Some Value');
+      component.renameDrawingForm.get('numberText')?.setValue('12345');
       component.extensionMethods = {
         checkIfNameIsUnique: () => of(null),
-        saveNewDrawingName: jest.fn().mockName('saveNewDrawingName'),
+        saveNewDrawingNameAndNumber: jest.fn().mockName('saveNewDrawingNameAndNumber'),
       };
 
       component.onSaveButtonClicked(cell);
 
-      expect(component.extensionMethods.saveNewDrawingName).toHaveBeenCalledWith(cell, 'Some Value');
+      expect(component.extensionMethods.saveNewDrawingNameAndNumber).toHaveBeenCalledWith(cell, 'Some Value', '12345');
       expect(cell.component.closeEditCell).toHaveBeenCalledTimes(1);
     });
 
@@ -79,14 +80,15 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
         },
       };
       component.renameDrawingForm.get('drawingName')?.setValue('Some Value');
+      component.renameDrawingForm.get('numberText')?.setValue('12345');
       component.extensionMethods = {
         checkIfNameIsUnique: () => of({}),
-        saveNewDrawingName: jest.fn().mockName('saveNewDrawingName'),
+        saveNewDrawingNameAndNumber: jest.fn().mockName('saveNewDrawingNameAndNumber'),
       };
 
       component.onSaveButtonClicked(cell);
 
-      expect(component.extensionMethods.saveNewDrawingName).not.toHaveBeenCalled();
+      expect(component.extensionMethods.saveNewDrawingNameAndNumber).not.toHaveBeenCalled();
       expect(cell.component.closeEditCell).not.toHaveBeenCalled();
     });
 
@@ -98,14 +100,15 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
           },
         };
         component.renameDrawingForm.get('drawingName')?.setValue(testCase);
+        component.renameDrawingForm.get('numberText')?.setValue('12345');
         component.extensionMethods = {
           checkIfNameIsUnique: () => of(null),
-          saveNewDrawingName: jest.fn().mockName('saveNewDrawingName'),
+          saveNewDrawingNameAndNumber: jest.fn().mockName('saveNewDrawingNameAndNumber'),
         };
 
         component.onSaveButtonClicked(cell);
 
-        expect(component.extensionMethods.saveNewDrawingName).not.toHaveBeenCalled();
+        expect(component.extensionMethods.saveNewDrawingNameAndNumber).not.toHaveBeenCalled();
         expect(cell.component.closeEditCell).not.toHaveBeenCalled();
       });
     });
