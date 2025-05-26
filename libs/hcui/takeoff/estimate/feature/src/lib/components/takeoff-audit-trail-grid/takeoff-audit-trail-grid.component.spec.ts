@@ -3914,8 +3914,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
         expect(buttonIsDisabled).toBe(testcase.expectedDisabled)
       });
-    });
-
     [
       {
         selectedRowsData: [{ catalog: Catalog.Assemblies }],
@@ -3990,6 +3988,44 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(item.visible).toBe(testcase.expectedVisibility);
       });
     });
+
+     it('should emit isChangeWorkBreakdownsPopUpVisible and set selected items', () => {
+        initComponent();
+        const mockData = [<EstimateLineItem>{ id: '1', quantity: 10 }, <EstimateLineItem>{ id: '2', quantity: 20 }];
+
+        component.dataSource = new DataSource({
+          store: {
+            type: 'array',
+            key: 'id',
+            data: mockData,
+          },
+        });
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getSelectedRowsData: jest.fn().mockReturnValue([
+              { id: '1', quantity: 10 },
+              { id: '2', quantity: 20 },
+            ]),
+          },
+        };
+
+        fixture.detectChanges();
+
+        component.isChangeWorkBreakdownsPopUpVisible.emit = jest.fn();
+
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+        item.itemClicked(undefined);
+
+        expect(component.isChangeWorkBreakdownsPopUpVisible.emit).toHaveBeenCalledWith(true);
+        expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+          { id: '1', quantity: 10 },
+          { id: '2', quantity: 20 },
+        ] as EstimateLineItem[]);
+        expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
+      });
+    });
+
   });
 
   describe('deleteTakeoffInformation$', () => {
