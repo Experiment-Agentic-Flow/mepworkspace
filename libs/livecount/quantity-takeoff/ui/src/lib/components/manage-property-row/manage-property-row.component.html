@@ -41,7 +41,7 @@
         </label>
 
         <div class="col-3">
-          <div class="checkbox-container" *ngIf="showHideColumnCheckbox">
+          <div class="checkbox-container" [class.always-visible]="item.isHidden" *ngIf="showHideColumnCheckbox">
             <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
               <input
                 type="checkbox"

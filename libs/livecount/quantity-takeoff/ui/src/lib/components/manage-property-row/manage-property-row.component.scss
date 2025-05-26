@@ -139,11 +139,18 @@
 }
 
 .checkbox-container {
+  opacity: 0;
   transition: opacity 0.2s ease-in-out;
   display: flex;
   align-items: center;
 }
+.item-wrapper:hover .checkbox-container {
+  opacity: 1;
+}
 
+.checkbox-container.always-visible {
+  opacity: 1;
+}
 .hide-column-checkbox-label {
   margin: 5px;
 }
