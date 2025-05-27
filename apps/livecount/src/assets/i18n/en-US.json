@@ -101,7 +101,7 @@
       "arrow": "Arrow",
       "rectangleWorkspace": "Rectangular Workspace",
       "polygonWorkspace": "Polygon Workspace",
-      "highlighter": "Highlighter",
+      "lineHighlighter": "Line Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
       "pen": "Pen",
       "linkedView": "Linked View",

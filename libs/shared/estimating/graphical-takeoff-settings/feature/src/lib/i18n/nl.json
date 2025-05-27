@@ -68,6 +68,8 @@
     "count": "Aantal",
     "length": "Lengte",
     "polygon": "Veelhoek",
+    "lineHighlighter": "Lijn markeerstift",
+    "freehandHighlighter": "Vrije hand markeerstift",
     "search": "Nieuwe zoekopdracht",
     "disconnect": "Losgekoppelde lengtemeting",
     "uncount": "Ongetelde punten",

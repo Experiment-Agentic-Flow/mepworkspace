@@ -23,6 +23,8 @@ export enum KEY_BINDING_ACTION {
   setActiveLayer = 'setActiveLayer',
   toggleAddersAndElevations = 'toggleAddersAndElevations',
   renameDrawing = 'renameDrawing',
+  lineHighlighter = 'lineHighlighter',
+  freehandHighlighter = 'freehandHighlighter',
 }
 
 export type KeyboardShortcuts = {

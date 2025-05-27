@@ -269,10 +269,14 @@ export class ToolbarButtonsConfig {
       })
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: of(this.translocoService.translate('takeoff.footer.highlighter')),
+    tooltipText$: of(this.translocoService.translate('takeoff.footer.lineHighlighter')),
     icon$: of({ svgSrc: this.assetPath('highlighter-line.svg') }),
     dataTestId: 'canvasHighlighterLine',
     dataProductId: 'lineHighlighterToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.lineHighlighter.key)),
+      description: this.translocoService.translate('takeoff.footer.lineHighlighter'),
+    },
   };
 
   readonly freehandHighlighter: ToolbarButtonData = {
@@ -289,6 +293,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('highlighter-freehand.svg') }),
     dataTestId: 'canvasFreeHandHighlighter',
     dataProductId: 'freehandHighlighterToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.freehandHighlighter.key)),
+      description: this.translocoService.translate('takeoff.footer.freeHandHighlighter'),
+    },
   };
 
   readonly pen: ToolbarButtonData = {

@@ -77,4 +77,6 @@ export const defaultKeyboardShortcuts = {
     triggerOption: KeyboardShortcutTriggerOption.press,
   },
   [KEY_BINDING_ACTION.renameDrawing]: { key: 'f2', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.lineHighlighter]: { key: 'alt+h', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.freehandHighlighter]: { key: 'alt+f', triggerOption: KeyboardShortcutTriggerOption.press },
 };

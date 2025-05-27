@@ -1393,11 +1393,11 @@ describe('ToolbarButtonsConfig', () => {
     });
   });
 
-  describe('highlighter-line', () => {
+  describe('lineHighlighter', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.lineHighlighter.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.highlighter');
+        expect(tooltip).toEqual('takeoff.footer.lineHighlighter');
         done();
       });
     });
@@ -1508,6 +1508,20 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct dataTestId', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.lineHighlighter.dataTestId).toBe('canvasHighlighterLine');
+    });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        lineHighlighter: { key: 'alt+h' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.lineHighlighter.keyboardShortcut.combo$)).toEqual(
+        keyboardShortcuts.lineHighlighter.key
+      );
+      expect(config.lineHighlighter.keyboardShortcut.description).toEqual('takeoff.footer.lineHighlighter');
     });
   });
 
@@ -1626,6 +1640,20 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct dataTestId', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.freehandHighlighter.dataTestId).toBe('canvasFreeHandHighlighter');
+    });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        freehandHighlighter: { key: 'alt+h' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.freehandHighlighter.keyboardShortcut.combo$)).toEqual(
+        keyboardShortcuts.freehandHighlighter.key
+      );
+      expect(config.freehandHighlighter.keyboardShortcut.description).toEqual('takeoff.footer.freeHandHighlighter');
     });
   });
 

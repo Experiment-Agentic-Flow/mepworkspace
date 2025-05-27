@@ -101,7 +101,7 @@
       "arrow": "Flèche",
       "rectangleWorkspace": "Espace de travail rectangulaire",
       "polygonWorkspace": "Espace de travail polygone",
-      "highlighter": "Surligneur",
+      "lineHighlighter": "Surligneur de ligne",
       "freeHandHighlighter": "Surligneur à main levée",
       "pen": "Stylo",
       "linkedView": "Vue liée",
