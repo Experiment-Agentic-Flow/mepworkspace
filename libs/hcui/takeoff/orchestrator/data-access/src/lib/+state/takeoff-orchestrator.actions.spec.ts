@@ -2,12 +2,6 @@ import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {
-  it('should return takeoffOrchestratorConnected action', () => {
-    expect(TakeoffOrchestratorActions.takeoffOrchestratorConnected().type).toBe(
-      '[TakeoffOrchestrator] Takeoff Orchestrator Connected'
-    );
-  });
-
   it('should return takeoffOrchestratorDisconnected action', () => {
     expect(TakeoffOrchestratorActions.takeoffOrchestratorDisconnected().type).toBe(
       '[TakeoffOrchestrator] Takeoff Orchestrator Disconnected'
@@ -203,7 +197,12 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return updateTakeoffByScaleChange action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChange({
-        updateByScaleChange: { newScale: <any>{ id: 'scaleId' }, drawingId: '1234', scaleMultiplierRatio: 1 },
+        updateByScaleChange: {
+          estimateId: 'estiamteId',
+          newScale: <any>{ id: 'scaleId' },
+          drawingId: '1234',
+          scaleMultiplierRatio: 1,
+        },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change');
   });

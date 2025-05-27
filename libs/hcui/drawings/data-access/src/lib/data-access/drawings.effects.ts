@@ -14,9 +14,10 @@ export class DrawingsEffects {
   handleScaleChangeRequested$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(handleScaleChangeRequested ),
+        ofType(handleScaleChangeRequested),
         map((action) => {
           this.takeoffOrchestratorApi.updateTakeoffByScaleChange(
+            action.estimateId,
             action.newScale,
             action.drawingId,
             action.scaleMultiplier
