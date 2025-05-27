@@ -3,7 +3,6 @@ export * from './lib/+state/estimate-takeoff-broadcast.actions';
 export * from './lib/+state/estimate-takeoff.facade';
 export * from './lib/+state/estimate-takeoff.reducer';
 export * from './lib/+state/estimate-takeoff.selectors';
-export * from './lib/application-services/state.service';
 export * from './lib/hcui-takeoff-estimate-data-access.module';
 export * from './lib/models/filter-options';
 export * from './lib/models/request-options';
