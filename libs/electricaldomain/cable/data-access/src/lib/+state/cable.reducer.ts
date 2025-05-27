@@ -52,7 +52,7 @@ const reducer = createReducer(
       calculatedCd: cable.options?.inGroundProperties?.calculatedCd,
       calculatedCs: cable.options?.inGroundProperties?.calculatedCs,
       calculatedCi: cable.options?.thermalInsulation?.calculatedCi,
-      calculatedCa: cable.options?.cableThermalSettings?.calculatedCa
+      calculatedCa: cable.options?.cableThermalSettings?.calculatedCa,
     },
   })),
   on(CableActions.getCableOptionsFailure, (state, { error }) => ({
@@ -66,8 +66,7 @@ const reducer = createReducer(
     loaded: false, 
     error: null, 
   })),
-on(CableActions.updateCableOptionsSuccess, (state, { cable }) => {
-  return {
+on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
     ...state,
     loaded: true,
     cableEntity: cable,
@@ -77,10 +76,9 @@ on(CableActions.updateCableOptionsSuccess, (state, { cable }) => {
       calculatedCd: cable.options?.inGroundProperties?.calculatedCd,
       calculatedCs: cable.options?.inGroundProperties?.calculatedCs,
       calculatedCi: cable.options?.thermalInsulation?.calculatedCi,
-      calculatedCa: cable.options?.cableThermalSettings?.calculatedCa
+      calculatedCa: cable.options?.cableThermalSettings?.calculatedCa,
     },
-  };
-}),
+   })),
   on(CableActions.updateCableOptionsFailure, (state, { error }) => ({
     ...state,
     error,
