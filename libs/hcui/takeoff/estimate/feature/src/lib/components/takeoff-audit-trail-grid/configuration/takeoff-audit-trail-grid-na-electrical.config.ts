@@ -59,45 +59,40 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
   }
 
   getSourceFilterValues() {
-    let sourceFilterValues: CatalogTranslated[] = [
+    const sourceFilterValues: CatalogTranslated[] = [
       {
-        key: Catalog.Assemblies,
-        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
-      },
-      {
-        key: Catalog.Custom,
-        translation: this.translocoService.translate(`source.EstimateItems`),
+        key: Catalog.AssemblyLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
       {
         key: Catalog.ItemLibrary,
         translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        key: Catalog.TopazNaElectrical,
-        translation: this.translocoService.translate(`source.${Catalog.TopazNaElectrical}`),
-      },
-      {
-        key: Catalog.CustomAssembly,
+        key: Catalog.EstimateAssembly,
         translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
-      {
-        key: Catalog.AssemblyLibrary,
-        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+      { key: Catalog.Custom,
+        translation: this.translocoService.translate(`source.EstimateItems`),
       },
       {
         key: Catalog.UpcCode,
         translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
       },
       {
-        key: Catalog.EstimateAssembly,
-        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
-      },
-      {
         key: Catalog.TopazComponent,
         translation: this.translocoService.translate(`source.${Catalog.TopazComponent}`),
       },
-    ];
+      {
+        key: Catalog.Assemblies,
+        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      {
+        key: Catalog.Typical,
+        translation: this.translocoService.translate(`source.${Catalog.Typical}`),
+      },
 
+    ];
     return sourceFilterValues;
   }
 
