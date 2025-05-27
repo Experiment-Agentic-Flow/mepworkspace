@@ -19,6 +19,9 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Store } from '@ngrx/store';
+import { QuantityTakeoffPartialState } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff.reducer';
+import { loadTakeoffManager, takeoffManagerLoadedSuccess } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -48,7 +51,8 @@ export class TakeoffItemGridConfig {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService
+    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
+    private store: Store<QuantityTakeoffPartialState>,
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -132,6 +136,7 @@ export class TakeoffItemGridConfig {
    * @returns Configured DevExtreme DataSource
    */
   getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
+    this.store.dispatch(loadTakeoffManager());
     // Validate input to prevent unnecessary API calls
     if (!selectedEstimateId) {
       console.warn('getDataSourceConfiguration called without a valid estimate ID');
@@ -162,6 +167,7 @@ export class TakeoffItemGridConfig {
             return { data: [], totalCount: 0 }; // Return properly structured empty result
           });
       },
+      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
     });
   }
 
