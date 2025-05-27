@@ -36,6 +36,7 @@ export const groupedCablesSettingsOptions = createSelector(getCableState, (state
 export const instMethod = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.installationMethod);
 export const cableConfig = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.configuration);
 export const thermalSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableThermalSettings);
+export const calculatedValues = createSelector(getCableState, (state: CableState) => state.calculatedValues);
 export const length = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableLength);
 export const size = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.size);
 export const complianceRules = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.complianceRules);

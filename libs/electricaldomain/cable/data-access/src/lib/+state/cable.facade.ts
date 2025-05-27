@@ -57,6 +57,7 @@ export class CableFacade {
   cableConfig$ = this.store.pipe(select(CableSelectors.cableConfig));
 
   thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
+  calculatedValues$ = this.store.pipe(select(CableSelectors.calculatedValues));
   
   length$ = this.store.pipe(select(CableSelectors.length));
   size$ = this.store.pipe(select(CableSelectors.size));

@@ -53,6 +53,9 @@ const reducer = createReducer(
       calculatedCs: cable.options?.inGroundProperties?.calculatedCs,
       calculatedCi: cable.options?.thermalInsulation?.calculatedCi,
       calculatedCa: cable.options?.cableThermalSettings?.calculatedCa,
+      hasInGroundChanged : false,
+      isInGround : cable.options?.cableThermalSettings?.isInGround,
+      defaultTemperature: cable.options?.cableThermalSettings?.defaultTemperature
     },
   })),
   on(CableActions.getCableOptionsFailure, (state, { error }) => ({
@@ -66,7 +69,11 @@ const reducer = createReducer(
     loaded: false, 
     error: null, 
   })),
-  on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
+on(CableActions.updateCableOptionsSuccess, (state, { cable }) => {
+  const hasInGroundChanged =
+    state.calculatedValues?.isInGround != cable.options?.cableThermalSettings?.isInGround;
+ 
+  return {
     ...state,
     loaded: true,
     cableEntity: cable,
@@ -77,8 +84,12 @@ const reducer = createReducer(
       calculatedCs: cable.options?.inGroundProperties?.calculatedCs,
       calculatedCi: cable.options?.thermalInsulation?.calculatedCi,
       calculatedCa: cable.options?.cableThermalSettings?.calculatedCa,
+      hasInGroundChanged,
+      isInGround : cable.options?.cableThermalSettings?.isInGround,
+      defaultTemperature: cable.options?.cableThermalSettings?.defaultTemperature
     },
-  })),
+  };
+}),
   on(CableActions.updateCableOptionsFailure, (state, { error }) => ({
     ...state,
     error,
