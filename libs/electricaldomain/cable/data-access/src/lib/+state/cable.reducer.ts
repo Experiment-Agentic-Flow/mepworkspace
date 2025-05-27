@@ -66,7 +66,7 @@ const reducer = createReducer(
     loaded: false, 
     error: null, 
   })),
-on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
+  on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
     ...state,
     loaded: true,
     cableEntity: cable,
@@ -78,7 +78,7 @@ on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
       calculatedCi: cable.options?.thermalInsulation?.calculatedCi,
       calculatedCa: cable.options?.cableThermalSettings?.calculatedCa,
     },
-   })),
+  })),
   on(CableActions.updateCableOptionsFailure, (state, { error }) => ({
     ...state,
     error,
