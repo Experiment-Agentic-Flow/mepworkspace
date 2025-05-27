@@ -61,10 +61,6 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.updateSelectedEstimate({ estimate }));
   }
 
-  selectEstimate(estimate: Estimate) {
-    this.store.dispatch(EstimateActions.selectEstimate({ estimate }));
-  }
-
   loadAndSelectEstimate(id: string) {
     this.store.dispatch(EstimateActions.loadAndSelectEstimate({ id }));
   }
