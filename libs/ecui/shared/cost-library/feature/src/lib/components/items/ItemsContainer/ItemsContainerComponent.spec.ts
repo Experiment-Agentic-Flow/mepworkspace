@@ -1039,7 +1039,8 @@ describe(ItemsContainerComponent.name, () => {
     let itemRow = { item: { costItemsByCode: { Labor: costItems[0], Other: costItems[1]}}} as unknown as ItemRow;
     
     comp.costTypeIconUtil = utils;
-    icons = comp.costTypesIcons(itemRow);
+    comp.setupCostTypesIcons(itemRow);
+    icons = itemRow.costTypesIcons;
 
     expect(icons[0]).toBe(ct[0].iconName);
     expect(icons[1]).toBe("");
@@ -1047,9 +1048,9 @@ describe(ItemsContainerComponent.name, () => {
     expect(icons[3]).toBe("");
     expect(icons[4]).toBe(ct[4].iconName);
 
-    let names = comp.costTypesText(itemRow);
+    comp.setupCostTypesText(itemRow);
+    let names = itemRow.costTypesText;
     expect(names).toBe(ct[0].name + "," + ct[4].name );
-
   });
 
    it('should onBrowseByWbsChanged', () => {
