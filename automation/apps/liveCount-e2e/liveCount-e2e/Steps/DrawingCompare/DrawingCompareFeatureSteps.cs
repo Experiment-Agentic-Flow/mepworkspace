@@ -243,11 +243,15 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       _drawingComparePage.MoveTransparencySlider(1, 25);
       _drawingComparePage.ClickSavedOverlayHeaderText();
+      _drawingComparePage.MoveTransparencySlider(2, 20);
+      _waitHelper.PowerNap("large");
+      _drawingComparePage.ClickSavedOverlayHeaderText();
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _drawingComparePage.ClickCanvasDrawingCompareButton();
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       Assert.Equal("25%", _drawingComparePage.ReturnTextRedBlueChannelTransparencyValue(0));
+      Assert.Equal("20%", _drawingComparePage.ReturnTextRedBlueChannelTransparencyValue(1));
     }
 
     private void PerformDrawingCompareWithAlignmentLinkedAnnotation(string alignmentOption)
