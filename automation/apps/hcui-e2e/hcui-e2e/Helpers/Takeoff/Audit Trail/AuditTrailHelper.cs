@@ -51,7 +51,21 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.IsDuplicateItemPanelDisplayed();
     }
-
+    public void ClickOnDuplicateIconForSelectingMultipleItems()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailPage.ClickOnMultiDuplicateAllItems();
+      _auditTrailPage.ClickDuplicateButton();
+    }
+    public void DuplicateMultipleItems()
+    {
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+    }
     public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
     {
       _waitHelper.PowerNap("large");
@@ -74,14 +88,21 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
       _auditTrailPage.EnterNameForNewWbsTag(data);
-      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
-      _auditTrailPage.ClickMultipleDuplicateButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
-      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      DuplicateMultipleItems();
     }
-
+    public void MultiDuplicateByFilteringDrawing()
+    {
+      ClickOnDuplicateIconForSelectingMultipleItems();
+      _auditTrailPage.ClickDrawingOpenDropDown();
+      _auditTrailPage.FilterDrawing("SinglePage");
+      DuplicateMultipleItems();
+    }
+    public void MultiDuplicateByFilteringWBS(string wbs)
+    {
+      ClickOnDuplicateIconForSelectingMultipleItems();
+      _auditTrailPage.FilterWBS(wbs);
+      DuplicateMultipleItems();
+    }
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
       switch (contentType)

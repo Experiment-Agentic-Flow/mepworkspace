@@ -1,0 +1,21 @@
+<dx-popup
+  [wrapperAttr]="{ class: popupConfig.class, id: 'sxmobile-custom-popup' }"
+  [width]="popupConfig.width"
+  [height]="popupConfig.height"
+  [position]="popupConfig.popupPosition"
+  [(visible)]="visible"
+  (onHiding)="onPopupHidden()"
+  [hideOnOutsideClick]="onOutsideClick"
+  [dragEnabled]="false"
+  [fullScreen]="fullScreen"
+  [showTitle]="showTitleContainer"
+  [container]="'body'"
+>
+  <div class="title" *dxTemplate="let data of 'title'">
+    <ng-content select="[popup-title]"></ng-content>
+  </div>
+
+  <div class="content" *dxTemplate="let data of 'content'">
+    <ng-content select="[popup-body]"></ng-content>
+  </div>
+</dx-popup>

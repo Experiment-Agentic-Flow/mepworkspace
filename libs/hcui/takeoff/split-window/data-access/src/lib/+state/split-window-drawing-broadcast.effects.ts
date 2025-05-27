@@ -364,6 +364,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) =>
           this.broadcastService.publish(
             SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+              estimateId: action.estimateId,
               scale: action.scale,
               drawingId: action.drawingId,
               scaleMultiplier: action.scaleMultiplier,
