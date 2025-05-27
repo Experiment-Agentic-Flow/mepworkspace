@@ -45,6 +45,16 @@ export class CableTemperatureUi implements OnInit {
     this.isOverrideCaValid = true;
 
     cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
+
+    cableFacade.calculatedValues$.pipe(takeUntilDestroyed()).subscribe(calculatedValues => {  
+      if (
+        calculatedValues?.hasInGroundChanged &&
+        calculatedValues.defaultTemperature !== null &&
+        calculatedValues.defaultTemperature !== undefined
+      ) { 
+        cableFacade.tempUpdated(calculatedValues.defaultTemperature);
+      }
+    });
   }
 
   ngOnInit() {

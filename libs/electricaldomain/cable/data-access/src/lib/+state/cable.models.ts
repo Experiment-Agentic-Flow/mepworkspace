@@ -201,6 +201,9 @@ export interface CalculatedValues {
   calculatedCs?: number | undefined;
   calculatedCi?: number | undefined;
   calculatedCa?: number | undefined;
+  hasInGroundChanged?: boolean;
+  isInGround?: boolean;
+  defaultTemperature?: number | undefined;
 }
 
 export interface CableSize {
@@ -351,6 +354,7 @@ export interface CableThermalPropertiesOptions {
   overrideCa?: NumberOptions;
   isInGround: boolean;
   calculatedCa?: number;
+  defaultTemperature?: number;
 }
 
 export interface NeutralSizeConductorOptions {
