@@ -100,7 +100,7 @@
       "arrow": "Pijl",
       "rectangleWorkspace": "Rechthoekige werkruimte",
       "polygonWorkspace": "Veelhoekige werkruimte",
-      "highlighter": "Markeerstift",
+      "lineHighlighter": "Lijn markeerstift",
       "freeHandHighlighter": "Vrije hand markeerstift",
       "pen": "Pen",
       "linkedView": "Gelinkte weergave",

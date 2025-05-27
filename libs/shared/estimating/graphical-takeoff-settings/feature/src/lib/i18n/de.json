@@ -68,6 +68,8 @@
     "count": "Anzahl",
     "length": "Länge",
     "polygon": "Polygon",
+    "lineHighlighter": "Line Highlighter",
+    "freehandHighlighter": "Freehand Highlighter",
     "search": "Neue automatische Zählsuche",
     "disconnect": "Getrennte Längenmessung",
     "uncount": "Ungezählte Punkte",

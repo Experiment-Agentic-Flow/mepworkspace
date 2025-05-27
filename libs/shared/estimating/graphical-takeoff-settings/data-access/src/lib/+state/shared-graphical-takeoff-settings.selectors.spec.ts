@@ -38,6 +38,16 @@ describe('GraphicalTakeoffSettings Selectors', () => {
       });
     });
 
+    it('should use default shortcut if keyboardShortcut is undefined', () => {
+      storeState[USER_SETTINGS_FEATURE_KEY].settings.keyboardShortcuts = {
+        lineHighlighter: undefined,
+      };
+
+      const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
+
+      expect(result.keyboardShortcuts.lineHighlighter).toEqual(defaultKeyboardShortcuts.lineHighlighter);
+    });
+
     it('should return default settings if userSettings is empty', () => {
       storeState[USER_SETTINGS_FEATURE_KEY].settings = {};
 
