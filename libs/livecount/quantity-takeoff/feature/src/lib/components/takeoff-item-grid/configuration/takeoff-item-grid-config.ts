@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import {
   ItemType,
@@ -15,6 +15,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom, Subject } from 'rxjs';
 import { invisibleUnicodeText } from '../../../constants/constants';
+import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -33,12 +34,17 @@ export class TakeoffItemGridConfig {
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
+  private active3DPropertiesList: ActivePropertiesInfo[] = [];
+
+  activePropertiesList(value: ActivePropertiesInfo[]) {
+    this.active3DPropertiesList = value || [];
+  }
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffService: QuantityTakeoffService
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -62,12 +68,12 @@ export class TakeoffItemGridConfig {
     ];
   }
 
-  /* 
-  * Initializes the grid configurations with basic columns and toolbar options
-  * it is still appropriate to keep this method in the configuration file
-  * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
-  * we can add them here
-  */
+  /*
+   * Initializes the grid configurations with basic columns and toolbar options
+   * it is still appropriate to keep this method in the configuration file
+   * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
+   * we can add them here
+   */
   public async initializeConfigurations(): Promise<void> {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
@@ -77,13 +83,27 @@ export class TakeoffItemGridConfig {
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
   }
 
-  getGridColumns() {
+  getGridColumns(): MEPColumnOptions[] {
+    const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
+      if (propItem?.activeProperties?.length) {
+        return [
+          ...result,
+          ...propItem.activeProperties.map((prop) =>
+            this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(
+              `${prop.propertyName},${prop.pSetName}`
+            )
+          ),
+        ];
+      }
+      return result;
+    }, []);
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
-      this.takeoffItemGridColumnDefinition.count
+      this.takeoffItemGridColumnDefinition.count,
+      ...active3DProperties,
     ];
   }
 
@@ -167,9 +187,7 @@ export class TakeoffItemGridConfig {
 
   getAllApplicableColumns() {
     //All Applicable Columns other than Row selector
-    return [
-      ...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)
-    ];
+    return [...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)];
   }
 }
 

@@ -3,8 +3,10 @@ import { FieldPath } from './fieldpath';
 describe('FieldPath', () => {
     it('should getValueFromPropertyPath', () => {
         const value1 = FieldPath.getValueFromPropertyPath(undefined, "test");
-
         expect(value1).toBeFalsy();
+
+        const valueNull = FieldPath.getValueFromPropertyPath(null, "test");
+        expect(valueNull).toBeFalsy();
 
         const value2 = FieldPath.getValueFromPropertyPath({ test: 1 }, "test");
         if (typeof value2 === "number")
@@ -44,11 +46,14 @@ describe('FieldPath', () => {
 
     it('should setValueFromPropertyPath', () => {
         const value1 = FieldPath.setValueFromPropertyPath(undefined, "test", 1);
-
         expect(value1).toBeFalsy();
+
+        const valueNull = FieldPath.setValueFromPropertyPath(null, "test", 1);
+        expect(valueNull).toBeFalsy();
 
         const rec1 = { test: 1 };
         const rec2 = { test: { subTest: 1 } };
+        const rec3 = { test: null };
 
         FieldPath.setValueFromPropertyPath(rec1, "test", 2);
         expect(rec1.test).toBe(2);
@@ -65,11 +70,17 @@ describe('FieldPath', () => {
 
         const retVal3 = FieldPath.setValueFromPropertyPath({}, "test.subTest", 2);
         expect(retVal3).toBeDefined();
+
+        FieldPath.setValueFromPropertyPath(rec3, "test.subTest", 2);
+        expect(rec3.test.subTest).toBe(2);
     });
 
     it('should getObjectPathLength', () => {
         const value = FieldPath.getObjectPathLength(undefined);
         expect(value).toBe(0);
+
+        const valueNull = FieldPath.getObjectPathLength(null);
+        expect(valueNull).toBe(0);
 
         const value1 = FieldPath.getObjectPathLength('123');
         expect(value1).toBe(1);

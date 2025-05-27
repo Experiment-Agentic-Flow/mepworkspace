@@ -14,8 +14,8 @@ export class ProductListItemComponent implements OnChanges {
   @Input() selected = false;
   @Input() isMaxSelectionReached: boolean;
   @Output() productClicked = new EventEmitter<Product>();
-  @Output() selectProducts = new EventEmitter<Product>();
-  @Output() removeSelectedProduct = new EventEmitter<number>();
+  @Output() selectProducts = new EventEmitter<{ product: Product; isShiftPressed: boolean }>();
+  @Output() removeSelectedProduct = new EventEmitter<{ product: Product; isShiftPressed: boolean }>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   isProductImageLoaded = false;
@@ -27,16 +27,30 @@ export class ProductListItemComponent implements OnChanges {
     this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;
   }
 
-  handleProductClick(product: Product) {
-    this.productClicked.emit(product);
+  handleProductClick(event: MouseEvent, product: Product) {
+    event.stopPropagation();
+    if (this.isDisabled || !this.hasExtendedAccess || (!event.shiftKey && !event.ctrlKey)) {
+      this.productClicked.emit(product);
+    } else {
+      const eventParam = { product, isShiftPressed: event.shiftKey };
+
+      if (!this.selected) {
+      this.selectProducts.emit(eventParam);
+      } else {
+      this.removeSelectedProduct.emit(eventParam);
+      }
+    }
   }
 
-  handleCheckboxClick(event: ValueChangedEvent, data: Product): void {
+  handleCheckboxClick(event: ValueChangedEvent, product: Product): void {
     event.event?.stopPropagation();
+    const isShiftPressed = (event.event as MouseEvent)?.shiftKey ?? false;
+    const eventParam = { product, isShiftPressed: isShiftPressed };
+
     if (event.value) {
-      this.selectProducts.emit(data);
+      this.selectProducts.emit(eventParam);
     } else {
-      this.removeSelectedProduct.emit(data.id);
+      this.removeSelectedProduct.emit(eventParam);
     }
   }
 

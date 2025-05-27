@@ -1,4 +1,4 @@
-@import '../../../../../../common/styles/common.modus.scss';
+@use '../../../../../../common/styles/common.modus.scss' as *;
 
 .euro-class-container {
     display: flex;
@@ -31,12 +31,12 @@
 .euro-class-header-label-text {
     color: var(--primary-palette-trimble-gray, #252A2E);
     font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 700;
     line-height: 16px;
     /* 133.333% */
-    letter-spacing: 0.018px;
+    letter-spacing: 0.021px;
 }
 
 .euro-class-tooltip {
@@ -65,9 +65,9 @@
 .euro-class-dropdown-set-container {
     display: flex;
     width: 534px;
-    padding: 0px 16px 16px 16px;
+    padding: 0px 16px 16px 0px;
     align-items: flex-start;
-    gap: 24px;
+    gap: 10px;
 }
 
 .euro-class-dropdown-container {
@@ -82,7 +82,7 @@
 .euro-class-dropdown-header-container {
     display: flex;
     height: 32px;
-    padding: 7px 0px;
+    padding: 7px 0 0 0;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
-import { ScalesWithoutDropdownCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
+import { ScalesWithoutDropdownCellTemplateComponent, DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { createGridOptions, createToolbarOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -23,7 +23,7 @@ export class CompareDrawingsListGridConfig {
       noDataText: this.translocoService.translate('sharedAnnotations.drawingCompare.noDrawings'),
       toolbarOptions: createToolbarOptions()
     });
-    
+
   }
 
   getGridOptions() {
@@ -31,7 +31,15 @@ export class CompareDrawingsListGridConfig {
   }
 
   getColumns(): MEPColumnOptions[] {
-    const name = { ...this.columnDefinitions.name, width: '60%', sortOrder: undefined };
+    const name = {
+      ...this.columnDefinitions.name,
+      width: '60%',
+      sortOrder: undefined,
+      customCellTemplate: {
+        templateName: 'drawingFullNameCellTemplate',
+        component: DrawingFullNameCellTemplateComponent,
+      }
+    };
     const scale = {
       ...this.columnDefinitions.scale,
       dataField: 'scale',

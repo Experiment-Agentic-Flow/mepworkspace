@@ -1,5 +1,4 @@
-@import 'trimbleThemes/theme.scss';
-@import 'trimbleThemes/core/font.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep .dx-list-item.dx-list-item-selected,
 ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected.dx-state-active,

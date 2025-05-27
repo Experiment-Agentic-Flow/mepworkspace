@@ -60,6 +60,8 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>
       (File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
 
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+
     private string absolute = "Absolute";
     private string assemblyFavoriteListName = "AssemblyFavoriteListName";
     private string assemblyLibrary = "Assembly Library";
@@ -211,6 +213,12 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, proLicenseAuditTrailData[0], 0);
     }
 
+    [Then(@"the assembly library is displayed in the audit trail after user defined order")]
+    public void ThenTheAssemblyLibraryIsDisplayedInTheAuditTrailAfterUserDefinedOrder()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, proLicenseAuditTrailData[11], 0);
+    }
+
     #endregion Then statements
 
     #region private methods
@@ -226,7 +234,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     public void CreateAssemblyFromCustomLibrary()
     {
       _commonHelper.SelectMenuFromMyContent(assemblyLibrary);
-      _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName);
+      _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName, toastMessageDataList[16]);
       _assemblyLibraryHelper.AddAssembly(0);
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
       _assemblyBuilderPage.ClickDropdownArrow(0);

@@ -1,5 +1,5 @@
 import { signal, TemplateRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -20,6 +20,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
   let autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let component: AutoRenameDrawingsContainerComponent;
+  let fixture: ComponentFixture<AutoRenameDrawingsContainerComponent>;
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -83,7 +84,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
   });
 
   function createComponent() {
-    const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+    fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -262,11 +263,17 @@ describe('AutoRenameDrawingsContainerComponent', () => {
 
   describe('SnapshotSelectionPanel is Open', () => {
     it('should show snapshot selection panel when snapshot selection panel is open', () => {
-      jest.spyOn(autoRenameDrawingsContainerFacade, 'isSnapshotSelectionPanelOpen').mockImplementation(signal(true));
+      const isSnapshotSelectionPanelOpen = signal(false);
+      jest
+        .spyOn(autoRenameDrawingsContainerFacade, 'isSnapshotSelectionPanelOpen')
+        .mockImplementation(isSnapshotSelectionPanelOpen);
       jest.spyOn(autoRenameDrawingsContainerFacade, 'snapshotSelectionPanelClosed').mockImplementation();
       const rightCanvasPanelSpy = jest.spyOn(sharedGraphicalTakeoffApi, 'setRightCanvasPanel').mockImplementation();
 
       createComponent();
+
+      isSnapshotSelectionPanelOpen.set(true);
+      fixture.detectChanges();
 
       expect(rightCanvasPanelSpy).toHaveBeenCalledWith(
         expect.objectContaining({

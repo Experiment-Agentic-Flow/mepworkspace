@@ -1,6 +1,7 @@
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
@@ -29,17 +30,19 @@ namespace hcui_e2e.Helpers.AssertHelper
     private Spinners _spinner;
     private SummaryPage _summaryPage;
     private int index = 0;
+    private AddItemsToFavoritesListsPage _addItemsToFavoritesListsPage;
 
-    public AssertHelper(AuditTrailPage auditTrailPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+    public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
+      _addItemsToFavoritesListsPage = addItemsToFavoritesListsPage;
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
+      _estimatesPage = estimatesPage;
+      _itemsPage = ItemsPage;
       _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _spinner = spinner;
-      _itemsPage = ItemsPage;
       _summaryPage = summaryPage;
-      _estimatesPage = estimatesPage;
     }
 
     public void AuditTrailGridContainsExpectedItem(string _scenarioRegionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool notNeededInSplit = true)
@@ -57,7 +60,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       int lineItemRowIndex,
       bool companyWBS = false,
       string wbsTag = "WBS",
-      bool scrollRequired = true,bool typicalGraphical=false, bool necessaryToMultiDuplicate = false)
+      bool scrollRequired = true, bool typicalGraphical = false, bool necessaryToMultiDuplicate = false)
     {
       var assertionFailures = new List<string>();
 
@@ -87,7 +90,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
 
       AssertEqual("Drawing", estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowIndex));
-      
+
       if (scrollRequired)
       {
         if (lineItemRowIndex == 0)
@@ -97,11 +100,8 @@ namespace hcui_e2e.Helpers.AssertHelper
         }
         else
         {
-          if (lineItemRowIndex != 0 && estimateLineItemData.Drawing == "No drawing")
-          {
-            _auditTrailPage.ClickScrollBar(index);
-            _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
-          }
+          _auditTrailPage.ClickScrollBar(index);
+          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
         }
       }
 
@@ -531,6 +531,40 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
     }
 
+    public void AssertFavoriteListsGrid(EstimateLineItemData estimateLineItemData, int lineItemRowindex)
+    {
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Catalog Number", estimateLineItemData.CatalogNumber, _itemsPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      AssertEqual("Item Description", estimateLineItemData.ItemDescription, _itemsPage.ReturnTextForItemDescription(lineItemRowindex));
+      AssertEqual("Size", estimateLineItemData.Size, _itemsPage.ReturnTextForSize(lineItemRowindex));
+      AssertEqual("Material", estimateLineItemData.Material, _itemsPage.ReturnTextForMaterial(lineItemRowindex));
+      AssertEqual("Item Type", estimateLineItemData.ItemType, _itemsPage.ReturnTextForItemType(lineItemRowindex));
+      AssertEqual("Manufacturer", estimateLineItemData.Manufacturer, _addItemsToFavoritesListsPage.ReturnTextForManufacturer(lineItemRowindex));
+      AssertEqual("Item Source", "Item Library", _addItemsToFavoritesListsPage.ReturnTextForItemSource(lineItemRowindex));
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
+    }
+
     // This method is for handling any number of row pairs, whether it's a single row or multiple rows being duplicated.
     public void AssertDuplicatedRowsMatchOriginals(List<int> originalRowIndices, List<int> duplicateRowIndices)
     {
@@ -623,12 +657,15 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
     }
 
-    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false)
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData)
     {
       AssertHelper_SummaryGrid(userValueData, 0);
       Assert.Equal(userValueData.TotalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
       Assert.Equal(userValueData.TotalLabor, _summaryPage.ReturnTotalLaborInFooter());
+    }
 
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false, bool validateTwoLines = false)
+    {
       if (graphicalTakeOff)
       {
         _navigationMenuPage.ClickTakeoffGraphicalLink();
@@ -639,6 +676,10 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
+      if (validateTwoLines)
+      {
+        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1);
+      }
     }
   }
 }

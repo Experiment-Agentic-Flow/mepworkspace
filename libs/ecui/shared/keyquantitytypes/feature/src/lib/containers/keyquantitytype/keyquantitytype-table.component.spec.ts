@@ -8,7 +8,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   SnackbarService,
   TextInputComponent,
@@ -29,7 +29,7 @@ import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { KeyQuantityTypeDto, KeyQuantityType} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { KeyQuantityTypeRow } from '../../editing-keyquantitytype-row';
-import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 
 describe('KeyQuantityTypeTableComponent', () => {
   let component: KeyQuantityTypeTableComponent;

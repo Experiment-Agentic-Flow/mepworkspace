@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .takeoff-quantity-cell-validation-template {
   &.read-only-cell {

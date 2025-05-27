@@ -18,6 +18,13 @@ import {
 } from './+state/download-files/download-files.reducer';
 import { Vendorweb3dDownloadFilesEffects } from './+state/download-files/download-files.effects';
 import { Vendorweb3dDownloadFilesFacade } from './+state/download-files/download-files.facade';
+import {
+  FITTING_ISSUES_FEATURE_KEY,
+  fittingIssuesInitialState,
+  fittingIssuesReducer,
+} from './+state/fitting-issues/fitting-issues.reducer';
+import { Vendorweb3dFittingIssuesFacade } from './+state/fitting-issues/fitting-issues.facade';
+import { Vendorweb3dFittingIssuesEffects } from './+state/fitting-issues/fitting-issues.effects';
 
 @NgModule({
   imports: [
@@ -27,9 +34,13 @@ import { Vendorweb3dDownloadFilesFacade } from './+state/download-files/download
     StoreModule.forFeature(DOWNLOAD_FILES_FEATURE_KEY, downloadFilesReducer, {
       initialState: downloadFilesInitialState,
     }),
+    StoreModule.forFeature(FITTING_ISSUES_FEATURE_KEY, fittingIssuesReducer, {
+      initialState: fittingIssuesInitialState,
+    }),
     EffectsModule.forFeature([Vendorweb3dProductEffects]),
     EffectsModule.forFeature([Vendorweb3dDownloadFilesEffects]),
+    EffectsModule.forFeature([Vendorweb3dFittingIssuesEffects]),
   ],
-  providers: [Vendorweb3dProductFacade, Vendorweb3dGuestTermsFacade, Vendorweb3dDownloadFilesFacade],
+  providers: [Vendorweb3dProductFacade, Vendorweb3dGuestTermsFacade, Vendorweb3dDownloadFilesFacade, Vendorweb3dFittingIssuesFacade],
 })
 export class Vendorweb3dSharedDataAccessModule {}

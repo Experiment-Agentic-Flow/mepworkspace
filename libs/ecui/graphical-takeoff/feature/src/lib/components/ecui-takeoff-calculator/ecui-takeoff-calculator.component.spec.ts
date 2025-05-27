@@ -125,6 +125,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       getById() {
         return of([]);
       },
+      getFormulas() {
+        return of([]);
+      },      
     };
 
     let store = {};
@@ -260,12 +263,12 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.RemovePass, expected);
   });
 
-  it('should call store function on TC service when click on onUpdatePass button ', () => {
+  it('should call store function on TC service when click on Update button ', () => {
     createComponent();
     let expected = new TakeoffCalculatorResult();
-    component.onUpdatePass(expected);
+    component.onUpdateQuantity(expected);
 
-    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.UpdatePass, expected);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.Update, expected);
   });
 
   it('message service should get all messages', () => {

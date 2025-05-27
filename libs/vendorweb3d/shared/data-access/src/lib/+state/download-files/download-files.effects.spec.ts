@@ -12,19 +12,16 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadService } from '../../services/download/download.service';
 import { Action, Store } from '@ngrx/store';
-import { FittingIssuesService } from '../../services/fitting-issues/fitting-issues.service';
 
 describe('DownloadFilesEffects', () => {
   let actions$: ReplaySubject<
     | { pageSize: number; pageNumber: number }
     | { params: void | FileDownloadParams[] }
     | Action<'[DownloadCSV] Download CSV'>
-    | Action<'[DownloadHistory] Report Fitting Issue'>
   >;
 
   let effects: Vendorweb3dDownloadFilesEffects;
   let downloadService: DownloadService;
-  let fittingIssuesService: FittingIssuesService;
 
   beforeEach(() => {
     const mockDownloadFilesFacade = {
@@ -38,10 +35,6 @@ describe('DownloadFilesEffects', () => {
       downloadCSV: jest.fn().mockReturnValue(of('')),
     };
 
-    const fittingIssuesServiceStub: Partial<FittingIssuesService> = {
-      reportFittingIssue: jest.fn().mockReturnValue(of({})),
-    };
-
     const storeStub = {
       select() {},
     };
@@ -53,7 +46,6 @@ describe('DownloadFilesEffects', () => {
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => mockDownloadFilesFacade },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: DownloadService, useFactory: () => downloadServiceStub },
-        { provide: FittingIssuesService, useFactory: () => fittingIssuesServiceStub },
         { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
@@ -61,7 +53,6 @@ describe('DownloadFilesEffects', () => {
 
     effects = TestBed.inject(Vendorweb3dDownloadFilesEffects);
     downloadService = TestBed.inject(DownloadService);
-    fittingIssuesService = TestBed.inject(FittingIssuesService);
   });
 
   afterEach(() => {
@@ -159,20 +150,6 @@ describe('DownloadFilesEffects', () => {
       });
 
       actions$.next(DownloadFilesActions.downloadCSV());
-    });
-  });
-
-  describe('reportFittingIssue$', () => {
-    it('should call reportFittingIssue and dispatch reportFittingIssueSuccess', () => {
-      const formData = new FormData();
-      jest.spyOn(fittingIssuesService, 'reportFittingIssue').mockReturnValue(of());
-
-      actions$.next(DownloadFilesActions.reportFittingIssue({ formData }));
-
-      effects.reportFittingIssue$.subscribe((action) => {
-        expect(fittingIssuesService.reportFittingIssue).toHaveBeenCalledWith(formData);
-        expect(action).toEqual(DownloadFilesActions.reportFittingIssueSuccess());
-      });
     });
   });
 });

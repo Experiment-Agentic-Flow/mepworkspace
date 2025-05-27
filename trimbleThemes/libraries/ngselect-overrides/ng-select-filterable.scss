@@ -1,8 +1,9 @@
-@import '../../core/colors.scss';
+@use '../../core/colors.scss' as colors;
+@use '../../core/font.scss' as font;
 
 .ng-select {
-  background-color: $col_white;
-  border-color: $col_gray_1;
+  background-color: colors.$col_white;
+  border-color: colors.$col_gray_1;
 }
 
 .ng-select .ng-select-container {
@@ -20,39 +21,39 @@
 }
 
 .ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
-  border-bottom: 2px solid $col_blue_light;
+  border-bottom: 2px solid colors.$col_blue_light;
 }
 
 .ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
-  border-bottom: 2px solid $col_blue_light;
+  border-bottom: 2px solid colors.$col_blue_light;
 }
 
 .ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
-  border-color: $col_gray_1;
+  border-color: colors.$col_gray_1;
 }
 
 /* Scrollbar Styles */
 .ng-select .ng-dropdown-panel .scroll-host {
   /* Firefox */
   scrollbar-width: thin; // px values not supported
-  scrollbar-color: $col_gray_3 $col_white;
+  scrollbar-color: colors.$col_gray_3 colors.$col_white;
 
   /* Chrome/Webkit */
   &::-webkit-scrollbar {
     width: 4px;
   }
   &::-webkit-scrollbar-thumb {
-    background-color: $col_gray_3;
+    background-color: colors.$col_gray_3;
     border-radius: 8px;
   }
 
   &:hover {
     /* Firefox */
-    scrollbar-color: $col_gray_8 $col_white;
+    scrollbar-color: colors.$col_gray_8 colors.$col_white;
 
     /* Chrome/Webkit */
     &::-webkit-scrollbar-thumb {
-      background-color: $col_gray_8;
+      background-color: colors.$col_gray_8;
     }
   }
 }
@@ -71,17 +72,17 @@
 }
 
 .ng-select .ng-select-container .ng-value-container .ng-placeholder {
-  color: $col_gray_5;
-  font-family: $primary-font;
-  font-weight: $font-weight-regular;
-  font-style: $font-style-italic;
-  font-size: $font-size-regular;
+  color: colors.$col_gray_5;
+  font-family: font.$primary-font;
+  font-weight: font.$font-weight-regular;
+  font-style: font.$font-style-italic;
+  font-size: font.$font-size-regular;
 }
 
 .ng-select .ng-select-container .ng-value {
-  font-size: $font-size-regular;
+  font-size: font.$font-size-regular;
 }
 
 .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
-  font-size: $font-size-regular;
+  font-size: font.$font-size-regular;
 }

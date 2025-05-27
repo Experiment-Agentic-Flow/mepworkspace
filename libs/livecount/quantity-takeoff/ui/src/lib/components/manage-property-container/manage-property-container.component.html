@@ -1,18 +1,14 @@
 <div id="manage-property-container" class="h-100" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
   <div class="description-container">
     <label class="description">{{ t('description') }}</label>
-    <img
-      class="question-mark-icon"
-      src="assets/shared/images/question-mark.svg"
-      alt=""
-      id="question-mark-icon"
-    />
+    <img class="question-mark-icon" src="assets/shared/images/question-mark.svg" alt="" id="question-mark-icon" />
     <dx-tooltip
       target="#question-mark-icon"
       showEvent="mouseenter"
       hideEvent="mouseleave"
       [hideOnOutsideClick]="false"
-      position="top">
+      position="top"
+    >
       <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
         <span>
           {{ t('questionMarkTooltipMessage') }}
@@ -25,39 +21,37 @@
       <as-split-area id="inactivePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">
         <div class="h-100">
           <h4 id="inactiveSectionHeader">{{ t('inactiveSectionHeader') }}</h4>
-          <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-            <mep-manage-property-row
-              [id]="'inactiveColumnSection'"
-              [dataSource]="inactiveColumnsList"
-              [imageSrc]="'add_circle'"
-              (onItemButtonClick)="addColumnNameToActiveList($event)"
-              [enableDragging]="false"
-              [showHideColumnCheckbox]="false"
-            ></mep-manage-property-row>
-          </dx-scroll-view>
+          <mep-manage-property-row
+            [id]="'inactiveColumnSection'"
+            [dataSource]="inactiveColumnsList"
+            [isActiveList]="false"
+            (itemStateChanged)="activateColumn($event)"
+            [allowItemReordering]="false"
+            [showHideColumnCheckbox]="false"
+          ></mep-manage-property-row>
         </div>
       </as-split-area>
       <as-split-area id="activePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">
         <div class="h-100">
           <h4 id="activeSectionHeader">{{ t('activeSectionHeader') }}</h4>
-          <label class="activateInstruction">{{ t('activateInstruction') }}</label>
+          <label class="activeSectionDescription">{{ t('activeSectionDescription') }}</label>
           <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
             <mep-manage-property-row
               class="fixed-active-column"
               [dataSource]="fixedActiveColumnsList"
-              [imageSrc]="'remove_circle'"
-              (onItemButtonClick)="addColumnNameToInactiveList($event)"
-              (hideColumn)="onHideColumn($event)"
-              [enableDragging]="false"
+              [isActiveList]="true"
+              (itemStateChanged)="deactivateColumn($event)"
+              (columnVisibilityChanged)="toggleColumnVisibility($event)"
+              [allowItemReordering]="false"
               [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
             <mep-manage-property-row
               [dataSource]="draggableActiveColumnsList"
-              [imageSrc]="'remove_circle'"
-              (onItemButtonClick)="addColumnNameToInactiveList($event)"
-              (reorderedColumns)="reorderedColumnDetails($event)"
-              (hideColumn)="onHideColumn($event)"
-              [enableDragging]="true"
+              [isActiveList]="true"
+              (itemStateChanged)="deactivateColumn($event)"
+              (columnsReordered)="updateColumnOrder($event)"
+              (columnVisibilityChanged)="toggleColumnVisibility($event)"
+              [allowItemReordering]="true"
               [showHideColumnCheckbox]="true"
             ></mep-manage-property-row>
           </dx-scroll-view>
@@ -70,11 +64,11 @@
       id="cancelButton"
       type="button"
       class="theme-button-secondary cancel-button"
-      (click)="onCancelButtonClick()"
+      (click)="closeManagePropertyPopup()"
     >
       {{ t('cancel') }}
     </button>
-    <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="onApplyChanges()">
+    <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="applyColumnChanges()">
       {{ t('applyChanges') }}
     </button>
   </div>

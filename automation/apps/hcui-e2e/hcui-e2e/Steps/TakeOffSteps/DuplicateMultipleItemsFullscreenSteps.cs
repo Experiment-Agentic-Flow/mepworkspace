@@ -21,6 +21,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private ProjectHelper _projectHelper;
     private EstimateLineItemData _naElecItem_lengthBased_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[16];
     private EstimateLineItemData _lengthAndCountBasedAssembly_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[76];
+    private EstimateLineItemData _lengthAndCountBasedAssembly_updatedWBSfiltered = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[82];
     private string _scenarioRegionIndustry;
     private string _wbsData = "new";
 
@@ -50,10 +51,22 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen(false);
     }
 
+    [Given(@"the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff with new WBS")]
+    public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInFullscreenTakeoffWithNewWBS()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen(true, true);
+    }
+
     [When(@"the estimator selects all items to multi duplicate with new WBS")]
     public void WhenTheEstimatorSelectsAllItemsToMultiDuplicateWithNewWBS()
     {
       _auditTrailHelper.MultiDuplicateSelectedItemsInAuditWithNewWBS(2, _wbsData);
+    }
+
+    [When(@"the estimator duplicates by selecting another wbs during filtering")]
+    public void WhenTheEstimatorDuplicatesBySelectingAnotherWbsDuringFiltering()
+    {
+      _auditTrailHelper.MultiDuplicateByFilteringWBS("Area 2");
     }
 
     [Then(@"the selected items are duplicated in audit trail in fullscreen")]
@@ -70,6 +83,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 0, necessaryToMultiDuplicate: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 1, necessaryToMultiDuplicate: true);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the selected items are duplicated in audit trail with the new WBS filtered")]
+    public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithTheNewWBSFiltered()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBSfiltered, 0, necessaryToMultiDuplicate: true);
       _projectHelper.DeleteAllProjects();
     }
   }

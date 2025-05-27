@@ -1,5 +1,5 @@
-@import './theme-variables.scss';
-@import './colors.scss';
+@use './colors.scss' as colors;
+@use './theme-variables.scss' as theme-variables;
 
 $sans-serif: 'Open Sans', Arial, sans-serif;
 $primary-font: $sans-serif;
@@ -21,29 +21,61 @@ $font-size-small: 12px;
 $font-size-regular: 14px;
 $font-size-large: 20px;
 
+@mixin h3text {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 27px;
+  letter-spacing: 0.15%;
+  vertical-align: middle;
+}
+
+@mixin h4text {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  vertical-align: middle;
+}
+
+@mixin h5text {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  vertical-align: middle;
+}
+
+@mixin h6text {
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.15px;
+  vertical-align: middle;
+}
+
 h1 {
   font-size: 20px;
   font-weight: 600;
-  margin-bottom: $space * 2;
+  margin-bottom: theme-variables.$space * 2;
 }
 
 h2 {
   font-size: 18px;
   font-weight: 600;
-  margin-bottom: $space * 2;
+  margin-bottom: theme-variables.$space * 2;
 }
 
 h3,
 h4 {
   font-size: 16px;
   font-weight: 600;
-  margin-bottom: $space * 2;
+  margin-bottom: theme-variables.$space * 2;
   line-height: 1.5;
 }
 
 .sub-title {
   font-family: $sans-serif;
-  color: $col_trimble_gray;
+  color: colors.$col_trimble_gray;
   font-weight: 600;
   font-size: 14px;
   line-height: 1.3125;
@@ -51,7 +83,7 @@ h4 {
 
 .body-1 {
   font-family: $sans-serif;
-  color: $col_trimble_gray;
+  color: colors.$col_trimble_gray;
   font-weight: 400;
   font-size: 14px;
   line-height: 1.3125;

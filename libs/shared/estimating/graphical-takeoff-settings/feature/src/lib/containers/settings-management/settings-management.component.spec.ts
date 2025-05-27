@@ -8,8 +8,9 @@ import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
+  KeyboardShortcuts,
+  PerformanceSettings,
   PointTexts,
-  PolarSettings,
   SegmentLengths,
   SettingsSection,
   VerticalLengths,
@@ -56,7 +57,11 @@ describe('SettingsManagementComponent', () => {
     @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  const settingsData: { canvasSettings: CanvasSettings; polarSettings: PolarSettings } = {
+  const settingsData: {
+    canvasSettings: CanvasSettings;
+    performanceSettings: PerformanceSettings;
+    keyboardShortcuts: KeyboardShortcuts;
+  } = {
     canvasSettings: {
       verticalLength: verticalLength.elevation,
       adderValue: 0,
@@ -68,12 +73,17 @@ describe('SettingsManagementComponent', () => {
       outlineColor: '#fbad26',
       strokeWidth: 3,
       maxZoomLevel: 5,
+      crossHairEnabled: false,
+      polarModeEnabled: false,
+      polarSettings: {
+        polarCountEnabled: true,
+        angleInterval: 45,
+      },
     },
-    polarSettings: {
-      polarCountEnabled: true,
-      angleInterval: 45,
-    },
+    performanceSettings: {} as PerformanceSettings,
+    keyboardShortcuts: {} as KeyboardShortcuts,
   };
+
   const locationStub = {
     back: jest.fn(() => 'back'),
   };

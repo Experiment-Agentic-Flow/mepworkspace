@@ -27,4 +27,5 @@ export abstract class EstimatesApi {
   abstract editEstimate(estimate: Estimate);
   abstract clearSelectedEstimate();
   abstract loadAllEstimatesInfo(userProjects: ProjectResponse[]);
+  abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);
 }

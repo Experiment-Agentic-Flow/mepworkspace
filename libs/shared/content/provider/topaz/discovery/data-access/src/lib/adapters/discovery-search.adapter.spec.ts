@@ -389,6 +389,27 @@ describe('DiscoverySearchAdapter', () => {
         ]);
       });
 
+      it('should search with the provided topaz value that already contains escaped character for double quotes', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const searchSpy = jest.spyOn(searchService, 'search').mockReturnValue(of({ items: [] } as any));
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+
+        subject
+          .runPagedSearchQuery(<PagedSearchParams>{
+            pageNumber: 1,
+            pageSize: 100,
+            searchTerm: '',
+            filters: [{ filterKey: 'componentName', filterValue: ['12\" H x 36\" W'] }],
+          })
+          .subscribe();
+
+        expect(searchSpy).toHaveBeenCalledWith(
+          1,
+          100,
+          expect.objectContaining({ filters: [{ property: 'componentName', values: ['12\" H x 36\" W'] }] })
+        );
+      });
+
       it('should return empty result set when search return null value', () => {
         const resultFilters = [
           { filterKey: 'manufacturerName', filterItems: ['manufacturer1', 'manufacturer2'] },
@@ -597,6 +618,68 @@ describe('DiscoverySearchAdapter', () => {
             filterKey: 'componentName',
             filterTitle: 'Size',
             filterItems: ['size-1', 'size-2'],
+          },
+        ] as Array<ResultFilterCategory>);
+      });
+
+      it('should set the filterItems to an empty array if valueCounts is null', () => {
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        subject.resultFilters = [
+          { filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' },
+          { filterProperty: 'productClass', filterHeading: 'Item Type' },
+          { filterProperty: 'componentName', filterHeading: 'Size' },
+        ];
+        const searchOptions = {
+          filters: [],
+          search: {
+            mode: 'end',
+            text: 'steel',
+          },
+        } as DiscoverySearchFilter;
+        const resultFilterResponse = {
+          items: [
+            {
+              identifier: 'manufacturerName',
+              item: { valueCounts: [{ value: 'manufacturer1' }, { value: 'manufacturer2' }] },
+            },
+            {
+              identifier: 'productClass',
+              item: { valueCounts: [{ value: 'item-type-1' }, { value: 'item-type-2' }] },
+            },
+            {
+              identifier: 'componentName',
+              item: { valueCounts: null },
+            },
+          ],
+        } as DiscoveryResultFilterResponse;
+        const discoverySearchService = TestBed.inject(DiscoverySearchService);
+        jest.spyOn(discoverySearchService, 'getResultFilters').mockImplementation((fields, searchOptions) => {
+          if (
+            expect.arrayContaining(['manufacturerName', 'productClass', 'componentName']) &&
+            searchOptions === searchOptions
+          ) {
+            return of(resultFilterResponse);
+          }
+        });
+
+        const emits = [];
+        subject.loadResultFilters('steel').subscribe((result) => emits.push(result));
+
+        expect(emits[0]).toEqual([
+          {
+            filterKey: 'manufacturerName',
+            filterTitle: 'Manufacturer',
+            filterItems: ['manufacturer1', 'manufacturer2'],
+          },
+          {
+            filterKey: 'productClass',
+            filterTitle: 'Item Type',
+            filterItems: ['item-type-1', 'item-type-2'],
+          },
+          {
+            filterKey: 'componentName',
+            filterTitle: 'Size',
+            filterItems: [],
           },
         ] as Array<ResultFilterCategory>);
       });

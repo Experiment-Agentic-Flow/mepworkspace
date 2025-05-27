@@ -96,7 +96,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         const resultFilters: Array<ResultFilterCategory> = response.items.map((item) => ({
           filterKey: item.identifier,
           filterTitle: this.resultFilters.find((field) => field.filterProperty === item.identifier).filterHeading,
-          filterItems: item.item.valueCounts
+          filterItems: !item.item.valueCounts ? [] : item.item.valueCounts
             .map((valueCount) =>
               item.identifier.toLocaleLowerCase() === 'componentname'
                 ? discoveryItemMapper.componentSize({ componentName: valueCount.value } as DiscoveryItemResponse)
@@ -201,12 +201,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     return resultFilters.map((filter) => ({
       property: filter.filterKey,
       values: filter.filterItems.map((filterItem) => {
-        let escapedDescription = JSON.stringify(
-          filter.filterKey === 'componentName' ? discoveryItemMapper.revertComponentSize(filterItem) : filterItem
-        );
-        escapedDescription = escapedDescription.substring(1, escapedDescription.length - 1);
-
-        return escapedDescription;
+        return filter.filterKey === 'componentName' ? discoveryItemMapper.revertComponentSize(filterItem) : filterItem;
       }),
     }));
   }
