@@ -28,23 +28,27 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byCompareToDrawingList = By.CssSelector("[class=\"dx-row dx-data-row dx-row-lines\"]");
     private By _byCopyAllAnnotationsButton = By.Id("copyAllAnnotationsButton");
     private By _byCreateSavedOverlayButton = By.Id("saveOverlayButton");
+    private By _byDeleteOverlayButton = By.Id("deleteOverlayButton");
     private By _byDrawingScaleDiffersOkButton = By.Id("okButton");
     private By _byExitButton = By.Id("exitButton");
+    private By _byExportOverlayButton = By.Id("drawingComparePanelExportOverlayButton");
+    private By _byExportOverlayConfirmButton = By.Id("exportOverlayPopupExportButton");
+    private By _byExportSavedOverlayCancelButton = By.CssSelector("[class=\"theme-button-secondary\"]");
     private By _byManualAlignmentButton = By.Id("manualAlignButton");
     private By _byManualAlignmentNextButton = By.Id("nextButton");
-    private By _byModalCompareDrawingButton = By.Id("compareDrawingButton"); 
+    private By _byModalCompareDrawingButton = By.Id("compareDrawingButton");
     private By _byOverlayDrawingName = By.CssSelector("[class=\"drawing-names\"]");
+    private By _byOverlayListitem = By.CssSelector(".overlay-list .overlay-item:nth-of-type(1) input[type='checkbox']");
+    private By _byRedBlueChannelTransparencyValue = By.CssSelector("[class=\"col-md-1 transparency-value label-font\"]");
+    private By _bySavedOverlayHeaderText = By.Id("drawingComparePanelHeaderSubtitle");
+    private By _bySavedOverlayInSidePanel = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
     private By _bySavedOverlayName = By.CssSelector(".saved-overlay > div:nth-of-type(1)");
+    private By _bySavedOverlayNameOverwriteOKButton = By.Id("modalSubmit");
+    private By _bySavedOverlayNameValidation = By.CssSelector("[data-test=\"name-unique-error\"]");
     private By _bySavedOverlaySaveButton = By.Id("modalSubmit");
+    private By _bySavedOverlayTextField = By.Id("overlayName");
     private By _bySavedOverlayWarningText = By.CssSelector("[class=\"canvas-alert-text\"]");
     private By _byViewSavedOverlayButton = By.CssSelector("[class=\"dx-switch-handle\"]");
-    private By _SavedOverlayTextField = By.Id("overlayName");
-    private By _bySavedOverlayNameValidation = By.CssSelector("[data-test=\"name-unique-error\"]");
-    private By _bySavedOverlayNameOverwriteOKButton = By.Id("modalSubmit");
-    private By _byRedBlueChannelTransparencyValue = By.CssSelector("[class=\"col-md-1 transparency-value label-font\"]");
-    private By _byExportOverlayButton = By.Id("drawingComparePanelExportOverlayButton");
-    private By _byOverlayListitem = By.CssSelector(".overlay-list .overlay-item:nth-of-type(1) input[type='checkbox']");
-    private By _byExportOverlayConfirmButton = By.Id("exportOverlayPopupExportButton");
 
     #endregion By Locators
 
@@ -62,9 +66,17 @@ namespace MEP.automation.drawingCompare.Pages
 
     public void ClickCreateSavedOverlaySaveButton() => ActionsHelper.Click(_byCreateSavedOverlayButton);
 
+    public void ClickDeleteOverlayButton() => ActionsHelper.Click(_byDeleteOverlayButton);
+
     public void ClickDrawingScaleDiffersOkButton() => ActionsHelper.Click(_byDrawingScaleDiffersOkButton);
 
     public void ClickExitButton() => ActionsHelper.Click(_byExitButton);
+
+    public void ClickExportOverlayButton() => ActionsHelper.Click(_byExportOverlayButton);
+
+    public void ClickExportOverlayConfirmButton() => ActionsHelper.Click(_byExportOverlayConfirmButton);
+
+    public void ClickExportSavedOverlayCancelButton() => ActionsHelper.Click(_byExportSavedOverlayCancelButton, 1);
 
     public void ClickManualAlignmentButton() => ActionsHelper.Click(_byManualAlignmentButton);
 
@@ -72,27 +84,25 @@ namespace MEP.automation.drawingCompare.Pages
 
     public void ClickModalCompareDrawingButton() => ActionsHelper.Click(_byModalCompareDrawingButton);
 
+    public void ClickOverlayListItem(int index) => ActionsHelper.Click(_byOverlayListitem, index: index);
+
+    public void ClickSavedOverlayHeaderText() => ActionsHelper.Click(_bySavedOverlayHeaderText);
+
+    public void ClickSavedOverlayInSidePanel() => ActionsHelper.Click(_bySavedOverlayInSidePanel);
+
+    public void ClickSavedOverlayNameOverwriteOKButton() => ActionsHelper.Click(_bySavedOverlayNameOverwriteOKButton, 1);
+
     public void ClickSavedOverlaySaveButton() => ActionsHelper.Click(_bySavedOverlaySaveButton);
 
     public void ClickViewSavedOverlayButton(int index) => ActionsHelper.Click(_byViewSavedOverlayButton, index: index);
 
-    public string ReturnTextOverlayDrawingName(int index) => ActionsHelper.ReturnText(_byOverlayDrawingName, index: index);
-
-    public string ReturnTextSavedOverlayName() => ActionsHelper.ReturnText(_bySavedOverlayName);
-
-    public string ReturnTextSavedOverlayWarningText() => ActionsHelper.ReturnText(_bySavedOverlayWarningText);
-
-    public string ReturnTextSavedOverlayNameValidation() => ActionsHelper.ReturnText(_bySavedOverlayNameValidation);
-
-    public void SendKeysSavedOverlay(string text) => ActionsHelper.SendKeys(_SavedOverlayTextField, text);
-
-    public void ClickSavedOverlayNameOverwriteOKButton() => ActionsHelper.Click(_bySavedOverlayNameOverwriteOKButton, 1);
+    public void IsOverlayListItemVisible() => ActionsHelper.IsElementVisible(_byOverlayListitem);
 
     public void MoveTransparencySlider(int sliderIndex, int transparencyValue)
     {
       By sliderLocator = GetTransparencySliderLocator(sliderIndex);
 
-      ActionsHelper.ClickWithOffset(sliderLocator, -111, 16);       
+      ActionsHelper.ClickWithOffset(sliderLocator, -111, 16);
       for (int i = 0; i < transparencyValue; i++)
       {
         _actions.SendKeys(Keys.Right);
@@ -100,21 +110,23 @@ namespace MEP.automation.drawingCompare.Pages
       _actions.Perform();
     }
 
+    public string ReturnTextOverlayDrawingName(int index) => ActionsHelper.ReturnText(_byOverlayDrawingName, index: index);
+
+    public string ReturnTextRedBlueChannelTransparencyValue(int index) => ActionsHelper.ReturnText(_byRedBlueChannelTransparencyValue, index: index);
+
+    public string ReturnTextSavedOverlayName() => ActionsHelper.ReturnText(_bySavedOverlayName);
+
+    public string ReturnTextSavedOverlayNameValidation() => ActionsHelper.ReturnText(_bySavedOverlayNameValidation);
+
+    public string ReturnTextSavedOverlayWarningText() => ActionsHelper.ReturnText(_bySavedOverlayWarningText);
+
+    public void SendKeysSavedOverlay(string text) => ActionsHelper.SendKeys(_bySavedOverlayTextField, text);
+
     private By GetTransparencySliderLocator(int sliderIndex)
     {
       return By.XPath($"(//input[@type='range' and contains(@class, 'theme-input')])[{sliderIndex + 1}]");
     }
 
-    public string ReturnTextRedBlueChannelTransparencyValue(int index) => ActionsHelper.ReturnText(_byRedBlueChannelTransparencyValue, index: index);
-
-    public void ClickExportOverlayButton() => ActionsHelper.Click(_byExportOverlayButton);
-
-    public void ClickOverlayListItem(int index) => ActionsHelper.Click(_byOverlayListitem, index: index);
-
-    public void ClickExportOverlayConfirmButton() => ActionsHelper.Click(_byExportOverlayConfirmButton);
-
-    public void IsOverlayListItemVisible() => ActionsHelper.IsElementVisible(_byOverlayListitem);
-    
     #endregion Methods
   }
 }
