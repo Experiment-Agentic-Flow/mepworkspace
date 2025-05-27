@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import * as SupplyActions from './project.actions';
 import { ProjectEffects } from './project.effects';
@@ -49,7 +49,7 @@ describe('ProjectFacade', () => {
     });
 
     it('isloaded$ should have false as initial value', async () => {
-      let isLoaded = await readFirst(facade.isLoaded$);
+      let isLoaded = await firstValueFrom(facade.isLoaded$);
       expect(isLoaded).toBe(false);
     });
   });

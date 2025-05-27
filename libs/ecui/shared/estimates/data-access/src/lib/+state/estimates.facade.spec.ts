@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
@@ -133,8 +133,8 @@ describe('EstimatesFacade', () => {
   });
 
   it('loadAll should dispatch appropriate action', async () => {
-    const list = await readFirst(facade.allEstimates$);
-    const isLoaded = await readFirst(facade.loaded$);
+    const list = await firstValueFrom(facade.allEstimates$);
+    const isLoaded = await firstValueFrom(facade.loaded$);
 
     expect(list.length).toBe(0);
     expect(isLoaded).toBe(false);
