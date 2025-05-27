@@ -242,12 +242,12 @@ describe('Hcui Estimates Selectors', () => {
     });
   });
 
-  describe('getIsOnCopyEstimateTakeoff ()', () => {
+  describe('getIsOnCopyEstimateWithTakeoff ()', () => {
     [true, false].forEach((value) => {
-      it('should return the isOnCopyEstimateTakeoff from state', () => {
-        storeState.estimates.isOnCopyEstimateTakeoff = value;
+      it('should return the isOnCopyEstimateWithTakeoff from state', () => {
+        storeState.estimates.isOnCopyEstimateWithTakeoff = value;
 
-        const result = hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff(storeState);
+        const result = hcuiEstimatesQuery.getIsOnCopyEstimateWithTakeoff(storeState);
 
         expect(result).toEqual(value);
       });

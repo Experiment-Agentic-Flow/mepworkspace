@@ -13,4 +13,5 @@ export abstract class HcuiWbsApi {
   abstract selectedTags: Signal<WbsNodeExtended[]>;
   abstract setSelectedTags(wbsNodesExtended: WbsNodeExtended[]): void;
   abstract suggestedTags: Signal<WbsNodeExtended[]>;
+  abstract isForestTreeDataLoaded(forestId: string, treeIds: string[]): boolean;
 }

@@ -4,6 +4,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
 import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template/link-drawings-cell-template.component';
 import { NewVersionDrawingsGridColumnDefinition } from './new-version-drawings-grid-column-definition';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 describe('NewVersionDrawingsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -137,6 +138,16 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
 
       const result = definitions.sortingMethod('test 2', 'test 1');
       expect(result).toBe(1);
+    });
+  });
+
+  describe('customCellTemplate for name column', () => {
+    it('should have a customCellTemplate with correct templateName and component', () => {
+      const definitions = TestBed.inject(NewVersionDrawingsGridColumnDefinition);
+      const nameCol = definitions.name;
+      expect(nameCol.customCellTemplate).toBeDefined();
+      expect(nameCol.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
+      expect(nameCol.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
     });
   });
 });

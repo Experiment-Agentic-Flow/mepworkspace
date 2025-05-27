@@ -5,6 +5,7 @@ export const MOCK_HISTORY_ITEMS: DownloadHistory[] = Array.from({ length: 10 }, 
   id: '1',
   productId: 1,
   fileType: 'pdf',
+  applicationVersion: null,
   image: '',
   fileName: 'test',
   downloadedAt: '',
@@ -45,6 +46,7 @@ export const MOCK_DOWNLOAD_FILES: DownloadFile[] = [
     fileDownloads: [
       {
         fileType: 'itm',
+        applicationVersion: null,
         downloadUrl: '',
         fileName: 'test',
         image: '',
@@ -52,12 +54,3 @@ export const MOCK_DOWNLOAD_FILES: DownloadFile[] = [
     ],
   },
 ];
-
-export const REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE = {
-  productId: null,
-  fileType: null,
-};
-
-export const REPORT_FITTING_ISSUE_EMPTY_STATE = {
-  success: null,
-};

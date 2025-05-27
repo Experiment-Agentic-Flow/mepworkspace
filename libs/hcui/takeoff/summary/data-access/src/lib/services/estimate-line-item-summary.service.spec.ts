@@ -373,6 +373,25 @@ describe('Estimate Line Item Summary Service', () => {
         ])}`
       );
     });
+
+    describe('when method is update', () => {
+      it('should add estimateId to options.data when data exists', () => {
+        const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+        const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+        
+        estimateLineItemSummaryService.getDataSourceConfiguration({ 
+          estimateId: 'test-estimate-id', 
+          authorizationToken: 'test-token', 
+          groupKeys: ['testKey'] 
+        });
+        
+        const beforeSendOptions = { headers: {}, data: {},  };
+        createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+        
+        const expectedData =  { estimateId: 'test-estimate-id' }
+        expect(beforeSendOptions.data).toEqual(expectedData);
+      });
+    });
   });
 
   it('should handle all request error', () => {

@@ -1,10 +1,15 @@
 import { AfterViewInit, Component, Inject, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import {
+  DrawingsFacade,
+  VersionDrawingsFacade,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ConvertedDrawingStatus,
   Drawing,
@@ -14,9 +19,13 @@ import {
   VersionDrawingRequest,
   VersionDrawingRequestStatus,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -31,21 +40,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
+import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../drawings-flags';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { Guid } from 'guid-typescript';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../drawings-flags';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -165,7 +167,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private featureFlagsApi: FeatureFlagsApi,
     private readonly projectsApi: ProjectsApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
@@ -356,6 +358,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         }
         this.showConvertedDrawingsProgress = totalDrawingsToConvert > 0;
       });
+
+    this.drawingsFacade.drawingsPageInitialized(this.selectedEstimateId);
   }
 
   get selectedDrawingIds(): string[] {
@@ -791,6 +795,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.drawingsFacade.drawingsPageDestroyed(this.selectedEstimateId);
     this.drawingsFacade.resetTotalDrawingsToConvert();
   }
 

@@ -25,6 +25,9 @@
     "componentName": "Dimension",
     "manufacturerName": "Fabricant",
     "productType": "Type d'article",
-    "installType": "Type d'installation"
+    "installType": "Type d'installation",
+    "material": "Matériel",
+    "color": "Couleur",
+    "finish": "Finition"
   }
 }

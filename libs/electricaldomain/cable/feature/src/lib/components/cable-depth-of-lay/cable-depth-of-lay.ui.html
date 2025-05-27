@@ -5,7 +5,10 @@
             <div class="correction-factor-sub-container">
                 <div class="modus-text-input correction-factor-label-inputtext-container">
                     <div class="label-container">
-                        <label class="label-text-normal" style="line-height: 32px;">{{t('cable.details.depthOfLay')}}</label>
+                        <label class="correction-factor-label-text">{{t('cable.details.depthOfLay')}}</label>
+                    </div>
+                    <div class="details-section-dropdown-header-container">
+                        <label class="details-section-dropdown-header-label-text">{{t('cable.details.depthOfLayMeasure')}}</label>
                     </div>
                     <div class="input-container medium"
                         [ngClass]="{'error' : !checkIfDepthOfLayValid(dolModel.value, inGroudProperties.opts.depthOfLay) }">
@@ -25,7 +28,7 @@
                         class="sub-text error">{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue, max: inGroudProperties.opts.depthOfLay.maxValue})}}</label>
                 </div>
 
-                <div class="modus-text-input correction-factor-label-inputtext-container">
+                <div class="modus-text-input correction-factor-label-inputtext-container"  style="padding-top: 23px;">
                     <div class="label-container">
                         <label class="label-text-normal" style="width: 184px; line-height: 32px;">Cd</label>
                         <div class="correction-factor-override-button-container">

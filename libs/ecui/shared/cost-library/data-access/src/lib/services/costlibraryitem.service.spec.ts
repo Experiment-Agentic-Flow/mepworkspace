@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { CostLibraryItemService } from './costlibraryitem.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { CrudServiceStub, JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { DuplicateImage } from '../models/viewmodel/duplicateImage';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };

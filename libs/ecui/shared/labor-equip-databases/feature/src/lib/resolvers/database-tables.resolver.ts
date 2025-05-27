@@ -36,7 +36,7 @@ export class DatabaseTablesResolver  {
         this.router.navigate(["labor/tables/" + databaseId]);        
       } else {
         // fallback
-        this.router.navigate(["labor/databases"]);
+        this.router.navigate(["labor/databases/list" ]);
       }
     });
    

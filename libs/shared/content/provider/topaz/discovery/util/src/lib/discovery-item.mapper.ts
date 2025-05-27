@@ -38,11 +38,11 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse, laborUnits: LaborUn
 };
 
 const componentSize = (response: DiscoveryItemResponse): string => {
-  return response.componentName && response.componentName !== 'NULL' ? response.componentName : 'No Size';
+  return response.componentName && response.componentName !== 'NULL' && response.componentName !== 'Not Specified' ? response.componentName : 'No Size';
 };
 
 const revertComponentSize = (size: string): string => {
-  return size === 'No Size' ? 'NULL' : size;
+  return size === 'No Size' ? 'Not Specified' : size;
 };
 
 const determinePriceLaborDetail = (
@@ -101,7 +101,7 @@ const determinePriceLaborDetail = (
       laborHours = accubidData.accubidLabor as number;
       laborValues[LaborUnits.TrimbleLabor] = laborHours;
       laborQuantity = accubidData.uomQuantity as number;
-      updateLabor2And3WithFixedFactors(laborValues);
+      updateLabor2And3WithFixedFactors(laborValues, laborValues[LaborUnits.TrimbleLabor]);
     }
 
     // MCAA Labor
@@ -112,7 +112,7 @@ const determinePriceLaborDetail = (
       laborQuantity = mcaaLabor.uomQuantity;
       laborValues[LaborUnits.MCAALabor] = laborHours;
       laborValues[LaborUnits.TrimbleLabor] = laborHours * 0.75;
-      updateLabor2And3WithFixedFactors(laborValues);
+      updateLabor2And3WithFixedFactors(laborValues, laborValues[LaborUnits.TrimbleLabor]);
     }
 
     // NECA Labor
@@ -223,12 +223,13 @@ export const discoveryItemMapper = {
   determineModelSources,
   revertComponentSize,
   laborHoursFromLaborValue,
+  updateLabor2And3WithFixedFactors
 };
 
-function updateLabor2And3WithFixedFactors(laborValues: LaborValues) {
-  if (laborValues[LaborUnits.TrimbleLabor]) {
-    laborValues[LaborUnits.Labor2] = laborValues[LaborUnits.TrimbleLabor] * 1.25;
-    laborValues[LaborUnits.Labor3] = laborValues[LaborUnits.TrimbleLabor] * 1.5;
+function updateLabor2And3WithFixedFactors(laborValues: LaborValues, labor: number) {
+  if (labor && laborValues) {
+    laborValues[LaborUnits.Labor2] = labor * 1.25;
+    laborValues[LaborUnits.Labor3] = labor * 1.5;
   }
 }
 

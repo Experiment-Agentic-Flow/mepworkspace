@@ -155,10 +155,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.RemovePass, results);
   }
 
-  onUpdatePass(results: TakeoffCalculatorResult) {
-    this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.UpdatePass);
+  onUpdateQuantity(results: TakeoffCalculatorResult) {
+    this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.Update);
 
-    this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.UpdatePass, results);
+    this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.Update, results);
   }
 
   onShowPassReview(pass: { passNumber: number; type: string }) {
@@ -208,11 +208,22 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
+  hideModalBackdrop() {
+    const modalBackdrops = document.getElementsByClassName('modal-backdrop show');
+    if (modalBackdrops && modalBackdrops.length > 0) {
+      for (let i = 0; i < modalBackdrops.length; i++) {
+        if (modalBackdrops && modalBackdrops.item) {
+          modalBackdrops.item(i).remove();
+        }
+      }
+    }
+  }
+
   showAddItemPopup() {
     if (this.estimateAddItemPopup) {
       this.showAddItemScreen = true;
-
       this.estimateAddItemPopup.show();
+      this.hideModalBackdrop();
     }
   }
 
@@ -229,7 +240,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
         addEstimateTakeoffItems[0].id,
         addEstimateTakeoffItems[0].costCenterId
       );
-      this.estimateItemAddInProgress = true;
 
       if (!this.parentTabId) {
         const estimate = JSON.parse(localStorage.getItem('estimate'));

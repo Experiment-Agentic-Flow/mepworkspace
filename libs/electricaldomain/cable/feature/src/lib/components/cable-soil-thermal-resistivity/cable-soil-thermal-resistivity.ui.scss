@@ -1,3 +1,5 @@
-@import '../../../../../../common/styles/common.correctionfactor.scss';
+@use '../../../../../../common/styles/common.correctionfactor.scss' as *;
 
-@import '../cable/cable.component.scss';
+@use '../cable/cable.component.scss' as *;
+
+@use '../cable-details/cable-details.component.scss' as *;

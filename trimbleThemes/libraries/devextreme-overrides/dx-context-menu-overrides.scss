@@ -1,22 +1,26 @@
+@use '../../core/font.scss' as font;
+@use '../../core/colors.scss' as colors;
+@use '../../core/theme-variables.scss' as theme-variables;
+
 ::ng-deep .dx-menu-base .dx-menu-item-content {
   padding: 0;
 }
 
 ::ng-deep .dx-context-menu .dx-submenu {
-  box-shadow: $box-shadow;
+  box-shadow: theme-variables.$box-shadow;
 }
 
 .menu-item {
-  color: $col_trimble_gray;
+  color: colors.$col_trimble_gray;
   padding: 8px 15px;
   min-width: 150px;
-  font-family: $primary-font;
-  font-size: $font-size-small;
-  font-weight: $font-weight-regular;
+  font-family: font.$primary-font;
+  font-size: font.$font-size-small;
+  font-weight: font.$font-weight-regular;
   font-style: normal;
   line-height: 18px;
 
   &:hover {
-    background-color: $col_blue_pale_2;
+    background-color: colors.$col_blue_pale_2;
   }
 }

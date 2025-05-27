@@ -236,7 +236,7 @@ Total length
   "annotations": [
     { "type": "circle", "adder": 0, /*...*/ },
     { "type": "line", "length": 5, /*...*/ },
-    { "type": "circle", "adder": 0, /*...*/ },
+    { "type": "circle", "adder": 5, /*...*/ },
     { "type": "line", "length": 10, /*...*/ },
     { "type": "circle", "adder": 0, /*...*/ },
     { "type": "line", "length": 10, /*...*/ },
@@ -267,7 +267,7 @@ Elevation values are stored in the `elevation` property of [LengthTakeoffCircleA
 
 When calculating the total length of a measurement with elevations, the added length of an elevation is always calculated relative to the previous point in the run (essentially it's the height differences that are being measured).
 
-Additionally, unlike with adders, for every elevation change contributes one additional count to the total count.
+Additionally, unlike with adders, every elevation change contributes one additional count to the total count.
 
 ##### Example
 
@@ -295,7 +295,8 @@ Total length
   = (5 + 10 + 10 + 5) + (5 + 10)
 
 Total count
-  = 7 = 5 placed points + 2 elevation changes
+  = 7
+  = 5 placed points + 2 elevation changes
 ```
 
 <details>

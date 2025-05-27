@@ -7,7 +7,11 @@
             <i class="modus-icons" aria-hidden="true">stars</i>
           </span>
         }
-        {{ getSearchTitle(selectedSearch) }}
+        <mep-autocount-editable-name
+          [search]="selectedSearch"
+          [primarySearchId]="primarySearchId"
+          textStyle="h3text"
+        ></mep-autocount-editable-name>
       </div>
       <div id="remainingSelectionCount">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</div>
     </section>

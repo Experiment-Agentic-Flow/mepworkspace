@@ -41,6 +41,34 @@ describe('SxmobileRequisitionsService', () => {
     expect(request.request.method).toEqual('GET');
   });
 
+  it('should get requisitions from a project if projectId is provided', () => {
+    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: SxmobileRequisitionsService = TestBed.inject(SxmobileRequisitionsService);
+
+    subject.getRequisitions(1, 1, RequisitionStatuses.Submitted, '1').subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1&status=Submitted&projectId=1`
+    );
+    expect(request.request.method).toEqual('GET');
+  });
+
+  it('should get all requisitions if status is All', () => {
+    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: SxmobileRequisitionsService = TestBed.inject(SxmobileRequisitionsService);
+
+    subject.getRequisitions(1, 1, RequisitionStatuses.All).subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1`
+    );
+    expect(request.request.method).toEqual('GET');
+  });
+
   it('should submit requisition', () => {
     const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
 

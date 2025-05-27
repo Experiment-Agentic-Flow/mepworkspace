@@ -87,6 +87,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedSubJob$: of(null),
+      selectedSubJob: signal(null),
       selectedEstimate$: of({ id: 'estimate-id' } as Estimate),
     });
 
@@ -165,6 +166,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       expect(subject.adderOrElevationValue()).toBe(5);
+    });
+
+    it('should return 0 if current adder value is 0, even if adder default is available', () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockImplementation(signal({ verticalLength: verticalLength.adder, adderValue: 5 } as CanvasSettings));
+      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(0));
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(subject.adderOrElevationValue()).toBe(0);
     });
 
     it('should return 0 if current adder or elevation value is not defined and elevation is enabled', () => {
@@ -842,17 +854,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('setPolarMode', () => {
-    it('should dispatch action to set polar mode', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.setPolarMode(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPolarMode({ isActive: true }));
-    });
-  });
-
   describe('toggleIsInitializedCanvasManager', () => {
     it('should dispatch action to toggle isInitializedCanvasManager', () => {
       const store = TestBed.inject(Store);
@@ -875,19 +876,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.toggleIsCanvasViewportSet(true);
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet: true })
-      );
-    });
-  });
-
-  describe('toggleIsCrossHairEnabled', () => {
-    it('should dispatch action to toggle isCrossHairEnabled', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.toggleIsCrossHairEnabled(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled: true })
       );
     });
   });
@@ -1653,7 +1641,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
     it('should set current annotation group if there are annotations', () => {
       estimatesApi.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
-      estimatesApi.selectedSubJob$ = of({ id: 'sub-job-id' } as SubJob);
+      estimatesApi.selectedSubJob = signal({ id: 'sub-job-id' } as SubJob);
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       subject.loadedDrawingId = signal('drawing-id');

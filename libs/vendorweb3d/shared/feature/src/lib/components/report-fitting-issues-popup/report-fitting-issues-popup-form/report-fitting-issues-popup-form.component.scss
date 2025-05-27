@@ -1,5 +1,5 @@
-@import 'trimbleThemes/theme.scss';
-@import 'ferguson-colors.scss';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 
 .actions {
   display: flex;
@@ -24,7 +24,7 @@
   }
 
   .description {
-    ::ng-deep .dx-widget textarea  {
+    ::ng-deep .dx-widget textarea {
       color: $buildable-content-primary;
     }
     label {
@@ -68,6 +68,10 @@
         width: 16px;
         height: 16px;
       }
+    }
+
+    .dx-button.dx-state-disabled {
+      background-color: $primary-prog-grey7 !important;
     }
   }
 }

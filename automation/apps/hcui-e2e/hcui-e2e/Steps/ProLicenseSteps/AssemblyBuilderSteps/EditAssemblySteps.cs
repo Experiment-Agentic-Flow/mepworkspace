@@ -85,7 +85,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully with the new name")]
     public void ThenTheAssemblyIsSavedSuccessfullyWithTheNewName()
     {
-      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyNameEdited);
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyNameEdited, 0);
     }
 
     [Then(@"the count of items is correct")]
@@ -98,7 +98,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
     [Then(@"the edited assembly is saved successfully")]
     public void ThenTheEditedAssemblyIsSavedSuccessfully()
     {
-      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyName);
+      _assemblyAssertHelper.AssemblyNamePresent(_assemblyData[0].assemblyName, 0);
     }
 
     [Then(@"the estimator opens the assembly")]

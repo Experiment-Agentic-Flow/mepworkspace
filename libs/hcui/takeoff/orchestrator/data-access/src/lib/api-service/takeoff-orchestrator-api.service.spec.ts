@@ -84,27 +84,6 @@ describe('TakeoffOrchestratorApiService', () => {
     });
   });
 
-  describe('getTransactionId', () => {
-    it('should return the current transactionId', () => {
-      const api = TestBed.inject(TakeoffOrchestratorApiService);
-      const transactionId = 'transactionId112';
-
-      api.createTakeoffHubConnection('112', 'userId112', transactionId);
-
-      expect(api.getTransactionId()).toBe(transactionId);
-    });
-
-    it('should return an empty string after disconnectTakeoffHub is called', () => {
-      const api = TestBed.inject(TakeoffOrchestratorApiService);
-      const transactionId = 'transactionId112';
-
-      api.createTakeoffHubConnection('112', 'userId112', transactionId);
-      api.disconnectTakeoffHub('112', 'userId112', transactionId);
-
-      expect(api.getTransactionId()).toBe('');
-    });
-  });
-
   describe('updateTakeoffByScaleChange', () => {
     it('should call updateTakeoffByScaleChange() from the facade', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);

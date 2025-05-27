@@ -105,7 +105,7 @@ describe('ProductPopupComponent', () => {
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
-        { provide: ENVIRONMENT_TYPE, useValue: 'dev' }, 
+        { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
         DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
