@@ -638,7 +638,7 @@
     "UPCCODE": "Supplier Priced",
     "EstimateAssembly": "Estimate Assemblies",
     "CustomLibrary": "Custom Library",
-    "Typical": "Typical"
+    "Typical": "Typicals"
   },
   "takeoff": {
     "countBased": "Count Based",
