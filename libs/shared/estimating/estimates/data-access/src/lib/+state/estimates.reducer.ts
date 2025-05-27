@@ -1,11 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  Estimate,
-  EstimateInfo,
-  EstimateWithCustomerId,
-  MeasurementSystem,
-  SubJob,
-} from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as EstimateActions from './estimates.actions';
 export const ESTIMATES_FEATURE_KEY = 'estimates';
@@ -29,13 +22,6 @@ export interface EstimatesState {
   isSpinnerVisible: boolean;
   isActionResultSuccessfull: boolean;
   selectedSubJob?: SubJob;
-  nextEstimate?: EstimateWithCustomerId;
-  pendingUpdate?: {
-    estimateId: string;
-    subJobs?: SubJob[];
-    systemOfMeasurement?: MeasurementSystem;
-    industry?: DiscriminatorIndustry;
-  };
 }
 
 export interface EstimatePartialState {
@@ -51,7 +37,6 @@ export const initialState: EstimatesState = {
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
   selectedSubJob: null,
-  nextEstimate: null,
 };
 
 const estimatesReducer = createReducer(
@@ -83,14 +68,14 @@ const estimatesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(EstimateActions.selectEstimate, (state) => ({
+  on(EstimateActions.loadAndSelectEstimate, (state) => ({
     ...state,
     selectedEstimateLoaded: false,
     selectedEstimate: null,
     selectedPhysicalDrawingId: null,
     selectedSubJob: null,
   })),
-  on(EstimateActions.selectEstimateSuccess, (state, action) => {
+  on(EstimateActions.loadAndSelectEstimateSuccess, (state, action) => {
     return {
       ...state,
       selectedEstimateLoaded: true,
@@ -116,12 +101,9 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),
-  on(EstimateActions.selectNextEstimate, (state, action) => {
-    if (!state.nextEstimate) {
-      return state;
-    }
 
-    const estimate = state.nextEstimate;
+  on(EstimateActions.selectEstimate, (state, action) => {
+    const { estimate } = action;
 
     const loadedEstimates = [...state.allEstimatesInfo];
     const indexOfNext = loadedEstimates.findIndex((x) => x.id === estimate.id);
@@ -136,28 +118,8 @@ const estimatesReducer = createReducer(
       allEstimatesInfo: loadedEstimates,
       loaded: true,
       selectedEstimateLoaded: true,
-      nextEstimate: null,
       selectedEstimate: estimate,
       selectedPhysicalDrawingId: null,
-    };
-  }),
-  on(EstimateActions.applyPendingChangesForSelectedEstimateSuccess, (state, action) => {
-    const loadedEstimates = [...state.allEstimatesInfo];
-    const indexOf = loadedEstimates.findIndex((x) => x.id === action.estimate.id);
-    if (indexOf < 0) {
-      loadedEstimates.push(action.estimate);
-    } else {
-      loadedEstimates[indexOf] = action.estimate;
-    }
-
-    const pendingUpdate = state.pendingUpdate?.estimateId === action.estimate.id ? null : state.pendingUpdate;
-
-    return {
-      ...state,
-      allEstimatesInfo: loadedEstimates,
-      selectedEstimate: action.estimate,
-      selectedPhysicalDrawingId: null,
-      pendingUpdate,
     };
   }),
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
@@ -172,12 +134,12 @@ const estimatesReducer = createReducer(
       allEstimatesInfo: currentEstimatesInfo,
     };
   }),
-  on(EstimateActions.editEstimate, (state) => ({
+  on(EstimateActions.updateSelectedEstimate, (state) => ({
     ...state,
     isSpinnerVisible: true,
     isActionResultSuccessfull: false,
   })),
-  on(EstimateActions.editEstimateSuccess, (state, action) => {
+  on(EstimateActions.updateSelectedEstimateSuccess, (state, action) => {
     const targetEstimateIndex = state.allEstimatesInfo.findIndex((x) => x.id === action.estimate.id);
     const estimate = state.allEstimatesInfo[targetEstimateIndex];
     const updatedEstimate: EstimateInfo = {
@@ -196,7 +158,7 @@ const estimatesReducer = createReducer(
       isActionResultSuccessfull: true,
     };
   }),
-  on(EstimateActions.editEstimateFailure, (state) => ({
+  on(EstimateActions.updateSelectedEstimateFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
@@ -210,20 +172,6 @@ const estimatesReducer = createReducer(
     selectedEstimate: null,
     selectedEstimateLoaded: false,
   })),
-  on(EstimateActions.setNextSubJob, (state, action) => {
-    const { estimateId, subJob } = action;
-
-    const pendingUpdate: EstimatesState['pendingUpdate'] =
-      state.pendingUpdate?.estimateId == estimateId ? { ...state.pendingUpdate } : { estimateId };
-    pendingUpdate.subJobs = [...(pendingUpdate.subJobs || [])];
-    pendingUpdate.subJobs.push(subJob);
-
-    return {
-      ...state,
-      selectedSubJob: { ...subJob },
-      pendingUpdate,
-    };
-  }),
   on(EstimateActions.selectSubJob, (state, action) => ({
     ...state,
     selectedSubJob: { ...action.subJob },
@@ -231,10 +179,6 @@ const estimatesReducer = createReducer(
   on(EstimateActions.clearSelectedSubJob, (state) => ({
     ...state,
     selectedSubJob: null,
-  })),
-  on(EstimateActions.setNextEstimate, (state, action) => ({
-    ...state,
-    nextEstimate: action.estimate,
   }))
 );
 

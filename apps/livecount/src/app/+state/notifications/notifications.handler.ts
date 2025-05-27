@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -21,7 +22,6 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { cloneDeep } from 'lodash';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
@@ -41,6 +41,7 @@ export class NotificationsHandler {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
+    private livecountJobsFacade: LivecountJobsFacade,
     private logger: Logger,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
@@ -224,24 +225,22 @@ export class NotificationsHandler {
     }
   }
 
-  private setJobActive(id: string, subJobId: string, subJobName: string) {
-    if (subJobId) {
-      const subJob = { id: subJobId, name: subJobName };
-      this.estimatesFacade.setNextSubJob(id, subJob);
-    } else {
-      this.estimatesFacade.clearSelectedSubJob();
-    }
-
+  private setJobActive(jobId: string, subJobId: string, subJobName: string) {
     combineLatest([
-      this.estimatesFacade.nextEstimate$,
+      this.livecountJobsFacade.pendingJobToSelect$,
       this.estimatesFacade.selectedEstimateId$,
       this.customerFacade.customerSelected$,
     ])
       .pipe(take(1))
-      .subscribe(([nextSelectedEstimate, selectedEstimateId, customerSelected]) => {
-        const alreadySetJob = nextSelectedEstimate?.id === id || selectedEstimateId === id;
+      .subscribe(([pendingJobToSelect, selectedJobId, customerSelected]) => {
+        const alreadySetJob = pendingJobToSelect?.id === jobId || selectedJobId === jobId;
         if (!alreadySetJob || !customerSelected) {
-          this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${id}`], { replaceUrl: true });
+          this.router.navigate([`/${ROUTE_PATHS.SET_JOB}/${jobId}`], {
+            replaceUrl: true,
+            queryParams: { subJobId, subJobName },
+          });
+        } else {
+          this.livecountJobsFacade.setOrClearSubJob(jobId, subJobId, subJobName);
         }
       });
   }
@@ -328,32 +327,16 @@ export class NotificationsHandler {
     }
   }
 
-  private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
-    this.estimatesFacade.selectedEstimate$
-      .pipe(
-        filter((selectedEstimate) => selectedEstimate?.id === id),
-        take(1)
-      )
-      .subscribe((selectedEstimate) => {
-        const estimate = cloneDeep(selectedEstimate);
+  private async updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
+    const measurementSystem =
+      systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+    const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
 
-        const measurementSystem =
-          systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-        const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
-
-        const anyChanges =
-          estimate.name !== name ||
-          estimate.industry !== industryEnum ||
-          estimate.measurementSystem !== measurementSystem;
-
-        if (anyChanges) {
-          estimate.name = name;
-          estimate.industry = industryEnum;
-          estimate.measurementSystem = measurementSystem;
-
-          this.estimatesFacade.editEstimate(estimate);
-        }
-      });
+    this.livecountJobsFacade.patchJobById(id, {
+      name,
+      measurementSystem,
+      industry: industryEnum,
+    });
   }
 
   private setOrCreateActiveLayer(layerName: string) {

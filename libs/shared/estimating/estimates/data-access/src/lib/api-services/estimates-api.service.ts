@@ -34,7 +34,6 @@ export class EstimatesApiService implements EstimatesApi {
   isMetric$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   readonly selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
-  
 
   constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
@@ -44,10 +43,10 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedSubJob = toSignal(this.selectedSubJob$);
     this.currency = toSignal(this.store.select(estimatesQuery.getCurrency));
     this.currency$ = this.store.select(estimatesQuery.getCurrency);
-    
+
     this.selectedEstimateIndustry = toSignal(this.store.select(estimatesQuery.getIndustry));
 
-    this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));    
+    this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));
 
     this.laborUnits$ = this.selectedEstimate$.pipe(
       map((selectedEstimate) =>
@@ -62,7 +61,7 @@ export class EstimatesApiService implements EstimatesApi {
   }
 
   editEstimate(estimate: Estimate) {
-    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
+    this.store.dispatch(EstimateActions.updateSelectedEstimate({ estimate }));
   }
 
   clearSelectedEstimate() {
