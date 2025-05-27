@@ -10,11 +10,11 @@
   <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']" click-on-enter-or-space
     attr.data-toggle="{{disabled? '' : 'dropdownList'}}" [style.width]="width">
     <text-input #searchTextInput id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight" [divWidth]="'calc(width - 2px)'" style="width: 100%"
-    [dataTestField]="dataTestField" 
-    [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder"
+      [dataTestField]="dataTestField" 
+      [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder"
       [title]="title" [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon"
       [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize" [escapeKeyReverts]="escapeKeyReverts" [isReadOnly]="isReadOnly" [isReadOnlyCell]="isReadOnlyCell"
-      [rightIconTabIndex]="-1" (focus)="onFocus()" (focusout)="onFocusOut()" [simulateNextInputControlOnEnter]="false"
+      [rightIconTabIndex]="-1" (focus)="onFocus()" (focusout)="onFocusOut($event)" [simulateNextInputControlOnEnter]="false"
       (rightIconClick)="onRightIconClick()" (click)="textInputClick()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" [isBubbleErrorToolTip]="isBubbleErrorToolTip"
       [leftIcon]="leftIcon" [leftIconFontSize]="leftIconFontSize" [leftIconColor]="leftIconColor" (initialized)="initializer()" (editingComplete)="editingCompleted()"
       (collapseDropdown)="hideDropdown()" [shouldCompactSpaces]="false">
@@ -26,11 +26,12 @@
 
 <div class="dropdown" id="dropdownList"> 
   <ul id="{{id}}DropDown" [class]="'dropdown-menu dropdown-list' + (usedByFlexGrid ? ' show' : '')" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
-      [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px" (mousewheel)="$event.stopPropagation();">
+      [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px" (mousewheel)="$event.stopPropagation();" 
+      (mousedown)="$event.stopPropagation(); onMouseDownList($event);" (mouseup)="$event.stopPropagation();" (click)="$event.stopPropagation();">
     <li *ngFor="let suggestion of suggestions; let i = index" id="{{id}}Suggestion{{i}}" tabindex="-1" class="dropdown-item dropdown-Row useEllipses centerVertical"
-    [attr.data-test-field]="dataTestField + '-' + i"  
-    style="color: #363545" [title]="suggestion.toString()"
-      [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" (click)="selectSuggestion(suggestion, $event)" (mousedown)="selectSuggestion(suggestion, $event)"
+      [attr.data-test-field]="dataTestField + '-' + i"  
+      style="color: #363545" [title]="suggestion.toString()"
+      [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" (click)="selectSuggestion(suggestion, $event)"
       (focus)="onFocusDropdown();" (blur)="onBlurDropdown();"
       (keydown)="onKeyDownItem($event, suggestion);"
       (keyup)="onKeyUpItem($event);"
