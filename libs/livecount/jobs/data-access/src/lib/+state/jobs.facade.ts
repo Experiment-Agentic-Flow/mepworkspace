@@ -1,9 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { updateCustomerForDrawingsOfEstimate } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { CopyJobRequest } from '../models/copy-job-request';
@@ -40,8 +40,8 @@ export class LivecountJobsFacade {
   isOnEditJob = toSignal(this.isOnEditJob$);
 
   constructor(
-    private customerFacade: CustomerFacade, // TODO: api
-    private estimatesFacade: EstimatesFacade, // TODO: api
+    private customerApi: CustomerApi,
+    private estimatesApi: EstimatesApi,
     protected store: Store<LivecountJobsPartialState>
   ) {}
 
@@ -54,12 +54,12 @@ export class LivecountJobsFacade {
     if (subJobId) {
       this.setSubJob(jobId, { id: subJobId, name: subJobName });
     } else {
-      this.estimatesFacade.clearSelectedSubJob();
+      this.estimatesApi.clearSelectedSubJob();
     }
   }
 
   private setSubJob(jobId: string, subJob: SubJob) {
-    this.estimatesFacade.selectSubJob(subJob);
+    this.estimatesApi.selectSubJob(subJob);
     this.patchJobById(jobId, { subJobs: [subJob] });
   }
 
@@ -72,7 +72,7 @@ export class LivecountJobsFacade {
       throw new Error('No pending job to select');
     }
 
-    this.estimatesFacade.selectEstimate(jobToSelect);
+    this.estimatesApi.selectEstimate(jobToSelect);
     this.pendingJobToSelect.set(undefined);
 
     this.store.dispatch(updateCustomerForDrawingsOfEstimate({ estimateId: jobToSelect.id }));
@@ -87,9 +87,9 @@ export class LivecountJobsFacade {
   }
 
   patchJobById(jobId: string, patch: JobPatch) {
-    const selectedJob = this.estimatesFacade.selectedEstimate();
+    const selectedJob = this.estimatesApi.selectedEstimate();
     // if customer is not selected the request to EstimateData will fail (403)
-    if (selectedJob?.id === jobId && this.customerFacade.customerSelected()) {
+    if (selectedJob?.id === jobId && this.customerApi.customerSelected()) {
       this.patchSelectedJob(selectedJob, patch, false);
       return;
     }
@@ -101,7 +101,7 @@ export class LivecountJobsFacade {
   private patchSelectedJob(job: Estimate, patch: JobPatch, forceUpdate: boolean) {
     const { patchResult, anyChanges } = this.applyPatch(job, patch);
     if (anyChanges || forceUpdate) {
-      this.estimatesFacade.updateSelectedEstimate(patchResult);
+      this.estimatesApi.updateSelectedEstimate(patchResult);
     }
   }
 
