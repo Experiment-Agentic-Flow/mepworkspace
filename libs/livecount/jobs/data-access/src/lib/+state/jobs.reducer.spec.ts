@@ -29,7 +29,7 @@ describe('LivecountJobsReducer', () => {
   describe('manageJobWithNewProject', () => {
     it('should set the pendingJob', () => {
       const state = {
-        pendingJob: null,
+        pendingJobToCreate: null,
       } as LivecountJobsState;
 
       const result = jobsReducer(
@@ -37,7 +37,7 @@ describe('LivecountJobsReducer', () => {
         manageJobWithNewProject({ pendingJob: { name: 'Test 1', id: '1', projectId: '1234' } } as any)
       );
 
-      expect(result.pendingJob).toEqual({ name: 'Test 1', id: '1', projectId: '1234' } as any);
+      expect(result.pendingJobToCreate).toEqual({ name: 'Test 1', id: '1', projectId: '1234' } as any);
     });
   });
 

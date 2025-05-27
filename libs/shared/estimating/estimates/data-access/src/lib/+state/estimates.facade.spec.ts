@@ -347,7 +347,7 @@ describe('EstimatesFacade', () => {
   });
 
   it('selectEstimate should dispatch a selectEstimate action', () => {
-    facade.selectEstimate('1');
+    facade.loadAndSelectEstimate('1');
 
     const action = dispatchSpy.mock.calls[0][0];
 
