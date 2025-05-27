@@ -14,6 +14,7 @@ import {
   ReplaceAssemblyResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -69,6 +70,14 @@ export class AssembliesService {
 
   private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItemUi>> {
     return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
+
+  orchestrateEditAssembly(assemblyId: string, request: ReplaceAssemblyRequest) {
+    const updateRequest = { 
+      assemblyId: assemblyId,
+      correlationId: Guid.create().toString(),
+     };
+    return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/UpdateAssembly`, updateRequest);
   }
 
   getAllItems(assemblyId: string): Observable<AssemblyItemUi[]> {

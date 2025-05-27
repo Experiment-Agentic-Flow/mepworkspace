@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 import { Actions, ofType } from '@ngrx/effects';
@@ -66,6 +67,10 @@ export class AssembliesFacade {
 
   saveAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string) {
     this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems, assemblyCategory }));
+  }
+
+  editAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string) {
+    this.store.dispatch(AssembliesOrchestratorActions.startEditAssembly({ name, assemblyItems, assemblyCategory }));
   }
 
   saveNewAssembly(name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[]) {
