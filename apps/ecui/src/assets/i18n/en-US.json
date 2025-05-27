@@ -1383,7 +1383,10 @@
       "estimateItemDeletedSuccess": "{{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "{{value}} Item(s) successfully added",
       "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",
-      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"
+      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated",
+      "costLibraryItemsBatchUpdateFirstRequestPartialFailure": "Failed to update {{failedCount}} cost library items out of {{totalCount}}",
+      "costLibraryItemsBatchUpdateSecondRequestFailure": "Failed to completely update {{failedCount}} cost library items out of {{totalCount}}",
+      "costLibraryItemsBatchUpdateCompleteFailure": "Failed to update any cost library items. Error message {{errorMessage}}"
     }
   },
 
