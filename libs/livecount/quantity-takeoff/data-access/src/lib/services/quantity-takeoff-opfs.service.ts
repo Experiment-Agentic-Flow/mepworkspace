@@ -9,11 +9,15 @@ import {
   DataProcessorMessageType,
   ProcessConnectFileDataRequest,
   ProcessConnectFileDataResponse,
+  ProjectFieldsRequest,
+  ProjectFieldsResponse,
   InitResponse,
+  DEFAULT_CONNECT_FILE_ITEM_FIELDS,
 } from '../workers/data-processor.messages';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { OPFSManager } from '../workers/opfs-manager';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+
 /**
  * Quantity Takeoff OPFS Service
  * Provides an interface to interact with the OPFS for file operations
@@ -249,13 +253,32 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Load estimate elements (child items) from OPFS, optionally filtered by parentId
+   * and with field projection
    * @param estimateId The ID of the estimate
    * @param parentId Optional parent ID to filter elements
-   * @returns Observable of the loaded child items, filtered if parentId is provided
+   * @param projectFields Optional array of field names to include in the result (projection)
+   * @returns Observable of the loaded child items, filtered if parentId is provided and projected if fields are specified
    */
-  loadEstimateElements(estimateId: string, parentId?: string): Observable<ConnectFileItem[]> {
+  loadEstimateElements(
+    estimateId: string,
+    parentId?: string,
+    projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
+  ): Observable<ConnectFileItem[]> {
     return from(this.opfsManager.loadEstimateElements(estimateId)).pipe(
-      map((elements) => (parentId ? elements.filter((element) => element.parentId === parentId) : elements)),
+      map((elements) => {
+        // Filter by parentId if provided
+        return parentId ? elements.filter((element) => element.parentId === parentId) : elements;
+      }),
+      // Use the worker-based projection method for better performance
+      switchMap((filteredElements) => {
+        // If no projection needed or no elements to process, return as-is
+        if (!projectFields || projectFields.length === 0 || filteredElements.length === 0) {
+          return of(filteredElements);
+        }
+
+        // Offload projection to the worker thread
+        return this.projectItemFields(filteredElements, projectFields);
+      }),
       catchError((error) => {
         console.error(`Error loading estimate elements for estimate ${estimateId}:`, error);
         return of([]);
@@ -272,12 +295,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const estimateId = jobModelsList?.[0]?.estimateId;
     jobModelsList = [
       {
-        id: 'model-001',
+        id: jobModelsList?.[0]?.id || 'model-001',
         estimateId: estimateId,
         connectFileId: 'connect-file-001',
         groupingDefinition: ['Product Name,Product'],
         fileDownloadUrl:
-          'https://us-aws-ro.stage.fileservice.trimblecloud.com/fs_s/599bf28c-8563-45ed-8dea-d7c5e4bf4fb5.e876f637-9302-4fab-9a25-acbfae90ea15?response-content-disposition=attachment%3B+filename%3D%22OSOuEMBQsxU.json%22%3B+filename%2A%3Dutf-8%27%27OSOuEMBQsxU.json&response-content-type=text%2Fplain&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy1hd3Mtcm8uc3RhZ2UuZmlsZXNlcnZpY2UudHJpbWJsZWNsb3VkLmNvbS9mc19zLzU5OWJmMjhjLTg1NjMtNDVlZC04ZGVhLWQ3YzVlNGJmNGZiNS5lODc2ZjYzNy05MzAyLTRmYWItOWEyNS1hY2JmYWU5MGVhMTU~cmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1hdHRhY2htZW50JTNCK2ZpbGVuYW1lJTNEJTIyT1NPdUVNQlFzeFUuanNvbiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3T1NPdUVNQlFzeFUuanNvbiZyZXNwb25zZS1jb250ZW50LXR5cGU9dGV4dCUyRnBsYWluIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzQ4ODU4NDg3fX19XX0_&Signature=DzAUxWuahDpAXdbpNsu6RUDMQLE~pdFZrCLs7LHzxSwkOpbcf-LLsOR0XpIU24F9lcKzLVlWpTjpLKok8w5Ae4xG5ZdWgG-LMpgBtBpvT92jSwSKfp0qP79FysGODk9nzmZZdlLqiLSQ6ctypo~JUaCkle1tko6o~noOuGBSzLkJkBFucYN1S1256sZ5eyryei5Yn-skASZb5gFl9ch0UQWlruRQUDVxAR~RU6~14J41MnRf1lDRGoImZ3pl2x8JCVj0~ZN22bfJv8GzzJ2mVfu7cUoOWJrF4hf1~6iudfkHGJtDAT~RTgKho5ZndxovzCCaWPW4ZWIdz6dtkpfVPg__&Key-Pair-Id=APKAJJH2YHAR4EAJ5QPQ',
+          'https://us-aws-ro.stage.fileservice.trimblecloud.com/fs_s/599bf28c-8563-45ed-8dea-d7c5e4bf4fb5.fc3518ad-ffd9-4405-a8ff-29162e355514?response-content-disposition=attachment%3B+filename%3D%22OSOuEMBQsxU.json%22%3B+filename%2A%3Dutf-8%27%27OSOuEMBQsxU.json&response-content-type=text%2Fplain&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy1hd3Mtcm8uc3RhZ2UuZmlsZXNlcnZpY2UudHJpbWJsZWNsb3VkLmNvbS9mc19zLzU5OWJmMjhjLTg1NjMtNDVlZC04ZGVhLWQ3YzVlNGJmNGZiNS5mYzM1MThhZC1mZmQ5LTQ0MDUtYThmZi0yOTE2MmUzNTU1MTQ~cmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1hdHRhY2htZW50JTNCK2ZpbGVuYW1lJTNEJTIyT1NPdUVNQlFzeFUuanNvbiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3T1NPdUVNQlFzeFUuanNvbiZyZXNwb25zZS1jb250ZW50LXR5cGU9dGV4dCUyRnBsYWluIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzQ4OTI4MTc3fX19XX0_&Signature=osG0Y-FBtG6EFO-qSY1Dtq4XgIw3KsJxRIUol1PtWO0QY3CyYqvvlt0X9QVWDSDocnh0ls8OggaLvMngDMP5gUKXw-Zwg7gfwAshq10EEGO3m2yMqSEu2YrkGaTQkjjwBTrSE9LaIAuSgj2dV2T7brUZxO66XjxWTn0zDqz3GI-m6xXVlwUqwpFFvSnlZZyefpkKGvK2zeDzJSfkwOwkqMPA6lYR76SwYhvbdfmOCLc4qn3sekK961Iumn7sMc2bUbbFjQspcloJ4AYmgufqCL4PlJWA7W9F3iUnGS4e8myEl3Ek06YHMsAFhhQ7W8BXzEoqNn4eNHyXXbthM0ITog__&Key-Pair-Id=APKAJJH2YHAR4EAJ5QPQ',
       } as Model3D,
     ];
 
@@ -364,12 +387,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const selectedEstimateId = jobModelsList?.[0]?.estimateId;
     jobModelsList = [
       {
-        id: 'model-001',
+        id: jobModelsList?.[0]?.id || 'model-001',
         estimateId: selectedEstimateId,
         connectFileId: 'connect-file-001',
         groupingDefinition: ['Product Name,Product'],
         fileDownloadUrl:
-          'https://us-aws-ro.stage.fileservice.trimblecloud.com/fs_s/599bf28c-8563-45ed-8dea-d7c5e4bf4fb5.e876f637-9302-4fab-9a25-acbfae90ea15?response-content-disposition=attachment%3B+filename%3D%22OSOuEMBQsxU.json%22%3B+filename%2A%3Dutf-8%27%27OSOuEMBQsxU.json&response-content-type=text%2Fplain&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy1hd3Mtcm8uc3RhZ2UuZmlsZXNlcnZpY2UudHJpbWJsZWNsb3VkLmNvbS9mc19zLzU5OWJmMjhjLTg1NjMtNDVlZC04ZGVhLWQ3YzVlNGJmNGZiNS5lODc2ZjYzNy05MzAyLTRmYWItOWEyNS1hY2JmYWU5MGVhMTU~cmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1hdHRhY2htZW50JTNCK2ZpbGVuYW1lJTNEJTIyT1NPdUVNQlFzeFUuanNvbiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3T1NPdUVNQlFzeFUuanNvbiZyZXNwb25zZS1jb250ZW50LXR5cGU9dGV4dCUyRnBsYWluIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzQ4ODU4NDg3fX19XX0_&Signature=DzAUxWuahDpAXdbpNsu6RUDMQLE~pdFZrCLs7LHzxSwkOpbcf-LLsOR0XpIU24F9lcKzLVlWpTjpLKok8w5Ae4xG5ZdWgG-LMpgBtBpvT92jSwSKfp0qP79FysGODk9nzmZZdlLqiLSQ6ctypo~JUaCkle1tko6o~noOuGBSzLkJkBFucYN1S1256sZ5eyryei5Yn-skASZb5gFl9ch0UQWlruRQUDVxAR~RU6~14J41MnRf1lDRGoImZ3pl2x8JCVj0~ZN22bfJv8GzzJ2mVfu7cUoOWJrF4hf1~6iudfkHGJtDAT~RTgKho5ZndxovzCCaWPW4ZWIdz6dtkpfVPg__&Key-Pair-Id=APKAJJH2YHAR4EAJ5QPQ',
+          'https://us-aws-ro.stage.fileservice.trimblecloud.com/fs_s/599bf28c-8563-45ed-8dea-d7c5e4bf4fb5.fc3518ad-ffd9-4405-a8ff-29162e355514?response-content-disposition=attachment%3B+filename%3D%22OSOuEMBQsxU.json%22%3B+filename%2A%3Dutf-8%27%27OSOuEMBQsxU.json&response-content-type=text%2Fplain&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy1hd3Mtcm8uc3RhZ2UuZmlsZXNlcnZpY2UudHJpbWJsZWNsb3VkLmNvbS9mc19zLzU5OWJmMjhjLTg1NjMtNDVlZC04ZGVhLWQ3YzVlNGJmNGZiNS5mYzM1MThhZC1mZmQ5LTQ0MDUtYThmZi0yOTE2MmUzNTU1MTQ~cmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1hdHRhY2htZW50JTNCK2ZpbGVuYW1lJTNEJTIyT1NPdUVNQlFzeFUuanNvbiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3T1NPdUVNQlFzeFUuanNvbiZyZXNwb25zZS1jb250ZW50LXR5cGU9dGV4dCUyRnBsYWluIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzQ4OTI4MTc3fX19XX0_&Signature=osG0Y-FBtG6EFO-qSY1Dtq4XgIw3KsJxRIUol1PtWO0QY3CyYqvvlt0X9QVWDSDocnh0ls8OggaLvMngDMP5gUKXw-Zwg7gfwAshq10EEGO3m2yMqSEu2YrkGaTQkjjwBTrSE9LaIAuSgj2dV2T7brUZxO66XjxWTn0zDqz3GI-m6xXVlwUqwpFFvSnlZZyefpkKGvK2zeDzJSfkwOwkqMPA6lYR76SwYhvbdfmOCLc4qn3sekK961Iumn7sMc2bUbbFjQspcloJ4AYmgufqCL4PlJWA7W9F3iUnGS4e8myEl3Ek06YHMsAFhhQ7W8BXzEoqNn4eNHyXXbthM0ITog__&Key-Pair-Id=APKAJJH2YHAR4EAJ5QPQ',
       } as Model3D,
     ];
 
@@ -444,6 +467,45 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
+   * Project specific fields from a set of ConnectFileItems
+   * This offloads the projection work to the worker thread for better performance
+   *
+   * @param items The ConnectFileItem array to project fields from
+   * @param projectFields Optional array of field names to include in the result (defaults to standard fields)
+   * @returns Observable of the projected ConnectFileItems
+   */
+  projectItemFields(
+    items: ConnectFileItem[],
+    projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
+  ): Observable<ConnectFileItem[]> {
+    // If no items to project, return early
+    if (!items || items.length === 0) {
+      return of([]);
+    }
+
+    // // If worker is not available, fall back to in-memory projection
+    // if (!this.dataProcessorWorker) {
+    //   return of(applyFieldProjection(items, projectFields));
+    // }
+
+    // Use the worker to perform the projection
+    return this.sendToDataProcessor<ProjectFieldsResponse, ProjectFieldsRequest>(
+      DataProcessorMessageType.ProjectFields,
+      {
+        items,
+        projectFields,
+      }
+    ).pipe(
+      map((response) => response.items),
+      catchError((error) => {
+        console.error('Error projecting fields in worker:', error);
+        // Fall back to in-memory projection on error
+        return of(applyFieldProjection(items, projectFields));
+      })
+    );
+  }
+
+  /**
    * Clean up when service is destroyed
    */
   ngOnDestroy(): void {
@@ -462,4 +524,26 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     });
     this.pendingRequests.clear();
   }
+}
+
+/**
+ * Apply field projection to a set of items
+ * @param items The items to apply projection to
+ * @param projectFields The fields to include in the projection
+ * @returns The items with only the specified fields
+ */
+function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof ConnectFileItem)[]): ConnectFileItem[] {
+  if (!projectFields || projectFields.length === 0) {
+    return items;
+  }
+
+  return items.map((item) => {
+    const projectedItem: ConnectFileItem = {} as ConnectFileItem;
+    projectFields.forEach((field) => {
+      if (item[field] !== undefined) {
+        projectedItem[field] = item[field];
+      }
+    });
+    return projectedItem;
+  });
 }

@@ -134,7 +134,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private mepGridViewsApiService: MepGridViewsApi,
     private estimatesApi: EstimatesApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
-    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffService: QuantityTakeoffService
   ) {}
 
   ngOnInit(): void {
@@ -168,17 +168,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((activeProperties) => {
         if (activeProperties) {
-        // Process activeProperties and map to activePropertyDefinitionsWithIds
-        this.activePropertiesList = activeProperties;
-        this.gridConfig.activePropertiesList(this.activePropertiesList);
-        this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
-          ...propertyInfo,
-          activeProperties: propertyInfo.activeProperties.map((property) => ({
-            ...property,
-            id: `${property.propertyName},${property.pSetName}`,
-          })),
-        }));
-      }
+          // Process activeProperties and map to activePropertyDefinitionsWithIds
+          this.activePropertiesList = activeProperties;
+          this.gridConfig.activePropertiesList(this.activePropertiesList);
+          this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
+            ...propertyInfo,
+            activeProperties: propertyInfo.activeProperties.map((property) => ({
+              ...property,
+              id: `${property.propertyName},${property.pSetName}`,
+            })),
+          }));
+        }
       });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
@@ -369,7 +369,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        // When columns are added/removed/reordered through the Manage Properties feature, 
+        // When columns are added/removed/reordered through the Manage Properties feature,
         // this flag is set to true, and we need to apply those changes before continuing
         if (this.areManagePropertyChangesPending) {
           this.handleManagePropertiesChanges();
@@ -392,8 +392,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // This prevents resetting column configurations when the grid reloads due to other operations
           // like expanding/collapsing rows or toggling column visibility
           if (this.activeColumnsList.length === 0) {
-          this.updateActiveAndInactiveList();
-          this.updatePreviousActiveColumnsList(this.activeColumnsList);
+            this.updateActiveAndInactiveList();
+            this.updatePreviousActiveColumnsList(this.activeColumnsList);
           }
         }
       });
@@ -747,7 +747,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Find newly activated columns by comparing the new list with current visible columns
     const newlyActivatedColumns = activeColumnIds.filter((column) => !currentVisibleColumnNames.includes(column));
 
-    // To Do: Once HON-32052 is completed, 
+    // To Do: Once HON-32052 is completed,
     // add the newly activated columns to the grid config's active3DProperties list
     // to ensure that the grid config is in sync with the active columns list.
 
@@ -794,7 +794,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onManagePropertiesDialogClosed() {
     // Restore previous active columns list
     this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
-    
+
     // Restore previous inactive columns list
     this.inactiveColumnsList = JSON.parse(JSON.stringify(this.previousInactiveColumnsList));
   }
@@ -838,7 +838,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  private handlePropertiesColumnConfigurations(currentVisibleColumnsInTheGrid: string[], visibleActiveColumnsList: string[]) {
+  private handlePropertiesColumnConfigurations(
+    currentVisibleColumnsInTheGrid: string[],
+    visibleActiveColumnsList: string[]
+  ) {
     const propertiesToRemove = currentVisibleColumnsInTheGrid.filter(
       (columnName) => !visibleActiveColumnsList.includes(columnName) && is3DProperty(columnName)
     );
@@ -857,8 +860,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private handleColumnVisibilityAndOrder(visibleColumnList: string[]) {
     // set the column visibility as per the visible list
 
-    const allActiveColumns = [...this.activeColumnsList.map(col => col.id)];
-    
+    const allActiveColumns = [...this.activeColumnsList.map((col) => col.id)];
+
     // Once HON-32052 is completed, we can fetch the active columns from the grid config's getAllApplicableColumns method
     // instead of using the activeColumnsList property.
     allActiveColumns?.forEach((columnName) => {

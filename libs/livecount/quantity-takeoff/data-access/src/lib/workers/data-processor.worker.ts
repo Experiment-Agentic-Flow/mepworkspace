@@ -9,8 +9,11 @@ import {
   DataProcessorMessageType,
   ProcessConnectFileDataRequest,
   ProcessConnectFileDataResponse,
+  ProjectFieldsRequest,
+  ProjectFieldsResponse,
   ErrorResponse,
   InitResponse,
+  DEFAULT_CONNECT_FILE_ITEM_FIELDS
 } from './data-processor.messages';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 
@@ -51,6 +54,28 @@ function handleError(error: unknown, operation: DataProcessorMessageType, reques
   console.error(`Worker error during ${operation}:`, error);
 }
 
+/**
+ * Apply field projection to items
+ * @param items - The items to project fields for
+ * @param projectFields - The fields to include in the projection
+ * @returns The items with only the specified fields
+ */
+function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof ConnectFileItem)[]): ConnectFileItem[] {
+  if (!projectFields || projectFields.length === 0) {
+    return items;
+  }
+
+  return items.map(item => {
+    const projectedItem: ConnectFileItem = {} as ConnectFileItem;
+    projectFields.forEach(field => {
+      if (item[field] !== undefined) {
+        projectedItem[field] = item[field];
+      }
+    });
+    return projectedItem;
+  });
+}
+
 // Process messages from main thread
 self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage>) => {
   const { type, payload, requestId } = event.data;
@@ -71,6 +96,22 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
           requestId
         );
         break;
+
+      case DataProcessorMessageType.ProjectFields: {
+        // Handle field projection operation
+        const { items, projectFields = DEFAULT_CONNECT_FILE_ITEM_FIELDS } = payload as ProjectFieldsRequest;
+        
+        // Apply field projection to items
+        const projectedItems = applyFieldProjection(items, projectFields);
+
+        // Send processed data back to main thread
+        sendResponse<ProjectFieldsResponse>(
+          DataProcessorMessageType.Success,
+          { items: projectedItems },
+          requestId
+        );
+        break;
+      }
 
       case DataProcessorMessageType.ProcessConnectFileData: {
         // Process full dataset from multiple connect files
@@ -103,8 +144,8 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
           // Determine grouping fields
           const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : ['Product Name,Product'];
 
-          // Group items and add to collection
-          const groupedItems = connectFileProcessor.groupItemsWithAggregation(items, groupByFields);
+          // Group items and add to collection - pass the modelId to assign it to each item
+          const groupedItems = connectFileProcessor.groupItemsWithAggregation(items, groupByFields, modelId);
 
           allItems = allItems.concat(groupedItems);
         });

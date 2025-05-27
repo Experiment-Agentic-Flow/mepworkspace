@@ -14,11 +14,23 @@ export class ConnectFileProcessor {
    * Groups ConnectFileItems by specified fields and creates header records with aggregated values
    * @param connectFileItems The connect file items to group
    * @param groupBy Array of fields to group by (composite key)
+   * @param modelId Optional ID of the model to assign to the jobModelId field
    * @returns Flat array of ConnectFileItems with parent-child relationships
    */
-  groupItemsWithAggregation(connectFileItems: ConnectFileItem[], groupBy: string[]): ConnectFileItem[] {
+  groupItemsWithAggregation(
+    connectFileItems: ConnectFileItem[],
+    groupBy: string[],
+    modelId?: string
+  ): ConnectFileItem[] {
     // Early return if no grouping fields or no data
     if (groupBy.length === 0 || !connectFileItems?.length) {
+      // If modelId is provided, assign it before returning
+      if (modelId) {
+        return connectFileItems.map((item) => ({
+          ...item,
+          jobModelId: modelId,
+        }));
+      }
       return connectFileItems;
     }
 
@@ -35,9 +47,11 @@ export class ConnectFileProcessor {
         groups.set(compositeKey, []);
       }
 
+      // Add model ID if provided
+      const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
+
       // Get existing group or create a new one
-      groups.get(compositeKey).push(item);
-      
+      groups.get(compositeKey).push(itemWithModelId);
     });
 
     // Create result array with headers and children
@@ -55,12 +69,14 @@ export class ConnectFileProcessor {
       // Create header record
       const headerRecord: ConnectFileItem = {
         id: compositeKey,
+        parentId: null,
+        itemDescription: compositeKey,
         itemType: firstItem.itemType,
         referenceId: firstItem.referenceId,
         origin: firstItem.origin,
         count: { value: totalCountValue },
-        parentId: null,
-        itemDescription: compositeKey,
+        estimateId: firstItem.estimateId,
+        jobModelId: modelId || firstItem.jobModelId, // Use provided modelId or inherit from first item
       };
 
       // Map child items with parent reference
@@ -91,8 +107,12 @@ export class ConnectFileProcessor {
     }
 
     // Filter items into parent and child categories
-    const parentItems = items.filter((item) => item.parentId === null || item.parentId === undefined);
-    const childItems = items.filter((item) => item.parentId !== null && item.parentId !== undefined);
+    const parentItems = items.filter(
+      (item) => item.parentId === null || item.parentId === undefined
+    );
+    const childItems = items.filter(
+      (item) => item.parentId !== null && item.parentId !== undefined
+    );
 
     return { parentItems, childItems };
   }

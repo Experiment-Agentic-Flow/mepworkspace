@@ -6,6 +6,7 @@ export interface ConnectFileItem {
   itemDescription?: string;
   itemType: string;
   referenceId?: string; // connectFileId
+  jobModelId?: string; // modelId
   origin: string;
   count?: QuantityValue;
   estimateId?: string;
