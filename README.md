@@ -242,10 +242,28 @@ For more details, see the [GitHub Copilot documentation](https://docs.github.com
 
 ### Prerequisites
 
-- Node Version Manager (nvm) - recommended for managing Node.js versions
-- Node.js (version 16.x or higher recommended)
-- npm (version 7.x or higher)
-- Git
+#### Required Software
+
+- Node.js 18+ and npm
+- NVM (Node Version Manager) - For managing Node.js versions
+- Angular CLI
+- NX CLI
+
+#### Recommended VS Code Extensions
+
+- **Angular Essentials** - Collection of extensions for Angular development
+- **ESLint** - JavaScript and TypeScript linting
+- **Nx Console** - UI for running NX commands and generators
+- **EditorConfig for VS Code** - Consistent coding styles across editors
+- **Angular Language Service** - IntelliSense for Angular templates
+- **Jest Runner** - Run and debug Jest tests
+- **GitHub Copilot** - AI pair programming assistant
+- **GitLens** - Git integration and repository visualization
+- **Prettier** - Code formatter
+- **SCSS IntelliSense** - Autocompletion for SCSS
+- **C# Dev Kit** - Required for E2E test development
+- **Markdown All in One** - Enhanced Markdown support
+- **vscode-icons** - File and folder icons for better visualization
 
 ### Initial Setup
 
@@ -607,7 +625,7 @@ The monorepo uses NX to manage its dependencies and provide an efficient develop
 
 The Monorepo uses [NgRx](https://ngrx.io/) as a way of managing state between the apps. While they don’t have it as a requirement to be on the Monorepo, it is very strongly recommended.
 
-An intro video to NgRx can be found [here](https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents).
+A [comprehensive introduction to NgRx](https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents) is available on Pluralsight.
 
 The Monorepo has weekly meetings to discuss what is happening between teams. This helps make sure everyone is aware of shared changes.
 
