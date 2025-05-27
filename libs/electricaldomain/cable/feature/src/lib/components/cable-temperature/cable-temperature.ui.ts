@@ -51,11 +51,9 @@ export class CableTemperatureUi implements OnInit {
       takeUntilDestroyed()
     ).subscribe(cableThermalSettingsOp => {
       if (cableThermalSettingsOp && cableThermalSettingsOp.defaultTemperature !== undefined) {
-        console.log('%cCableTemperatureUi: defaultTemperature updated to', 'background:pink; color:black; padding:2px 4px; border-radius:2px;',
-          cableThermalSettingsOp.defaultTemperature);
         cableFacade.tempUpdated(cableThermalSettingsOp.defaultTemperature);
       }
-    });
+    }); 
   }
 
   ngOnInit() {
