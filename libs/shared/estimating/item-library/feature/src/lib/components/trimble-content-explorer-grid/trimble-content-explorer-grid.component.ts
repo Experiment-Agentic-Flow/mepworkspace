@@ -241,7 +241,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       allowSearch: true,
       visible: this.enableColumnFilter,
     };
-    this.gridOptions.stateStoring = { enabled: false };
+    if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false }; 
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.dataSource = this.gridDataSource;
     this.gridOptions.loadPanel = { enabled: false };
