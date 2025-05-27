@@ -14,6 +14,6 @@ export const mepAuthenticationUrl = signal('https://dev-services.trimbleplatform
 
 export const tidUrl = signal('https://stage.id.trimblecloud.com');
 
-export const studioTidClientId = signal('3ed728f3-6447-4ac6-b315-ac8c2b141c7f');
-export const studioTidClientName = signal('mep-workspace-livecount-localhost');
-export const studioMepAuthProductId = signal('7aac7237-b154-4263-85c4-c432e633792e');
+export const studioTidClientId = signal('fb11e674-3481-4b84-b32d-bceb867744f6');
+export const studioTidClientName = signal('mep-workspace-livecount-studio-localhost');
+export const studioMepAuthProductId = signal('7b0a25ec-f470-475b-8139-50f5e4861269');
