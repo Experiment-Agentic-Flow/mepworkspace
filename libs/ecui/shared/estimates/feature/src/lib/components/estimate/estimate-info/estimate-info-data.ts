@@ -71,6 +71,7 @@ export class EstimateInfoData  {
         this.clientDataEntryRows = this.createRowsForClientTab();
     }
 
+    public units: UnitWithCode[] = [];
     public allDataEntryLogics: DataEntryLogic[] = [];
     public estimateDataEntryLogicRows: DataEntryLogic[][];
     public clientDataEntryLogicRows: DataEntryLogic[][];
@@ -233,16 +234,17 @@ export class EstimateInfoData  {
     };
 
     buildTabs(units: UnitWithCode[]) {
+        this.units = units;
         this.estimateDataEntryLogicRows = [];
         this.estimateDataEntryLogicRows[0] = [];
-        this.buildRows(units, this.estimateDataEntryRows, this.estimateDataEntryLogicRows);
+        this.buildRows(this.estimateDataEntryRows, this.estimateDataEntryLogicRows);
 
         this.clientDataEntryLogicRows = [];
         this.clientDataEntryLogicRows[0] = [];
-        this.buildRows(units, this.clientDataEntryRows, this.clientDataEntryLogicRows);
+        this.buildRows(this.clientDataEntryRows, this.clientDataEntryLogicRows);
     }
 
-    buildRows(units: UnitWithCode[], infos: DataEntryRow[], rows: DataEntryLogic[][]) {
+    buildRows(infos: DataEntryRow[], rows: DataEntryLogic[][]) {
         infos.forEach((row, index) => {
             rows[index] = [];
             row.dataEntryCells.forEach((cell) => {
@@ -278,7 +280,7 @@ export class EstimateInfoData  {
                         }
                     }
                 } else if (entry.dataEntryMode === DataEntryMode.UnitAutoComplete) {
-                    logic.setUpUnits(units);
+                    logic.setUpUnits(this.units);
                 } else if (entry.dataEntryMode === DataEntryMode.DateTimePicker) {
                     logic.dateTimeShowShort = true;
                     logic.dateTimeShowDate = cell.format ? cell.format.includes("D") : false;
@@ -306,6 +308,16 @@ export class EstimateInfoData  {
                 rows[index].push(logic)
             });
         });
+    }
+
+    languageChanged() {
+        this.allDataEntryLogics.forEach((logic) => {
+            if (logic.textInputLogic) {
+                logic.textInputLogic.localeChanged();
+            }
+        });        
+
+        this.buildTabs(this.units);
     }
 
     validateEmailAddress(address: string): boolean {

@@ -94,6 +94,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
         this.estimateTabLabel = this.translation.translate("fieldDisplayNames.estimateInfo.tabNames.estimate");
         this.clientTabLabel = this.translation.translate("fieldDisplayNames.estimateInfo.tabNames.client");
         this.customTabLabel = this.translation.translate("fieldDisplayNames.estimateInfo.tabNames.custom");
+        this.estimateInfoData.languageChanged();
     }
 
     ngOnDestroy() {
