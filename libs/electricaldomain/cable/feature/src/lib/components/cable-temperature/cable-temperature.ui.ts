@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { distinctUntilChanged, Observable } from 'rxjs';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -42,17 +42,18 @@ export class CableTemperatureUi implements OnInit {
     this.cableThermalSettingsOptions$ = cableFacade.fetchedCableThermalSettingsOptions$;
     this.calculatedCa$ = cableFacade.fetchedCalculatedCa$;
     this.isTempValid = true;
-    this.isOverrideCaValid = true;
+    this.isOverrideCaValid = true; 
 
     cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
 
-    cableFacade.calculatedValues$.pipe(takeUntilDestroyed()).subscribe(calculatedValues => {  
-      if (
-        calculatedValues?.hasInGroundChanged &&
-        calculatedValues.defaultTemperature !== null &&
-        calculatedValues.defaultTemperature !== undefined
-      ) { 
-        cableFacade.tempUpdated(calculatedValues.defaultTemperature);
+    cableFacade.fetchedCableThermalSettingsOptions$.pipe(
+      distinctUntilChanged((prev, curr) => prev?.defaultTemperature === curr?.defaultTemperature),
+      takeUntilDestroyed()
+    ).subscribe(cableThermalSettingsOp => {
+      if (cableThermalSettingsOp && cableThermalSettingsOp.defaultTemperature !== undefined) {
+        console.log('%cCableTemperatureUi: defaultTemperature updated to', 'background:pink; color:black; padding:2px 4px; border-radius:2px;',
+          cableThermalSettingsOp.defaultTemperature);
+        cableFacade.tempUpdated(cableThermalSettingsOp.defaultTemperature);
       }
     });
   }

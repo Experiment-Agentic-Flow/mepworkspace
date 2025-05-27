@@ -201,9 +201,6 @@ export interface CalculatedValues {
   calculatedCs?: number | undefined;
   calculatedCi?: number | undefined;
   calculatedCa?: number | undefined;
-  hasInGroundChanged?: boolean;
-  isInGround?: boolean;
-  defaultTemperature?: number | undefined;
 }
 
 export interface CableSize {
