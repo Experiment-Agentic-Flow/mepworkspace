@@ -215,6 +215,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     }
 
     if (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) {
+      this.saveButtonTooltipEntries.push({key:'disabledDesignationSaveButtonTooltip', value: undefined });
       return false;
     }
 
