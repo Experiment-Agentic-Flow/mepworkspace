@@ -112,11 +112,11 @@ describe('LivecountJobsFacade', () => {
 
   describe('pendingJob$', () => {
     it('should return a pendingJob', (done) => {
-      fakeSelector(LivecountJobsSelectors.getPendingJob, of({ id: 'id' }));
+      fakeSelector(LivecountJobsSelectors.getPendingJobToCreate, of({ id: 'id' }));
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
       const emits = [];
 
-      livecountJobsFacade.pendingJob$.subscribe((result) => {
+      livecountJobsFacade.pendingJobToCreate$.subscribe((result) => {
         expect(result).toEqual({ id: 'id' });
         done();
       });
