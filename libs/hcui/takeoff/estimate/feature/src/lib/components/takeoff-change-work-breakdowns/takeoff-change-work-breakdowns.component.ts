@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
+import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -25,7 +25,7 @@ import { DxPopupModule } from 'devextreme-angular';
 })
 export class TakeoffChangeWorkBreakdownsComponent {
   readonly visible = input<boolean>(false);
-  @Output() isPopUpOpen = new EventEmitter<boolean>();
+  readonly isPopUpOpen = output<boolean>();
 
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
@@ -39,7 +39,6 @@ export class TakeoffChangeWorkBreakdownsComponent {
   private readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
     return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
-
   constructor() {
     effect(
       () => {
