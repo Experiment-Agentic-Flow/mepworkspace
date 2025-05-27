@@ -290,8 +290,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   getIconClasses(): { mainIconClass: string, chevronIconClass: string } {
-    let mainIconClass = '';
-    let chevronIconClass = 'icon icon-chevron-down-black icon-smallest d-inline-flex'; // Default chevron class
+    let mainIconClass: string;
+    let chevronIconClass: string;
   
     // Determine main icon class based on selected industry and user interaction
     if (!this.userHasSelected) {

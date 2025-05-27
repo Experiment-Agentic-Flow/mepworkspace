@@ -48,7 +48,7 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -2265,12 +2265,15 @@ describe('GraphicalTakeoffComponent', () => {
         }
       });
 
+      const selectedEstimateId = 'estimate112';
+      stateService.selectedEstimateId$ = of(selectedEstimateId);
+
       const scaleChangeRequestData = {
         changeScaleRequest: {
           scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          drawing: { id: 'drawingId', estimateId: selectedEstimateId, name: 'Drawing 1' } as Drawing,
           scaleMultiplier: 2,
-        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+        },
       };
 
       const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
@@ -2282,11 +2285,13 @@ describe('GraphicalTakeoffComponent', () => {
       scaleChangeRequested$.next(scaleChangeRequestData);
 
       expect(takeoffOrchestratorApi.updateTakeoffByScaleChange).toHaveBeenCalledWith(
+        selectedEstimateId,
         scaleChangeRequestData.changeScaleRequest.scale,
         scaleChangeRequestData.changeScaleRequest.drawing.id,
         scaleChangeRequestData.changeScaleRequest.scaleMultiplier
       );
     });
+
     it('should call setScaleOnDrawing() method method from drawingsApi when TruEst_DEV_ScaleChange is false', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
@@ -2298,9 +2303,9 @@ describe('GraphicalTakeoffComponent', () => {
       const scaleChangeRequestData = {
         changeScaleRequest: {
           scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          drawing: { id: 'drawingId', estimateId: 'estimate112', name: 'Drawing 1' } as Drawing,
           scaleMultiplier: 2,
-        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+        },
       };
 
       const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{

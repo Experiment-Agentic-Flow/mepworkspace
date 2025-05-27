@@ -1,9 +1,9 @@
 // TODO: rename this file, it is not a useful name.  And probably relocate it to closer to those who us it
 
-import { WbsHierarchy, WbsItem } from "./viewmodel/wbs-hierarchy-type-item";
-import { WbsType } from "./viewmodel/wbs-hierarchy-type-item"
-import { WbsHierarchyDto } from "./dto/wbshierarchy";
-import { WbsTypeDto } from "./dto/wbstype";
+import { WbsHierarchy, WbsItem } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access"
+import { WbsHierarchyDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsTypeDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
@@ -126,7 +126,7 @@ export class WbsCreateHierarchyLevel {
   }
 }
 
-export class WbsSettingsVM {
+export class WbsHierarchySettings {
   wbsHierarchy: WbsHierarchy;
   wbsTypes: WbsType[];
   allWbsTypes: WbsType[];
