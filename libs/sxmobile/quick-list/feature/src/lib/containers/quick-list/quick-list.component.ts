@@ -211,7 +211,6 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
         tap(([quickLists, selectedProject]) => {
           const comment = this.form.get('comment').value;
           const selectedDate = this.form.get('needByDate').value;
-          const quickListName = this.form.get('name').value;
 
           if (comment !== quickLists[selectedProject?.id]?.comment) {
             this.form.get('comment')?.setValue(quickLists[selectedProject?.id]?.comment);

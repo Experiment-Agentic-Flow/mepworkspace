@@ -39,14 +39,11 @@ const mockPurchaseListsResponse = {
 } as Paginated<PurchaseList>;
 
 const getParentFilters = (action, filterType: FilterType, filters: string[]): PropertyFilter => {
+  const shouldIncludeFilters = action.filterType !== filterType && action.parentFilters.includes(filterType);
+
   return {
     property: filterType,
-    values:
-      action.filterType === filterType
-        ? []
-        : action.parentFilters.findIndex((item) => item === filterType) > -1
-          ? filters
-          : [],
+    values: shouldIncludeFilters ? filters : [],
   };
 };
 
