@@ -29,18 +29,30 @@ describe(DateTimeInputComponent.name, () => {
     it('should ngOnInit', () => {
       component.showDate = true;
       component.showTime = false;
+      component.showShort = false;
       component.ngOnInit();
       expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateControlFormat);
+      component.showShort = true;
+      component.ngOnInit();
+      expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateControlFormatShort);
 
       component.showDate = false;
       component.showTime = true;
+      component.showShort = false;
       component.ngOnInit();
       expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoTimeControlFormat);
+      component.showShort = true;
+      component.ngOnInit();
+      expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoTimeControlFormatShort);
 
       component.showDate = true;
       component.showTime = true;
+      component.showShort = false;
       component.ngOnInit();
       expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateAndTimeControlFormat);
+      component.showShort = true;
+      component.ngOnInit();
+      expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateAndTimeControlFormatShort);
 
       component.showDate = false;
       component.showTime = false;
