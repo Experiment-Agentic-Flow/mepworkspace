@@ -1,0 +1,164 @@
+import { Inject, Injectable } from "@angular/core";
+import { Actions, createEffect, ofType } from "@ngrx/effects";
+import {
+  HubAction,
+  createSignalRHub,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  signalrHubUnstarted,
+  startSignalRHub,
+  stopSignalRHub,
+  switchMapHubToAction,
+} from 'ngrx-signalr-core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { catchError, filter, map, merge, mergeMap, of, switchMap, withLatestFrom } from "rxjs";
+import { editAssemblyFailed, editAssemblyStarted, editAssemblySuccess, orchestrateEditAssembly, startEditAssembly } from "./assemblies-orchestrator.actions";
+import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/custom-assemblies/tokens";
+import { AssembliesFacade } from "./assemblies.facade";
+import { AssembliesService } from "../services/assemblies.service";
+import { Assembly, ReplaceAssemblyRequest } from "@hcworkspace/shared/estimating/custom-assemblies/model";
+import { ToastService } from "@hcworkspace/shared/legacy/utils-common";
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+  signalrHubUnstarted,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+};
+
+@Injectable()
+export class AssembliesOrchestratorEffects {
+  constructor(
+    private actions$: Actions,
+    protected actionsHub$: Actions<HubAction>,
+    protected authenticateApi: AuthenticateApi,
+    private assembliesFacade: AssembliesFacade,
+    private assembliesService: AssembliesService,
+    protected toastService: ToastService,
+    @Inject(ASSEMBLIES_SAGA_HUB_HOST_URI_BASE) private assembliesSagaHub
+) { }
+
+  assemblyHub$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(startEditAssembly),
+      withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
+      map(([action,userId, selectAssembly]) => this.createSignalRHubConfig(userId, selectAssembly.id)),
+    )
+  );
+
+  onHubConnected$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrConnected),
+      filter((action) => action.hubName == this.assembliesSagaHub.hubName),
+      withLatestFrom(this.assembliesFacade.selectedAssembly$),
+      map(([_, selectedAssembly]) => orchestrateEditAssembly({assembly: selectedAssembly}))
+    )
+  );
+
+
+  orchestrateEditAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateEditAssembly),
+      withLatestFrom(this.assembliesFacade.selectedList$),
+      switchMap(([action, selectedList]) => {
+      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+        description: action.assembly.description,
+        listId: selectedList.id,
+      };
+        return this.assembliesService.orchestrateEditAssembly(action.assembly.id, replaceAssemblyRequest)
+          .pipe(
+            map(_ => {
+              return editAssemblyStarted();
+            }),
+            catchError((error) => {
+              return of(editAssemblyFailed({ errorMessage: error.message || 'Failed to edit assembly' }));
+            })
+          );
+      })
+    )
+  );
+
+  listenToEditAssemblyEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName == this.assembliesSagaHub.hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onEditAssemblySuccess$ = hub
+          .on<{ assembly: Assembly }>('EditAssemblySuccess')
+          .pipe(
+            map((editResult) => {
+              return editAssemblySuccess({
+                assembly: editResult.assembly,
+              });
+            })
+          );
+        const onEditAssemblyError$ = hub
+          .on<{ assembly?: Assembly; errorMessage?: string }>('EditAssemblyFailed')
+          .pipe(
+            map((editResult) => {
+              return editAssemblyFailed({errorMessage: editResult.errorMessage || 'Failed to edit assembly'});
+            })
+          );
+       
+        return merge(
+          onEditAssemblySuccess$,
+          onEditAssemblyError$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        ); // this dispatches signalrConnected
+      })
+    )
+  );
+
+  editAssemblySuccess$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(editAssemblySuccess),
+      withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
+      mergeMap(([action, userId, selectedAssembly]) => {
+        const hub = {
+          url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${selectedAssembly.id}`,
+          hubName: this.assembliesSagaHub.hubName,
+          automaticReconnect: true,
+        };
+
+         return [
+          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
+        ];
+      })
+    )
+  );
+  
+
+  editAssemblyFailed$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(editAssemblyFailed),
+      withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
+      mergeMap(([action, userId, selectedAssembly]) => {
+        this.toastService.error(`Failed to edit assembly: ${action.errorMessage}`);
+
+        const hub = {
+          url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${selectedAssembly.id}`,
+          hubName: this.assembliesSagaHub.hubName,
+          automaticReconnect: true,
+        };
+
+        return [
+          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
+        ];
+      })
+    )
+  );
+ 
+
+  private createSignalRHubConfig(userId: string, assemblyId: string): HubAction {
+    return ngrxSignalr.createSignalRHub({
+      url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+      hubName: this.assembliesSagaHub.hubName,
+      automaticReconnect: true,
+    });
+  }
+}
