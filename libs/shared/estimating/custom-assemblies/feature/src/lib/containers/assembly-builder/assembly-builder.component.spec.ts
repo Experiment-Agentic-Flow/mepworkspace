@@ -1272,6 +1272,18 @@ describe('AssemblyBuilderComponent', () => {
       });
     });
 
+    
+    it('should set disabled designation save button tooltip when assembly type is not set and is a designation', () => {
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyItems = [<any>{id: '1234'}];
+      component.hasItems = true;
+      component.assemblyName = 'Test';
+      component.assemblyType = null;
+      component.onValidateAssembly(true);
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledDesignationSaveButtonTooltip', value: undefined }]);
+    });
+
     it('should return disabledSaveButtonLimitTooltip when assemblyItems length is greater than itemsLimit', () => {
       initComponent();
       component.assemblyName = 'Test ';
