@@ -455,9 +455,9 @@ import { FeatureFlags } from '../hcui-flags';
       if (isScaleChangeEnabled) {
         const store = inject(Store);
         return {
-          handleScaleChange: (scale, drawingId, multiplier) => {
+          handleScaleChange: (scale, drawingId, estimateId, multiplier) => {
             store.dispatch(
-              handleScaleChangeRequested ({ newScale: scale, drawingId: drawingId, scaleMultiplier: multiplier })
+              handleScaleChangeRequested ({ newScale: scale, drawingId: drawingId, estimateId: estimateId, scaleMultiplier: multiplier })
             );
           },
         };

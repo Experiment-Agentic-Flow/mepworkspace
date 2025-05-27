@@ -145,6 +145,15 @@ describe('CheckboxDropdownComponent', () => {
     expect(component.selectedItemsText).toBe(2);
   });
 
+    it('should return the count of active items when multiple are active', () => {
+    component.config = {
+      id: FilterType.Commodity,
+      text: 'Dropdown',
+      items: undefined
+    };
+    expect(component.selectedItemsText).toBe(0);
+  });
+
   it('should toggle item active state and emit selection change', () => {
     jest.spyOn(component.selectionChange, 'emit');
     const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };

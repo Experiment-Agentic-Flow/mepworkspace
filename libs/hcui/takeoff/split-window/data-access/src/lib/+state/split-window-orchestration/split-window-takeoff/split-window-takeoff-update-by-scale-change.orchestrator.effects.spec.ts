@@ -30,9 +30,11 @@ describe('SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects', () => {
         drawingId: 'drawingId1',
         scaleMultiplier: 2,
       };
+      const estimateId = 'estimateId1';
 
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+          estimateId,
           scale: scaleInfo.scale,
           drawingId: scaleInfo.drawingId,
           scaleMultiplier: scaleInfo.scaleMultiplier,
@@ -42,6 +44,7 @@ describe('SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects', () => {
       const expected = hot('a', {
         a: TakeoffOrchestratorActions.updateTakeoffByScaleChange({
           updateByScaleChange: {
+            estimateId,
             newScale: scaleInfo.scale,
             drawingId: scaleInfo.drawingId,
             scaleMultiplierRatio: scaleInfo.scaleMultiplier,
