@@ -1,190 +1,155 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host {
-  @media screen and (max-width: 767px) and (orientation: portrait) {
-    width: 100%;
-  }
-
-  &.list-view {
-    width: 100%;
-  }
-}
-
 .item {
-  .purchase-list-item {
-    .custom-card-body {
-      box-shadow: 0 0 4px rgba(54, 53, 69, 0.3);
-      border-radius: 8px !important;
-      background-color: $col_white;
-      height: 100%;
-    }
+  .product-item {
+    border-radius: 8px !important;
+    background-color: $col_white;
+    max-width: 100%;
+    margin-bottom: 8px;
+    padding: 12px;
+    height: 126px;
+    position: relative;
 
-    &-card-view {
-      width: 235px;
-      margin-top: 8px;
-      margin-right: 8px;
-
-      @media screen and (max-width: 534px) {
-        width: 100%;
-        margin: 4px 0;
-      }
-
-      .custom-card-body {
+    &-body {
+      .card-text-wrapper {
+        min-height: 70px;
         padding: 8px;
-
-        .card-text-wrapper {
-          padding-bottom: 8px;
-        }
-
-        .card-image-wrapper {
-          justify-content: center;
-          display: flex;
-        }
-
-        .card-image {
-          object-fit: none;
-          width: 100%;
-          height: 210px;
-          max-height: 210px;
-
-          @media screen and (max-width: 767px) {
-            height: 160px;
-            max-height: 160px;
-          }
-        }
+        flex: 1;
+        order: 1;
 
         .card-title {
-          height: 24px;
-          font-size: $font-size-16;
+          margin: 4px 0 8px;
+          font-size: $font-size-12;
           font-style: normal;
-          font-weight: 600;
-          line-height: 24px;
+          font-weight: $font-weight-bold;
+          line-height: 18px;
           letter-spacing: 0.15px;
-          margin-bottom: 4px;
-          white-space: nowrap;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
           overflow: hidden;
           text-overflow: ellipsis;
+          word-break: break-word;
         }
 
         .card-manufacturer,
         .card-catalog-code {
+          font-size: $font-size-10;
+          font-weight: $font-weight-bold;
+          line-height: 15px;
+          letter-spacing: 0.05px;
           color: $col_neutral_gray_6;
-          font-size: $font-size-12;
-          font-style: normal;
-          font-weight: 700;
-          line-height: 18px;
-          letter-spacing: 0.15px;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-      }
-
-      .custom-card-footer {
-        padding: 10px 0;
-        height: 70px;
-
-        .quick-list-btn-wrapper {
-          @media screen and (max-width: 534px) {
-            display: flex;
-            width: 100%;
-            flex-direction: row;
-
-            mep-counter-button {
-              flex: 1;
-
-              ::ng-deep {
-                .mobile-btn-outlined {
-                  width: 100% !important;
-                }
-              }
-            }
-
-            .quick-list-btn {
-              margin-left: auto;
-            }
-          }
-        }
-      }
-    }
-
-    &-list-view {
-      padding: 4px 0;
-
-      .custom-card-body {
-        height: 108px;
-        padding: 8px;
-        flex: 1;
-        max-width: 100%;
-
-        .card-image-wrapper {
-          align-items: center;
-          height: 92px;
-          width: 64px;
-          margin-right: 16px;
-          order: 1;
-
-          img {
-            max-height: 92px;
-            max-width: 64px;
-            margin: auto;
-          }
-        }
-
-        .card-text-wrapper {
-          padding: 8px;
-          flex: 1;
-          order: 2;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
 
-          .card-title {
-            font-size: $font-size-16;
-            font-style: normal;
-            font-weight: 600;
-            line-height: 24px;
-            letter-spacing: 0.15px;
-            margin-bottom: 4px;
-            overflow: hidden;
-            text-overflow: ellipsis;
+          .icon-folder-cube-outline {
+            width: 12px;
+            height: 12px;
+            display: inline-block;
+            margin-right: 4px;
+            position: relative;
+            top: 2px;
           }
 
-          .card-manufacturer,
-          .card-catalog-code {
-            font-size: $font-size-14;
-            font-weight: 700;
-            line-height: 24px;
-            letter-spacing: 0.15px;
+          &-text {
+            font-weight: $font-weight-semi-bold;
             color: $col_neutral_gray_6;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: $font-size-10;
+            line-height: 15px;
           }
         }
+      }
 
-        .quick-list-btn-wrapper {
-          align-self: center;
-          margin-left: auto;
-          margin-right: 8px;
-          order: 3;
+      .card-image-wrapper {
+        order: 2;
+        width: 72px;
+        height: 72px;
+
+        .card-image-inner-wrapper {
+          .card-image {
+            object-fit: contain;
+            width: 72px;
+            height: 72px;
+          }
         }
       }
     }
 
     .quick-list-btn-wrapper {
-      float: right;
+      bottom: 13px;
+      right: 13px;
+      position: absolute;
+      justify-content: end;
 
       .quick-list-btn {
-        height: 48px;
-        width: 48px;
+        height: 40px;
+        width: 40px;
         background-color: $col_trimble_blue;
         padding: 0;
+        border: 0 !important;
       }
 
       mep-counter-button {
         margin-right: 8px;
       }
     }
+
+    &.compact-view {
+      flex-direction: row;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 0;
+      height: initial;
+
+      .card-text-wrapper {
+        order: 2;
+        min-height: initial;
+        padding: 0 12px;
+
+        .card-title {
+          margin-bottom: 0;
+        }
+      }
+
+      .card-image-wrapper {
+        order: 1;
+        width: 40px;
+        height: 40px;
+
+        .card-image-inner-wrapper {
+          .card-image {
+            width: 40px;
+            height: 40px;
+          }
+        }
+      }
+
+      .quick-list-btn-wrapper {
+        position: relative;
+        bottom: initial;
+        top: initial;
+        right: initial;
+
+        mep-counter-button {
+          margin-right: 48px;
+          position: absolute;
+        }
+      }
+
+      ::ng-deep {
+        .item-counter,
+        .item-counter-input {
+          font-size: $font-size-10 !important;
+          font-weight: $font-weight-regular;
+          color: $col_gray_13 !important;
+        }
+      }
+    }
   }
+}
+
+.hide-product-img {
+  display: none;
 }

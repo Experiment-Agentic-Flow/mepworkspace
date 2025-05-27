@@ -140,11 +140,13 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     const selectedFileTypes = this.getSelectedFileTypes(downloadOption);
 
     const result: ProductDetailsFile[] = [];
+    // TODO: Get application version from UI
+    const revitVersion = 2024;
 
     product.forEach((file) => {
       if (downloadOption === MultiDownloadOptions.ALL) {
         if (file.fileTypes.includes(ProductFileTypeEnum.RFA)) {
-          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA));
+          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA, revitVersion));
         }
         if (file.fileTypes.includes(ProductFileTypeEnum.ITM)) {
           result.push(this.createFileDetail(file, ProductFileTypeEnum.ITM));
@@ -152,7 +154,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       } else {
         file.fileTypes.forEach((fileType) => {
           if (selectedFileTypes.has(fileType)) {
-            result.push(this.createFileDetail(file, fileType));
+            result.push(this.createFileDetail(file, fileType, fileType === ProductFileTypeEnum.RFA ? revitVersion : null));
           }
         });
       }
@@ -178,12 +180,13 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     return selectedFileTypes;
   }
 
-  private createFileDetail(file: Product, fileType: string): ProductDetailsFile {
+  private createFileDetail(file: Product, fileType: string, applicationVersion: number | null = null): ProductDetailsFile {
     return {
       id: `${file.id}${fileType}`,
       fileName: file.description,
       image: file.image,
       fileType,
+      applicationVersion,
       productId: file.id,
     };
   }

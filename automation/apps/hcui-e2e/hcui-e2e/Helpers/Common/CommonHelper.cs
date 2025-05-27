@@ -881,8 +881,13 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
     }
 
-    public void CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen(bool notNecessaryToMultiDuplicate = true)
+    public void CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen(bool notNecessaryToMultiDuplicate = true, bool filter = false)
     {
+      if (filter)
+      {
+        SelectMenuFromMyContent("Work Breakdown");
+        _estimateWbsHelper.AddWBSTag("Area 2", 0);
+      }
       if (notNecessaryToMultiDuplicate)
         CommonStepsTillTakeOffWithoutDrawings();
 
@@ -1535,7 +1540,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToCreateLibraryItems();
     }
 
-    public void CommonStepsToTakeoffLengthOnlyAssemblyWithMultipleDrawingsInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = true)
+    public void CommonStepsToTakeoffLengthOnlyAssemblyWithMultipleDrawingsInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = true, bool necessaryToFilterToMultiDuplicate = false)
     {
       if (notNecessaryToMultiDuplicate)
       {
@@ -1547,6 +1552,7 @@ namespace hcui_e2e.Helpers.Common
         _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       }
       if (necessaryToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(1, wbsPhaseTag);
+      if (necessaryToFilterToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(1, wbsAreaTag);
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       if (necessaryToMultiDuplicate) TakeoffGraphicalWithWBS(phaseSetup, false, true);
       else _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
@@ -1651,6 +1657,7 @@ namespace hcui_e2e.Helpers.Common
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
     public void CommonStepsToTakeoffACountBasedTradeServiceItemInSplitWindow(string source, string catalogNumber)
@@ -1658,6 +1665,12 @@ namespace hcui_e2e.Helpers.Common
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
+    }
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBends(string source, string catalogNumber)
+    {
+      SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
   }

@@ -1,0 +1,10 @@
+<div class="filter-buttons">
+  <ng-container *ngFor="let config of filterConfig">
+    <div class="filter-button" *ngIf="config && config.items?.length">
+      <mep-checkbox-accordion [config]="config"
+                             (changeOpen)="changeFilterOpen($event, config.id)"
+                             (selectionChange)="applyFilterOption($event, config.id)"
+                             (selectAll)="applyAllFilterOptions($event, config.id)"></mep-checkbox-accordion>
+    </div>
+  </ng-container>
+</div>

@@ -36,7 +36,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
 import { DxToastModule } from 'devextreme-angular';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import LogRocket from 'logrocket';
@@ -95,11 +94,6 @@ import { QuickAddsAssistantUploadsFeatureModule } from '@hcworkspace/quick-adds-
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
-      multi: true,
-    },
-    {
-      provide: HTTP_INTERCEPTORS,
-      useClass: ErrorHandlingInterceptorService,
       multi: true,
     },
     {
