@@ -305,6 +305,14 @@ describe(BsComboBoxComponent.name, () => {
     expect(component.focused).toBeTruthy();
   });
 
+  it('should onClickRightIcon',()=>{
+    document.getElementById(component.id + "TextInput");
+    const spy = jest.spyOn(component,'expand');
+    component.onClickRightIcon({} as MouseEvent);
+    expect(spy).toHaveBeenCalled();
+    expect(component.focused).toBeTruthy();
+  });
+
   it("toggle dropdown",()=>{
     
     component.items = new Array<BsBaseItem>();
