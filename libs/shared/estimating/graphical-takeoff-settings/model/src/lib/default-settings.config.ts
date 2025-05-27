@@ -43,7 +43,7 @@ export const defaultKeyboardShortcuts = {
   [KEY_BINDING_ACTION.search]: { key: 'f', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.disconnect]: { key: 'g', triggerOption: KeyboardShortcutTriggerOption.hold },
   [KEY_BINDING_ACTION.uncount]: { key: 'shift', triggerOption: KeyboardShortcutTriggerOption.hold },
-  [KEY_BINDING_ACTION.polar]: { key: 'ctrl', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.polar]: { key: 'ctrl', triggerOption: KeyboardShortcutTriggerOption.hold },
   [KEY_BINDING_ACTION.undo]: { key: 'ctrl+z', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.cancelRun]: { key: 'esc', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.copy]: { key: 'ctrl+c', triggerOption: KeyboardShortcutTriggerOption.press },
