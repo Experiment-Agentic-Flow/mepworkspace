@@ -14,6 +14,7 @@ import {
   ViewContainerRef,
   inject,
   Signal,
+  output,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -122,7 +123,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
-  @Output() isChangeWorkBreakdownsPopUpVisible = new EventEmitter<boolean>();
+  isChangeWorkBreakdownsPopUpVisible = output<boolean>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
