@@ -361,7 +361,7 @@ describe('EstimatesEffects', () => {
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('-a', { a: EstimateActions.selectEstimate({ id: 'estimate-1' }) });
-      expect(effects.selectEstimate$).toBeObservable(
+      expect(effects.loadAndSelectEstimate$).toBeObservable(
         hot('--a', {
           a: EstimateActions.selectEstimateSuccess({
             estimate: {
@@ -379,7 +379,7 @@ describe('EstimatesEffects', () => {
       actions$ = of(EstimateActions.selectEstimate({ id: 'estimate-1' }));
       effects = TestBed.inject(EstimatesEffects);
 
-      effects.selectEstimate$.subscribe(() => {
+      effects.loadAndSelectEstimate$.subscribe(() => {
         expect(annotationsApi.updateAnnotationBaseFilters).toHaveBeenCalledWith(new AnnotationFilterState());
         done();
       });
@@ -398,7 +398,7 @@ describe('EstimatesEffects', () => {
       actions$ = hot('-a', { a: EstimateActions.selectEstimate({ id: 'estimate-1' }) });
 
       const expectedObservable = hot('-a', { a: EstimateActions.selectEstimateFailure({ error: errorResponse }) });
-      expect(effects.selectEstimate$).toBeObservable(expectedObservable);
+      expect(effects.loadAndSelectEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
         expect(console.log).toHaveBeenCalledTimes(3);

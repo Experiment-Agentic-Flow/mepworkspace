@@ -1,8 +1,7 @@
 import { computed, inject, Inject, Injectable, Signal } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { HcuiEstimateDataService } from '../services/estimate-data.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   COPYJOB_SAGA_HUB_HOST_URI_BASE,
@@ -11,14 +10,18 @@ import {
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { HcuiEstimateDataService } from '../services/estimate-data.service';
 
+import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { Guid } from 'guid-typescript';
 import {
-  HubAction,
   createSignalRHub,
+  HubAction,
   signalrConnected,
   signalrDisconnected,
   signalrError,
@@ -29,14 +32,9 @@ import {
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, first, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { FeatureFlags } from '../estimates-flags';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../estimates-flags';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { Guid } from 'guid-typescript';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -69,7 +67,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   constructor(
     protected actions$: Actions,
     protected actionsHub$: Actions<HubAction>,
-    protected annotationsApi: AnnotationsApi,
     protected aptrinsicService: AptrinsicService,
     protected authenticateApi: AuthenticateApi,
     protected estimateDataService: EstimateDataService,
@@ -85,7 +82,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   ) {
     super(
       actions$,
-      annotationsApi,
       aptrinsicService,
       estimateDataService,
       estimatesFacade,
