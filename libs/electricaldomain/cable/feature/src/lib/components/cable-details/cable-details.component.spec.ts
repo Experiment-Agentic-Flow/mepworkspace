@@ -167,7 +167,8 @@ describe('CableDetailsComponent', () => {
       available: true,
       notAvailableReason: '',
     },
-    isInGround: false
+    isInGround: false,
+    defaultTemperature: 30
   }
   let complianceRulesOptions: ComplianceRuleOptions = {
     concealedInCeilingsOrFloorsComplianceRule: { compliesTo5226201Or5226204: { available: false, notAvailableReason: "" } },
@@ -366,6 +367,7 @@ describe('CableDetailsComponent', () => {
     fetchedCalculatedCa$: undefined,
     fetchedSizeOptions$: of(sizeOpts),
     fetchedCableThermalSettingsOptions$: of(tempOpts),
+    fetchedDefaultTemperature$: of(tempOpts.defaultTemperature),
     fetchedCableNeutralSettingOptions$: of(neutralSizingOpts),
     fetchedComplianceRulesOptions$: of(complianceRulesOptions),
     fetchedEarthFaultDisconnectionTimeOptions$: undefined,
