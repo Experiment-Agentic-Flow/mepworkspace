@@ -64,6 +64,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
+import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   StateService as DistributorManagementFeatureStateServiceInterface,
@@ -116,6 +117,7 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
+
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsStateServiceInterface,
@@ -126,7 +128,6 @@ import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
-import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -244,7 +245,6 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
-import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
@@ -429,10 +429,6 @@ import { FeatureFlags } from '../hcui-flags';
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
     {
-      provide: SharedGraphicalTakeoffMainFeatureStateServiceInterface,
-      useExisting: SharedEstimatingGraphicalTakeoffMainFeatureStateService,
-    },
-    {
       provide: TakeoffOrchestratorDataAccessStateServiceInterface,
       useExisting: TakeoffOrchestratorDataAccessStateService,
     },
@@ -480,6 +476,7 @@ import { FeatureFlags } from '../hcui-flags';
     HcuiEstimatesFeatureModule,
     HcuiContentProvidersFeatureModule,
     SharedDrawingsDataAccessModule,
+    SharedGraphicalTakeoffSettingsDataAccessModule,
     SharedContentProviderTopazDiscoveryDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,

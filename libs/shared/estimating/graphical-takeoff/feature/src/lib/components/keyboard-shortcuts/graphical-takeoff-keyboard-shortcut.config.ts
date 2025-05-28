@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { KeyboardShortcutTriggerOption } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, map } from 'rxjs';
+import { combineLatest, firstValueFrom, map } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { KeyboardShortcutData } from './keyboard-shortcuts.component';
@@ -18,7 +19,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.copy();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.copy)),
+    combo$: this.combos$.pipe(map((combos) => combos.copy.key)),
     description: this.translocoService.translate('takeoff.footer.copy'),
   };
 
@@ -26,7 +27,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.paste();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.paste)),
+    combo$: this.combos$.pipe(map((combos) => combos.paste.key)),
     description: this.translocoService.translate('takeoff.footer.paste'),
   };
 
@@ -34,7 +35,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.undoInRun();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.undo)),
+    combo$: this.combos$.pipe(map((combos) => combos.undo.key)),
     description: this.translocoService.translate('takeoff.footer.undo'),
   };
 
@@ -42,7 +43,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.drawingsApi.selectPreviousDrawing();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.previousDrawing)),
+    combo$: this.combos$.pipe(map((combos) => combos.previousDrawing.key)),
     description: this.translocoService.translate('takeoff.footer.previousDrawing'),
   };
 
@@ -50,7 +51,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.drawingsApi.selectNextDrawing();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.nextDrawing)),
+    combo$: this.combos$.pipe(map((combos) => combos.nextDrawing.key)),
     description: this.translocoService.translate('takeoff.footer.nextDrawing'),
   };
 
@@ -58,7 +59,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.drawingsApi.selectPreviouslySelectedDrawing();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.previouslySelectedDrawing)),
+    combo$: this.combos$.pipe(map((combos) => combos.previouslySelectedDrawing.key)),
     description: this.translocoService.translate('takeoff.footer.previouslySelectedDrawing'),
   };
 
@@ -66,7 +67,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.drawingsApi.selectNextSelectedDrawing();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.nextSelectedDrawing)),
+    combo$: this.combos$.pipe(map((combos) => combos.nextSelectedDrawing.key)),
     description: this.translocoService.translate('takeoff.footer.nextSelectedDrawing'),
   };
 
@@ -74,7 +75,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.openLayerSelector();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.setActiveLayer)),
+    combo$: this.combos$.pipe(map((combos) => combos.setActiveLayer.key)),
     description: this.translocoService.translate('takeoff.footer.setActiveLayer'),
   };
 
@@ -82,7 +83,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.openStyleSelector();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.setActiveStyle)),
+    combo$: this.combos$.pipe(map((combos) => combos.setActiveStyle.key)),
     description: this.translocoService.translate('takeoff.footer.setActiveStyle'),
   };
 
@@ -90,7 +91,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.autocountApi.drawPrimarySearch();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.search)),
+    combo$: this.combos$.pipe(map((combos) => combos.search.key)),
     description: this.translocoService.translate('takeoff.footer.autoCountSearch'),
   };
 
@@ -98,23 +99,33 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.addToRun)),
+    combo$: this.combos$.pipe(map((combos) => combos.addToRun.key)),
     description: this.translocoService.translate('takeoff.footer.addToRun'),
   };
 
   readonly uncount: KeyboardShortcutData = {
-    callback: () => {
-      this.sharedGraphicalTakeoffFacade.uncountAnnotation();
+    callback: async () => {
+      const triggerOption = (await firstValueFrom(this.combos$.pipe(map((combos) => combos.uncount)))).triggerOption;
+      if (triggerOption === KeyboardShortcutTriggerOption.hold) {
+        this.sharedGraphicalTakeoffFacade.overrideUncountAnnotation();
+      } else {
+        this.sharedGraphicalTakeoffFacade.toggleUncountAnnotation();
+      }
     },
-    combo$: this.combos$.pipe(map((combos) => combos.uncount)),
+    combo$: this.combos$.pipe(map((combos) => combos.uncount.key)),
     description: this.translocoService.translate('takeoff.footer.uncount'),
   };
 
   readonly disconnect: KeyboardShortcutData = {
-    callback: () => {
-      this.sharedGraphicalTakeoffFacade.disconnect();
+    callback: async () => {
+      const triggerOption = (await firstValueFrom(this.combos$.pipe(map((combos) => combos.disconnect)))).triggerOption;
+      if (triggerOption === KeyboardShortcutTriggerOption.hold) {
+        this.sharedGraphicalTakeoffFacade.overrideDisconnect();
+      } else {
+        this.sharedGraphicalTakeoffFacade.toggleDisconnect();
+      }
     },
-    combo$: this.combos$.pipe(map((combos) => combos.disconnect)),
+    combo$: this.combos$.pipe(map((combos) => combos.disconnect.key)),
     description: this.translocoService.translate('takeoff.footer.disconnect'),
   };
 
@@ -122,7 +133,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.togglePolarOverride();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.polar)),
+    combo$: this.combos$.pipe(map((combos) => combos.polar.key)),
     description: this.translocoService.translate('takeoff.footer.activatePolarMode'),
   };
 
@@ -130,7 +141,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.cancelRun(false);
     },
-    combo$: this.combos$.pipe(map((combos) => combos.cancelRun)),
+    combo$: this.combos$.pipe(map((combos) => combos.cancelRun.key)),
     description: this.translocoService.translate('canvas.cancelRun'),
   };
 
@@ -138,7 +149,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations();
     },
-    combo$: this.combos$.pipe(map((combos) => combos.toggleAddersAndElevations)),
+    combo$: this.combos$.pipe(map((combos) => combos.toggleAddersAndElevations.key)),
     description: this.translocoService.translate('canvas.keyboardShortcut.toggleAddersAndElevations'),
   };
 
@@ -146,7 +157,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     callback: () => {
       this.drawingsApi.setRenameDrawingContext('manual');
     },
-    combo$: this.combos$.pipe(map((combos) => combos.renameDrawing)),
+    combo$: this.combos$.pipe(map((combos) => combos.renameDrawing.key)),
     description: this.translocoService.translate('canvas.renameDrawing'),
   };
 
