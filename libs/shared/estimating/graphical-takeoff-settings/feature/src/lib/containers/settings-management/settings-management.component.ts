@@ -130,7 +130,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   onMaximumZoomLevelChanged(value: number) {
     this.updateUserSettings('canvasSettings', {
       ...this.canvasSettingsData,
-      maxZoomLevel: value,
+      maxZoomLevel: Number(value),
     });
   }
 
