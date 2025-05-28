@@ -76,6 +76,8 @@ export class AssembliesService {
     const updateRequest = { 
       assemblyId: assemblyId,
       correlationId: Guid.create().toString(),
+      listId: request.listId,
+      description: request.description,
      };
     return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/UpdateAssembly`, updateRequest);
   }
