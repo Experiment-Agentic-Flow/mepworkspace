@@ -15,6 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
+import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 
 @Injectable({
   providedIn: 'root',
@@ -72,14 +73,15 @@ export class AssembliesService {
     return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  orchestrateEditAssembly(assemblyId: string, request: ReplaceAssemblyRequest) {
-    const updateRequest = { 
-      assemblyId: assemblyId,
-      correlationId: Guid.create().toString(),
-      listId: request.listId,
-      description: request.description,
-     };
-    return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/UpdateAssembly`, updateRequest);
+  orchestrateEditAssembly(assemblyId: string, request: UpdateAssemblyRequest) {
+    // const updateRequest = { 
+    //   assemblyId: assemblyId,
+    //   correlationId: Guid.create().toString(),
+    //   listId: request.listId,
+    //   description: request.description,
+    //   assemblyCategory: request.assemblyCategory,
+    //  };
+    return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/UpdateAssembly`, request);
   }
 
   getAllItems(assemblyId: string): Observable<AssemblyItemUi[]> {

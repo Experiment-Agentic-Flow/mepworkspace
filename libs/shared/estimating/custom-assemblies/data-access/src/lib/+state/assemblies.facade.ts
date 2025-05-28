@@ -32,6 +32,8 @@ export class AssembliesFacade {
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
+  updatedAssemblyCategory$ = this.store.select(assembliesQuery.getUpdatedAssemblyCategory);
+  updatedAssemblyName$ = this.store.select(assembliesQuery.getUpdatedAssemblyName);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
