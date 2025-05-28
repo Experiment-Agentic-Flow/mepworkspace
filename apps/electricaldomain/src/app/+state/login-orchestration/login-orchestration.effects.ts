@@ -3,9 +3,11 @@ import { ActivatedRoute, ActivatedRouteSnapshot, Router, RouterModule } from '@a
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { accessTokenConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { MepAuthenticateActionTypes, MepAuthenticateFacade, TokenParserService } from '../../../../../../libs/shared/platform/mep-authenticate/data-access/src';
-import { GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
+import { AuthorizationClaims, MepAuthenticateActionTypes, MepAuthenticateFacade, TokenParserService } from '../../../../../../libs/shared/platform/mep-authenticate/data-access/src';
+import { GainsightUser, GainsightAccount } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import * as OrchestrationActions from '../orchestration.actions';
+import { getBrowserCultureLang, getBrowserLang } from '@ngneat/transloco';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -32,37 +34,44 @@ export class LoginOrchestrationEffects {
         let returnUrl = localStorage.getItem('returnUrl');
         localStorage.removeItem('returnUrl');
         this.router.navigateByUrl(returnUrl);
+        return OrchestrationActions.sendGainsightInfo();
       }
       )
-    ),
-    { dispatch: false }
+    )
   );
 
   sendGainSightInfo$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.AuthenticatedLogin),
+        // ofType(MepAuthenticateActionTypes.AuthenticatedLogin),
+        ofType(OrchestrationActions.sendGainsightInfo),
         withLatestFrom(this.authenticateFacade.sessionToken$),
         map(([_, sessionToken]) => {
-          const userFields = new GainsightUser();
-          let userDetails;
+          let userFields = new GainsightUser();
+          let accountDetails = new GainsightAccount();
+          let userDetails : AuthorizationClaims;
           try {
             userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+            userFields.id = sessionToken.uuid;
+            userFields.email = sessionToken.email;
+            userFields.lastName = userDetails.family_name;
+            userFields.firstName = userDetails.given_name;
+            userFields.isElectricalUser = true;
+            userFields.isMechanicalUser = false;
+            userFields.BrowserLanguage = getBrowserCultureLang();
+            accountDetails.name = `${userDetails.given_name} ${userDetails.family_name}`;
           } catch {
             userDetails = {
-              // eslint-disable-next-line @typescript-eslint/naming-convention
               given_name: 'unknown',
-              // eslint-disable-next-line @typescript-eslint/naming-convention
               family_name: 'unknown',
             };
+            accountDetails = { 
+              id : 'unknown',
+              name: 'unknown',
+              Program: 'unknown'
+            }
           }
-
-          userFields.id = sessionToken.uuid;
-          userFields.email = sessionToken.email;
-          userFields.lastName = userDetails.family_name;
-          userFields.firstName = userDetails.given_name;
-
-          this.aptrinsicService.aptrinsicIdentify(userFields, null);
+          this.aptrinsicService.aptrinsicIdentify(userFields, accountDetails);
         })
       ),
     { dispatch: false }
