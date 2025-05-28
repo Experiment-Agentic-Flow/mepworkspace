@@ -10,7 +10,7 @@ import { takeUntil } from 'rxjs/operators';
   standalone: false
 })
 export class AccessDeniedComponent implements OnInit, OnDestroy {
-  translocoScopeName = 'sharedError.accessDenied';
+  translocoScopeName = 'sharedError';
   private readonly unsubscribe = new Subject<void>();
 
   constructor(private activatedRoute: ActivatedRoute) {}
