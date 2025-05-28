@@ -19,7 +19,7 @@ export class CableEffects {
   private cableService$ = inject(CableService);
   private cableFacade$ = inject(CableFacade);
   private webViewService = inject(WebViewService);
-  private aptrinsicServie = inject(AptrinsicService);
+  private aptrinsicService = inject(AptrinsicService);
 
 getCableOptions$ = createEffect(() =>
 this.actions$.pipe(
@@ -66,7 +66,7 @@ this.actions$.pipe(
       return this.cableService$.applyCableChanges(action.projectId, action.cableId, action.cable).pipe(
         map(
           (response: ApplyResponse) => {
-            this.aptrinsicServie.aptrinsicTrack("PD_ComponentPlaced_FinalCircuitLoad", "Cable applied");
+            this.aptrinsicService.aptrinsicTrack("ED_Cable_Changes_Applied", { "Activity": "Cable", "Level": "Item", "Id": action.cableId } );
             return CableActions.applyCableChangesSuccess({applyResponse: response});
           }  
         ),

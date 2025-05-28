@@ -29,17 +29,7 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe((x) => {
         this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
-        var userFields = new GainsightUser();
-        userFields.id = x.uuid;
-          userFields.email = x.email;
-          userFields.lastName = "Fernandes";
-          userFields.firstName = "Damian";
-
-          var account = new GainsightAccount();
-          account.id = "XXXX";
-          account.name = "XXXX";
-
-        this.aptrinsicService.aptrinsicIdentify(userFields, account);
+       
       });
   }
 
