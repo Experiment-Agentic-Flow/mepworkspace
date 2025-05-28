@@ -170,7 +170,7 @@ describe(CostLibrariesEffects.name, () => {
     });
 
     it('should emit actions for get library for spreadsheet, with the payload of the got library for spreadsheet', () => {
-      const serviceStub = TestBed.get(CostLibraryService);
+      const serviceStub = TestBed.inject(CostLibraryService);
 
       const gotCostLibraryForSpreadSheetResponse = cold('a', { a: <any>{ id: 'costLibrary-id', items: [] } });
       spyOn(serviceStub, 'getLibraryForSpreadsheet').and.callFake((costLibrary) => {
@@ -270,7 +270,7 @@ describe(CostLibrariesEffects.name, () => {
     });
 
     it('should work', () => {
-      const serviceStub = TestBed.get(CostLibraryService);
+      const serviceStub = TestBed.inject(CostLibraryService);
       const id = '2';
       spyOn(serviceStub, 'delete').and.returnValue(of(id) as Observable<unknown>);
 
@@ -309,11 +309,11 @@ describe(CostLibrariesEffects.name, () => {
         ],
       });
 
-      effects = TestBed.get(CostLibrariesEffects);
+      effects = TestBed.inject(CostLibrariesEffects);
     });
 
     it('should emit actions for load cost library with cost centers, with the payload of the cost libraries with cost centers', () => {
-      const serviceStub = TestBed.get(CostLibraryService);
+      const serviceStub = TestBed.inject(CostLibraryService);
 
       const data = [{ id: 1 }];
 

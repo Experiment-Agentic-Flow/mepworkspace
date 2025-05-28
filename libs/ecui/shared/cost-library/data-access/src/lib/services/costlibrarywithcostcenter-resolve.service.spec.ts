@@ -40,7 +40,7 @@ describe('CostLibraryWithCostCenterResolverService', () => {
 
   it('should provide true on action CostLibrariesLoaded', () => {
     const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
-    const costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
+    const costLibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
     let hasLoaded = false;
     service.resolve().subscribe(() => {
       hasLoaded = true;

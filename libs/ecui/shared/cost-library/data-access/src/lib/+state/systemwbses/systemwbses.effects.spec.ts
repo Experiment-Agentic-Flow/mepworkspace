@@ -105,7 +105,7 @@ describe('systemWbses.effects', () => {
   });
 
   it('should emit actions for cost WbsTypeService created, with the payload of the created cost library', () => {
-    const serviceStub = TestBed.get(WbsTypeService);
+    const serviceStub = TestBed.inject(WbsTypeService);
     const createdSystemWbsesResponse = cold('a', { a: <any>{ id: 'wbsType-id' } });
     spyOn(serviceStub, 'addHierarchy').and.callFake((wbsType) => {
       if (wbsType.id === 'wbsType-id') return createdSystemWbsesResponse;
