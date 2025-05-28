@@ -78,7 +78,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalled();
 
       expect(await firstValueFrom(copy.combo$)).toBe('ctrl+c');
-      expect(copy.description).toBe('takeoff.footer.copy');
+      expect(copy.description).toBe('sharedGraphicalTakeoffFeature.takeoff.copy');
     });
   });
 
@@ -94,7 +94,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.paste).toHaveBeenCalled();
 
       expect(await firstValueFrom(paste.combo$)).toBe('ctrl+v');
-      expect(paste.description).toBe('takeoff.footer.paste');
+      expect(paste.description).toBe('sharedGraphicalTakeoffFeature.takeoff.paste');
     });
   });
 
@@ -110,7 +110,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.undoInRun).toHaveBeenCalled();
 
       expect(await firstValueFrom(undo.combo$)).toBe('ctrl+z');
-      expect(undo.description).toBe('takeoff.footer.undo');
+      expect(undo.description).toBe('sharedGraphicalTakeoffFeature.takeoff.undo');
     });
   });
 
@@ -126,7 +126,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.selectPreviousDrawing).toHaveBeenCalled();
 
       expect(await firstValueFrom(previousDrawing.combo$)).toBe('a');
-      expect(previousDrawing.description).toBe('takeoff.footer.previousDrawing');
+      expect(previousDrawing.description).toBe('sharedGraphicalTakeoffFeature.takeoff.previousDrawing');
     });
   });
 
@@ -142,7 +142,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.selectNextDrawing).toHaveBeenCalled();
 
       expect(await firstValueFrom(nextDrawing.combo$)).toBe('b');
-      expect(nextDrawing.description).toBe('takeoff.footer.nextDrawing');
+      expect(nextDrawing.description).toBe('sharedGraphicalTakeoffFeature.takeoff.nextDrawing');
     });
   });
 
@@ -158,7 +158,9 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.selectPreviouslySelectedDrawing).toHaveBeenCalled();
 
       expect(await firstValueFrom(previouslySelectedDrawing.combo$)).toBe('c');
-      expect(previouslySelectedDrawing.description).toBe('takeoff.footer.previouslySelectedDrawing');
+      expect(previouslySelectedDrawing.description).toBe(
+        'sharedGraphicalTakeoffFeature.takeoff.previouslySelectedDrawing'
+      );
     });
   });
 
@@ -174,7 +176,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.selectNextSelectedDrawing).toHaveBeenCalled();
 
       expect(await firstValueFrom(nextSelectedDrawing.combo$)).toBe('d');
-      expect(nextSelectedDrawing.description).toBe('takeoff.footer.nextSelectedDrawing');
+      expect(nextSelectedDrawing.description).toBe('sharedGraphicalTakeoffFeature.takeoff.nextSelectedDrawing');
     });
   });
 
@@ -190,7 +192,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.openLayerSelector).toHaveBeenCalled();
 
       expect(await firstValueFrom(openLayerSelector.combo$)).toBe('e');
-      expect(openLayerSelector.description).toBe('takeoff.footer.setActiveLayer');
+      expect(openLayerSelector.description).toBe('sharedGraphicalTakeoffFeature.takeoff.setActiveLayer');
     });
   });
 
@@ -206,7 +208,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.openStyleSelector).toHaveBeenCalled();
 
       expect(await firstValueFrom(openStyleSelector.combo$)).toBe('f');
-      expect(openStyleSelector.description).toBe('takeoff.footer.setActiveStyle');
+      expect(openStyleSelector.description).toBe('sharedGraphicalTakeoffFeature.takeoff.setActiveStyle');
     });
   });
 
@@ -222,7 +224,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
 
       expect(await firstValueFrom(autoCountSearch.combo$)).toBe('g');
-      expect(autoCountSearch.description).toBe('takeoff.footer.autoCountSearch');
+      expect(autoCountSearch.description).toBe('sharedGraphicalTakeoffFeature.takeoff.autoCountSearch');
     });
   });
 
@@ -238,7 +240,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
 
       expect(await firstValueFrom(addToRun.combo$)).toBe('h');
-      expect(addToRun.description).toBe('takeoff.footer.addToRun');
+      expect(addToRun.description).toBe('sharedGraphicalTakeoffFeature.takeoff.addToRun');
     });
   });
 
@@ -257,7 +259,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
 
       expect(sharedGraphicalTakeoffFacade.overrideUncountAnnotation).toHaveBeenCalled();
       expect(await firstValueFrom(uncount.combo$)).toBe('i');
-      expect(uncount.description).toBe('takeoff.footer.uncount');
+      expect(uncount.description).toBe('sharedGraphicalTakeoffFeature.takeoff.uncount');
     });
 
     it('should toggle uncount is triggerOption is pressKeys', async () => {
@@ -274,7 +276,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
 
       expect(sharedGraphicalTakeoffFacade.toggleUncountAnnotation).toHaveBeenCalled();
       expect(await firstValueFrom(uncount.combo$)).toBe('i');
-      expect(uncount.description).toBe('takeoff.footer.uncount');
+      expect(uncount.description).toBe('sharedGraphicalTakeoffFeature.takeoff.uncount');
     });
   });
 
@@ -290,7 +292,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.overrideDisconnect).toHaveBeenCalled();
 
       expect(await firstValueFrom(disconnect.combo$)).toBe('j');
-      expect(disconnect.description).toBe('takeoff.footer.disconnect');
+      expect(disconnect.description).toBe('sharedGraphicalTakeoffFeature.takeoff.disconnect');
     });
 
     it('should toggle disconnect is triggerOption is pressKeys', async () => {
@@ -304,7 +306,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.toggleDisconnect).toHaveBeenCalled();
 
       expect(await firstValueFrom(disconnect.combo$)).toBe('j');
-      expect(disconnect.description).toBe('takeoff.footer.disconnect');
+      expect(disconnect.description).toBe('sharedGraphicalTakeoffFeature.takeoff.disconnect');
     });
   });
 
@@ -320,7 +322,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.togglePolarOverride).toHaveBeenCalled();
 
       expect(await firstValueFrom(togglePolarOverride.combo$)).toBe('Ctrl');
-      expect(togglePolarOverride.description).toBe('takeoff.footer.activatePolarMode');
+      expect(togglePolarOverride.description).toBe('sharedGraphicalTakeoffFeature.takeoff.activatePolarMode');
     });
   });
 
@@ -336,7 +338,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalled();
 
       expect(await firstValueFrom(cancelRun.combo$)).toBe('Esc');
-      expect(cancelRun.description).toBe('canvas.cancelRun');
+      expect(cancelRun.description).toBe('sharedGraphicalTakeoffFeature.canvas.cancelRun');
     });
   });
 
@@ -352,7 +354,9 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
 
       expect(await firstValueFrom(toggleAddersAndElevations.combo$)).toBe('Space');
-      expect(toggleAddersAndElevations.description).toBe('canvas.keyboardShortcut.toggleAddersAndElevations');
+      expect(toggleAddersAndElevations.description).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.keyboardShortcut.toggleAddersAndElevations'
+      );
     });
   });
 
@@ -368,7 +372,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('manual');
 
       expect(await firstValueFrom(manualRenameDrawing.combo$)).toBe('F2');
-      expect(manualRenameDrawing.description).toBe('canvas.renameDrawing');
+      expect(manualRenameDrawing.description).toBe('sharedGraphicalTakeoffFeature.canvas.renameDrawing');
     });
   });
 
