@@ -112,7 +112,7 @@ const estimatesReducer = createReducer(
     isInvalidMcaaToken: false,
     createEstimateInformation: action.createEstimateInformation,
   })),
-  on(SharedEstimatesActions.selectEstimate, (state, action) => ({
+  on(SharedEstimatesActions.loadAndSelectEstimate, (state) => ({
     ...state,
     isInvalidMcaaToken: false,
   })),
