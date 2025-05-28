@@ -9,7 +9,7 @@ import { EventEmitter, SimpleChange } from '@angular/core';
 import { Subject, of, throwError } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
