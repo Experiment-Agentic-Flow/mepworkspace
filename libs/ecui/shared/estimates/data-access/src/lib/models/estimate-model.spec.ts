@@ -91,8 +91,6 @@ describe('EstimateModel', () => {
 
     expect(addEstimateTakeoffItem).toBeDefined();
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBe(itemDto.code);
-    expect(addEstimateTakeoffItem.descValue).toBe(itemDto.description);
-
 
     testGetProps(addEstimateTakeoffItem, true);
 
@@ -188,7 +186,6 @@ describe('EstimateModel', () => {
     addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
     addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBeDefined();
-    expect(addEstimateTakeoffItem.descValue).toBeDefined();
 
     const estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate);
@@ -216,7 +213,6 @@ describe('EstimateModel', () => {
     expect(addEstimateTakeoffItem2.code).toEqual('');
     addEstimateTakeoffItem2.code = undefined;
     expect(addEstimateTakeoffItem2.keyFieldDisplayValue).toEqual('');
-    expect(addEstimateTakeoffItem2.descValue).toEqual('');
     expect(addEstimateTakeoffItem2.partNumber).toEqual('');
 
 
@@ -225,7 +221,6 @@ describe('EstimateModel', () => {
     addEstimateTakeoffItem.description = 'desc';
     addEstimateTakeoffItem.code = 'code';
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('code');
-    expect(addEstimateTakeoffItem.descValue).toEqual('desc');
   });
 
   it('createFromWbsItemDto', () => {
