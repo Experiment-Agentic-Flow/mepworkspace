@@ -24,6 +24,7 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -56,7 +57,6 @@ import { take } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock';
-import { StateService } from '../application-services/state.service';
 import ActiveCanvas from './+state/active-canvas';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
@@ -112,10 +112,10 @@ describe('CanvasManager', () => {
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let stateService: StateService;
 
   let spyResults;
   let spies;
@@ -242,11 +242,12 @@ describe('CanvasManager', () => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
 
-    stateService = MockService(StateService, {
-      canvasSettings: signal({
-        polarModeEnabled: false,
-      } as CanvasSettings),
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings() {
+        return signal({ polarModeEnabled: false } as CanvasSettings);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     fabric.MepCanvas ||= function () {} as any;
     jest.spyOn(fabric, 'MepCanvas').mockImplementation(function () {
@@ -344,7 +345,7 @@ describe('CanvasManager', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
-        { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
@@ -455,9 +456,11 @@ describe('CanvasManager', () => {
     });
 
     it('should set polar mode', async () => {
-      stateService.canvasSettings = signal({
-        polarModeEnabled: true,
-      } as CanvasSettings);
+      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+        signal({
+          polarModeEnabled: true,
+        } as CanvasSettings)
+      );
 
       TestBed.inject(CanvasManager);
 

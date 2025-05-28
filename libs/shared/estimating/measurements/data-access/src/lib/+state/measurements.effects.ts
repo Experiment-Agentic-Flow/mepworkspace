@@ -72,7 +72,7 @@ export class MeasurementsEffects {
     const layersIdsNames = Object.assign({}, ...layers.map((x) => ({ [x.id]: x.nodeName })));
     const drawingsInfo = Object.assign(
       {},
-      ...allActiveDrawings.map((x) => ({ [x.id]: { name: x.name, unitOfMeasure: x.scale?.drawingUoM?.name } }))
+      ...allActiveDrawings.map((x) => ({ [x.id]: { name: (x.numberText ? `${x.numberText} - ${x.name}`: x.name), unitOfMeasure: x.scale?.drawingUoM?.name } }))
     );
 
     const measurementReportRequestObject: MeasurementReportRequest = {

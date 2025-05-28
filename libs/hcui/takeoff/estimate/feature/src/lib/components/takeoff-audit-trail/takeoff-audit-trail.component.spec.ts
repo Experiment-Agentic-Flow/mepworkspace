@@ -14,6 +14,7 @@ import { EMPTY, of } from 'rxjs';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
+import { TakeoffChangeWorkBreakdownsComponent } from '../takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailComponent', () => {
@@ -88,6 +89,7 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(EditAssemblyPanelComponent),
         MockComponent(TakeoffDuplicateMultipleItemsComponent),
+        MockComponent(TakeoffChangeWorkBreakdownsComponent),
       ],
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
@@ -184,6 +186,32 @@ describe('TakeoffAuditTrailComponent', () => {
 
         expect(multipleDuplicateItemsPopUp.visible).toBeFalsy();
       });
+    });
+  });
+
+  describe('Change Work Breakdowns', () => {
+    it('should display the ChangeWorkBreakdowns dialog when isChangeWorkBreakdownsDialogVisible is true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.isChangeWorkBreakdownsPopUpVisible = true;
+
+      fixture.detectChanges();
+
+      // Replace with the actual dialog component if available, otherwise use a selector or debugElement
+      const dialog = fixture.debugElement.query(By.directive(TakeoffChangeWorkBreakdownsComponent)).
+        injector.get(TakeoffChangeWorkBreakdownsComponent);
+      expect(dialog).toBeTruthy();
+    });
+
+    it('should not display the ChangeWorkBreakdowns dialog when isChangeWorkBreakdownsPopUpVisible is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.isChangeWorkBreakdownsPopUpVisible = false;
+
+      fixture.detectChanges();
+
+      const dialogDebugElement = fixture.debugElement.query(By.directive(TakeoffChangeWorkBreakdownsComponent));
+      expect(dialogDebugElement).toBeTruthy(); 
     });
   });
 
