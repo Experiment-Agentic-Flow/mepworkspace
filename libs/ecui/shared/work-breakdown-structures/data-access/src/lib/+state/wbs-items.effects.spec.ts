@@ -74,7 +74,7 @@ describe('WbsItemsEffects', () => {
   });
 
   it('should emit actions for cost library created, with the payload of the created cost library', () => {
-    const serviceStub = TestBed.get(WbsService);
+    const serviceStub = TestBed.inject(WbsService);
     const createdWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
     spyOn(serviceStub, 'add').and.callFake((wbsItem) => {
       if (wbsItem.id === 'wbsItem-id') return createdWbsItemResponse as any;
@@ -97,7 +97,7 @@ describe('WbsItemsEffects', () => {
   });
 
   it('should emit actions for cost library delete, with the payload of the deleted cost library', () => {
-    const serviceStub = TestBed.get(WbsService);
+    const serviceStub = TestBed.inject(WbsService);
     const deletedWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
     spyOn(serviceStub, 'delete').and.callFake((wbsItem) => {
       if (wbsItem.id === 'wbsItem-id') return deletedWbsItemResponse as any;
