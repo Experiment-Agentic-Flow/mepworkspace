@@ -84,7 +84,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  editEstimate$ = createEffect(() =>
+  updateSelectedEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.updateSelectedEstimate),
       withLatestFrom(this.estimatesFacade.selectedEstimate$, this.projectsFacade.allUserProjects$),

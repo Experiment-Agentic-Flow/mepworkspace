@@ -61,10 +61,6 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedEstimateMeasurementSystem$ = store.select(estimatesQuery.getSelectedEstimateMeasurementSystem);
   }
 
-  editEstimate(estimate: Estimate) {
-    this.store.dispatch(EstimateActions.updateSelectedEstimate({ estimate }));
-  }
-
   clearSelectedEstimate() {
     this.store.dispatch(EstimateActions.clearSelectedEstimate());
   }

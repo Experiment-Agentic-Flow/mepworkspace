@@ -18,7 +18,6 @@ export interface EstimatesState {
   loaded: boolean;
   selectedEstimateLoaded: boolean;
   error?: any;
-  selectedPhysicalDrawingId?: string;
   isSpinnerVisible: boolean;
   isActionResultSuccessfull: boolean;
   selectedSubJob?: SubJob;
@@ -33,7 +32,6 @@ export const initialState: EstimatesState = {
   selectedEstimate: null,
   loaded: false,
   selectedEstimateLoaded: false,
-  selectedPhysicalDrawingId: null,
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
   selectedSubJob: null,
@@ -72,7 +70,6 @@ const estimatesReducer = createReducer(
     ...state,
     selectedEstimateLoaded: false,
     selectedEstimate: null,
-    selectedPhysicalDrawingId: null,
     selectedSubJob: null,
   })),
   on(EstimateActions.loadAndSelectEstimateSuccess, (state, action) => {
@@ -92,7 +89,6 @@ const estimatesReducer = createReducer(
     ...state,
     allEstimatesInfo: [...state.allEstimatesInfo, action.estimate as EstimateInfo],
     selectedEstimate: action.estimate,
-    selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
   })),
@@ -101,7 +97,6 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),
-
   on(EstimateActions.selectEstimate, (state, action) => {
     const { estimate } = action;
 
@@ -119,7 +114,6 @@ const estimatesReducer = createReducer(
       loaded: true,
       selectedEstimateLoaded: true,
       selectedEstimate: estimate,
-      selectedPhysicalDrawingId: null,
     };
   }),
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
@@ -162,10 +156,6 @@ const estimatesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
-  })),
-  on(EstimateActions.selectPhysicalDrawing, (state, action) => ({
-    ...state,
-    selectedPhysicalDrawingId: action.drawingId,
   })),
   on(EstimateActions.clearSelectedEstimate, (state) => ({
     ...state,

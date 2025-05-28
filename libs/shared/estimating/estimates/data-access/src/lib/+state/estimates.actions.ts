@@ -67,11 +67,6 @@ export const updateSelectedEstimateFailure = createAction(
   props<{ error: any }>()
 );
 
-export const selectPhysicalDrawing = createAction(
-  '[Estimates] Select Physical Drawing',
-  props<{ drawingId: string }>()
-);
-
 export const clearSelectedEstimate = createAction('[Estimates] Clear Selected Estimate');
 
 export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ subJob: SubJob }>());

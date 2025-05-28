@@ -490,7 +490,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+        expect(estimatesFacade.updateSelectedEstimate).not.toHaveBeenCalled();
       });
 
       it('should update job if id for update does match the selectedEstimateId because selectedEstimate has been set in state', () => {
@@ -513,7 +513,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).toHaveBeenCalled();
+        expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalled();
       });
 
       it('should update job when selectedEstimate$ emits a job with same id as the id parameter of update method', () => {
@@ -543,7 +543,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+        expect(estimatesFacade.updateSelectedEstimate).not.toHaveBeenCalled();
 
         selectedJob$.next(updatedJob);
 
@@ -557,7 +557,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).toHaveBeenCalled();
+        expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalled();
       });
 
       it('should do nothing if the job is not changed', () => {
@@ -580,7 +580,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+        expect(estimatesFacade.updateSelectedEstimate).not.toHaveBeenCalled();
       });
 
       it('should update job if its name is changed', () => {
@@ -603,7 +603,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+        expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
           id: 'job_id',
           name: 'job_name_updated',
           industry: DiscriminatorIndustry.Electrical.toString(),
@@ -631,7 +631,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+        expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
           id: 'job_id',
           name: 'job_name',
           industry: DiscriminatorIndustry.Mechanical.toString(),
@@ -659,7 +659,7 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+        expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
           id: 'job_id',
           name: 'job_name',
           industry: DiscriminatorIndustry.Electrical.toString(),
