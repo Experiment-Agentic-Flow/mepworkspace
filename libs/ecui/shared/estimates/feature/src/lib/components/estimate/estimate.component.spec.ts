@@ -762,11 +762,11 @@ describe('EstimateComponent', () => {
   xit('should show deleted modal', () => {
     const id = 'deleted-modal';
     const helper = new TestHelper(fixture.debugElement);
-    helper.cantHaveIds([id]);
+    expect(helper.cantHaveIds([id])).toEqual([]);
 
     component.deleted = true;
     fixture.detectChanges();
-    helper.mustHaveIds([id]);
+    expect(helper.mustHaveIds([id])).toEqual([]);
   });
 
   function setupServices(eid: string) {

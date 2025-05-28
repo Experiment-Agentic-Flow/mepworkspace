@@ -159,7 +159,7 @@ describe('WbsSettingsComponent', () => {
     component.beginEdit();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['edit-btn', `${component.wbsHierarchy.id}-attribute-list`, 'toggleOnlineSwitch']);
+    expect(helper.mustHaveIds(['edit-btn', `${component.wbsHierarchy.id}-attribute-list`, 'toggleOnlineSwitch'])).toEqual([]);
 
     expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
 

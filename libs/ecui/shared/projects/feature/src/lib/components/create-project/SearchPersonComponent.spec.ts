@@ -44,7 +44,7 @@ describe(SearchPersonComponent.name, () => {
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds(['searchBar']);
+    expect(helper.mustHaveIds(['searchBar'])).toEqual([]);
   });
 
   it('can search', () => {

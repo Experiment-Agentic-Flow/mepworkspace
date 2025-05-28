@@ -241,7 +241,7 @@ describe('CostTypeRowComponent', () => {
 
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['cost-type-more-menu']);
+    expect(helper.mustHaveIds(['cost-type-more-menu'])).toEqual([]);
   });
 
   it('should not create cost category name with more than 35 characters', () => {

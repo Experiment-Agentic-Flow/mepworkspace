@@ -30,7 +30,7 @@ describe(BsDropdownComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([`${component.id}Button`, `${component.id}List`]);
+    expect(helper.mustHaveIds([`${component.id}Button`, `${component.id}List`])).toEqual([]);
     let fontIcon = helper.getElementById(`${component.id}FontIcon`);
     let svgIcon = helper.getElementById(`${component.id}FontIcon`);
     expect(!!fontIcon || !!svgIcon).toBeTruthy;

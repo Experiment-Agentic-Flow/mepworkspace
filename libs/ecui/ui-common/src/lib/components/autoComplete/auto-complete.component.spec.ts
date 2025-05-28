@@ -91,8 +91,8 @@ describe(AutoCompleteComponent.name, () => {
     expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`]);
-    helper.cantHaveIds([`${component.id}Error`]);
+    expect(helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`])).toEqual([]);
+    expect(helper.cantHaveIds([`${component.id}Error`])).toEqual([]);
 
     const input = helper.getById<HTMLInputElement>(`${component.id}Input`);
     expect(input.placeholder).toBe(component.placeHolder);

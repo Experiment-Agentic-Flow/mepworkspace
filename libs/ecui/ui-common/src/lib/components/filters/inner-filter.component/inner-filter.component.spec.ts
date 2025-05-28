@@ -66,11 +66,11 @@ describe(InnerFilterComponent.name, () => {
 
     it("should have required UI", () => {
       const helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds(["byvalue", "select-all", "clear", `${component.id}-value-input`]);
-      helper.cantHaveIds(["bycondition"]);
+      expect(helper.mustHaveIds(["byvalue", "select-all", "clear", `${component.id}-value-input`])).toEqual([]);
+      expect(helper.cantHaveIds(["bycondition"])).toEqual([]);
 
       for (let i = 0; i < component.filterSource.source.length; i++){
-        helper.mustHaveIds([`${component.id}-filter${i}-ccb`]);
+        expect(helper.mustHaveIds([`${component.id}-filter${i}-ccb`])).toEqual([]);
 
         const elem = helper.getById(`${component.id}-filter${i}-text`);
         expect(elem).toBeDefined();
@@ -83,7 +83,7 @@ describe(InnerFilterComponent.name, () => {
       component.onExpandCollapseClick();
 
       fixture.detectChanges();
-      helper.cantHaveIds(["select-all", "clear", "value-input"]);
+      expect(helper.cantHaveIds(["select-all", "clear", "value-input"])).toEqual([]);
     });
 
     it("can select all and deselect some", () => {
@@ -114,12 +114,12 @@ describe(InnerFilterComponent.name, () => {
       expect(component.filterSource.foundItems.length).toBe(3);
 
       const helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds["clearsearch"];
+      expect(helper.mustHaveIds(["clearsearch"])).toEqual([]);
 
       component.clearSearch();
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(component.filterSource.source.length);
-      helper.cantHaveIds["clearsearch"];
+      expect(helper.cantHaveIds["clearsearch"]).toEqual([]);
 
       component.input = "X";
       fixture.detectChanges();

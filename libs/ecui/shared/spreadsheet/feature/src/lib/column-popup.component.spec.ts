@@ -55,7 +55,7 @@ describe(ColumnPopupComponent.name, () => {
     component.init(ColumnInfoOperations.EditColumnLabel, columns[0], 0);
     fixture.detectChanges();
 
-    helper.cantHaveIds([`${component.id}-paras`]);
+    expect(helper.cantHaveIds([`${component.id}-paras`])).toEqual([]);
     expect(component.okDisabled).toBeFalsy();
     expect(component.name.errorCode).toBe('');
   });

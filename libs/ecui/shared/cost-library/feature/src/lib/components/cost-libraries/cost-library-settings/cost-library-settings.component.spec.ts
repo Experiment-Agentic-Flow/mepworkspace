@@ -147,13 +147,13 @@ describe(CostLibrarySettingsComponent.name, () => {
   });
   it('must have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([
+    expect(helper.mustHaveIds([
       'name-',
       'edit-btn',
       `${component.library.id}-attribute-list`,
       'toggleOnlineSwitch',
       'togglePricingSwitch'
-    ]);
+    ])).toEqual([]);
 
     expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
 
