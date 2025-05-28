@@ -1,4 +1,4 @@
-import { KEY_BINDING_ACTION, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SettingsState } from './user-settings.reducer';
 import { userSettingsQuery } from './user-settings.selectors';
 

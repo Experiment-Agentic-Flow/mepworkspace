@@ -134,7 +134,11 @@
   "changeWorkBreakdowns": {
     "disabledTooltip": "To change work breakdowns, select a row",
     "enabledTooltip": "Change work breakdowns",
-    "invalidSelectionTooltip": "Your selection contains typicals. It is not possible to use this function on typicals."
+    "invalidSelectionTooltip": "Your selection contains typicals. It is not possible to use this function on typicals.",
+    "title": "Change Work Breakdowns",
+    "changeWbs": "Save",
+    "cancel": "Cancel",
+    "explanationText": "Specify the new values or make no changes to retain the original values"
   },
   "typicalItemsGrid": {
     "noDataTitle": "No Typical Items",

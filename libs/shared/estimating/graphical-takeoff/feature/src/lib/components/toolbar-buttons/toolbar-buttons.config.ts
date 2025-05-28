@@ -17,6 +17,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 @Injectable({
   providedIn: 'root',
@@ -31,6 +32,7 @@ export class ToolbarButtonsConfig {
     private measurementsFeatures: MeasurementsFeatures,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private translocoService: TranslocoService,
     private userSettingsApi: UserSettingsApi
   ) {}
@@ -127,7 +129,7 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasLengthTakeoff',
     dataProductId: 'lengthTakeoffToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.length)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.length.key)),
       description: this.translocoService.translate('takeoff.footer.length'),
     },
   };
@@ -152,7 +154,7 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolManualCount',
     dataProductId: 'manualCountTakeoffToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.count)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.count.key)),
       description: this.translocoService.translate('takeoff.footer.count'),
     },
   };
@@ -188,7 +190,7 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolPolygon',
     dataProductId: 'polygonToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.polygon)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.polygon.key)),
       description: this.translocoService.translate('takeoff.footer.polygon'),
     },
   };
@@ -412,12 +414,14 @@ export class ToolbarButtonsConfig {
 
   readonly crosshair: ToolbarButtonData = {
     onClick: () => {
-      const isCrossHairEnabled = this.stateService.canvasSettings().crossHairEnabled;
+      const isCrossHairEnabled = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().crossHairEnabled;
       this.userSettingsApi.updateUserSettings('canvasSettings.crossHairEnabled', !isCrossHairEnabled);
     },
-    isActive$: this.stateService.canvasSettings$.pipe(map((canvasSettings) => canvasSettings.crossHairEnabled)),
+    isActive$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+      map((canvasSettings) => canvasSettings.crossHairEnabled)
+    ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.stateService.canvasSettings$.pipe(
+    tooltipText$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => {
         return this.translocoService.translate(
           canvasSettings.crossHairEnabled ? 'takeoff.footer.deactivateCrosshair' : 'takeoff.footer.activateCrosshair'
@@ -428,19 +432,21 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolCrosshair',
     dataProductId: 'crosshairToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.crosshairs)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.crosshairs.key)),
       description: this.translocoService.translate('takeoff.footer.activateCrosshair'),
     },
   };
 
   readonly polar: ToolbarButtonData = {
     onClick: () => {
-      const isPolarModeEnabled = this.stateService.canvasSettings().polarModeEnabled;
+      const isPolarModeEnabled = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().polarModeEnabled;
       this.userSettingsApi.updateUserSettings('canvasSettings.polarModeEnabled', !isPolarModeEnabled);
     },
-    isActive$: this.stateService.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarModeEnabled)),
+    isActive$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+      map((canvasSettings) => canvasSettings?.polarModeEnabled)
+    ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.stateService.canvasSettings$.pipe(
+    tooltipText$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => {
         return this.translocoService.translate(
           canvasSettings.polarModeEnabled ? 'takeoff.footer.deactivatePolarMode' : 'takeoff.footer.activatePolarMode'
