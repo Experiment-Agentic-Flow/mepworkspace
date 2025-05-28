@@ -163,9 +163,9 @@ describe('EstimatesComponent', () => {
     const helper = new TestHelper(fixture.debugElement);
 
     // Must have these
-    helper.mustHaveIds(['add-estimateButton']);
+    expect(helper.mustHaveIds(['add-estimateButton'])).toEqual([]);
     // Can't have these: Sort arrow w/o estimates
-    helper.cantHaveIds(['arror3']);
+    expect(helper.cantHaveIds(['arror3'])).toEqual([]);
   });
 
   it('should handle estimates', () => {
@@ -232,7 +232,7 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
 
     const eventArg = { id: component.estimates[0].id };
-    helper.mustHaveIds(['dialog-bs-confirm']);
+    expect(helper.mustHaveIds(['dialog-bs-confirm'])).toEqual([]);
     expect(component.estimates[0].isDeleted).toBeFalsy();
 
     //OK delete

@@ -45,8 +45,8 @@ describe(TextInputComponent.name, () => {
     expect(comp).toBeDefined();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${comp.id}Bar`, comp.id]);
-    helper.cantHaveIds([`${comp.id}Error`]);
+    expect(helper.mustHaveIds([`${comp.id}Bar`, comp.id])).toEqual([]);
+    expect(helper.cantHaveIds([`${comp.id}Error`])).toEqual([]);
     const selectedText = InputUtils.getSelectedText(comp.input.nativeElement);
     expect(selectedText).toBe("");
     InputUtils.getSelectedText(undefined)
@@ -172,7 +172,7 @@ describe(TextInputComponent.name, () => {
     expect(comp.textInput.errorCode).toBe('fieldMustBeMoreChars');
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${comp.id}Error`]);
+    expect(helper.mustHaveIds([`${comp.id}Error`])).toEqual([]);
     expect(comp.cssBorderBottom).toBe(BaseInputLogic.errorBorderBottom);
   });
 
