@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CrudService, JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { catchError, forkJoin, map, Observable, of, throwError } from 'rxjs';
+import { catchError, from, map, mergeMap, Observable, of, toArray } from 'rxjs';
 import { Item } from '../models/viewmodel/item';
 import { ItemDto } from '../models/dto/costlibraries/item';
 import { DuplicateImage } from '../models/viewmodel/duplicateImage';
@@ -12,6 +12,9 @@ import { ItemsPatchChunk } from './items-patch-chunk.model';
   providedIn: 'root',
 })
 export class CostLibraryItemService extends CrudService {
+  public patchItemsMax: number = 200; // Define how many items to send in a single patchItems HTTP request, backend constraint
+  public concurrencyLimit: number = 5; // Define how many HTTP requests to run concurrently
+
   constructor(
     http: HttpClient,
     @Inject(CostLibraryConfig) public env: CostLibraryConfig
@@ -59,44 +62,44 @@ export class CostLibraryItemService extends CrudService {
   }
 
   /**
-   * Performs batch updates in parallel for cost library items using JSON Patch format.
-   * 
-   * This method divides the updates into smaller chunks (batches) to avoid exceeding
-   * server limits, then sends all batches in parallel using forkJoin.
-   * 
+   * Performs batch updates for cost library items using JSON Patch format,
+   * processing a limited number of batches concurrently.
+   * This method divides the updates into smaller chunks (batches for HTTP requests)
+   * and then processes these HTTP requests with a specific concurrency limit (e.g., 5 at a time).
+   * As one request in the concurrent set finishes, the next pending request starts.
    * @param updates - An object mapping item IDs to their corresponding JSON Patch operations
    * @returns An Observable that emits an array of ItemsPatchChunk objects containing results
-   *          for each batch, including any error information if a batch fails
-   * 
+   * for each batch, including any error information if a batch fails.
+   * The array is emitted only after all batches have been processed.
    * @example
    * const updates = {
-   *   'item-123': [{ op: 'replace', path: '/name', value: 'New Name' }],
-   *   'item-456': [{ op: 'replace', path: '/price', value: 99.99 }]
+   * 'item-123': [{ op: 'replace', path: '/name', value: 'New Name' }],
+   * // ... more items
    * };
-   * this.costLibraryItemService.batchUpdateParallel(updates).subscribe(results => {
-   *   const failed = results.filter(batch => batch.errorMessage);
-   *   if (failed.length) console.error('Some batches failed:', failed);
+   * this.costLibraryItemService.patchItems(updates).subscribe(results => {
+   * const failedBatches = results.filter(batch => batch.errorMessage);
+   * if (failedBatches.length > 0) {
+   * console.error('Some batches failed:', failedBatches);
+   * } else {
+   * console.log('All batches processed successfully:', results);
+   * }
    * });
    */
   patchItems(updates: { [itemId: string]: JsonPatch }): Observable<ItemsPatchChunk[]> {
     const updateEntries = Object.entries(updates);
-    const maxBatchSize = 200;
-    
-    // Early return for empty updates
+
     if (updateEntries.length === 0) {
       return of([]);
     }
-   
-    // Create batches of updates
+
+    // Create chunks of updates (each chunk will be one HTTP request)
     let batchIndex = 0;
-    const chuncks: ItemsPatchChunk[] = [];
-    for (let i = 0; i < updateEntries.length; i += maxBatchSize) {
-      const batchEntries = updateEntries.slice(i, i + maxBatchSize);
-      
-      // Convert array entries back to object format
+    const chunks: ItemsPatchChunk[] = [];
+    for (let i = 0; i < updateEntries.length; i += this.patchItemsMax) {
+      const batchEntries = updateEntries.slice(i, i + this.patchItemsMax);
       const batchPatches = Object.fromEntries(batchEntries);
       
-      chuncks.push({
+      chunks.push({
         chunkIndex: batchIndex++,
         chunkSize: batchEntries.length,
         patches: batchPatches,
@@ -104,29 +107,36 @@ export class CostLibraryItemService extends CrudService {
       });
     }
     
-    // Create observables for each batch
-    const batchRequests = chuncks.map(batch => 
-      this.client.patch<any>(this.apiUri, batch.patches).pipe(
+    // Create an array of Observables, one for each HTTP batch request
+    const batchRequestObservables: Observable<ItemsPatchChunk>[] = chunks.map(chunk => 
+      this.client.patch<any>(this.apiUri, chunk.patches).pipe(
         map(_ => {
-          // Return the batch directly
-          return batch;
+          // Return a new object representing the successful chunk result
+          return { ...chunk, errorMessage: null }; 
         }),
-        catchError(error => {
+        catchError(exception => {
           console.error(
-            `Batch update failed for items: ${Object.keys(batch.patches).join(', ')}`, 
-            error
+            `Batch update (chunk ${chunk.chunkIndex}) failed with exception: `, 
+            exception
           );
-
-          const errorMessage : string = error?.message.toString() || 'Batch update failed';
-          batch.errorMessage = errorMessage;
           
-          return of(batch);
+          // exception.error should contain the actual exception message from the backend
+          const errorMessage : string = exception?.error?.toString() || exception?.message?.toString() || 'Batch update failed';
+
+          // Return an Observable of a new object representing the failed chunk result
+          return of({ ...chunk, errorMessage });
         })
       )
     );
     
-    // Process all requests in parallel
-    return forkJoin([...batchRequests]);
+    // Process the batchRequestObservables with the specified concurrencyLimit.
+    // from() converts the array of Observables into a stream that emits each Observable.
+    // mergeMap() subscribes to these Observables, but only up to `concurrencyLimit` at a time.
+    // toArray() collects all results (ItemsPatchChunk) once all inner Observables complete.
+    return from(batchRequestObservables).pipe(
+      mergeMap(requestObservable => requestObservable, this.concurrencyLimit),
+      toArray()
+    );
   }
 }
 

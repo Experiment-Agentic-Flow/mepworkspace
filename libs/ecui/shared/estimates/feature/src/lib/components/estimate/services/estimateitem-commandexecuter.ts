@@ -542,8 +542,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     }
 
     private showSnackBar(toShowSnackBar: boolean, message: string, messageType: SnackbarEntryMessageType = SnackbarEntryMessageType.Success) {
-      console.log('message', message);
-      console.log('messageType', messageType);
       if (toShowSnackBar && this.snackbarService) {
         this.snackbarService.show('twineworkspace-estimates', messageType, message, SnackbarEntryActionType.None);
       }
