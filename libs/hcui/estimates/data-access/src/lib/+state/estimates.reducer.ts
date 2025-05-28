@@ -65,7 +65,6 @@ const estimatesReducer = createReducer(
     createEstimateInformation: action.createEstimateInformation,
     allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
     selectedEstimate: action.createEstimateInformation.estimate,
-    selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
   })),

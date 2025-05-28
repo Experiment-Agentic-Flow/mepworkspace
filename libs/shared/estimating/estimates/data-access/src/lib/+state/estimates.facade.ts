@@ -15,7 +15,6 @@ export class EstimatesFacade {
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
   selectedEstimate$ = this.store.select(estimatesQuery.getSelectedEstimate);
-  selectedEstimate = toSignal(this.selectedEstimate$);
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
   selectedEstimateId = toSignal(this.selectedEstimateId$);
 
@@ -34,9 +33,6 @@ export class EstimatesFacade {
 
   selectedEstimateRegion$ = this.store.select(estimatesQuery.getRegion);
   selectedEstimateIndustry$ = this.store.select(estimatesQuery.getIndustry);
-
-  selectedPhysicalDrawing$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawing);
-  selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
@@ -63,10 +59,6 @@ export class EstimatesFacade {
 
   loadAndSelectEstimate(id: string) {
     this.store.dispatch(EstimateActions.loadAndSelectEstimate({ id }));
-  }
-
-  selectPhysicalDrawing(drawingId: string) {
-    this.store.dispatch(EstimateActions.selectPhysicalDrawing({ drawingId }));
   }
 
   deleteEstimate(id: string) {

@@ -57,24 +57,6 @@ const getCurrency = createSelector(getSelectedEstimate, getLoaded, (estimate: Es
   return selectedEstimateCurrency;
 });
 
-const getSelectedPhysicalDrawingId = createSelector(
-  getEstimatesState,
-  (state: EstimatesState) => state.selectedPhysicalDrawingId
-);
-
-const getSelectedPhysicalDrawing = createSelector(
-  getSelectedEstimatePhysicalDrawings,
-  getSelectedPhysicalDrawingId,
-  (physicalDrawings, selectedPhysicalDrawingId) => {
-    if (physicalDrawings) {
-      //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
-      const result = physicalDrawings.find((it) => it['id'] === selectedPhysicalDrawingId);
-      return result ? result : undefined;
-    }
-    return null;
-  }
-);
-
 const getRegion = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
   const selectedEstimateRegion = isLoaded && estimate ? estimate.region : null;
   return selectedEstimateRegion;
@@ -113,8 +95,6 @@ export const estimatesQuery = {
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
   getCurrency,
-  getSelectedPhysicalDrawingId,
-  getSelectedPhysicalDrawing,
   getRegion,
   getIndustry,
   getSpinnerState,
