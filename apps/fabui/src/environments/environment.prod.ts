@@ -6,4 +6,5 @@ export const environment = {
   consumerKey: 'YOUR_PROD_CONSUMER_KEY',
   productId: 'YOUR_PROD_PRODUCT_ID',
   logoutUrl: 'https://your-production-domain.com/logout',
+  type: 'prod',
 };

@@ -1,14 +1,138 @@
-import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
+import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { MepAuthenticateFacade, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { Subject, Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { filter, take, takeUntil, map } from 'rxjs/operators';
+import { environment } from '../environments/environment';
+import { AppState, Storage } from './+state/app.reducer';
 
 @Component({
-  standalone: true,
-  imports: [RouterModule, SharedApplicationNavigationFeatureModule],
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
+  styleUrls: ['./app.component.scss']
 })
-export class AppComponent {
+export class AppComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
   title = 'fabui';
+  private initialized = false;
+  showLayout$: Observable<boolean>;
+
+  constructor(
+    private navigationFacade: NavigationFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private readonly store: Store<AppState>,
+    private translocoService: TranslocoService,
+    private readonly renderer: Renderer2,
+    private toastService: MepToastService,
+    private actions$: Actions,
+    private router: Router,
+    private activatedRoute: ActivatedRoute
+  ) {
+    let isSidebarExpanded = false;
+
+    this.navigationFacade.isSidebarExpandedOverride$.pipe(take(1)).subscribe((expanded) => {
+      isSidebarExpanded = expanded;
+    });
+
+    this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
+
+    // Set up route observation to determine when to show the layout
+    this.showLayout$ = this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      map(() => {
+        const currentUrl = this.router.url;
+        // Hide layout for login, logout, external redirect routes
+        return !currentUrl.includes('/login') && 
+              !currentUrl.includes('/logout') && 
+              !currentUrl.includes('/externalRedirect');
+      })
+    );
+  }
+
+  ngOnInit(): void {
+    this.renderer.listen('window', 'storage', (event) => {
+      this.store.dispatch(new Storage(event.key));
+    });
+    
+    // Track authentication state changes to detect logouts
+    this.mepAuthenticateFacade.isAuthenticated$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(isAuthenticated => {
+        if (!isAuthenticated && this.initialized) {
+          console.log('Authentication state: logged out');
+          // We'll show an info message for logout events
+          this.toastService.info(
+            'You have been logged out',
+            'logoutStateChange',
+            5000
+          );
+        }
+      });
+      
+    // Set initialized flag after initial authentication check
+    setTimeout(() => this.initialized = true, 1000);
+    
+    // Listen specifically for auth actions to show appropriate messages
+    this.actions$.pipe(
+      ofType(
+        MepAuthenticateActionTypes.LogoutSuccess,
+        MepAuthenticateActionTypes.SetToken
+      ),
+      takeUntil(this.unsubscribe$)
+    ).subscribe((action: { type: string }) => {
+      if (action.type === MepAuthenticateActionTypes.LogoutSuccess) {
+        console.log('LogoutSuccess action detected');
+        this.toastService.success(
+          'You have been successfully logged out from the application',
+          'logoutActionSuccess',
+          5000
+        );
+        // No need to redirect here as the LogoutComponent will handle the navigation
+      } else if (action.type === MepAuthenticateActionTypes.SetToken) {
+        console.log('SetToken action detected - successful login');
+        this.toastService.success(
+          'Authentication successful! Welcome to the Fabrication UI.',
+          'loginActionSuccess',
+          5000
+        );
+      }
+    });
+
+    // Set up translations for user settings menu
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.navigationFacade.setUserSettings([
+          {
+            id: 'userSettingsMenuLink',
+            link: '/settings',
+            description: this.translocoService.translate('settingsMenu.userSettings') || 'User Settings',
+            isVisible: true,
+          }
+        ]);
+      });
+
+    // Initialize authentication session (login message handled by action handler above)
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        filter((token) => token !== null),
+        take(1)
+      )
+      .subscribe((token) => {
+        console.log('Authentication session initialized');
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
 }

@@ -1,3 +1,37 @@
 {
-  "helloWorld": "Hello, world!"
+  "helloWorld": "Hello, world!",
+  "menu": {
+    "projects": "Projects",
+    "settings": "Settings",
+    "home": "Home"
+  },
+  "takeoff": {
+    "footer": {
+      "keyboardShortcuts": "Keyboard Shortcuts"
+    }
+  },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "amp": "Account Management",
+    "myContent": "My Content",
+    "companySettings": "Company Settings",
+    "graphicalTakeoffSettings": "Graphical Takeoff Settings",
+    "contacts": "Contacts",
+    "manageAccount": "Manage Account",
+    "setMcaaToken": "Set MCAA Token",
+    "updateMcaaToken": "Update MCAA Token",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile",
+      "mcaaTokenExpired": "MCAA token expired"
+    }
+  },
+  "calendar": {
+    "today": "Today"
+  }
 }
