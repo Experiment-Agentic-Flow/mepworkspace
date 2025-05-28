@@ -1,10 +1,10 @@
-import { DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 export const LivecountDiscriminatorIndustry = [
-    DiscriminatorIndustry.Mechanical,
-    DiscriminatorIndustry.Electrical,
-    DiscriminatorIndustry.ICT,
-    DiscriminatorIndustry.SheetMetal,
-    DiscriminatorIndustry.SpecialtyConstruction,
-    DiscriminatorIndustry.GeneralConstruction,
+  Industry.Mechanical,
+  Industry.Electrical,
+  Industry.ICT,
+  Industry.SheetMetal,
+  Industry.SpecialtyConstruction,
+  Industry.GeneralConstruction,
 ];

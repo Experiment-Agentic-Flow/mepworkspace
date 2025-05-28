@@ -1,4 +1,3 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   Estimate,
   EstimateInfo,
@@ -6,6 +5,7 @@ import {
   MeasurementSystem,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as EstimateActions from './estimates.actions';
 export const ESTIMATES_FEATURE_KEY = 'estimates';
@@ -34,7 +34,7 @@ export interface EstimatesState {
     estimateId: string;
     subJobs?: SubJob[];
     systemOfMeasurement?: MeasurementSystem;
-    industry?: DiscriminatorIndustry;
+    industry?: Industry;
   };
 }
 

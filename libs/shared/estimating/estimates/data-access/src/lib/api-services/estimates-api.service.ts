@@ -3,12 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
-import { Currency } from '@ngneat/transloco-locale';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * `EstimatesApiService`
@@ -33,8 +32,7 @@ export class EstimatesApiService implements EstimatesApi {
   readonly currency: Signal<string>;
   isMetric$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  readonly selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
-  
+  readonly selectedEstimateIndustry: Signal<Industry>;
 
   constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
@@ -44,10 +42,10 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedSubJob = toSignal(this.selectedSubJob$);
     this.currency = toSignal(this.store.select(estimatesQuery.getCurrency));
     this.currency$ = this.store.select(estimatesQuery.getCurrency);
-    
+
     this.selectedEstimateIndustry = toSignal(this.store.select(estimatesQuery.getIndustry));
 
-    this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));    
+    this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));
 
     this.laborUnits$ = this.selectedEstimate$.pipe(
       map((selectedEstimate) =>
