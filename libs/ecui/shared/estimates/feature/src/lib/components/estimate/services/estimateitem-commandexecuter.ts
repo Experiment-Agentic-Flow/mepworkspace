@@ -8,7 +8,6 @@ import {
   CommandExecuter,
   CommandState,
   ViewInfoKeys,
-  ViewTableRowsChangedReason,
 } from '@hcworkspace/ecui/ui-common';
 import {
   FieldPath,
@@ -49,13 +48,13 @@ import { UserAppSettingsReprice } from '@hcworkspace/ecui/ui-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 
-  interface ItemsBatchUpdateRequestCounts {
-    costLibraryItemsTotalCount : number;
-    costLibraryItemsWithCostTypesAddedCount : number;
-    costLibraryItemsWithPatchesCount : number;
-    repricedItemIdsCount : number;
-    selectedItemIdsCount : number;
-  }
+interface ItemsBatchUpdateRequestCounts {
+  costLibraryItemsTotalCount : number;
+  costLibraryItemsWithCostItemsAddedCount : number;
+  costLibraryItemsWithPatchesCount : number;
+  repricedItemIdsCount : number;
+  selectedItemIdsCount : number;
+}
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
@@ -380,7 +379,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
           
           repriceCostLibraryItem.getRepricedCLItemsObservable$.subscribe((result) => {
-            this.costTypesAndItemsBatchUpdate(
+            this.costLibraryItemsBatchUpdate(
               result.costTypesToAdd,
               result.itemsToUpdate,
               result.repricedItemIds.length,
@@ -405,17 +404,17 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       return false;
     }
 
-    public costTypesAndItemsBatchUpdate(
-      costTypesToAdd: {[itemId: string]: JsonPatch}, 
+    public costLibraryItemsBatchUpdate(
+      costItemsToAdd: {[itemId: string]: JsonPatch}, 
       itemsToUpdate: {[itemId: string]: JsonPatch},
       repricedItemIdsCount: number, 
       selectedItemIdsCount: number,
       showSnackBar: boolean)
     {
-      let costlibraryItemIdsWithCostTypesAdded = [];
-      let costlibraryItemIdsWithPatches = [];
-      if (costTypesToAdd) {
-        costlibraryItemIdsWithCostTypesAdded = Object.keys(costTypesToAdd);
+      let costlibraryItemIdsWithCostTypesAdded : string[] = [];
+      let costlibraryItemIdsWithPatches : string[] = [];
+      if (costItemsToAdd) {
+        costlibraryItemIdsWithCostTypesAdded = Object.keys(costItemsToAdd);
       }
       if (itemsToUpdate) {
         costlibraryItemIdsWithPatches = Object.keys(itemsToUpdate);
@@ -426,14 +425,14 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       const batchUpdateCounts : ItemsBatchUpdateRequestCounts = {
         costLibraryItemsTotalCount : costLibraryItemIds.length,
-        costLibraryItemsWithCostTypesAddedCount : costlibraryItemIdsWithCostTypesAdded.length,
+        costLibraryItemsWithCostItemsAddedCount : costlibraryItemIdsWithCostTypesAdded.length,
         costLibraryItemsWithPatchesCount : costlibraryItemIdsWithPatches.length,
         repricedItemIdsCount: repricedItemIdsCount,
         selectedItemIdsCount: selectedItemIdsCount
       };
 
-      if (batchUpdateCounts.costLibraryItemsWithCostTypesAddedCount > 0) {
-        this._itemService.patchItems(costTypesToAdd)
+      if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
+        this._itemService.patchItems(costItemsToAdd)
           .subscribe({
             next: (requestChunks) => {
               const failedCount = this.getFailedItemsCountFromChunks(requestChunks);
@@ -482,7 +481,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
               // Success, show the message based on the estimate item selection counts
               this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
             } else {
-              if (batchUpdateCounts.costLibraryItemsWithCostTypesAddedCount > 0) {
+              if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
                 // Cost types were previously added, so it is a partial failure
                 const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateSecondRequestFailure', {
                   failedCount: failedCount,
@@ -502,7 +501,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         },
         error: (error) => {
           if (showSnackBar) {
-            if (batchUpdateCounts.costLibraryItemsWithCostTypesAddedCount > 0) {
+            if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
               // Cost types were added, so it is a partial failure
               const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
                 failedCount: batchUpdateCounts.costLibraryItemsWithPatchesCount,
