@@ -108,9 +108,9 @@ describe('systemWbses.effects', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const createdSystemWbsesResponse = cold('a', { a: <any>{ id: 'wbsType-id' } });
     spyOn(serviceStub, 'addHierarchy').and.callFake((wbsType) => {
-      if (wbsType.id === 'wbsType-id') return createdSystemWbsesResponse;
+      if (wbsType[0].id === 'wbsType-id') return createdSystemWbsesResponse;
     });
-    actions = hot('-a', { a: new CreateWbsType(<any>{ id: 'wbsType-id' }) });
+    actions = hot('-a', { a: new CreateWbsType([<any>{ id: 'wbsType-id' }]) });
     expect(effects.createWbsTypes$).toBeObservable(hot('-a', { a: new WbsTypesSelected(<any>{ id: 'wbsType-id' }) }));
   });
 
