@@ -73,13 +73,10 @@ describe('ManageEstimateComponent', () => {
       customerForest$: EMPTY,
     };
 
-    const estimatesFacadeStub = {
-      createEstimate() {},
-      editEstimate() {},
-      startCreateEstimate() {},
+    const hcuiEstimatesFacade = MockService(HcuiEstimatesFacade, {
       isActionResultSuccessfull$: of(true),
       createEstimateInformation$: of({ success: true }),
-    };
+    });
 
     await TestBed.configureTestingModule({
       declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(SelectEstimateComponent)],
@@ -98,7 +95,7 @@ describe('ManageEstimateComponent', () => {
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacade },
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
       ],
     }).compileComponents();
@@ -1151,7 +1148,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.close.emit).not.toHaveBeenCalledWith(false);
       });
 
-      it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
+      it('should call updateSelectedEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
@@ -1160,7 +1157,7 @@ describe('ManageEstimateComponent', () => {
 
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateSpy = jest.spyOn(estimatesFacade, 'createEstimate');
-        const editEstimateSpy = jest.spyOn(estimatesFacade, 'editEstimate');
+        const updateSelectedEstimateSpy = jest.spyOn(estimatesFacade, 'updateSelectedEstimate');
 
         initComponent();
         component.statuses = [
@@ -1180,7 +1177,7 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(createEstimateSpy).not.toHaveBeenCalled();
-        expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel);
+        expect(updateSelectedEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel);
       });
 
       it('should not call mapFormFieldsToViewModel() when isEnterPressed is true', () => {

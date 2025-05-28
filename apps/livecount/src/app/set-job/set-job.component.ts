@@ -7,8 +7,8 @@ import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { firstValueFrom } from 'rxjs';
-import { filter, take, withLatestFrom } from 'rxjs/operators';
+import { firstValueFrom, of } from 'rxjs';
+import { catchError, filter, take, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
 
 @Component({
@@ -58,13 +58,15 @@ export class SetJobComponent {
     });
   }
 
-  private async getJob(jobId: string) {
-    try {
-      return await firstValueFrom(this.estimateDataService.getEstimateForUsersCustomers(jobId));
-    } catch (error) {
-      this.logger.error(`Failed to get job ${jobId}`, error);
-      return null as EstimateWithCustomerId;
-    }
+  private getJob(jobId: string) {
+    return firstValueFrom(
+      this.estimateDataService.getEstimateForUsersCustomers(jobId).pipe(
+        catchError((error) => {
+          this.logger.error(`Failed to get job ${jobId}`, error);
+          return of(null as EstimateWithCustomerId);
+        })
+      )
+    );
   }
 
   private selectCustomer(customerToSelectId: string) {
