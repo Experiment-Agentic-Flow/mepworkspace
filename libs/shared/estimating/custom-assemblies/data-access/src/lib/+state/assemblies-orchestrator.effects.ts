@@ -3,6 +3,7 @@ import { Actions, createEffect, ofType } from "@ngrx/effects";
 import {
   HubAction,
   createSignalRHub,
+  findHub,
   signalrConnected,
   signalrDisconnected,
   signalrError,
@@ -29,6 +30,7 @@ export const ngrxSignalr = {
   signalrConnected,
   signalrDisconnected,
   signalrError,
+  findHub,
 };
 
 @Injectable()
@@ -155,10 +157,27 @@ export class AssembliesOrchestratorEffects {
  
 
   private createSignalRHubConfig(userId: string, assemblyId: string): HubAction {
-    return ngrxSignalr.createSignalRHub({
-      url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${assemblyId}`,
-      hubName: this.assembliesSagaHub.hubName,
-      automaticReconnect: true,
+    const hubName = this.assembliesSagaHub.hubName;
+    const hubUrl = `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${assemblyId}`;
+
+    let hub = ngrxSignalr.findHub({
+      hubName: hubName,
+      url: hubUrl,
     });
+
+     if(!hub){
+      return ngrxSignalr.createSignalRHub({
+        url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+        hubName: this.assembliesSagaHub.hubName,
+        automaticReconnect: true,
+      });
+    }
+    else{
+      return ngrxSignalr.signalrConnected({
+        hubName: hub.hubName,
+        url: hub.url,
+        connectionId: hub.connectionId,
+      })
+    }
   }
 }
