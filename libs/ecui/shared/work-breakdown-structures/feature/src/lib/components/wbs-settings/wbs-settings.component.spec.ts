@@ -29,8 +29,8 @@ import {
   WbsHierarchySettings,
 } from '../../wbs-model';
 import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('WbsSettingsComponent', () => {
