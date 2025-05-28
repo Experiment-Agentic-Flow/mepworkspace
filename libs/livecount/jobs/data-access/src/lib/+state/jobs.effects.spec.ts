@@ -9,7 +9,7 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { CopyJobOrchestratorService } from '../services/copy-job-orchestrator.service';
-import * as JobsActions from './jobs.actions';
+import { LivecountJobsActions } from './jobs.actions';
 import { LivecountJobsEffects } from './jobs.effects';
 
 describe('JobsEffects', () => {
@@ -49,11 +49,13 @@ describe('JobsEffects', () => {
         .mockReturnValue(of({ job: { id: '1234' } }));
 
       actions$ = hot('-a-|', {
-        a: JobsActions.copyJob({
+        a: LivecountJobsActions.copyJob({
           payload: { oldJobId: '', newJobName: '', copyDrawings: true, copyAnnotations: true },
         }),
       });
-      const expected = hot('-a-|', { a: JobsActions.copyJobSuccess({ payload: <any>{ job: { id: '1234' } } }) });
+      const expected = hot('-a-|', {
+        a: LivecountJobsActions.copyJobSuccess({ payload: <any>{ job: { id: '1234' } } }),
+      });
 
       const effects = TestBed.inject(LivecountJobsEffects);
 
@@ -73,12 +75,12 @@ describe('JobsEffects', () => {
       (copyJobOrchestratorService.copyJob as jest.Mock).mockReturnValue(response);
 
       actions$ = hot('-a-|', {
-        a: JobsActions.copyJob({
+        a: LivecountJobsActions.copyJob({
           payload: { oldJobId: '', newJobName: '', copyDrawings: true, copyAnnotations: true },
         }),
       });
 
-      const expected = hot('-a-|', { a: JobsActions.copyJobFailure({ error: 'Expected error' }) });
+      const expected = hot('-a-|', { a: LivecountJobsActions.copyJobFailure({ error: 'Expected error' }) });
 
       const effects = TestBed.inject(LivecountJobsEffects);
 

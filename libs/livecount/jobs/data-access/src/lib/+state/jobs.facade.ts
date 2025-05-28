@@ -11,7 +11,7 @@ import { LivecountJobsActions } from './jobs.actions';
 import { LivecountJobsPartialState } from './jobs.reducer';
 import * as JobsSelectors from './jobs.selectors';
 
-type JobPatch = {
+export type JobPatch = {
   name?: Estimate['name'];
   subJobs?: Estimate['subJobs'];
   measurementSystem?: Estimate['measurementSystem'];
