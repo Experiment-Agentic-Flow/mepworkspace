@@ -95,8 +95,8 @@ describe('JobsEffects', () => {
   });
 
   describe('editEstimateToastMessage$', () => {
-    it('should display a toast message when editEstimateSuccess action is dispatched with showSuccessToast set to true', () => {
-      const action = EstimateActions.editEstimateSuccess({
+    it('should display a toast message when updateSelectedEstimateSuccess action is dispatched with showSuccessToast set to true', () => {
+      const action = EstimateActions.updateSelectedEstimateSuccess({
         estimate: {
           id: 'estimate-id-1',
           name: 'name',
@@ -115,8 +115,8 @@ describe('JobsEffects', () => {
         expect(mepToastService.success).toHaveBeenCalledWith('mepEstimates.estimates.editEstimateStatus');
       });
     });
-    it('should not display a toast message when editEstimateSuccess action is dispatched with showSuccessToast set to false', () => {
-      const action = EstimateActions.editEstimateSuccess({
+    it('should not display a toast message when updateSelectedEstimateSuccess action is dispatched with showSuccessToast set to false', () => {
+      const action = EstimateActions.updateSelectedEstimateSuccess({
         estimate: {
           id: 'estimate-id-1',
           name: 'name',

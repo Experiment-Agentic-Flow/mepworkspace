@@ -28,7 +28,6 @@ export abstract class EstimatesApi {
 
   abstract clearSelectedEstimate(): void;
   abstract clearSelectedSubJob(): void;
-  abstract editEstimate(estimate: Estimate): void;
   abstract loadAllEstimatesInfo(userProjects: ProjectResponse[]): void;
   abstract selectEstimate(estimate: Estimate): void;
   abstract selectSubJob(subJob: SubJob): void;
