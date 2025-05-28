@@ -9,6 +9,7 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -26,6 +27,8 @@ export interface AssembliesState {
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
   showOrderedContent: boolean;
+  updatedAssemblyName?: string; // optional description for the assembly
+  updatedAssemblyCategory?: string; // category of the assembly, used for filtering
 }
 
 export interface AssembliesPartialState {
@@ -46,6 +49,8 @@ export const initialState: AssembliesState = {
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   showOrderedContent: false,
+  updatedAssemblyName: undefined, // optional description for the assembly
+  updatedAssemblyCategory: undefined, // category of the assembly, used for filtering
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -105,6 +110,13 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
+  on(AssembliesOrchestratorActions.startEditAssembly, (state, action) => {
+    return {
+      ...state,
+      updatedAssemblyCategory: action.assemblyCategory,
+      updatedAssemblyName: action.name,
+    };
+  }),
   on(AssembliesActions.setSelectedCategories, (state, action) => {
     return {
       ...state,

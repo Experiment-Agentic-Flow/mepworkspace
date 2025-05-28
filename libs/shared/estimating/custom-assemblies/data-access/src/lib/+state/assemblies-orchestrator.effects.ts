@@ -18,8 +18,11 @@ import { editAssemblyFailed, editAssemblyStarted, editAssemblySuccess, orchestra
 import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/custom-assemblies/tokens";
 import { AssembliesFacade } from "./assemblies.facade";
 import { AssembliesService } from "../services/assemblies.service";
-import { Assembly, ReplaceAssemblyRequest } from "@hcworkspace/shared/estimating/custom-assemblies/model";
+import { Assembly, ItemsRequest, ReplaceAssemblyRequest } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { ToastService } from "@hcworkspace/shared/legacy/utils-common";
+import { AssembliesHelper } from "./assemblies.helper";
+import { Guid } from "guid-typescript";
+import { UpdateAssemblyRequest } from "../models/update-assembly-request";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -66,13 +69,21 @@ export class AssembliesOrchestratorEffects {
   orchestrateEditAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(orchestrateEditAssembly),
-      withLatestFrom(this.assembliesFacade.selectedList$),
-      switchMap(([action, selectedList]) => {
-      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
-        description: action.assembly.description,
-        listId: selectedList.id,
-      };
-        return this.assembliesService.orchestrateEditAssembly(action.assembly.id, replaceAssemblyRequest)
+      withLatestFrom(this.assembliesFacade.selectedList$, this.assembliesFacade.assemblyItems$, 
+        this.assembliesFacade.updatedAssemblyName$, this.assembliesFacade.updatedAssemblyCategory$, this.assembliesFacade.trackingAssemblyItems$),
+      switchMap(([action, selectedList, assemblyItems, updatedAssemblyName, updatedAssemblyCategory, trackingAssemblyItems]) => {
+        let itemRequests = AssembliesHelper.computeItemRequests(assemblyItems, trackingAssemblyItems);
+
+        const updateAssemblyRequest: UpdateAssemblyRequest = {
+          description: updatedAssemblyName,
+          listId: selectedList.id,
+          assemblyCategory: updatedAssemblyCategory,
+          items: itemRequests,
+          assemblyId: action.assembly.id,
+          correlationId: Guid.create().toString(),
+        };
+
+        return this.assembliesService.orchestrateEditAssembly(action.assembly.id, updateAssemblyRequest)
           .pipe(
             map(_ => {
               return editAssemblyStarted();
