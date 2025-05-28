@@ -445,7 +445,7 @@ describe('EstimateItemCommandExecuter', () => {
 
   });
 
-  describe('costTypesAndItemsBatchUpdate', () => {
+  describe('costLibraryItemsBatchUpdate', () => {
     let itemServiceSpy: jasmine.SpyObj<CostLibraryItemService>;
     let snackbarServiceSpy: jasmine.SpyObj<SnackbarService>;    
     let translateSpy;
@@ -459,36 +459,36 @@ describe('EstimateItemCommandExecuter', () => {
       subject['snackbarService'] = snackbarServiceSpy;
     });
 
-    it('should handle successful update with both costTypesToAdd and itemsToUpdate', () => {
+    it('should handle successful update with both itemsWithCostItemsToAdd and itemsToUpdate', () => {
       // Arrange
-      const costTypesToAdd = { item1: new JsonPatch() };
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: costTypesToAdd, errorMessage: null }]), // First call for costTypesToAdd
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
         of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }])  // Second call for itemsToUpdate
       );
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(costTypesToAdd, itemsToUpdate, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
 
       // Assert
-      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(costTypesToAdd);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
         jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
-    it('should handle successful update with only costTypesToAdd', () => {
+    it('should handle successful update with only itemsWithCostItemsToAdd', () => {
       // Arrange
-      const costTypesToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: costTypesToAdd, errorMessage: null }]));
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]));
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(costTypesToAdd, null, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, true);
 
       // Assert
-      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(costTypesToAdd);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
@@ -501,7 +501,7 @@ describe('EstimateItemCommandExecuter', () => {
       itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }]));
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
 
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
@@ -513,7 +513,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle no patches to apply', () => {
       // Act
-      subject.costTypesAndItemsBatchUpdate(null, null, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(null, null, 5, 10, true);
 
       // Assert
       expect(itemServiceSpy.patchItems).not.toHaveBeenCalled();
@@ -522,21 +522,21 @@ describe('EstimateItemCommandExecuter', () => {
         jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
-    it('should handle partial failures in costTypesToAdd patch', () => {
+    it('should handle partial failures in itemsWithCostItemsToAdd patch', () => {
       // Arrange
-      const costTypesToAdd = { item1: new JsonPatch() };
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValue(
         of([
-          { chunkSize: 1, chunkIndex: 0, patches: costTypesToAdd, errorMessage: 'Error updating cost types' },
-          { chunkSize: 1, chunkIndex: 1, patches: costTypesToAdd, errorMessage: null }
+          { chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: 'Error updating cost types' },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsWithCostItemsToAdd, errorMessage: null }
         ]),
       );
       
       // Act & Assert
-      subject.costTypesAndItemsBatchUpdate(costTypesToAdd, itemsToUpdate, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
       
-      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(costTypesToAdd);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1); // Should not call for itemsToUpdate
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));
@@ -544,11 +544,11 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle partial failures in itemsToUpdate patch with cost types updated', () => {
       // Arrange
-      const costTypesToAdd = { item1: new JsonPatch() };
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
       
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: costTypesToAdd, errorMessage: null }]), // First call for costTypesToAdd
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
         of([
           { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
           { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
@@ -556,10 +556,10 @@ describe('EstimateItemCommandExecuter', () => {
       );
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(costTypesToAdd, itemsToUpdate, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
 
       // Assert
-      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(costTypesToAdd);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateSecondRequestFailure', jasmine.any(Object));
@@ -577,7 +577,7 @@ describe('EstimateItemCommandExecuter', () => {
       );
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
 
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
@@ -587,24 +587,24 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should not display snackbar when showSnackBar is false', () => {
       // Arrange
-      const costTypesToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: costTypesToAdd, errorMessage: null }]));
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]));
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(costTypesToAdd, null, 5, 10, false);
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, false);
 
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalled();
       expect(snackbarServiceSpy.show).not.toHaveBeenCalled();
     });
 
-    it('should handle observable error in costTypesToAdd patch', () => {
+    it('should handle observable error in itemsWithCostItemsToAdd patch', () => {
       // Arrange
-      const costTypesToAdd = { item1: new JsonPatch() };
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValue(throwError(() => new Error('Service error message')));
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(costTypesToAdd, null, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, true);
 
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
@@ -612,13 +612,13 @@ describe('EstimateItemCommandExecuter', () => {
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));   
     });
 
-    it('should handle observable error in itemsToUpdate patch with no costTypes', () => {
+    it('should handle observable error in itemsToUpdate patch with no costItems', () => {
       // Arrange
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValue(throwError(() => new Error('Service error message')));
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
 
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
@@ -626,17 +626,17 @@ describe('EstimateItemCommandExecuter', () => {
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));   
     });
 
-    it('should handle observable error in itemsToUpdate patch with successfull costTypes update', () => {
+    it('should handle observable error in itemsToUpdate patch with successfull costItems update', () => {
       // Arrange
-      const costTypesToAdd = { item1: new JsonPatch() };
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: costTypesToAdd, errorMessage: null }]),
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]),
         throwError(() => new Error('Service error message'))        
       );
 
       // Act
-      subject.costTypesAndItemsBatchUpdate(costTypesToAdd, itemsToUpdate, 5, 10, true);
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
 
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(2);
