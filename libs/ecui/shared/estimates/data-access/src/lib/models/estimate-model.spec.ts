@@ -52,7 +52,7 @@ describe('EstimateModel', () => {
   function testGetProps(item: AddEstimateTakeoffItem, isItem: boolean) {
     expect(item.id).toBeDefined();
     expect(item.code).toBeDefined();
-    if (isItem) expect(item.costs).toBeDefined();
+    if (isItem) expect(item.costItemsByCode).toBeDefined();
     expect(item.description).toBeDefined();
     expect(item.unit).toBeDefined();
     expect(item.workBreakDownIds).toBeDefined();
@@ -63,7 +63,7 @@ describe('EstimateModel', () => {
     item.code = item.code.toUpperCase();
     item.description = item.description.toUpperCase();
     item.workBreakDownIds = item.workBreakDownIds;
-    item.costs = item.costs;
+    item.costItemsByCode = item.costItemsByCode;
   }
 
   // TODO: Revise
@@ -238,7 +238,7 @@ describe('EstimateModel', () => {
     bli.workBreakDownIds = { CSI: "1"};
     expect((Object.keys(bli.workBreakDownIds)).length).toBe(0);
 
-    bli.costs = { Labor: new CostDto()};
-    expect((Object.keys(bli.costs)).length).toBe(0);
+    bli.costItemsByCode = { Labor: new CostDto()};
+    expect((Object.keys(bli.costItemsByCode)).length).toBe(0);
   });
 });
