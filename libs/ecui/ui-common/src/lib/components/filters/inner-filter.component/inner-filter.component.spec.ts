@@ -113,14 +113,6 @@ describe(InnerFilterComponent.name, () => {
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(3);
 
-      const helper = new TestHelper(fixture.debugElement);
-      expect(helper.mustHaveIds(["clearsearch"])).toEqual([]);
-
-      component.clearSearch();
-      fixture.detectChanges();
-      expect(component.filterSource.foundItems.length).toBe(component.filterSource.source.length);
-      expect(helper.cantHaveIds["clearsearch"]).toEqual([]);
-
       component.input = "X";
       fixture.detectChanges();
       

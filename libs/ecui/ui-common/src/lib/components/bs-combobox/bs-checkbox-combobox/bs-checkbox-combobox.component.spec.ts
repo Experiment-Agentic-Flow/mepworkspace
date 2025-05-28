@@ -33,7 +33,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const buttonId = component.id;//`${component.id}Button`;
     // Must have these
-    expect(helper.mustHaveIds([buttonId, `${component.id}Sel`, `${component.id}List`]);
+    expect(helper.mustHaveIds([buttonId, `${component.id}Sel`, `${component.id}List`])).toEqual([]);
 
     // And not these
     expect(helper.cantHaveIds([`${component.id}Ok`, `${component.id}Cancel`])).toEqual([]);
