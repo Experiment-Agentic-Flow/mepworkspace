@@ -2,11 +2,11 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
-import { distinctUntilChanged, filter, Observable, pairwise } from 'rxjs';
+import { filter, Observable, pairwise } from 'rxjs';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import {OverrideButtonsComponent} from "@hcworkspace/electricaldomain/common/components/override-buttons";
+import { OverrideButtonsComponent } from "@hcworkspace/electricaldomain/common/components/override-buttons";
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -48,14 +48,12 @@ export class CableTemperatureUi implements OnInit {
 
     cableFacade.fetchedDefaultTemperature$.pipe(
       pairwise(),
-      filter(([prev, _]) => prev !== undefined && prev !== null),
-      distinctUntilChanged(([prev], [curr]) => prev === curr),
-      takeUntilDestroyed()).subscribe(([_, defaultTemperature]) => {
-        if (defaultTemperature !== undefined && defaultTemperature !== null) {
-          cableFacade.tempUpdated(defaultTemperature);
-        }
-      }); 
-  }
+      filter(([prev, curr]) => prev !== curr && prev !== undefined && prev !== null && curr !== undefined && curr !== null),
+      takeUntilDestroyed()
+    ).subscribe(([_, defaultTemperature]) => {
+        cableFacade.tempUpdated(Number(defaultTemperature));
+    }); 
+  } 
 
   ngOnInit() {
       const temperatureWithOptions = this.cableFacade.temperatureWithOptionsSignal();
