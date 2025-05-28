@@ -137,7 +137,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.rectangularWorkspace.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.rectangleWorkspace');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.rectangleWorkspace');
         done();
       });
     });
@@ -255,7 +255,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.polygonWorkspace.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.polygonWorkspace');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.polygonWorkspace');
         done();
       });
     });
@@ -372,7 +372,9 @@ describe('ToolbarButtonsConfig', () => {
   describe('areaTakeoff', () => {
     it('should have correct tooltip text', async () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.areaTakeoff.tooltipText$)).toEqual('takeoff.footer.area');
+      expect(await firstValueFrom(config.areaTakeoff.tooltipText$)).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.area'
+      );
     });
 
     it('should have correct icon', async () => {
@@ -471,7 +473,9 @@ describe('ToolbarButtonsConfig', () => {
   describe('lengthTakeoff', () => {
     it('should have correct tooltip text', async () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.lengthTakeoff.tooltipText$)).toEqual('takeoff.footer.length');
+      expect(await firstValueFrom(config.lengthTakeoff.tooltipText$)).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.length'
+      );
     });
 
     it('should have correct icon', async () => {
@@ -578,14 +582,16 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       expect(await firstValueFrom(config.lengthTakeoff.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.length.key);
-      expect(config.lengthTakeoff.keyboardShortcut.description).toEqual('takeoff.footer.length');
+      expect(config.lengthTakeoff.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.length');
     });
   });
 
   describe('manualCountTakeoff', () => {
     it('should have correct tooltip text', async () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.manualCountTakeoff.tooltipText$)).toEqual('takeoff.footer.count');
+      expect(await firstValueFrom(config.manualCountTakeoff.tooltipText$)).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.count'
+      );
     });
 
     it('should have correct icon', async () => {
@@ -694,14 +700,18 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.manualCountTakeoff.keyboardShortcut.combo$)).toEqual(
         keyboardShortcuts.count.key
       );
-      expect(config.manualCountTakeoff.keyboardShortcut.description).toEqual('takeoff.footer.count');
+      expect(config.manualCountTakeoff.keyboardShortcut.description).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.count'
+      );
     });
   });
 
   describe('autoCount', () => {
     it('should have correct tooltip text', async () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.autoCount.tooltipText$)).toEqual('takeoff.footer.autoCount');
+      expect(await firstValueFrom(config.autoCount.tooltipText$)).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.autoCount'
+      );
     });
 
     it('should have correct icon', async () => {
@@ -795,7 +805,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.polygon.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.polygon');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.polygon');
         done();
       });
     });
@@ -917,7 +927,7 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       expect(await firstValueFrom(config.polygon.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.polygon.key);
-      expect(config.polygon.keyboardShortcut.description).toEqual('takeoff.footer.polygon');
+      expect(config.polygon.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.polygon');
     });
   });
 
@@ -925,7 +935,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.rectangle.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.rectangle');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.rectangle');
         done();
       });
     });
@@ -1043,7 +1053,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.circle.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.circle');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.circle');
         done();
       });
     });
@@ -1161,7 +1171,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.note.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.note');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.note');
         done();
       });
     });
@@ -1279,7 +1289,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.arrow.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.arrow');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.arrow');
         done();
       });
     });
@@ -1397,7 +1407,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.lineHighlighter.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.lineHighlighter');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.lineHighlighter');
         done();
       });
     });
@@ -1521,7 +1531,9 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.lineHighlighter.keyboardShortcut.combo$)).toEqual(
         keyboardShortcuts.lineHighlighter.key
       );
-      expect(config.lineHighlighter.keyboardShortcut.description).toEqual('takeoff.footer.lineHighlighter');
+      expect(config.lineHighlighter.keyboardShortcut.description).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.lineHighlighter'
+      );
     });
   });
 
@@ -1529,7 +1541,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.freehandHighlighter.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.freeHandHighlighter');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.freeHandHighlighter');
         done();
       });
     });
@@ -1653,7 +1665,9 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.freehandHighlighter.keyboardShortcut.combo$)).toEqual(
         keyboardShortcuts.freehandHighlighter.key
       );
-      expect(config.freehandHighlighter.keyboardShortcut.description).toEqual('takeoff.footer.freeHandHighlighter');
+      expect(config.freehandHighlighter.keyboardShortcut.description).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.freeHandHighlighter'
+      );
     });
   });
 
@@ -1661,7 +1675,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.pen.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.pen');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.pen');
         done();
       });
     });
@@ -1779,7 +1793,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.dimension.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.dimension');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.dimension');
         done();
       });
     });
@@ -1933,7 +1947,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.linkedView.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('takeoff.footer.linkedView');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.takeoff.linkedView');
         done();
       });
     });
@@ -2053,7 +2067,7 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.image.tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('canvas.addImage');
+        expect(tooltip).toEqual('sharedGraphicalTakeoffFeature.canvas.addImage');
         done();
       });
     });
@@ -2232,8 +2246,8 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { active: true, tooltip: 'canvas.legend.hide' },
-      { active: false, tooltip: 'canvas.legend.show' },
+      { active: true, tooltip: 'sharedGraphicalTakeoffFeature.canvas.legend.hide' },
+      { active: false, tooltip: 'sharedGraphicalTakeoffFeature.canvas.legend.show' },
     ].forEach((legend) => {
       it('should have the correct tooltip', async () => {
         sharedGraphicalTakeoffFacade.loadedDrawing$ = of({ legend: { active: legend.active } } as Drawing);
@@ -2335,8 +2349,8 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { areAnnotationsHidden: true, tooltip: 'takeoff.footer.showAnnotations' },
-      { areAnnotationsHidden: false, tooltip: 'takeoff.footer.hideAnnotations' },
+      { areAnnotationsHidden: true, tooltip: 'sharedGraphicalTakeoffFeature.takeoff.showAnnotations' },
+      { areAnnotationsHidden: false, tooltip: 'sharedGraphicalTakeoffFeature.takeoff.hideAnnotations' },
     ].forEach((toggleAnnotations) => {
       it('should have the correct tooltip', async () => {
         sharedGraphicalTakeoffFacade.areAnnotationsHidden$ = of(toggleAnnotations.areAnnotationsHidden);
@@ -2561,8 +2575,8 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { enabled: true, tooltip: 'takeoff.footer.deactivateCrosshair' },
-      { enabled: false, tooltip: 'takeoff.footer.activateCrosshair' },
+      { enabled: true, tooltip: 'sharedGraphicalTakeoffFeature.takeoff.deactivateCrosshair' },
+      { enabled: false, tooltip: 'sharedGraphicalTakeoffFeature.takeoff.activateCrosshair' },
     ].forEach((crosshair) => {
       it('should have the correct tooltip', async () => {
         const canvasSettings: CanvasSettings = { crossHairEnabled: crosshair.enabled } as CanvasSettings;
@@ -2598,7 +2612,9 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       expect(await firstValueFrom(config.crosshair.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.crosshairs.key);
-      expect(config.crosshair.keyboardShortcut.description).toEqual('takeoff.footer.activateCrosshair');
+      expect(config.crosshair.keyboardShortcut.description).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.activateCrosshair'
+      );
     });
   });
   describe('polar', () => {
@@ -2686,8 +2702,8 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { enabled: true, tooltip: 'takeoff.footer.deactivatePolarMode' },
-      { enabled: false, tooltip: 'takeoff.footer.activatePolarMode' },
+      { enabled: true, tooltip: 'sharedGraphicalTakeoffFeature.takeoff.deactivatePolarMode' },
+      { enabled: false, tooltip: 'sharedGraphicalTakeoffFeature.takeoff.activatePolarMode' },
     ].forEach((polarMode) => {
       it('should have the correct tooltip', async () => {
         const canvasSettings: CanvasSettings = { polarModeEnabled: polarMode.enabled } as CanvasSettings;
@@ -2787,7 +2803,9 @@ describe('ToolbarButtonsConfig', () => {
     it('should have the correct tooltip', async () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
-      expect(await firstValueFrom(config.downloadActiveDrawing.tooltipText$)).toBe('canvas.downloadActiveDrawing');
+      expect(await firstValueFrom(config.downloadActiveDrawing.tooltipText$)).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.downloadActiveDrawing'
+      );
     });
 
     it('should have correct icon', async () => {
@@ -2890,7 +2908,9 @@ describe('ToolbarButtonsConfig', () => {
     it('should have the correct tooltip', async () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
-      expect(await firstValueFrom(config.measurementSummary.tooltipText$)).toBe('canvas.measurementSummary');
+      expect(await firstValueFrom(config.measurementSummary.tooltipText$)).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.measurementSummary'
+      );
     });
 
     it('should have correct icon', async () => {

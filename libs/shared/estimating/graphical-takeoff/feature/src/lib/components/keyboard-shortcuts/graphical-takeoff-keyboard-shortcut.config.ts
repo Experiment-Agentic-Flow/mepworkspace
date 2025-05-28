@@ -20,7 +20,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.copy();
     },
     combo$: this.combos$.pipe(map((combos) => combos.copy.key)),
-    description: this.translocoService.translate('takeoff.footer.copy'),
+    description: this.translocoService.translate(this.translatePath('copy')),
   };
 
   readonly paste: KeyboardShortcutData = {
@@ -28,7 +28,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.paste();
     },
     combo$: this.combos$.pipe(map((combos) => combos.paste.key)),
-    description: this.translocoService.translate('takeoff.footer.paste'),
+    description: this.translocoService.translate(this.translatePath('paste')),
   };
 
   readonly undo: KeyboardShortcutData = {
@@ -36,7 +36,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.undoInRun();
     },
     combo$: this.combos$.pipe(map((combos) => combos.undo.key)),
-    description: this.translocoService.translate('takeoff.footer.undo'),
+    description: this.translocoService.translate(this.translatePath('undo')),
   };
 
   readonly previousDrawing: KeyboardShortcutData = {
@@ -44,7 +44,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.drawingsApi.selectPreviousDrawing();
     },
     combo$: this.combos$.pipe(map((combos) => combos.previousDrawing.key)),
-    description: this.translocoService.translate('takeoff.footer.previousDrawing'),
+    description: this.translocoService.translate(this.translatePath('previousDrawing')),
   };
 
   readonly nextDrawing: KeyboardShortcutData = {
@@ -52,7 +52,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.drawingsApi.selectNextDrawing();
     },
     combo$: this.combos$.pipe(map((combos) => combos.nextDrawing.key)),
-    description: this.translocoService.translate('takeoff.footer.nextDrawing'),
+    description: this.translocoService.translate(this.translatePath('nextDrawing')),
   };
 
   readonly previouslySelectedDrawing: KeyboardShortcutData = {
@@ -60,7 +60,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.drawingsApi.selectPreviouslySelectedDrawing();
     },
     combo$: this.combos$.pipe(map((combos) => combos.previouslySelectedDrawing.key)),
-    description: this.translocoService.translate('takeoff.footer.previouslySelectedDrawing'),
+    description: this.translocoService.translate(this.translatePath('previouslySelectedDrawing')),
   };
 
   readonly nextSelectedDrawing: KeyboardShortcutData = {
@@ -68,7 +68,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.drawingsApi.selectNextSelectedDrawing();
     },
     combo$: this.combos$.pipe(map((combos) => combos.nextSelectedDrawing.key)),
-    description: this.translocoService.translate('takeoff.footer.nextSelectedDrawing'),
+    description: this.translocoService.translate(this.translatePath('nextSelectedDrawing')),
   };
 
   readonly openLayerSelector: KeyboardShortcutData = {
@@ -76,7 +76,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.openLayerSelector();
     },
     combo$: this.combos$.pipe(map((combos) => combos.setActiveLayer.key)),
-    description: this.translocoService.translate('takeoff.footer.setActiveLayer'),
+    description: this.translocoService.translate(this.translatePath('setActiveLayer')),
   };
 
   readonly openStyleSelector: KeyboardShortcutData = {
@@ -84,7 +84,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.openStyleSelector();
     },
     combo$: this.combos$.pipe(map((combos) => combos.setActiveStyle.key)),
-    description: this.translocoService.translate('takeoff.footer.setActiveStyle'),
+    description: this.translocoService.translate(this.translatePath('setActiveStyle')),
   };
 
   readonly autoCountSearch: KeyboardShortcutData = {
@@ -92,7 +92,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.autocountApi.drawPrimarySearch();
     },
     combo$: this.combos$.pipe(map((combos) => combos.search.key)),
-    description: this.translocoService.translate('takeoff.footer.autoCountSearch'),
+    description: this.translocoService.translate(this.translatePath('autoCountSearch')),
   };
 
   readonly addToRun: KeyboardShortcutData = {
@@ -100,7 +100,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
     },
     combo$: this.combos$.pipe(map((combos) => combos.addToRun.key)),
-    description: this.translocoService.translate('takeoff.footer.addToRun'),
+    description: this.translocoService.translate(this.translatePath('addToRun')),
   };
 
   readonly uncount: KeyboardShortcutData = {
@@ -113,7 +113,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       }
     },
     combo$: this.combos$.pipe(map((combos) => combos.uncount.key)),
-    description: this.translocoService.translate('takeoff.footer.uncount'),
+    description: this.translocoService.translate(this.translatePath('uncount')),
   };
 
   readonly disconnect: KeyboardShortcutData = {
@@ -126,7 +126,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       }
     },
     combo$: this.combos$.pipe(map((combos) => combos.disconnect.key)),
-    description: this.translocoService.translate('takeoff.footer.disconnect'),
+    description: this.translocoService.translate(this.translatePath('disconnect')),
   };
 
   readonly togglePolarOverride: KeyboardShortcutData = {
@@ -134,7 +134,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.togglePolarOverride();
     },
     combo$: this.combos$.pipe(map((combos) => combos.polar.key)),
-    description: this.translocoService.translate('takeoff.footer.activatePolarMode'),
+    description: this.translocoService.translate(this.translatePath('activatePolarMode')),
   };
 
   readonly cancelRun: KeyboardShortcutData = {
@@ -142,7 +142,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.cancelRun(false);
     },
     combo$: this.combos$.pipe(map((combos) => combos.cancelRun.key)),
-    description: this.translocoService.translate('canvas.cancelRun'),
+    description: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.cancelRun'),
   };
 
   readonly toggleAddersAndElevations: KeyboardShortcutData = {
@@ -150,7 +150,9 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations();
     },
     combo$: this.combos$.pipe(map((combos) => combos.toggleAddersAndElevations.key)),
-    description: this.translocoService.translate('canvas.keyboardShortcut.toggleAddersAndElevations'),
+    description: this.translocoService.translate(
+      'sharedGraphicalTakeoffFeature.canvas.keyboardShortcut.toggleAddersAndElevations'
+    ),
   };
 
   readonly manualRenameDrawing: KeyboardShortcutData = {
@@ -158,7 +160,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.drawingsApi.setRenameDrawingContext('manual');
     },
     combo$: this.combos$.pipe(map((combos) => combos.renameDrawing.key)),
-    description: this.translocoService.translate('canvas.renameDrawing'),
+    description: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.renameDrawing'),
   };
 
   constructor(
@@ -180,5 +182,9 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       ),
       description: keyboardShortcuts.map((shortcut) => shortcut.description).join(' + '),
     };
+  }
+
+  private translatePath(translationName: string) {
+    return `sharedGraphicalTakeoffFeature.takeoff.${translationName}`;
   }
 }
