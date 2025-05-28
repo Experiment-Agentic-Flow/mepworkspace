@@ -12,7 +12,7 @@ import {
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LivecountDiscriminatorIndustry } from '@hcworkspace/livecount/models/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -29,7 +29,7 @@ import { EstimationStatusTypes } from '../../containers/jobs/configuration/proje
   selector: 'mep-manage-job',
   templateUrl: './manage-job.component.html',
   styleUrls: ['./manage-job.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageJobComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
@@ -50,8 +50,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }>;
 
   isSubmitted = false;
-  availableIndustries: { type: DiscriminatorIndustry; name: string }[] = [];
-  currentIndustry: { type: DiscriminatorIndustry; name: string };
+  availableIndustries: { type: Industry; name: string }[] = [];
+  currentIndustry: { type: Industry; name: string };
   selectedProject: ProjectResponse;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
@@ -85,9 +85,9 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
     };
-    this.statusOptions = Object.values(EstimationStatusTypes).map(statusType => ({
+    this.statusOptions = Object.values(EstimationStatusTypes).map((statusType) => ({
       id: statusType,
-      name: this.translocoService.translate(`mepEstimates.status.${statusType.toLowerCase()}`)
+      name: this.translocoService.translate(`mepEstimates.status.${statusType.toLowerCase()}`),
     }));
   }
 

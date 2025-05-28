@@ -1,7 +1,3 @@
-import { DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
-export const HcuiDiscriminatorIndustry = [
-    DiscriminatorIndustry.Mechanical,
-    DiscriminatorIndustry.Electrical,
-    DiscriminatorIndustry.HVAC,
-];
+export const HcuiDiscriminatorIndustry = [Industry.Mechanical, Industry.Electrical, Industry.HVAC];
