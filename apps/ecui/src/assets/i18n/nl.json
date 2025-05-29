@@ -64,6 +64,7 @@
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
+    "termsOfService": "nl - Terms of Service",
     "collapseNav": "Het deelvenster Navigatie samenvouwen",
     "expandNav": "Het deelvenster Navigatie uitvouwen",
     "alertMessage": "nl - The Parent Tab has been closed or refreshed. Please close and reopen from estimate to use drawings again!"
