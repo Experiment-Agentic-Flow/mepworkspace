@@ -14,7 +14,7 @@ import { ScalesService } from '../../services/scales.service';
   selector: 'mep-create-workspace-popup',
   templateUrl: './create-workspace-popup.component.html',
   styleUrls: ['./create-workspace-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CreateWorkspacePopupComponent implements OnInit {
   @ViewChild('createWorkspaceNameInput') createWorkspaceNameInput: ElementRef;
@@ -26,7 +26,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
         ...scales,
         {
           id: SCALE_TO_BE_CALIBRATED_ID,
-          name: this.translocoService.translate('canvas.calibratedScaleName'),
+          name: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.calibratedScaleName'),
         } as Scale,
       ])
     )

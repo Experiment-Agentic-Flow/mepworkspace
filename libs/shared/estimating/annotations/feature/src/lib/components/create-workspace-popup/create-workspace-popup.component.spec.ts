@@ -110,7 +110,7 @@ describe('CreateWorkspacePopupComponent', () => {
         expect(component.scalesData()).toEqual([
           scale1,
           scale2,
-          { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
+          { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedGraphicalTakeoffFeature.canvas.calibratedScaleName' },
         ]);
       });
 
@@ -133,7 +133,7 @@ describe('CreateWorkspacePopupComponent', () => {
   it('should include all state scales + calibrated scale', () => {
     expect(createComponent().scalesData()).toEqual(<Scale[]>[
       { id: 'test' },
-      { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
+      { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedGraphicalTakeoffFeature.canvas.calibratedScaleName' },
     ]);
   });
 
