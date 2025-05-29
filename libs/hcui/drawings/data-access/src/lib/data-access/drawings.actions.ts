@@ -3,5 +3,5 @@ import { createAction, props } from '@ngrx/store';
 
 export const handleScaleChangeRequested  = createAction(
     "[HcuiAppDrawings] Scale Change Requested",
-    props<{ newScale: Scale; drawingId: string; scaleMultiplier: number }>()
+    props<{ newScale: Scale; drawingId: string; estimateId: string; scaleMultiplier: number }>()
 );

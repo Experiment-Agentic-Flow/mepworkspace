@@ -7,7 +7,7 @@ import {
   Cost as CostItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsHierarchy, WbsItem, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { ItemRow, GrandCostItem, Item, WbsType } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { ItemRow, GrandCostItem, Item, WbsType, ItemRowContainerComponent } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { CostCenter, CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -19,6 +19,7 @@ import {
   DropdownItem,
   EmptyStateData,
   SearchState,
+  KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
 import {
   LocalizationManager,
@@ -41,7 +42,7 @@ import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structu
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 export class Expanded {
-  itemRow: ItemRow = null;
+  itemRow: ItemRow = undefined;
   //scrollY: number = 0;
   lastTabIndex: number = 0;
 
@@ -126,7 +127,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.setSelectedWbsItemById(this.selectedWbsItemId);
   }
   
-  @Input() highlightRow: Item;
   @Input("scrollTo") set setScrollTo(index: number) {
     if (index) {
       this.scrollTo(index);
@@ -144,8 +144,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     trackableChangeUpdate: TrackableChangeUpdate;
   }>();
   @Output() itemDeleted = new EventEmitter<Item>();
-  @Output() itemExpandCollapseChanged = new EventEmitter<Expanded>();
+  @Output() itemClicked = new EventEmitter<Expanded>();
+  @Output() itemEditingDone = new EventEmitter<{ itemRow: ItemRow; lastTabIndex: number }>();
   @ViewChild(CdkVirtualScrollViewport) viewPort: CdkVirtualScrollViewport;
+  @ViewChild("itemRowContainer") itemRowContainer: ItemRowContainerComponent;
+
   
   public currentCostCentersSelected: CostCenter[] = [];
   public itemRows: ItemRow[] = [];
@@ -167,7 +170,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   showingSearchResults = false;
   showingWbsItemResults = false;
 
-  itemsLoaded = false;
+  showSpinner = false;
   imageLoaded: boolean;
   public isLoading = true;
   public columnHeadersLogic: SortingColumnHeadersLogic<ItemRow>;
@@ -205,6 +208,15 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     menuItem.key = MoreKeys.Delete;
     this.menuItems.push(menuItem);    
   }
+
+  static generateElementId(itemRow: {id: string}): string {
+    let id = "";
+    if (itemRow) {
+      id = itemRow.id;
+    }
+
+    return "item-row:" + id;
+  }  
 
   ngOnDestroy() {
     if (this.translationLanguageChanged)
@@ -581,9 +593,17 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  public itemRowClicked(itemRow: ItemRow) {
+  public onItemRowClicked(itemRow: ItemRow) {
+    const id = ItemsContainerComponent.generateElementId(itemRow);     
+    const element = document.getElementById(id);
+    if (element)
+      element.focus();
+
+    this.itemRows.forEach((ir) => ir.focused = false);
+    itemRow.focused = true;
+
     this.expanded.itemRow = itemRow;
-    this.itemExpandCollapseChanged.emit(this.expanded);
+    this.itemClicked.emit(this.expanded);
   }
 
   public costTypesText (itemRow: ItemRow): string {
@@ -674,11 +694,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  public onItemExpandedOrCollapsed(changed: { itemRow: ItemRow; isExpanded: boolean }) {
-    if ( ! changed.isExpanded)
-      this.expanded.itemRow = undefined;
+  public onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number;  }) {
 
-    this.itemExpandCollapseChanged.emit(this.expanded);
+    this.expanded.itemRow = undefined;
+    this.itemEditingDone.emit(done);
 
     this.imageLoaded = false;
   }
@@ -1099,7 +1118,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   setLoaderValue(value: { showLoader: boolean; isImageUploaded: boolean }) {
-    this.itemsLoaded = value.showLoader;
     if (value.isImageUploaded) {
       this.showSnackbar(
         this.translation.translate('itemsContainer.snackbar.imageUpoaded'),
@@ -1109,6 +1127,15 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       );
     }
   }
+
+  itemSetFocus(itemRow: ItemRow) {
+    itemRow.focused = true;
+  }
+
+  itemRemoveFocus(itemRow: ItemRow) {
+    itemRow.focused = false;
+  }
+
 }
 
 // this class helps build arrays of costtype icons (icon name strings, actually) in

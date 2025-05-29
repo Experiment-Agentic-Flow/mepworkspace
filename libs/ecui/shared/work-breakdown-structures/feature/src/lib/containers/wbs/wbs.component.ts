@@ -1,10 +1,9 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, Injectable } from '@angular/core';
 import {
-  EditingWbsRow,
-  WbsSettingsVM,
   WbsTypeClients,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { EditingWbsRow, WbsHierarchySettings } from '../../wbs-model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -48,7 +47,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   allWbsRows: EditingWbsRow[] = [];
   allDisplayedWbsRows: EditingWbsRow[] = []; // when we have filtered the view
   isSidePanel: false;
-  wbsSettings = new WbsSettingsVM();
+  wbsSettings = new WbsHierarchySettings();
   busy = false;
   public wbsItemsLoading = false;
   public keyQuantityTypesLoading = false;
