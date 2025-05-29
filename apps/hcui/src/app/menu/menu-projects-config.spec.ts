@@ -4,7 +4,7 @@ import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { Menu } from '@hcworkspace/shared/application/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -31,6 +31,15 @@ describe('MenuProjectsConfig', () => {
     },
     allEstimates() {
       return { id: 'menuAllEstimates' } as Menu;
+    },
+    contacts() {
+      return <any>{ id: 'menuContacts' };
+    },
+    settings() {
+      return <any>{ id: 'menuSettings' };
+    },
+    myDistributors() {
+      return { id: 'menuMyDistributors' } as Menu;
     },
   };
 
@@ -86,7 +95,7 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-    expect(emissions[0].menuBottom.length).toEqual(3);
+
   });
 
   ['123456', undefined, null, ''].forEach((projectId) => {
@@ -104,7 +113,6 @@ describe('MenuProjectsConfig', () => {
 
         expect(emissions[0].menuTop.length).toEqual(5);
         expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-        expect(emissions[0].menuBottom.length).toEqual(3);
       }
     );
   });
@@ -159,6 +167,23 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(5);
     expect(emissions[0].menuTop[3].link).toEqual('/123456/estimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-    expect(emissions[0].menuBottom.length).toEqual(3);
   });
+
+  it('should set the four menuBottomItems correctly', () => {
+      const subject = TestBed.inject(MenuProjectsConfig);
+
+      const emissions: MenuOptions[] = [];
+      subject.menuOptions$.subscribe((opt: MenuOptions) => {
+        emissions.push(opt);
+      });
+
+      expect(emissions.length).toBeGreaterThan(0);
+
+      expect(emissions[0].menuBottom.length).toEqual(4);
+      expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
+      expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
+      expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
+      expect(emissions[0].menuBottom[3].id).toEqual('menuSettings');
+  });
+
 });

@@ -111,5 +111,9 @@
     "strokeWidthRequired": "Une largeur de trait est requise",
     "strokeWidthValidation": "La largeur de trait doit être comprise entre 1 et 50"
   },
+  "keyboardOptions": {
+    "holdKeys": "Maintenir les touches",
+    "pressKeys": "Appuyez sur les touches"
+  },
   "takeoff": "Métré 2D"
 }

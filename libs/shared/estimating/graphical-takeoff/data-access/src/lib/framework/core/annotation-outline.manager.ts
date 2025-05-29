@@ -1,11 +1,11 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { fabric } from 'fabric';
 import { AnnotationOutline } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import AnnotationOutlineBuilder from './annotation-outline.builder';
 
 @Injectable({
@@ -19,10 +19,10 @@ export default class AnnotationOutlineManager implements OnDestroy {
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationOutlineBuilder: AnnotationOutlineBuilder,
-    stateService: StateService
+    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi
   ) {
-    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
-      this.showOutline = setting.showOutline;
+    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
+      this.showOutline = settings.showOutline;
     });
   }
 

@@ -48,6 +48,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isAnnotationLinkClicked = false;
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
+  isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
   transactionId: string = Guid.create().toString();
 
@@ -123,6 +124,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onMultipleDuplicateItemsPopUpVisible(isVisible: boolean) {
     this.isMultipleDuplicateItemsPopUpVisible = isVisible;
+  }
+
+  onChangeWorkBreakdownsPopUpVisible(isVisible: boolean) {
+    this.isChangeWorkBreakdownsPopUpVisible = isVisible;
   }
 
   onAuditTrailGridEditRowClicked(item: EstimateLineItem) {
