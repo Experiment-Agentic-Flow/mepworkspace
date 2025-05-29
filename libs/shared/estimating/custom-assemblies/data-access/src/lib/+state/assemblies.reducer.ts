@@ -113,7 +113,7 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AssembliesOrchestratorActions.startEditAssembly, (state, action) => {
+  on(AssembliesOrchestratorActions.startUpdateAssembly, (state, action) => {
     return {
       ...state,
       updatedAssemblyCategory: action.assemblyCategory,

@@ -73,8 +73,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems, assemblyType, assemblyCategory }));
   }
 
-  editAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string, assemblyType: AssemblyType) {
-    this.store.dispatch(AssembliesOrchestratorActions.startEditAssembly({ name, assemblyItems, assemblyCategory, assemblyType }));
+  updateAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string, assemblyType: AssemblyType) {
+    this.store.dispatch(AssembliesOrchestratorActions.startUpdateAssembly({ name, assemblyItems, assemblyCategory, assemblyType }));
   }
 
   saveNewAssembly(name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[], assemblyType: AssemblyType) {
