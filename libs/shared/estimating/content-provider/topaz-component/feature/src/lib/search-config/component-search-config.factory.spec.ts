@@ -15,8 +15,12 @@ import { ResultFilterFactory } from './result-filters/results-filter.factory';
 import { SourceFilterFactory } from './source-filters/source-filter.factory';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { signal } from '@angular/core';
 
 describe('ComponentSearchConfigFactory', () => {
+  let authenticateApi: AuthenticateApi;
+
   beforeEach(() => {
     jest.clearAllMocks();
     const scopes = [];
@@ -32,6 +36,12 @@ describe('ComponentSearchConfigFactory', () => {
     });
 
     const regionService = MockService(RegionService);
+
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal(null);
+      },
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -51,6 +61,7 @@ describe('ComponentSearchConfigFactory', () => {
         { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactory },
         { provide: RegionService, useFactory: () => regionService },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
       ],
     });
   });

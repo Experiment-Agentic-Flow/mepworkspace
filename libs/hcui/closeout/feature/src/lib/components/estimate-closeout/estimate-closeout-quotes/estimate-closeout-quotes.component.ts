@@ -1,8 +1,9 @@
-import { Component, OnInit, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
-import { MEPGridComponent, MEPGridHelperService, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
-import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
+import { CloseoutQuote } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -11,23 +12,18 @@ import { TranslocoService } from '@ngneat/transloco';
   standalone: false,
 })
 export class EstimateCloseoutQuotesComponent implements OnInit {
-  @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
   constructor(
     private gridConfig: EstimateCloseoutQuotesGridConfig,
-    private viewContainerRef: ViewContainerRef,
-    private translocoService: TranslocoService,
-    private mepGridHelperService: MEPGridHelperService
+    private translocoService: TranslocoService
   ) {
     this.gridOptions = this.gridConfig.options;
-   
   }
 
   ngOnInit() {
     this.configureGridOptions();
-    window.onresize = () => this.mepGridHelperService.replaceNoDataElement(this.mepGrid?.dxGrid?.instance, this.viewContainerRef, this.noDataTextTemplate);
   }
 
   private configureGridOptions() {
@@ -48,13 +44,31 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
         ...defaultCreateToolbarItem,
         id: 'createQuote',
         text: this.translocoService.translate('closeoutFeature.quotesGrid.addQuote'),
+        itemClicked: () => this.mepGrid.dxGrid.instance.addRow(),
       },
     ];
 
-    this.gridOptions.onContentReady = (event) => this.onContentReady(event);
-  }
+    this.gridOptions.noDataInfoGraphic = {
+      imageSrc: '',
+      title: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderTitle`),
+      message: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`, {
+      }),
+      showOnlyOnInitialLoad: false,
+    };
 
-  onContentReady(event: any) {
-    this.mepGridHelperService.replaceNoDataElement(this.mepGrid?.dxGrid?.instance, this.viewContainerRef, this.noDataTextTemplate);
+    this.gridOptions.onInitNewRow = (e) => {
+      e.data = {
+        description: '',
+        supplier: '',
+        cost: null,
+        costAdjPercent: null,
+        costAdjAmount: null,
+        netCost: null,
+        tax: null,
+        overhead: null,
+        markup: null,
+        total: null
+      } as CloseoutQuote;
+    };
   }
 }

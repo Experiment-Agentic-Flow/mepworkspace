@@ -313,7 +313,6 @@
     "amp": "Gestion des comptes",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
-    "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "manageAccount": "Gérer mon compte",
     "setMcaaToken": "Ajouter le token MCAA",
@@ -639,7 +638,7 @@
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblages d'estimation",
     "CustomLibrary": "Bibliothèque personnalisée",
-    "Typical": "Typique"
+    "Typical": "Typiques"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -881,7 +880,7 @@
     "failedDeleteContact": "Échec de la suppression du contact",
     "failedSaveContact": "Échec de l'enregistrement du contact",
     "failedLoadContacts": "Échec du chargement des contacts",
-    "lastNameRequired": "Le nom de famille est requis",
+    "companyRequired": "Le nom de l'entreprise est requis",
     "emailIsInvalid": "L'e-mail est invalide",
     "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
     "emailAddressRequired": "Veuillez ajouter tout d'abord un contact",
@@ -1329,6 +1328,7 @@
     "assemblyLibrary": "Bibliothèque des assemblages",
     "favoriteLists": "Listes préférées",
     "myDistributors": "Mes Fournisseurs",
+    "settings": "Paramètres",
     "contacts": "Contacts",
     "attachments": "Gestionnaire de documents",
     "projects": "Projets",

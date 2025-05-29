@@ -189,7 +189,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       visible: this.enableColumnFilter,
     };
             
-    this.gridOptions.stateStoring = { enabled: false };
+    if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false }; 
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.dataSource = this.gridDataSource;
     this.gridOptions.loadPanel = { enabled: false };
