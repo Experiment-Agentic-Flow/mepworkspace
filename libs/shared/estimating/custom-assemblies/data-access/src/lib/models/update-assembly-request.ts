@@ -7,4 +7,5 @@ export interface UpdateAssemblyRequest {
   items?: ItemRequest[];
   correlationId?: string;
   assemblyId: string;
+  assemblyType?: string; // Optional, can be used to specify the type of assembly
 }
