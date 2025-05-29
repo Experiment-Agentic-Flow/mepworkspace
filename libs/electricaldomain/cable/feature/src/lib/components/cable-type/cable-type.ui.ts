@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@ngneat/transloco';
+import Fuse from 'fuse.js';
 
 defineCustomElements();
 @Component({
@@ -21,6 +22,7 @@ export class CableTypeUi {
 
   cableTypeId$: Observable<number | undefined>;
   cableTypeIdOpts$ : Observable<CableTypeOptions | undefined>;
+  searchText: string = '';
 
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
@@ -87,5 +89,30 @@ export class CableTypeUi {
     this.cableFacade.typeIdChanged(event.value);
   }
 
-  
+  filterOptionsPlain(options: any[], search: string): any[] {
+    if (!search) return options;
+    const searchLowerCase = search.toLowerCase();
+    console.log("%cFiltering options with search text: %s", "background:pink; color:black; padding:2px 4px; border-radius:2px;", searchLowerCase);
+    console.log("Available options: ", options);
+    return options.filter(opt =>
+      (opt.description && opt.description.toLowerCase().includes(searchLowerCase)) ||
+      (opt.material && opt.material.toLowerCase().includes(searchLowerCase)) ||
+      (opt.codes && this.addAndFormatCodesText(opt.codes).toLowerCase().includes(searchLowerCase))
+    );
+  }
+
+  filterOptions(options: any[], search: string): any[] {
+    if (!search) return options;
+    const fuse = new Fuse(options, {
+      keys: ['description', 'material', 'codes'],
+      threshold: 0.4 // Adjust for sensitivity (lower = stricter)
+    });
+    return fuse.search(search).map(result => result.item);
+  }
+
+  onSelectOpened(opened: boolean) {
+    if (!opened) {
+      this.searchText = '';
+    }
+  }
 }
