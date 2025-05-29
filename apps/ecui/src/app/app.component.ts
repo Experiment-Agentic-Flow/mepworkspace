@@ -47,11 +47,12 @@ class FeatureMenuItem {
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss', './app.component.css'],
+  styleUrls: ['./app.component.scss'],
   standalone: false
 })
 export class AppComponent implements OnInit {
   hideMenu = false;
+  isEULA = false;
   showVerticalMenu = false;
   showRightNavMenu = true;
   menuData = null;
@@ -88,6 +89,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
+  companyName: string;
   closeTabs: string = 'closeTabs';
   private unsubscribe = new Subject<void>();
 
@@ -178,6 +180,8 @@ export class AppComponent implements OnInit {
       });
 
     this.loadMenuItems();
+
+    this.customerFacade.customer$.subscribe((customer) => this.companyName = customer?.accountName);
 
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
@@ -309,7 +313,7 @@ export class AppComponent implements OnInit {
         this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
           if (flagsLoaded && data != null) {
             localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
-
+            console.log('Allowed features', data);
             if (data.Twine_Estimate && data.Twine_CostLib) {
               if (this.location.path().match(this.projectURL)) {
                 const projectMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineProject); 

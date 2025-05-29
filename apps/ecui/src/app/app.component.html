@@ -57,16 +57,17 @@
             <button class="dropdown-toggle user-icon-button" type="button" id="userDropDownButton" data-toggle="dropdown"
               aria-haspopup="true" aria-expanded="false">
               <i class="ticons ticons-account_circle" style="display: inherit;" title="{{ tl('signOutButton') }}"></i>
-            </button>
+            </button>            
             <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
-              <div style="font-size: 16px; font-weight: 600; width: 100%; text-align: center;">{{ userName }}</div>
-              <div style="padding-top: 16px; font-size: 12px; width: 100%;">
-                <ui-version-banner></ui-version-banner>
+              <div class="user-info-container">
+                <div class="user-name">{{ userName }}</div>
+                <div class="company-name">{{ companyName }}</div>
+                <div class="user-email">{{ userEmail }}</div>
+                <div style="padding-top: 16px; font-size: 12px; width: 100%;">
+                  <ui-version-banner></ui-version-banner>
+                </div>
               </div>
-              <div *ngIf="showRightNavMenu" style="margin-top: 46px; position: absolute; left: 70px;">
-                <primary-button id="sign-out" width="160px" height="40px" text="{{ tl('signOutButton') }}"
-                  title="{{ tl('signOutButton') }}" [rightIcon]="false" (onButton)="signOut()"></primary-button>
-              </div>
+              
               <div class="row" style="margin-top: 15px;">
                 <div class="col text-center lang-picker" (click)="setLanguage('en-US')">
                   English
@@ -75,6 +76,13 @@
                 <div class="col text-center lang-picker" (click)="setLanguage('nl')">
                   Dutch
                 </div>
+              </div>
+              <div class="settings-logout">
+                <primary-button *ngIf="showRightNavMenu" id="sign-out" width="160px" height="40px" text="{{ tl('signOutButton') }}"
+                  title="{{ tl('signOutButton') }}" [rightIcon]="false" (onButton)="signOut()"></primary-button>
+              </div>
+	            <div class="privacy-terms">
+                  <a id="termsMenuLink" [routerLink]="['/eula/download']">{{ tl('termsOfService') }}</a>
               </div>
             </div>
           </div>

@@ -64,6 +64,7 @@
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
+    "termsOfService": "Terms of Service",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel",
     "alertMessage": "The Parent Tab has been closed or refreshed. Please close and reopen from estimate to use drawings again!"

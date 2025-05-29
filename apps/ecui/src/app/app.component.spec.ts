@@ -43,6 +43,7 @@ import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-database
 import { environment } from '../environments/environment';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import LocalStore from 'devextreme/data/local_store';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 interface TestSchema {
   app: AppState;
@@ -93,6 +94,9 @@ const customerFacadeStub = {
   },
   get error$() {
     return of();
+  },
+  get customer$() {
+    return of({ accountName: 'Test Company' });
   },
 };
 
@@ -883,5 +887,14 @@ describe('AppComponent', () => {
 
     expect(component.featureMenuItems[0].selected).toBeTruthy();
     expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set companyName from CustomerFacade customer account name', () => {
+    const testAccountName = 'Test Company';
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    app.ngOnInit();
+    
+    expect(app.companyName).toEqual(testAccountName);
   });
 });
