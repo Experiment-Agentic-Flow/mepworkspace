@@ -124,10 +124,16 @@ export class AnnotationSplitProcessor implements OnDestroy {
       )
       .subscribe((selections) => {
         if (selections.firstItemSelected.id === selections.secondItemSelected.id) {
-          this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitSelectADifferentPoint'));
+          this.toastService.warning(
+            this.translocoService.translate(
+              'sharedGraphicalTakeoffFeature.canvas.toast.warning.splitSelectADifferentPoint'
+            )
+          );
         } else if (selections.firstItemSelected.groupId !== selections.secondItemSelected.groupId) {
           this.toastService.warning(
-            this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation')
+            this.translocoService.translate(
+              'sharedGraphicalTakeoffFeature.canvas.toast.warning.splitCannotBeOtherAnnotation'
+            )
           );
         } else {
           //Stops the subscription from emitting after a valid second item has been selected
@@ -162,7 +168,11 @@ export class AnnotationSplitProcessor implements OnDestroy {
     );
 
     if (isDifferentGroup) {
-      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.splitCannotBeOtherAnnotation'));
+      this.toastService.warning(
+        this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.canvas.toast.warning.splitCannotBeOtherAnnotation'
+        )
+      );
     }
 
     return !isDifferentGroup;
