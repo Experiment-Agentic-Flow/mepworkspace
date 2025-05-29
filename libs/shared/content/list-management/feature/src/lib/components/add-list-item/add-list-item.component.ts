@@ -29,6 +29,9 @@ export class AddListItemComponent implements OnChanges {
     this.operationToastService.toastOnOperationFailure({
       created: { stream$: this.contentListItemFacade.itemAddedFailure$, translationKey: 'addListItem.addItemFailure' },
     });
+
+    this.contentSearchOptions.search.rememberLastUsedProvider = true;
+    this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = 'last-used-provider-add-list-item';
   }
 
   ngOnChanges() {

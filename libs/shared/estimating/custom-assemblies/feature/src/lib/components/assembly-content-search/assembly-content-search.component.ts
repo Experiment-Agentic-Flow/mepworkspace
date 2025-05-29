@@ -77,6 +77,8 @@ export class AssemblyContentSearchComponent implements OnInit {
     this.libraryContentSearchOptions.actions.addSearchItem.tooltipEnabledText = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonTooltip'
     );
+    this.libraryContentSearchOptions.search.rememberLastUsedProvider = true;
+    this.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey = 'last-used-provider-assembly-library';
 
     this.assembliesContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -88,6 +90,8 @@ export class AssemblyContentSearchComponent implements OnInit {
     this.assembliesContentSearchOptions.actions.addSearchItem.tooltipEnabledText = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonTooltip'
     );
+    this.assembliesContentSearchOptions.search.rememberLastUsedProvider = true;
+    this.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey = 'last-used-provider-assemblies';
   }
 
   ngOnInit() {
