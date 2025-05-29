@@ -18,11 +18,12 @@ import { editAssemblyFailed, editAssemblyStarted, editAssemblySuccess, orchestra
 import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/custom-assemblies/tokens";
 import { AssembliesFacade } from "./assemblies.facade";
 import { AssembliesService } from "../services/assemblies.service";
-import { Assembly, ItemsRequest, ReplaceAssemblyRequest } from "@hcworkspace/shared/estimating/custom-assemblies/model";
+import { Assembly } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { ToastService } from "@hcworkspace/shared/legacy/utils-common";
 import { AssembliesHelper } from "./assemblies.helper";
 import { Guid } from "guid-typescript";
 import { UpdateAssemblyRequest } from "../models/update-assembly-request";
+import { TranslocoService } from "@ngneat/transloco";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -45,6 +46,7 @@ export class AssembliesOrchestratorEffects {
     private assembliesFacade: AssembliesFacade,
     private assembliesService: AssembliesService,
     protected toastService: ToastService,
+    private translocoService: TranslocoService,
     @Inject(ASSEMBLIES_SAGA_HUB_HOST_URI_BASE) private assembliesSagaHub
 ) { }
 
@@ -102,12 +104,18 @@ export class AssembliesOrchestratorEffects {
       filter((action) => action.hubName == this.assembliesSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onEditAssemblySuccess$ = hub
-          .on<{ assembly: Assembly }>('EditAssemblySuccess')
+          .on<{ correlationId, assemblyId, assemblyCategory }>('UpdateAssemblyAndTakeoffStateSuccess')
           .pipe(
-            map((editResult) => {
-              return editAssemblySuccess({
-                assembly: editResult.assembly,
-              });
+            map((result) => {
+               result.assemblyCategory === 'Designation'
+              ? this.toastService.success(
+                  this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
+                )
+              : this.toastService.success(
+                  this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+                );
+
+              return editAssemblySuccess();
             })
           );
         const onEditAssemblyError$ = hub
@@ -137,7 +145,6 @@ export class AssembliesOrchestratorEffects {
           hubName: this.assembliesSagaHub.hubName,
           automaticReconnect: true,
         };
-
          return [
           ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
         ];

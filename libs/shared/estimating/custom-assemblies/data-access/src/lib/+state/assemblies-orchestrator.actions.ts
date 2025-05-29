@@ -26,8 +26,7 @@ export const editAssemblyStarted = createAction(
 );
 
 export const editAssemblySuccess = createAction(
-  '[Assemblies Orchestrator] Edit Assembly Success',
-  props<{ assembly: Assembly }>()
+  '[Assemblies Orchestrator] Edit Assembly Success'
 );
 
 export const editAssemblyFailed = createAction(
