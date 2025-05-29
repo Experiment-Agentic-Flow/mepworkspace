@@ -355,7 +355,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
 
       expect(await firstValueFrom(toggleAddersAndElevations.combo$)).toBe('Space');
       expect(toggleAddersAndElevations.description).toBe(
-        'sharedGraphicalTakeoffFeature.canvas.keyboardShortcut.toggleAddersAndElevations'
+        'sharedGraphicalTakeoffFeature.canvas.toggleAddersAndElevations'
       );
     });
   });
