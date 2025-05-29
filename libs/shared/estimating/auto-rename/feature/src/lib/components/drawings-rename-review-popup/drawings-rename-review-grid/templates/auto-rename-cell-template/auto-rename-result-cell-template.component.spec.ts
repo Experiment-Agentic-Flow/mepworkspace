@@ -85,7 +85,7 @@ describe('AutoRenameResultWrapperComponent', () => {
     expect(templateElement.title).toEqual('extracted-drawing-name-1');
   }));
 
-  it('should show extracted drawing image', fakeAsync(() => {
+  it('should show extracted drawing image when both numberText and name are valid', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.componentInstance.isGroupingApplied = false;
     fixture.componentInstance.extensionMethods = {};
@@ -103,6 +103,25 @@ describe('AutoRenameResultWrapperComponent', () => {
     ) as HTMLDivElement;
 
     expect(extractedDrawingName.textContent?.trim()).toEqual('123 - extracted-drawing-name-1');
+  }));
+  it('should show extracted drawing image when both numberText is null and name is valid', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    fixture.componentInstance.isGroupingApplied = false;
+    fixture.componentInstance.extensionMethods = {};
+    fixture.componentInstance.dataSource = [
+      {
+        extractedDrawingName: 'extracted-drawing-name-1',
+        extractedNumberText: null,
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const extractedDrawingName = fixture.debugElement.nativeElement.querySelector(
+      '.dx-template-wrapper div'
+    ) as HTMLDivElement;
+
+    expect(extractedDrawingName.textContent?.trim()).toEqual('extracted-drawing-name-1');
   }));
 
   it('should show name not detected image when extracted drawing image empty', fakeAsync(() => {

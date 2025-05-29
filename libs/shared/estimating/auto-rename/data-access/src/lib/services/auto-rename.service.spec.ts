@@ -76,7 +76,7 @@ describe('AutoRenameService', () => {
             id: 'id-1',
             originalDrawingName: 'original-drawing-name-1',
             extractedDrawingName: 'extracted-drawing-name-1',
-            extractedNumberText: 'sheet-number-1',
+            extractedNumberText: '',
           },
           {
             id: 'id-2',
@@ -95,7 +95,7 @@ describe('AutoRenameService', () => {
           {
             id: 'id-1',
             name: 'extracted-drawing-name-1',
-            numberText: 'sheet-number-1',
+            numberText: '',
           },
           {
             id: 'id-2',
