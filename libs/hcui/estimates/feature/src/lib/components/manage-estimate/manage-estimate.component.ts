@@ -12,7 +12,7 @@ import {
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiDiscriminatorIndustry, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Discriminator } from '@hcworkspace/shared/application-settings/model';
@@ -23,6 +23,7 @@ import {
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/shared/estimating/estimates/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -91,6 +92,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
     private estimateFacade: HcuiEstimatesFacade,
+    private industriesApi: IndustriesApi,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.isAlive = true;
@@ -179,14 +181,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setAvailableIndustries() {
-    this.availableIndustries = [];
-    HcuiDiscriminatorIndustry.forEach((industry) => {
-      //Do not use HVAC when creating an estimate
-      if (industry != Industry.HVAC) {
-        const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-        this.availableIndustries.push({ type: industry, name: localisedIndustry });
-      }
-    });
+    this.availableIndustries = this.industriesApi.getIndustries().map((industry) => ({
+      type: industry.type,
+      name: industry.name,
+    }));
   }
 
   ngOnDestroy(): void {

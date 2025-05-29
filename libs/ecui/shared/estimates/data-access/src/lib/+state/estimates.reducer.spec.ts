@@ -17,7 +17,8 @@ import {
 } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { MEPEstimateDto } from '../models/dto/estimate';
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import {
   MeasurementSystem,
   EstimateStatus,
@@ -25,7 +26,7 @@ import {
   LaborUnits,
   PhysicalDrawing,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { Currency } from  '@hcworkspace/ecui/utils-common-model';
+import { Currency } from '@hcworkspace/ecui/utils-common-model';
 
 describe('Estimates Reducer', () => {
   const createEstimate = (
@@ -49,7 +50,7 @@ describe('Estimates Reducer', () => {
     currency: Currency,
     mcaaLaborChosen: boolean,
     region: Region,
-    industry: DiscriminatorIndustry,
+    industry: Industry,
     status: EstimateStatus,
     contentLanguage: string,
     isModelBased: boolean,

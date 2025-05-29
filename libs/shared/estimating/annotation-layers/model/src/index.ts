@@ -1,4 +1,3 @@
-export * from './lib/models/enums/industryType';
 export * from './lib/models/layerNode';
 export * from './lib/models/layerNodeChange';
 export * from './lib/models/layerTemplate';

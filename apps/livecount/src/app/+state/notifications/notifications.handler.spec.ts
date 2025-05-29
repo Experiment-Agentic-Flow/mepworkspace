@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -474,7 +474,7 @@ describe('NotificationsHandler', () => {
         const selectedEstimate = {
           id: 'job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
@@ -497,7 +497,7 @@ describe('NotificationsHandler', () => {
         const selectedEstimate = {
           id: 'job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
@@ -520,13 +520,13 @@ describe('NotificationsHandler', () => {
         const job = {
           id: 'job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
         const updatedJob = {
           id: 'updated_job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
@@ -564,7 +564,7 @@ describe('NotificationsHandler', () => {
         const estimate = {
           id: 'job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
@@ -587,7 +587,7 @@ describe('NotificationsHandler', () => {
         const estimate = {
           id: 'job_id',
           name: 'estimate_name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
@@ -606,7 +606,7 @@ describe('NotificationsHandler', () => {
         expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
           id: 'job_id',
           name: 'job_name_updated',
-          industry: DiscriminatorIndustry.Electrical.toString(),
+          industry: Industry.Electrical.toString(),
           measurementSystem: MeasurementSystem.UsScale.toString(),
         } as Estimate);
       });
@@ -615,7 +615,7 @@ describe('NotificationsHandler', () => {
         const estimate = {
           id: 'job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
@@ -634,7 +634,7 @@ describe('NotificationsHandler', () => {
         expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
           id: 'job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Mechanical.toString(),
+          industry: Industry.Mechanical.toString(),
           measurementSystem: MeasurementSystem.UsScale.toString(),
         } as Estimate);
       });
@@ -643,7 +643,7 @@ describe('NotificationsHandler', () => {
         const estimate = {
           id: 'job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
@@ -662,7 +662,7 @@ describe('NotificationsHandler', () => {
         expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
           id: 'job_id',
           name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical.toString(),
+          industry: Industry.Electrical.toString(),
           measurementSystem: MeasurementSystem.MetricScale.toString(),
         } as Estimate);
       });

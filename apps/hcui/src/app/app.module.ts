@@ -7,6 +7,7 @@ import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-ac
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
+import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import {
@@ -267,8 +268,9 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access'
+import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { FeatureFlags } from '../hcui-flags';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
@@ -343,6 +345,11 @@ import { FeatureFlags } from '../hcui-flags';
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideIndustriesConfig(() => {
+      return {
+        industries: [Industry.Electrical, Industry.Mechanical],
+      };
+    }),
     provideSharedGraphicalTakeoffConfig(() => {
       const featureFlagsApi = inject(FeatureFlagsApi);
       return {
@@ -457,7 +464,12 @@ import { FeatureFlags } from '../hcui-flags';
         return {
           handleScaleChange: (scale, drawingId, estimateId, multiplier) => {
             store.dispatch(
-              handleScaleChangeRequested ({ newScale: scale, drawingId: drawingId, estimateId: estimateId, scaleMultiplier: multiplier })
+              handleScaleChangeRequested({
+                newScale: scale,
+                drawingId: drawingId,
+                estimateId: estimateId,
+                scaleMultiplier: multiplier,
+              })
             );
           },
         };
