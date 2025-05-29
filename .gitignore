@@ -105,3 +105,7 @@ serve-output.log
 .vscode/settings.json
 .vscode/tasks.json
 
+
+.cursor\rules\nx-rules.mdc
+.github\instructions\nx.instructions.md
+.vscode/settings.json

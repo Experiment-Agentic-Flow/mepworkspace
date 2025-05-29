@@ -393,8 +393,60 @@ With these changes, FABUI now has feature parity with HCUI in terms of:
 
 All error pages should now display properly with the correct translations, navigation components should display correctly with proper styling, and the overall application should have a consistent look and feel matching the Trimble design system.
 
-## Future Considerations
+## 13. Future Considerations
 
 - Consider sharing translation files between applications if the terminology should be consistent
 - For navigation-specific translations that should be shared, consider moving them to the navigation feature library and updating asset configurations accordingly
 - If the ApiErrorComponent error persists, consider updating any other instances or usages of this component
+
+## 14. Removed Legacy Hello-World Components
+
+### Issue Fixed
+Removed unused legacy hello-world components that were no longer needed after the application restructuring.
+
+### Implementation Details
+- Deleted `apps/fabui/src/app/hello-world.component.ts`
+- Deleted `apps/fabui/src/app/hello-world-page.component.ts`
+
+### Reason for Removal
+These components were previously renamed to `home.component.ts` and `home-page.component.ts` respectively, and the old files were left in the codebase accidentally. The application now correctly uses the home components:
+
+- The `/home` route loads the `HomePageComponent`, which uses the `HomeComponent`
+- As documented earlier in these notes, the hello-world components were renamed but the old files weren't deleted:
+  - `hello-world.component.ts` → `home.component.ts` (selector: `fabui-home`)
+  - `hello-world-page.component.ts` → `home-page.component.ts` (selector: `fabui-home-page`)
+
+This cleanup removes redundant code and reduces confusion by eliminating files that are no longer referenced by the application.
+
+## 15. Fixed Logout Functionality
+
+### Issue Fixed
+Fixed an issue with the logout functionality where the logout process was hanging instead of properly redirecting to the login screen.
+
+### Root Cause
+The logout URL in the environment configuration was incorrectly pointing back to the application's logout route (`http://localhost:4200/logout`), creating a circular reference:
+1. The user clicks logout
+2. The application navigates to the /logout route which shows the LogoutComponent
+3. The logout effect tries to redirect to the external TPaaS logout URL with a post-logout redirect back to the application's logout URL
+4. This creates an infinite loop where the app keeps redirecting between its own logout component and the external TPaaS logout endpoint
+
+### Fix Applied
+Updated the `logoutUrl` in both environment files to point directly to the TPaaS logout endpoint instead of back to the application:
+
+1. Development environment (`environment.ts`):
+```diff
+- logoutUrl: 'http://localhost:4200/logout',
++ logoutUrl: 'https://stage.id.trimblecloud.com/logout',
+```
+
+2. Production environment (`environment.prod.ts`):
+```diff
+- logoutUrl: 'https://your-production-domain.com/logout',
++ logoutUrl: 'https://id.trimblecloud.com/logout',
+```
+
+### Implementation Details
+- The fixed configuration properly follows the TPaaS logout flow
+- After logout, the user is redirected to the login page as expected
+- This matches the behavior in other applications like HCUI
+- The logout process now works correctly with the proper redirect to the login page
