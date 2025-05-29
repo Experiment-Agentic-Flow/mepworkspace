@@ -1,3 +1,4 @@
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
   AssemblyItemUi,
@@ -18,7 +19,7 @@ export const orchestrateEditAssembly = createAction(
 
 export const startEditAssembly = createAction(
   '[Assemblies Orchestrator] Start Edit Assembly',
-  props<{ name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string }>()
+  props<{ name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string, assemblyType: AssemblyType }>()
 );
 
 export const editAssemblyStarted = createAction(

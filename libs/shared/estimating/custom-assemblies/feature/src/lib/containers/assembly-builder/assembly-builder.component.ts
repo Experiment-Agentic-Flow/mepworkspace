@@ -331,7 +331,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     if (this.isNewAssembly) {
       this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems, this.assemblyType);
     } else {
-      this.assembliesFacade.editAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory);
+      this.assembliesFacade.editAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
     }
   }
 

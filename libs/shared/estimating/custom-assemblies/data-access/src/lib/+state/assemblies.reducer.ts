@@ -10,6 +10,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -29,6 +30,7 @@ export interface AssembliesState {
   showOrderedContent: boolean;
   updatedAssemblyName?: string; // optional description for the assembly
   updatedAssemblyCategory?: string; // category of the assembly, used for filtering
+  updatedAssemblyType?: AssemblyType; // type of the assembly, used for filtering
 }
 
 export interface AssembliesPartialState {
@@ -51,6 +53,7 @@ export const initialState: AssembliesState = {
   showOrderedContent: false,
   updatedAssemblyName: undefined, // optional description for the assembly
   updatedAssemblyCategory: undefined, // category of the assembly, used for filtering
+  updatedAssemblyType: undefined
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -115,6 +118,7 @@ const assembliesReducer = createReducer(
       ...state,
       updatedAssemblyCategory: action.assemblyCategory,
       updatedAssemblyName: action.name,
+      updatedAssemblyType: action.assemblyType,
     };
   }),
   on(AssembliesActions.setSelectedCategories, (state, action) => {

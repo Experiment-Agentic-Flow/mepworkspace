@@ -72,8 +72,9 @@ export class AssembliesOrchestratorEffects {
     this.actions$.pipe(
       ofType(orchestrateEditAssembly),
       withLatestFrom(this.assembliesFacade.selectedList$, this.assembliesFacade.assemblyItems$, 
-        this.assembliesFacade.updatedAssemblyName$, this.assembliesFacade.updatedAssemblyCategory$, this.assembliesFacade.trackingAssemblyItems$),
-      switchMap(([action, selectedList, assemblyItems, updatedAssemblyName, updatedAssemblyCategory, trackingAssemblyItems]) => {
+        this.assembliesFacade.updatedAssemblyName$, this.assembliesFacade.updatedAssemblyCategory$, 
+        this.assembliesFacade.trackingAssemblyItems$, this.assembliesFacade.updatedAssemblyType$),
+      switchMap(([action, selectedList, assemblyItems, updatedAssemblyName, updatedAssemblyCategory, trackingAssemblyItems, updatedAssemblyType]) => {
         let itemRequests = AssembliesHelper.computeItemRequests(assemblyItems, trackingAssemblyItems);
 
         const updateAssemblyRequest: UpdateAssemblyRequest = {
@@ -83,6 +84,7 @@ export class AssembliesOrchestratorEffects {
           items: itemRequests,
           assemblyId: action.assembly.id,
           correlationId: Guid.create().toString(),
+          assemblyType: updatedAssemblyType
         };
 
         return this.assembliesService.orchestrateEditAssembly(action.assembly.id, updateAssemblyRequest)
