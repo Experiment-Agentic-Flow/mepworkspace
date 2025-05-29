@@ -16,6 +16,7 @@ export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
   unsubscribe$ = new Subject<void>();
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
+  providerIdentifier = 'library';
 
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,

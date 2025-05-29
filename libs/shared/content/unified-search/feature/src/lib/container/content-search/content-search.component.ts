@@ -86,6 +86,14 @@ export class ContentSearchComponent implements OnInit {
   ngOnInit() {
     this.currentSliderWidth = localStorage.getItem(this.localStorageName) ?? this.currentSliderWidth;
     this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects, this.resultFilterEffects]);
+
+    // LOAD LOCAL STORAGE PROVIDER HERE IF REMEMBER LAST USED PROVIDER IS ENABLED
+    if (this.options.search.rememberLastUsedProvider) {
+      const lastUsedProviderKey = localStorage.getItem(this.options.search.lastUsedProviderLocalStorageKey);
+      if (lastUsedProviderKey) {
+        this.options.selectedProviderKey = lastUsedProviderKey;
+      }
+    }
     this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
     this.isFeatureScopeAdded = true;
     this.options.actions.resultsFilterIcon.isVisible = !this.newTopazResultsFilterEnabled();

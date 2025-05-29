@@ -3,6 +3,7 @@
     id="libraryTakeoffSearch"
     data-test="librarySearch"
     [providerConfigs]="providerConfigs$ | async"
+    [providerIdentifier]="providerIdentifier"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
 

@@ -11,6 +11,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class TakeoffSearchComponent implements OnInit {
   @Input() providerConfigs: ContentSearchProviderConfig[];
+  @Input() providerIdentifier: string; // Optional identifier for the provider, used for remembering last used provider
   @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any }>();
   contentSearchOptions = new ContentSearchOptions();
 
@@ -20,6 +21,11 @@ export class TakeoffSearchComponent implements OnInit {
 
   ngOnInit(): void {
     this.contentSearchOptions.providers = this.providerConfigs;
+    
+    if(this.providerIdentifier) {
+      this.contentSearchOptions.search.rememberLastUsedProvider = true;
+      this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = 'last-used-provider-takeoff-' + this.providerIdentifier;
+    }
 
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translate(`${featureScopeName}.takeoffSearch.addTakeoffButton`);

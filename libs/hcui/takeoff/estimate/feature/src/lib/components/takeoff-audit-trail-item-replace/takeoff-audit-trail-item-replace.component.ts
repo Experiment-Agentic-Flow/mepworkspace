@@ -56,6 +56,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
+    this.contentSearchOptions.search.rememberLastUsedProvider = true;
+    this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = 'last-used-provider-replace-item';
     this.configureSearchProviders();
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
