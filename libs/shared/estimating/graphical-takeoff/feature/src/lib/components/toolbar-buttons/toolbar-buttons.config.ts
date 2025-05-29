@@ -241,6 +241,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('sticky-note.svg') }),
     dataTestId: 'canvasToolNote',
     dataProductId: 'noteToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.note.key)),
+      description: this.translocoService.translate(this.translatePath('note')),
+    },
   };
 
   readonly arrow: ToolbarButtonData = {
