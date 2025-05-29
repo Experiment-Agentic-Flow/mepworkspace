@@ -139,15 +139,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
-    this.runInitialization();
+    this.initializeGridWithEstimateData();
   }
 
-  private async runInitialization(): Promise<void> {
+  private async initializeGridWithEstimateData(): Promise<void> {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = estimate.id;
     this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
     await this.gridConfig.initializeConfigurations();
-    this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
+    await this.initializeDataSourceAfterModelProcessing();
     this.setUpGridOptions();
     this.defaultView = {
       ...this.defaultView,
@@ -161,6 +161,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
     this.initializeSubscriptions();
     this.setViewToggleButtonImage();
+  }
+
+  /**
+   * Waits for connect models data to be processed before initializing the data source
+   * This ensures the grid has all required model data before displaying
+   * @returns Promise that resolves when data source is initialized
+   */
+  private async initializeDataSourceAfterModelProcessing(): Promise<void> {
+    // Create an observable that completes when connect models data is processed
+    const dataProcessed$ = this.quantityTakeoffManagerFacade.connectModelsDataProcessed$.pipe(
+      filter(processed => processed === true),
+      take(1),
+      takeUntil(this.unsubscribe$)
+    );
+    
+    // Wait for the observable to emit using firstValueFrom
+    await firstValueFrom(dataProcessed$);
+    
+    // Initialize data source only after connect files data is processed
+    this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
   }
 
   private initializeSubscriptions(): void {

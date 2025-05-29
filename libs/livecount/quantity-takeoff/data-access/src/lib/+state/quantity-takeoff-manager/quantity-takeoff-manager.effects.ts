@@ -117,7 +117,10 @@ export class QuantityTakeoffManagerEffects {
       switchMap(({ jobModelsList }) =>
         this.quantityTakeoffOPFSService.downloadConnectModels(jobModelsList).pipe(
           map((result) => {
-            return QuantityTakeoffManagerAction.downloadConnectModelsSuccess({ result });
+            return QuantityTakeoffManagerAction.downloadConnectModelsSuccess({
+              result,
+              jobModelsList,
+            });
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.downloadConnectModelsFailure({ error })))
         )
@@ -125,10 +128,10 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  processConnectFilesData$ = createEffect(() =>
+  processConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.processConnectFilesData),
-      switchMap(({ jobModelsList }) =>
+      ofType(QuantityTakeoffManagerAction.downloadConnectModelsSuccess),
+      switchMap(({ result, jobModelsList }) => 
         this.quantityTakeoffOPFSService.processConnectFilesData(jobModelsList).pipe(
           map((result) => {
             return QuantityTakeoffManagerAction.processConnectFilesDataSuccess({ result });

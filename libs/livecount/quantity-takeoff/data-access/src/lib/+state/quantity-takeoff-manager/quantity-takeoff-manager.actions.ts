@@ -145,7 +145,7 @@ export const downloadConnectModels = createAction(
 
 export const downloadConnectModelsSuccess = createAction(
   QuantityTakeoffManagerActionTypes.DownloadConnectModelsSuccess,
-  props<{ result: boolean }>()
+  props<{ result: boolean, jobModelsList: Model3D[] }>()
 );
 
 export const downloadConnectModelsFailure = createAction(

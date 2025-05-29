@@ -64,12 +64,12 @@ export const select3DView = createSelector(
   (state: QuantityTakeoffManagerState) => state.show3DView
 );
 
-export const getConnectModelsDownloaded = createSelector(
+export const getConnectModelsDataDownloaded = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.connectModelsDownloaded
+  (state: QuantityTakeoffManagerState) => state.connectModelsDataDownloaded
 );
 
-export const getConnectFilesDataProcessed = createSelector(
+export const getConnectModelsDataProcessed = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.connectFilesDataProcessed
+  (state: QuantityTakeoffManagerState) => state.connectModelsDataProcessed
 );
