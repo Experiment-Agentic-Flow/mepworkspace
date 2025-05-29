@@ -19,6 +19,8 @@ import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notificati
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { signal } from '@angular/core';
 
 describe('SharedAnnotationStateService', () => {
   const drawingsService = {
@@ -27,6 +29,7 @@ describe('SharedAnnotationStateService', () => {
   };
 
   let notificationsHandler: NotificationsHandler;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
 
   beforeEach(() => {
     const annotationsFacade = MockService(AnnotationsFacade);
@@ -47,6 +50,16 @@ describe('SharedAnnotationStateService', () => {
 
     notificationsHandler = MockService(NotificationsHandler);
     spyOnAllFunctions(notificationsHandler);
+
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get graphicalTakeoffSettings$() {
+        return of();
+      },
+      get graphicalTakeoffSettings() {
+        return signal({});
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     const scalesFacade = MockService(ScalesFacade);
 
@@ -75,6 +88,10 @@ describe('SharedAnnotationStateService', () => {
         {
           provide: SharedGraphicalTakeoffSettingsFacade,
           useValue: sharedGraphicalTakeoffSettingsFacade,
+        },
+        {
+          provide: SharedGraphicalTakeoffSettingsApi,
+          useValue: sharedGraphicalTakeoffSettingsApi,
         },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: ViewsFacade, useValue: viewsFacade },

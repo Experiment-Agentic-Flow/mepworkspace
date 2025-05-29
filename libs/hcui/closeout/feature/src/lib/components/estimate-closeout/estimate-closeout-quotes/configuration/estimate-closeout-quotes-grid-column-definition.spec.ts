@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateCloseoutQuotesGridColumnDefinition } from './estimate-closeout-quotes-grid-column-definition';
+import { ValidationRule } from 'devextreme/common';
 
 describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
   beforeEach(() => {
@@ -38,7 +38,11 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',        
           allowSorting: false,
           allowFiltering: false,
+          allowEditing: true,
           width: '30%',
+          validationRules: [
+            { type: 'required', message: 'caption' },
+          ] as ValidationRule[],          
         },
       },
       {
@@ -50,6 +54,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           width: '15%',
+          cssClass: 'read-only-cell',
         },
       },
       {
@@ -60,7 +65,8 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: false,
+          cssClass: 'read-only-cell',      
         },
       },
       {
@@ -71,7 +77,8 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: false,
+          cssClass: 'read-only-cell',      
         },
       },
       {
@@ -82,7 +89,8 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: false,
+          cssClass: 'read-only-cell',      
         },
       },
       {
@@ -93,7 +101,8 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: false,
+          cssClass: 'read-only-cell',      
         },
       },
       {
@@ -104,7 +113,10 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: true,
+          validationRules: [
+              { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],   
         },
       },
       {
@@ -115,7 +127,10 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: true, 
+          validationRules: [
+              { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],   
         },
       },
       {
@@ -126,7 +141,10 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: true,   
+          validationRules: [
+              { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],      
         },
       },
       {
@@ -137,7 +155,8 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: false,
+          cssClass: 'read-only-cell',      
         },
       },
      

@@ -108,8 +108,16 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     jest.spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
+        key: Catalog.AssemblyLibrary,
+        translation: translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
+      {
         key: Catalog.Custom,
-        translation: translocoService.translate(`source.EstimateItems`)
+        translation: translocoService.translate(`source.EstimateItems`),
       },
       {
         key: Catalog.ItemLibrary,
@@ -124,20 +132,12 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
         translation: translocoService.translate(`source.${Catalog.UpcCode}`),
       },
       {
-        key: Catalog.EstimateAssembly,
-        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
-      },
-      {
-        key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.EstimateAssemblies`),
-      },
-      {
         key: Catalog.Assemblies,
         translation: translocoService.translate(`source.${Catalog.Assemblies}`),
       },
       {
-        key: Catalog.AssemblyLibrary,
-        translation: translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+        key: Catalog.Typical,
+        translation: translocoService.translate(`source.${Catalog.Typical}`),
       },
     ];
 

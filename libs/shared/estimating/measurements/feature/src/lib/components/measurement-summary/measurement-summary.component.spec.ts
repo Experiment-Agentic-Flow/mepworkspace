@@ -284,6 +284,83 @@ describe('MeasurementSummaryComponent', () => {
 
         expect(measurementsFacade.patchMeasurementById).toHaveBeenCalledWith('test-measurement-id', { length: 10 });
       });
+
+      it('should handle measurements with multiple drawingIds correctly', async () => {
+        // Setup test data with multiple drawings
+        const testDrawings = [
+          { id: 'draw1', name: 'First Drawing', numberText: 'A-101' } as Drawing,
+          { id: 'draw2', name: 'Second Drawing', numberText: 'B-202' } as Drawing,
+          { id: 'draw3', name: 'Third Drawing', numberText: null } as Drawing
+        ];
+
+        // Create component with mock data
+        drawingsApi.allActiveDrawings$ = of(testDrawings);
+        annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+        estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+
+        // Setup measurement with multiple drawing IDs - should use first one in array for display
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              id: 'measurement-multi',
+              layerId: 'layer-id',
+              itemDescription: 'Multi Drawing Item',
+              annotationDescription: 'Multi Drawing Annotation',
+              length: 10,
+              count: 1,
+              area: 100,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: true,
+              drawingIds: ['draw1', 'draw2', 'draw3'], // Multiple drawing IDs
+              userName: 'user1',
+            } as Measurement
+          ])
+        );
+
+        createComponent();
+
+        const data = await loadGridDataSource();
+
+        // Should use the first drawing ID with its formatted name (with numberText)
+        expect(data[0].drawingName).toBe('A-101 - First Drawing');
+        expect(data[0].drawingId).toBe('draw1');
+      });
+
+      it('should ensure null numberText values are handled properly in dataSource', async () => {
+        // Setup test data with null numberText
+        const testDrawings = [
+          { id: 'draw1', name: 'Drawing With Null', numberText: null } as Drawing,
+          { id: 'draw2', name: 'Drawing With Undefined' } as Drawing // numberText is undefined
+        ];
+
+        drawingsApi.allActiveDrawings$ = of(testDrawings);
+        annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+        estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              id: 'measurement1',
+              layerId: 'layer-id',
+              groupType: AnnotationGroupType.lengthTakeoff,
+              drawingIds: ['draw1'],
+            } as Measurement,
+            {
+              id: 'measurement2',
+              layerId: 'layer-id',
+              groupType: AnnotationGroupType.areaTakeoff,
+              drawingIds: ['draw2'],
+            } as Measurement
+          ])
+        );
+
+        createComponent();
+        const data = await loadGridDataSource();
+
+        // Should use just the drawing name when numberText is null/undefined
+        expect(data[0].drawingName).toBe('Drawing With Null');
+        expect(data[1].drawingName).toBe('Drawing With Undefined');
+      });
     });
 
     describe('columns', () => {
@@ -383,6 +460,35 @@ describe('MeasurementSummaryComponent', () => {
 
           expect((drawingNameColumn as any).sortingMethod(drawingName1, drawingName2)).toEqual(expectedResult);
         });
+      });
+
+      it('should handle sorting of drawing names with numberText prefix correctly', () => {
+        // Setup test data with various drawing names and numberText values
+        const testDrawings = [
+          { id: 'draw1', name: 'Z Drawing', numberText: 'A-101' } as Drawing, // Alphabetically Z, but numberText is A-101
+          { id: 'draw2', name: 'A Drawing', numberText: 'Z-202' } as Drawing, // Alphabetically A, but numberText is Z-202
+          { id: 'draw3', name: 'M Drawing', numberText: '' } as Drawing // No numberText
+        ];
+
+        // Create component with mock data
+        drawingsApi.allActiveDrawings$ = of(testDrawings);
+        createComponent();
+
+        // Get sorting method from the column
+        const gridOptions = component.gridOptions();
+        const drawingNameColumn = gridOptions.columns.find(column => column.dataField === 'drawingName');
+        const sortingMethod = drawingNameColumn.sortingMethod;
+
+        // Verify sorting behavior for formatted drawing names
+        const nameA = 'A-101 - Z Drawing';
+        const nameB = 'Z-202 - A Drawing';
+        const nameC = 'M Drawing';
+
+        // Should sort by the full formatted string, not just the drawing name part
+        expect(sortingMethod(nameA, nameB)).toBeLessThan(0); // A-101 comes before Z-202
+        expect(sortingMethod(nameB, nameA)).toBeGreaterThan(0); // Z-202 comes after A-101
+        expect(sortingMethod(nameA, nameC)).toBeLessThan(0); // A-101 comes before M (alphabetically)
+        expect(sortingMethod(nameC, nameB)).toBeLessThan(0); // M comes before Z-202
       });
 
       it(`should display 'Item Description' and 'Linked' columns if measurement summary data source contains takeoffs`, () => {
@@ -549,6 +655,245 @@ describe('MeasurementSummaryComponent', () => {
       );
     });
   });
+  describe('drawingNamesByIds tests in proper injection context', () => {
+    beforeEach(() => {
+      // Setup test data
+      const testDrawings = [
+        { id: 'draw1', name: 'Floor Plan', numberText: 'A-101' } as Drawing,
+        { id: 'draw2', name: 'Elevation', numberText: null } as Drawing,
+        { id: 'draw3', name: 'Section', numberText: '' } as Drawing
+      ];
+
+      // Create component with mock data
+      drawingsApi.allActiveDrawings$ = of(testDrawings);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+    });
+
+    it('should map drawing id to "numberText - name" if numberText exists', async () => {
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'm1',
+            drawingIds: ['draw1'],
+            groupType: AnnotationGroupType.lengthTakeoff,
+          } as Measurement,
+        ])
+      );
+      const comp = createComponent();
+      const data = comp.gridOptions().dataSource as any;
+      const rows = await data.load();
+      expect(rows[0].drawingName).toBe('A-101 - Floor Plan');
+    });
+
+    it('should map drawing id to name if numberText does not exist', async () => {
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'm1',
+            drawingIds: ['draw2'],
+            groupType: AnnotationGroupType.lengthTakeoff,
+          } as Measurement,
+        ])
+      );
+      const comp = createComponent();
+      const data = comp.gridOptions().dataSource as any;
+      const rows = await data.load();
+      expect(rows[0].drawingName).toBe('Elevation');
+    });
+  });
+  describe('drawingNamesByIds computed property', () => {
+    it('should correctly format multiple drawings with various numberText values', async () => {
+      // Setup test data with various numberText formats
+      const testDrawings = [
+        { id: 'draw1', name: 'Floor Plan', numberText: 'A-101' } as Drawing,
+        { id: 'draw2', name: 'Elevation', numberText: 'A-201' } as Drawing,
+        { id: 'draw3', name: 'Section', numberText: null } as Drawing,
+        { id: 'draw4', name: 'Detail', numberText: '' } as Drawing,
+        { id: 'draw5', name: 'MEP Plan', numberText: 'M-101' } as Drawing
+      ];
+
+      drawingsApi.allActiveDrawings$ = of(testDrawings);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+        name: 'Estimate',
+        isDeleted: false,
+        laborUnits: [],
+        availableLaborUnits: [],
+        priceUpdateAvailable: false,
+        createdBy: '',
+        createdDate: '',
+        lastModifiedBy: '',
+        lastModifiedDate: '',
+        projectId: '',
+        projectName: '',
+        projectNumber: '',
+        projectType: '',
+        projectStatus: '',
+        projectBidDate: '',
+        projectLocation: '',
+        projectCustomer: '',
+        projectManager: '',
+        projectEstimator: '',
+        projectNotes: '',
+        measurementSystem: MeasurementSystem.MetricScale
+      } as Estimate);
+
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          { id: 'm1', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw1'] } as Measurement,
+          { id: 'm2', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw2'] } as Measurement,
+          { id: 'm3', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw3'] } as Measurement,
+          { id: 'm4', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw4'] } as Measurement,
+          { id: 'm5', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw5'] } as Measurement,
+        ])
+      );
+
+      createComponent();
+      const data = await loadGridDataSource();
+
+      expect(data[0].drawingName).toBe('A-101 - Floor Plan');
+      expect(data[1].drawingName).toBe('A-201 - Elevation');
+      expect(data[2].drawingName).toBe('Section');
+      expect(data[3].drawingName).toBe('Detail');
+      expect(data[4].drawingName).toBe('M-101 - MEP Plan');
+    });
+
+    it('should properly format drawing names when used in dataSource computation', async () => {
+      // Setup test data
+      const testDrawings = [
+        { id: 'draw1', name: 'First Drawing', numberText: 'A-101' } as Drawing,
+        { id: 'draw2', name: 'Second Drawing', numberText: '' } as Drawing
+      ];
+
+      drawingsApi.allActiveDrawings$ = of(testDrawings);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+        name: 'Estimate',
+        isDeleted: false,
+        laborUnits: [],
+        availableLaborUnits: [],
+        priceUpdateAvailable: false,
+        createdBy: '',
+        createdDate: '',
+        lastModifiedBy: '',
+        lastModifiedDate: '',
+        projectId: '',
+        projectName: '',
+        projectNumber: '',
+        projectType: '',
+        projectStatus: '',
+        projectBidDate: '',
+        projectLocation: '',
+        projectCustomer: '',
+        projectManager: '',
+        projectEstimator: '',
+        projectNotes: '',
+        measurementSystem: MeasurementSystem.MetricScale
+      } as Estimate);
+
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'measurement1',
+            layerId: 'layer-id',
+            itemDescription: 'Item 1',
+            annotationDescription: 'Annotation 1',
+            length: 10,
+            count: 1,
+            area: 100,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: true,
+            drawingIds: ['draw1'],
+            userName: 'user1',
+          } as Measurement,
+          {
+            id: 'measurement2',
+            layerId: 'layer-id',
+            itemDescription: 'Item 2',
+            annotationDescription: 'Annotation 2',
+            length: 20,
+            count: 2,
+            area: 200,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: true,
+            drawingIds: ['draw2'],
+            userName: 'user2',
+          } as Measurement,
+        ])
+      );
+
+      createComponent();
+      const data = await loadGridDataSource();
+
+      expect(data[0].drawingName).toBe('A-101 - First Drawing');
+      expect(data[1].drawingName).toBe('Second Drawing');
+    });
+
+    it('should properly integrate with the component dataSource', async () => {
+      // Test data
+      const testDrawings = [
+        { id: 'drawing1', name: 'Test Plan', numberText: 'X-999' } as Drawing
+      ];
+
+      drawingsApi.allActiveDrawings$ = of(testDrawings);
+      annotationLayersApi.layers$ = of([{ id: 'layer1', nodeName: 'Layer 1' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({
+        id: 'estimate-id',
+        name: 'Estimate',
+        isDeleted: false,
+        laborUnits: [],
+        availableLaborUnits: [],
+        priceUpdateAvailable: false,
+        createdBy: '',
+        createdDate: '',
+        lastModifiedBy: '',
+        lastModifiedDate: '',
+        projectId: '',
+        projectName: '',
+        projectNumber: '',
+        projectType: '',
+        projectStatus: '',
+        projectBidDate: '',
+        projectLocation: '',
+        projectCustomer: '',
+        projectManager: '',
+        projectEstimator: '',
+        projectNotes: '',
+        measurementSystem: MeasurementSystem.MetricScale
+      } as Estimate);
+      measurementsFacade.measurementIdToSelect$ = of(null);
+
+      const testMeasurement = {
+        id: 'test-id',
+        layerId: 'layer1',
+        itemDescription: 'Test Item',
+        annotationDescription: 'Test Annotation',
+        length: 10,
+        count: 1,
+        area: 100,
+        groupType: AnnotationGroupType.lengthTakeoff,
+        isLinked: true,
+        drawingIds: ['drawing1'],
+        userName: 'test-user'
+      } as Measurement;
+
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements')
+        .mockImplementation(signal([testMeasurement]));
+
+      const comp = createComponent();
+      const map = comp['drawingNamesByIds']();
+      expect(map.get('drawing1')).toBe('X-999 - Test Plan');
+
+      const sortingMethod = comp['stringCompareNumeric'];
+      expect(sortingMethod('A-101 - Drawing', 'B-202 - Plan')).toBeLessThan(0);
+
+      const data = await loadGridDataSource();
+      expect(data[0].drawingName).toBe('X-999 - Test Plan');
+    });
+  });
 
   function getGridDataSource() {
     return component.gridOptions().dataSource as CustomStore<MeasurementRowData, string>;
@@ -556,6 +901,11 @@ describe('MeasurementSummaryComponent', () => {
 
   async function loadGridDataSource() {
     const dataSource = getGridDataSource();
-    return (await dataSource.load()) as MeasurementRowData[];
+    const result = await dataSource.load();
+    let data = result;
+    if (!Array.isArray(data) && data && Array.isArray(data.data)) {
+      data = data.data;
+    }
+    return data as MeasurementRowData[];
   }
 });
