@@ -1283,6 +1283,18 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.note.dataTestId).toBe('canvasToolNote');
     });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        note: { key: 'alt+n' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.note.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.note.key);
+      expect(config.note.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.note');
+    });
   });
 
   describe('arrow', () => {

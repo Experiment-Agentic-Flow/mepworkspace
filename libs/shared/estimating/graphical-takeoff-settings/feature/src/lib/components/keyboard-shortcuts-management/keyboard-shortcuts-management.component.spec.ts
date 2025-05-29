@@ -101,6 +101,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     [KEY_BINDING_ACTION.renameDrawing]: 'pressKeys',
     [KEY_BINDING_ACTION.lineHighlighter]: 'pressKeys',
     [KEY_BINDING_ACTION.freehandHighlighter]: 'pressKeys',
+    [KEY_BINDING_ACTION.note]: 'pressKeys',
   } as KeyboardShortcuts;
 
   describe('constructor', () => {
@@ -129,6 +130,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           polygon: { key: '', triggerOption: '' },
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -182,6 +184,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           polygon: { key: '', triggerOption: '' },
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -235,6 +238,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           polygon: { key: '', triggerOption: '' },
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -286,6 +290,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           polygon: { key: '', triggerOption: '' },
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -436,6 +441,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         },
         [KEY_BINDING_ACTION.lineHighlighter]: { key: 'alt+h', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.freehandHighlighter]: { key: 'alt+f', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.note]: { key: 'alt+n', triggerOption: KeyboardShortcutTriggerOption.press },
       };
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -785,6 +791,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           polygon: { key: '', triggerOption: '' },
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
