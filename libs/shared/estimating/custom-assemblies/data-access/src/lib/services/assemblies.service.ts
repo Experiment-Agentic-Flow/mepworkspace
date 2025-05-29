@@ -73,14 +73,7 @@ export class AssembliesService {
     return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  orchestrateEditAssembly(assemblyId: string, request: UpdateAssemblyRequest) {
-    // const updateRequest = { 
-    //   assemblyId: assemblyId,
-    //   correlationId: Guid.create().toString(),
-    //   listId: request.listId,
-    //   description: request.description,
-    //   assemblyCategory: request.assemblyCategory,
-    //  };
+  orchestrateUpdateAssembly(assemblyId: string, request: UpdateAssemblyRequest) {
     return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/UpdateAssembly`, request);
   }
 
