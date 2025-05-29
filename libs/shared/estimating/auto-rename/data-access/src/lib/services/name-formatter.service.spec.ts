@@ -98,16 +98,16 @@ describe('NameFormatterService', () => {
 
     const extractedDrawings: ExtractedImageText[] = [
       { extractedTexts: ['Drawing', 'Sheet1'], imageUrl: 'img1.png' },
-      { extractedTexts: ['Drawing (1)', 'Sheet2'], imageUrl: 'img2.png' },
+      { extractedTexts: ['Drawing (1)', ''], imageUrl: 'img2.png' },
       { extractedTexts: ['Drawing (1)', 'Sheet3'], imageUrl: 'img3.png' },
-      { extractedTexts: ['Drawing', 'Sheet4'], imageUrl: 'img4.png' },
+      { extractedTexts: ['Drawing', ''], imageUrl: 'img4.png' },
     ];
 
     const expectedResults: AutoRenameResult[] = [
       { name: 'Drawing (2)', sheetNumber: 'Sheet1', imageUrl: 'img1.png' },
-      { name: 'Drawing (1) (1)', sheetNumber: 'Sheet2', imageUrl: 'img2.png' },
+      { name: 'Drawing (1) (1)', sheetNumber: '', imageUrl: 'img2.png' },
       { name: 'Drawing (1)', sheetNumber: 'Sheet3', imageUrl: 'img3.png' },
-      { name: 'Drawing', sheetNumber: 'Sheet4', imageUrl: 'img4.png' },
+      { name: 'Drawing', sheetNumber: '', imageUrl: 'img4.png' },
     ];
 
     const formattedResults = service.formatOCRDrawingsResults(extractedDrawings, drawings);
@@ -148,12 +148,12 @@ describe('NameFormatterService', () => {
 
     const extractedDrawings: ExtractedImageText[] = [
       { extractedTexts: ['DrawingA', 'Sheet1'], imageUrl: 'img3.png' },
-      { extractedTexts: ['DrawingB', 'Sheet2'], imageUrl: 'img4.png' },
+      { extractedTexts: ['DrawingB', ''], imageUrl: 'img4.png' },
     ];
 
     const expectedResults: AutoRenameResult[] = [
       { name: 'DrawingA', sheetNumber: 'Sheet1', imageUrl: 'img3.png' },
-      { name: 'DrawingB', sheetNumber: 'Sheet2', imageUrl: 'img4.png' },
+      { name: 'DrawingB', sheetNumber: '', imageUrl: 'img4.png' },
     ];
 
     const formattedResults = service.formatOCRDrawingsResults(extractedDrawings, drawings);
