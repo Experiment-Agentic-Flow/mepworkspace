@@ -187,6 +187,87 @@ describe('DrawingSelectionComponent', () => {
         { id: 'id3', name: 'def', numberText: '123' },
       ] as Drawing[]);
     });
+
+    it('should filter drawings when searching with number-name pattern with separator', () => {
+      const extendedDrawingList = [
+        ...drawingList,
+        { id: 'id4', name: 'Floor Plan', numberText: 'E1.1' }
+      ] as Drawing[];
+
+      drawingsFacade.allActiveDrawings = signal(extendedDrawingList);
+      createComponent();
+
+      component.handleDrawingSearch('E1.1 - Floor');
+
+      expect(component.filteredSortedDrawings()).toEqual([
+        { id: 'id4', name: 'Floor Plan', numberText: 'E1.1' }
+      ] as Drawing[]);
+    });
+
+    it('should filter drawings when searching with partial number-name pattern', () => {
+      const extendedDrawingList = [
+        ...drawingList,
+        { id: 'id4', name: 'Floor Plan', numberText: 'E1.1' },
+        { id: 'id5', name: 'Ceiling Plan', numberText: 'E1.2' }
+      ] as Drawing[];
+
+      drawingsFacade.allActiveDrawings = signal(extendedDrawingList);
+      createComponent();
+
+      component.handleDrawingSearch('E1 - Plan');
+
+      expect(component.filteredSortedDrawings()).toEqual([
+        { id: 'id4', name: 'Floor Plan', numberText: 'E1.1' },
+        { id: 'id5', name: 'Ceiling Plan', numberText: 'E1.2' }
+      ] as Drawing[]);
+    });
+
+    it('should handle search with multiple hyphens in the search string', () => {
+      const extendedDrawingList = [
+        ...drawingList,
+        { id: 'id4', name: 'First-Floor Plan', numberText: 'E1.1' }
+      ] as Drawing[];
+
+      drawingsFacade.allActiveDrawings = signal(extendedDrawingList);
+      createComponent();
+
+      component.handleDrawingSearch('E1.1 - First-Floor');
+
+      expect(component.filteredSortedDrawings()).toEqual([
+        { id: 'id4', name: 'First-Floor Plan', numberText: 'E1.1' }
+      ] as Drawing[]);
+    });
+
+    it('should not return drawings when pattern matches but drawing has no numberText', () => {
+      const extendedDrawingList = [
+        ...drawingList,
+        { id: 'id4', name: 'First Floor Plan' } // No numberText
+      ] as Drawing[];
+
+      drawingsFacade.allActiveDrawings = signal(extendedDrawingList);
+      createComponent();
+
+      // This search includes a hyphen but should not match the drawing without numberText
+      component.handleDrawingSearch('ANY - First Floor');
+
+      expect(component.filteredSortedDrawings()).toEqual([]);
+    });
+
+    it('should handle search with trimmed spaces around hyphen', () => {
+      const extendedDrawingList = [
+        ...drawingList,
+        { id: 'id4', name: 'Floor Plan', numberText: 'E1.1' }
+      ] as Drawing[];
+
+      drawingsFacade.allActiveDrawings = signal(extendedDrawingList);
+      createComponent();
+
+      component.handleDrawingSearch('E1.1    -    Floor');
+
+      expect(component.filteredSortedDrawings()).toEqual([
+        { id: 'id4', name: 'Floor Plan', numberText: 'E1.1' }
+      ] as Drawing[]);
+    });
   });
 
   describe('handleDrawingSearch()', () => {

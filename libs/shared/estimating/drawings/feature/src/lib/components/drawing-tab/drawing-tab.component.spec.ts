@@ -155,6 +155,96 @@ describe('DrawingTabComponent', () => {
         done();
       });
     });
+
+    it('should find drawings when searching with number-name pattern (E1.1 - Floor)', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
+        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
+        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('E1.1 - Floor');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('drawing-id-2');
+        expect(drawings[0].name).toBe('Floor Plan');
+        expect(drawings[0].numberText).toBe('E1.1');
+        done();
+      });
+    });
+
+    it('should find drawings when searching with partial number-name pattern (E1 - Plan)', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
+        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
+        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('E1 - Plan');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(2);
+        expect(drawings[0].id).toBe('drawing-id-2');
+        expect(drawings[1].id).toBe('drawing-id-3');
+        done();
+      });
+    });
+
+    it('should handle searches with multiple hyphens in the search text', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'First-Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
+        { name: 'Second-Floor Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
+        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('E1.1 - First-Floor');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('drawing-id-2');
+        expect(drawings[0].name).toBe('First-Floor Plan');
+        expect(drawings[0].numberText).toBe('E1.1');
+        done();
+      });
+    });
+
+    it('should not find drawings when pattern matches but drawing has no numberText', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'First Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } }, // No numberText
+        { name: 'Second Floor Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } }, // No numberText
+        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('ANY - First Floor');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(0);
+        done();
+      });
+    });
+
+    it('should handle search with extra spaces around the hyphen separator', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
+        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('E1.1    -    Floor');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('drawing-id-2');
+        expect(drawings[0].name).toBe('Floor Plan');
+        expect(drawings[0].numberText).toBe('E1.1');
+        done();
+      });
+    });
   });
 
   describe('toggleMenu', () => {
