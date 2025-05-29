@@ -491,11 +491,13 @@ describe('WindowDrawingFacade', () => {
       drawingId: 'drawingId',
       scaleMultiplier: 1.4,
     };
+    const estiamteId = 'estimateId';
 
-    subject.updateTakeoffByScaleChange(scaleInfo.scale, scaleInfo.drawingId, scaleInfo.scaleMultiplier);
+    subject.updateTakeoffByScaleChange(estiamteId, scaleInfo.scale, scaleInfo.drawingId, scaleInfo.scaleMultiplier);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       SplitWindowDrawingActions.updateTakeoffByScaleChange({
+        estimateId: estiamteId,
         scale: scaleInfo.scale,
         drawingId: scaleInfo.drawingId,
         scaleMultiplier: scaleInfo.scaleMultiplier,

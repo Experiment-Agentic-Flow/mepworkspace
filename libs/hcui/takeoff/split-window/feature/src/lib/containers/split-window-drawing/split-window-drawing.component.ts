@@ -40,9 +40,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private activeDrawing: Drawing;
   private estimateLineItemId: string;
 
-  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ScaleChange
-      );
+  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
 
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -55,7 +53,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 
@@ -144,14 +142,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         }
       });
 
-      this.drawingsApi.scaleChangeRequested$
+    this.drawingsApi.scaleChangeRequested$
       .pipe(
         filter((scaleChange) => !!scaleChange),
         takeUntilDestroyed()
       )
       .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
         if (this.isScaleChangeEnabled()) {
-          this.splitWindowDrawingFacade.updateTakeoffByScaleChange(scale, drawing.id, scaleMultiplier);
+          this.splitWindowDrawingFacade.updateTakeoffByScaleChange(drawing.estimateId, scale, drawing.id, scaleMultiplier);
         } else {
           this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         }
@@ -201,7 +199,11 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.annotationsApi.persistGroups(unlinkedPersistenceData);
   }
 
-  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup, lineItemIdsToDelete: string[], actionType?: ActionType) {
+  private saveLinkedAnnotationGroup(
+    annotationGroup: AnnotationGroup,
+    lineItemIdsToDelete: string[],
+    actionType?: ActionType
+  ) {
     const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
     this.updateLineItemAnnotationGroup({
       annotationGroup: annotationGroup as AnnotationGroup,

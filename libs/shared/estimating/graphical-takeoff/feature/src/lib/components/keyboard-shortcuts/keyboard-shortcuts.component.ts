@@ -21,7 +21,7 @@ export interface KeyboardShortcutData {
 @Component({
   selector: 'mep-gt-keyboard-shortcuts',
   template: '',
-  standalone: false
+  standalone: false,
 })
 export class KeyboardShortcutsComponent {
   readonly dataSource = input<KeyboardShortcutData[]>([]);
@@ -62,6 +62,10 @@ export class KeyboardShortcutsComponent {
     callback: (detachedMode?: boolean) => void;
   }) {
     this.removeExistingHotkeyByDescription(description);
+
+    if (!combo) {
+      return;
+    }
 
     const hotkey = new Hotkey(
       combo,

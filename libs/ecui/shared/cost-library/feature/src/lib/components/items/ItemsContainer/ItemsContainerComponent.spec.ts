@@ -352,14 +352,14 @@ describe(ItemsContainerComponent.name, () => {
     library.name = 'Library 1';
 
     const itemRows = new ItemRow(item1, library, jobCostCategoryWbsItems);
-    let expandItem = { itemRow: itemRows, isExpanded: true };
+    let expandItem = { itemRow: itemRows, lastTabIndex: 0 };
 
     comp.itemRows = new Array<ItemRow>();
-    comp.onItemExpandedOrCollapsed(expandItem);
+    comp.onItemEditingDone(expandItem);
     expect(comp.itemRows.length).toBe(3);
 
-    expandItem = { itemRow: itemRows, isExpanded: false };
-    comp.onItemExpandedOrCollapsed(expandItem);
+    expandItem = { itemRow: itemRows, lastTabIndex: 0 };
+    comp.onItemEditingDone(expandItem);
   });
 
   it('On Duplicating Item', () => {
@@ -1103,26 +1103,21 @@ describe(ItemsContainerComponent.name, () => {
     itemRow.item = item;
     comp.expanded = new Expanded();
     comp.expanded.itemRow = undefined;
-    comp.itemRowClicked(itemRow);
+    comp.onItemRowClicked(itemRow);
     expect(comp.expanded.itemRow).toBe(itemRow);
   });
 
-  it('should onItemExpandedOrCollapsed', () => {
+  it('should onItemEditingDone', () => {
     let item = new Item();
     item.id = "1";
     let itemRow = { } as ItemRow;
     itemRow.item = item;
     comp.expanded = new Expanded();
     comp.expanded.itemRow = itemRow;
-    comp.onItemExpandedOrCollapsed({ itemRow: itemRow, isExpanded: false });
+    comp.onItemEditingDone({ itemRow: itemRow, lastTabIndex: 0 });
     expect(comp.expanded.itemRow).toBeUndefined();
-
-    comp.expanded.itemRow = itemRow;
-    comp.onItemExpandedOrCollapsed({ itemRow: itemRow, isExpanded: true });
-    expect(comp.expanded.itemRow).toBe(itemRow);
   });
-
-  
+ 
 
   xit('should browseByWbsChanged', () => {
     const item = new Item();
@@ -1238,5 +1233,10 @@ it('should set_wbsHierarchies', () => {
     comp.browseByWbsHierarchyId = undefined;
     comp.set_browseByWbsHierarchyId = "1";
     expect(comp.browseByWbsHierarchyId).toBe("1");
-  });   
+  });
+
+  it('should generateElementId', () => {
+    const itemRow = {id: "12345" };
+    expect(ItemsContainerComponent.generateElementId(itemRow)).toBe("item-row:12345");
+  });
 });

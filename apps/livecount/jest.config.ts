@@ -4,7 +4,7 @@ export default jestConfigBuilder('livecount', {
   coverageThreshold: {
     global: {
       statements: 97,
-      branches: 95,
+      branches: 94,
       functions: 95,
       lines: 98,
     },

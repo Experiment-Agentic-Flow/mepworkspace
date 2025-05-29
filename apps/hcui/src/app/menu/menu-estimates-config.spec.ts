@@ -45,7 +45,13 @@ describe('MenuEstimatesConfig', () => {
       return <any>{ id: 'menuMycontent', link: '/mycontent' };
     },
     contacts() {
-      return <any>{ id: 'menuContacts', link: '/contacts' };
+      return { id: 'menuContacts', link: '/contacts' } as Menu;
+    },
+    myDistributors() {
+      return { id: 'menuMyDistributors', link: '/my-distributors' } as Menu;
+    },
+    settings() {
+      return { id: 'menuSettings', link: '/settings' } as Menu;
     },
     prelims() {
       return <any>{ id: 'menuGeneralExpenses' };
@@ -159,6 +165,10 @@ describe('MenuEstimatesConfig', () => {
         },
       ],
     });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should create', inject([MenuEstimatesConfig], (service: MenuEstimatesConfig) => {
@@ -641,7 +651,7 @@ describe('MenuEstimatesConfig', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_Designations') {
         return signal(flagEnabled);
-      }      
+      }
     });
 
     const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -665,6 +675,23 @@ describe('MenuEstimatesConfig', () => {
       expect(emissions[0].menuTop[11].id).toEqual('menuCloseout');
       flagEnabled = false;
     });
-   
+
+  });
+
+  it('should set the four menuBottomItems correctly', () => {
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions: MenuOptions[] = [];
+    subject.menuOptions$.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+
+    expect(emissions.length).toBeGreaterThan(0);
+
+    expect(emissions[0].menuBottom.length).toEqual(4);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
+    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
+    expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
+    expect(emissions[0].menuBottom[3].id).toEqual('menuSettings');
   });
 });

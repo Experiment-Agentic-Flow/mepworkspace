@@ -127,6 +127,20 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('removeQuickListItemComment', () => {
+    it('should dispatch a removeQuickListItemComment action', () => {
+      const projectsFacade = TestBed.inject(SxmobileQuickListFacade);
+      projectsFacade.removeQuickListItemComment('projectId', MOCK_PURCHASE_LIST_ITEMS[0]);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        QuickListActions.removeQuickListItemComment({
+          projectId: 'projectId',
+          productItem: MOCK_PURCHASE_LIST_ITEMS[0]
+        })
+      );
+    });
+  });
+
   describe('updateQuickListDate', () => {
     it('should dispatch a updateQuickListDate action', () => {
       const timestamp = new Date().getTime();
@@ -143,15 +157,15 @@ describe('ProjectsFacade', () => {
   });
 
   describe('updateQuickListItemDescription', () => {
-    it('should dispatch a updateQuickListItemName action', () => {
+    it('should dispatch a updateQuickListItemDescription action', () => {
       const projectsFacade = TestBed.inject(SxmobileQuickListFacade);
-      projectsFacade.updateCustomQuickListItemDescription('projectId', CUSTOM_ITEM, 'name');
+      projectsFacade.updateCustomQuickListItemDescription('projectId', CUSTOM_ITEM, 'description');
 
       expect(store.dispatch).toHaveBeenCalledWith(
         QuickListActions.updateCustomQuickListItemDescription({
           projectId: 'projectId',
           productItem: CUSTOM_ITEM,
-          description: 'name',
+          description: 'description',
         })
       );
     });

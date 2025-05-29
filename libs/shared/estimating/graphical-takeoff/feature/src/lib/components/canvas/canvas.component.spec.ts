@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasSettings,
   PointTexts,
@@ -31,6 +32,7 @@ describe('CanvasComponent', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
   const polarSettings: PolarSettings = {
@@ -62,9 +64,22 @@ describe('CanvasComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings$() {
+        return of({
+          maxZoomLevel: 5,
+          crossHairEnabled: false,
+          polarModeEnabled: false,
+        } as CanvasSettings);
+      },
+      get canvasSettings() {
+        return signal({} as CanvasSettings);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       calculateCanvasViewPort$: EMPTY,
-      isCrossHairEnabled$: EMPTY,
       takeoffInProgress$: EMPTY,
       takeoffEditingDisabled$: EMPTY,
       get areAnnotationsHidden() {
@@ -80,10 +95,6 @@ describe('CanvasComponent', () => {
       showVerticalLength$: EMPTY,
       showPointText$: EMPTY,
       polarSettings$: of(polarSettings),
-      canvasSettings$: of({
-        maxZoomLevel: 5,
-      } as CanvasSettings),
-      canvasSettings: signal({ adderValue: 0 } as CanvasSettings),
     });
     spyOnAllFunctions(stateService);
 
@@ -113,6 +124,7 @@ describe('CanvasComponent', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: IntervalUtils, useValue: intervalUtils },
       ],
     }).compileComponents();
@@ -265,7 +277,6 @@ describe('CanvasComponent', () => {
       tick();
 
       expect(canvasManager.init).toHaveBeenCalled();
-
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
@@ -288,7 +299,6 @@ describe('CanvasComponent', () => {
       tick();
 
       expect(canvasManager.init).toHaveBeenCalled();
-
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
@@ -463,17 +473,18 @@ describe('CanvasComponent', () => {
   });
 
   describe('crosshairMode', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     [false, true].forEach((status) =>
-      it(`should set crossModeEnabled ${status}`, fakeAsync(() => {
-        sharedGraphicalTakeoffFacade.isCrossHairEnabled$ = of(status);
-        component.ngOnInit();
-        tick();
-        expect(component.isCrosshairEnabled).toBe(status);
-      }))
+      it(`should set crossModeEnabled ${status}`, () => {
+        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+          signal({
+            crossHairEnabled: status,
+          } as CanvasSettings)
+        );
+
+        createComponent();
+
+        expect(component.isCrosshairEnabled()).toBe(status);
+      })
     );
 
     [
@@ -482,7 +493,7 @@ describe('CanvasComponent', () => {
     ].forEach((value) =>
       it(`should set crossModeEnabled crosshairLeft: ${value.offsetX} & crosshairTop: ${value.offsetY}`, () => {
         const eventArgs = { ...value };
-        component.onMouseMove(eventArgs);
+        createComponent().onMouseMove(eventArgs);
         expect(component.crosshairLeft).toEqual(value.offsetX + 'px');
         expect(component.crosshairTop).toEqual(value.offsetY + 'px');
       })

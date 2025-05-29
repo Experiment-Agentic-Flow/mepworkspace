@@ -164,11 +164,18 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   @Input("estimateItem") set set_estimateItem(estimateItem: EstimateItem) {
-    const newItem = (estimateItem == undefined && this.takeoffCalculatorEstimateItem != undefined || estimateItem != undefined && this.takeoffCalculatorEstimateItem == undefined || this.takeoffCalculatorEstimateItem?.id != estimateItem?.id);
+    const newOrChangedItem = (estimateItem == undefined && this.takeoffCalculatorEstimateItem != undefined 
+                     || estimateItem != undefined && this.takeoffCalculatorEstimateItem == undefined 
+                     || this.takeoffCalculatorEstimateItem?.id != estimateItem?.id
+                     || this.takeoffCalculatorEstimateItem?.formulaId != estimateItem?.formulaId
+                     || this.takeoffCalculatorEstimateItem?.formulaName != estimateItem?.formulaName
+                     || this.takeoffCalculatorEstimateItem?.description != estimateItem?.description
+                     || this.takeoffCalculatorEstimateItem?.takeoffUnit != estimateItem?.takeoffUnit);
+                     
     if (this.showInputConsoleMessages)
-      console.log("Recieved item.  New: " + newItem);
+      console.log("Recieved item.  New: " + newOrChangedItem);
 
-    if (newItem) {
+    if (newOrChangedItem) {
       this.formulaSelectLogic.errorCode = "";
       this.useSelectedFormula = false;      
       this.takeoffCalculatorState.clear();

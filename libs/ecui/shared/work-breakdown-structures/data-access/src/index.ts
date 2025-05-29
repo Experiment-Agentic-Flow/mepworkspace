@@ -1,6 +1,5 @@
 export * from './lib/shared-work-breakdown-structures-data-access.module';
 export * from './lib/services/systemwbses-resolve.service';
-export * from './lib/models/wbs-model';
 export * from './lib/models/viewmodel/wbs-hierarchy-type-item';
 export * from './lib/models/viewmodel/browserlist-wbsitem';
 export * from './lib/config/work-breakdown-structures.config';

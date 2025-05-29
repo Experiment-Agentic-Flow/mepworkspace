@@ -195,4 +195,59 @@ describe('MeasurementsEffects', () => {
       );
     });
   });
+
+  describe('buildMeasurementReportRequestObject', () => {
+    let effects: MeasurementsEffects;
+    beforeEach(() => {
+      effects = TestBed.inject(MeasurementsEffects);
+    });
+
+    it('should include numberText in drawing name if present', () => {
+      const layers: LayerNode[] = [
+        { id: 'layer1', nodeName: 'Layer 1' } as LayerNode
+      ];
+      const allActiveDrawings: Drawing[] = [
+        {
+          id: 'drawing1',
+          name: 'Test Drawing',
+          numberText: 'X-999',
+          scale: { drawingUoM: { name: 'Feet' } } as Scale
+        } as Drawing
+      ];
+      const estimateId = 'estimate-1';
+      const result = (effects as any).buildMeasurementReportRequestObject(layers, allActiveDrawings, estimateId);
+      expect(result.drawings['drawing1'].name).toBe('X-999 - Test Drawing');
+      expect(result.drawings['drawing1'].unitOfMeasure).toBe('Feet');
+    });
+
+    it('should use only drawing name if numberText is missing or empty', () => {
+      const layers: LayerNode[] = [
+        { id: 'layer1', nodeName: 'Layer 1' } as LayerNode
+      ];
+      const allActiveDrawings: Drawing[] = [
+        {
+          id: 'drawing2',
+          name: 'No Number Drawing',
+          numberText: '',
+          scale: { drawingUoM: { name: 'Metric' } } as Scale
+        } as Drawing,
+        {
+          id: 'drawing3',
+          name: 'Null Number Drawing',
+          numberText: null,
+          scale: { drawingUoM: { name: 'Metric' } } as Scale
+        } as Drawing,
+        {
+          id: 'drawing4',
+          name: 'Undefined Number Drawing',
+          scale: { drawingUoM: { name: 'Metric' } } as Scale
+        } as Drawing
+      ];
+      const estimateId = 'estimate-2';
+      const result = (effects as any).buildMeasurementReportRequestObject(layers, allActiveDrawings, estimateId);
+      expect(result.drawings['drawing2'].name).toBe('No Number Drawing');
+      expect(result.drawings['drawing3'].name).toBe('Null Number Drawing');
+      expect(result.drawings['drawing4'].name).toBe('Undefined Number Drawing');
+    });
+  });
 });

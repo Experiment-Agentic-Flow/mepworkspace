@@ -1,4 +1,3 @@
-import { loadTSOLicenceFailure } from './../orchestration.actions';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -7,6 +6,7 @@ import { EMPTY, Observable, of, throwError } from 'rxjs';
 
 import {
   GetSession,
+  MepAuthenticateActionTypes,
   MepAuthenticateFacade,
   SessionAcquired,
   TokenParserService,
@@ -30,9 +30,11 @@ import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-acce
 import { HttpResponse } from '@angular/common/http';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import { SxmobileProjectsActions } from '@hcworkspace/sxmobile/projects/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
+  let cachesMock: any;
 
   beforeEach(() => {
     const router: Router = {
@@ -71,6 +73,19 @@ describe('LoginOrchestrationEffects', () => {
       decodeJwtClaims() {},
     };
 
+    cachesMock = {
+      keys: jest.fn().mockResolvedValue(['cache1', 'cache2']),
+      delete: jest.fn().mockResolvedValue(true),
+    };
+
+    Object.defineProperty(globalThis, 'caches', {
+      value: {
+        keys: jest.fn().mockResolvedValue(['cache1', 'cache2']),
+        delete: jest.fn().mockResolvedValue(true),
+      },
+      writable: true,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
@@ -81,6 +96,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: TokenParserService, useFactory: () => tokenParserService },
+        { provide: 'caches', useValue: cachesMock },
         provideMockActions(() => actions$),
       ],
     });
@@ -157,9 +173,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
 
-    expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: OrchestrationActions.customerFromTSOLicense() })
-    );
+    expect(subject.loadLicense$).toBeObservable(hot('a', { a: OrchestrationActions.customerFromTSOLicense() }));
   });
 
   it('should dispatch CustomerSelected on newCustomerSelection action', () => {
@@ -295,10 +309,12 @@ describe('LoginOrchestrationEffects', () => {
         OrchestrationActions.loadTSOLicenseSuccess(),
       ];
 
-      expect(subject.checkTSOLicense$).toBeObservable(hot('(ab)', {
-        a: expectedActions[0],
-        b: expectedActions[1],
-      }));
+      expect(subject.checkTSOLicense$).toBeObservable(
+        hot('(ab)', {
+          a: expectedActions[0],
+          b: expectedActions[1],
+        })
+      );
     });
 
     it('should dispatch loadTSOLicenceFailure when the response does not contain userHasTsoEntitlements', () => {
@@ -449,7 +465,9 @@ describe('LoginOrchestrationEffects', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
         const customerFacade = TestBed.inject(CustomerFacade);
-        jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
+        jest
+          .spyOn(customerFacade, 'customer$', 'get')
+          .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
         const aptrinsicService = TestBed.inject(AptrinsicService);
         jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
         const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -572,7 +590,9 @@ describe('LoginOrchestrationEffects', () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
           licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
           const customerFacade = TestBed.inject(CustomerFacade);
-          jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
+          jest
+            .spyOn(customerFacade, 'customer$', 'get')
+            .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
           const aptrinsicService = TestBed.inject(AptrinsicService);
           jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
           const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -638,6 +658,64 @@ describe('LoginOrchestrationEffects', () => {
             );
             getTestScheduler().flush();
           });
+        });
+
+        it('should set userDetails to unknown when decodeJwtClaims throws an error', () => {
+          const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+          mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+          const licenseFacade = TestBed.inject(LicenseFacade);
+          licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+          const customerFacade = TestBed.inject(CustomerFacade);
+          jest
+            .spyOn(customerFacade, 'customer$', 'get')
+            .mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
+          const aptrinsicService = TestBed.inject(AptrinsicService);
+          jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          const tokenParserService = TestBed.inject(TokenParserService);
+          jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => {
+            throw new Error('Invalid token');
+          });
+
+          actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+          subject.sendGainSightInfo$.subscribe(() => {
+            expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                firstName: 'unknown',
+                lastName: 'unknown',
+                id: 'uuid',
+                email: 'email',
+                subscriptionId: 'productSku',
+                BrowserLanguage: getBrowserCultureLang(),
+              }),
+              jasmine.objectContaining({
+                id: 'accountId',
+                name: 'accountName',
+                Program: 'sku',
+              })
+            );
+            getTestScheduler().flush();
+          });
+        });
+      });
+
+      describe('loggedOut$', () => {
+        it('should clear localStorage and caches, then dispatch reset actions', () => {
+          jest.useFakeTimers();
+          const effects = TestBed.inject(LoginOrchestrationEffects);
+          jest.spyOn(window.localStorage, 'clear');
+
+          actions$ = of({ type: MepAuthenticateActionTypes.LogoutSuccess });
+
+          effects.loggedOut$.subscribe((action) => {
+            expect(window.localStorage.clear).toHaveBeenCalled();
+            expect(cachesMock.keys).toHaveBeenCalled();
+            expect(cachesMock.delete).toHaveBeenCalledWith('cache1');
+            expect(cachesMock.delete).toHaveBeenCalledWith('cache2');
+            expect(action).toEqual(SxmobileProjectsActions.resetState());
+          });
+          jest.useRealTimers();
         });
       });
     });

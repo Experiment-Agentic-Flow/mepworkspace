@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -85,16 +85,16 @@ describe('AssembliesFacade', () => {
      */
     // TODO: Fix it when work on loading assemblies stories
     xit('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allAssemblies$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allAssemblies$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
 
       facade.dispatch(AssembliesActions.loadAssemblies());
 
-      list = await readFirst(facade.allAssemblies$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allAssemblies$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(true);
@@ -104,8 +104,8 @@ describe('AssembliesFacade', () => {
      * Use `loadAssembliesSuccess` to manually update list
      */
     it('allAssemblies$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allAssemblies$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allAssemblies$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
@@ -119,8 +119,8 @@ describe('AssembliesFacade', () => {
         })
       );
 
-      list = await readFirst(facade.allAssemblies$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allAssemblies$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
@@ -138,8 +138,8 @@ describe('AssembliesFacade', () => {
      * Use `loadAssembliesByLibraryIdSuccess` to manually update list
      */
     it('assembliesByLibraryId$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.assembliesByLibraryId$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.assembliesByLibraryId$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
@@ -153,16 +153,16 @@ describe('AssembliesFacade', () => {
         })
       );
 
-      list = await readFirst(facade.assembliesByLibraryId$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.assembliesByLibraryId$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
     });
 
     it('updateAssemblyError$ should return the undefined values', async () => {
-      let updateAssembly = await readFirst(facade.updateAssemblyError$);
-      let deleteAssembly = await readFirst(facade.deleteAssemblyError$);
+      let updateAssembly = await firstValueFrom(facade.updateAssemblyError$);
+      let deleteAssembly = await firstValueFrom(facade.deleteAssemblyError$);
 
       expect(updateAssembly).toBeUndefined();
       expect(deleteAssembly).toBeUndefined();
