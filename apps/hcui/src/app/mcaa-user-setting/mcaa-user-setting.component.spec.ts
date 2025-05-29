@@ -7,7 +7,7 @@ import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Discriminator, Region } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, Region } from '@hcworkspace/shared/application-settings/model';
 import { signal } from '@angular/core';
 
 describe('McaaUserSettingComponent', () => {
@@ -19,7 +19,7 @@ describe('McaaUserSettingComponent', () => {
           provide: NavigationFacade,
           useFactory: () =>
             MockService(NavigationFacade, {
-              setUserSettingsPopover() { },
+              setUserSettingsPopover() {},
             }),
         },
         {
@@ -76,7 +76,9 @@ describe('McaaUserSettingComponent', () => {
 
   it('should trigger a setUserSettingsPopover action with false when "addMcaaToken()" is called', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const setUserSettingsPopoverSpy = jest.spyOn(navigationFacade, 'setUserSettingsPopover').mockImplementation(() => { });
+    const setUserSettingsPopoverSpy = jest
+      .spyOn(navigationFacade, 'setUserSettingsPopover')
+      .mockImplementation(() => {});
 
     const router = TestBed.inject(Router);
     const navigateSpy = jest.spyOn(router, 'navigate');
@@ -114,7 +116,7 @@ describe('McaaUserSettingComponent', () => {
       const fixture = TestBed.createComponent(McaaUserSettingComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       expect(component.region()).toEqual(region);
     });
   });

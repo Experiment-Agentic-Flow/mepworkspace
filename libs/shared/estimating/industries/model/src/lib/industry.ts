@@ -7,3 +7,8 @@ export enum Industry {
   SpecialtyConstruction = 'SpecialtyConstruction',
   GeneralConstruction = 'GeneralConstruction',
 }
+
+export interface IndustryData {
+  type: Industry;
+  name: string;
+}

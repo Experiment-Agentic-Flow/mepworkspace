@@ -1,5 +1,5 @@
 import { Region } from '@hcworkspace/shared/application-settings/model';
-import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -93,7 +93,7 @@ export const loadJobStylesError = createAction(StylesActionTypes.loadJobStylesEr
 
 export const copyCompanyStylesToJob = createAction(
   StylesActionTypes.copyCompanyStylesToJob,
-  props<{ jobId: string; industry: IndustryType }>()
+  props<{ jobId: string; industry: Industry }>()
 );
 
 export const copyCompanyStylesToJobSuccess = createAction(

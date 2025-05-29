@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { hot } from 'jest-marbles';
@@ -7,7 +7,6 @@ import { of } from 'rxjs';
 import { HvacSettingsStateService } from './hvac-settings-state.service';
 
 describe('HvacSettingsStateService', () => {
-
   const applicationSettingsFacadeStub = {
     region$: of(),
   };
@@ -15,7 +14,7 @@ describe('HvacSettingsStateService', () => {
   const sharedUserSettingsFacadeStub = {
     userSettings$: of(),
     IsUserSettingsLoaded$: of(true),
-    saveUserSettings() { },
+    saveUserSettings() {},
   };
 
   beforeEach(() => {
@@ -33,9 +32,7 @@ describe('HvacSettingsStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-
   describe('constructor', () => {
-
     it('should set the region from applicationSettingsFacade', () => {
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.region$ = hot('a', { a: Discriminator.CA });
@@ -59,7 +56,6 @@ describe('HvacSettingsStateService', () => {
     });
 
     describe('sharedUserSettingsFacade.IsUserSettingsLoaded$ is true', () => {
-
       let applicationSettingsFacade: ApplicationSettingsFacade;
       let sharedUserSettingsFacadeStub: SharedUserSettingsFacade;
 
