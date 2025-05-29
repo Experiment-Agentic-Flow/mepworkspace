@@ -14,6 +14,7 @@ import {
   ViewContainerRef,
   inject,
   Signal,
+  output,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -122,6 +123,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
+  isChangeWorkBreakdownsPopUpVisible = output<boolean>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
@@ -368,6 +370,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         visible: this.isChangeWorkBreakdowns() === true,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.changeWorkBreakdowns();
+        },
         imageSrc: 'assets//images/menu/icon-filter-list.svg',
       },
       {
@@ -588,7 +593,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             if (item.lineItems.some((lineItem) => result.annotationGroupIdList.includes(lineItem.annotationGroupId))) {
                 this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
               }
-            });       
+            });
         }
       });
 
@@ -601,7 +606,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
                   this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
               }
-            });       
+            });
           }
         });
 
@@ -992,6 +997,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedItems = this.cloneSelectedRows();
     this.selectedItemsSignalService.setSelectedItems(selectedItems);
     this.isMultipleDuplicateItemsPopUpVisible.emit(true);
+  }
+
+  private changeWorkBreakdowns() {
+      const selectedItems = this.cloneSelectedRows();
+      this.selectedItemsSignalService.setSelectedItems(selectedItems);
+      this.isChangeWorkBreakdownsPopUpVisible.emit(true);
   }
 
   private cloneSelectedRows(): EstimateLineItem[] {

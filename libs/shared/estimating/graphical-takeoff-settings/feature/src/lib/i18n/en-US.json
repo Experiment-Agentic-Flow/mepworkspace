@@ -111,5 +111,9 @@
     "strokeWidthRequired": "Stroke Width is required",
     "strokeWidthValidation": "Stroke Width must be a number between 1 and 50"
   },
+ "keyboardOptions": {
+    "holdKeys": "Hold Keys",
+    "pressKeys": "Press Keys"
+  },
   "takeoff": "2D Takeoff"
 }

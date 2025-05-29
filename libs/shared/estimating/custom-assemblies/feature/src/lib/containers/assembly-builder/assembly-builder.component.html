@@ -50,9 +50,11 @@
         <mep-assembly-details
           #assemblyDetails
           (validateAssembly)="onValidateAssembly($event)"
-          (changeAssemblyName)="onChangeAssemblyName($event)"
+          (changeAssemblyDetails)="onChangeAssemblyDetails($event)"
           [assemblyName]="assemblyName"
           [assemblyCategory]="assemblyCategory"
+          [hasItems]="hasItems"
+          [takeoffType]="takeoffType"
         ></mep-assembly-details>
       </as-split-area>
 

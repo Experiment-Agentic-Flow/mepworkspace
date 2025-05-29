@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { GraphicalTakeoffKeyboardShortcutConfig } from './graphical-takeoff-keyboard-shortcut.config';
 import { KeyboardShortcutData } from './keyboard-shortcuts.component';
+import { KeyboardShortcutTriggerOption } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   let autocountApi: AutocountApi;
@@ -68,7 +69,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('copy', () => {
     it('should copy', async () => {
       stateService.keyboardShortcuts$ = of({
-        copy: 'ctrl+c',
+        copy: { key: 'ctrl+c' },
       });
 
       const { copy } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -84,7 +85,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('paste', () => {
     it('should paste', async () => {
       stateService.keyboardShortcuts$ = of({
-        paste: 'ctrl+v',
+        paste: { key: 'ctrl+v' },
       });
 
       const { paste } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -100,7 +101,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('undo', () => {
     it('should undo in run', async () => {
       stateService.keyboardShortcuts$ = of({
-        undo: 'ctrl+z',
+        undo: { key: 'ctrl+z' },
       });
 
       const { undo } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -116,7 +117,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('previousDrawing', () => {
     it('should select previous drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        previousDrawing: 'a',
+        previousDrawing: { key: 'a' },
       });
 
       const { previousDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -132,7 +133,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('nextDrawing', () => {
     it('should select next drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        nextDrawing: 'b',
+        nextDrawing: { key: 'b' },
       });
 
       const { nextDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -148,7 +149,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('previouslySelectedDrawing', () => {
     it('should select previously selected drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        previouslySelectedDrawing: 'c',
+        previouslySelectedDrawing: { key: 'c' },
       });
 
       const { previouslySelectedDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -164,7 +165,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('nextSelectedDrawing', () => {
     it('should select next selected drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        nextSelectedDrawing: 'd',
+        nextSelectedDrawing: { key: 'd' },
       });
 
       const { nextSelectedDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -180,7 +181,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('openLayerSelector', () => {
     it('should open layer selector', async () => {
       stateService.keyboardShortcuts$ = of({
-        setActiveLayer: 'e',
+        setActiveLayer: { key: 'e' },
       });
 
       const { openLayerSelector } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -196,7 +197,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('openStyleSelector', () => {
     it('should open style selector', async () => {
       stateService.keyboardShortcuts$ = of({
-        setActiveStyle: 'f',
+        setActiveStyle: { key: 'f' },
       });
 
       const { openStyleSelector } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -212,7 +213,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('autoCountSearch', () => {
     it('should draw primary search', async () => {
       stateService.keyboardShortcuts$ = of({
-        search: 'g',
+        search: { key: 'g' },
       });
 
       const { autoCountSearch } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -228,7 +229,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('addToRun', () => {
     it('should activate add to run tool', async () => {
       stateService.keyboardShortcuts$ = of({
-        addToRun: 'h',
+        addToRun: { key: 'h' },
       });
 
       const { addToRun } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -242,31 +243,65 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   });
 
   describe('uncount', () => {
-    it('should uncount', async () => {
+    it('should override uncount is triggerOption is holdKeys', async () => {
       stateService.keyboardShortcuts$ = of({
-        uncount: 'i',
+        uncount: {
+          key: 'i',
+          triggerOption: KeyboardShortcutTriggerOption.hold,
+        },
       });
 
       const { uncount } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
 
-      uncount.callback();
-      expect(sharedGraphicalTakeoffFacade.uncountAnnotation).toHaveBeenCalled();
+      await uncount.callback();
 
+      expect(sharedGraphicalTakeoffFacade.overrideUncountAnnotation).toHaveBeenCalled();
+      expect(await firstValueFrom(uncount.combo$)).toBe('i');
+      expect(uncount.description).toBe('takeoff.footer.uncount');
+    });
+
+    it('should toggle uncount is triggerOption is pressKeys', async () => {
+      stateService.keyboardShortcuts$ = of({
+        uncount: {
+          key: 'i',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+      });
+
+      const { uncount } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      await uncount.callback();
+
+      expect(sharedGraphicalTakeoffFacade.toggleUncountAnnotation).toHaveBeenCalled();
       expect(await firstValueFrom(uncount.combo$)).toBe('i');
       expect(uncount.description).toBe('takeoff.footer.uncount');
     });
   });
 
   describe('disconnect', () => {
-    it('should disconnect', async () => {
+    it('should override disconnect is triggerOption is holdKeys', async () => {
       stateService.keyboardShortcuts$ = of({
-        disconnect: 'j',
+        disconnect: { key: 'j', triggerOption: KeyboardShortcutTriggerOption.hold },
       });
 
       const { disconnect } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
 
-      disconnect.callback();
-      expect(sharedGraphicalTakeoffFacade.disconnect).toHaveBeenCalled();
+      await disconnect.callback();
+      expect(sharedGraphicalTakeoffFacade.overrideDisconnect).toHaveBeenCalled();
+
+      expect(await firstValueFrom(disconnect.combo$)).toBe('j');
+      expect(disconnect.description).toBe('takeoff.footer.disconnect');
+    });
+
+    it('should toggle disconnect is triggerOption is pressKeys', async () => {
+      stateService.keyboardShortcuts$ = of({
+        disconnect: { key: 'j', triggerOption: KeyboardShortcutTriggerOption.press },
+      });
+
+      const { disconnect } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      await disconnect.callback();
+      expect(sharedGraphicalTakeoffFacade.toggleDisconnect).toHaveBeenCalled();
 
       expect(await firstValueFrom(disconnect.combo$)).toBe('j');
       expect(disconnect.description).toBe('takeoff.footer.disconnect');
@@ -276,7 +311,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('togglePolarOverride', () => {
     it('should toggle polar override', async () => {
       stateService.keyboardShortcuts$ = of({
-        polar: 'Ctrl',
+        polar: { key: 'Ctrl' },
       });
 
       const { togglePolarOverride } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -292,7 +327,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('cancelRun', () => {
     it('should cancel run', async () => {
       stateService.keyboardShortcuts$ = of({
-        cancelRun: 'Esc',
+        cancelRun: { key: 'Esc' },
       });
 
       const { cancelRun } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -308,7 +343,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('toggleAddersAndElevations', () => {
     it('should toggle adders and elevations', async () => {
       stateService.keyboardShortcuts$ = of({
-        toggleAddersAndElevations: 'Space',
+        toggleAddersAndElevations: { key: 'Space' },
       });
 
       const { toggleAddersAndElevations } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -324,7 +359,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('manualRenameDrawing', () => {
     it('should toggle manual rename drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        renameDrawing: 'F2',
+        renameDrawing: { key: 'F2' },
       });
 
       const { manualRenameDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);

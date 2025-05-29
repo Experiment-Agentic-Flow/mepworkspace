@@ -149,7 +149,8 @@ export class MenuEstimatesConfig {
         const menuBottomItems: Menu[] = [].concat(
           myContentManagement,
           this.menuDefinition.myDistributors(),
-          this.menuDefinition.contacts()
+          this.menuDefinition.contacts(),
+          this.menuDefinition.settings()
         );
 
         const menuOptions: MenuOptions = {

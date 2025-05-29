@@ -22,6 +22,7 @@ import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -226,22 +227,24 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
     const assemblyCategory = AssemblyCategory.Designation;
+    const assemblyType = AssemblyType.LengthAndCount;
 
-    subject.saveAssembly(description, assemblyItems, assemblyCategory);
+    subject.saveAssembly(description, assemblyItems, assemblyCategory, assemblyType);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyCategory: AssemblyCategory.Designation })
+      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyType: assemblyType, assemblyCategory: AssemblyCategory.Designation })
     );
   });
 
   it('saveNewAssembly should dispatch saveNewAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
+    const assemblyType = AssemblyType.LengthAndCount;
 
-    subject.saveNewAssembly(description, AssemblyCategory.Assembly, assemblyItems);
+    subject.saveNewAssembly(description, AssemblyCategory.Assembly, assemblyItems, assemblyType);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: AssemblyCategory.Assembly, assemblyItems: assemblyItems })
+      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: AssemblyCategory.Assembly, assemblyItems: assemblyItems, assemblyType: assemblyType })
     );
   });
 
