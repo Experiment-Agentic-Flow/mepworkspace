@@ -38,6 +38,8 @@ export class DrawingSelectionComponent {
 
     const filteredDrawings = allDrawings.filter((drawing) =>
       drawing.name.toLowerCase().includes(searchText.toLowerCase())
+      ||
+      drawing.numberText?.toLowerCase().includes(searchText.toLowerCase())
     );
 
     return filteredDrawings;
