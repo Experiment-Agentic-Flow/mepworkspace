@@ -93,7 +93,7 @@ export class MenuEstimatesConfig {
 
     const estimateWbsLink$ = combineLatest([
       this.estimateFacade.selectedEstimate$,
-      this.wbsStateService.companySettings$,      
+      this.wbsStateService.companySettings$,
     ]).pipe(
       map(
         ([
@@ -160,12 +160,11 @@ export class MenuEstimatesConfig {
             closeout
           );
 
-          
-
           const menuBottomItems: Menu[] = [].concat(
             myContentManagement,
             this.menuDefinition.myDistributors(),
-            this.menuDefinition.contacts()
+            this.menuDefinition.contacts(),
+            this.menuDefinition.settings()
           );
 
           const menuOptions: MenuOptions = {
