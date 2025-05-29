@@ -863,7 +863,7 @@
     "failedDeleteContact": "Fehler beim Löschen des Kontakts",
     "failedSaveContact": "Fehler beim Speichern des Kontakts",
     "failedLoadContacts": "Fehler beim Laden der Kontakte",
-    "lastNameRequired": "Nachname muss angegeben werden",
+    "companyRequired": "Company Name is required",
     "emailIsInvalid": "E-Mail ist ungültig",
     "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
     "emailAddressRequired": "Bitte fügen Sie zuerst einen Kontakt hinzu",
