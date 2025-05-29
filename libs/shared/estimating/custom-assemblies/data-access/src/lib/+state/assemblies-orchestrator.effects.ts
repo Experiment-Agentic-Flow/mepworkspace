@@ -50,7 +50,7 @@ export class AssembliesOrchestratorEffects {
     @Inject(ASSEMBLIES_SAGA_HUB_HOST_URI_BASE) private assembliesSagaHub
 ) { }
 
-  assemblyHub$ = createEffect(() =>
+  createAssemblyHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(startUpdateAssembly),
       withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
