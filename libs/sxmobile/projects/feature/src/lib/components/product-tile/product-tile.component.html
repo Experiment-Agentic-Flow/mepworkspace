@@ -23,6 +23,7 @@
             <mep-skeleton-image-loader width="40px" height="40px" *ngIf="!isProductImageLoaded"></mep-skeleton-image-loader>
 
             <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
+                 [alt]="item.thumbnail ? 'Product Image' : 'Placeholder Image'"
                  class="card-image"
                  [ngClass]="{ 'hide-product-img': !isProductImageLoaded, 'cover-image': !item.thumbnail }"
                  (load)="isProductImageLoaded = true"
@@ -41,7 +42,7 @@
         (pointerdown)="addToQuickList(item)"
         (touchend)="addToQuickList(item)"
       >
-        <img src="/assets/icons/icon-plus-white.svg" class="chevron-icon" />
+        <img src="/assets/icons/icon-plus-white.svg" class="chevron-icon" alt="Add to Quick List Icon"/>
       </dx-button>
       <ng-container *ngIf="isInQuickList(item)">
         <mep-counter-button [config]="getCounterConfig(item)"
@@ -54,7 +55,7 @@
           (pointerdown)="removeFromQuickList(item)"
           (touchend)="removeFromQuickList(item)"
         >
-          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" />
+          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" alt="Remove from Quick List Icon"/>
         </dx-button>
       </ng-container>
     </div>
