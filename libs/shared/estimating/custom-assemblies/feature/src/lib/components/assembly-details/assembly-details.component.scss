@@ -4,6 +4,11 @@
   position: relative;
   height: 100%;
 
+  #assemblyNameClearBtn{
+    top: auto !important;
+    margin-top: 8px;
+  }
+
   .assembly-title-container {
     padding: 0 16px;
 
@@ -17,5 +22,22 @@
     height: 100%;
     overflow-y: auto;
     padding-bottom: 8px;
+  }
+
+  .takeoff-types{
+    padding-left: 4px;
+  }
+
+  .theme-input-label {
+    font-weight:  $font-weight-bold;
+  }
+
+  #takeoffTypeLabel {
+    margin-top: 8px;
+  }
+
+  .takeoff-type-text{
+    font-weight: 400;
+    font-size: 14px;
   }
 }

@@ -29,10 +29,10 @@
       </div>
       <div class="item-wrapper">
         <label class="col-7 label-style">
-          <span>
+          <span [ngClass]="{'hidden-property': item.isHidden && isActiveList}">
             {{ item.name }}
           </span>
-          <span *ngIf="item.setName" class="setNameStyle">
+          <span *ngIf="item.setName" class="setNameStyle" [ngClass]="{'hidden-property': item.isHidden && isActiveList}">
             {{ item.setName }}
           </span>
           <span *ngIf="item.modelName" class="modelNameStyle">
@@ -41,7 +41,7 @@
         </label>
 
         <div class="col-3">
-          <div class="checkbox-container" *ngIf="showHideColumnCheckbox">
+          <div class="checkbox-container" [class.always-visible]="item.isHidden" *ngIf="showHideColumnCheckbox">
             <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
               <input
                 type="checkbox"

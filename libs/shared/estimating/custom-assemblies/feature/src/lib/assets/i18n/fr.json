@@ -34,7 +34,7 @@
     "assemblyMovedSuccess": "L'assemblage a bien été déplacé",
     "assemblyMovedFailure": "L'assemblage n'a pas été déplacé",
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
-    "disabledDesignationSaveButtonTooltip": "Désignation Le nom et au moins un élément sont requis dans la désignation",
+    "disabledDesignationSaveButtonTooltip": "Pour enregistrer une désignation, elle doit avoir un nom, un type de décollage et aucune erreur de validation",
     "disabledSaveButtonLimitTooltip": "L'assemblée ne peut pas avoir plus de {{limit}} articles",
     "disabledSaveButtonAbsoluteTooltip": "L'assemblage avec tous les éléments absolu n'est pas possible",
     "disabledSaveButtonDefaultTooltip": "L'assemblage contient des erreurs de validation",
@@ -104,10 +104,17 @@
   "assemblyDetails": {
     "assemblyNameLabel": "Nom de l'assemblage",
     "designationNameLabel": "Désignation Nom",
+    "takeoffTypeLabel": "Type de décollage",
+    "countLabel": "Compter",
+    "lengthLabel": "Longueur",
     "namePlaceholder": "Entrer un nom",
     "priceLaborLabel": "Prix et main-d'œuvre",
     "assemblyUnitPrice": "Prix par unité d'assemblage",
-    "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
+    "assemblyUnitLabor": "Travail par unité d'assemblage (heures)",
+    "takeoffType_C": "Compter",
+    "takeoffType_L": "Longueur",
+    "takeoffType_LnC": "Nombre et longueur",
+    "takeoffTypeIsRequiredMessage": "Au moins un type de décollage est requis"
   },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",

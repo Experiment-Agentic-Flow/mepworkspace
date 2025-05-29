@@ -55,7 +55,7 @@ export class NavigationToolbarButtonsConfig {
     dataTestId: 'canvasToolSelect',
     dataProductId: 'selectToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.select)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.select.key)),
       description: this.translocoService.translate('takeoff.footer.select'),
     },
   };
@@ -71,7 +71,7 @@ export class NavigationToolbarButtonsConfig {
     dataTestId: 'canvasToolPan',
     dataProductId: 'panToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.pan)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.pan.key)),
       description: this.translocoService.translate('takeoff.footer.pan'),
     },
   };
@@ -123,7 +123,7 @@ export class NavigationToolbarButtonsConfig {
     dataTestId: 'canvasToolFitToWindow',
     dataProductId: 'fitToWindowToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.fitToWindow)),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.fitToWindow.key)),
       description: this.translocoService.translate('takeoff.footer.fitToWindow'),
     },
   };

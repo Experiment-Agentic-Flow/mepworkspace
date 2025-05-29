@@ -35,6 +35,12 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import {
+  CanvasSettings,
+  GraphicalTakeoffSettings,
+  verticalLength,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
@@ -58,11 +64,11 @@ describe('CanvasContextMenuComponent', () => {
   let measurementsFeatures: MeasurementsFeatures;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let stateService: StateService;
 
   beforeEach(() => {
     stateService = {
-      canvasSettings$: of({ verticalLength: 'Adder' }),
       linkAnnotationGroup: jest.fn() as any,
     } as StateService;
 
@@ -103,6 +109,17 @@ describe('CanvasContextMenuComponent', () => {
       mergeSplit: signal(true),
       multiPage: signal(true),
     });
+
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings$() {
+        return of({ verticalLength: 'Adder' } as CanvasSettings);
+      },
+      canvasSettings: signal({} as CanvasSettings),
+
+      graphicalTakeoffSettings$: of({} as GraphicalTakeoffSettings),
+      graphicalTakeoffSettings: signal({} as GraphicalTakeoffSettings),
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
@@ -164,6 +181,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: MeasurementsFeatures, useValue: measurementsFeatures },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
@@ -397,8 +415,10 @@ describe('CanvasContextMenuComponent', () => {
 
           describe('Elevations (vertical length is type Elevation)', () => {
             beforeEach(() => {
-              const stateServiceStub = TestBed.inject(StateService);
-              stateServiceStub.canvasSettings$ = of(<any>{ verticalLength: 'Elevation' });
+              jest
+                .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get')
+                .mockReturnValue(of({ verticalLength: verticalLength.elevation } as CanvasSettings));
+
               createComponent();
             });
 
