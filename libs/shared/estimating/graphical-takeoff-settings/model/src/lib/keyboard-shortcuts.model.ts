@@ -22,9 +22,14 @@ export enum KEY_BINDING_ACTION {
   setActiveStyle = 'setActiveStyle',
   setActiveLayer = 'setActiveLayer',
   toggleAddersAndElevations = 'toggleAddersAndElevations',
-  renameDrawing = 'renameDrawing'
+  renameDrawing = 'renameDrawing',
 }
 
 export type KeyboardShortcuts = {
-  [key in KEY_BINDING_ACTION]?: string;
+  [key in KEY_BINDING_ACTION]?: { key?: string; triggerOption?: KeyboardShortcutTriggerOption };
 };
+
+export enum KeyboardShortcutTriggerOption {
+  press = 'pressKeys',
+  hold = 'holdKeys',
+}

@@ -668,7 +668,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.scaleMultiplier = scaleMultiplier;
     }
-    this.drawingsApi.requestScaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
+    this.drawingsApi.requestScaleChange(
+      scaleData.newScale,
+      this.activeDrawing,
+      scaleMultiplier
+    );
     this.isScaleSet = true;
   };
 

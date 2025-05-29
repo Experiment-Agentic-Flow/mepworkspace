@@ -17,7 +17,7 @@ describe('NavigationEffects', () => {
       providers: [NavigationEffects, provideMockActions(() => actions), provideMockStore()],
     });
 
-    effects = TestBed.get(NavigationEffects);
+    effects = TestBed.inject(NavigationEffects);
   });
 
   it('should be created', () => {

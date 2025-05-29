@@ -14,6 +14,7 @@ import * as AssembliesOrchestratorActions from './assemblies-orchestrator.action
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 import { Actions, ofType } from '@ngrx/effects';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -67,16 +68,16 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.createAssembly({assemblyCategory}));
   }
 
-  saveAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string) {
-    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems, assemblyCategory }));
+  saveAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string, assemblyType: AssemblyType) {
+    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems, assemblyType, assemblyCategory }));
   }
 
   editAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string) {
     this.store.dispatch(AssembliesOrchestratorActions.startEditAssembly({ name, assemblyItems, assemblyCategory }));
   }
 
-  saveNewAssembly(name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[]) {
-    this.store.dispatch(AssembliesActions.saveNewAssembly({ name, assemblyCategory, assemblyItems }));
+  saveNewAssembly(name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[], assemblyType: AssemblyType) {
+    this.store.dispatch(AssembliesActions.saveNewAssembly({ name, assemblyCategory, assemblyItems, assemblyType }));
   }
 
   selectAssembly(selectedAssembly: Assembly) {

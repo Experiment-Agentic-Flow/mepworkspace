@@ -8,3 +8,4 @@ export * from './quote';
 export * from './subContractors';
 export * from './labor-hours-breakdown'
 export * from './breakdowns-payload'
+export * from './closeout-quote';

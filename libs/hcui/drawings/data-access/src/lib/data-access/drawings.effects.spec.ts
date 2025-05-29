@@ -56,10 +56,11 @@ describe('HcuiAppDrawingsEffects', () => {
         };
 
         const mockDrawingId = 'drawing-123';
-
+        const mockEstimateId = 'estimate-456';
         const actionPayload = {
           newScale,
           drawingId: mockDrawingId,
+          estimateId: mockEstimateId,
           scaleMultiplier,
         };
         const inputAction = handleScaleChangeRequested(actionPayload);
@@ -71,6 +72,7 @@ describe('HcuiAppDrawingsEffects', () => {
         flush();
 
         expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).toHaveBeenCalledExactlyOnceWith(
+          mockEstimateId,
           newScale,
           mockDrawingId,
           scaleMultiplier
