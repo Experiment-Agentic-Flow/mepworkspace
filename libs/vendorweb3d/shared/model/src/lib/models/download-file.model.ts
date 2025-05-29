@@ -2,6 +2,7 @@ import { ProductDetailsFile } from './product.model';
 
 export interface FileDownload {
   fileType: string;
+  applicationVersion: number | null;
   downloadUrl: string;
   fileName: string;
   image: string;

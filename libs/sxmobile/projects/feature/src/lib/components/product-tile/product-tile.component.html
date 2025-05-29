@@ -1,92 +1,63 @@
-<div class="item"
-     [ngClass]="{ 'w-100':!cardView || mobileView }"
->
-  <div
-    [id]="'id'"
-    class="custom-card purchase-list-item"
-    [ngClass]="{
-      'purchase-list-item-card-view':cardView,
-      'd-inline-block':cardView,
-      'purchase-list-item-list-view':!cardView,
-      'd-flex':!cardView
-    }">
-    <div class="custom-card-body" [ngClass]="{
-          'd-flex':!cardView,
-          'flex-row':!cardView
-        }">
-      <div class="card-image-wrapper" [style.height.px]="cardImageWrapperHeight ? cardImageWrapperHeight : null"
-           [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item)">
-        <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
-             [ngClass]="{ 'cover-image': !item.thumbnail }"
-             class="card-image">
-      </div>
+<div class="item w-100">
+  <div class="product-item" [class.compact-view]="isCompactView">
+    <div class="d-flex product-item-body">
       <div class="card-text-wrapper"
-           (click)="navigateToDetails(item)">
-        <div class="card-title">{{ item.description }}</div>
+
+           (click)="openProductPopup(item)">
         <div class="card-manufacturer">
-          <span>Manufacturer: </span>
-          {{ item.manufacturerName }}
+          {{ (item.manufacturerName?.length > 30) ? (item.manufacturerName | slice:0:30) + '...' : (item.manufacturerName) }}
         </div>
-        <div class="card-catalog-code">
-          <span>Catalog Code: </span>
-          {{ item.manufacturerCatalogCode }}
+        <div class="card-title" *ngIf="item.description">{{ item.description }}</div>
+        <div class="card-catalog-code" *ngIf="!isCompactView">
+          <span class="badge badge-text-tertiary badge-gray-light" *ngIf="item.manufacturerCatalogCode">
+            <i class="icon-folder-cube-outline"></i>
+            <span class="card-catalog-code-text">
+              {{ (item.manufacturerCatalogCode?.length > 30) ? (item.manufacturerCatalogCode | slice:0:30) + '...' : (item.manufacturerCatalogCode) }}
+            </span>
+          </span>
+
         </div>
       </div>
-      <div class="quick-list-btn-wrapper" *ngIf="!cardView">
+      <div class="card-image-wrapper" [class.compact-view]="isCompactView">
+        <div class="card-image-inner-wrapper">
+            <mep-skeleton-image-loader width="40px" height="40px" *ngIf="!isProductImageLoaded"></mep-skeleton-image-loader>
+
+            <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
+                 [alt]="item.thumbnail ? 'Product Image' : 'Placeholder Image'"
+                 class="card-image"
+                 [ngClass]="{ 'hide-product-img': !isProductImageLoaded, 'cover-image': !item.thumbnail }"
+                 (load)="isProductImageLoaded = true"
+                 (click)="openProductPopup(item)"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex product-item-body quick-list-btn-wrapper">
+      <dx-button
+        [id]="'cardViewQuickList-'+item.id"
+        stylingMode="outlined"
+        class="mobile-btn-outlined quick-list-btn"
+        type="default"
+        *ngIf="!isInQuickList(item)"
+        (pointerdown)="addToQuickList(item)"
+        (touchend)="addToQuickList(item)"
+      >
+        <img src="/assets/icons/icon-plus-white.svg" class="chevron-icon" alt="Add to Quick List Icon"/>
+      </dx-button>
+      <ng-container *ngIf="isInQuickList(item)">
+        <mep-counter-button [config]="getCounterConfig(item)"
+                            (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
         <dx-button
-          [id]="'listViewQuickList-'+item.id"
+          [id]="'cardViewBinBtn-'+item.id"
           stylingMode="outlined"
           class="mobile-btn-outlined quick-list-btn"
           type="default"
-          *ngIf="!isInQuickList(item)"
-          (touchend)="addToQuickList(item)"
+          (pointerdown)="removeFromQuickList(item)"
+          (touchend)="removeFromQuickList(item)"
         >
-          <img src="/assets/icons/icon-quick-list-add-white.svg" class="chevron-icon" />
+          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" alt="Remove from Quick List Icon"/>
         </dx-button>
-        <ng-container *ngIf="isInQuickList(item)">
-          <mep-counter-button [config]="getCounterConfig(item)"
-                              (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
-          <dx-button
-            [id]="'listViewBinBtn-'+item.id"
-            stylingMode="outlined"
-            class="mobile-btn-outlined quick-list-btn"
-            type="default"
-            (touchend)="removeFromQuickList(item)"
-          >
-            <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" />
-          </dx-button>
-        </ng-container>
-      </div>
-
-      <div class="custom-card-footer" *ngIf="cardView">
-        <div class="quick-list-btn-wrapper">
-          <dx-button
-            [id]="'cardViewQuickList-'+item.id"
-            stylingMode="outlined"
-            class="mobile-btn-outlined quick-list-btn"
-            type="default"
-            *ngIf="!isInQuickList(item)"
-            (pointerdown)="addToQuickList(item)"
-            (touchend)="addToQuickList(item)"
-          >
-            <img src="/assets/icons/icon-quick-list-add-white.svg" class="chevron-icon" />
-          </dx-button>
-          <ng-container *ngIf="isInQuickList(item)">
-            <mep-counter-button [config]="getCounterConfig(item)"
-                                (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
-            <dx-button
-              [id]="'cardViewBinBtn-'+item.id"
-              stylingMode="outlined"
-              class="mobile-btn-outlined quick-list-btn"
-              type="default"
-              (pointerdown)="removeFromQuickList(item)"
-              (touchend)="removeFromQuickList(item)"
-            >
-              <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" />
-            </dx-button>
-          </ng-container>
-        </div>
-      </div>
+      </ng-container>
     </div>
   </div>
 </div>

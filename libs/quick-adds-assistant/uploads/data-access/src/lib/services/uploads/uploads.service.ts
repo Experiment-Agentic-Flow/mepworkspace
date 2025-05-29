@@ -14,13 +14,11 @@ export class UploadsService {
   ) {}
 
   uploadCSVFile(fileName: string): Observable<{ uploadUrl: string }> {
-    const baseUrl = 'https://dev-content.mepdevelopment.net/quick-adds-assistant/v1';
-    return this.httpClient.post<{ uploadUrl: string }>(`${baseUrl}/fileUploads`, { fileName });
+    return this.httpClient.post<{ uploadUrl: string }>(`${this.baseUri}/fileUploads`, { fileName });
   }
 
   getUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<PaginatedUploads>> {
-    const baseUrl = 'https://dev-content.mepdevelopment.net/quick-adds-assistant/v1';
-    const url = `${baseUrl}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}`;
+    const url = `${this.baseUri}/fileUploads?pageSize=${pageSize}&pageNumber=${pageNumber}`;
     return this.httpClient.get<PaginatedUploads>(url, {
       observe: 'response',
     });

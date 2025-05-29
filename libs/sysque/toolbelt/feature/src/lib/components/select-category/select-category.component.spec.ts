@@ -16,6 +16,7 @@ describe('SelectCategoryComponent', () => {
   let fixture: ComponentFixture<SelectCategoryComponent>;
   const mockSelectCategoryFacade = {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
+    getElectricalState: jest.fn().mockReturnValue({ selectedCategory: 'Test Category' }),
   };
 
   beforeEach(async () => {
@@ -39,14 +40,24 @@ describe('SelectCategoryComponent', () => {
   });
 
   it('should emit a value', () => {
+    // Arrange
     const spy = jest.spyOn(component.valueChanged, 'emit');
+
+    // Act
     component.onValueChanged(null);
+
+    // Assert
     expect(spy).lastCalledWith(null);
   });
 
   it('should set default values for component properties', () => {
+    // Arrange
     const selectManageModeSpy = jest.spyOn(mockSelectCategoryFacade, 'selectManageMode').mockReturnValue(of(false));
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(selectManageModeSpy).toHaveBeenCalled();
     expect(component.disabled).toBe(false);
     expect(component.key).toBe('name');
@@ -55,11 +66,19 @@ describe('SelectCategoryComponent', () => {
     expect(component.width).toBe('305px');
     expect(component.height).toBe('30px');
     expect(component.className).toBe('select-category-box');
+    expect(mockSelectCategoryFacade.getElectricalState).toHaveBeenCalled();
+    expect(component.systemState.selectedCategory).toBe('Test Category');
+    expect(component.selectedCategory).toBe('Test Category');
   });
 
   it('should set the width for manage mode true for component properties', () => {
+    // Arrange
     const selectManageModeSpy = jest.spyOn(mockSelectCategoryFacade, 'selectManageMode').mockReturnValue(of(true));
+    
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(selectManageModeSpy).toHaveBeenCalled();
     expect(component.disabled).toBe(false);
     expect(component.key).toBe('name');
@@ -68,17 +87,30 @@ describe('SelectCategoryComponent', () => {
     expect(component.width).toBe('472px');
     expect(component.height).toBe('30px');
     expect(component.className).toBe('select-category-box');
+    expect(mockSelectCategoryFacade.getElectricalState).toHaveBeenCalled();
+    expect(component.systemState.selectedCategory).toBe('Test Category');
+    expect(component.selectedCategory).toBe('Test Category');
   });
 
   it('should emit a value when onValueChanged is called', () => {
+    // Arrange
     const spy = jest.spyOn(component.valueChanged, 'emit');
+
+    // Act
     component.onValueChanged('test');
+
+    // Assert
     expect(spy).toHaveBeenCalledWith('test');
   });
 
   it('should unsubscribe from isManageMode$ when component is destroyed', () => {
+    // Arrange
     const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
+
+    // Act
     component.ngOnDestroy();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
   });
 });

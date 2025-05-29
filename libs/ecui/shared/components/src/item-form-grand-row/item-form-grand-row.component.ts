@@ -142,7 +142,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
 
                 let value = FieldUtils.getFieldValue(this.grandCostItem, entry.fieldName);
 
-                if (value === undefined) {
+                if (value == undefined) {
                     value = DataTypeUtils.defaultValueFromDataType(entry.dataType);
                 }
 
@@ -162,7 +162,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     // the callback function for handling changes
     private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
         let oldValue = FieldUtils.getFieldValue(this.grandCostItem, fieldName);
-        if (oldValue === undefined)
+        if (oldValue == undefined)
             oldValue = DataTypeUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {

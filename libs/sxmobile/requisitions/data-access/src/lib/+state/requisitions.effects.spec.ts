@@ -5,17 +5,20 @@ import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
 import { SxmobileRequisitionsEffects } from './requisitions.effects';
 import { SxmobileRequisitionsService } from '../services/requisitions.service';
-import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { SxmobileRequisitionsFacade } from './requisitions.facade';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/requisitions/tokens';
 import { mockRequisitions } from '../assets/constants/mock-requisition-items.const';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import * as RequisitionsActions from './requisitions.actions';
 import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { initialState, REQUISITIONS_FEATURE_KEY } from './requisitions.reducer';
 
 describe('SxmobileRequisitionsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxmobileRequisitionsEffects;
   let service: SxmobileRequisitionsService;
+  let store: MockStore;
 
   beforeEach(() => {
     const requisitionsFacadeStub = MockService(SxmobileRequisitionsFacade, {
@@ -23,6 +26,7 @@ describe('SxmobileRequisitionsEffects', () => {
       isRequisitionsLoadSuccess$: EMPTY,
       isRequisitionsLoadFailure$: EMPTY,
     });
+
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SxmobileRequisitionsService = <any>{
@@ -48,16 +52,54 @@ describe('SxmobileRequisitionsEffects', () => {
         { provide: SxmobileRequisitionsService, useFactory: () => serviceStub },
         { provide: Store, useValue: storeStub },
         provideMockActions(() => actions$),
+        provideMockStore({
+          selectors: [
+            {
+              selector: REQUISITIONS_FEATURE_KEY,
+              value: {},
+            },
+          ],
+        }),
       ],
     });
 
     effects = TestBed.inject(SxmobileRequisitionsEffects);
     service = TestBed.inject(SxmobileRequisitionsService);
+    store = TestBed.inject(MockStore);
   });
 
   it('should be created', () => {
     const effects = TestBed.inject(SxmobileRequisitionsEffects);
     expect(effects).toBeTruthy();
+  });
+
+  it('should return requisitionStateUpdateInit action in ngrxOnInitEffects', () => {
+    const action = effects.ngrxOnInitEffects();
+    expect(action).toEqual(RequisitionsActions.requisitionStateUpdateInit());
+  });
+
+  describe('initStateUpdate$', () => {
+    it('should dispatch updateRequisitionsState with the restored state', () => {
+      const currentState = {
+        ...initialState,
+        selectedRequisitionId: 'testIndustry',
+      };
+
+      const restoredState = {
+        ...initialState,
+        selectedRequisitionId: 'testIndustry',
+      };
+
+      jest.spyOn(effects['stateRestoreService'], 'restoreState').mockReturnValue(restoredState);
+      jest.spyOn(store, 'select').mockReturnValue(of(currentState));
+
+      let result: any;
+      effects.initStateUpdate$.subscribe((action) => (result = action));
+
+      actions$.next(RequisitionsActions.requisitionStateUpdateInit());
+
+      expect(result).toEqual(RequisitionsActions.updateRequisitionsState({ restoredState }));
+    });
   });
 
   describe('loadRequisitions$', () => {
@@ -69,7 +111,7 @@ describe('SxmobileRequisitionsEffects', () => {
       effects.loadRequisitions$.subscribe((action) => (result = action));
 
       actions$.next(
-        RequisitionsActions.loadRequisitions({ pageNumber: 1, pageSize: 1, status: RequisitionStatuses.Submitted })
+        RequisitionsActions.loadRequisitions({ pageNumber: 1, pageSize: 1, status: RequisitionStatuses.Submitted, projectId: '1' })
       );
 
       expect(service.getRequisitions).toHaveBeenCalledTimes(1);

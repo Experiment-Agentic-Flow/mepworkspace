@@ -1424,7 +1424,7 @@ describe(CostLibraryComponent.name, () => {
   it('should onItemExpandCollapseChanged', () => {
     let ex = new Expanded();
     component.expandedRow  = undefined;
-    component.onItemExpandCollapseChanged(ex);
+    component.onItemClicked(ex);
     expect(component.expandedRow).toBe(ex);
   });
 

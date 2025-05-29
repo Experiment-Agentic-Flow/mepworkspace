@@ -100,11 +100,8 @@ namespace hcui_e2e.Helpers.AssertHelper
         }
         else
         {
-          if (lineItemRowIndex != 0 && estimateLineItemData.Drawing == "No drawing")
-          {
-            _auditTrailPage.ClickScrollBar(index);
-            _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
-          }
+          _auditTrailPage.ClickScrollBar(index);
+          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
         }
       }
 

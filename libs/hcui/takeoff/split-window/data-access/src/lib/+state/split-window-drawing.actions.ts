@@ -90,7 +90,7 @@ export const selectAnnotationByEstimateLineItemId = createAction(
 
 export const updateTakeoffByScaleChange = createAction(
   '[Split Window Drawing] Update Takeoff By Scale Change',
-  props<{ scale: Scale; drawingId: string; scaleMultiplier: number }>()
+  props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
 );
 
 export const SplitWindowActions = {

@@ -134,7 +134,11 @@
   "changeWorkBreakdowns": {
     "disabledTooltip": "Pour modifier les subdivisions du travail, sélectionnez une ligne",
     "enabledTooltip": "Modifier les subdivisions",
-    "invalidSelectionTooltip": "Votre sélection contient des typiques. Il n'est pas possible d'utiliser cette fonction sur des typiques."
+    "invalidSelectionTooltip": "Votre sélection contient des typiques. Il n'est pas possible d'utiliser cette fonction sur des typiques.",
+    "title": "Modifier les subdivisions",
+    "changeWbs": "Enregistrer",
+    "cancel": "Annuler",
+    "explanationText": "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine."
   },
   "typicalItemsGrid": {
     "noDataTitle": "Pas d'articles typiques",

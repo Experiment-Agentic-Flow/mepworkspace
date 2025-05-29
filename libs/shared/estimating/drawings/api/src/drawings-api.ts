@@ -126,7 +126,9 @@ export abstract class DrawingsApi {
   abstract selectPreviouslySelectedDrawing(): void;
 
   abstract refreshDrawings(estimateId: string);
+
   abstract requestScaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number): void;
+
   readonly scaleChangeRequested$: Observable<{
     changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
   }>;

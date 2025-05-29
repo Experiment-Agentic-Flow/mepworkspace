@@ -1,31 +1,29 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { ProductTileComponent } from './product-tile.component';
+import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import {
   MOCK_PURCHASE_LIST_ITEMS,
   ProcurementProject,
   ProductItem,
   QuantityUom,
 } from '@hcworkspace/sxmobile/shared/model';
-import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { ProductTileComponent } from './product-tile.component';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { MockService } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { Router } from '@angular/router';
 
 const MOCK_ITEM: ProductItem = {
   id: '1',
   thumbnail: 'thumbnail1',
 };
 
-const MOCKED_TYPE = ProductTileType.Search;
-
 describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
   let fixture: ComponentFixture<ProductTileComponent>;
+  let routerMock: jest.Mocked<Router>;
 
   const mockSelectProject = {
     id: '1',
@@ -80,24 +78,24 @@ describe('ProductTileComponent', () => {
     changeProductQuantity: jest.fn(),
   });
 
-  beforeEach(async () => {
-    const mepToastService = MockService(MepToastService);
-    spyOnAllFunctions(mepToastService);
+  routerMock = {
+    navigate: jest.fn(),
+  } as unknown as jest.Mocked<Router>;
 
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [ProductTileComponent],
       providers: [
         { provide: SxmobileProjectsFacade, useValue: projectsFacadeStub },
         { provide: SxmobileQuickListFacade, useValue: quickListFacadeStub },
-        { provide: MepToastService, useValue: mepToastService },
+        { provide: Router, useValue: routerMock },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductTileComponent);
     component = fixture.componentInstance;
     component.item = MOCK_ITEM;
-    component.type = MOCKED_TYPE;
 
     component.quickList = mockQuickList;
 
@@ -112,10 +110,6 @@ describe('ProductTileComponent', () => {
     expect(component.item).toBe(MOCK_ITEM);
   });
 
-  it('should set type property', () => {
-    expect(component.type).toBe(MOCKED_TYPE);
-  });
-
   it('should set proper selectedList', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     projectsFacade.selectedList$ = of(mockPurchaseLists[0]);
@@ -123,17 +117,16 @@ describe('ProductTileComponent', () => {
     expect(component.selectedList).toBe(mockPurchaseLists[0]);
   });
 
-  describe('navigateToDetails', () => {
-    it('should navigate to the correct product details URL', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
-      const expectedUrl = ['projects/1/purchaselist/100/1'];
-      component.selectedProject = mockSelectProject;
-      component.selectedList = { id: '100', name: 'Test Purchase List' } as PurchaseList;
+  describe('openProductPopup', () => {
+    it('should open product popup', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const popupControlService = TestBed.inject(PopupControlService);
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'setSelectedProduct');
+      const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
 
-      component.navigateToDetails(mockProduct);
-
-      expect(routerSpy).toHaveBeenCalledWith(expectedUrl);
+      component.openProductPopup(mockProduct);
+      expect(projectsFacadeSpy).toHaveBeenCalledWith(mockProduct);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.Product);
     });
   });
 
@@ -232,6 +225,19 @@ describe('ProductTileComponent', () => {
       component.handleCounterChange(quantity, mockProduct);
 
       expect(changeProductQuantitySpy).toHaveBeenCalledWith('123', '1', 4);
+    });
+  });
+
+  describe('redirectToQuickList', () => {
+    it('should navigate to quick-list with selectedProject id', () => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+
+      component.selectedProject = { id: 123 } as any;
+      component.redirectToQuickList();
+
+      expect(routerMock.navigate).toHaveBeenCalledWith(['quick-list/123']);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(false, PopupTypes.QuickSearch);
     });
   });
 });

@@ -4,9 +4,9 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DxListComponent } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AddCompanyStylesComponent } from './add-company-styles.component';
@@ -111,8 +111,9 @@ describe('AddCompanyStylesComponent', () => {
             defaultLang: 'en',
           },
         }),
+        DevextremeTestDoublesModule,
       ],
-      declarations: [AddCompanyStylesComponent, MockComponent(DxListComponent)],
+      declarations: [AddCompanyStylesComponent],
       providers: [
         { provide: TranslocoService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },

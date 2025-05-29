@@ -102,6 +102,7 @@ import {
   saveLegend,
   saveLegendError,
   saveLegendSuccess,
+  scaleChange,
   selectDrawing,
   setCurrentDrawingsSelection,
   setScaleDetectionVerified,
@@ -117,6 +118,9 @@ import {
 import { DrawingsFacade } from './drawings.facade';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',
@@ -124,6 +128,7 @@ import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimatin
 export class DrawingsEffects implements OnInitEffects {
   constructor(
     @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
+    private drawingsConfigService: DrawingsConfigService,
     private actions$: Actions,
     private drawingFacade: DrawingsFacade,
     private drawingService: DrawingsService,
@@ -133,7 +138,9 @@ export class DrawingsEffects implements OnInitEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private trimbleConversionPageReviewer: TrimbleConversionPageReviewer,
-    private trimbleConversionService: TrimbleConversionService
+    private trimbleConversionService: TrimbleConversionService,
+    private annotationsApi: AnnotationsApi,
+    private drawingsFacade: DrawingsFacade
   ) {}
 
   loadDrawings$ = createEffect(() =>
@@ -327,9 +334,11 @@ export class DrawingsEffects implements OnInitEffects {
         return this.drawingService.updateDrawingNumberText(drawingId, newNumberText).pipe(
           map(() => editDrawingNumberTextSuccess()),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('drawingsFeature.drawings.editDrawingNumberTextUpdateError', {
-              numberText: newNumberText,
-            }));
+            this.toastService.error(
+              this.translocoService.translate('drawingsFeature.drawings.editDrawingNumberTextUpdateError', {
+                numberText: newNumberText,
+              })
+            );
             return of(editDrawingNumberTextError({ drawingId, oldNumberText }));
           })
         );
@@ -756,6 +765,34 @@ export class DrawingsEffects implements OnInitEffects {
         return of(setCurrentDrawingsSelection({ currentDrawingsSelection: newCurrentDrawingsSelectionValue }));
       })
     )
+  );
+
+  scaleChange$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(scaleChange),
+        map((action) => {
+          const { newScale, drawing, scaleMultiplier } = action;
+          if (!newScale || !drawing) {
+            return;
+          }
+          if (this.drawingsConfigService.handleScaleChange) {
+            this.drawingsConfigService.handleScaleChange(newScale, drawing.id, drawing.estimateId, scaleMultiplier);
+            return;
+          }
+          this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
+          const isUpdateAnnotationValid =
+            newScale?.scaleType !== ScaleType.NoScale &&
+            drawing?.scale?.scaleType !== ScaleType.NoScale &&
+            scaleMultiplier !== 1 &&
+            scaleMultiplier !== Infinity;
+          if (isUpdateAnnotationValid) {
+            this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
+            this.estimatesApi.updateEstimateItemsScale(drawing.id, scaleMultiplier);
+          }
+        })
+      ),
+    { dispatch: false }
   );
 
   ngrxOnInitEffects() {

@@ -225,7 +225,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                 if (addThisColumn) {
                     let value = FieldUtils.getFieldValue(this.costItem, entry.fieldName);
 
-                    if (value === undefined) {
+                    if (value == undefined) {
                         value = DataTypeUtils.defaultValueFromDataType(entry.dataType);
                     }
                     if (entry.fieldName === FieldPath.nameof<CLCostItem>("unit")) {
@@ -372,7 +372,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         }
 
         let oldValue = FieldUtils.getFieldValue(this.costItem, fieldName);
-        if (oldValue === undefined)
+        if (oldValue == undefined)
             oldValue = DataTypeUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {

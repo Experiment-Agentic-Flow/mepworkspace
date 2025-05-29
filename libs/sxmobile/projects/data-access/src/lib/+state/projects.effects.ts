@@ -39,14 +39,11 @@ const mockPurchaseListsResponse = {
 } as Paginated<PurchaseList>;
 
 const getParentFilters = (action, filterType: FilterType, filters: string[]): PropertyFilter => {
+  const shouldIncludeFilters = action.filterType !== filterType && action.parentFilters.includes(filterType);
+
   return {
     property: filterType,
-    values:
-      action.filterType === filterType
-        ? []
-        : action.parentFilters.findIndex((item) => item === filterType) > -1
-          ? filters
-          : [],
+    values: shouldIncludeFilters ? filters : [],
   };
 };
 
@@ -158,7 +155,7 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedSortOrder$,
         this.projectsFacade.getActiveFilters$
       ),
-      concatMap(([action, selectedList, industry, sortOrder, activeFilters]) => {
+      switchMap(([action, selectedList, industry, sortOrder, activeFilters]) => {
         const filters = [
           getFilters(FilterType.Commodity, activeFilters.commodity),
           getFilters(FilterType.Material, activeFilters.material),
@@ -169,7 +166,7 @@ export class SxmobileProjectsEffects {
 
         return this.projectsService
           .getProducts(
-            action.searchText.trim(),
+            action.searchText?.trim(),
             selectedList.id,
             action.pageNumber,
             action.pageSize,
@@ -224,7 +221,7 @@ export class SxmobileProjectsEffects {
 
         return this.projectsService
           .getProducts(
-            action.searchText.trim(),
+            action.searchText?.trim(),
             selectedList.id,
             action.pageNumber,
             action.pageSize,
