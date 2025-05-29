@@ -150,9 +150,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
       this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations();
     },
     combo$: this.combos$.pipe(map((combos) => combos.toggleAddersAndElevations.key)),
-    description: this.translocoService.translate(
-      'sharedGraphicalTakeoffFeature.canvas.keyboardShortcut.toggleAddersAndElevations'
-    ),
+    description: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.toggleAddersAndElevations'),
   };
 
   readonly manualRenameDrawing: KeyboardShortcutData = {

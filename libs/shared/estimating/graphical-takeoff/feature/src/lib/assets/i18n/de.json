@@ -160,6 +160,7 @@
       },
       "itemCount": "Count",
       "itemLength": "Length"
-    }
+    },
+    "toggleAddersAndElevations": "Toggle Adders or Elevations"
   }
 }
