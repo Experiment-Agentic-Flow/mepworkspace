@@ -26,8 +26,8 @@ export class QuantityTakeoffManagerFacade {
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
-  connectModelsDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDownloaded);
-  connectFilesDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectFilesDataProcessed);
+  connectModelsDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
+  connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   activeProperties$: Observable<any>;
   private destroy$ = new Subject<void>();
   constructor(
