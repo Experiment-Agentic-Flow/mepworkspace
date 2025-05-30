@@ -447,7 +447,7 @@ export class AppComponent implements OnInit {
     return false;
   }
 
-  hideMenu(): boolean {
+  isSpecializedView(): boolean {
     const currentPath = this.location.path();
     return (
       currentPath.indexOf(this.drawingsURL) > -1 ||
