@@ -91,7 +91,7 @@
       <div      
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagLoaded$ | async) && (isSidebarShown$ | async) && !isSpecializedView"
+        *ngIf="!isModal && (featureFlagLoaded$ | async) && (isSidebarShown$ | async) && !isSharedPage"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
@@ -119,7 +119,7 @@
       <div      
       id="menu"
       class="col-auto disableSelection"
-      *ngIf="!isModal && (isSidebarShown$ | async) && isSpecializedView"
+      *ngIf="!isModal && (isSidebarShown$ | async) && isSharedPage"
       style="background-color: #0E416C"
       [style.width]="menuWidth"
     >
