@@ -262,13 +262,17 @@ namespace hcui_e2e.Hooks
     public static void AfterFeatureRun(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
-      // Only force kill if any chrome/chromedriver processes remain
-      bool chromeStillRunning = System.Diagnostics.Process.GetProcessesByName("chrome").Any();
-      bool chromeDriverStillRunning = System.Diagnostics.Process.GetProcessesByName("chromedriver").Any();
-
-      if (chromeStillRunning || chromeDriverStillRunning)
+      //   Only force kill in CI/CD environments : Only force kill if any chrome/chromedriver processes remain
+      var isCiCd = Environment.GetEnvironmentVariable("CICD");
+      if (string.Equals(isCiCd, "true", StringComparison.OrdinalIgnoreCase))
       {
-        ForceKillChromeProcessesStatic();
+        bool chromeStillRunning = System.Diagnostics.Process.GetProcessesByName("chrome").Any();
+        bool chromeDriverStillRunning = System.Diagnostics.Process.GetProcessesByName("chromedriver").Any();
+
+        if (chromeStillRunning || chromeDriverStillRunning)
+        {
+          ForceKillChromeProcessesStatic();
+        }
       }
     }
 
