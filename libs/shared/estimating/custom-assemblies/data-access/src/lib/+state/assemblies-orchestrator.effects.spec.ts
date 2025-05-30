@@ -162,7 +162,7 @@ describe('AssembliesOrchestratorEffects', () => {
         };
       }) as any);
 
-      jest.spyOn(ngrxSignalr, 'signalrConnected').mockImplementation(((_hub: ISignalRHub) => {
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
         return {          
           hub: _hub,
         };
@@ -178,23 +178,10 @@ describe('AssembliesOrchestratorEffects', () => {
 
       subject.createAssemblyHub$.subscribe((result) => emits.push(result));
 
-      //  expect(emits).toEqual([
-      //   signalrConnected(<any>{         
-      //     hub: expectedHub,
-      //     type: "@ngrx/signalr/connected",
-      //   }) 
-      // ]);
-
-      expect(ngrxSignalr.signalrConnected).toHaveBeenCalledWith({
+      expect(ngrxSignalr.signalrHubUnstarted).toHaveBeenCalledWith({
         hubName: expectedHub.hubName,
         url: expectedHub.url,
-        connectionId: expectedHub.connectionId,
       });
-
-      //expect(ngrxSignalr.createSignalRHub).not.toHaveBeenCalled();
-       
-
-   
     });
   });
 
@@ -340,7 +327,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const hub: any = {
         on: jest.fn((eventName) => {
           if (eventName === 'UpdateAssemblyAndTakeoffStateSuccess') {
-            return of({correlationId: 'correlationId', assemblyId, assemblyCategory: AssemblyCategory.Designation});
+            return of({correlationId: 'correlationId', assemblyId, assemblyCategory: 'Designation'});
           } else {
             return EMPTY;
           }
