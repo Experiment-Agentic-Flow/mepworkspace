@@ -6,7 +6,6 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System;
@@ -82,8 +81,13 @@ namespace hcui_e2e.Hooks
           throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
         }
 
-        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}");
-        webDriverManager.StartWebDriver(scenarioRegionIndustry);
+        outputHelper.WriteLine($"[BeforeScenarioRun] Preparing WebDriver for: {scenarioRegionIndustry}");
+
+        if (IsWebDriverDisposed(webDriverManager))
+        {
+          outputHelper.WriteLine("[BeforeScenarioRun] WebDriver is null or disposed. Starting a new WebDriver instance.");
+          webDriverManager.StartWebDriver(scenarioRegionIndustry);
+        }
 
         var _estimatesPage = new EstimatesPage(webDriverManager);
 
@@ -117,8 +121,35 @@ namespace hcui_e2e.Hooks
       catch (Exception ex)
       {
         outputHelper.WriteLine($"[BeforeScenarioRun] Exception: {ex}");
-        specFlowOutputHelper?.WriteLine($"[BeforeScenarioRun] Exception: {ex}");
+        outputHelper?.WriteLine($"[BeforeScenarioRun] Exception: {ex}");
         throw;
+      }
+    }
+
+    private static bool IsWebDriverDisposed(WebDriverManager webDriverManager)
+    {
+      try
+      {
+        // If WebDriver is null, consider it disposed
+        if (webDriverManager?.WebDriver == null)
+          return true;
+
+        // Try a harmless operation
+        var url = webDriverManager.WebDriver.Url;
+        return false;
+      }
+      catch (ObjectDisposedException)
+      {
+        return true;
+      }
+      catch (WebDriverException ex) when (ex.Message.Contains("The HTTP request to the remote WebDriver server") || ex.Message.Contains("no such session"))
+      {
+        return true;
+      }
+      catch
+      {
+        // Any other exception may indicate a broken driver
+        return true;
       }
     }
 
@@ -231,6 +262,57 @@ namespace hcui_e2e.Hooks
     public static void AfterFeatureRun(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
+      // Only force kill if any chrome/chromedriver processes remain
+      bool chromeStillRunning = System.Diagnostics.Process.GetProcessesByName("chrome").Any();
+      bool chromeDriverStillRunning = System.Diagnostics.Process.GetProcessesByName("chromedriver").Any();
+
+      if (chromeStillRunning || chromeDriverStillRunning)
+      {
+        ForceKillChromeProcessesStatic();
+      }
+    }
+
+    public static void ForceKillChromeProcessesStatic()
+    {
+      try
+      {
+        var chromeProcesses = System.Diagnostics.Process.GetProcessesByName("chrome");
+        var chromeDriverProcesses = System.Diagnostics.Process.GetProcessesByName("chromedriver");
+
+        Console.WriteLine($"[ForceKill] Found {chromeProcesses.Length} chrome process(es) and {chromeDriverProcesses.Length} chromedriver process(es) to check.");
+
+        foreach (var proc in chromeProcesses)
+        {
+          try
+          {
+            Console.WriteLine($"[ForceKill] Attempting to kill chrome process: PID={proc.Id}, StartTime={proc.StartTime}, MainWindowTitle='{proc.MainWindowTitle}'");
+            proc.Kill(true);
+            Console.WriteLine($"[ForceKill] Successfully killed chrome process: PID={proc.Id}");
+          }
+          catch (Exception ex)
+          {
+            Console.WriteLine($"[ForceKill][Error] Failed to kill chrome process: PID={proc.Id}, Error={ex.Message}");
+          }
+        }
+
+        foreach (var proc in chromeDriverProcesses)
+        {
+          try
+          {
+            Console.WriteLine($"[ForceKill] Attempting to kill chromedriver process: PID={proc.Id}, StartTime={proc.StartTime}");
+            proc.Kill(true);
+            Console.WriteLine($"[ForceKill] Successfully killed chromedriver process: PID={proc.Id}");
+          }
+          catch (Exception ex)
+          {
+            Console.WriteLine($"[ForceKill][Error] Failed to kill chromedriver process: PID={proc.Id}, Error={ex.Message}");
+          }
+        }
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine($"[ForceKill][Critical] Exception during force kill: {ex}");
+      }
     }
   }
 }
