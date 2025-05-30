@@ -22,7 +22,7 @@ import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assembli
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AssembliesOrchestratorEffects, ngrxSignalr } from './assemblies-orchestrator.effects';
-import { ISignalRHub, signalrConnected } from 'ngrx-signalr-core';
+import { ISignalRHub, signalrConnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
 
@@ -240,8 +240,131 @@ describe('AssembliesOrchestratorEffects', () => {
       });
     });
   });
+
+ describe('listenToUpdateAssemblyEvents$', () => {
+    it('should start hub, handle "UpdateAssemblyAndTakeoffStateSuccess" event and dispatch updateAssemblySuccess action', () => {
+      const userId = 'userId';
+      const assemblyId = '1234567';
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'UpdateAssemblyAndTakeoffStateSuccess') {
+            return of({correlationId: 'correlationId', assemblyId, assemblyCategory: AssemblyCategory.Designation});
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted({  
+          hubName: assembliesSagaHubStub.hubName,
+          url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`, }),
+      });
+
+      const subject = TestBed.inject(AssembliesOrchestratorEffects);
+
+      expect(subject.listenToUpdateAssemblyEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: AssembliesOrchestratorActions.updateAssemblySuccess(),
+          b: expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+        })
+      );
+    });
+
+    it('should start hub, handle "UpdateAssemblyFailed" event and dispatch updateAssemblyFailed action', () => {
+          const userId = 'userId';
+          const assemblyId = '1234567';
+          const hub: any = {
+            on: jest.fn((eventName) => {
+              if (eventName === 'UpdateAssemblyFailed') {
+                return of({});
+              } else {
+                return EMPTY;
+              }
+            }),
+          };
+
+          jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+            const result = callback({ hub });
+            return () => result;
+          }) as any);
+
+          jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+            return {
+              type: "@ngrx/signalr/startHub",
+              hub: _hub,
+            };
+          }) as any);
+
+          actions$ = hot('a|', {
+            a: signalrHubUnstarted({  
+              hubName: assembliesSagaHubStub.hubName,
+              url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`, }),
+          });
+
+          const subject = TestBed.inject(AssembliesOrchestratorEffects);
+
+          expect(subject.listenToUpdateAssemblyEvents$).toBeObservable(
+            hot('(ab|)', {
+              a: AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Failed to update assembly'}),          
+              b: expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+            })
+          );
+    });
+
   });
 
+   describe('updateAssemblySuccess$', () => {
+    it('should stop the signalR hub', () => {
+      const userId = 'userId';
+      const assemblyId = '1234567';
+      const selectedAssembly = { id: '1234567', description: 'Assembly' } as Assembly;
+      assembliesFacade.selectedAssembly$ = of(selectedAssembly);
+      authenticateApi.userId$ = of(userId);
 
- 
+      // jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+      //   return {
+      //     type: 'fake-createSignalRHub',
+      //     hub: _hub,
+      //   };
+      // }) as any);
+
+      const expectedHub = {
+        url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+        hubName: assembliesSagaHubStub.hubName,
+        automaticReconnect: true,
+
+      };
+
+      actions$ = hot('a|', { 
+        a: AssembliesOrchestratorActions.updateAssemblySuccess() 
+      });
+
+      const subject = TestBed.inject(AssembliesOrchestratorEffects);
+
+      expect(subject.createAssemblyHub$).toBeObservable(
+        hot('a|', {
+          a: [ngrxSignalr.stopSignalRHub({
+            url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+            hubName: assembliesSagaHubStub.hubName,        
+          })],
+        })
+      );
+    });
+  });
 });
+
+
+
