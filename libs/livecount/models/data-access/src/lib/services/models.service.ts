@@ -30,8 +30,8 @@ export class ModelsService {
     );
   }
 
-  addModelAndTakeoffItems(model3D: AddModelDetails): Observable<boolean> {
-    return this.httpClient.post<boolean>(
+  addModelAndTakeoffItems(model3D: AddModelDetails): Observable<any> {
+    return this.httpClient.post<any>(
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
       this.add3DModelTakeoffItemsInput(model3D)
     );
