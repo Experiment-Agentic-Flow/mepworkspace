@@ -14,7 +14,7 @@
         dataField="fileName"
         cellTemplate="fileName"
         caption="Name"
-        [width]="280"
+        [width]="350"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
@@ -50,27 +50,12 @@
         caption="File type"
         cellTemplate="fileType"
         alignment="center"
-        [width]="65"
+        [width]="90"
       >
         <div *dxTemplate="let mkc of 'fileType'">
-          <img
-            *ngIf="fileTypeIconsMap[mkc.data.fileType]"
-            [src]="fileTypeIconsMap[mkc.data.fileType]"
-            alt=" {{ mkc.data.fileType }} File Type"
-          />
-        </div>
-      </dxi-column>
-      <dxi-column
-        [allowEditing]="false"
-        [allowSorting]="false"
-        dataField="sizeInBytes"
-        caption="Size"
-        cellTemplate="sizeInBytes"
-        alignment="left"
-        [width]="60"
-      >
-        <div class="file-size" *dxTemplate="let mkc of 'sizeInBytes'">
-          {{ mkc.data.sizeInBytes | formatFileSize }}
+          <div class="file-type">
+            <span>{{ mkc.data.fileType | uppercase }}</span>
+          </div>
         </div>
       </dxi-column>
       <dxi-column
@@ -80,7 +65,7 @@
         cellTemplate="add"
         caption=""
         alignment="center"
-        [width]="50"
+        [width]="35"
       >
         <div *dxTemplate="let mkc of 'add'">
           <img
@@ -112,7 +97,7 @@
         cellTemplate="download"
         caption=""
         alignment="center"
-        [width]="50"
+        [width]="35"
       >
         <div *dxTemplate="let mkc of 'download'" class="download">
           <img

@@ -9,9 +9,8 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
 import { Column, RowClickEvent } from 'devextreme/ui/data_grid';
 
 const MOCK_FILES: ProductDetailsFile[] = [
-  { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
-  { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
-  { fileName: 'file3', fileType: 'rfa', sizeInBytes: 1234567, image: 'test3' },
+  { fileName: 'file1', fileType: 'itm', applicationVersion: null, image: 'test' },
+  { fileName: 'file2', fileType: 'rfa', applicationVersion: null, image: 'test2' },
 ];
 
 describe('ProductPopupFilesComponent', () => {

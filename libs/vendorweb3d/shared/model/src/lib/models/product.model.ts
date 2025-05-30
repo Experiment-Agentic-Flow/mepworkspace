@@ -28,5 +28,4 @@ export interface ProductDetailsFile {
   image: string;
   fileType: string;
   applicationVersion: number | null;
-  sizeInBytes?: number;
 }
