@@ -121,6 +121,18 @@ const assembliesReducer = createReducer(
       updatedAssemblyType: action.assemblyType,
     };
   }),
+
+  on(
+    AssembliesOrchestratorActions.updateAssemblySuccess,
+    AssembliesOrchestratorActions.updateAssemblyFailed,
+    (state) => {
+      return {
+        ...state,
+        updatedAssemblyCategory: undefined,
+        updatedAssemblyName: undefined,
+        updatedAssemblyType: undefined,
+      };
+  }),
   on(AssembliesActions.setSelectedCategories, (state, action) => {
     return {
       ...state,
