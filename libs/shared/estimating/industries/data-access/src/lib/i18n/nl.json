@@ -1,11 +1,11 @@
 {
   "industry": {
-    "electrical": "Elektrisch",
-    "mechanical": "Mechanisch",
+    "electrical": "Elektrotechniek",
+    "mechanical": "Werktuigbouwkunde",
     "hvac": "HVAC",
     "ict": "ICT",
     "sheetmetal": "Plaatwerk",
     "specialtyconstruction": "Specialistische constructie (niet-MEP)",
-    "generalconstruction": "Algemene constructie"
+    "generalconstruction": "Algemene bouw"
   }
 }
