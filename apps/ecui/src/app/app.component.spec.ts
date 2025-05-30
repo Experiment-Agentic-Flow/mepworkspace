@@ -898,7 +898,7 @@ describe('AppComponent', () => {
     expect(app.companyName).toEqual(testAccountName);
   });
 
-   describe('hideMenu', () => {
+   describe('isSpecializedView', () => {
 
     beforeEach(() => {
       component.estimateURL = '/estimates';
@@ -913,7 +913,7 @@ describe('AppComponent', () => {
       locationSpy.and.returnValue('/drawings/123');
       
       // Act
-      const result = component.hideMenu();
+      const result = component.isSpecializedView();
       
       // Assert
       expect(result).toBeTruthy();
@@ -925,7 +925,7 @@ describe('AppComponent', () => {
       locationSpy.and.returnValue('/graphical-takeoff');
       
       // Act
-      const result = component.hideMenu();
+      const result = component.isSpecializedView();
       
       // Assert
       expect(result).toBeTruthy();
@@ -937,7 +937,7 @@ describe('AppComponent', () => {
       locationSpy.and.returnValue('/settings');
       
       // Act
-      const result = component.hideMenu();
+      const result = component.isSpecializedView();
       
       // Assert
       expect(result).toBeTruthy();
@@ -949,7 +949,7 @@ describe('AppComponent', () => {
       locationSpy.and.returnValue('/eula/downloads');
       
       // Act
-      const result = component.hideMenu();
+      const result = component.isSpecializedView();
       
       // Assert
       expect(result).toBeTruthy();
@@ -961,7 +961,7 @@ describe('AppComponent', () => {
       locationSpy.and.returnValue('/estimates');
       
       // Act
-      const result = component.hideMenu();
+      const result = component.isSpecializedView();
       
       // Assert
       expect(result).toBeFalsy();
@@ -973,7 +973,7 @@ describe('AppComponent', () => {
       locationSpy.and.returnValue('');
       
       // Act
-      const result = component.hideMenu();
+      const result = component.isSpecializedView();
       
       // Assert
       expect(result).toBeFalsy();
