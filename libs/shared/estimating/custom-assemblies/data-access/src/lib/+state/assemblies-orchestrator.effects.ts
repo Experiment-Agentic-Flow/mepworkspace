@@ -41,7 +41,6 @@ export const ngrxSignalr = {
 export class AssembliesOrchestratorEffects {
   constructor(
     private actions$: Actions,
-    protected actionsHub$: Actions<HubAction>,
     protected authenticateApi: AuthenticateApi,
     private assembliesFacade: AssembliesFacade,
     private assembliesService: AssembliesService,
@@ -59,14 +58,13 @@ export class AssembliesOrchestratorEffects {
   );
 
   onHubConnected$ = createEffect(() =>
-    this.actionsHub$.pipe(
+    this.actions$.pipe(
       ofType(signalrConnected),
       filter((action) => action.hubName == this.assembliesSagaHub.hubName),
       withLatestFrom(this.assembliesFacade.selectedAssembly$),
       map(([_, selectedAssembly]) => orchestrateUpdateAssembly({assembly: selectedAssembly}))
     )
   );
-
 
   orchestrateUpdateAssembly$ = createEffect(() =>
     this.actions$.pipe(
@@ -101,7 +99,7 @@ export class AssembliesOrchestratorEffects {
   );
 
   listenToUpdateAssemblyEvents$ = createEffect(() =>
-    this.actionsHub$.pipe(
+    this.actions$.pipe(
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName == this.assembliesSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
@@ -123,8 +121,8 @@ export class AssembliesOrchestratorEffects {
         const onUpdateAssemblyError$ = hub
           .on<{ assembly?: Assembly; errorMessage?: string }>('UpdateAssemblyFailed')
           .pipe(
-            map((editResult) => {
-              return updateAssemblyFailed({errorMessage: editResult.errorMessage || 'Failed to edit assembly'});
+            map((result) => {
+              return updateAssemblyFailed({errorMessage: result.errorMessage || 'Failed to update assembly'});
             })
           );
        
@@ -138,7 +136,7 @@ export class AssembliesOrchestratorEffects {
   );
 
   updateAssemblySuccess$ = createEffect(() =>
-    this.actionsHub$.pipe(
+    this.actions$.pipe(
       ofType(updateAssemblySuccess),
       withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
       mergeMap(([action, userId, selectedAssembly]) => {
@@ -156,11 +154,11 @@ export class AssembliesOrchestratorEffects {
   
 
   updateAssemblyFailed$ = createEffect(() =>
-    this.actionsHub$.pipe(
+    this.actions$.pipe(
       ofType(updateAssemblyFailed),
       withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
       mergeMap(([action, userId, selectedAssembly]) => {
-        this.toastService.error(`Failed to edit assembly: ${action.errorMessage}`);
+        this.toastService.error(`Failed to update assembly: ${action.errorMessage}`);
 
         const hub = {
           url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${selectedAssembly.id}`,
