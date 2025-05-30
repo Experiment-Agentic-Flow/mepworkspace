@@ -4,13 +4,6 @@ import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyCalculationService', () => {
-  // let stateService: StateService;
-
-  // beforeEach(() => {
-  //   TestBed.configureTestingModule({
-  //     providers: [{ provide: StateService, useValue: stateService }],
-  //   });
-  // });
 
   it('should be created', () => {
     const service = TestBed.inject(AssemblyCalculationService);

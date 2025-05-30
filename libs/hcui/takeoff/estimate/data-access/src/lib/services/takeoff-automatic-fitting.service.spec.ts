@@ -6,31 +6,35 @@ import {
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { EMPTY, of, Subject } from 'rxjs';
-// import { StateService } from '../application-services/state.service';
 import { TakeoffAutomaticFittingService } from './takeoff-automatic-fitting.service';
 import { MockService } from 'ng-mocks';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/api';
 
 describe('AutomaticFittingService', () => {
   let automaticFittingService: TakeoffAutomaticFittingService;
   let annotationsApi: AnnotationsApi;
-  let automaticFittingsFacade: AutomaticFittingsFacade;
   let currentAnnotationGroupSubject: Subject<AnnotationGroup>;
+  let automaticFittingsApi: AutomaticFittingsApi;
+  let isFittingGenerationEnabledSubject: Subject<boolean>;
 
-  // let stateService: StateService;
   const featureFlagsApi = MockService(FeatureFlagsApi,{
     getFlagStatus: () => signal(false),
   });
 
   beforeEach(() => {
-    automaticFittingsFacade = MockService(AutomaticFittingsFacade);
-    automaticFittingsFacade.isFittingGenerationEnabled$ = new Subject<boolean>();
-    automaticFittingsFacade.removeLastConnector = jest.fn();
-    automaticFittingsFacade.addConnector = jest.fn();
-    automaticFittingsFacade.clearSolutionsFromState = jest.fn();
+    automaticFittingsApi = MockService(AutomaticFittingsApi, {
+      get isFittingGenerationEnabled$() {
+        return of(false);
+      }
+    });
+    isFittingGenerationEnabledSubject = new Subject<boolean>();
+    jest.spyOn(automaticFittingsApi, 'isFittingGenerationEnabled$', 'get').mockReturnValue(isFittingGenerationEnabledSubject);
+    automaticFittingsApi.removeLastConnector = jest.fn();
+    automaticFittingsApi.addConnector = jest.fn();
+    automaticFittingsApi.clearSolutionsFromState = jest.fn();
     annotationsApi = MockService(AnnotationsApi, {
           get currentAnnotation$() {
             return EMPTY;
@@ -44,7 +48,7 @@ describe('AutomaticFittingService', () => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffAutomaticFittingService, 
-        { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
+        { provide: AutomaticFittingsApi, useValue: automaticFittingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AnnotationsApi, useValue: annotationsApi},
       ],
@@ -92,36 +96,36 @@ describe('AutomaticFittingService', () => {
         }assembly item with measureType ${testData.measureType}.`, () => {
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
           automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
-          (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          ( automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
           currentAnnotationGroupSubject.next(testCase.previous);
           currentAnnotationGroupSubject.next(testCase.current);
 
-          expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+          expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
         });
       });
 
       it(`should be called when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for not assembly item with measureType length`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        ( automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.removeLastConnector).toHaveBeenCalled();
+        expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
       });
 
       it(`should not be called when automatic fittings feature is disabled and initFittingsGeneration is called for not assembly item with measureType length.`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => signal(false));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
         setTimeout(() => {
-          expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+          expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
         },0);
       });
     });
@@ -161,20 +165,20 @@ describe('AutomaticFittingService', () => {
           testData.isAssemblyItemTakeoff ? `` : `not `
         }assembly item with measureType ${testData.measureType}.`, () => {
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-          (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
           automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
 
           currentAnnotationGroupSubject.next(testCase.previous);
           currentAnnotationGroupSubject.next(testCase.current);
 
-          expect(automaticFittingsFacade.addConnector).not.toHaveBeenCalled();
+          expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
         });
       });
 
       it(`should be called when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for not assembly item with measureType length`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
@@ -188,7 +192,7 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.addConnector).toHaveBeenCalledWith(
+        expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
           expectedConnector,
           expectedLine,
           { id: expectedAnnotation.id, description: expectedAnnotation.description}
@@ -197,7 +201,7 @@ describe('AutomaticFittingService', () => {
 
       it(`should not be called when automatic fittings feature is disabled and initFittingsGeneration is called for not assembly item with measureType length.`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
@@ -205,7 +209,7 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.current);
 
         setTimeout(() => {
-          expect(automaticFittingsFacade.addConnector).not.toHaveBeenCalled();
+          expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
         },0);
       });
     });
@@ -238,7 +242,7 @@ describe('AutomaticFittingService', () => {
     describe('updateFittingsGeneration: removeLastConnector', () => {
       it('should be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         
         const automaticFittingService = TestBed.inject(TakeoffAutomaticFittingService);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Count, false);
@@ -249,13 +253,13 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.current);
 
         setTimeout(() => {
-          expect(automaticFittingsFacade.removeLastConnector).toHaveBeenCalled();
+          expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
         },0);
       });
 
       it('should not be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to count', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
@@ -264,7 +268,7 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
       });
 
       [
@@ -273,7 +277,7 @@ describe('AutomaticFittingService', () => {
       ].forEach(([actualMeasureType, nextMeasureType]) => {
         it(`should not be called when the automatic fittings generation is enabled, item is assembly and measure type updates to ${nextMeasureType}`, () => {
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-          (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
           automaticFittingService.initFittingsGeneration(actualMeasureType, true);
 
           automaticFittingService.updateFittingsGeneration(nextMeasureType);
@@ -281,7 +285,7 @@ describe('AutomaticFittingService', () => {
           currentAnnotationGroupSubject.next(testCase.previous);
           currentAnnotationGroupSubject.next(testCase.current);
 
-          expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+          expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
         });
       });
 
@@ -291,7 +295,7 @@ describe('AutomaticFittingService', () => {
       ].forEach(([actualMeasureType, nextMeasureType]) => {
         it(`should not be called when the automatic fittings generation is disabled and measure type is updated to ${nextMeasureType}`, () => {
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-          (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+          (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
           automaticFittingService.initFittingsGeneration(actualMeasureType, false);
 
           automaticFittingService.updateFittingsGeneration(nextMeasureType);
@@ -299,7 +303,7 @@ describe('AutomaticFittingService', () => {
           currentAnnotationGroupSubject.next(testCase.previous);
           currentAnnotationGroupSubject.next(testCase.current);
 
-          expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+          expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
         });
       });
     });
@@ -332,7 +336,7 @@ describe('AutomaticFittingService', () => {
     describe('updateFittingsGeneration: addConnector', () => {
       it('should be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Count, false);
 
         automaticFittingService.updateFittingsGeneration(ItemMeasureType.Length);
@@ -347,7 +351,7 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.addConnector).toHaveBeenCalledWith(
+        expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
           expectedConnector,
           expectedLine,
           { id: expectedAnnotation.id, description: expectedAnnotation.description}
@@ -356,7 +360,7 @@ describe('AutomaticFittingService', () => {
 
       it('should not be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to count', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         automaticFittingService.updateFittingsGeneration(ItemMeasureType.Count);
@@ -364,7 +368,7 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.addConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
       });
 
       [
@@ -373,7 +377,7 @@ describe('AutomaticFittingService', () => {
       ].forEach(([actualMeasureType, nextMeasureType]) => {
         it(`should not be called when the automatic fittings generation is enabled, item is assembly and measure type updates to ${nextMeasureType}`, () => {
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-          (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
           automaticFittingService.initFittingsGeneration(actualMeasureType, true);
 
           automaticFittingService.updateFittingsGeneration(nextMeasureType);
@@ -381,7 +385,7 @@ describe('AutomaticFittingService', () => {
           currentAnnotationGroupSubject.next(testCase.previous);
           currentAnnotationGroupSubject.next(testCase.current);
 
-          expect(automaticFittingsFacade.addConnector).not.toHaveBeenCalled();
+          expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
         });
       });
 
@@ -391,7 +395,7 @@ describe('AutomaticFittingService', () => {
       ].forEach(([actualMeasureType, nextMeasureType]) => {
         it(`should not be called when the automatic fittings generation is disabled and measure type is updated to ${nextMeasureType}`, () => {
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-          (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+          (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
           automaticFittingService.initFittingsGeneration(actualMeasureType, false);
 
           automaticFittingService.updateFittingsGeneration(nextMeasureType);
@@ -399,7 +403,7 @@ describe('AutomaticFittingService', () => {
           currentAnnotationGroupSubject.next(testCase.previous);
           currentAnnotationGroupSubject.next(testCase.current);
 
-          expect(automaticFittingsFacade.addConnector).not.toHaveBeenCalled();
+          expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
         });
       });
     });
@@ -408,12 +412,12 @@ describe('AutomaticFittingService', () => {
   describe('clearSolutions', () => {
     it('should call clear solutions from state when automatic fittings feature is enabled, fitting generation is enabled and clearSolutions is called', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+      (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
       automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
       automaticFittingService.clearSolutions();
 
-      expect(automaticFittingsFacade.clearSolutionsFromState).toHaveBeenCalled();
+      expect(automaticFittingsApi.clearSolutionsFromState).toHaveBeenCalled();
     });
 
     [
@@ -423,12 +427,12 @@ describe('AutomaticFittingService', () => {
     ].forEach(({ measureType, isAssemblyItemTakeoff }) => {
       it(`should not call clear solutions from state when automatic fittings feature is enabled, fitting generation is enabled for item with measureType:${measureType}; isAssembly=${isAssemblyItemTakeoff} and clearSolutions is called`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(measureType, isAssemblyItemTakeoff);
 
         automaticFittingService.clearSolutions();
 
-        expect(automaticFittingsFacade.clearSolutionsFromState).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.clearSolutionsFromState).not.toHaveBeenCalled();
       });
     });
   });
@@ -460,7 +464,7 @@ describe('AutomaticFittingService', () => {
     ].forEach((testCase) => {
       it(`should call clearSolutionsFromState and don't call removeLastConnector when automatic fittings feature is enabled, fitting generation is enabled and item is not assembly and measureType is length`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         automaticFittingService.finalizeFittingGeneration();
@@ -468,8 +472,8 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.clearSolutionsFromState).toHaveBeenCalled();
-        expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.clearSolutionsFromState).toHaveBeenCalled();
+        expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
       });
     });
 
@@ -499,7 +503,7 @@ describe('AutomaticFittingService', () => {
     ].forEach((testCase) => {
       it(`should call clearSolutionsFromState and don't call addConnector when automatic fittings feature is enabled, fitting generation is enabled and item is not assembly and measureType is length`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         automaticFittingService.finalizeFittingGeneration();
@@ -507,19 +511,19 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.clearSolutionsFromState).toHaveBeenCalled();
-        expect(automaticFittingsFacade.addConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.clearSolutionsFromState).toHaveBeenCalled();
+        expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
       });
     });
 
     it('should not call clearSolutionsFromState when automatic fittings feature is enabled and fitting generation is not enabled', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+      (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
       automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
       automaticFittingService.finalizeFittingGeneration();
 
-      expect(automaticFittingsFacade.clearSolutionsFromState).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.clearSolutionsFromState).not.toHaveBeenCalled();
     });
   });
 
@@ -550,28 +554,28 @@ describe('AutomaticFittingService', () => {
     describe('toggle automatic fitting: removeLastConnector', () => {
       it('should be called when the automatic fittings generation is enabled from the toggle, item is not assembly and the measure type is length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.removeLastConnector).toHaveBeenCalled();
+        expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
       });
 
       it('should not be called when the automatic fittings generation is disabled from the toggle even takeoff item is not assembly and measure type is length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true); //initially enabled
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true); //initially enabled
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
       });
     });
   });
@@ -603,10 +607,10 @@ describe('AutomaticFittingService', () => {
     describe('toggle automatic fitting: addConnector', () => {
       it('should be called when the automatic fittings generation is enabled from the toggle, item is not assembly and the measure type is length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
         const expectedAnnotation = { id: '2', description: 'description' };
         const expectedConnector = {
@@ -618,7 +622,7 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-       expect(automaticFittingsFacade.addConnector).toHaveBeenCalledWith(
+       expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
           expectedConnector,
           expectedLine,
           { id: expectedAnnotation.id, description: expectedAnnotation.description}
@@ -627,15 +631,15 @@ describe('AutomaticFittingService', () => {
 
       it('should not be called when the automatic fittings generation is disabled from the toggle even takeoff item is not assembly and measure type is length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true); //initially enabled
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true); //initially enabled
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.addConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
       });
     });
   });
@@ -701,13 +705,13 @@ describe('AutomaticFittingService', () => {
     ].forEach((testCase) => {
       it('should call addConnector with the last circle and line drawn when both are counted elements when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.addConnector).toHaveBeenCalledWith(
+        expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
           testCase.expectedResult.connector,
           testCase.expectedResult.line,
           {id: testCase.expectedResult.annotation.id, description: testCase.expectedResult.annotation.description } ,
@@ -758,13 +762,13 @@ describe('AutomaticFittingService', () => {
     ].forEach((testCase) => {
       it('should not call addConnector when one of the drawn elements is not counted when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.addConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
       });
     });
   });
@@ -812,13 +816,13 @@ describe('AutomaticFittingService', () => {
     ].forEach((testCase) => {
       it('should call removeLastConnector on undo of a line segment when undone elements are counted and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.removeLastConnector).toHaveBeenCalled();
+        expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
       });
     });
 
@@ -858,13 +862,13 @@ describe('AutomaticFittingService', () => {
     ].forEach((testCase) => {
       it('should not call removeLastConnector when one of the undone elements is not counted and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
       });
     });
 
@@ -896,13 +900,13 @@ describe('AutomaticFittingService', () => {
     ].forEach((testCase) => {
       it('should not call removeLastConnector when one of the undone elements is undefined and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        (automaticFittingsFacade.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsFacade.removeLastConnector).not.toHaveBeenCalled();
+        expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
       });
     });
   });
