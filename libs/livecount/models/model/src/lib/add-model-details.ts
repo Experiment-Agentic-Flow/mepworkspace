@@ -15,8 +15,6 @@ export interface AddModelDetails {
   groupingDefinition: string[];
   itemTypes: string[];
   modelProperties: string[];
-  quantityMappings: QuantityMappingDetail[];
-  isMetricJob: boolean;
 }
 export interface PropertyInfo {
   id: string;

@@ -73,10 +73,8 @@ export class ModelsService {
       groupProperties: model3D.groupingDefinition,
       itemTypes: model3D.itemTypes,
       modelProperties: model3D.modelProperties,
-      quantityMappings: model3D.quantityMappings,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
-      isMetricJob: model3D.isMetricJob,
     };
     return model3DInput;
   }
