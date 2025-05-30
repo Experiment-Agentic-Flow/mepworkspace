@@ -241,7 +241,7 @@ describe(AutoCompleteComponent.name, () => {
     component.textInput.value = 'ab';
     component.searchProvider.suggestions.push('abc');
 
-    component.onFocusOut();
+    component.onFocusOut({} as FocusEvent);
     expect(component.textInput.focused).toBeFalsy();
     // expect(suggestionEnteredSpy).toHaveBeenCalled();
     expect(component.textInput.errorCode).toBe("noMatchesFound");
@@ -252,7 +252,7 @@ describe(AutoCompleteComponent.name, () => {
     component.usedByFlexGrid= false;
     component.turnOffError = true;
     
-    component.onFocusOut();
+    component.onFocusOut({} as FocusEvent);
     expect(component.textInput.focused).toBeFalsy();
     expect(component.textInput.errorCode).toBe("");
 
@@ -272,7 +272,7 @@ describe(AutoCompleteComponent.name, () => {
     component.dropdownFocused = true;
     component.usedByFlexGrid= true;
     component.onBlurDropdown();
-    component.onFocusOut();
+    component.onFocusOut({} as FocusEvent);
 
     component.textInput.focused = true;
     component.dropdownFocused = true;
@@ -286,6 +286,15 @@ describe(AutoCompleteComponent.name, () => {
     component.onBlurDropdown();
     expect(component.textInput.errorCode).toBe("noMatchesFound");
 
+  })
+
+  it('should not close when dropdown is focused', () => {
+    const spy = jest.spyOn(component.suggestionEntered,'emit')
+    component.usedByFlexGrid = true;
+    component.onKeyDown({ key: KeyboardEventKey.ArrowDown, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent);
+    //component.dropdownFocused = false; // overriding this with false causes suggestionEntered to be called in onMouseDownList
+    component.onMouseDownList({} as MouseEvent);
+    expect(spy).not.toHaveBeenCalled();
   })
 
   it('should get correct background color', () => {
@@ -476,7 +485,7 @@ describe(AutoCompleteComponent.name, () => {
   it('onFocusOut',()=>{
       component.usedByFlexGrid= false;
       component.dropdownFocused = false;
-      component.onFocusOut();
+      component.onFocusOut({} as FocusEvent);
       expect(component.textInput.errorCode).toEqual('')
   });
 
