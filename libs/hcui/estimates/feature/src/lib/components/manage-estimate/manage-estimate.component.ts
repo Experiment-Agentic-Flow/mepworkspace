@@ -10,11 +10,11 @@ import {
   ViewChild,
 } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiDiscriminatorIndustry, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import {
   DRAFT,
   EstimateInfo,
@@ -29,10 +29,16 @@ import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
-import { take, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { switchMap, take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -52,6 +58,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
+  region$: Observable<Region>;
+  estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -87,17 +95,40 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
-    private estimateStateService: StateService,
     private estimateFacade: HcuiEstimatesFacade,
+    private featureFlagsApi: FeatureFlagsApi,
+    private authenticateApi: AuthenticateApi,
+    private hcuiMcaaApi: HcuiMcaaApi,
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private projectsApi: ProjectsApi,
+    private hcuiWbsApi: HcuiWbsApi,
+
     @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.isAlive = true;
-    this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
+    this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
+   
+    this.estimateWbsReferenceTrees$ = this.applicationSettingsApi.region$.pipe(
+      takeWhile(() => this.isAlive),
+          switchMap((region) => {
+            return this.hcuiWbsApi.getRegionalWbsReferenceData(region);
+          })
+    );
 
     //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier and Region
-    this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
+    this.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
       this.referenceWbsTreeListForRegion = estimateWbsTrees;
     });
+    // this.applicationSettingsApi.region$
+    // .pipe(
+    //   switchMap((region) => this.hcuiWbsApi.getRegionalWbsReferenceData(region)),      
+    //   take(1),
+    //   takeUntilDestroyed()
+    // )
+    // .subscribe((estimateWbsTrees) => {
+    //   this.referenceWbsTreeListForRegion = estimateWbsTrees;
+    // });
+    
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
     this.estimateFacade.isActionResultSuccessfull$
       .pipe(takeWhile(() => this.isAlive))
@@ -113,7 +144,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
+    this.mcaaAuthDetails$ = this.hcuiMcaaApi.mcaaAuthDetails$;
 
     this.mcaaAuthDetails$
       .pipe(takeWhile(() => this.isAlive))
@@ -133,7 +164,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.buildForm();
 
-    this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    this.applicationSettingsApi.applicationSettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
       this.customerId = companySettings.tenant;
 
@@ -141,7 +172,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.loadPreviousIndustry();
     });
 
-    this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
+    this.projectsApi.allProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
       const projectsCopy = cloneDeep(projects);
       this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
     });
@@ -155,11 +186,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     locale(this.translocoService.getActiveLang());
 
-    this.estimateStateService.trimbleConnectLicenseId$.pipe(take(1)).subscribe((trimbleConnectLicenseId) => {
+    this.projectsApi.connectLicenseId$.pipe(take(1)).subscribe((trimbleConnectLicenseId) => {
       this.trimbleConnectLicenseId = trimbleConnectLicenseId;
     });
 
-    this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
+    this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
       this.userId = userId;
     });
   }

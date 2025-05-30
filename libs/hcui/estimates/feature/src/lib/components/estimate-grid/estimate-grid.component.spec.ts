@@ -15,11 +15,11 @@ import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-tool
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { HcuiEstimateGridComponent } from './estimate-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('HcuiEstimateGridComponent', () => {
   let component: HcuiEstimateGridComponent;
@@ -76,8 +76,8 @@ describe('HcuiEstimateGridComponent', () => {
       },
     };
 
-    const stateServiceStub = MockService(StateService);
-    stateServiceStub.selectedProjectId$ = of('');
+    const projectsApiStub = MockService(ProjectsApi);
+    projectsApiStub.selectedProjectId$ = of('');
 
     estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
@@ -113,7 +113,7 @@ describe('HcuiEstimateGridComponent', () => {
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ProjectsApi, useFactory: () => projectsApiStub},
         {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService),
@@ -225,7 +225,7 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.loaded$ = of(true);
       estimatesFacade.allEstimatesInfo$ = of(estimates);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('2');
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -261,7 +261,7 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.loaded$ = of(false);
       estimatesFacade.allEstimatesInfo$ = of(estimates);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('2');
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -291,7 +291,7 @@ describe('HcuiEstimateGridComponent', () => {
       activatedRouteSub.queryParams = of(params);
       activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('test1');
 
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -398,7 +398,7 @@ describe('HcuiEstimateGridComponent', () => {
 
   describe('Projects', () => {
     it('should get the projectId from stateService', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.loaded$ = of(true);
       estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test' }]);
@@ -416,7 +416,7 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test', projectId: 'noproject' }]);
       estimatesFacade.loaded$ = of(true);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('noproject');
 
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -433,7 +433,7 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test', projectId: 'testId' }]);
       estimatesFacade.loaded$ = of(true);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('testId');
 
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -458,7 +458,7 @@ describe('HcuiEstimateGridComponent', () => {
       activatedRouteSub.queryParams = of(params);
       activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('test1');
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
