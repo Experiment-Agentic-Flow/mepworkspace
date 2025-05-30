@@ -10,7 +10,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { connect, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AssembliesService } from '../services/assemblies.service';
@@ -35,7 +35,7 @@ describe('AssembliesOrchestratorEffects', () => {
   let assembliesContentSearchProviders: AssembliesContentSearchProviders;
   let authenticateApi: AuthenticateApi;
   let assembliesService: AssembliesService;
-  let toastService: ToastService;
+  let toastService: MepToastService;
 
   const assembliesSagaHubStub = {
       hubName: 'updateAssemblyHub',
@@ -61,10 +61,17 @@ describe('AssembliesOrchestratorEffects', () => {
       updatedAssemblyType$: EMPTY,
     });
 
-    toastService = MockService(ToastService, {
-      error: jest.fn(),
-      success: jest.fn(),
-    });
+    toastService = MockService(MepToastService);
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translate(value) {return value; },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
 
     assembliesService = MockService(AssembliesService);
 
@@ -88,6 +95,7 @@ describe('AssembliesOrchestratorEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: AssembliesService, useValue: assembliesService },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useValue: toastService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
@@ -128,6 +136,65 @@ describe('AssembliesOrchestratorEffects', () => {
           a: { type: 'fake-createSignalRHub', hub: expectedHub },
         })
       );
+    });
+
+     it('should return connected if already connected', () => {
+      const userId = 'userId';
+      const assemblyId = '1234567';
+      const selectedAssembly = { id: '1234567', description: 'Assembly' } as Assembly;
+      assembliesFacade.selectedAssembly$ = of(selectedAssembly);
+      authenticateApi.userId$ = of(userId);
+
+      const expectedHub = {
+        url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+        hubName: assembliesSagaHubStub.hubName,
+        connectionId: '1234',
+      };
+
+      jest.spyOn(ngrxSignalr, 'findHub').mockImplementation(((_hub: ISignalRHub) => {
+        return expectedHub;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-createSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrConnected').mockImplementation(((_hub: ISignalRHub) => {
+        return {          
+          hub: _hub,
+        };
+      }) as any);
+
+      const action = AssembliesOrchestratorActions.startUpdateAssembly({ 
+        name: "Test_assembly", assemblyItems: [], assemblyType: AssemblyType.LengthAndCount, assemblyCategory: null 
+      });
+
+      actions$ = of(action);
+      const subject = TestBed.inject(AssembliesOrchestratorEffects);
+      const emits = []; 
+
+      subject.createAssemblyHub$.subscribe((result) => emits.push(result));
+
+      //  expect(emits).toEqual([
+      //   signalrConnected(<any>{         
+      //     hub: expectedHub,
+      //     type: "@ngrx/signalr/connected",
+      //   }) 
+      // ]);
+
+      expect(ngrxSignalr.signalrConnected).toHaveBeenCalledWith({
+        hubName: expectedHub.hubName,
+        url: expectedHub.url,
+        connectionId: expectedHub.connectionId,
+      });
+
+      //expect(ngrxSignalr.createSignalRHub).not.toHaveBeenCalled();
+       
+
+   
     });
   });
 
@@ -249,7 +316,10 @@ describe('AssembliesOrchestratorEffects', () => {
   });
 
  describe('listenToUpdateAssemblyEvents$', () => {
-    it('should start hub, handle "UpdateAssemblyAndTakeoffStateSuccess" event and dispatch updateAssemblySuccess action', () => {
+    it(`should start hub, handle "UpdateAssemblyAndTakeoffStateSuccess" event and dispatch updateAssemblySuccess action
+      and display a Designation saved successfully message if a designation`, () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'success');
       const userId = 'userId';
       const assemblyId = '1234567';
       const hub: any = {
@@ -273,21 +343,73 @@ describe('AssembliesOrchestratorEffects', () => {
           hub: _hub,
         };
       }) as any);
+      
+      const action = signalrHubUnstarted({ 
+        hubName: assembliesSagaHubStub.hubName,
+        url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+       });
 
-      actions$ = hot('a|', {
-        a: signalrHubUnstarted({  
-          hubName: assembliesSagaHubStub.hubName,
-          url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`, }),
-      });
+      actions$ = of(action);
 
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
+      const emits = []; 
 
-      expect(subject.listenToUpdateAssemblyEvents$).toBeObservable(
-        hot('(ab|)', {
-          a: AssembliesOrchestratorActions.updateAssemblySuccess(),
-          b: expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
-        })
-      );
+      subject.listenToUpdateAssemblyEvents$.subscribe((result) => emits.push(result));
+
+       expect(emits).toEqual([
+        AssembliesOrchestratorActions.updateAssemblySuccess(),
+        expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+      ]);
+
+       expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.successSaveDesignation');
+    });
+
+     it(`should start hub, handle "UpdateAssemblyAndTakeoffStateSuccess" event and dispatch updateAssemblySuccess action
+      and display an Assembly saved successfully message if an assembly`, () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'success');
+      const userId = 'userId';
+      const assemblyId = '1234567';
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'UpdateAssemblyAndTakeoffStateSuccess') {
+            return of({correlationId: 'correlationId', assemblyId, assemblyCategory: AssemblyCategory.Assembly});
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+      
+      const action = signalrHubUnstarted({ 
+        hubName: assembliesSagaHubStub.hubName,
+        url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+       });
+
+      actions$ = of(action);
+
+      const subject = TestBed.inject(AssembliesOrchestratorEffects);
+      const emits = []; 
+
+      subject.listenToUpdateAssemblyEvents$.subscribe((result) => emits.push(result));
+
+       expect(emits).toEqual([
+        AssembliesOrchestratorActions.updateAssemblySuccess(),
+        expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
+      ]);
+
+       expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.successSaveAssembly');
     });
 
     it('should start hub, handle "UpdateAssemblyFailed" event and dispatch updateAssemblyFailed action', () => {
@@ -363,6 +485,8 @@ describe('AssembliesOrchestratorEffects', () => {
 
   describe('updateAssemblyFailed$', () => {
     it('should stop the signalR hub and display a toast error message', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
       const userId = 'userId';
       const assemblyId = '1234567';
       const selectedAssembly = { id: '1234567', description: 'Assembly' } as Assembly;
@@ -375,18 +499,15 @@ describe('AssembliesOrchestratorEffects', () => {
         automaticReconnect: true,
       };
 
-      actions$ = hot('a|', { 
-        a: AssembliesOrchestratorActions.updateAssemblyFailed({ errorMessage: 'Assembly invalid' }) 
-      });
-
+      const action = AssembliesOrchestratorActions.updateAssemblyFailed({ errorMessage: 'Assembly invalid' }) 
+      actions$ = of(action);
+      
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
+      const emits = []; 
+      subject.updateAssemblyFailed$.subscribe((result) => emits.push(result));
 
-      expect(subject.updateAssemblyFailed$).toBeObservable(
-        hot('a|', {
-          a: ngrxSignalr.stopSignalRHub(expectedHub),
-        })
-      );
-      //expect(toastService.error).toHaveBeenCalledWith('Failed to update assembly: Assembly invalid');
+      expect(emits).toEqual([ngrxSignalr.stopSignalRHub(expectedHub)]);
+      expect(toastSpy).toHaveBeenCalledWith('Failed to update assembly: Assembly invalid');
     });
   });
 });

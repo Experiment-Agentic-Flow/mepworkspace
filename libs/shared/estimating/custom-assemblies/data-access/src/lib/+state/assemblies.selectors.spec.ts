@@ -165,6 +165,15 @@ describe('Assemblies Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
+   it("getSelectedAssembly should return the 'selectedAssembly'", () => {
+    const expectedItem = { id: '123456' } as Assembly;
+    storeState.assemblies.selectedAssembly = expectedItem;
+
+    const result = assembliesQuery.getSelectedAssembly(storeState);
+
+    expect(result).toEqual(expectedItem);
+  });
+
   it("getError should return the 'error'", () => {
     const expectedItem = {};
     storeState.assemblies.error = {};

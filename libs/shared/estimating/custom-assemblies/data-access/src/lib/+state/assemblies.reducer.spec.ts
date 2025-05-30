@@ -93,25 +93,23 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('startUpdateAssembly', () => {
-    it('should set updated category, type and name', () => {
-      initialState.updatedAssemblyCategory = null;
-      initialState.updatedAssemblyType = null;
-      initialState.updatedAssemblyName = null;
+  describe('updateAssemblySuccess, updateAssemblyFailed', () => {
+    [
+      AssembliesOrchestratorActions.updateAssemblySuccess,
+      AssembliesOrchestratorActions.updateAssemblyFailed,
+    ].forEach((action) => {
+      it('should set updated category, type and name to undefined', () => {
+        initialState.updatedAssemblyCategory = AssemblyCategory.Designation;
+        initialState.updatedAssemblyType = AssemblyType.LengthAndCount;
+        initialState.updatedAssemblyName = "Test Assembly Name";
 
-      const startUpdateAssemblyAction = AssembliesOrchestratorActions.startUpdateAssembly({
-        name: 'New Assembly Name',
-        assemblyItems: [],
-        assemblyCategory: AssemblyCategory.Designation,
-        assemblyType: AssemblyType.LengthAndCount,
-      });
-
-      const newState = reducer(initialState, startUpdateAssemblyAction);
-      expect(newState).toEqual({ 
-        ...initialState, 
-        updatedAssemblyCategory: AssemblyCategory.Designation,
-        updatedAssemblyType: AssemblyType.LengthAndCount,
-        updatedAssemblyName: 'New Assembly Name',
+        const newState = reducer(initialState, action);
+        expect(newState).toEqual({ 
+          ...initialState, 
+          updatedAssemblyCategory: undefined,
+          updatedAssemblyType: undefined,
+          updatedAssemblyName: undefined,
+        });
       });
     });
   });

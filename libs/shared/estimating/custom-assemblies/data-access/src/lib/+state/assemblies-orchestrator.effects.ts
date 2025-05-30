@@ -24,6 +24,7 @@ import { AssembliesHelper } from "./assemblies.helper";
 import { Guid } from "guid-typescript";
 import { UpdateAssemblyRequest } from "../models/update-assembly-request";
 import { TranslocoService } from "@ngneat/transloco";
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -44,7 +45,7 @@ export class AssembliesOrchestratorEffects {
     protected authenticateApi: AuthenticateApi,
     private assembliesFacade: AssembliesFacade,
     private assembliesService: AssembliesService,
-    protected toastService: ToastService,
+    private toastService: MepToastService,
     private translocoService: TranslocoService,
     @Inject(ASSEMBLIES_SAGA_HUB_HOST_URI_BASE) private assembliesSagaHub
 ) { }
@@ -107,7 +108,7 @@ export class AssembliesOrchestratorEffects {
           .on<{ correlationId, assemblyId, assemblyCategory }>('UpdateAssemblyAndTakeoffStateSuccess')
           .pipe(
             map((result) => {
-               result.assemblyCategory === 'Designation'
+              result.assemblyCategory === 'designation'
               ? this.toastService.success(
                   this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
                 )
