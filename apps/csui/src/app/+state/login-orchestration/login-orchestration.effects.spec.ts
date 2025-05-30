@@ -7,17 +7,17 @@ import { Observable, of } from 'rxjs';
 
 import { GetSession, SessionAcquired } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings, Industry } from '@hcworkspace/shared/application-settings/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;

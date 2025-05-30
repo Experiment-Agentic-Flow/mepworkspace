@@ -6,19 +6,19 @@ import {
   SetToken,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { combineLatest, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import { ApplicationSettings, Industry } from '@hcworkspace/shared/application-settings/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
