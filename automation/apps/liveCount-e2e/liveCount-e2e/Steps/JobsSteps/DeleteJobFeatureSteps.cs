@@ -13,21 +13,24 @@ namespace liveCount_e2e.Steps.JobsSteps
   {
     private DeleteJobPopUpPage _deleteJobPopUpPage;
     private DrawingsPage _drawingsPage;
+    private JobsHelper _jobsHelper;
     private JobsPage _jobsPage;
     private Spinners _spinners;
 
     public DeleteJobFeatureSteps
       (
-      JobsPage jobsPage,
       DeleteJobPopUpPage deleteJobPopUpPage,
-      Spinners spinners,
-      DrawingsPage drawingsPage
+      DrawingsPage drawingsPage,
+      JobsHelper jobsHelper,
+      JobsPage jobsPage,
+      Spinners spinners
       )
     {
-      _jobsPage = jobsPage;
       _deleteJobPopUpPage = deleteJobPopUpPage;
-      _spinners = spinners;
       _drawingsPage = drawingsPage;
+      _jobsHelper = jobsHelper;
+      _jobsPage = jobsPage;
+      _spinners = spinners;
     }
 
     [Then(@"the job is present in list")]
@@ -45,6 +48,10 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Then(@"the user cancels the deletion of the job")]
     public void ThenTheUserCancelsTheDeletionOfTheJob()
     {
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _drawingsPage.WaitForVisibilityOfAddDrawingsButton();
+      _jobsPage.ClickAllJobsButton();
       _jobsPage.ClickFirstJobDisplayed();
       _jobsPage.ClickDeleteJobButton();
       _deleteJobPopUpPage.ClickCancelJobDelete();
@@ -57,9 +64,11 @@ namespace liveCount_e2e.Steps.JobsSteps
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _drawingsPage.WaitForVisibilityOfAddDrawingsButton();
       _jobsPage.ClickAllJobsButton();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.ClickDeleteJobButton();
-      _deleteJobPopUpPage.ClickConfirmJobDelete();
+
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
     }
   }
 }
