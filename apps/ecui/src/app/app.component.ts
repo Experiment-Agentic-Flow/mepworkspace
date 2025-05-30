@@ -302,7 +302,6 @@ export class AppComponent implements OnInit {
         this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
           if (flagsLoaded && data != null) {
             localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
-            console.log('Allowed features', data);
             if (data.Twine_Estimate && data.Twine_CostLib) {
               if (this.location.path().match(this.projectURL)) {
                 const projectMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineProject); 
