@@ -1,67 +1,39 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import {
-  DiscoveryItem,
-  DiscoveryItemResponse,
-  DiscoveryReference,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
   Assembly,
   AssemblyItemUi,
-  CalculationBaseType,
   ContentList,
-  CreateAssemblyResponse,
-  ItemRequest,
-  ItemSourceType,
-  ItemsRequest,
-  ItemsResponse,
-  MeasureType,
-  OperationType,
-  ReplaceAssemblyRequest,
-  ReplaceAssemblyResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
-import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AssembliesService } from '../services/assemblies.service';
-import { ContentListManagerService } from '../services/content-list-manager.service';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
-import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 import { ItemConverterFactoryService } from '../services/item-converter-factory.service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AssembliesOrchestratorEffects, ngrxSignalr } from './assemblies-orchestrator.effects';
-import { ISignalRHub } from 'ngrx-signalr-core';
+import { ISignalRHub, signalrConnected } from 'ngrx-signalr-core';
 import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { Guid } from 'guid-typescript';
 
 describe('AssembliesOrchestratorEffects', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$;
   let customAssembliesApi: CustomAssembliesApi;
   let assembliesFacade: AssembliesFacade;
-  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
   let itemConverterFactoryService: ItemConverterFactoryService
   let assembliesContentSearchProviders: AssembliesContentSearchProviders;
   let authenticateApi: AuthenticateApi;
-
-  const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
-    sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
-  };
+  let assembliesService: AssembliesService;
 
   const assembliesSagaHubStub = {
       hubName: 'updateAssemblyHub',
@@ -77,31 +49,21 @@ describe('AssembliesOrchestratorEffects', () => {
       }
     );
     customAssembliesApi = MockService(CustomAssembliesApi);
-    assembliesFacade = MockService(AssembliesFacade);
+    assembliesFacade = MockService(AssembliesFacade, {
+      selectedList$: EMPTY,
+      selectedAssembly$: EMPTY,
+      trackingAssemblyItems$: EMPTY,
+      assemblyItems$: EMPTY,
+      updatedAssemblyName$: EMPTY,
+      updatedAssemblyCategory$: EMPTY,
+      updatedAssemblyType$: EMPTY,
+    });
+
+    assembliesService = MockService(AssembliesService);
 
     authenticateApi = MockService(AuthenticateApi, {
       userId$: EMPTY,
     });
-
-    
-
-    assembliesFacade.selectedList$ = EMPTY;
-    assembliesFacade.selectedAssembly$ = EMPTY;
-    assembliesFacade.trackingAssemblyItems$ = EMPTY;
-
-    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
-      updateDiscoveryItemsWithCustomProperties(discountItems, laborUnits) {
-        return Promise.resolve(
-          discountItems.map((item) => ({
-            ...item,
-          }))
-        );
-      },
-    });
-
-    const router: Router = {
-      navigate: () => { },
-    } as any;
 
     TestBed.configureTestingModule({
       imports: [
@@ -118,18 +80,9 @@ describe('AssembliesOrchestratorEffects', () => {
         AssembliesOrchestratorEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
-        { provide: ContentListManagerService, useFactory: () => MockService(ContentListManagerService) },
+        { provide: AssembliesService, useValue: assembliesService },
         { provide: MepToastService, useValue: MockService(MepToastService) },
-        { provide: Router, useFactory: () => router },      
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        {
-          provide: CustomAssembliesApi,
-          useValue: customAssembliesApi,
-        },
-        { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi },
-        { provide: ItemConverterFactoryService, useValue: itemConverterFactoryService },
-        { provide: AssembliesContentSearchProviders, useValue: assembliesContentSearchProviders },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
         { provide: ASSEMBLIES_SAGA_HUB_HOST_URI_BASE, useFactory: () => assembliesSagaHubStub },
       ],
@@ -169,8 +122,126 @@ describe('AssembliesOrchestratorEffects', () => {
         })
       );
     });
-   
   });
+
+   describe('onHubConnected$', () => {
+    it('should start the ocrchestration once the hub is connected', () => {
+      const userId = 'userId';
+      const assemblyId = '1234567';
+      const selectedAssembly = { id: '1234567', description: 'Assembly' } as Assembly;
+      assembliesFacade.selectedAssembly$ = of(selectedAssembly);
+      authenticateApi.userId$ = of(userId);
+      
+      actions$ = hot('a', { 
+        a: signalrConnected({ 
+          hubName: assembliesSagaHubStub.hubName,
+          url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+          connectionId: 'connectionId', 
+        }) }) as any;
+
+      const subject = TestBed.inject(AssembliesOrchestratorEffects);
+
+      expect(subject.onHubConnected$).toBeObservable(
+          cold('a', {
+            a: AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assembly: {id: '1234567', description: 'Assembly'} as Assembly })
+          })
+        );
+    });
+  });
+
+  describe('orchestrateUpdateAssembly$', () => {
+     const selectedList = { id: '123', description: 'List' } as ContentList;
+    const selectedAssembly = { id: '1234567', description: 'Test' } as Assembly;
+    const assemblyItemUi = { id: '789', itemDescription: 'Item 456', quantity: 5, sourceId: "" } as AssemblyItemUi;
+    const trackingItemUi = { id: '789', itemDescription: 'Item 456', quantity: 1 } as AssemblyItemUi;
+
+
+    beforeEach(() => {
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.assemblyItems$ = of(<any>[assemblyItemUi]);    
+      assembliesFacade.updatedAssemblyName$ = of("Test 1234");
+      assembliesFacade.updatedAssemblyCategory$ = of(AssemblyCategory.Designation);
+      assembliesFacade.trackingAssemblyItems$ = of([trackingItemUi]);
+      assembliesFacade.updatedAssemblyType$ = of(AssemblyType.LengthAndCount);      
+    });
+
+    it('should call the orchestrator service with the values to update', async() => {
+      const serviceSpy = jest.spyOn(assembliesService, 'orchestrateUpdateAssembly').mockReturnValue(of({}));
+      const guid = Guid.create()
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+      
+      const action = AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assembly: selectedAssembly });
+      actions$ = of(action);
+      
+      const subject = TestBed.inject(AssembliesOrchestratorEffects);
+      const emits = []; 
+      subject.orchestrateUpdateAssembly$.subscribe((result) => emits.push(result));
+      
+      expect(emits).toEqual([AssembliesOrchestratorActions.updateAssemblyStarted()]);
+      expect(serviceSpy).toHaveBeenCalledWith("1234567",  {
+        description: "Test 1234",
+        listId: '123',
+        assemblyCategory: AssemblyCategory.Designation,
+        items: [
+          { 
+            operation: 'Update', 
+            itemId: '789', 
+            item: {            
+              calculationBase: undefined,
+              frequency: undefined,
+              isQuotedItem: false,
+              quantity: 5,
+              sanitizedProps: undefined,
+              source: undefined,
+              sourceId: '', 
+          }}
+        ],
+        assemblyId: "1234567",
+        correlationId: guid.toString(),
+        assemblyType: AssemblyType.LengthAndCount
+      });
+    });
+
+    it('should return a failed action if calling the service fails', async() => {
+      const serviceSpy = jest.spyOn(assembliesService, 'orchestrateUpdateAssembly')
+      .mockImplementation(() => throwError('Failed to update assembly'));
+      const guid = Guid.create()
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+      
+      const action = AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assembly: selectedAssembly });
+      actions$ = of(action);
+      
+      const subject = TestBed.inject(AssembliesOrchestratorEffects);
+      const emits = []; 
+      subject.orchestrateUpdateAssembly$.subscribe((result) => emits.push(result));
+      
+      expect(emits).toEqual([AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Failed to update assembly'})]);
+      expect(serviceSpy).toHaveBeenCalledWith("1234567",  {
+        description: "Test 1234",
+        listId: '123',
+        assemblyCategory: AssemblyCategory.Designation,
+        items: [
+          { 
+            operation: 'Update', 
+            itemId: '789', 
+            item: {            
+              calculationBase: undefined,
+              frequency: undefined,
+              isQuotedItem: false,
+              quantity: 5,
+              sanitizedProps: undefined,
+              source: undefined,
+              sourceId: '', 
+          }}
+        ],
+        assemblyId: "1234567",
+        correlationId: guid.toString(),
+        assemblyType: AssemblyType.LengthAndCount
+      });
+    });
+  });
+  });
+
 
  
 });

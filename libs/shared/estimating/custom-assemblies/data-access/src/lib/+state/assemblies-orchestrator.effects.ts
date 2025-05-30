@@ -93,7 +93,7 @@ export class AssembliesOrchestratorEffects {
               return updateAssemblyStarted();
             }),
             catchError((error) => {
-              return of(updateAssemblyFailed({ errorMessage: error.message || 'Failed to edit assembly' }));
+              return of(updateAssemblyFailed({ errorMessage: error.message || 'Failed to update assembly' }));
             })
           );
       })

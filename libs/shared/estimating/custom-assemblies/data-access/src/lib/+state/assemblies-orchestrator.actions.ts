@@ -13,25 +13,25 @@ import {
 import { createAction, props } from '@ngrx/store';
 
 export const orchestrateUpdateAssembly = createAction(
-  '[Assemblies Orchestrator] Edit Assembly',
+  '[Assemblies Orchestrator] Update Assembly',
   props<{ assembly: Assembly }>()
 );
 
 export const startUpdateAssembly = createAction(
-  '[Assemblies Orchestrator] Start Edit Assembly',
+  '[Assemblies Orchestrator] Start Update Assembly',
   props<{ name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string, assemblyType: AssemblyType }>()
 );
 
 export const updateAssemblyStarted = createAction(
-  '[Assemblies Orchestrator] Edit Assembly Started'
+  '[Assemblies Orchestrator] Update Assembly Started'
 );
 
 export const updateAssemblySuccess = createAction(
-  '[Assemblies Orchestrator] Edit Assembly Success'
+  '[Assemblies Orchestrator] Update Assembly Success'
 );
 
 export const updateAssemblyFailed = createAction(
-  '[Assemblies Orchestrator] Edit Assembly Failed',
+  '[Assemblies Orchestrator] Update Assembly Failed',
   props<{ errorMessage: string }>()
 );
 
