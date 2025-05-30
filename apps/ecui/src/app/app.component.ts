@@ -51,8 +51,6 @@ class FeatureMenuItem {
   standalone: false
 })
 export class AppComponent implements OnInit {
-  hideMenu = false;
-  isEULA = false;
   showVerticalMenu = false;
   showRightNavMenu = true;
   menuData = null;
@@ -65,15 +63,15 @@ export class AppComponent implements OnInit {
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
-  labEqDatabaseURL: string;
-  labEqRateTableURL: string;
-  estimateOpenedURL: string;
-  estimateURL: string;
-  projectURL: string;
-  drawingsURL: string;
-  graphicalTakeoffURL: string;
-  settingsURL: string;
-  eulaURL: string;
+  eulaURL = '/eula/download';
+  labEqDatabaseURL = '/labor/tables';
+  labEqRateTableURL = '/labor/ratetable';
+  estimateOpenedURL = '/estimates/';
+  estimateURL = '/estimates';
+  projectURL = '/projects';
+  drawingsURL = '/drawings';
+  graphicalTakeoffURL = '/graphical-takeoff';
+  settingsURL = '/settings';
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -159,15 +157,6 @@ export class AppComponent implements OnInit {
     private estimatesFacade: EstimatesFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.labEqDatabaseURL = '/labor/tables';
-    this.labEqRateTableURL = '/labor/ratetable';
-    this.estimateOpenedURL = '/estimates/';
-    this.estimateURL = '/estimates';
-    this.projectURL = '/projects';
-    this.drawingsURL = '/drawings';
-    this.graphicalTakeoffURL = '/graphical-takeoff';
-    this.settingsURL = '/settings';
-    this.eulaURL = '/eula';
     let drawingsMenu;
 
     this.estimatesFacade.allEstimates$
@@ -341,9 +330,9 @@ export class AppComponent implements OnInit {
             } else if (
               !data.Twine_CostLib &&
               data.Twine_Estimate &&
-            (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
-              this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
-              this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
+                this.router.url === '/')
             ) {
               this.router.navigate([ROUTE_PATHS.ESTIMATES]);
               this.featureMenuItems.find((menuItem) => {
@@ -457,6 +446,16 @@ export class AppComponent implements OnInit {
       return true;
     }
     return false;
+  }
+
+  hideMenu(): boolean {
+    const currentPath = this.location.path();
+    return (
+      currentPath.indexOf(this.drawingsURL) > -1 ||
+      currentPath.indexOf(this.graphicalTakeoffURL) > -1 ||
+      currentPath.indexOf(this.settingsURL) > -1 ||
+      currentPath.indexOf(this.eulaURL) > -1
+    );
   }
 
   onLoadingEstimates() {
