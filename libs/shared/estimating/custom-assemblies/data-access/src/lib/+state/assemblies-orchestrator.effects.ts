@@ -102,7 +102,7 @@ export class AssembliesOrchestratorEffects {
   listenToUpdateAssemblyEvents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(signalrHubUnstarted),
-      filter((action) => action.hubName == this.assembliesSagaHub.hubName),
+      filter((action) => action.hubName === this.assembliesSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onUpdateAssemblySuccess$ = hub
           .on<{ correlationId, assemblyId, assemblyCategory }>('UpdateAssemblyAndTakeoffStateSuccess')
@@ -130,8 +130,8 @@ export class AssembliesOrchestratorEffects {
         return merge(
           onUpdateAssemblySuccess$,
           onUpdateAssemblyError$,
-          of(ngrxSignalr.startSignalRHub(hub))
-        ); // this dispatches signalrConnected
+          of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
+        ); 
       })
     )
   );
