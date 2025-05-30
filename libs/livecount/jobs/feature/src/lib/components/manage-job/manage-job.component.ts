@@ -164,7 +164,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
       if (!this.isNewJob) {
         this.mapFormFieldsToSelectedEstimate();
-        this.estimatesApi.editEstimate(this.selectedEstimate);
+        this.estimatesApi.updateSelectedEstimate(this.selectedEstimate);
       } else {
         job.estimatorName = this.user;
         if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {

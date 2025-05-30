@@ -23,6 +23,7 @@ export class EstimatesApiService implements EstimatesApi {
   selectedEstimateId$: Observable<string>;
   readonly selectedEstimateId: Signal<string>;
   selectedEstimate$: Observable<Estimate>;
+  readonly selectedEstimate: Signal<Estimate>;
   selectedSubJob$: Observable<SubJob>;
   selectedSubJob: Signal<SubJob>;
   laborUnits$: Observable<LaborUnits>;
@@ -38,6 +39,7 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
     this.selectedEstimateId = toSignal(this.selectedEstimateId$);
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
+    this.selectedEstimate = toSignal(this.selectedEstimate$);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
     this.selectedSubJob = toSignal(this.selectedSubJob$);
     this.currency = toSignal(this.store.select(estimatesQuery.getCurrency));
@@ -59,19 +61,31 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedEstimateMeasurementSystem$ = store.select(estimatesQuery.getSelectedEstimateMeasurementSystem);
   }
 
-  editEstimate(estimate: Estimate) {
-    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
-  }
-
   clearSelectedEstimate() {
     this.store.dispatch(EstimateActions.clearSelectedEstimate());
+  }
+
+  clearSelectedSubJob() {
+    this.store.dispatch(EstimateActions.clearSelectedSubJob());
   }
 
   loadAllEstimatesInfo(userProjects: ProjectResponse[]) {
     this.store.dispatch(EstimateActions.loadAllEstimatesInfo({ userProjects }));
   }
 
+  selectEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.selectEstimate({ estimate }));
+  }
+
+  selectSubJob(subJob: SubJob) {
+    this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
+  }
+
   updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
     this.store.dispatch(EstimateActions.updateEstimateItemsScale({ drawingId, scaleMultiplierRatio }));
+  }
+
+  updateSelectedEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.updateSelectedEstimate({ estimate }));
   }
 }
