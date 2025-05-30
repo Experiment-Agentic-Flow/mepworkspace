@@ -1,23 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { Discriminator } from '@hcworkspace/shared/application-settings/model';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ApplicationSettings, Discriminator } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
 import {
   TOPAZ_ASSEMBLIES_PROVIDER_KEY,
   TopazAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { BehaviorSubject, of } from 'rxjs';
 import { AssembliesContentSearchConfigFactoryService } from './assemblies-content-search-config-factory.service';
-import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssembliesContentSearchConfigFactoryService ', () => {
   let featureFlagsApi: FeatureFlagsApi;

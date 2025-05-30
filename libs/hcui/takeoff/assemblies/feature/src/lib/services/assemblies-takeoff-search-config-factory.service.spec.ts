@@ -1,19 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { Discriminator } from '@hcworkspace/shared/application-settings/model';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { AssembliesTakeoffSearchConfigFactoryService } from './assemblies-takeoff-search-config-factory.service';
-import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ApplicationSettings, Discriminator } from '@hcworkspace/shared/application-settings/model';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
+import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { AssembliesTakeoffSearchConfigFactoryService } from './assemblies-takeoff-search-config-factory.service';
 
 describe('AssembliesTakeoffSearchConfigFactoryService ', () => {
   beforeEach(() => {
