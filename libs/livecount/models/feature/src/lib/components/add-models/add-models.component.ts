@@ -150,8 +150,6 @@ export class AddModelsComponent implements OnDestroy {
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
                 itemTypes: selectedData.selectedItemTypes,
                 modelProperties: selectedData.selectedProperties,
-                quantityMappings: selectedData.mappedQuantities,
-                isMetricJob: this.isMetricJob,
               };
               this.modelsFacade.addModel(model);
             };

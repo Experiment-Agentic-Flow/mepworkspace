@@ -38,6 +38,4 @@ export interface add3DModelTakeoffItemsInput {
   thumbnailPath: string;
   createdDate: string;
   status: string;
-  quantityMappings: QuantityMappingDetail[];
-  isMetricJob:boolean;
 }

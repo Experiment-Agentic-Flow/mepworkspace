@@ -289,18 +289,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable of boolean indicating whether all downloads were successful
    */
   downloadConnectModels(jobModelsList: Model3D[]): Observable<boolean> {
-    const estimateId = jobModelsList?.[0]?.estimateId;
-    jobModelsList = [
-      {
-        id: jobModelsList?.[0]?.id || 'model-001',
-        estimateId: estimateId,
-        connectFileId: 'connect-file-001',
-        groupingDefinition: ['Product Name,Product'],
-        fileDownloadUrl:
-          'https://us-aws-ro.stage.fileservice.trimblecloud.com/fs_s/599bf28c-8563-45ed-8dea-d7c5e4bf4fb5.fc3518ad-ffd9-4405-a8ff-29162e355514?response-content-disposition=attachment%3B+filename%3D%22OSOuEMBQsxU.json%22%3B+filename%2A%3Dutf-8%27%27OSOuEMBQsxU.json&response-content-type=text%2Fplain&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy1hd3Mtcm8uc3RhZ2UuZmlsZXNlcnZpY2UudHJpbWJsZWNsb3VkLmNvbS9mc19zLzU5OWJmMjhjLTg1NjMtNDVlZC04ZGVhLWQ3YzVlNGJmNGZiNS5mYzM1MThhZC1mZmQ5LTQ0MDUtYThmZi0yOTE2MmUzNTU1MTQ~cmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1hdHRhY2htZW50JTNCK2ZpbGVuYW1lJTNEJTIyT1NPdUVNQlFzeFUuanNvbiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3T1NPdUVNQlFzeFUuanNvbiZyZXNwb25zZS1jb250ZW50LXR5cGU9dGV4dCUyRnBsYWluIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzQ4OTI4MTc3fX19XX0_&Signature=osG0Y-FBtG6EFO-qSY1Dtq4XgIw3KsJxRIUol1PtWO0QY3CyYqvvlt0X9QVWDSDocnh0ls8OggaLvMngDMP5gUKXw-Zwg7gfwAshq10EEGO3m2yMqSEu2YrkGaTQkjjwBTrSE9LaIAuSgj2dV2T7brUZxO66XjxWTn0zDqz3GI-m6xXVlwUqwpFFvSnlZZyefpkKGvK2zeDzJSfkwOwkqMPA6lYR76SwYhvbdfmOCLc4qn3sekK961Iumn7sMc2bUbbFjQspcloJ4AYmgufqCL4PlJWA7W9F3iUnGS4e8myEl3Ek06YHMsAFhhQ7W8BXzEoqNn4eNHyXXbthM0ITog__&Key-Pair-Id=APKAJJH2YHAR4EAJ5QPQ',
-      } as Model3D,
-    ];
-
     if (!jobModelsList || jobModelsList.length === 0) {
       console.warn('No models provided for download');
       return of(false);
@@ -381,18 +369,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable<boolean> that emits true if successful, false otherwise
    */
   processConnectFilesData(jobModelsList: Model3D[]): Observable<boolean> {
-    const selectedEstimateId = jobModelsList?.[0]?.estimateId;
-    jobModelsList = [
-      {
-        id: jobModelsList?.[0]?.id || 'model-001',
-        estimateId: selectedEstimateId,
-        connectFileId: 'connect-file-001',
-        groupingDefinition: ['Product Name,Product'],
-        fileDownloadUrl:
-          'https://us-aws-ro.stage.fileservice.trimblecloud.com/fs_s/599bf28c-8563-45ed-8dea-d7c5e4bf4fb5.fc3518ad-ffd9-4405-a8ff-29162e355514?response-content-disposition=attachment%3B+filename%3D%22OSOuEMBQsxU.json%22%3B+filename%2A%3Dutf-8%27%27OSOuEMBQsxU.json&response-content-type=text%2Fplain&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy1hd3Mtcm8uc3RhZ2UuZmlsZXNlcnZpY2UudHJpbWJsZWNsb3VkLmNvbS9mc19zLzU5OWJmMjhjLTg1NjMtNDVlZC04ZGVhLWQ3YzVlNGJmNGZiNS5mYzM1MThhZC1mZmQ5LTQ0MDUtYThmZi0yOTE2MmUzNTU1MTQ~cmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1hdHRhY2htZW50JTNCK2ZpbGVuYW1lJTNEJTIyT1NPdUVNQlFzeFUuanNvbiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3T1NPdUVNQlFzeFUuanNvbiZyZXNwb25zZS1jb250ZW50LXR5cGU9dGV4dCUyRnBsYWluIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzQ4OTI4MTc3fX19XX0_&Signature=osG0Y-FBtG6EFO-qSY1Dtq4XgIw3KsJxRIUol1PtWO0QY3CyYqvvlt0X9QVWDSDocnh0ls8OggaLvMngDMP5gUKXw-Zwg7gfwAshq10EEGO3m2yMqSEu2YrkGaTQkjjwBTrSE9LaIAuSgj2dV2T7brUZxO66XjxWTn0zDqz3GI-m6xXVlwUqwpFFvSnlZZyefpkKGvK2zeDzJSfkwOwkqMPA6lYR76SwYhvbdfmOCLc4qn3sekK961Iumn7sMc2bUbbFjQspcloJ4AYmgufqCL4PlJWA7W9F3iUnGS4e8myEl3Ek06YHMsAFhhQ7W8BXzEoqNn4eNHyXXbthM0ITog__&Key-Pair-Id=APKAJJH2YHAR4EAJ5QPQ',
-      } as Model3D,
-    ];
-
     if (!jobModelsList?.length) {
       console.warn('No job models provided for processing');
       return of(false);

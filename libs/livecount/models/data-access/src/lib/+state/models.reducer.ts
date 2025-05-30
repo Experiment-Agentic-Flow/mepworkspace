@@ -59,7 +59,7 @@ export const modelsReducer = createReducer<ModelsState>(
   })),
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
-    modelsList: [...state.modelsList, action.model],
+    modelsList: [...(state.modelsList ?? []), action.model],
     model3DTakeoffItemsAdded: action.isSuccess,
     model3DTakeoffItemsAdding: false,
   })),
