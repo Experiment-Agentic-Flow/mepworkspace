@@ -167,8 +167,8 @@ describe('DownloadsPopupComponent', () => {
 
   it('should set selected files properly', () => {
     const mockFiles: ProductDetailsFile[] = [
-      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+      { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
     ];
     component.setSelectedFiles(mockFiles);
     expect(component.selectedFiles).toEqual(mockFiles);
@@ -479,19 +479,19 @@ describe('DownloadsPopupComponent', () => {
     it('should return filtered files when selectedFileId is set', () => {
       component.selectedFileId = '2';
       component.downloadListFiles = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
       ];
 
       const result = component['getFilesToDownload']();
 
-      expect(result).toEqual([{ id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 }]);
+      expect(result).toEqual([{ id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null }]);
     });
 
     it('should return selectedFiles files when selectedFileId is not set', () => {
       const mockedFiles = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
       ];
 
       component.selectedFileId = undefined;
@@ -506,9 +506,9 @@ describe('DownloadsPopupComponent', () => {
   describe('updateDownloadListFiles', () => {
     it('should filter files and call clearDownloadsList and addDownloads if there are remaining files', () => {
       component.downloadListFiles = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '3', fileName: 'file3', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
+        { id: '3', fileName: 'file3', fileType: '', image: '', applicationVersion: null },
       ];
 
       component['updateDownloadListFiles'](['2']);
@@ -516,8 +516,8 @@ describe('DownloadsPopupComponent', () => {
       expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
         [
-          { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-          { id: '3', fileName: 'file3', fileType: '', image: '', sizeInBytes: 60 },
+          { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+          { id: '3', fileName: 'file3', fileType: '', image: '', applicationVersion: null },
         ],
         DownloadScreenType.DownloadPopup
       );
@@ -525,9 +525,9 @@ describe('DownloadsPopupComponent', () => {
 
     it('should call only clearDownloadsList if no files remain after filtering', () => {
       component.downloadListFiles = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '3', fileName: 'file3', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
+        { id: '3', fileName: 'file3', fileType: '', image: '', applicationVersion: null },
       ];
 
       component['updateDownloadListFiles'](['1', '2', '3']);
@@ -627,7 +627,7 @@ describe('DownloadsPopupComponent', () => {
 
     it('should call switchPopups when openRequestStatus is called', () => {
       component.openRequestStatus();
-  
+
       expect(popupControlService.switchPopup).toHaveBeenCalled();
     });
   });

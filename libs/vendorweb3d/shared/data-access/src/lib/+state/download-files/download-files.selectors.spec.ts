@@ -14,8 +14,8 @@ describe('Download Files Selectors', () => {
 
   const MOCK_DOWNLOAD_LIST: ScreenDownloads = {
     items: [
-      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+      { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
     ],
     screenType: null,
     addedItemsCount: null,

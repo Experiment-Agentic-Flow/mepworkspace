@@ -43,7 +43,7 @@ describe('DownloadFilesFacade', () => {
   describe('Download', () => {
     it('should dispatch addDownloads action', () => {
       const productFiles: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
       ];
       downloadFilesFacade.addDownloads(productFiles, DownloadScreenType.DownloadPopup);
       expect(store.dispatch).toHaveBeenCalledWith(

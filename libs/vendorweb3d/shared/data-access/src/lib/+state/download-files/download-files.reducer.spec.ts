@@ -90,8 +90,8 @@ describe('Download Files Reducer', () => {
   describe('Add Downloads', () => {
     it('should add product files to downloadsList', () => {
       const productFiles: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
       ];
 
       const action = DownloadFilesActions.addDownloads({
@@ -114,8 +114,8 @@ describe('Download Files Reducer', () => {
     it('should remove a product file from downloadsList', () => {
       const initialDownloadsList: ScreenDownloads = {
         items: [
-          { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-          { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+          { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+          { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
         ],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: 2,
@@ -130,13 +130,13 @@ describe('Download Files Reducer', () => {
       const newState = downloadFilesReducer(stateWithDownloads, action);
 
       expect(newState.downloadsList.items).toEqual([
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
       ]);
     });
 
     it('should not change downloadsList if the productFileId does not exist', () => {
       const initialDownloadsList: ScreenDownloads = {
-        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
+        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null }],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: null,
       };
@@ -156,7 +156,7 @@ describe('Download Files Reducer', () => {
   describe('Clear Downloads List', () => {
     it('should clear the downloadsList', () => {
       const initialDownloadsList: ScreenDownloads = {
-        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
+        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null }],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: null,
         testField: null,
