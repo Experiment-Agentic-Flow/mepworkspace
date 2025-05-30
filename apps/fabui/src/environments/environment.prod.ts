@@ -5,6 +5,6 @@ export const environment = {
   clientIdQ: '&client_id=',
   consumerKey: 'YOUR_PROD_CONSUMER_KEY',
   productId: 'YOUR_PROD_PRODUCT_ID',
-  logoutUrl: 'https://id.trimblecloud.com/logout',
+  logoutUrl: 'https://id.trimblecloud.com/oauth/logout',
   type: 'prod',
 };
