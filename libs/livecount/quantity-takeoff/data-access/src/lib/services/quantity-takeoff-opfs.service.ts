@@ -33,7 +33,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   // File storage operations handled directly in the service
   private opfsManager: OPFSManager;
-  private initialized = false;
 
   constructor() {
     this.opfsManager = new OPFSManager();
@@ -46,11 +45,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private async initializeOPFS(): Promise<void> {
     try {
-      this.initialized = await this.opfsManager.initialize();
-      console.log('OPFS initialized in service:', this.initialized);
+      await this.opfsManager.initialize();
     } catch (error) {
       console.error('Failed to initialize OPFS in service:', error);
-      this.initialized = false;
     }
   }
 
