@@ -138,6 +138,7 @@ export class AppComponent implements OnInit {
     this.multiWindowService.saveWindow();
     this.multiWindowService.clear();
   }
+  
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -436,6 +437,16 @@ export class AppComponent implements OnInit {
     alert(message);
   }
 
+  get isSpecializedView(): boolean {
+  const currentPath = this.location.path();
+  return (
+    currentPath.indexOf(this.drawingsURL) > -1 ||
+    currentPath.indexOf(this.graphicalTakeoffURL) > -1 ||
+    currentPath.indexOf(this.settingsURL) > -1 ||
+    currentPath.indexOf(this.eulaURL) > -1
+  );
+}
+
   isTakeoffPage(): boolean {
     if (
       this.location.path().match(this.drawingsURL) ||
@@ -445,16 +456,6 @@ export class AppComponent implements OnInit {
       return true;
     }
     return false;
-  }
-
-  isSpecializedView(): boolean {
-    const currentPath = this.location.path();
-    return (
-      currentPath.indexOf(this.drawingsURL) > -1 ||
-      currentPath.indexOf(this.graphicalTakeoffURL) > -1 ||
-      currentPath.indexOf(this.settingsURL) > -1 ||
-      currentPath.indexOf(this.eulaURL) > -1
-    );
   }
 
   onLoadingEstimates() {
