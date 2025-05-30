@@ -88,10 +88,10 @@
           </div>
     </div>
     <div class="row flex-grow-1 flex-nowrap overflow-hidden">
-      <div
+      <div      
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagLoaded$ | async) && (isSidebarShown$ | async) && !(this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1 || this.location.path().indexOf(this.settingsURL) > -1)"
+        *ngIf="!isModal && (featureFlagLoaded$ | async) && (isSidebarShown$ | async) && !hideMenu()"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
@@ -116,10 +116,10 @@
         </feature-toggle-provider>
       </div>
 
-      <div
+      <div      
       id="menu"
       class="col-auto disableSelection"
-      *ngIf="!isModal && (isSidebarShown$ | async) && (this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1 || this.location.path().indexOf(this.settingsURL) > -1)"
+      *ngIf="!isModal && (isSidebarShown$ | async) && hideMenu()"
       style="background-color: #0E416C"
       [style.width]="menuWidth"
     >

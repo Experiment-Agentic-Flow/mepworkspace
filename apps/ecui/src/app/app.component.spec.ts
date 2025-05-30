@@ -897,4 +897,87 @@ describe('AppComponent', () => {
     
     expect(app.companyName).toEqual(testAccountName);
   });
+
+   describe('hideMenu', () => {
+
+    beforeEach(() => {
+      component.estimateURL = '/estimates';
+      component.drawingsURL = '/drawings';
+      component.graphicalTakeoffURL = '/graphical-takeoff';
+      component.settingsURL = '/settings';
+      component.eulaURL = '/eula/download';
+    });
+
+    it('should return true when the current path contains drawingsURL', () => {
+      // Arrange
+      locationSpy.and.returnValue('/drawings/123');
+      
+      // Act
+      const result = component.hideMenu();
+      
+      // Assert
+      expect(result).toBeTruthy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return true when the current path contains graphicalTakeoffURL', () => {
+      // Arrange
+      locationSpy.and.returnValue('/graphical-takeoff');
+      
+      // Act
+      const result = component.hideMenu();
+      
+      // Assert
+      expect(result).toBeTruthy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return true when the current path contains settingsURL', () => {
+      // Arrange
+      locationSpy.and.returnValue('/settings');
+      
+      // Act
+      const result = component.hideMenu();
+      
+      // Assert
+      expect(result).toBeTruthy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return true when the current path contains eula', () => {
+      // Arrange
+      locationSpy.and.returnValue('/eula/downloads');
+      
+      // Act
+      const result = component.hideMenu();
+      
+      // Assert
+      expect(result).toBeTruthy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return false when the current path does not contain any special URLs', () => {
+      // Arrange
+      locationSpy.and.returnValue('/estimates');
+      
+      // Act
+      const result = component.hideMenu();
+      
+      // Assert
+      expect(result).toBeFalsy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return false when the current path is empty', () => {
+      // Arrange
+      locationSpy.and.returnValue('');
+      
+      // Act
+      const result = component.hideMenu();
+      
+      // Assert
+      expect(result).toBeFalsy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+  });
 });
