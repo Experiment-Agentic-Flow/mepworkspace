@@ -825,17 +825,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngAfterViewChecked() {
-    //this.calculateHeight();
-    //this.changeDetectionRef.detectChanges();
     this.focusHelper.setFocus();
-  }
-
-  calculateHeight() {
-    if (this.addSubtract) {
-      this.variableField.nativeElement.style.maxHeight = `calc(100vh - ${
-        this.addSubtract.nativeElement.offsetHeight + 120
-      }px)`;
-    }
   }
 
   onFocusVariable(variable: TakeoffVariable) {
