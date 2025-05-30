@@ -797,7 +797,7 @@ export class CanvasManager {
 
       const initialObj: FabricAnnotation = { ...obj } as FabricAnnotation;
 
-      const objectsToUpdate = [obj];
+      const objectsToUpdate: FabricAnnotation[] = [obj];
       if (properties.selectedAnnotationIds?.length > 1 && 'connections' in obj) {
         const connections = obj.connections as ObjectConnection<FabricAnnotation & ConnectableLine>[];
         const previousLine = connections?.find((connection) => connection.attach === 'end')?.line;
@@ -810,12 +810,11 @@ export class CanvasManager {
         Object.keys(properties).forEach((propKey) => {
           if (this.canUpdateProperty(objToUpdate, propKey, properties, initialObj)) {
             objToUpdate[propKey] = properties[propKey];
+            objToUpdate.dirty = true;
           }
         });
 
         this.utilities.setObjectSpecialStyle(objToUpdate);
-
-        objToUpdate.dirty = true;
       });
     });
 
@@ -844,8 +843,14 @@ export class CanvasManager {
       return !['circleStyle', 'radius', 'pointText'].includes(propKey);
     }
 
-    if (objToUpdate.groupType === AnnotationGroupType.lineHighlighter && objToUpdate.type === AnnotationType.circle) {
-      return false;
+    if (objToUpdate.groupType === AnnotationGroupType.lineHighlighter) {
+      if (objToUpdate.type === AnnotationType.circle) {
+        return false;
+      }
+
+      if (objToUpdate.type === AnnotationType.line && !objToUpdate.counted) {
+        return false;
+      }
     }
 
     if (

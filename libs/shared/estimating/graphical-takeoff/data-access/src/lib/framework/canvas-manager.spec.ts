@@ -6,6 +6,7 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationPropertiesToUpdate,
   AnnotationType,
   CalibrationKnownLength,
   CircleStyle,
@@ -2316,9 +2317,11 @@ describe('CanvasManager', () => {
     it(`should update properties of lines and not circles for ${AnnotationGroupType.lineHighlighter}`, () => {
       const line = {
         id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
         type: AnnotationType.line,
         strokeWidth: 3,
         dirty: false,
+        counted: true,
       } as FabricLineHighlighterLineAnnotation;
 
       const connections1: ObjectConnection[] = [{ attach: 'start', line: line }];
@@ -2359,7 +2362,7 @@ describe('CanvasManager', () => {
         type: AnnotationType.circle,
         strokeWidth: 3,
         connections: connections1,
-        dirty: true,
+        dirty: false,
       });
       expect(circle2).toEqual({
         id: 'id_3',
@@ -2367,11 +2370,65 @@ describe('CanvasManager', () => {
         type: AnnotationType.circle,
         strokeWidth: 3,
         connections: connections2,
-        dirty: true,
+        dirty: false,
       });
 
       expect(line.strokeWidth).toEqual(5);
       expect(line.dirty).toEqual(true);
+    });
+
+    it(`should not update properties for un-counted ${AnnotationGroupType.lineHighlighter}`, () => {
+      const line = {
+        id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.line,
+        strokeWidth: 3,
+        dirty: false,
+        counted: false,
+        opacity: 0,
+      } as FabricLineHighlighterLineAnnotation;
+
+      const connections1: ObjectConnection[] = [{ attach: 'start', line: line }];
+      const connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
+
+      const circle1 = {
+        id: 'id_1',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
+        strokeWidth: 3,
+        connections: connections1,
+        dirty: false,
+      };
+      const circle2 = {
+        id: 'id_3',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
+        strokeWidth: 3,
+        connections: connections2,
+        dirty: false,
+      };
+
+      spyResults.Selector.getObjectGroup = [circle1, line, circle2];
+
+      const properties: AnnotationPropertiesToUpdate = {
+        groupId: 'test-group-id',
+        radius: 7,
+        strokeWidth: 5,
+        opacity: 0.8,
+        selectedAnnotationIds: [line.id],
+      };
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(line).toEqual({
+        id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.line,
+        strokeWidth: 3,
+        dirty: false,
+        counted: false,
+        opacity: 0,
+      });
     });
 
     it(`should not update pointText property if style is changed and circle is uncounted for

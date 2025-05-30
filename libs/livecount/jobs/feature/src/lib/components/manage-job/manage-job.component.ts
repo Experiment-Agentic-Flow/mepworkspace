@@ -29,7 +29,7 @@ import { EstimationStatusTypes } from '../../containers/jobs/configuration/proje
   selector: 'mep-manage-job',
   templateUrl: './manage-job.component.html',
   styleUrls: ['./manage-job.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageJobComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
@@ -85,9 +85,9 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
     };
-    this.statusOptions = Object.values(EstimationStatusTypes).map(statusType => ({
+    this.statusOptions = Object.values(EstimationStatusTypes).map((statusType) => ({
       id: statusType,
-      name: this.translocoService.translate(`mepEstimates.status.${statusType.toLowerCase()}`)
+      name: this.translocoService.translate(`mepEstimates.status.${statusType.toLowerCase()}`),
     }));
   }
 
@@ -163,7 +163,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
       if (!this.isNewJob) {
         this.mapFormFieldsToSelectedEstimate();
-        this.estimatesApi.editEstimate(this.selectedEstimate);
+        this.estimatesApi.updateSelectedEstimate(this.selectedEstimate);
       } else {
         job.estimatorName = this.user;
         if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {

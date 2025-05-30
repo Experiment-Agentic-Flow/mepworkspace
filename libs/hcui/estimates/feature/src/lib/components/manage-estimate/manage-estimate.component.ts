@@ -38,7 +38,7 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
   selector: 'mep-manage-estimate',
   templateUrl: './manage-estimate.component.html',
   styleUrls: ['./manage-estimate.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
@@ -115,11 +115,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
 
-    this.mcaaAuthDetails$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((mcaaAuthDetails) => {
-        this.isMCAAValid = mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense;
-      });
+    this.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)).subscribe((mcaaAuthDetails) => {
+      this.isMCAAValid = mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense;
+    });
     this.createNewProjectOption = <any>{
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
@@ -430,7 +428,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
       this.storeSelectedIndustry();
     } else {
-      this.estimateFacade.editEstimate(this.estimateViewModel);
+      this.estimateFacade.updateSelectedEstimate(this.estimateViewModel);
     }
   }
 

@@ -14,18 +14,23 @@ export abstract class EstimatesApi {
   selectedEstimateId$: Observable<string>;
   selectedEstimateId: Signal<string>;
   selectedEstimate$: Observable<Estimate>;
+  readonly selectedEstimate: Signal<Estimate>;
   selectedSubJob$: Observable<SubJob>;
   selectedSubJob: Signal<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
   isMetric$: Observable<boolean>;
-  selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>
+  selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
   currency: Signal<string>;
   currency$: Observable<string>;
   abstract readonly loaded: Signal<boolean>;
-  abstract editEstimate(estimate: Estimate);
-  abstract clearSelectedEstimate();
-  abstract loadAllEstimatesInfo(userProjects: ProjectResponse[]);
-  abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);
+
+  abstract clearSelectedEstimate(): void;
+  abstract clearSelectedSubJob(): void;
+  abstract loadAllEstimatesInfo(userProjects: ProjectResponse[]): void;
+  abstract selectEstimate(estimate: Estimate): void;
+  abstract selectSubJob(subJob: SubJob): void;
+  abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number): void;
+  abstract updateSelectedEstimate(estimate: Estimate): void;
 }
