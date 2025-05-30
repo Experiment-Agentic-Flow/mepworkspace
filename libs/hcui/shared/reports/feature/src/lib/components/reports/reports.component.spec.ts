@@ -12,11 +12,15 @@ import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { BehaviorSubject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { signal } from '@angular/core';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
+  const mockEstimateLineItemBaseURI = 'https://test-eli-url.com/api';
 
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
@@ -38,6 +42,12 @@ describe('ReportsComponent', () => {
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.selectedEstimate$ = new BehaviorSubject<Estimate>(null);
 
+    const authenticateApi = {
+      get accessToken() {
+        return signal('mock-access-token');
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -52,6 +62,8 @@ describe('ReportsComponent', () => {
         ReportsComponent,
         { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: mockEstimateLineItemBaseURI },
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
@@ -78,12 +90,20 @@ describe('ReportsComponent', () => {
 
     expect(component.reportConfiguration).toEqual(expectedConfig);
   });
-
   [
     { currency: Currency.USD, result: '$' },
     { currency: Currency.GBP, result: '£' },
   ].forEach((testCase) => {
     it(`should call createQuotationReport from reports facade when selectedEstimate is set and has currency set to ${testCase.currency}`, () => {
+      // Mock Intl.NumberFormat
+      const mockFormatToParts = jest.fn().mockReturnValue([{ type: 'currency', value: testCase.result }]);
+
+      const mockNumberFormat = jest.fn().mockReturnValue({
+        formatToParts: mockFormatToParts,
+      });
+
+      global.Intl.NumberFormat = mockNumberFormat as any;
+
       (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
         id: '1111',
         name: 'test',
@@ -101,9 +121,16 @@ describe('ReportsComponent', () => {
         testCase.result
       );
       expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
+
+      // Verify that Intl.NumberFormat was called correctly
+      expect(mockNumberFormat).toHaveBeenCalledWith('en-US', {
+        style: 'currency',
+        currency: testCase.currency.toString(),
+        currencyDisplay: 'narrowSymbol',
+      });
+      expect(mockFormatToParts).toHaveBeenCalledTimes(1);
     });
   });
-
   describe('on reportConfiguration$ and quotationId$ emit', () => {
     it('should update report configuration with response', () => {
       const response = {
@@ -113,6 +140,15 @@ describe('ReportsComponent', () => {
         id: 'id',
         embedUrl: 'url',
       } as ReportConfiguration;
+
+      // Set estimateId in the component
+      (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+        id: '1111',
+        name: 'test',
+        estimateid: 'userEstimateId',
+        physicalDrawings: [],
+        version: 2,
+      } as Estimate);
 
       (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
       (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
@@ -125,6 +161,9 @@ describe('ReportsComponent', () => {
       expect(component.reportConfiguration.parameterValues).toEqual([
         { name: 'QuotationId', value: 'quotationId' },
         { name: 'Language', value: 'en-US' },
+        { name: 'EstimateId', value: '1111' },
+        { name: 'AccessToken', value: 'mock-access-token' },
+        { name: 'EliURL', value: mockEstimateLineItemBaseURI },
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
@@ -134,6 +173,11 @@ describe('ReportsComponent', () => {
         beforeEach(() => {
           TestBed.resetTestingModule();
 
+          const authenticateApi = {
+            get accessToken() {
+              return signal('mock-access-token');
+            },
+          };
           TestBed.configureTestingModule({
             imports: [
               TranslocoTestingModule.forRoot({
@@ -148,10 +192,11 @@ describe('ReportsComponent', () => {
               ReportsComponent,
               { provide: ReportsFacade, useValue: reportsFacade },
               { provide: EstimatesApi, useValue: estimatesApi },
+              { provide: AuthenticateApi, useValue: authenticateApi },
+              { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: mockEstimateLineItemBaseURI },
             ],
           }).compileComponents();
         });
-
         it(`should update report configuration with language:${testCase.lang}`, () => {
           (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
             id: '1111',
@@ -177,6 +222,9 @@ describe('ReportsComponent', () => {
           expect(component.reportConfiguration.parameterValues).toEqual([
             { name: 'QuotationId', value: 'quotationId' },
             { name: 'Language', value: testCase.lang },
+            { name: 'EstimateId', value: '1111' },
+            { name: 'AccessToken', value: 'mock-access-token' },
+            { name: 'EliURL', value: mockEstimateLineItemBaseURI },
           ]);
         });
       });
@@ -312,5 +360,32 @@ describe('ReportsComponent', () => {
       component.ngOnDestroy();
       expect(reportsFacade.resetReportConfiguration).toHaveBeenCalled();
     });
+  });
+
+  it('should call authenticateApi.accessToken method', () => {
+    const authenticateApi = TestBed.inject(AuthenticateApi);
+    jest.spyOn(authenticateApi, 'accessToken').mockImplementation(signal('mock-access-token'));
+
+    const response = {
+      embedToken: {
+        token: 'token',
+      } as EmbedToken,
+      id: 'id',
+      embedUrl: 'url',
+    } as ReportConfiguration;
+
+    // Set estimateId in the component
+    (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+      id: '1111',
+      name: 'test',
+      estimateid: 'userEstimateId',
+      physicalDrawings: [],
+      version: 2,
+    } as Estimate);
+
+    (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+    (reportsFacade.quotationId$ as BehaviorSubject<string>).next('quotationId');
+
+    expect(authenticateApi.accessToken).toHaveBeenCalled();
   });
 });
