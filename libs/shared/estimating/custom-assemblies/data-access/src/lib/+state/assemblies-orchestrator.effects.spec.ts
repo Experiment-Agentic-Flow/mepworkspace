@@ -315,7 +315,22 @@ describe('AssembliesOrchestratorEffects', () => {
     });
   });
 
- describe('listenToUpdateAssemblyEvents$', () => {
+  describe('listenToUpdateAssemblyEvents$', () => {
+    it('should filter the hub', () => {
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
+      jest.spyOn(ngrxSignalr, 'startSignalRHub');
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted({ hubName: 'testHub', url: 'http://test.service' }),
+      });
+
+      const subject = TestBed.inject(AssembliesOrchestratorEffects);
+      let result = [];
+
+      subject.listenToUpdateAssemblyEvents$.subscribe((e) => result.push(e));
+      expect(result[0]).toBeUndefined();
+    });
+
     it(`should start hub, handle "UpdateAssemblyAndTakeoffStateSuccess" event and dispatch updateAssemblySuccess action
       and display a Designation saved successfully message if a designation`, () => {
       const toastServiceStub = TestBed.inject(MepToastService);
@@ -452,6 +467,8 @@ describe('AssembliesOrchestratorEffects', () => {
             })
           );
     });
+
+    
 
   });
 

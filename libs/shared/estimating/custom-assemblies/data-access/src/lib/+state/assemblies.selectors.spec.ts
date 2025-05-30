@@ -1,5 +1,6 @@
 import {
   Assembly,
+  AssemblyCategory,
   AssemblyItemUi,
   CalculationBaseType,
   ContentList,
@@ -11,6 +12,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assemblies Selectors', () => {
   let storeState: AssembliesPartialState;
@@ -165,13 +167,31 @@ describe('Assemblies Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
-   it("getSelectedAssembly should return the 'selectedAssembly'", () => {
-    const expectedItem = { id: '123456' } as Assembly;
-    storeState.assemblies.selectedAssembly = expectedItem;
+   it("getUpdatedAssemblyName should return the 'updated assembly name'", () => {
+    const expected = "Test Assembly Name";
+    storeState.assemblies.updatedAssemblyName = expected;
 
-    const result = assembliesQuery.getSelectedAssembly(storeState);
+    const result = assembliesQuery.getUpdatedAssemblyName(storeState);
 
-    expect(result).toEqual(expectedItem);
+    expect(result).toEqual(expected);
+  });
+
+  it("getUpdatedAssemblyCategory should return the 'updated assembly category'", () => {
+    const expected = AssemblyCategory.Designation;
+    storeState.assemblies.updatedAssemblyCategory = expected;
+
+    const result = assembliesQuery.getUpdatedAssemblyCategory(storeState);
+
+    expect(result).toEqual(expected);
+  });
+
+  it("getUpdatedAssemblyType should return the 'updated assembly type'", () => {
+    const expected = AssemblyType.LengthAndCount;
+    storeState.assemblies.updatedAssemblyType = expected;
+
+    const result = assembliesQuery.getUpdatedAssemblyType(storeState);
+
+    expect(result).toEqual(expected);
   });
 
   it("getError should return the 'error'", () => {
