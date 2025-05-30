@@ -21,8 +21,10 @@ const getGraphicalTakeoffSettings = createSelector(
         const keyboardShortcut = userSettings.keyboardShortcuts[keyboardShortcutKey];
         if (typeof keyboardShortcut === 'string') {
           keyboardShortcuts[keyboardShortcutKey].key = keyboardShortcut;
-        } else if (keyboardShortcuts[keyboardShortcutKey]) {
-          keyboardShortcuts[keyboardShortcutKey] = keyboardShortcut;
+        } else {
+          keyboardShortcuts[keyboardShortcutKey] = keyboardShortcut
+            ? keyboardShortcut
+            : defaultKeyboardShortcuts[keyboardShortcutKey];
         }
       });
     }

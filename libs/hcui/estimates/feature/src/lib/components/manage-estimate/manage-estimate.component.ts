@@ -428,7 +428,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
       this.storeSelectedIndustry();
     } else {
-      this.estimateFacade.editEstimate(this.estimateViewModel);
+      this.estimateFacade.updateSelectedEstimate(this.estimateViewModel);
     }
   }
 

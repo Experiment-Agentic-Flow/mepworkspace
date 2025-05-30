@@ -355,7 +355,7 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('Edit estimate', () => {
-    it('editEstimate should call selectEstimate and setIsOnManageEstimate with true from estimatesFacade', () => {
+    it('editEstimate should call loadAndSelectEstimate and setIsOnManageEstimate with true from estimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.allEstimatesInfo$ = of(estimates as EstimateInfo[]);
       estimatesFacade.loaded$ = of(true);
@@ -389,8 +389,8 @@ describe('HcuiEstimateGridComponent', () => {
       testFixture.detectChanges();
 
       component.onEditEstimate(expectedViewModel);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedViewModel.id);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedViewModel.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
       expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledWith(true);
       expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledTimes(1);
     });
@@ -526,7 +526,7 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('it should trigger a selectEstimate action', () => {
+    it('it should trigger a loadAndSelectEstimate action', () => {
       const expectedEstimate = {
         id: '123587',
       } as HcuiEstimateViewModel;
@@ -536,8 +536,8 @@ describe('HcuiEstimateGridComponent', () => {
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -555,7 +555,7 @@ describe('HcuiEstimateGridComponent', () => {
 
       component.onCopyEstimateWithTakeoff(estimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(estimate.id);
       expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true);
     });
   });

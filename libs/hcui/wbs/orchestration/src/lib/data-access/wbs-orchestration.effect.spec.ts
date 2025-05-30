@@ -72,7 +72,7 @@ describe('WbsOrchestration effects', () => {
         estimateid: estimate.estimateid,
       };
 
-      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate }) });
+      actions$ = hot('a', { a: EstimateActions.loadAndSelectEstimateSuccess({ estimate }) });
 
       const wbsFacade = TestBed.inject(WbsFacade);
       const getRegionalWbsReferenceSpy = jest
@@ -111,7 +111,7 @@ describe('WbsOrchestration effects', () => {
         estimateid: 'estimateId',
       };
 
-      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate }) });
+      actions$ = hot('a', { a: EstimateActions.loadAndSelectEstimateSuccess({ estimate }) });
 
       const wbsFacade = TestBed.inject(WbsFacade);
       const getRegionalWbsReferenceSpy = jest.spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry');
