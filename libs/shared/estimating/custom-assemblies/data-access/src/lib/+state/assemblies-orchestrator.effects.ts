@@ -42,7 +42,8 @@ export const ngrxSignalr = {
 export class AssembliesOrchestratorEffects {
   constructor(
     private actions$: Actions,
-    protected authenticateApi: AuthenticateApi,
+    private actionsHub$: Actions<HubAction>,
+    private authenticateApi: AuthenticateApi,
     private assembliesFacade: AssembliesFacade,
     private assembliesService: AssembliesService,
     private toastService: MepToastService,
@@ -59,7 +60,7 @@ export class AssembliesOrchestratorEffects {
   );
 
   onHubConnected$ = createEffect(() =>
-    this.actions$.pipe(
+    this.actionsHub$.pipe(
       ofType(signalrConnected),
       filter((action) => action.hubName == this.assembliesSagaHub.hubName),
       withLatestFrom(this.assembliesFacade.selectedAssembly$),
@@ -100,7 +101,7 @@ export class AssembliesOrchestratorEffects {
   );
 
   listenToUpdateAssemblyEvents$ = createEffect(() =>
-    this.actions$.pipe(
+    this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.assembliesSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
@@ -108,7 +109,7 @@ export class AssembliesOrchestratorEffects {
           .on<{ correlationId, assemblyId, assemblyCategory }>('UpdateAssemblyAndTakeoffStateSuccess')
           .pipe(
             map((result) => {
-              result.assemblyCategory === 'designation'
+              result.assemblyCategory === 'Designation'
               ? this.toastService.success(
                   this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
                 )
@@ -191,10 +192,9 @@ export class AssembliesOrchestratorEffects {
       });
     }
     else{
-      return ngrxSignalr.signalrConnected({
+      return ngrxSignalr.signalrHubUnstarted({
         hubName: hub.hubName,
         url: hub.url,
-        connectionId: hub.connectionId,
       })
     }
   }
