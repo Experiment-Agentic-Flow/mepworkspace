@@ -11,8 +11,10 @@ import {
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -65,6 +67,52 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
+    });
+  });
+
+   describe('startUpdateAssembly', () => {
+    it('should set updated category, type and name', () => {
+      initialState.updatedAssemblyCategory = null;
+      initialState.updatedAssemblyType = null;
+      initialState.updatedAssemblyName = null;
+
+      const startUpdateAssemblyAction = AssembliesOrchestratorActions.startUpdateAssembly({
+        name: 'New Assembly Name',
+        assemblyItems: [],
+        assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.LengthAndCount,
+      });
+
+      const newState = reducer(initialState, startUpdateAssemblyAction);
+      expect(newState).toEqual({ 
+        ...initialState, 
+        updatedAssemblyCategory: AssemblyCategory.Designation,
+        updatedAssemblyType: AssemblyType.LengthAndCount,
+        updatedAssemblyName: 'New Assembly Name',
+      });
+    });
+  });
+
+  describe('startUpdateAssembly', () => {
+    it('should set updated category, type and name', () => {
+      initialState.updatedAssemblyCategory = null;
+      initialState.updatedAssemblyType = null;
+      initialState.updatedAssemblyName = null;
+
+      const startUpdateAssemblyAction = AssembliesOrchestratorActions.startUpdateAssembly({
+        name: 'New Assembly Name',
+        assemblyItems: [],
+        assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.LengthAndCount,
+      });
+
+      const newState = reducer(initialState, startUpdateAssemblyAction);
+      expect(newState).toEqual({ 
+        ...initialState, 
+        updatedAssemblyCategory: AssemblyCategory.Designation,
+        updatedAssemblyType: AssemblyType.LengthAndCount,
+        updatedAssemblyName: 'New Assembly Name',
+      });
     });
   });
 
