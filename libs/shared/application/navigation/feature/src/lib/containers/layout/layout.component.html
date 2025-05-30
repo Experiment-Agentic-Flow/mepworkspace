@@ -6,7 +6,8 @@
   *transloco="let t; read: 'menu'"
 >
   <div class="fx-layout-align-start-center fx-flex-56">
-    <mep-top-navigation class="top-navigation"
+    <mep-top-navigation
+      class="top-navigation"
       [navSettingsIconsVisible]="navSettingsIconsVisible"
       (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
       (homeButtonClicked)="onHomeButtonClicked()"
@@ -33,6 +34,6 @@
 </div>
 
 <!--<mep-version></mep-version> -->
-<div *transloco="let t; read: 'takeoff.footer'">
+<div *transloco="let t; read: 'sharedGraphicalTakeoffFeature.takeoff'">
   <hotkeys-cheatsheet title="{{ t('keyboardShortcuts') }}"></hotkeys-cheatsheet>
 </div>

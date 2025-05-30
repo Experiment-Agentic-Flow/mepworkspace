@@ -16,6 +16,29 @@
         border-left: $col_neutral_gray_2 solid 1px;;
         border-right: $col_neutral_gray_2 solid 1px;
     }
-    
+
+    #noDataInfographic {
+        left: 40%;
+        top: 45%;
+        .infographic-content {
+            padding: 28px;
+        }
+    }
+
+    .dx-datagrid-rowsview .dx-row {
+        border: 1px solid $col_neutral_gray_2;
+        border-top: none;
+    }
+
+    .dx-row.dx-freespace-row {
+        display: none;
+    }
+
+    .read-only-cell {
+        background-color: $col_trimble_gray_light;
+        > .dx-template-wrapper {
+            background-color: $col_trimble_gray_light;
+        }
+    }
 }
     

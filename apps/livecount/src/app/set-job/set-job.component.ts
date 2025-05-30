@@ -1,12 +1,14 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { of, Subject } from 'rxjs';
-import { catchError, filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { firstValueFrom, of } from 'rxjs';
+import { catchError, filter, take, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
 
 @Component({
@@ -15,61 +17,56 @@ import { ROUTE_PATHS } from '../app.constants';
   styleUrls: ['./set-job.component.scss'],
   standalone: false,
 })
-export class SetJobComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe = new Subject<void>();
-
+export class SetJobComponent {
   constructor(
     private activatedRoute: ActivatedRoute,
     private customerFacade: CustomerFacade,
     private estimateDataService: EstimateDataService,
-    private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
+    private livecountJobsFacade: LivecountJobsFacade,
     private logger: Logger,
     private router: Router
-  ) {}
-
-  ngOnInit(): void {
+  ) {
     this.customerFacade.loaded$.pipe(take(1)).subscribe((loaded) => {
       if (!loaded) {
         this.customerFacade.loadCustomers();
       }
     });
 
-    this.activatedRoute.paramMap.pipe(takeUntil(this.unsubscribe)).subscribe((params) => {
-      const id = params.get('id');
-      if (!id) {
+    this.activatedRoute.paramMap.pipe(takeUntilDestroyed()).subscribe(async (params) => {
+      const jobId = params.get('id');
+      if (!jobId) {
         // the user was redirected here from CustomerSelectionGuard to wait
         // for a "setJobActive" SignalR message from desktop
         return;
       }
 
-      this.estimateDataService
-        .getEstimateForUsersCustomers(id)
-        .pipe(
-          catchError(() => {
-            this.logger.error(`Failed to get estimate ${id}`);
-            return of(null as EstimateWithCustomerId);
-          })
-        )
-        .subscribe((estimate) => {
-          if (!estimate) {
-            this.router.navigate([`/${ROUTE_PATHS.SET_JOB_ERROR}`], { replaceUrl: true });
-            return;
-          }
+      const job = await this.getJob(jobId);
+      if (!job) {
+        this.router.navigate([`/${ROUTE_PATHS.SET_JOB_ERROR}`], { replaceUrl: true });
+        return;
+      }
 
-          this.estimatesFacade.setNextEstimate(estimate);
+      const { subJobId, subJobName } = this.activatedRoute.snapshot.queryParams;
+      this.livecountJobsFacade.setPendingJobToSelect(job, subJobId, subJobName);
 
-          if (estimate.customerId) {
-            this.selectCustomer(estimate.customerId);
-          } else {
-            this.router.navigate([`/${ROUTE_PATHS.CUSTOMERS}`], { replaceUrl: true });
-          }
-        });
+      if (job.customerId) {
+        this.selectCustomer(job.customerId);
+      } else {
+        this.router.navigate([`/${ROUTE_PATHS.CUSTOMERS}`], { replaceUrl: true });
+      }
     });
   }
 
-  ngOnDestroy() {
-    this.unsubscribe.next();
+  private getJob(jobId: string) {
+    return firstValueFrom(
+      this.estimateDataService.getEstimateForUsersCustomers(jobId).pipe(
+        catchError((error) => {
+          this.logger.error(`Failed to get job ${jobId}`, error);
+          return of(null as EstimateWithCustomerId);
+        })
+      )
+    );
   }
 
   private selectCustomer(customerToSelectId: string) {
