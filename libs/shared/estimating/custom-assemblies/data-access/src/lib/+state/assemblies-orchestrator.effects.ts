@@ -166,9 +166,8 @@ export class AssembliesOrchestratorEffects {
           automaticReconnect: true,
         };
 
-        return [
-          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
-        ];
+        return [ngrxSignalr.stopSignalRHub(hub)]; // this dispatches signalrDisconnected
+        
       })
     )
   );
