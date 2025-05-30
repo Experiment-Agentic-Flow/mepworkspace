@@ -10,6 +10,8 @@ import {
   OnDestroy,
   SimpleChanges,
   OnInit,
+  signal,
+  HostListener,
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
@@ -76,6 +78,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input() canLinkVariables: boolean = false;
   @Input() showAddSubButtons: boolean = true;
   @Input() showPassControls = true;
+  @Input() heightWithoutVariables = 500;
+
   public showTakeoff2DButton = false;
 
   @Input("isActive") set isActive(newActiveState: boolean) {
@@ -99,6 +103,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   @Input("formula") set set_formula(formula: Formula) {
     this.setFormula(formula);
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.heightOfVariablesList.set(this.calcHeightOfVariablesList() + "px");
   }
 
   setFormula(formula: Formula) {
@@ -126,6 +135,16 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.setVariablesList(this.takeoffCalculatorState.variablesList);
   }
 
+  calcHeightOfVariablesList() {
+    const containerdiv = document.getElementById("takeoff-calculator-container-div");
+
+    if (containerdiv) {
+      const containerHeight = containerdiv.offsetHeight;
+      return Math.max(100, containerHeight - this.heightWithoutVariables);
+    }
+
+    return 300; // default height if container is not found
+  }
 
   setVariablesList(variables: Variable[]) {
     this.calculationResultLogic.value = "";
@@ -324,6 +343,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   private translationLanguageChanged: TranslationLanguageChanged;
   private unsubscribe = new Subject<void>();
   private formulaCalculationCompleteSubscription: Subscription;
+  
+  heightOfVariablesList = signal('300px');
 
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
@@ -413,6 +434,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.languageChanged();
   }
 
+  
   isNearlyEqual(value1: number, value2: number): boolean {
     const value1Trimmed = Number(value1.toFixed(3));
     const value2Trimmed = Number(value2.toFixed(3));
@@ -514,6 +536,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     
     if (this.takeoffCalculatorState.status === TakeoffCalculatorStatus.Loading)
       this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+
+    this.heightOfVariablesList.set(this.calcHeightOfVariablesList() + "px");
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -801,8 +825,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngAfterViewChecked() {
-    this.calculateHeight();
-    this.changeDetectionRef.detectChanges();
+    //this.calculateHeight();
+    //this.changeDetectionRef.detectChanges();
     this.focusHelper.setFocus();
   }
 

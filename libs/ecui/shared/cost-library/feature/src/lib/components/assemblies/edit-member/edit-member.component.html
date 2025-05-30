@@ -4,7 +4,7 @@
       {{ tl('costLibrary.createAssembly.assemblyEditItemMemberTitle') }}
     </div>
   </div>
-  <twn-tabs tabWidth="50%" linePadding="2px" [reselectTab]="true" [forceTabActive]="setActiveTabIndex" [backgroundColor]="backgroundColor">
+  <twn-tabs tabWidth="50%" linePadding="2px" [reselectTab]="true" [forceTabActive]="setActiveTabIndex" [backgroundColor]="backgroundColor" id="calculator">
     <twn-tab
       id="{{ id }}-tab1"
       [tabTitle]="tl('costLibrary.createAssembly.generalTab')"
@@ -152,6 +152,7 @@
           [showPassControls]="false"
           [unitByCodeRepository]="unitByCodeRepository"
           [formula]="formulaForCalculator"
+          [heightWithoutVariables]="240"
         ></twineworkspace-takeoff-calculator>
       </div>
     </twn-tab>
