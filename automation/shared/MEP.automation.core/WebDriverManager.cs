@@ -111,8 +111,24 @@ namespace MEP.automation.core
         catch (Exception ex)
         {
           _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Failed to start WebDriver for key '{featureDriverKey}': {ex}");
-          try { webDriver?.Quit(); } catch { }
-          try { webDriver?.Dispose(); } catch { }
+          try
+          {
+            webDriver?.Quit();
+            _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Called Quit() for key '{featureDriverKey}' after failure.");
+          }
+          catch (Exception quitEx)
+          {
+            _specFlowOutputHelper?.WriteLine($"[WebDriverManager][Error] Exception during Quit() after failure: {quitEx}");
+          }
+          try
+          {
+            webDriver?.Dispose();
+            _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Called Dispose() for key '{featureDriverKey}' after failure.");
+          }
+          catch (Exception disposeEx)
+          {
+            _specFlowOutputHelper?.WriteLine($"[WebDriverManager][Error] Exception during Dispose() after failure: {disposeEx}");
+          }
           throw;
         }
       }
@@ -149,38 +165,61 @@ namespace MEP.automation.core
 
     public void ReleaseWebDrivers()
     {
+      // Log the number of drivers before cleanup
+      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Starting cleanup. Drivers in cache: {WebDriversCache.Count}");
+
       // Snapshot keys to avoid issues with concurrent modification
       var driverKeys = WebDriversCache.Keys.ToList();
       foreach (var key in driverKeys)
       {
         if (WebDriversCache.Remove(key, out IWebDriver webDriver))
         {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Releasing WebDriver for key: '{key}'");
           try
           {
             webDriver.Quit();
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Successfully called Quit() for key: '{key}'");
           }
           catch (Exception ex)
           {
-            _specFlowOutputHelper?.WriteLine($"Exception during WebDriver.Quit() for key '{key}': {ex.Message}");
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Quit() for key '{key}': {ex.Message}");
           }
           try
           {
             webDriver.Dispose();
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Successfully called Dispose() for key: '{key}'");
           }
           catch (Exception ex)
           {
-            _specFlowOutputHelper?.WriteLine($"Exception during WebDriver.Dispose() for key '{key}': {ex.Message}");
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Dispose() for key '{key}': {ex.Message}");
           }
         }
+        else
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Warning] WebDriver for key '{key}' was not found in cache during removal.");
+        }
       }
+
+      // Log the number of login statuses before cleanup
+      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Cleaning up login status. Entries: {WebDriverLoginStatus.Count}");
 
       // Snapshot keys for login status as well
       var loginKeys = WebDriverLoginStatus.Keys.ToList();
       foreach (var key in loginKeys)
       {
         bool isLoggedIn;
-        WebDriverLoginStatus.Remove(key, out isLoggedIn);
+        if (WebDriverLoginStatus.Remove(key, out isLoggedIn))
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Removed login status for key: '{key}' (wasLoggedIn: {isLoggedIn})");
+        }
+        else
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Warning] Login status for key '{key}' was not found during removal.");
+        }
       }
+
+      // Log the number of drivers after cleanup
+      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Cleanup complete. Drivers in cache: {WebDriversCache.Count}, Login statuses: {WebDriverLoginStatus.Count}");
     }
   }
 }
