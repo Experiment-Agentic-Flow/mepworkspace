@@ -14,6 +14,7 @@ import { ApplicationSettingsFacade } from '../+state/application-settings/applic
 })
 export class ApplicationSettingsApiService implements ApplicationSettingsApi {
   region = this.applicationSettingsFacade.region;
+  region$ = this.applicationSettingsFacade.region$;
   applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
   applicationSettings = this.applicationSettingsFacade.applicationSettings;
 

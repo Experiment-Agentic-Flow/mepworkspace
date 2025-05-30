@@ -1,7 +1,7 @@
 import { getDebugNode, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -17,9 +17,15 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 validateDevExtremeLicense();
 
@@ -58,27 +64,46 @@ describe('ManageEstimateComponent', () => {
       },
     ];
 
-    const stateServiceStub = {
-      isUkLicense$: EMPTY,
-      companySettings$: of(<CompanySettings>{ region: 'US', tenant: '12345678' }),
-      estimateWbsReferenceTrees$: EMPTY,
-      mcaaAuthDetails$: of({}),
-      applicationId$: of(),
-      get allUserProjects$() {
-        return of(allUserProjects);
-      },
-      setProjectId(id: string) {},
-      trimbleConnectLicenseId$: EMPTY,
-      userId$: EMPTY,
-      customerForest$: EMPTY,
-    };
-
     const estimatesFacadeStub = {
       createEstimate() {},
       editEstimate() {},
       startCreateEstimate() {},
       isActionResultSuccessfull$: of(true),
       createEstimateInformation$: of({ success: true }),
+    };
+
+    const applicationSettingsApiStub = {
+      get applicationSettings$() {
+        return of(<ApplicationSettings>{ region: 'US', tenant: '12345678' })
+      },
+      get region$() {
+        return of('US')
+      },
+      // region$: EMPTY
+    };
+
+    const featureFlagsApiStub = {
+      isUkLicenseFlag$: EMPTY,
+    };
+
+    const authenticateApiStub = {
+      userId$: EMPTY,
+    };
+
+    const hcuiMcaaApiStub = {
+      mcaaAuthDetails$: of({}),
+    };
+
+    const projectsApiStub = {
+      get allProjects$() {
+        return of(allUserProjects);
+      },
+      connectLicenseId$: EMPTY,
+      setProjectWithoutAccess(projectId: string) {},
+    };
+
+    const hcuiWbsApiStub = {
+      getRegionalWbsReferenceData(region: Region) {},
     };
 
     await TestBed.configureTestingModule({
@@ -97,8 +122,13 @@ describe('ManageEstimateComponent', () => {
         NgSelectModule,
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub},
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub},
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub},
+        { provide: HcuiMcaaApi, useFactory: () => hcuiMcaaApiStub},
+        { provide: ProjectsApi, useFactory: () => projectsApiStub},
+        { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub},
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
       ],
     }).compileComponents();
@@ -146,11 +176,13 @@ describe('ManageEstimateComponent', () => {
     });
 
     it(`should set currentIndustry to the previously used industry when selectIndustryEnabled is true`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-      });
-      stateServiceStub.isUkLicense$ = of(false);
+      const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
+      const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
+      
+      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
+      
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       initComponent();
 
       jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
@@ -173,11 +205,12 @@ describe('ManageEstimateComponent', () => {
     });
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is true BUT previously used industry isn't available`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-      });
-      stateServiceStub.isUkLicense$ = of(false);
+      const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
+      const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
+      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
+     
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -201,11 +234,12 @@ describe('ManageEstimateComponent', () => {
     });
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is false`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-      });
-      stateServiceStub.isUkLicense$ = of(false);
+      const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
+      const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
+      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
+
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -224,13 +258,11 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should set customerId', () => {
-      const stateServiceStub = TestBed.inject(StateService);
       const expectedCustomerId = '12345789';
-      stateServiceStub.companySettings$ = of(<any>{
-        region: 'US',
-        tenant: expectedCustomerId,
-      });
-
+      const applicationSettingsApiStub = TestBed.inject(ApplicationSettingsApi);
+      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: expectedCustomerId }));
+      
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -260,11 +292,24 @@ describe('ManageEstimateComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
       },
     ];
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
-    initComponent();
+    const regionData: Region = 'US';
 
+    const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+    const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
+    fixture.detectChanges();
+
+    jest.spyOn(applicationSettingsApiStub, 'region$', 'get')
+    .mockReturnValue(of(regionData));
+
+    jest.spyOn(hcuiWbsApiStub, "getRegionalWbsReferenceData").mockReturnValue(of(referenceData))
+    
+    initComponent();
+    fixture.detectChanges();
+      
     expect(component.referenceWbsTreeListForRegion).toEqual(referenceData);
+    expect(applicationSettingsApiStub.region$).toHaveBeenCalledTimes(1); 
+    expect(hcuiWbsApiStub.getRegionalWbsReferenceData).toHaveBeenCalledTimes(1);
+    expect(hcuiWbsApiStub.getRegionalWbsReferenceData).toHaveBeenCalledWith(regionData);
   });
 
   it('should set createNewProjectOption', () => {
@@ -275,8 +320,8 @@ describe('ManageEstimateComponent', () => {
 
   describe('Labor Units', () => {
     it(`should show Labor Units control when UK license is true`, () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(true);
+      const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(true);
 
       initComponent();
       component.isPopUpVisible = true;
@@ -305,8 +350,8 @@ describe('ManageEstimateComponent', () => {
 
   describe('Measurements Units', () => {
     it('should not show Measurements Units for UK license', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(true);
+       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(true);;
 
       initComponent();
       component.isPopUpVisible = true;
@@ -323,8 +368,8 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should show Measurements Units for US license', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(false);
+       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       initComponent();
       component.estimateViewModel = {
         name: 'testEstimate',
@@ -435,9 +480,8 @@ describe('ManageEstimateComponent', () => {
 
     describe('setDefaultValues', () => {
       it('should set currentMeasuringUnit to metric for ukLicense', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-
-        stateServiceStub.isUkLicense$ = of(true);
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApiStub.isUkLicenseFlag$ = of(true);
         initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
@@ -455,10 +499,12 @@ describe('ManageEstimateComponent', () => {
       });
 
       it(`should set currentMeasuringUnit to imperial for US user`, () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-
-        stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(false);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
         initComponent();
 
         const expectedResult = 'UsScale';
@@ -469,10 +515,12 @@ describe('ManageEstimateComponent', () => {
       });
 
       it(`should not preselect a measurement system for CA user`, () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-
-        stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA' });
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(false);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'CA'}));
         initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
@@ -532,10 +580,12 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set currentLaborUnit to Trimble labour for ukLicense', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-
-        stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'UK' });
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(true);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
         initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
@@ -549,11 +599,13 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set currentLaborUnit to MCAA labour for MechanicalNA', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-
-        stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
-        initComponent();
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(false);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US'}));
+         initComponent();
         const expectedResult = LaborUnits.MCAALabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
@@ -570,11 +622,13 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set currentLaborUnit to Trimble labour when not MechanicalNA', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-
-        stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
-        initComponent();
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(false);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+         initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
@@ -591,11 +645,13 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set `measurementUnits` control value to null/undefined for Canadian user', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-
-        stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA' });
-        initComponent();
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(false);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'CA'}));
+         initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
@@ -641,16 +697,16 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set estimateSelector to last created estimate Id when exist on local storage lastCreatedEstimateId and is copyFromEstimate', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          tenant: '121',
-        });
-
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        const projectsApiStub: ProjectsApi = TestBed.inject(ProjectsApi);
+        const authenticateApiStub: AuthenticateApi = TestBed.inject(AuthenticateApi);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+                .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
+        
         const trimbleConnectLicenseId = 'connectlicenseid1';
-        stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
+        projectsApiStub.connectLicenseId$ = of(trimbleConnectLicenseId);
         const userId = 'userId1';
-        stateServiceStub.userId$ = of(userId);
+        authenticateApiStub.userId$ = of(userId);
         initComponent();
 
         const _localStorage = Object.getPrototypeOf(localStorage);
@@ -790,8 +846,9 @@ describe('ManageEstimateComponent', () => {
         },
       ].forEach((testData) => {
         it(`should call set allowedLaborUnits for isNewEstimate = false, industry ${testData.industry.name}`, () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isUkLicense$ = of(false);
+          const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          
+          featureFlagsApiStub.isUkLicenseFlag$ = of(false);
           initComponent();
 
           component.estimateViewModel = {
@@ -811,8 +868,8 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set allowedLaborUnits for uk licence', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApiStub.isUkLicenseFlag$ = of(true);
 
         initComponent();
         component.estimateViewModel = {
@@ -1152,12 +1209,10 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          tenant: '121',
-        });
-
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
+       
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateSpy = jest.spyOn(estimatesFacade, 'createEstimate');
         const editEstimateSpy = jest.spyOn(estimatesFacade, 'editEstimate');
@@ -1184,11 +1239,9 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should not call mapFormFieldsToViewModel() when isEnterPressed is true', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          tenant: '121',
-        });
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
 
         initComponent();
 
@@ -1209,12 +1262,10 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should call mapFormFieldsToViewModel() for isNewEstimate when isEnterPressed is false', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          tenant: '121',
-        });
-
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
+    
         initComponent();
 
         component.statuses = [
@@ -1292,11 +1343,13 @@ describe('ManageEstimateComponent', () => {
 
     describe('mapFormFieldsToViewModel', () => {
       it('should set fields to estimateViewModel when isNewEstimate is true', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
-        initComponent();
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(true);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
@@ -1330,11 +1383,13 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set fields to estimateViewModel when projectId is null and keep initial value of viewModel', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
-        initComponent();
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(true);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
@@ -1371,11 +1426,13 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set fields to estimateViewModel when projectId is NO_PROJECT and keep initial value of viewModel', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
-        initComponent();
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(true);
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
@@ -1416,8 +1473,10 @@ describe('ManageEstimateComponent', () => {
         { region: 'UK', currency: Currency.GBP },
       ].forEach((testData) => {
         it(`should set currency based on ${testData.region}`, () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: testData.region });
+          const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+          
+          jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: testData.region }));
           initComponent();
 
           component.estimateForm.get('estimateName').setValue('test_estimate_name');
@@ -1430,11 +1489,14 @@ describe('ManageEstimateComponent', () => {
         });
 
         it('should call setAppSettingsRequiredDataForNewEstimate() for isNewEstimate', () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isUkLicense$ = of(true);
-
-          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
-          initComponent();
+          const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          
+          const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+          
+          featureFlagsApiStub.isUkLicenseFlag$ = of(true);
+          jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+            .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+             initComponent();
 
           component.statuses = [
             { type: 'draft', name: 'Draft' },
@@ -1452,11 +1514,13 @@ describe('ManageEstimateComponent', () => {
         });
 
         it('should not call setAppSettingsRequiredDataForNewEstimate() for isNewEstimate = false', () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isUkLicense$ = of(true);
-
-          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
-          initComponent();
+          const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+          
+          featureFlagsApiStub.isUkLicenseFlag$ = of(true);
+          jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+            .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+             initComponent();
 
           component.statuses = [
             { type: 'draft', name: 'Draft' },
@@ -1485,11 +1549,14 @@ describe('ManageEstimateComponent', () => {
           },
         ];
 
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
-        stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
+        const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
+        const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        
+        featureFlagsApiStub.isUkLicenseFlag$ = of(true);
+         jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
+        hcuiWbsApiStub.estimateWbsReferenceTrees$ = of(referenceData);
         initComponent();
         component.estimateViewModel = {} as HcuiEstimateViewModel;
 
@@ -1584,10 +1651,12 @@ describe('ManageEstimateComponent', () => {
     describe('get() showErrorForInvalidMeasurementUnits', () => {
       [{ measurementUnits: '' }, { measurementUnits: null }, { measurementUnits: undefined }].forEach((testData) => {
         it('measurementUnits should show required error message when measurement units field radio buttons are not selected during estimate creation', () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-
-          stateServiceStub.isUkLicense$ = of(false);
-          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA' });
+          const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+          
+          featureFlagsApiStub.isUkLicenseFlag$ = of(false);
+          jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+            .mockReturnValue(of(<ApplicationSettings>{ region: 'CA' }));
           initComponent();
           component.isNewEstimate = true;
           fixture.detectChanges();
@@ -1614,10 +1683,10 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should have whitespace validator on empty name in form control', fakeAsync(() => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-      });
+      const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+      
+      jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US' }));
       initComponent();
       component.estimateForm.setValue({
         id: '1',
@@ -1666,13 +1735,14 @@ describe('ManageEstimateComponent', () => {
 
   describe('isEstimateDataFormInvalid', () => {
     it('should return true when MCAA is not valid and creating a new estimate', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       component.isNewEstimate = true;
@@ -1685,13 +1755,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return false when MCAA is valid and creating a new estimate', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       component.isNewEstimate = true;
@@ -1705,13 +1776,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return true when form is invalid and creating a new estimate', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       component.isNewEstimate = true;
@@ -1725,13 +1797,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return false when form is valid and creating a new estimate', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
@@ -1744,13 +1817,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return true when updating a estimate from TrimbleLabour to MCAALabour and MCAA is invalid', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       component.estimateViewModel = {
@@ -1766,13 +1840,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return false when updating a estimate from TrimbleLabour to MCAALabour and MCAA is valid', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
@@ -1789,13 +1864,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return true when form is invalid and editing an estimate', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(true);
@@ -1812,13 +1888,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return false when form is valid and editing an estimate', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);;
 
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
@@ -1835,13 +1912,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return true when selected project is invalid and isProjectRequired is true and isCreateNewProjectOption is false', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);;
 
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
@@ -1855,13 +1933,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return false when selected project is invalid and isProjectRequired is false', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
       component.projectId = '1';
@@ -1875,13 +1954,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should return false when selected project is valid, isProjectRequired is true and isCreateNewProjectOption is true', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
@@ -1899,13 +1979,14 @@ describe('ManageEstimateComponent', () => {
 
   describe('MCAA', () => {
     it('should set isValidMCAA to false if MCAA token is invalid', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
 
@@ -1913,13 +1994,14 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should set isValidMCAA to true if MCAA token is valid', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
 
@@ -1944,13 +2026,14 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show MCAA error when MCAA valid', () => {
       const expectedResult = false;
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       component.isNewEstimate = true;
@@ -1964,13 +2047,14 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show MCAA error when not on submit', () => {
       const expectedResult = false;
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       component.isNewEstimate = true;
@@ -1984,13 +2068,14 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show MCAA error when selected labour is not MCAALabour', () => {
       const expectedResult = false;
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
-      stateServiceStub.isUkLicense$ = of(false);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
       component.isNewEstimate = true;
@@ -2004,14 +2089,14 @@ describe('ManageEstimateComponent', () => {
 
     it('should show MCAA error when MCAA is invalid', () => {
       const expectedResult = true;
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.mcaaAuthDetails$ = of({
+      const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
+      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
-      stateServiceStub.isUkLicense$ = of(false);
-
+      featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       initComponent();
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.MCAALabor;
@@ -2431,8 +2516,8 @@ describe('ManageEstimateComponent', () => {
     });
 
     it(`should default labor to the first value available if the new industry does not support the previously selected unit`, () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(true);
+      const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApiStub.isUkLicenseFlag$ = of(true);
       initComponent();
 
       component.currentLaborUnit = LaborUnits.MCAALabor;
@@ -2497,13 +2582,11 @@ describe('ManageEstimateComponent', () => {
       it('should call startCreateEstimate function when the estimate is in the same project ', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
-        const stateServiceStub: StateService = TestBed.inject(StateService);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
 
         const customerId = '12345678';
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          tenant: customerId,
-        });
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: customerId }));
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
@@ -2544,13 +2627,11 @@ describe('ManageEstimateComponent', () => {
       it('should call startCreateEstimate function when the estimate is in an existing project', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
-        const stateServiceStub: StateService = TestBed.inject(StateService);
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
 
         const customerId = '12345678';
-        stateServiceStub.companySettings$ = of(<any>{
-          region: 'US',
-          tenant: customerId,
-        });
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<any>{ region: 'US', tenant: customerId }));
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
@@ -2598,15 +2679,14 @@ describe('ManageEstimateComponent', () => {
       it('should call startCreateEstimate function when the estimate is in a new project', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-
+        const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        const projectsApiStub: ProjectsApi = TestBed.inject(ProjectsApi)
         const customerId = '12345678';
-        stateServiceStub.companySettings$ = of(<any>{
-          region: 'US',
-          tenant: customerId,
-        });
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
+        .mockReturnValue(of(<any>{ region: 'US', tenant: customerId }));
+       
         const trimbleConnectLicenseId = 'connectlicenseid1';
-        stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
+        projectsApiStub.connectLicenseId$ = of(trimbleConnectLicenseId);
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);

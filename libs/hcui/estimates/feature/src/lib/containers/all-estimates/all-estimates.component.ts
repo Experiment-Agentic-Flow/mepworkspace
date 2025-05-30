@@ -1,12 +1,13 @@
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { Observable, Subject, combineLatest, take } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-all-estimates',
@@ -26,12 +27,12 @@ export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private projectsApi: ProjectsApi,
-    private estimateStateService: StateService,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private authenticateApi: AuthenticateApi,
   ) {
-    this.isAuthenticated$ = this.estimateStateService.isAuthenticated$;
+    this.isAuthenticated$ = this.authenticateApi.isAuthenticated$;
   }
 
   ngOnInit(): void {

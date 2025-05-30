@@ -26,7 +26,9 @@ export class ProjectsApiService implements ProjectsApi {
   allProjects$ = this.store.select(projectsQuery.getAllProjects);
   allProjects = this.store.selectSignal(projectsQuery.getAllProjects);
   selectedProject$ = this.projectsFacade.selectedProject$;
+  selectedProjectId$ = this.store.select(projectsQuery.getSelectedProjectId);
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
+  connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId);
 
   constructor(
     private store: Store,

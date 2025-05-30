@@ -4,7 +4,6 @@ import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/pr
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge } from 'rxjs';
 import { filter, mapTo, take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
