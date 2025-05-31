@@ -36,6 +36,7 @@ describe('TakeoffCalculatorComponent', () => {
   let fixture: ComponentFixture<TakeoffCalculatorComponent>;
   let stateService: StateService;
   let takeoffCalculatorService: TakeoffCalculatorService;
+  const unitWithCodeNumber = UnitWithCode.createBasic('', 'Number', 'Number', '');
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -164,6 +165,7 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     component.variablesList = [];
     component.variablesList.push(takeoffVariable);
+    component.allUnits = [unitWithCodeNumber];
 
     const repositoryByKey = new RepositoryByKey<UnitWithCode>('code');
     component.setUnitByCodeRepository = repositoryByKey;
@@ -557,7 +559,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.selectedAnnotationGroup.annotations = [{ takeoffId: 'takeoff-id' } as Annotation] as Annotation[];
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
+    component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     const annotationLength = 10;
     //component.annotationLength = annotationLength;
@@ -589,7 +591,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
+    component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     const annotationLength = 10;
     //component.annotationLength = annotationLength;
@@ -628,7 +630,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
+    component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     //component.annotationLength = undefined;
     //component.annotationCount = undefined;
@@ -662,7 +664,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
+    component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     const annotationCount = 10;
     //component.annotationLength = undefined;
@@ -699,7 +701,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
+    component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     //component.annotationCount = undefined;
     //component.annotationLength = undefined;
@@ -728,7 +730,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.canLinkVariables = true;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
+    component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     const annotationCount = 10;
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
@@ -757,7 +759,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.canLinkVariables = true;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
+    component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
     component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
@@ -790,7 +792,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
+    component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     //component.annotationLength = undefined;
     //component.annotationCount = undefined;
