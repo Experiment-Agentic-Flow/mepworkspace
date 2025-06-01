@@ -489,6 +489,7 @@
     }
   },
   "errorMessages": {
+    "errorFormulaService": "nl - Error when communicating with Formula service",
     "fieldMustBeMoreChars": "Dit veld moet uit minimaal {{minLength}} tekens bestaan",
     "fieldMustBeFewerChars": "Dit veld mag niet meer dan {{maxLength}} tekens lang zijn",
     "blankFieldNotAllowed": "Dit veld mag niet leeg zijn",
@@ -2001,81 +2002,7 @@
       "failureDelete": "nl - Failed to delete from Estimate"
     }
   },
-  "canvas": {
-    "endRun": "nl - End Run",
-    "cancelRun": "nl - Cancel Run",
-    "perimeter": "nl - Perimeter",
-    "area": "nl - Area",
-    "rectangleWorkspaceLabel": "nl - Workspace",
-    "polygonWorkspaceLabel": "nl - Polygon Workspace",
-    "calibratedScaleName": "nl - Calibrated",
-    "stickyNoteText": "nl - Enter your note",
-    "drawingCompare": "nl - Drawing Compare",
-    "renameDrawing": "nl - Rename Drawing",
-    "selection": {
-      "onlyPoints": "nl - Only points can be selected",
-      "onlyPointsFromSameGroup": "nl - Only points from the same run or group can be selected"
-    },
-    "copy-paste": {
-      "rulesWarningMessages": {
-        "selectMinimumTwoPoints": "nl - You should select minimum 2 points.",
-        "notSelectMultiPagePoints": "nl - You should not include in selection the multi-page run points.",
-        "copyNotSupportedForSelectedAnnotations": "nl - Copy is not supported for the selected annotation(s).",
-        "cannotPasteOnDrawingWithInvalidScale": "nl - Cannot paste on a drawing with an invalid scale.",
-        "cannotPasteOnDrawingWithIsometricScale": "nl - Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "nl - Cannot paste this annotation on a scaled drawing."
-      }
-    },
-    "legend": {
-      "show": "nl - Activate Drawing Legend",
-      "hide": "nl - Deactivate Drawing Legend",
-      "header": {
-        "style": "nl - Style",
-        "quantity": "nl - Quantity",
-        "description": "nl - Description",
-        "type": "nl - Type",
-        "estimator": "nl - Estimator"
-      },
-      "itemCount": "nl - Count",
-      "itemLength": "nl - Length"
-    }
-  },
-  "leftNavigation": {
-    "drawings": "nl - Drawings",
-    "takeoff": "nl - Takeoff",
-    "settings": "nl - Settings"
-  },
-  "settingsMenu": {
-    "termsOfService": "nl - Terms of Service",
-    "signOut": "nl - Sign Out",
-    "signOutConfirm": "nl - Are you sure you want to sign out?",
-    "signOutCancel": "nl - Cancel",
-    "manageAccount": "nl - Manage Account",
-    "tooltip": {
-      "mainMenu": "nl - Main menu",
-      "home": "nl - Home",
-      "help": "nl - Help",
-      "profile": "nl - Profile",
-      "mcaaTokenExpired": "nl - MCAA token expired"
-    },
-    "companySettings": "nl - Company Settings"
-  },
-  "sharedAnnotationsDataAccess": {
-    "split": {
-      "success": "nl - Annotation was successfully split",
-      "failure": "nl - Annotation was not successfully split"
-    },
-    "merge": {
-      "success": "nl - Annotations were successfully merged",
-      "failure": "nl - Annotations were not successfully merged"
-    },
-    "failedSoftDeleteAnnotations": "nl - Failed to delete the annotation(s)",
-    "failedToSaveAnnotations": "nl - Failed to save the annotations",
-    "drawingCompare": {
-      "drawingCompareFailed": "nl - The drawing compare process was not successful. Please try again."
-    }
-  },
-  "cannotDeleteTakeoffToast": "nl - Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
+
   "labeq": {
     "databases": {
       "title": "nl - Databases",
@@ -2259,12 +2186,7 @@
   },
 
   "canvasSidePanel": {
-    "annotationProperties": "nl - Annotation Properties",
-    "close": "nl - Close",
     "itemCalculator": "nl - Item Takeoff Calculator",
-    "fill-label": "nl - Fill",
-    "outline-label": "nl - Outline",
-    "line-label": "nl - Line",
     "noItemSelectedMessage": "nl - No Estimate Item is selected in the Estimate spreadsheet",
     "noAddedItemIsInViewTitle": "nl - Cannot show any of the Estimate Items just added",
     "noAddedItemIsInViewDescription": "nl - None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
@@ -2275,17 +2197,12 @@
   },
 
   "httpStatus": {
-    "message": {
-      "errorFormulaService": "nl - Error when communicating with Formula service"
-    },
-    "code": {
-      "400": "nl - Bad Request",
-      "401": "nl - Unauthorized",
-      "403": "nl - Forbidden",
-      "404": "nl - Not Found",
-      "408": "nl - Request Timeout",
-      "500": "nl - Internal Server Error",
-      "503": "nl - Service Unavailable"
-    }
+    "400": "nl - Bad Request",
+    "401": "nl - Unauthorized",
+    "403": "nl - Forbidden",
+    "404": "nl - Not Found",
+    "408": "nl - Request Timeout",
+    "500": "nl - Internal Server Error",
+    "503": "nl - Service Unavailable"
   }
 }
