@@ -11,7 +11,6 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
 import { TextInputComponent } from "../textinput/textinput.component";
 import { AutoCompleteComponent } from "./auto-complete.component";
 import { ISearchType, UnitSearchProvider } from "./search-providers";
-import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
 import { TestHelper } from '../../test-helper';
 
 class UnitDto {
@@ -27,7 +26,7 @@ describe(AutoCompleteComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent],
       imports: [FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
