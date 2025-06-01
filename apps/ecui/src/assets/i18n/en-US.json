@@ -1935,6 +1935,7 @@
   },
 
   "errorMessageForServiceFailures": {
+    "errorFormulaService": "Error when communicating with Formula service",
     "loadingData": "Failed to load data",
     "gettingData": "Error getting data",
     "delete": "Failed to delete",
@@ -2013,81 +2014,6 @@
       "failureDelete": "Failed to delete from Estimate"
     }
   },
-  "canvas": {
-    "endRun": "End Run",
-    "cancelRun": "Cancel Run",
-    "perimeter": "Perimeter",
-    "area": "Area",
-    "rectangleWorkspaceLabel": "Workspace",
-    "polygonWorkspaceLabel": "Polygon Workspace",
-    "calibratedScaleName": "Calibrated",
-    "stickyNoteText": "Enter your note",
-    "drawingCompare": "Drawing Compare",
-    "renameDrawing": "Rename Drawing",
-    "selection": {
-      "onlyPoints": "Only points can be selected",
-      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
-    },
-    "copy-paste": {
-      "rulesWarningMessages": {
-        "selectMinimumTwoPoints": "You should select minimum 2 points.",
-        "notSelectMultiPagePoints": "You should not include in selection the multi-page run points.",
-        "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
-        "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
-        "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
-      }
-    },
-    "legend": {
-      "show": "Activate Drawing Legend",
-      "hide": "Deactivate Drawing Legend",
-      "header": {
-        "style": "Style",
-        "quantity": "Quantity",
-        "description": "Description",
-        "type": "Type",
-        "estimator": "Estimator"
-      },
-      "itemCount": "Count",
-      "itemLength": "Length"
-    }
-  },
-  "leftNavigation": {
-    "drawings": "Drawings",
-    "takeoff": "Takeoff",
-    "settings": "Settings"
-  },
-  "settingsMenu": {
-    "termsOfService": "Terms of Service",
-    "signOut": "Sign Out",
-    "signOutConfirm": "Are you sure you want to sign out?",
-    "signOutCancel": "Cancel",
-    "manageAccount": "Manage Account",
-    "tooltip": {
-      "mainMenu": "Main menu",
-      "home": "Home",
-      "help": "Help",
-      "profile": "Profile",
-      "mcaaTokenExpired": "MCAA token expired"
-    },
-    "companySettings": "Company Settings"
-  },
-  "sharedAnnotationsDataAccess": {
-    "split": {
-      "success": "Annotation was successfully split",
-      "failure": "Annotation was not successfully split"
-    },
-    "merge": {
-      "success": "Annotations were successfully merged",
-      "failure": "Annotations were not successfully merged"
-    },
-    "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
-    "failedToSaveAnnotations": "Failed to save the annotations",
-    "drawingCompare": {
-      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
-    }
-  },
-  "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
   "labeq": {
     "databases": {
       "title": "Databases",
@@ -2287,17 +2213,12 @@
   },
 
   "httpStatus": {
-    "message": {
-      "errorFormulaService": "Error when communicating with Formula service"
-    },
-    "code": {
-      "400": "Bad Request",
-      "401": "Unauthorized",
-      "403": "Forbidden",
-      "404": "Not Found",
-      "408": "Request Timeout",
-      "500": "Internal Server Error",
-      "503": "Service Unavailable"
-    }
+    "400": "Bad Request",
+    "401": "Unauthorized",
+    "403": "Forbidden",
+    "404": "Not Found",
+    "408": "Request Timeout",
+    "500": "Internal Server Error",
+    "503": "Service Unavailable"
   }
 }
