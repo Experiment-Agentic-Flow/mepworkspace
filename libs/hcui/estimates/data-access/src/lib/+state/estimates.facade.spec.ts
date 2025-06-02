@@ -310,4 +310,20 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
+  describe('updateSelectedEstimate', () => {
+  it('should dispatch an updateSelectedEstimate action', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const estimate: Estimate = {
+      id: 'estimateId',
+      name: 'estimateName',
+    } as Estimate;
+
+    hcuiEstimatesFacade.updateSelectedEstimate(estimate);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      HcuiEstimateActions.updateSelectedEstimate({ estimate })
+    );
+  });
+});
+
 });

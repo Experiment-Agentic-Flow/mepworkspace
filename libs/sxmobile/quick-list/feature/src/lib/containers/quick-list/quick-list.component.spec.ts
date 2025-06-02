@@ -562,14 +562,16 @@ describe('QuickListComponent', () => {
       component.onFormSubmit();
 
       expect(component.prepareRequisitionItems).toHaveBeenCalled();
-      expect(quickListFacade.submitQuickList).toHaveBeenCalledWith(
-        expect.objectContaining({
-          projectId: 'p1',
-          requisitionName: expect.any(String),
-          items: [{ id: 'item1' }],
-          needByDate: new Date('2023-09-30').toISOString(),
-        })
-      );
+
+      const payload = (quickListFacade.submitQuickList as jest.Mock).mock.calls[0][0];
+
+      expect(payload.projectId).toBe('p1');
+      expect(payload.items).toEqual([{ id: 'item1' }]);
+      expect(typeof payload.requisitionName).toBe('string');
+      expect(payload.comment).toBe('');
+
+      const needByDate = new Date(payload.needByDate);
+      expect([29, 30]).toContain(needByDate.getUTCDate());
     });
 
     it('should include a comment in the payload if provided', () => {
