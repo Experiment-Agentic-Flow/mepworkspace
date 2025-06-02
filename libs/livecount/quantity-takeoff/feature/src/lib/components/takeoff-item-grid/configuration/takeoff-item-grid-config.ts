@@ -1,21 +1,23 @@
 import { Injectable } from '@angular/core';
-import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import {
-  ItemType,
-  OriginType,
-  OriginTypeTranslated,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+  MEPColumnOptions,
+  MEPGridOptions,
+  createGridOptions,
+  createToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
+import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import {
-  QuantityTakeoffService,
-  RequestOptions,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom, Subject } from 'rxjs';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-definitions';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
+
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -25,6 +27,8 @@ export class TakeoffItemGridConfig {
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
   jobModelProperties: string[];
+  selectedEstimateMeasurementSystem: MeasurementSystem;
+  selectedEstimateId: string;
   validEditOperations = [
     ValidEditOperations.filtering,
     ValidEditOperations.orderChange,
@@ -74,7 +78,8 @@ export class TakeoffItemGridConfig {
    * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
    * we can add them here
    */
-  public async initializeConfigurations(): Promise<void> {
+  public async initializeConfigurations(selectedEstimate: Estimate): Promise<void> {
+    this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
@@ -165,8 +170,8 @@ export class TakeoffItemGridConfig {
     }
   };
 
-  getPropertiesColumnConfiguration(columnName: string) {
-    return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName);
+  getPropertiesColumnConfiguration(columnName: string, unitSuffix?: string) {
+    return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName, unitSuffix);
   }
 
   validateGridEditEvent(event: any): boolean {
@@ -189,6 +194,48 @@ export class TakeoffItemGridConfig {
     //All Applicable Columns other than Row selector
     return [...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)];
   }
+  
+  getUnitFor3DPropertyColumn(columnName: string): string {
+    const measurementSystem = this.selectedEstimateMeasurementSystem;
+    for (const propItem of this.active3DPropertiesList || []) {
+      if (propItem?.activeProperties?.length) {
+        const propertyInfo = propItem.activeProperties.find((prop) => `${prop.propertyName},${prop.pSetName}` === columnName);
+        if (propertyInfo && propertyInfo.propertyType !== undefined) {
+          return this.getUnitHeaderForPropertyColumn(propertyInfo.propertyType, measurementSystem);
+        }
+      }
+    }
+    return '';
+  }
+
+  getUnitHeaderForPropertyColumn(propertyType: PropertyType, measurementSystem: MeasurementSystem): string {
+    const unitType = this.getUnitTypeForPropertyColumn(propertyType);
+    const unitSuffix = this.getUnitBasedOnTypeAndMeasurementSystem(unitType, measurementSystem);
+    return unitSuffix ? ` (${unitSuffix})` : '';
+  }
+
+  getUnitTypeForPropertyColumn(propertyType: PropertyType): UnitTypes | undefined {
+    switch (propertyType) {
+      case PropertyType.LengthMeasure:
+        return UnitTypes.Length;
+      case PropertyType.AreaMeasure:
+        return UnitTypes.Area;
+      case PropertyType.VolumeMeasure:
+        return UnitTypes.Volume;
+      default:
+        return undefined;
+    }
+  }
+
+  getUnitBasedOnTypeAndMeasurementSystem(
+    unitType: UnitTypes | undefined,
+    measurementSystem: MeasurementSystem
+  ): string {
+    return unitType ? UnitDefinitions[unitType]?.[measurementSystem] || '' : '';
+  }
+
+ 
+
 }
 
 export enum ValidEditOperations {
