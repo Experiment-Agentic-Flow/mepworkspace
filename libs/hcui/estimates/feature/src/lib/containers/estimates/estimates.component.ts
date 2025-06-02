@@ -11,7 +11,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   readonly createEstimateUrlFragmentPath = 'create-estimate';
@@ -80,7 +80,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
         const openExistingEstimate = autoCreateEstimateId && allEstimates.find((e) => e.id === autoCreateEstimateId);
 
         if (openExistingEstimate) {
-          this.estimatesFacade.selectEstimate(autoCreateEstimateId);
+          this.estimatesFacade.loadAndSelectEstimate(autoCreateEstimateId);
         }
       });
 

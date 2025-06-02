@@ -2,6 +2,7 @@ import { Injectable, OnDestroy, effect } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   FabricAnnotation,
   FabricObjectWith,
@@ -16,7 +17,6 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS } from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
@@ -41,10 +41,10 @@ export default class Utilities implements OnDestroy {
     private connection: Connection,
     private decoration: Decoration,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private stateService: StateService,
-    private localizationUtilities: LocalizationUtilities
+    private localizationUtilities: LocalizationUtilities,
+    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi
   ) {
-    this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
+    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
       Utilities.borderOverride = setting?.showOutline
         ? {
             color: setting.outlineColor,
@@ -167,7 +167,7 @@ export default class Utilities implements OnDestroy {
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
         object.hasRotatingPoint = false;
-        object.hasControls = object.hasBorders = !Boolean(object.locked);;
+        object.hasControls = object.hasBorders = !Boolean(object.locked);
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
         break;

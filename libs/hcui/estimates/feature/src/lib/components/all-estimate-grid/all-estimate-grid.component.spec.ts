@@ -76,7 +76,6 @@ describe('HcuiAllEstimateGridComponent', () => {
     estimatesFacade.isInvalidMcaaToken = signal(false);
     estimatesFacade.isOnCopyEstimateWithTakeoff = signal(false);
 
-
     projectsApi = MockService(ProjectsApi, {
       resetSelectedProject: jest.fn(),
       deletedProjectsIds$: of([]),
@@ -356,14 +355,14 @@ describe('HcuiAllEstimateGridComponent', () => {
   });
 
   describe('onEditEstimate', () => {
-    it('should call selectEstimate from estimatesFacade in order to load the estimate data in manage estimate dialog', () => {
+    it('should call loadAndSelectEstimate from estimatesFacade in order to load the estimate data in manage estimate dialog', () => {
       initComponent();
       const estimate = new HcuiEstimateViewModel('test-user');
 
       component.onEditEstimate(estimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(estimate.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
     });
 
     it('should call setIsOnManageEstimate to set isOnManageEstimate on true', () => {
@@ -424,8 +423,8 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -443,7 +442,7 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       component.onCopyEstimateWithTakeoff(estimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(estimate.id);
       expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true);
     });
   });

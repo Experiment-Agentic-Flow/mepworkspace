@@ -1,4 +1,4 @@
-import { getDebugNode, signal } from '@angular/core';
+import { getDebugNode } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
@@ -6,6 +6,8 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
@@ -31,6 +33,7 @@ validateDevExtremeLicense();
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
+  let industriesApi: IndustriesApi;
   let fixture: ComponentFixture<ManageEstimateComponent>;
 
   beforeEach(async () => {
@@ -64,6 +67,47 @@ describe('ManageEstimateComponent', () => {
       },
     ];
 
+    const hcuiEstimatesFacade = MockService(HcuiEstimatesFacade, {
+      isActionResultSuccessfull$: of(true),
+      createEstimateInformation$: of({ success: true }),
+    });
+
+    industriesApi = {
+      getIndustries: () => [
+        { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
+        { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
+      ],
+    };
+
+    const applicationSettingsApiStub = {
+      get applicationSettings$() {
+        return of(<ApplicationSettings>{ region: 'US', tenant: '12345678' })
+      },
+      get region$() {
+        return of('US');
+      },
+    };
+
+    const featureFlagsApiStub = {
+      isUkLicenseFlag$: EMPTY,
+    };
+
+    const authenticateApiStub = {
+      userId$: EMPTY,
+    };
+
+    const hcuiMcaaApiStub = {
+      mcaaAuthDetails$: of({}),
+    };
+
+    const projectsApiStub = {
+      get allProjects$() {
+        return of(allUserProjects);
+      },
+      connectLicenseId$: EMPTY,
+      setProjectWithoutAccess(projectId: string) {},
+    };
+
     const estimatesFacadeStub = {
       createEstimate() {},
       editEstimate() {},
@@ -71,6 +115,13 @@ describe('ManageEstimateComponent', () => {
       isActionResultSuccessfull$: of(true),
       createEstimateInformation$: of({ success: true }),
     };
+
+    // industriesApi = {
+    //   getIndustries: () => [
+    //     { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
+    //     { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
+    //   ],
+    // };
 
     const applicationSettingsApiStub = {
       get applicationSettings$() {
@@ -123,6 +174,7 @@ describe('ManageEstimateComponent', () => {
       ],
       providers: [
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: IndustriesApi, useFactory: () => industriesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub},
         { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub},
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub},
@@ -153,8 +205,8 @@ describe('ManageEstimateComponent', () => {
     it(`should set availableIndustries`, () => {
       initComponent();
       expect(component.availableIndustries).toEqual([
-        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+        { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
+        { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
       ]);
     });
 
@@ -164,13 +216,13 @@ describe('ManageEstimateComponent', () => {
 
       jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
         component.availableIndustries = [
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+          { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
         ];
       });
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
-        type: DiscriminatorIndustry.Electrical,
+        type: Industry.Electrical,
         name: 'mepEstimates.industry.electrical',
       });
     });
@@ -187,20 +239,20 @@ describe('ManageEstimateComponent', () => {
 
       jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
         component.availableIndustries = [
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+          { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
+          { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
         ];
       });
 
       const _localStorage = Object.getPrototypeOf(localStorage);
       jest
         .spyOn(_localStorage, 'getItem')
-        .mockReturnValue(JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' }));
+        .mockReturnValue(JSON.stringify({ type: 'Mechanical', name: 'sharedIndustries.industry.mechanical' }));
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
-        type: DiscriminatorIndustry.Mechanical,
-        name: 'mepEstimates.industry.mechanical',
+        type: Industry.Mechanical,
+        name: 'sharedIndustries.industry.mechanical',
       });
     });
 
@@ -216,8 +268,8 @@ describe('ManageEstimateComponent', () => {
 
       jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
         component.availableIndustries = [
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+          { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
         ];
       });
 
@@ -228,7 +280,7 @@ describe('ManageEstimateComponent', () => {
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
-        type: DiscriminatorIndustry.Electrical,
+        type: Industry.Electrical,
         name: 'mepEstimates.industry.electrical',
       });
     });
@@ -245,14 +297,14 @@ describe('ManageEstimateComponent', () => {
 
       jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
         component.availableIndustries = [
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+          { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
         ];
       });
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
-        type: DiscriminatorIndustry.Electrical,
+        type: Industry.Electrical,
         name: 'mepEstimates.industry.electrical',
       });
     });
@@ -290,7 +342,7 @@ describe('ManageEstimateComponent', () => {
         color: 'red',
         treeId: 'treeId',
         treeName: 'WorkBreakdown',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
     ];
 
@@ -482,8 +534,8 @@ describe('ManageEstimateComponent', () => {
         initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
         fixture.detectChanges();
@@ -521,8 +573,8 @@ describe('ManageEstimateComponent', () => {
         initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -537,8 +589,8 @@ describe('ManageEstimateComponent', () => {
         initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -561,13 +613,13 @@ describe('ManageEstimateComponent', () => {
           { type: 'draft', name: 'Draft' },
           { type: 'submited', name: 'Submited' },
         ];
-        const expectedResult = { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' };
+        const expectedResult = { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' };
         fixture.detectChanges();
 
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -586,9 +638,7 @@ describe('ManageEstimateComponent', () => {
         initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
-          component.availableIndustries = [
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          ];
+          component.availableIndustries = [{ type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' }];
         });
         component.setDefaultValues();
 
@@ -606,8 +656,8 @@ describe('ManageEstimateComponent', () => {
         const expectedResult = LaborUnits.MCAALabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
           ];
         });
 
@@ -629,8 +679,8 @@ describe('ManageEstimateComponent', () => {
         const expectedResult = LaborUnits.TrimbleLabor;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -651,8 +701,8 @@ describe('ManageEstimateComponent', () => {
          initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -668,8 +718,8 @@ describe('ManageEstimateComponent', () => {
         component.isProjectSelectionEnabled = true;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: Industry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
         });
 
@@ -683,8 +733,8 @@ describe('ManageEstimateComponent', () => {
         component.isProjectSelectionEnabled = false;
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+            { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
+            { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
           ];
         });
 
@@ -735,7 +785,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = {} as HcuiEstimateViewModel;
         component.projectId = 'testId';
         component.selectedProjectId = null;
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        component.currentIndustry = { type: Industry.Electrical, name: 'Electrical' };
         component.onShowing();
 
         expect(component.selectedProjectId).toEqual('testId');
@@ -758,7 +808,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = {} as HcuiEstimateViewModel;
 
         const setDefaulValuesSpy = jest.spyOn(component, 'setDefaultValues').mockImplementation();
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        component.currentIndustry = { type: Industry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -781,7 +831,7 @@ describe('ManageEstimateComponent', () => {
           name: 'testEstimate',
           estimateid: 'testId',
         } as HcuiEstimateViewModel;
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        component.currentIndustry = { type: Industry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -805,7 +855,7 @@ describe('ManageEstimateComponent', () => {
         jest.spyOn(component, 'setDefaultValues').mockReturnValue();
         jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        component.currentIndustry = { type: Industry.Electrical, name: 'Electrical' };
 
         component.onShowing();
         expect(component.allowedLaborUnits).toEqual([
@@ -824,7 +874,7 @@ describe('ManageEstimateComponent', () => {
         component.isNewEstimate = false;
 
         const mapViewModelToFormFieldsSpy = jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        component.currentIndustry = { type: Industry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -834,11 +884,11 @@ describe('ManageEstimateComponent', () => {
 
       [
         {
-          industry: { type: DiscriminatorIndustry.Mechanical, name: 'Mechanical' },
+          industry: { type: Industry.Mechanical, name: 'Mechanical' },
           laborsList: [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3],
         },
         {
-          industry: { type: DiscriminatorIndustry.Electrical, name: 'Electrical' },
+          industry: { type: Industry.Electrical, name: 'Electrical' },
           laborsList: [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3],
         },
       ].forEach((testData) => {
@@ -879,7 +929,7 @@ describe('ManageEstimateComponent', () => {
 
         jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        component.currentIndustry = { type: Industry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
@@ -914,7 +964,7 @@ describe('ManageEstimateComponent', () => {
           dueDate: date,
           laborUnits: LaborUnits.TrimbleLabor,
           measurementSystem: MeasurementSystem.MetricScale,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         } as HcuiEstimateViewModel;
         component.isProjectSelectionEnabled = true;
         component.projects = [
@@ -945,10 +995,10 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.controls['measurementUnits'].value).toEqual('MetricScale');
 
         expect(component.availableIndustries).toEqual([
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
         ]);
         expect(component.currentIndustry).toEqual({
-          type: DiscriminatorIndustry.Electrical,
+          type: Industry.Electrical,
           name: 'mepEstimates.industry.electrical',
         });
 
@@ -980,7 +1030,7 @@ describe('ManageEstimateComponent', () => {
           dueDate: date,
           laborUnits: LaborUnits.TrimbleLabor,
           measurementSystem: MeasurementSystem.MetricScale,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         } as HcuiEstimateViewModel;
         component.isProjectSelectionEnabled = true;
         component.projects = [
@@ -1012,10 +1062,10 @@ describe('ManageEstimateComponent', () => {
         const selectedProject = component.estimateForm.get('projectSelector').value;
         expect(selectedProject).toBeNull();
         expect(component.availableIndustries).toEqual([
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+          { type: Industry.Electrical, name: 'mepEstimates.industry.electrical' },
         ]);
         expect(component.currentIndustry).toEqual({
-          type: DiscriminatorIndustry.Electrical,
+          type: Industry.Electrical,
           name: 'mepEstimates.industry.electrical',
         });
       });
@@ -1030,7 +1080,7 @@ describe('ManageEstimateComponent', () => {
           dueDate: date,
           laborUnits: LaborUnits.TrimbleLabor,
           measurementSystem: MeasurementSystem.MetricScale,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         } as HcuiEstimateViewModel;
         component.isProjectSelectionEnabled = true;
         component.projects = [
@@ -1061,7 +1111,7 @@ describe('ManageEstimateComponent', () => {
           dueDate: date,
           laborUnits: LaborUnits.TrimbleLabor,
           measurementSystem: MeasurementSystem.MetricScale,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         } as HcuiEstimateViewModel;
         component.isProjectSelectionEnabled = true;
         component.projects = [
@@ -1122,7 +1172,7 @@ describe('ManageEstimateComponent', () => {
           dueDate: date,
           laborUnits: LaborUnits.TrimbleLabor,
           measurementSystem: MeasurementSystem.MetricScale,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         } as HcuiEstimateViewModel;
         component.isProjectSelectionEnabled = true;
         component.projects = [
@@ -1205,14 +1255,14 @@ describe('ManageEstimateComponent', () => {
         expect(component.close.emit).not.toHaveBeenCalledWith(false);
       });
 
-      it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
+      it('should call updateSelectedEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
         jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
         .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
        
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateSpy = jest.spyOn(estimatesFacade, 'createEstimate');
-        const editEstimateSpy = jest.spyOn(estimatesFacade, 'editEstimate');
+        const updateSelectedEstimateSpy = jest.spyOn(estimatesFacade, 'updateSelectedEstimate');
 
         initComponent();
         component.statuses = [
@@ -1232,7 +1282,7 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(createEstimateSpy).not.toHaveBeenCalled();
-        expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel);
+        expect(updateSelectedEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel);
       });
 
       it('should not call mapFormFieldsToViewModel() when isEnterPressed is true', () => {
@@ -1288,7 +1338,7 @@ describe('ManageEstimateComponent', () => {
         jest.spyOn(component, 'mapFormFieldsToViewModel').mockImplementation();
         component.isNewEstimate = true;
         component.isOnSubmit = false;
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+        component.currentIndustry = { type: Industry.Electrical, name: 'Electrical' };
         fixture.detectChanges();
 
         component.onSubmit();
@@ -1323,7 +1373,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = {
           name: 'testEstimate',
           laborUnits: LaborUnits.TrimbleLabor,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         } as HcuiEstimateViewModel;
         component.isNewEstimate = false;
         component.isPopUpVisible = true;
@@ -2498,7 +2548,7 @@ describe('ManageEstimateComponent', () => {
 
       fixture.detectChanges();
 
-      component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
+      component.onIndustryChanged({ type: Industry.Electrical });
 
       expect(component.currentLaborUnit).toEqual(LaborUnits.MCAALabor);
       expect(component.allowedLaborUnits).toEqual([
@@ -2521,7 +2571,7 @@ describe('ManageEstimateComponent', () => {
 
       fixture.detectChanges();
 
-      component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
+      component.onIndustryChanged({ type: Industry.Electrical });
 
       expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
     });

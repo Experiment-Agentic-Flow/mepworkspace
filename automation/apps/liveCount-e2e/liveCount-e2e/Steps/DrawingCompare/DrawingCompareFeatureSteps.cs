@@ -1,4 +1,5 @@
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
@@ -62,6 +63,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasToasterPage _canvasToasterPage;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private DrawingCompareHelper _drawingCompareHelper;
     private DrawingComparePage _drawingComparePage;
@@ -80,6 +82,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
     CanvasSetupHelper canvasSetupHelper,
+    CanvasToasterPage canvasToasterPage,
     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
     DrawingCompareHelper drawingCompareHelper,
     DrawingComparePage drawingComparePage,
@@ -96,6 +99,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasSetupHelper = canvasSetupHelper;
+      _canvasToasterPage = canvasToasterPage;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _drawingCompareHelper = drawingCompareHelper;
       _drawingComparePage = drawingComparePage;
@@ -111,6 +115,34 @@ namespace liveCount_e2e.Steps.DrawingCompare
     }
 
     #endregion Constructor
+
+    [Then(@"the estimator deletes the saved overlay")]
+    public void ThenTheEstimatorDeletesTheSavedOverlay()
+    {
+      _drawingComparePage.ClickSavedOverlayInSidePanel();
+      _drawingComparePage.ClickDeleteOverlayButton();
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal("Overlay was successfully deleted", _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [Then(@"the estimator exports the saved overlay")]
+    public void ThenTheEstimatorExportsTheSavedOverlay()
+    {
+      _drawingComparePage.ClickExportOverlayButton();
+      _waitHelper.PowerNap("large");
+      _drawingComparePage.ClickOverlayListItem(0);
+      _drawingComparePage.ClickExportOverlayConfirmButton();
+
+      // Wait for the file to be downloaded
+      bool isFileDownloaded = FileDownloadHelper.WaitForFileDownload("NewOverlay.pdf");
+      Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
+
+      // Get the file size in KB and validate it
+      var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb("NewOverlay.pdf");
+      Assert.Equal(1493, fileSizeInKb);
+
+      _drawingComparePage.ClickExportSavedOverlayCancelButton();
+    }
 
     [Then(@"the estimator validates the compare was not completed")]
     public void ThenTheEstimatorValidatesTheCompareWasNotCompleted()
@@ -178,6 +210,21 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _drawingCompareHelper.CreateSavedOverlayNoCompare();
     }
 
+    [When(@"the estimator creates then overwrites an existing saved overlay")]
+    public void WhenTheEstimatorCreatesThenOverwritesAnExistingSavedOverlay()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      // creates the initial Saved Overlay
+      _drawingCompareHelper.CreateSavedOverlayNoCompare();
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());
+      // overwrites the existing Saved Overlay
+      _drawingCompareHelper.OverwriteSavedOverlay();
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      Assert.Equal("NewOverlay", _drawingComparePage.ReturnTextSavedOverlayName());
+    }
+
     [When(@"the estimator draws a linked length and performs a drawing compare with auto alignment")]
     public void WhenTheEstimatorDrawsALinkedLengthAndPerformsADrawingCompareWithAutoAlignment()
     {
@@ -188,6 +235,23 @@ namespace liveCount_e2e.Steps.DrawingCompare
     public void WhenTheEstimatorDrawsALinkedLengthAndPerformsADrawingCompareWithManualAlignment()
     {
       PerformDrawingCompareWithAlignmentLinkedAnnotation("manualAlignment");
+    }
+
+    [When(@"the estimator modifies transparency settings for red and blue channels")]
+    public void WhenTheEstimatorModifiesTransparencySettingsForRedAndBlueChannels()
+    {
+      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      _drawingComparePage.MoveTransparencySlider(1, 25);
+      _drawingComparePage.ClickSavedOverlayHeaderText();
+      _drawingComparePage.MoveTransparencySlider(2, 20);
+      _waitHelper.PowerNap("large");
+      _drawingComparePage.ClickSavedOverlayHeaderText();
+      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      Assert.Equal("25%", _drawingComparePage.ReturnTextRedBlueChannelTransparencyValue(0));
+      Assert.Equal("20%", _drawingComparePage.ReturnTextRedBlueChannelTransparencyValue(1));
     }
 
     private void PerformDrawingCompareWithAlignmentLinkedAnnotation(string alignmentOption)

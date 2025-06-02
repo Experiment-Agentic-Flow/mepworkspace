@@ -6,6 +6,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -13,8 +14,6 @@ import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -26,7 +25,7 @@ export class LoginOrchestrationEffects {
     private authenticateFacade: MepAuthenticateFacade,
     private stateService: StateService,
     private mepFeatureService: MepFeatureService
-  ) { }
+  ) {}
 
   setToken$ = createEffect(() =>
     this.actions$.pipe(

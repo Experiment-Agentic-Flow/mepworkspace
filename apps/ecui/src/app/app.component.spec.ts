@@ -359,7 +359,7 @@ describe('AppComponent', () => {
   });
 
   it('set active language', () => {
-    const translocoService = TestBed.get(TranslocoService);
+    const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'setActiveLang');
 
     let lang = 'en-US';

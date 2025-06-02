@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
@@ -51,7 +51,7 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
     const treeName = 'Wbs test tree';
     const region = 'UK';
-    const industry = DiscriminatorIndustry.Electrical;
+    const industry = Industry.Electrical;
     const tier = Tier.Base;
 
     jest.spyOn(store, 'select').mockImplementation((selector) => {
@@ -213,7 +213,7 @@ describe('WbsFacade', () => {
 
   it('allWbsReferenceData$ should return the wbs reference data provided by selector from store', () => {
     const expectedWbsReferenceData = [
-      <any>{ treeId: 'treeId', treeName: 'treeName', region: 'UK', industry: DiscriminatorIndustry.Mechanical },
+      <any>{ treeId: 'treeId', treeName: 'treeName', region: 'UK', industry: Industry.Mechanical },
     ];
 
     jest.spyOn(store, 'select').mockImplementation((selector) => {
@@ -329,7 +329,7 @@ describe('WbsFacade', () => {
       name: 'Area',
       treeName: 'wbs3',
       forestId: 'forest1',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
     };
 
     subject.setSelectedCategory(expectedSelectedCategory);
@@ -413,16 +413,13 @@ describe('WbsFacade', () => {
     it('should return the company categories without tier', () => {
       const subject = TestBed.inject(WbsFacade);
       const region: WbsRegion = 'UK';
-      const companyIndustries: DiscriminatorIndustry[] = [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.Mechanical,
-      ];
+      const companyIndustries: Industry[] = [Industry.Electrical, Industry.Mechanical];
 
       const wbsReferenceData: WbsReferenceData[] = [
         {
           treeId: 'tree1',
           region: 'UK',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           id: '',
           color: '',
           forestId: '',
@@ -432,7 +429,7 @@ describe('WbsFacade', () => {
         {
           treeId: 'tree2',
           region: 'UK',
-          industry: DiscriminatorIndustry.Mechanical,
+          industry: Industry.Mechanical,
           id: '',
           color: '',
           forestId: '',
@@ -442,7 +439,7 @@ describe('WbsFacade', () => {
         {
           treeId: 'tree3',
           region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           id: '',
           color: '',
           forestId: '',
@@ -454,7 +451,7 @@ describe('WbsFacade', () => {
       const customerTrees: WbsTreeResponse[] = [
         {
           id: 'tree1',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: 'UK',
           createdAt: '',
           createdBy: '',
@@ -466,7 +463,7 @@ describe('WbsFacade', () => {
         },
         {
           id: 'tree2',
-          industry: DiscriminatorIndustry.Mechanical,
+          industry: Industry.Mechanical,
           region: 'UK',
           createdAt: '',
           createdBy: '',
@@ -478,7 +475,7 @@ describe('WbsFacade', () => {
         },
         {
           id: 'tree3',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: 'US',
           createdAt: '',
           createdBy: '',
@@ -496,7 +493,7 @@ describe('WbsFacade', () => {
         expect(result).toEqual([
           {
             id: 'tree1',
-            industry: DiscriminatorIndustry.Electrical,
+            industry: Industry.Electrical,
             region: 'UK',
             createdAt: '',
             createdBy: '',
@@ -508,7 +505,7 @@ describe('WbsFacade', () => {
           },
           {
             id: 'tree2',
-            industry: DiscriminatorIndustry.Mechanical,
+            industry: Industry.Mechanical,
             region: 'UK',
             createdAt: '',
             createdBy: '',
@@ -533,14 +530,14 @@ describe('WbsFacade', () => {
           treeId: wbs1Id,
           treeName: wbs1Name,
           region: expectedRegion,
-          industry: DiscriminatorIndustry.Mechanical,
+          industry: Industry.Mechanical,
           tier: Tier.Base,
         },
         <any>{
           treeId: wbs2Id,
           treeName: wbs2Name,
           region: expectedRegion,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           tier: Tier.Pro,
         },
       ];

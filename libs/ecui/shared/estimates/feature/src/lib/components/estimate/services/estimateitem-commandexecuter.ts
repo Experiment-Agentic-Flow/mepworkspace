@@ -8,10 +8,10 @@ import {
   CommandExecuter,
   CommandState,
   ViewInfoKeys,
-  ViewTableRowsChangedReason,
 } from '@hcworkspace/ecui/ui-common';
 import {
   FieldPath,
+  JsonPatch,
   UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
 import {
@@ -27,7 +27,7 @@ EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@ngneat/transloco';
-import { CostCategory, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
 RepriceDetails,
 RepriceEstimateItem,
@@ -47,6 +47,14 @@ import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases
 import { UserAppSettingsReprice } from '@hcworkspace/ecui/ui-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
+
+interface ItemsBatchUpdateRequestCounts {
+  costLibraryItemsTotalCount : number;
+  costLibraryItemsWithCostItemsAddedCount : number;
+  costLibraryItemsWithPatchesCount : number;
+  repricedItemIdsCount : number;
+  selectedItemIdsCount : number;
+}
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
@@ -364,34 +372,25 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         }
 
         modalAdapter.confirmClicked = (event: { repriceDetails: RepriceDetails }) => {
-          try {
-            data.selectedFields = event.repriceDetails.fieldNames;
-            event.repriceDetails.estimateItems = estimateItemsForRepricing;
-            this.setUserAppData(event.repriceDetails.fieldNames);
+          data.selectedFields = event.repriceDetails.fieldNames;
+          event.repriceDetails.estimateItems = estimateItemsForRepricing;
+          this.setUserAppData(event.repriceDetails.fieldNames);
 
-            const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
-            //repriceCostLibraryItem.applyCLItemsRepricing(event.repriceEstimateItemDetails);
-            repriceCostLibraryItem.getRepricedCLItemsObservable$.subscribe((result) => {
-              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsUpdated', {
-                changedCount: result.repricedItemIds.length,
-                selectedCount: result.selectedItemIds.length,
-              });
-
-              if (result.costTypesToAdd){
-                this._itemService.updateItemsByIds(result.costTypesToAdd).subscribe(costTypes => {
-                  this.costLibraryItemUpdate(event.repriceDetails.toShowSnackBar , message,result.itemsToUpdate);
-                });
-              } else {
-                this.costLibraryItemUpdate(event.repriceDetails.toShowSnackBar , message,result.itemsToUpdate);
-              }
-            });
-            
-            repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails);
-          } finally {
-          }
+          const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
+          
+          repriceCostLibraryItem.getRepricedCLItemsObservable$.subscribe((result) => {
+            this.costLibraryItemsBatchUpdate(
+              result.costTypesToAdd,
+              result.itemsToUpdate,
+              result.repricedItemIds.length,
+              result.selectedItemIds.length,
+              event.repriceDetails.toShowSnackBar
+            )
+          });
+          
+          repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails);
 
           modalAdapter.hide();
-          // if (calculateTotalsPage) vrm.calculateTotalsPage();
         };
 
         modalAdapter.cancelClicked = (estimateItemsForRepricing) => {
@@ -405,19 +404,145 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       return false;
     }
 
-    private showSnackBar(toShowSnackBar: boolean, message: string) {
-      if (toShowSnackBar && this.snackbarService) {
-        this.snackbarService.show('twineworkspace-estimates', SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
+    public costLibraryItemsBatchUpdate(
+      costItemsToAdd: {[itemId: string]: JsonPatch}, 
+      itemsToUpdate: {[itemId: string]: JsonPatch},
+      repricedItemIdsCount: number, 
+      selectedItemIdsCount: number,
+      showSnackBar: boolean)
+    {
+      let costlibraryItemIdsWithCostTypesAdded : string[] = [];
+      let costlibraryItemIdsWithPatches : string[] = [];
+      if (costItemsToAdd) {
+        costlibraryItemIdsWithCostTypesAdded = Object.keys(costItemsToAdd);
+      }
+      if (itemsToUpdate) {
+        costlibraryItemIdsWithPatches = Object.keys(itemsToUpdate);
+      }
+      // Combine the two arrays, remove duplicates
+      const combinedItemIds = [...costlibraryItemIdsWithCostTypesAdded, ...costlibraryItemIdsWithPatches];
+      const costLibraryItemIds = Array.from(new Set(combinedItemIds));
+
+      const batchUpdateCounts : ItemsBatchUpdateRequestCounts = {
+        costLibraryItemsTotalCount : costLibraryItemIds.length,
+        costLibraryItemsWithCostItemsAddedCount : costlibraryItemIdsWithCostTypesAdded.length,
+        costLibraryItemsWithPatchesCount : costlibraryItemIdsWithPatches.length,
+        repricedItemIdsCount: repricedItemIdsCount,
+        selectedItemIdsCount: selectedItemIdsCount
+      };
+
+      if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
+        this._itemService.patchItems(costItemsToAdd)
+          .subscribe({
+            next: (requestChunks) => {
+              const failedCount = this.getFailedItemsCountFromChunks(requestChunks);
+
+              if (failedCount == 0) {
+                if (batchUpdateCounts.costLibraryItemsWithPatchesCount > 0) {
+                  // Both cost types and other properties to update
+                  this.patchItemsRequest(itemsToUpdate, showSnackBar, batchUpdateCounts);
+                } else {
+                  // Only the items cost types were updated, show the message based on the estimate item selection counts
+                  this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
+                }
+              } else {
+                // Some item cost types failed to be updated, show the message
+                const costTypesFailureMessage = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
+                  failedCount: failedCount,
+                  totalCount: batchUpdateCounts.costLibraryItemsTotalCount,
+                });
+                this.showSnackBar(showSnackBar, costTypesFailureMessage, SnackbarEntryMessageType.Error);
+              }
+            },
+            error: (error) => {
+              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', {
+                errorMessage: error?.message,
+              });
+              this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+            }
+          });
+      } else {
+        // No cost types to add, proceed with items update
+        if (batchUpdateCounts.costLibraryItemsWithPatchesCount > 0) {
+          this.patchItemsRequest(itemsToUpdate, showSnackBar, batchUpdateCounts);
+        } else {
+          // Nothing to update, show the message based on the estimate item selection counts
+          this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
+        }
       }
     }
 
-    private costLibraryItemUpdate(toShowSnackBar: boolean, message: string, itemsToUpdate: any){
-      if (itemsToUpdate) {
-        this._itemService.updateItemsByIds(itemsToUpdate).subscribe((items) => {
-          this.showSnackBar(toShowSnackBar, message);
+    private patchItemsRequest(patches: {[itemId: string]: JsonPatch}, showSnackBar: boolean, batchUpdateCounts: ItemsBatchUpdateRequestCounts) {
+      this._itemService.patchItems(patches).subscribe({
+        next: (requestChunks) => {
+          const failedCount = this.getFailedItemsCountFromChunks(requestChunks);
+          if (showSnackBar) {
+            if (failedCount == 0) {
+              // Success, show the message based on the estimate item selection counts
+              this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
+            } else {
+              if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
+                // Cost types were previously added, so it is a partial failure
+                const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateSecondRequestFailure', {
+                  failedCount: failedCount,
+                  totalCount: batchUpdateCounts.costLibraryItemsTotalCount
+                });
+                this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+              } else {
+                // No cost types were previously added, so it is a partial failure
+                const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
+                  failedCount: failedCount,
+                  totalCount: batchUpdateCounts.costLibraryItemsTotalCount
+                });
+                this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+              }              
+            }
+          }
+        },
+        error: (error) => {
+          if (showSnackBar) {
+            if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
+              // Cost types were added, so it is a partial failure
+              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
+                failedCount: batchUpdateCounts.costLibraryItemsWithPatchesCount,
+                totalCount: batchUpdateCounts.costLibraryItemsTotalCount,
+              });
+              this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+            } else {
+              // No cost types were previously added, show the error message
+              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', {
+                errorMessage: error?.message,
+              });
+              this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+            }
+          }
+        }
+      });
+    }
+  
+    private getFailedItemsCountFromChunks(requestChunks: ItemsPatchChunk[]): number {
+      let failedCount = 0;
+      requestChunks.forEach(chunk => {
+        if (chunk.errorMessage) {
+          failedCount += chunk.chunkSize;
+        }
+      });
+      return failedCount;
+    }
+
+    private showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar: boolean, changedCount: number, selectedCount: number) {
+      if (showSnackBar) {
+        const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsUpdated', {
+          changedCount,
+          selectedCount,
         });
-      } else {
-        this.showSnackBar(toShowSnackBar, message);
+        this.showSnackBar(showSnackBar, message);
+      }
+    }
+
+    private showSnackBar(toShowSnackBar: boolean, message: string, messageType: SnackbarEntryMessageType = SnackbarEntryMessageType.Success) {
+      if (toShowSnackBar && this.snackbarService) {
+        this.snackbarService.show('twineworkspace-estimates', messageType, message, SnackbarEntryActionType.None);
       }
     }
 

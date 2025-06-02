@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { IndustryType, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { StylesOverviewGridColumnDefinition } from './styles-overview-grid-column-definition';
 
@@ -11,13 +12,11 @@ describe('StylesOverviewGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        StylesOverviewGridColumnDefinition,
-      ],
+      providers: [StylesOverviewGridColumnDefinition],
     });
   });
 
@@ -109,13 +108,14 @@ describe('StylesOverviewGridColumnDefinition', () => {
       const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
       const transloco = TestBed.inject(TranslocoService);
 
-      transloco.translate = jest.fn()
+      transloco.translate = jest
+        .fn()
         .mockReturnValue('translate')
         .mockReturnValueOnce('Electrical')
         .mockReturnValueOnce('Mechanical');
 
       const translatedJoinedIndustries = definitions['industries'].calculateCellValue({
-        industries: [IndustryType.Electrical, IndustryType.Mechanical],
+        industries: [Industry.Electrical, Industry.Mechanical],
       });
 
       expect(translatedJoinedIndustries).toEqual('Electrical, Mechanical');

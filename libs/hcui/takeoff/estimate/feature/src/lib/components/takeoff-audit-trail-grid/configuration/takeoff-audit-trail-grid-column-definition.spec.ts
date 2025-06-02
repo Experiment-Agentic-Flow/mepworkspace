@@ -309,11 +309,13 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const columnOptions = definitions.drawing;
 
-      expect(columnOptions.lookup).toEqual({
-        dataSource: mockDrawings,
-        valueExpr: 'id',
-        displayExpr: 'name',
-      });
+      expect(columnOptions.lookup.dataSource).toEqual(mockDrawings);
+      expect(columnOptions.lookup.valueExpr).toEqual('id');
+      expect(typeof columnOptions.lookup.displayExpr).toBe('function');
+
+      const sampleItem = { id: 'test', name: 'Test Drawing' };
+      expect(columnOptions.lookup.displayExpr(sampleItem)).toBe('Test Drawing');
+
       expect(columnOptions.caption).toBe('drawing');
       expect(columnOptions.allowFiltering).toBe(true);
       expect(columnOptions.allowSorting).toBe(true);
@@ -737,6 +739,69 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
       expect(result).toEqual('No drawing');
     });
+
+    it('should display the drawingName with numberText when the drawing has a numberText property', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+          numberText: 'A-101'
+        }
+      ];
+      const lineItem = {
+        origin: Origin.Manual,
+        drawingId: '1',
+      };
+      drawingsApi.allActiveDrawings = signal(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('A-101 - Drawing1');
+    });
+
+    it('should display just the drawingName when the drawing exists but has no numberText property', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+          numberText: null
+        }
+      ];
+      const lineItem = {
+        origin: Origin.Manual,
+        drawingId: '1',
+      };
+      drawingsApi.allActiveDrawings = signal(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('Drawing1');
+    });
+
+    it('should display just the drawingName when the drawing exists but has empty numberText', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+          numberText: ''
+        }
+      ];
+      const lineItem = {
+        origin: Origin.Manual,
+        drawingId: '1',
+      };
+      drawingsApi.allActiveDrawings = signal(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('Drawing1');
+    });
   });
 
   describe('length/count custom validation', () => {
@@ -912,6 +977,36 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
         expect(result).toEqual(testCase.expectedQuery);
       });
+    });
+  });
+  describe('drawing column lookup.displayExpr', () => {
+    let definitions: TakeoffAuditTrailGridColumnDefinition;
+    beforeEach(() => {
+      definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    });
+
+    it('should return "numberText - name" if numberText exists', () => {
+      const item = { id: '1', name: 'Test Drawing', numberText: 'A-101' };
+      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      expect(displayExprFunc(item)).toBe('A-101 - Test Drawing');
+    });
+
+    it('should return just name if numberText is empty string', () => {
+      const item = { id: '2', name: 'Drawing No Number', numberText: '' };
+      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      expect(displayExprFunc(item)).toBe('Drawing No Number');
+    });
+
+    it('should return just name if numberText is null', () => {
+      const item = { id: '3', name: 'Drawing Null', numberText: null };
+      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      expect(displayExprFunc(item)).toBe('Drawing Null');
+    });
+
+    it('should return just name if numberText is undefined', () => {
+      const item = { id: '4', name: 'Drawing Undefined' };
+      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      expect(displayExprFunc(item)).toBe('Drawing Undefined');
     });
   });
 });

@@ -1,7 +1,11 @@
+import { effect } from '@angular/core';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+
 export class UncountUtils {
-  static isUncountedIsActive = false;
-  
+  static override = false;
+  static toggle = false;
+
   static isUncountActive() {
-    return UncountUtils.isUncountedIsActive;
+    return UncountUtils.override ? !UncountUtils.toggle : UncountUtils.toggle;
   }
 }
