@@ -1,5 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
-@use '~@angular/material/prebuilt-themes/indigo-pink.css' as *;
+@use '@angular/material/prebuilt-themes/indigo-pink.css' as *;
 @use "../../../node_modules/@trimbleinc/modus-bootstrap/scss/components/trimble-colors" as *;
 @use "../../../node_modules/@trimble-oss/modus-web-components/dist/collection/components/modus-text-input/modus-text-input.css" as *;
 @use '../../../assets/shared/icons/trimble-icons.scss' as *;
