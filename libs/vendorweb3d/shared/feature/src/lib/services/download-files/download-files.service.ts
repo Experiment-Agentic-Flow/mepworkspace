@@ -145,7 +145,20 @@ export class DownloadFilesService {
 
   private async getDownloads(files: DownloadFile[]): Promise<FileDownloadResult[]> {
     const downloadObservables = this.createDownloadObservables(files);
-    return await firstValueFrom(forkJoin(downloadObservables));
+    const results = await firstValueFrom(forkJoin(downloadObservables));
+    return results.map(result => {
+      let updatedPath = result.path;
+
+      // if applicationVersion is present, ensure the path starts with it
+      // this will normally happen for RFA files
+      if (result.applicationVersion){
+        if (!updatedPath.startsWith(`.\\${result.applicationVersion}`)) {
+            updatedPath = `.\\${result.applicationVersion}\\${updatedPath.replace(/^\.\\/, '')}`;
+        }
+      }
+
+      return { ...result, path: updatedPath };
+    });
   }
 
   private async checkExistingFiles(
@@ -215,6 +228,7 @@ export class DownloadFilesService {
               path: file.path,
               fileName: fileDownload.fileName,
               fileType: fileDownload.fileType,
+              applicationVersion: fileDownload.applicationVersion,
               productId: file.productId,
             };
           }),
