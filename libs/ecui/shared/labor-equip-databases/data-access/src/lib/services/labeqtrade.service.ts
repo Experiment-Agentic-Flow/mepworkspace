@@ -60,9 +60,3 @@ export class LabEqTradeService {
     return this.httpClient.delete<LabEqTradeDto>(this.baseUrl + '/' + requestTarget);
   }
 }
-
-export class LabEqTradeServiceStub {
-  static provide() { return { provide: LabEqTradeService, useFactory: () => new LabEqTradeServiceStub() } }
-
-  getAllTrades() { return of([]); }
-}

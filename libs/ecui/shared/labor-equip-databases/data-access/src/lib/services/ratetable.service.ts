@@ -78,9 +78,3 @@ export class RateTableService {
   }
 }
 
-export class RateTableServiceStub {
-  static provide() { return { provide: RateTableService, useFactory: () => new RateTableServiceStub() } }
-
-  getAllRateTables() { return of([]) }
-  getAllRateTableMembers() { return of([]) }
-}

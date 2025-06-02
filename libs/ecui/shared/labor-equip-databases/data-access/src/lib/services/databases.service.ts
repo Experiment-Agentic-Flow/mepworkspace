@@ -36,8 +36,3 @@ export class DatabaseService {
   }
 }
 
-export class DatabaseServiceStub {
-  static provide() { return { provide: DatabaseService, useFactory: () => new DatabaseServiceStub() } }
-
-  getRateTableDbs() { return of([]); }
-}
