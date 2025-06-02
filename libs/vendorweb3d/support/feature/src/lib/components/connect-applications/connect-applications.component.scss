@@ -52,7 +52,16 @@
 
     .download-section {
       display: flex;
-      gap: 16px;
+      gap: 24px;
+
+      > div {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      h4 {
+        margin-bottom: 5px;
+      }
     }
 
     .connect-app-drop-box {
@@ -65,12 +74,6 @@
 
       &.active {
         background-color: $primary-prog-grey7;
-      }
-
-      .dx-popup-content {
-        width: 294px;
-        height: 96px;
-        padding: 12px;
       }
 
       .drop-down-custom-field {
@@ -126,7 +129,7 @@
 
 ::ng-deep {
   .dx-dropdowneditor-overlay .dx-overlay-content {
-    width: auto;
+    width: max-content !important;
     right: 0;
     left: auto !important;
     transform: translate(0px, 47px) !important;

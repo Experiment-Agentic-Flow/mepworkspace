@@ -16,9 +16,15 @@ import { Subject, takeUntil } from 'rxjs';
 export class ConnectApplicationsComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   protected readonly ConnectItemTypesEnum = ConnectItemTypesEnum;
-  appConnectors: { [key: string]: string } = {
-    revit: 'Autodesk Revit 2024 Compatible',
-    fabrication: 'Autodesk Fabrication 2024 Compatible',
+  appConnectors: { [key: string]: { title: string; button: string } } = {
+    fabrication: {
+      title: 'Autodesk Fabrication',
+      button: '2024 and 2025 compatible',
+    },
+    revit: {
+      title: 'Autodesk Revit',
+      button: '2024 and 2025 compatible',
+    },
   };
   protected readonly ConnectAppTypesEnum = ConnectAppTypesEnum;
   connectApplications: ConnectApplicationItem[];
