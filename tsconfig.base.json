@@ -88,6 +88,9 @@
       "@hcworkspace/ecui/shared/labor-equip-databases/feature": [
         "libs/ecui/shared/labor-equip-databases/feature/src/index.ts"
       ],
+      "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing": [
+        "libs/ecui/shared/labor-equip-databases/data-access/src/index-testing.ts"
+      ],
       "@hcworkspace/ecui/shared/projects/data-access": ["libs/ecui/shared/projects/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/projects/feature": ["libs/ecui/shared/projects/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/spreadsheet/feature": ["libs/ecui/shared/spreadsheet/feature/src/index.ts"],
