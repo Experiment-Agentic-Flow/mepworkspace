@@ -17,7 +17,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../drawings-flags';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -65,9 +65,11 @@ import {
   sortDrawings,
   updateDrawingOverlay,
   scaleChange as scaleChange,
+  scaleChangeFailed,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -81,9 +83,12 @@ export class DrawingsFacade {
     private featureFlagsApi: FeatureFlagsApi,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private actions$: Actions
   ) {}
 
+  scaleChangeFailed$: Observable<void> = this.actions$.pipe(ofType(scaleChangeFailed));
+  
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);

@@ -27,7 +27,7 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { Guid } from 'guid-typescript';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
@@ -183,11 +183,15 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onUpdateByScaleChangeError$ = hub.on<{ errorMessage: string }>('UpdateByScaleChangeError').pipe(
-          map((updateErrorInformation) => {
-            return TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
-              errorMessage: updateErrorInformation.errorMessage,
-            });
+        const onUpdateByScaleChangeError$ = hub.on<{ errorMessage: string, newScaleName: string }>('UpdateByScaleChangeError').pipe(
+          mergeMap((updateErrorInformation) => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + updateErrorInformation.newScaleName);
+            return of(
+              DrawingsCommands.updateTakeoffByScaleChangeFailed(),
+              TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+                errorMessage: updateErrorInformation.errorMessage,
+              })
+            );
           })
         );
 
