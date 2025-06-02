@@ -1,7 +1,7 @@
 import { getDebugNode } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -67,11 +67,6 @@ describe('ManageEstimateComponent', () => {
       },
     ];
 
-    const hcuiEstimatesFacade = MockService(HcuiEstimatesFacade, {
-      isActionResultSuccessfull$: of(true),
-      createEstimateInformation$: of({ success: true }),
-    });
-
     industriesApi = {
       getIndustries: () => [
         { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
@@ -88,49 +83,13 @@ describe('ManageEstimateComponent', () => {
       },
     };
 
-    const featureFlagsApiStub = {
-      isUkLicenseFlag$: EMPTY,
-    };
-
-    const authenticateApiStub = {
-      userId$: EMPTY,
-    };
-
-    const hcuiMcaaApiStub = {
-      mcaaAuthDetails$: of({}),
-    };
-
-    const projectsApiStub = {
-      get allProjects$() {
-        return of(allUserProjects);
-      },
-      connectLicenseId$: EMPTY,
-      setProjectWithoutAccess(projectId: string) {},
-    };
-
     const estimatesFacadeStub = {
       createEstimate() {},
       editEstimate() {},
       startCreateEstimate() {},
       isActionResultSuccessfull$: of(true),
       createEstimateInformation$: of({ success: true }),
-    };
-
-    // industriesApi = {
-    //   getIndustries: () => [
-    //     { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
-    //     { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
-    //   ],
-    // };
-
-    const applicationSettingsApiStub = {
-      get applicationSettings$() {
-        return of(<ApplicationSettings>{ region: 'US', tenant: '12345678' })
-      },
-      get region$() {
-        return of('US');
-      },
-      // region$: EMPTY
+      updateSelectedEstimate(estimate: Estimate) {},
     };
 
     const featureFlagsApiStub = {
@@ -356,9 +315,6 @@ describe('ManageEstimateComponent', () => {
     fixture.detectChanges();
       
     expect(component.referenceWbsTreeListForRegion).toEqual(referenceData);
-    // expect(applicationSettingsApiStub.region$).toHaveBeenCalledTimes(1); 
-    // expect(hcuiWbsApiStub.getRegionalWbsReferenceData).toHaveBeenCalledTimes(1);
-    // expect(hcuiWbsApiStub.getRegionalWbsReferenceData).toHaveBeenCalledWith(regionData);
   });
 
   it('should set createNewProjectOption', () => {
@@ -1257,8 +1213,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should call updateSelectedEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get')
-        .mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
+        jest.spyOn(applicationSettingsApiStub, 'applicationSettings$', 'get').mockReturnValue(of(<ApplicationSettings>{ region: 'US', tenant: '121' }));
        
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateSpy = jest.spyOn(estimatesFacade, 'createEstimate');

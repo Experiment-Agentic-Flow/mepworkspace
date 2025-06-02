@@ -55,4 +55,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   setEstimateToCreateForCopy(estimateToCreate: EstimateToCreate) {
     this.store.dispatch(HcuiEstimateActions.setEstimateToCreateForCopy({ estimateToCreate }));
   }
+
+  updateSelectedEstimate(estimate: Estimate) {
+    this.store.dispatch(HcuiEstimateActions.updateSelectedEstimate({ estimate }));
+  }
 }
