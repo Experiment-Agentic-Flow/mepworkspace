@@ -1,4 +1,16 @@
 import { Injectable, NgZone } from '@angular/core';
+import {
+  HubAction,
+  SIGNALR_CONNECTED,
+  SIGNALR_HUB_UNSTARTED,
+  SIGNALR_RECONNECTING,
+  SignalRExtendedConnectionOptions,
+  createReconnectEffect,
+  findHub,
+  hubNotFound,
+  mergeMapHubToAction,
+  startSignalRHub,
+} from '@hcworkspace/livecount/signalr/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
@@ -12,18 +24,6 @@ import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import {
-  HubAction,
-  SIGNALR_CONNECTED,
-  SIGNALR_HUB_UNSTARTED,
-  SIGNALR_RECONNECTING,
-  createReconnectEffect,
-  findHub,
-  hubNotFound,
-  mergeMapHubToAction,
-  startSignalRHub,
-} from 'ngrx-signalr';
-import { SignalRExtendedConnectionOptions } from 'ngrx-signalr/lib/models';
 import { combineLatest, merge, of } from 'rxjs';
 import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
