@@ -14,31 +14,63 @@ export class ConnectFileProcessor {
    * Groups ConnectFileItems by specified fields and creates header records with aggregated values
    * @param connectFileItems The connect file items to group
    * @param groupBy Array of fields to group by (composite key)
-   * @param modelId Optional ID of the model to assign to the jobModelId field
+   * @param modelId ID of the model to assign to the jobModelId field
    * @returns Flat array of ConnectFileItems with parent-child relationships
    */
   groupItemsWithAggregation(
     connectFileItems: ConnectFileItem[],
     groupBy: string[],
-    modelId?: string
+    modelId: string
   ): ConnectFileItem[] {
-    // Early return if no grouping fields or no data
-    if (groupBy.length === 0 || !connectFileItems?.length) {
-      // If modelId is provided, assign it before returning
-      if (modelId) {
-        return connectFileItems.map((item) => ({
-          ...item,
-          jobModelId: modelId,
-        }));
-      }
-      return connectFileItems;
+    // Early return if no data
+    if (!connectFileItems?.length) {
+      return [];
+    }
+
+    // Early return if no grouping fields (but we have data)
+    if (groupBy.length === 0) {
+      return this.assignModelIdToItems(connectFileItems, modelId);
     }
 
     // Group items by composite key
+    const groups = this.groupItemsByCompositeKey(connectFileItems, groupBy, modelId);
+
+    // Create result array with headers and children
+    return this.createHeadersAndChildItems(groups, modelId);
+  }
+
+  /**
+   * Assigns model ID to items
+   * @param items Items to process
+   * @param modelId Model ID to assign
+   * @returns Items with model ID assigned if provided
+   */
+  private assignModelIdToItems(items: ConnectFileItem[], modelId: string): ConnectFileItem[] {
+    if (!modelId) {
+      return items;
+    }
+
+    return items.map((item) => ({
+      ...item,
+      jobModelId: modelId,
+    }));
+  }
+
+  /**
+   * Groups items by composite key fields
+   * @param items Items to group
+   * @param groupBy Fields to group by
+   * @param modelId Model ID to assign
+   * @returns Map of grouped items by composite key
+   */
+  private groupItemsByCompositeKey(
+    items: ConnectFileItem[],
+    groupBy: string[],
+    modelId: string
+  ): Map<string, ConnectFileItem[]> {
     const groups = new Map<string, ConnectFileItem[]>();
 
-    // Populate the map with grouped items
-    connectFileItems.forEach((item) => {
+    items.forEach((item) => {
       // Create composite key from all groupBy fields
       const compositeKey = groupBy.map((field) => item[field] || '').join(' - ');
 
@@ -47,21 +79,29 @@ export class ConnectFileProcessor {
         groups.set(compositeKey, []);
       }
 
-      // Add model ID if provided
+      // Add model ID
       const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
 
-      // Get existing group or create a new one
+      // Add to group
       groups.get(compositeKey).push(itemWithModelId);
     });
 
-    // Create result array with headers and children
+    return groups;
+  }
+
+  /**
+   * Creates header records and child items for each group
+   * @param groups Grouped items by composite key
+   * @param modelId Model ID to assign
+   * @returns Flat array with header and child items
+   */
+  private createHeadersAndChildItems(groups: Map<string, ConnectFileItem[]>, modelId: string): ConnectFileItem[] {
     const result: ConnectFileItem[] = [];
 
-    // Process each group in the Map
     groups.forEach((items, compositeKey) => {
       const firstItem = items[0];
 
-      // Calculate total count using reduce
+      // Calculate total count
       const totalCountValue = items.reduce((sum, item) => {
         return sum + (item.count ? this.parseCountValue(item.count.value) : 0);
       }, 0);
@@ -76,7 +116,7 @@ export class ConnectFileProcessor {
         origin: firstItem.origin,
         count: { value: totalCountValue },
         estimateId: firstItem.estimateId,
-        jobModelId: modelId || firstItem.jobModelId, // Use provided modelId or inherit from first item
+        jobModelId: modelId || firstItem.jobModelId,
       };
 
       // Map child items with parent reference
@@ -107,28 +147,10 @@ export class ConnectFileProcessor {
     }
 
     // Filter items into parent and child categories
-    const parentItems = items.filter(
-      (item) => item.parentId === null || item.parentId === undefined
-    );
-    const childItems = items.filter(
-      (item) => item.parentId !== null && item.parentId !== undefined
-    );
+    const parentItems = items.filter((item) => item.parentId === null || item.parentId === undefined);
+    const childItems = items.filter((item) => item.parentId !== null && item.parentId !== undefined);
 
     return { parentItems, childItems };
-  }
-
-  /**
-   * Filters ConnectFileItems by a given parentId
-   * @param items The ConnectFileItem array to filter
-   * @param parentId The parentId to match
-   * @returns An array of ConnectFileItems with the specified parentId
-   */
-  getItemsByParentId(items: ConnectFileItem[], parentId: string | null): ConnectFileItem[] {
-    if (!items || items.length === 0) {
-      return [];
-    }
-
-    return items.filter((item) => item.parentId === parentId);
   }
 
   /**

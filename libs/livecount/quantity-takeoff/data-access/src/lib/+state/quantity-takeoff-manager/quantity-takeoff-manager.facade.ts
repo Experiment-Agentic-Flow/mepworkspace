@@ -26,7 +26,7 @@ export class QuantityTakeoffManagerFacade {
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
-  connectModelsDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
+  connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   activeProperties$: Observable<any>;
   private destroy$ = new Subject<void>();
@@ -96,10 +96,6 @@ export class QuantityTakeoffManagerFacade {
 
   downloadConnectModelsData(jobModelsList: Model3D[]) {
     this.store.dispatch(quantityTakeoffManagerAction.downloadConnectModels({jobModelsList}));
-  }
-
-  processConnectFilesData(jobModelsList: Model3D[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.processConnectFilesData({ jobModelsList }));
   }
 
   ngOnDestroy() {

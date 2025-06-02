@@ -104,26 +104,22 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   })),
   on(quantityTakeoffManagerAction.downloadConnectModels, (state) => ({
     ...state,
-    connectModelsDownloaded: false,
+    connectModelsDataDownloaded: false,
     connectModelsDataProcessed: false,
   })),
   on(quantityTakeoffManagerAction.downloadConnectModelsSuccess, (state, action) => ({
     ...state,
-    connectModelsDownloaded: action.result,
+    connectModelsDataDownloaded: action.result,
   })),
   on(quantityTakeoffManagerAction.downloadConnectModelsFailure, (state) => ({
     ...state,
-    connectModelsDownloaded: false,
+    connectModelsDataDownloaded: false,
   })),
-  on(quantityTakeoffManagerAction.processConnectFilesData, (state) => ({
-    ...state,
-    connectModelsDataProcessed: false,
-  })),
-  on(quantityTakeoffManagerAction.processConnectFilesDataSuccess, (state, action) => ({
+  on(quantityTakeoffManagerAction.processConnectModelsDataSuccess, (state, action) => ({
     ...state,
     connectModelsDataProcessed: action.result,
   })),
-  on(quantityTakeoffManagerAction.processConnectFilesDataFailure, (state) => ({
+  on(quantityTakeoffManagerAction.processConnectModelsDataFailure, (state) => ({
     ...state,
     connectModelsDataProcessed: false,
   }))

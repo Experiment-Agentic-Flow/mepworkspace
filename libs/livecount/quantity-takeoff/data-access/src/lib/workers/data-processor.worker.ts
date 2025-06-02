@@ -54,28 +54,6 @@ function handleError(error: unknown, operation: DataProcessorMessageType, reques
   console.error(`Worker error during ${operation}:`, error);
 }
 
-/**
- * Apply field projection to items
- * @param items - The items to project fields for
- * @param projectFields - The fields to include in the projection
- * @returns The items with only the specified fields
- */
-function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof ConnectFileItem)[]): ConnectFileItem[] {
-  if (!projectFields || projectFields.length === 0) {
-    return items;
-  }
-
-  return items.map(item => {
-    const projectedItem: ConnectFileItem = {} as ConnectFileItem;
-    projectFields.forEach(field => {
-      if (item[field] !== undefined) {
-        projectedItem[field] = item[field];
-      }
-    });
-    return projectedItem;
-  });
-}
-
 // Process messages from main thread
 self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage>) => {
   const { type, payload, requestId } = event.data;
@@ -173,5 +151,24 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
   }
 });
 
-// Log when worker starts
-console.log('Data Processor Worker started');
+/**
+ * Apply field projection to items
+ * @param items - The items to project fields for
+ * @param projectFields - The fields to include in the projection
+ * @returns The items with only the specified fields
+ */
+function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof ConnectFileItem)[]): ConnectFileItem[] {
+  if (!projectFields || projectFields.length === 0) {
+    return items;
+  }
+
+  return items.map(item => {
+    const projectedItem: ConnectFileItem = {} as ConnectFileItem;
+    projectFields.forEach(field => {
+      if (item[field] !== undefined) {
+        projectedItem[field] = item[field];
+      }
+    });
+    return projectedItem;
+  });
+}
