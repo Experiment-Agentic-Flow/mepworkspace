@@ -146,7 +146,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = estimate.id;
     this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
-    await this.gridConfig.initializeConfigurations();
+    await this.gridConfig.initializeConfigurations(estimate);
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
     this.setUpGridOptions();
     this.defaultView = {
@@ -902,7 +902,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private addColumnConfiguration(columnNames: string[]) {
     columnNames.forEach((columnName) => {
-      let column = this.gridConfig.getPropertiesColumnConfiguration(columnName);
+      let unitSuffix: string | undefined = undefined;
+      if (is3DProperty(columnName)) {
+        const unit = this.gridConfig.getUnitFor3DPropertyColumn(columnName);
+        const propertyName = columnName.split(',')[0];
+        unitSuffix = unit ? `${propertyName}${unit}` : propertyName;
+      }
+      const column = this.gridConfig.getPropertiesColumnConfiguration(columnName, unitSuffix);
       if (this.mepGrid.dxGrid?.instance?.addColumn) {
         this.mepGrid.dxGrid.instance.addColumn(column);
       }
