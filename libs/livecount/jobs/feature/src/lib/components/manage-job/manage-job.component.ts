@@ -12,11 +12,11 @@ import {
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LivecountDiscriminatorIndustry } from '@hcworkspace/livecount/models/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateStatus, MeasurementSystem, NONE } from '@hcworkspace/shared/estimating/estimates/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
@@ -50,8 +50,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }>;
 
   isSubmitted = false;
-  availableIndustries: { type: DiscriminatorIndustry; name: string }[] = [];
-  currentIndustry: { type: DiscriminatorIndustry; name: string };
+  availableIndustries: { type: Industry; name: string }[] = [];
+  currentIndustry: { type: Industry; name: string };
   selectedProject: ProjectResponse;
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
@@ -73,7 +73,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     private livecountJobsFacade: LivecountJobsFacade,
     private translocoService: TranslocoService,
     public estimatesApi: EstimatesApi,
-    private authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi,
+    private industriesApi: IndustriesApi
   ) {
     this.isAlive = true;
     this.jobForm = new FormGroup({
@@ -192,11 +193,10 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   private setAvailableIndustries() {
-    this.availableIndustries = [];
-    LivecountDiscriminatorIndustry.forEach((industry) => {
-      const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-      this.availableIndustries.push({ type: industry, name: localisedIndustry });
-    });
+    this.availableIndustries = this.industriesApi.getIndustries().map((industry) => ({
+      type: industry.type,
+      name: industry.name,
+    }));
   }
 
   private loadPreviousIndustry() {

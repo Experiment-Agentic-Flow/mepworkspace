@@ -1,7 +1,7 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
@@ -115,7 +115,7 @@ export class WbsFacade {
     name: string;
     treeName: string;
     forestId: string;
-    industry: DiscriminatorIndustry;
+    industry: Industry;
   }) {
     this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
   }
@@ -123,7 +123,7 @@ export class WbsFacade {
   //the customer trees are searched in the wbsReferenceData list and the region and industry are mapped to be displayed in the company-wbs grid
   getCompanyCategoriesWithoutTier(
     region: WbsRegion,
-    companyIndustries: DiscriminatorIndustry[] = []
+    companyIndustries: Industry[] = []
   ): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),
@@ -139,7 +139,7 @@ export class WbsFacade {
           const refCategory: WbsReferenceData = referenceCategories.find((item) => item.treeId === customerTree.id);
           if (refCategory) {
             const companyCategoryToDisplay: WbsTreeResponse = cloneDeep(customerTree);
-            companyCategoryToDisplay.industry = refCategory.industry as DiscriminatorIndustry;
+            companyCategoryToDisplay.industry = refCategory.industry as Industry;
             companyCategoryToDisplay.region = refCategory.region as Region;
 
             companyCategories.push(companyCategoryToDisplay);
