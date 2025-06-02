@@ -1,4 +1,4 @@
-import { copyJobFailure, copyJobSuccess, manageJobWithNewProject, setIsOnEditJob } from './jobs.actions';
+import { LivecountJobsActions } from './jobs.actions';
 import { jobsReducer, LivecountJobsState } from './jobs.reducer';
 
 describe('LivecountJobsReducer', () => {
@@ -8,7 +8,10 @@ describe('LivecountJobsReducer', () => {
         copyJobResult: null,
       } as LivecountJobsState;
 
-      const result = jobsReducer(state, copyJobSuccess({ payload: <any>{ job: { newJobId: '1234' } } }));
+      const result = jobsReducer(
+        state,
+        LivecountJobsActions.copyJobSuccess({ payload: <any>{ job: { newJobId: '1234' } } })
+      );
 
       expect(result.copyJobResult).toEqual({ job: { newJobId: '1234' } });
     });
@@ -20,7 +23,7 @@ describe('LivecountJobsReducer', () => {
         copyJobError: null,
       } as LivecountJobsState;
 
-      const result = jobsReducer(state, copyJobFailure({ error: 'test error' }));
+      const result = jobsReducer(state, LivecountJobsActions.copyJobFailure({ error: 'test error' }));
 
       expect(result.copyJobError).toEqual('test error');
     });
@@ -29,15 +32,17 @@ describe('LivecountJobsReducer', () => {
   describe('manageJobWithNewProject', () => {
     it('should set the pendingJob', () => {
       const state = {
-        pendingJob: null,
+        pendingJobToCreate: null,
       } as LivecountJobsState;
 
       const result = jobsReducer(
         state,
-        manageJobWithNewProject({ pendingJob: { name: 'Test 1', id: '1', projectId: '1234' } } as any)
+        LivecountJobsActions.manageJobWithNewProject({
+          pendingJob: { name: 'Test 1', id: '1', projectId: '1234' },
+        } as any)
       );
 
-      expect(result.pendingJob).toEqual({ name: 'Test 1', id: '1', projectId: '1234' } as any);
+      expect(result.pendingJobToCreate).toEqual({ name: 'Test 1', id: '1', projectId: '1234' } as any);
     });
   });
 
@@ -47,7 +52,7 @@ describe('LivecountJobsReducer', () => {
         isOnEditJob: false,
       } as LivecountJobsState;
 
-      const result = jobsReducer(state, setIsOnEditJob({ isOnEditJob: true }));
+      const result = jobsReducer(state, LivecountJobsActions.setIsOnEditJob({ isOnEditJob: true }));
 
       expect(result.isOnEditJob).toEqual(true);
     });
