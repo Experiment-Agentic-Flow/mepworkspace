@@ -1,11 +1,6 @@
-import { Injectable, Signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import {
-  CanvasRenderSettings,
-  CanvasSettings,
-  defaultData,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { Injectable } from '@angular/core';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { CanvasRenderSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -18,24 +13,18 @@ import { LivecountConnectLicenseService } from './livecount-connect-license.serv
 })
 export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends StateService {
   renderSettings$: Observable<CanvasRenderSettings>;
-  canvasSettings$: Observable<CanvasSettings>;
-  canvasSettings: Signal<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
   constructor(
     private livecountConnectLicenseService: LivecountConnectLicenseService,
     symbolPointsFacade: SymbolPointsFacade,
-    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi
   ) {
     super();
-    this.renderSettings$ =  this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+    this.renderSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
       map((settings) => settings?.performanceSettings ?? defaultData.performanceSettings)
     );
-    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
-      map((settings) => settings?.canvasSettings ?? defaultData.canvasSettings)
-    );
-    this.canvasSettings = toSignal(this.canvasSettings$);
     this.symbolPoints$ = symbolPointsFacade.allSymbolPoints$;
   }
 }

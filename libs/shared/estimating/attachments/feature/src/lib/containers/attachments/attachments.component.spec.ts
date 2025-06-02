@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { EmbedAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
 import { AttachmentsConfig } from '../../config/attachments.config';
 import { AttachmentsComponent, workspaceAPI } from './attachments.component';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AttachmentsComponent', () => {
   let fixture: ComponentFixture<AttachmentsComponent>;
@@ -204,7 +204,7 @@ describe('AttachmentsComponent', () => {
 
       component.messageController({ action: 'file.selected', data: [{ link: 'testUrl' }] });
 
-      expect(openSpy).toHaveBeenCalledWith('testUrl', '_blank');
+      expect(openSpy).toHaveBeenCalledWith('testUrl&isEmbedded=false', '_blank');
     });
   });
 

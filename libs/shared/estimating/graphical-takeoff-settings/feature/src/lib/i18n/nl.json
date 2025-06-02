@@ -68,6 +68,9 @@
     "count": "Aantal",
     "length": "Lengte",
     "polygon": "Veelhoek",
+    "note": "Opmerking",
+    "lineHighlighter": "Lijn markeerstift",
+    "freehandHighlighter": "Vrije hand markeerstift",
     "search": "Nieuwe zoekopdracht",
     "disconnect": "Losgekoppelde lengtemeting",
     "uncount": "Ongetelde punten",
@@ -109,6 +112,10 @@
     "strokeWidthPlaceholderText": "Lijndikte invoeren",
     "strokeWidthRequired": "Lijndikte is vereist",
     "strokeWidthValidation": "Lijndikte moet een getal zijn tussen 1 en 50"
+  },
+  "keyboardOptions": {
+    "holdKeys": "Toetsen vasthouden",
+    "pressKeys": "Toetsen indrukken"
   },
   "takeoff": "2D Hoeveelheden bepalen"
 }

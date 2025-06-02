@@ -78,7 +78,11 @@ export class MeasurementSummaryComponent {
   private readonly drawings = toSignal(this.drawingsApi.allActiveDrawings$);
   private readonly drawingNamesByIds = computed(() =>
     this.drawings().reduce((map, drawing) => {
-      map.set(drawing.id, drawing.name);
+      if (drawing.numberText) {
+        map.set(drawing.id, `${drawing.numberText} - ${drawing.name}`);
+      } else {
+        map.set(drawing.id, drawing.name);
+      }
       return map;
     }, new Map<string, string>())
   );

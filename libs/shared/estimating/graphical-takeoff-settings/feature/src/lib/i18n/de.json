@@ -68,6 +68,9 @@
     "count": "Anzahl",
     "length": "Länge",
     "polygon": "Polygon",
+    "note": "[Note]",
+    "lineHighlighter": "Line Highlighter",
+    "freehandHighlighter": "Freehand Highlighter",
     "search": "Neue automatische Zählsuche",
     "disconnect": "Getrennte Längenmessung",
     "uncount": "Ungezählte Punkte",
@@ -102,6 +105,10 @@
     "strokeWidthPlaceholderText": "Strichstärke eingeben",
     "strokeWidthRequired": "Strichstärke ist erforderlich",
     "strokeWidthValidation": "Strichstärke muss eine Zahl zwischen 1 und 50 sein"
+  },
+  "keyboardOptions": {
+    "holdKeys": "Hold Keys",
+    "pressKeys": "Press Keys"
   },
   "takeoff": "2D-Mengenermittlung"
 }

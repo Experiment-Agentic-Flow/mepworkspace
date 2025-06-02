@@ -10,11 +10,12 @@ import {
   ViewChild,
 } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CompanySettings, Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiDiscriminatorIndustry, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
-import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { Discriminator } from '@hcworkspace/shared/application-settings/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -22,16 +23,18 @@ import {
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/shared/estimating/estimates/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
+import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { switchMap, take, takeWhile } from 'rxjs/operators';
-import { Guid } from 'guid-typescript';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -44,7 +47,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-manage-estimate',
   templateUrl: './manage-estimate.component.html',
   styleUrls: ['./manage-estimate.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
@@ -64,8 +67,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
   statuses: { type: string; name: any }[];
-  availableIndustries: { type: DiscriminatorIndustry; name: string }[] = [];
-  currentIndustry: { type: DiscriminatorIndustry; name: string };
+  availableIndustries: { type: Industry; name: string }[] = [];
+  currentIndustry: { type: Industry; name: string };
   currentStatus: { type: string; name: any };
   allowedLaborUnits: any;
   isUkLicense: boolean;
@@ -103,6 +106,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private projectsApi: ProjectsApi,
     private hcuiWbsApi: HcuiWbsApi,
 
+    private industriesApi: IndustriesApi,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.isAlive = true;
@@ -135,11 +139,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.mcaaAuthDetails$ = this.hcuiMcaaApi.mcaaAuthDetails$;
 
-    this.mcaaAuthDetails$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((mcaaAuthDetails) => {
-        this.isMCAAValid = mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense;
-      });
+    this.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)).subscribe((mcaaAuthDetails) => {
+      this.isMCAAValid = mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense;
+    });
     this.createNewProjectOption = <any>{
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
@@ -199,14 +201,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setAvailableIndustries() {
-    this.availableIndustries = [];
-    HcuiDiscriminatorIndustry.forEach((industry) => {
-      //Do not use HVAC when creating an estimate
-      if (industry != DiscriminatorIndustry.HVAC) {
-        const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-        this.availableIndustries.push({ type: industry, name: localisedIndustry });
-      }
-    });
+    this.availableIndustries = this.industriesApi.getIndustries().map((industry) => ({
+      type: industry.type,
+      name: industry.name,
+    }));
   }
 
   ngOnDestroy(): void {
@@ -255,7 +253,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
       }
       this.currentLaborUnit =
-        this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense
+        this.currentIndustry.type === Industry.Mechanical && !this.isUkLicense
           ? LaborUnits.MCAALabor
           : LaborUnits.TrimbleLabor;
     }
@@ -450,7 +448,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
       this.storeSelectedIndustry();
     } else {
-      this.estimateFacade.editEstimate(this.estimateViewModel);
+      this.estimateFacade.updateSelectedEstimate(this.estimateViewModel);
     }
   }
 
@@ -479,15 +477,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     return this.estimateForm.invalid;
   }
 
-  private setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
+  private setAllowedLaborUnits(industry: Industry, isCreate: boolean) {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       switch (laborUnit) {
         case LaborUnits.MCAALabor:
-          return this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
+          return this.currentIndustry.type === Industry.Mechanical && !this.isUkLicense;
         case LaborUnits.NECANormal:
         case LaborUnits.NECADifficult:
         case LaborUnits.NECAVeryDifficult:
-          return industry === DiscriminatorIndustry.Electrical && isCreate && !this.isUkLicense;
+          return industry === Industry.Electrical && isCreate && !this.isUkLicense;
         case LaborUnits.UKLabour:
           return false;
         case LaborUnits.CustomLabor:
@@ -530,8 +528,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.validateInvalidCharactersInEstimateName();
   }
 
-  onIndustryChanged(e: { type: DiscriminatorIndustry }) {
-    if (this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense) {
+  onIndustryChanged(e: { type: Industry }) {
+    if (this.currentIndustry.type === Industry.Mechanical && !this.isUkLicense) {
       this.currentLaborUnit = LaborUnits.MCAALabor;
     }
     this.setAllowedLaborUnits(e.type, true);

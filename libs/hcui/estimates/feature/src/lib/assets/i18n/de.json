@@ -95,9 +95,9 @@
     "save": "Speichern",
     "create": "Erstellen",
     "duplicateSuccess": "Estimate successfully duplicated",
-    "doNotCopy":"– Do not copy from Estimate –",
-    "createFromEstimate":"Create From Estimate",
-    "copyEstimateSuccess":"Estimate successfully duplicated"
+    "doNotCopy": "– Do not copy from Estimate –",
+    "createFromEstimate": "Create From Estimate",
+    "copyEstimateSuccess": "Estimate successfully duplicated"
   },
   "status": {
     "draft": "In Bearbeitung",
@@ -105,14 +105,9 @@
     "pending": "Anstehend",
     "won": "Gewonnen"
   },
-  "industry": {
-    "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro",
-    "hvac": "HLK"
-  },
   "projectPlaceholder": "Projekt auswählen",
   "requiredProject": "Projekt ist erforderlich",
   "createNewProject": "Erstellen eines neuen Projekts",
   "allEstimates": "[All Estimates]",
-  "notInvitedToProject":"[Not Invited to Project]"
+  "notInvitedToProject": "[Not Invited to Project]"
 }
