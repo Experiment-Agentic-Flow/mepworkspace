@@ -544,6 +544,11 @@
       "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
         "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/industries/api": ["libs/shared/estimating/industries/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/industries/data-access": [
+        "libs/shared/estimating/industries/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/industries/model": ["libs/shared/estimating/industries/model/src/index.ts"],
       "@hcworkspace/shared/estimating/graphical-takeoff/api": [
         "libs/shared/estimating/graphical-takeoff/api/src/index.ts"
       ],

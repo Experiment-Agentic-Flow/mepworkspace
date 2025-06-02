@@ -7,8 +7,8 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -471,7 +471,7 @@ describe('EstimatesEffects', () => {
             id: 'estimate-id-1',
             laborUnits: LaborUnits.MCAALabor,
             region: 'US',
-            industry: DiscriminatorIndustry.Mechanical,
+            industry: Industry.Mechanical,
             version: 2,
           } as Estimate,
         }),
@@ -663,7 +663,7 @@ describe('EstimatesEffects', () => {
             id: 'estimate-id',
             laborUnits: LaborUnits.TrimbleLabor,
             region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
+            industry: Industry.Electrical,
             version: 2,
           } as Estimate,
         })

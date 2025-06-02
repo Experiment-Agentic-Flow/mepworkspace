@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   DRAFT,
   Estimate,
@@ -42,7 +42,7 @@ describe('Estimates Reducer', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: DiscriminatorIndustry.Mechanical,
+      industry: Industry.Mechanical,
       status: DRAFT,
       contentLanguage: 'en',
       isModelBased: isModelBased,
