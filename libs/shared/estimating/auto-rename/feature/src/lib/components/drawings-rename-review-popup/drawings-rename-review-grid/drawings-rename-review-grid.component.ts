@@ -138,7 +138,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.extensionMethods = createExtensionMethods(<DrawingsRenameReviewGridExtensionMethods>{
       checkIfNameIsUnique: this.uniqueNameValidator.bind(this),
-      saveNewDrawingName: this.saveNewDrawingName.bind(this),
+      saveNewDrawingNameAndNumber: this.saveNewDrawingNameAndNumber.bind(this),
     });
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.editing.mode = 'cell';
@@ -155,9 +155,10 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
     this.gridOptions.showColumnLines = false;
   }
 
-  saveNewDrawingName(cell: any, newValue: string) {
-    this.mepGrid.dxGrid.instance.cellValue(cell.rowIndex, 'extractedDrawingName', newValue);
-    this.drawingsRenameReviewPopupFacade.drawingNameOverwritten(cell.data, newValue);
+  saveNewDrawingNameAndNumber(cell: any, newDrawingName: string, newNumberText: string) {
+    this.mepGrid.dxGrid.instance.cellValue(cell.rowIndex, 'extractedDrawingName', newDrawingName);
+    this.mepGrid.dxGrid.instance.cellValue(cell.rowIndex, 'extractedNumberText', newNumberText);
+    this.drawingsRenameReviewPopupFacade.drawingNameAndNumberOverwritten(cell.data, newDrawingName, newNumberText);
   }
 
   uniqueNameValidator = (control: AbstractControl): Observable<ValidationErrors | null> => {
