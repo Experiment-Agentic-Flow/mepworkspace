@@ -1,7 +1,7 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LivecountJobsActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
 import {
   clearApplicationSettings,
@@ -17,7 +17,6 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   refreshDrawings,
-  updateCustomerForDrawingsOfEstimate,
   updateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -54,7 +53,7 @@ describe('OrchestrationEffects', () => {
       license$: of(undefined),
     });
     livecountJobsFacade = MockService(LivecountJobsFacade, {
-      pendingJob$: EMPTY,
+      pendingJobToCreate$: EMPTY,
     });
 
     featureFlagApi = MockService(FeatureFlagsApi, {
@@ -216,26 +215,15 @@ describe('OrchestrationEffects', () => {
 
   describe('selectEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
-      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
+      actions$ = hot('a', {
+        a: EstimateActions.loadAndSelectEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }),
+      });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectEstimate$).toBeObservable(
         cold('(ab)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         })
-      );
-    });
-  });
-
-  describe('selectNextEstimate$', () => {
-    it('should update customer for drawings of selected estimate', () => {
-      estimatesFacade.selectedEstimate$ = of({ id: 'test-estimateId' } as Estimate);
-      actions$ = hot('a', { a: EstimateActions.selectNextEstimate() });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.selectNextEstimate$).toBeObservable(
-        hot('a', { a: updateCustomerForDrawingsOfEstimate({ estimateId: 'test-estimateId' }) })
       );
     });
   });
@@ -291,7 +279,7 @@ describe('OrchestrationEffects', () => {
   describe('createProjectFromJobCreation$', () => {
     it('should dispatch a createProjectFromJobCreation action when manageJobWithNewProject is dispatched', () => {
       actions$ = hot('a', {
-        a: JobActions.manageJobWithNewProject({
+        a: LivecountJobsActions.manageJobWithNewProject({
           pendingJob: <any>{ name: 'test' },
         }),
       });
@@ -306,26 +294,10 @@ describe('OrchestrationEffects', () => {
     });
   });
 
-  describe('failedCreateProjectFromJobCreation$', () => {
-    it('should dispatch a failedCreateProjectFromJobCreation action when createProjectError is dispatched', () => {
-      actions$ = hot('a', {
-        a: ProjectsActions.createProjectError(),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.failedCreateProjectFromJobCreation$).toBeObservable(
-        hot('a', {
-          a: JobActions.failedProjectCreationFromManageJob(),
-        })
-      );
-    });
-  });
-
   describe('createJobWhenNewProjectWasCreated$', () => {
     it('should dispatch actions to selectProject and createEstimate when createJobWhenNewProjectWasCreated is dispatched', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      livecountJobsFacade.pendingJob$ = of(<any>{ projectId: 'test' });
+      livecountJobsFacade.pendingJobToCreate$ = of(<any>{ projectId: 'test' });
 
       actions$ = hot('a', {
         a: LivecountProjectsActions.createProjectFromJobCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
@@ -396,7 +368,6 @@ describe('OrchestrationEffects', () => {
       subject.apiError$.subscribe((e) => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.API_ERROR]);
       });
-     
     });
   });
 });

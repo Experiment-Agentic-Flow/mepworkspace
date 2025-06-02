@@ -59,7 +59,7 @@ describe('ManageJobComponent', () => {
     });
 
     estimatesApi = MockService(EstimatesApi, {
-      editEstimate: jest.fn() as any,
+      updateSelectedEstimate: jest.fn() as any,
     });
 
     authenticateApi = MockService(AuthenticateApi, {
@@ -403,7 +403,7 @@ describe('ManageJobComponent', () => {
       expect(stateService.createEstimate).toHaveBeenCalledWith(expectedEstimate);
     });
 
-    it('should call editEstimate when editing', () => {
+    it('should call updateSelectedEstimate when editing', () => {
       const component = createComponent();
       const estimate: Estimate = { id: '123', name: 'Updated Estimate' } as Estimate;
       component.jobForm.controls.name.setValue('test');
@@ -420,7 +420,7 @@ describe('ManageJobComponent', () => {
 
       component.onSubmit();
 
-      expect(estimatesApi.editEstimate).toHaveBeenCalledWith(component.selectedEstimate);
+      expect(estimatesApi.updateSelectedEstimate).toHaveBeenCalledWith(component.selectedEstimate);
     });
 
     it('should emit close event', () => {
