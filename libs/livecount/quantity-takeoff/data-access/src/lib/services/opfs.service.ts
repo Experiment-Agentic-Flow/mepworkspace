@@ -1,12 +1,12 @@
 /**
- * OPFS Manager
+ * OPFS
  * Handles low-level file system operations using the Origin Private File System API
  */
 
 // Import type declarations for the FileSystem Access API
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 
-export class OPFSManager {
+export class OPFSService {
   private root: FileSystemDirectoryHandle | null = null;
   private readonly connectFilesDir = 'connect-files';
   private readonly estimatesDir = 'estimates';
@@ -151,6 +151,25 @@ export class OPFSManager {
       return true;
     } catch (err) {
       return false; // File does not exist
+    }
+  }
+
+  /**
+   * Erase all estimate data for a specific estimate
+   * This deletes the entire subfolder for the estimate, including all files within it
+   * @param estimateId The ID of the estimate to erase
+   * @return Promise<boolean> indicating whether the erase operation was successful
+   */
+  async eraseEstimateData(estimateId: string): Promise<boolean> {
+    const estimatesDirHandle = await this.getEstimatesDirectory();
+
+    try {
+      // Remove the entire estimate subfolder
+      await estimatesDirHandle.removeEntry(estimateId, { recursive: true });
+      return true;
+    } catch (err) {
+      console.error(`Failed to delete estimate subfolder ${estimateId}:`, err);
+      return false;
     }
   }
 

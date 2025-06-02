@@ -27,9 +27,7 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
 
     // Trigger the download process with the fetched models
     tap(models => {
-      if (models.length > 0) {
-        quantityTakeoffManagerFacade.downloadConnectModelsData(models);
-      }
+      quantityTakeoffManagerFacade.downloadConnectModelsData(models);
     }),
 
     // Map to true to allow navigation to proceed

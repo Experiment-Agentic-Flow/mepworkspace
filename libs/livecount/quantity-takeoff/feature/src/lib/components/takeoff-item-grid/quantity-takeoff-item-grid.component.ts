@@ -172,7 +172,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Create an observable that completes when connect models data is processed
     const dataProcessed$ = this.quantityTakeoffManagerFacade.connectModelsDataProcessed$.pipe(
       filter(processed => processed === true),
-      take(1),
       takeUntil(this.unsubscribe$)
     );
     
