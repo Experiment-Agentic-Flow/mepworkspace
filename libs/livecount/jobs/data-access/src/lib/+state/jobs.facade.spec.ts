@@ -1,5 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { updateCustomerForDrawingsOfEstimate } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -9,11 +13,6 @@ import { LivecountJobsActions } from './jobs.actions';
 import { JobPatch, LivecountJobsFacade } from './jobs.facade';
 import { LivecountJobsPartialState, initialState } from './jobs.reducer';
 import * as LivecountJobsSelectors from './jobs.selectors';
-import { sub } from 'date-fns';
-import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { signal } from '@angular/core';
-import { updateCustomerForDrawingsOfEstimate } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('LivecountJobsFacade', () => {
   let store: MockStore<LivecountJobsPartialState>;
@@ -153,7 +152,7 @@ describe('LivecountJobsFacade', () => {
       } as EstimateWithCustomerId);
 
       // Act
-      subject.patchJobById('job-id', { name: 'New Job Name', industry: DiscriminatorIndustry.Electrical });
+      subject.patchJobById('job-id', { name: 'New Job Name', industry: Industry.Electrical });
       subject.selectPendingJob();
 
       // Assert
@@ -170,7 +169,7 @@ describe('LivecountJobsFacade', () => {
         id: 'job-id',
         customerId: 'customer-id',
         name: 'New Job Name',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
     });
 
@@ -228,13 +227,13 @@ describe('LivecountJobsFacade', () => {
             },
             {
               job: { id: 'job-id' },
-              patch: { industry: DiscriminatorIndustry.Electrical },
-              expectedUpdate: { id: 'job-id', industry: DiscriminatorIndustry.Electrical },
+              patch: { industry: Industry.Electrical },
+              expectedUpdate: { id: 'job-id', industry: Industry.Electrical },
               reason: 'industry changed => update',
             },
             {
-              job: { id: 'job-id', industry: DiscriminatorIndustry.Electrical },
-              patch: { industry: DiscriminatorIndustry.Electrical },
+              job: { id: 'job-id', industry: Industry.Electrical },
+              patch: { industry: Industry.Electrical },
               expectedUpdate: null,
               reason: 'same industry => no update',
             },
@@ -315,7 +314,7 @@ describe('LivecountJobsFacade', () => {
           livecountJobsFacade.patchJobById('job-id', { name: 'New Name' });
           expect(estimatesApi.updateSelectedEstimate).not.toHaveBeenCalled();
 
-          livecountJobsFacade.patchJobById('job-id', { industry: DiscriminatorIndustry.Electrical });
+          livecountJobsFacade.patchJobById('job-id', { industry: Industry.Electrical });
           expect(estimatesApi.updateSelectedEstimate).not.toHaveBeenCalled();
 
           livecountJobsFacade.setPendingJobToSelect({ id: 'job-id' } as EstimateWithCustomerId, undefined, undefined);
@@ -324,7 +323,7 @@ describe('LivecountJobsFacade', () => {
           expect(estimatesApi.updateSelectedEstimate).toHaveBeenCalledWith({
             id: 'job-id',
             name: 'New Name',
-            industry: DiscriminatorIndustry.Electrical,
+            industry: Industry.Electrical,
           });
         });
       });
@@ -344,7 +343,7 @@ describe('LivecountJobsFacade', () => {
         livecountJobsFacade.patchJobById('job-id', { name: 'New Name' });
         expect(estimatesApi.updateSelectedEstimate).not.toHaveBeenCalled();
 
-        livecountJobsFacade.patchJobById('job-id', { industry: DiscriminatorIndustry.Electrical });
+        livecountJobsFacade.patchJobById('job-id', { industry: Industry.Electrical });
         expect(estimatesApi.updateSelectedEstimate).not.toHaveBeenCalled();
 
         livecountJobsFacade.setPendingJobToSelect({ id: 'job-id' } as EstimateWithCustomerId, undefined, undefined);
@@ -353,7 +352,7 @@ describe('LivecountJobsFacade', () => {
         expect(estimatesApi.updateSelectedEstimate).toHaveBeenCalledWith({
           id: 'job-id',
           name: 'New Name',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         });
       });
     });
