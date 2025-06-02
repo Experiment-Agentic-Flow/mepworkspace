@@ -68,6 +68,8 @@
     "count": "Aantal",
     "length": "Lengte",
     "polygon": "Veelhoek",
+    "rectangle": "Rechthoek",
+    "circle": "Cirkel",
     "note": "Opmerking",
     "lineHighlighter": "Lijn markeerstift",
     "freehandHighlighter": "Vrije hand markeerstift",
