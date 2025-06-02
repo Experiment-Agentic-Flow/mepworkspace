@@ -543,4 +543,112 @@ describe('DownloadFilesService', () => {
       expect(createObjectURLSpy).toHaveBeenCalled();
     });
   });
+  describe('getDownloads', () => {
+    it('should return FileDownloadResult[] with unchanged path if applicationVersion is not present', async () => {
+      const files: DownloadFile[] = [
+        {
+          productId: 1,
+          path: 'folder1',
+          fileDownloads: [
+            {
+              downloadUrl: 'http://file-url.com/file1',
+              fileName: 'file1',
+              fileType: 'itm',
+              applicationVersion: undefined,
+              image: 'http://file-url.com/image1',
+            },
+          ],
+        },
+      ];
+
+      const mockBlob = new Blob();
+      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(mockBlob);
+
+      const results = await service['getDownloads'](files);
+
+      expect(results.length).toBe(1);
+      expect(results[0].applicationVersion).toBeUndefined();
+      expect(results[0].path).toBe('folder1');
+    });
+
+    it('should prepend applicationVersion to path if not already present', async () => {
+      const files: DownloadFile[] = [
+        {
+          productId: 2,
+          path: 'subfolder',
+          fileDownloads: [
+            {
+              downloadUrl: 'http://file-url.com/file2',
+              fileName: 'file2',
+              fileType: 'rfa',
+              applicationVersion: 2024,
+              image: 'http://file-url.com/image2',
+            },
+          ],
+        },
+      ];
+
+      const mockBlob = new Blob();
+      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(mockBlob);
+
+      const results = await service['getDownloads'](files);
+
+      expect(results.length).toBe(1);
+      expect(results[0].applicationVersion).toBe(2024);
+      expect(results[0].path).toBe('.\\2024\\subfolder');
+    });
+
+    it('should not duplicate applicationVersion if already present in path', async () => {
+      const files: DownloadFile[] = [
+        {
+          productId: 3,
+          path: '.\\2024\\subfolder',
+          fileDownloads: [
+            {
+              downloadUrl: 'http://file-url.com/file3',
+              fileName: 'file3',
+              fileType: 'rfa',
+              applicationVersion: 2024,
+              image: 'http://file-url.com/image3',
+            },
+          ],
+        },
+      ];
+
+      const mockBlob = new Blob();
+      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(mockBlob);
+
+      const results = await service['getDownloads'](files);
+
+      expect(results.length).toBe(1);
+      expect(results[0].applicationVersion).toBe(2024);
+      expect(results[0].path).toBe('.\\2024\\subfolder');
+    });
+
+    it('should handle path that starts with a backslash', async () => {
+      const files: DownloadFile[] = [
+        {
+          productId: 4,
+          path: '.\\subfolder',
+          fileDownloads: [
+            {
+              downloadUrl: 'http://file-url.com/file4',
+              fileName: 'file4',
+              fileType: 'rfa',
+              applicationVersion: 2025,
+              image: 'http://file-url.com/image4',
+            },
+          ],
+        },
+      ];
+
+      const mockBlob = new Blob();
+      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(mockBlob);
+
+      const results = await service['getDownloads'](files);
+
+      expect(results.length).toBe(1);
+      expect(results[0].path).toBe('.\\2025\\subfolder');
+    });
+  });
 });

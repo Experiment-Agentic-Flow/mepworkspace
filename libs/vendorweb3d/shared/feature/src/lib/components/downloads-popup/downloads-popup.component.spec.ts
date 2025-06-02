@@ -22,7 +22,11 @@ import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastM
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
-import { DownloadService, Vendorweb3dDownloadFilesFacade, Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  DownloadService,
+  Vendorweb3dDownloadFilesFacade,
+  Vendorweb3dFittingIssuesFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
@@ -92,7 +96,7 @@ describe('DownloadsPopupComponent', () => {
 
     const fittingIssuesFacadeStub = {
       reportFittingIssueProductInfo: jest.fn(),
-    }
+    };
 
     storeStub = {
       select: jest.fn().mockReturnValue(of(true)),
@@ -180,6 +184,7 @@ describe('DownloadsPopupComponent', () => {
         id: '1itm',
         fileName: 'file1',
         fileType: 'itm',
+        applicationVersion: null,
         image: '',
         productId: 2,
         downloadedAt: '',
@@ -189,6 +194,7 @@ describe('DownloadsPopupComponent', () => {
         id: '2itm',
         fileName: 'file2',
         fileType: '',
+        applicationVersion: null,
         image: '',
         productId: 2,
         downloadedAt: '',
@@ -202,7 +208,7 @@ describe('DownloadsPopupComponent', () => {
       [component.historyFiles[0]],
       DownloadScreenType.DownloadPopup
     );
-    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 1, '700px', true);
+    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 1, '720px', true);
     expect(component.showToastNotification).toBe(true);
   });
 
@@ -236,8 +242,8 @@ describe('DownloadsPopupComponent', () => {
     it('should return true when downloadsPopupContentType is DownloadHistory and selectedFiles is not empty', () => {
       component.currentContentType = component.contentType.DownloadHistory;
       component.selectedFiles = [
-        { id: 'file1', fileName: 'File 1', fileType: '', image: '' },
-        { id: 'file2', fileName: 'File 2', fileType: '', image: '' },
+        { id: 'file1', fileName: 'File 1', fileType: '', applicationVersion: null, image: '' },
+        { id: 'file2', fileName: 'File 2', fileType: '', applicationVersion: null, image: '' },
       ];
 
       expect(component.showActions).toBe(true);
@@ -247,8 +253,8 @@ describe('DownloadsPopupComponent', () => {
       component.currentContentType = component.contentType.DownloadList;
       component.selectedFiles = [];
       component.downloadListFiles = [
-        { id: 'file1', fileName: 'File 1', fileType: '', image: '' },
-        { id: 'file2', fileName: 'File 2', fileType: '', image: '' },
+        { id: 'file1', fileName: 'File 1', fileType: '', applicationVersion: null, image: '' },
+        { id: 'file2', fileName: 'File 2', fileType: '', applicationVersion: null, image: '' },
       ];
 
       expect(component.showActions).toBe(true);
@@ -265,15 +271,15 @@ describe('DownloadsPopupComponent', () => {
 
   it('should add selected files to download list and show toast when selectedFiles is not empty', () => {
     const mockFiles = [
-      { id: 'file1', fileName: 'File 1', fileType: '', image: '' },
-      { id: 'file2', fileName: 'File 2', fileType: '', image: '' },
+      { id: 'file1', fileName: 'File 1', fileType: '', applicationVersion: null, image: '' },
+      { id: 'file2', fileName: 'File 2', fileType: '', applicationVersion: null, image: '' },
     ];
 
     component.selectedFiles = mockFiles;
 
     component.addSelectedFilesToDownloadList();
 
-    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 2, '700px', true);
+    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 2, '720px', true);
     expect(component.addedFiles).toEqual(mockFiles);
     expect(component.toastFilesCount).toBe(mockFiles.length);
     expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(mockFiles, DownloadScreenType.DownloadPopup);
@@ -362,7 +368,7 @@ describe('DownloadsPopupComponent', () => {
       expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
         ActionType.Download,
         downloadedIds.length,
-        '700px',
+        '720px',
         true
       );
       expect(component.toastConfig).toEqual({});
@@ -376,7 +382,7 @@ describe('DownloadsPopupComponent', () => {
         screenType: DownloadScreenType.DownloadPopup,
         filesIds: failedProductIds,
       });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '700px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '720px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
@@ -391,7 +397,7 @@ describe('DownloadsPopupComponent', () => {
     it('should handle browser not supported error', () => {
       component.ngOnInit();
       downloadFilesService.browserNotSupportError.next(DownloadScreenType.DownloadPopup);
-      expect(toastControlService.getBrowserNotSupportToastConfig).toHaveBeenCalledWith('700px');
+      expect(toastControlService.getBrowserNotSupportToastConfig).toHaveBeenCalledWith('720px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
@@ -422,6 +428,7 @@ describe('DownloadsPopupComponent', () => {
             id: '1',
             productId: 1,
             fileType: 'pdf',
+            applicationVersion: null,
             image: '',
             fileName: 'test',
             downloadedAt: '',
@@ -431,6 +438,7 @@ describe('DownloadsPopupComponent', () => {
             id: '1',
             productId: 2,
             fileType: 'txt',
+            applicationVersion: null,
             image: '',
             fileName: 'test',
             downloadedAt: '',
@@ -587,6 +595,7 @@ describe('DownloadsPopupComponent', () => {
           id: '1itm',
           fileName: 'file1',
           fileType: 'itm',
+          applicationVersion: null,
           image: '',
           productId: 2,
           downloadedAt: '',
@@ -596,6 +605,7 @@ describe('DownloadsPopupComponent', () => {
           id: '2itm',
           fileName: 'file2',
           fileType: 'itm',
+          applicationVersion: null,
           image: '',
           productId: 2,
           downloadedAt: '',
@@ -619,7 +629,7 @@ describe('DownloadsPopupComponent', () => {
       expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
         ActionType.ReportFittingIssue,
         null,
-        '700px',
+        '720px',
         true
       );
       expect(component.showToastNotification).toBe(true);

@@ -23,6 +23,7 @@ export interface FileDownloadResult {
   path: string;
   fileName: string;
   fileType: string;
+  applicationVersion: number | null;
   productId: number;
   imageBlob?: Blob;
 }
