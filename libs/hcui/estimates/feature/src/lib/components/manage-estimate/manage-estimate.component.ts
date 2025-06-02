@@ -108,26 +108,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isAlive = true;
     this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
    
-    this.estimateWbsReferenceTrees$ = this.applicationSettingsApi.region$.pipe(
-      takeWhile(() => this.isAlive),
-          switchMap((region) => {
-            return this.hcuiWbsApi.getRegionalWbsReferenceData(region);
-          })
-    );
-
-    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier and Region
-    this.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
+    this.applicationSettingsApi.region$
+    .pipe(
+      switchMap((region) => this.hcuiWbsApi.getRegionalWbsReferenceData(region)),      
+      take(1),
+      takeUntilDestroyed()
+    )
+    .subscribe((estimateWbsTrees) => {
       this.referenceWbsTreeListForRegion = estimateWbsTrees;
     });
-    // this.applicationSettingsApi.region$
-    // .pipe(
-    //   switchMap((region) => this.hcuiWbsApi.getRegionalWbsReferenceData(region)),      
-    //   take(1),
-    //   takeUntilDestroyed()
-    // )
-    // .subscribe((estimateWbsTrees) => {
-    //   this.referenceWbsTreeListForRegion = estimateWbsTrees;
-    // });
     
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
     this.estimateFacade.isActionResultSuccessfull$
