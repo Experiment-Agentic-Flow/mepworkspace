@@ -91,18 +91,18 @@ import { WbsType } from '../../data/WbsType';
 import { WbsItem } from '../../data/WbsItem';
 
 import { estWbsAlterTests } from './est-wbs-alt.spec';
-import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
-import { CostLibraryAssemblyServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryassembly.service.spec';
-import { CostLibrariesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
+import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
+import { CostLibraryAssemblyServiceStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
+import { CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
-import { FormulaEngineServiceStub } from 'libs/ecui/shared/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
+import { FormulaEngineServiceStub } from '@hcworkspace/ecui/shared/formula-engine/data-access-testing';
 import { FormulaServiceStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
-import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec';
+import { FormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
