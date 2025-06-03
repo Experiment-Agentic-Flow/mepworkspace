@@ -7,9 +7,9 @@ import { EMPTY, of, throwError } from 'rxjs';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
 import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('DrawingsRenameReviewGridComponent', () => {
   beforeEach(async () => {
@@ -763,43 +763,50 @@ describe('DrawingsRenameReviewGridComponent', () => {
     });
 
     describe('Save Drawing Name', () => {
-      it('should dispatch an event when new drawing name is saved', () => {
-        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
-        jest.spyOn(drawingsRenameReviewPopupFacade, 'drawingNameOverwritten');
-        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
-        const component = fixture.componentInstance;
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              cellValue: jest.fn().mockName('cellValue'),
+      ['', undefined, null, '12345'].forEach((numberTextCase) => {
+        it(`should dispatch an event and update both drawing name and number text (${numberTextCase}) when saved`, () => {
+          const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+          jest.spyOn(drawingsRenameReviewPopupFacade, 'drawingNameAndNumberOverwritten');
+          const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+          const component = fixture.componentInstance;
+          component.mepGrid = <any>{
+            dxGrid: {
+              instance: {
+                cellValue: jest.fn().mockName('cellValue'),
+              },
             },
-          },
-        };
+          };
+          fixture.detectChanges();
 
-        fixture.detectChanges();
+          const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+          const editCellEvent: any = {
+            rowIndex: 0,
+            data: {
+              id: 'id-1',
+              extractedDrawingName: 'extracted-drawing-name-1',
+              originalDrawingName: 'original-drawing-name-1',
+            },
+          };
+          mepGrid.gridOptions.onEditingStart(editCellEvent);
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const editCellEvent: any = {
-          rowIndex: 0,
-          data: {
-            id: 'id-1',
-            extractedDrawingName: 'extracted-drawing-name-1',
-            originalDrawingName: 'original-drawing-name-1',
-          },
-        };
-        mepGrid.gridOptions.onEditingStart(editCellEvent);
+          component.saveNewDrawingNameAndNumber(editCellEvent, 'newName', numberTextCase);
 
-        component.saveNewDrawingName(editCellEvent, 'newName');
-
-        expect(drawingsRenameReviewPopupFacade.drawingNameOverwritten).toHaveBeenCalledWith(
-          editCellEvent.data,
-          'newName'
-        );
-        expect(component.mepGrid.dxGrid.instance.cellValue).toHaveBeenCalledWith(
-          0,
-          'extractedDrawingName' as any,
-          'newName'
-        );
+          expect(drawingsRenameReviewPopupFacade.drawingNameAndNumberOverwritten).toHaveBeenCalledWith(
+            editCellEvent.data,
+            'newName',
+            numberTextCase
+          );
+          expect(component.mepGrid.dxGrid.instance.cellValue).toHaveBeenCalledWith(
+            0,
+            'extractedDrawingName' as any,
+            'newName'
+          );
+          expect(component.mepGrid.dxGrid.instance.cellValue).toHaveBeenCalledWith(
+            0,
+            'extractedNumberText' as any,
+            numberTextCase
+          );
+        });
       });
     });
   });

@@ -99,6 +99,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
     [KEY_BINDING_ACTION.setActiveLayer]: 'pressKeys',
     [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'pressKeys',
     [KEY_BINDING_ACTION.renameDrawing]: 'pressKeys',
+    [KEY_BINDING_ACTION.lineHighlighter]: 'pressKeys',
+    [KEY_BINDING_ACTION.freehandHighlighter]: 'pressKeys',
+    [KEY_BINDING_ACTION.note]: 'pressKeys',
   } as KeyboardShortcuts;
 
   describe('constructor', () => {
@@ -125,6 +128,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
           count: { key: '', triggerOption: '' },
           search: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -176,6 +182,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
           length: { key: 'L', triggerOption: 'PressKeys' },
           count: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -227,6 +236,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
           count: { key: '', triggerOption: '' },
           search: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -276,6 +288,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
           length: { key: 'L', triggerOption: 'PressKeys' },
           count: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -424,6 +439,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
           key: 'f2',
           triggerOption: KeyboardShortcutTriggerOption.press,
         },
+        [KEY_BINDING_ACTION.lineHighlighter]: { key: 'alt+h', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.freehandHighlighter]: { key: 'alt+f', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.note]: { key: 'alt+n', triggerOption: KeyboardShortcutTriggerOption.press },
       };
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -771,6 +789,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
           count: { key: '', triggerOption: '' },
           search: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },

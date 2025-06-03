@@ -1,6 +1,6 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { DRAFT, Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/utilities/region';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
@@ -14,7 +14,7 @@ describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
   let config: EstimatesConfig;
 
-  beforeEach(() => {    
+  beforeEach(() => {
     config = MockService(EstimatesConfig, {
       applicationId: 'testAppId',
       licenseFeatures: [],
@@ -331,7 +331,7 @@ describe('EstimateDataService', () => {
         currency: Currency.USD,
         mcaaLaborChosen: true,
         region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false,
@@ -370,7 +370,7 @@ describe('EstimateDataService', () => {
         currency: Currency.USD,
         mcaaLaborChosen: true,
         region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false,
@@ -476,5 +476,4 @@ describe('EstimateDataService', () => {
       expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);
     });
   });
-
 });

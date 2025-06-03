@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -11,12 +11,13 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -49,16 +50,16 @@ describe('EstimatesStateService', () => {
       get connectLicenseId$() {
         return EMPTY;
       },
-      selectProject() { },
-      loadCustomerProjects() { },
+      selectProject() {},
+      loadCustomerProjects() {},
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
       get customerForestId$() {
         return EMPTY;
       },
-      getRegionalWbsReferenceDataByTier() { },
-      getRegionalWbsReferenceData() { },
+      getRegionalWbsReferenceDataByTier() {},
+      getRegionalWbsReferenceData() {},
     };
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
@@ -103,7 +104,7 @@ describe('EstimatesStateService', () => {
       const treeName = 'WorkBreakdown';
       const wbsReferenceDataTree: WbsReferenceData[] = [
         {
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: region,
           tier: Tier.Base,
           color: 'red',
@@ -113,7 +114,7 @@ describe('EstimatesStateService', () => {
           treeName: treeName,
         },
         {
-          industry: DiscriminatorIndustry.Mechanical,
+          industry: Industry.Mechanical,
           region: region,
           tier: Tier.Pro,
           color: 'red',
@@ -123,9 +124,9 @@ describe('EstimatesStateService', () => {
           treeName: treeName,
         },
       ];
-      const spyOnGetRegionalWbsReferenceData = jest.spyOn(wbsFacade, 'getRegionalWbsReferenceData').mockReturnValue(
-        of(wbsReferenceDataTree)
-      );
+      const spyOnGetRegionalWbsReferenceData = jest
+        .spyOn(wbsFacade, 'getRegionalWbsReferenceData')
+        .mockReturnValue(of(wbsReferenceDataTree));
       const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
       const result = [];
       service.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
@@ -151,7 +152,7 @@ describe('EstimatesStateService', () => {
       name: 'project name',
     };
     const projectsFacade = TestBed.inject(ProjectsFacade);
-    jest.spyOn(projectsFacade, 'selectedProject$','get').mockReturnValue(of(projectResponse));
+    jest.spyOn(projectsFacade, 'selectedProject$', 'get').mockReturnValue(of(projectResponse));
 
     const stateService = TestBed.inject(EstimatesStateService);
 
@@ -164,7 +165,7 @@ describe('EstimatesStateService', () => {
   it('should set userId', () => {
     const userId: string = 'userId';
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    jest.spyOn(mepAuthenticateFacade, 'userId$','get').mockReturnValue(of(userId));
+    jest.spyOn(mepAuthenticateFacade, 'userId$', 'get').mockReturnValue(of(userId));
 
     const stateService = TestBed.inject(EstimatesStateService);
 
@@ -177,7 +178,7 @@ describe('EstimatesStateService', () => {
   it('should set trimbleConnectLicenseId', () => {
     const trimbleConnectLicenseId: string = 'trimbleConnectLicenseId1';
     const projectsFacade = TestBed.inject(ProjectsFacade);
-    jest.spyOn(projectsFacade, 'connectLicenseId$','get').mockReturnValue(of(trimbleConnectLicenseId));
+    jest.spyOn(projectsFacade, 'connectLicenseId$', 'get').mockReturnValue(of(trimbleConnectLicenseId));
 
     const stateService = TestBed.inject(EstimatesStateService);
 
@@ -200,7 +201,7 @@ describe('EstimatesStateService', () => {
   it('should set customerForest$ with the object returned from customerForestId$ selector', () => {
     const wbsFacade = TestBed.inject(WbsFacade);
     const expectedCustomerForest = 'customerForest1';
-    jest.spyOn(wbsFacade, 'customerForestId$','get').mockReturnValue(of(expectedCustomerForest));
+    jest.spyOn(wbsFacade, 'customerForestId$', 'get').mockReturnValue(of(expectedCustomerForest));
 
     const subject = TestBed.inject(EstimatesStateService);
     const result = [];

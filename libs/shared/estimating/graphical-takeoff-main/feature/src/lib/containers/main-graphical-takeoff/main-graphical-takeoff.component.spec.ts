@@ -1,7 +1,7 @@
 import { Directive, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { ManageAnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -1104,7 +1104,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const estimate: Estimate = {
         id: 'id',
         name: 'estimateName',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       } as Estimate;
       estimatesApi.selectedEstimate$ = of(estimate);
       estimatesApi.selectedEstimateId$ = of(estimate.id);
@@ -1126,7 +1126,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const estimate: Estimate = {
         id: 'id',
         name: 'estimateName',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       } as Estimate;
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimate$ = of(estimate);
