@@ -24,7 +24,8 @@ export class NameFormatterService {
         sheetNumber = extractedImageText.extractedTexts[1].trim();
       }
       return {
-        name: !!drawingName && !!sheetNumber ? `${sheetNumber} - ${drawingName}` : '',
+        name: !!drawingName ? drawingName : '',
+        sheetNumber: !!sheetNumber ? sheetNumber : '',
         imageUrl: extractedImageText.imageUrl,
       } as AutoRenameResult;
     });
