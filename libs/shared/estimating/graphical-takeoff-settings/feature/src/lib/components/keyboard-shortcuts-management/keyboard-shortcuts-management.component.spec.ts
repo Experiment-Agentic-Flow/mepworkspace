@@ -102,6 +102,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
     [KEY_BINDING_ACTION.lineHighlighter]: 'pressKeys',
     [KEY_BINDING_ACTION.freehandHighlighter]: 'pressKeys',
     [KEY_BINDING_ACTION.note]: 'pressKeys',
+    [KEY_BINDING_ACTION.rectangle]: 'pressKeys',
+    [KEY_BINDING_ACTION.circle]: 'pressKeys',
   } as KeyboardShortcuts;
 
   describe('constructor', () => {
@@ -131,6 +133,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
           note: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -185,6 +189,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
           note: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -239,6 +245,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
           note: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -291,6 +299,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
           note: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -442,6 +452,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.lineHighlighter]: { key: 'alt+h', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.freehandHighlighter]: { key: 'alt+f', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.note]: { key: 'alt+n', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.rectangle]: { key: 'alt+r', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.circle]: { key: 'alt+c', triggerOption: KeyboardShortcutTriggerOption.press },
       };
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -792,6 +804,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           lineHighlighter: { key: '', triggerOption: '' },
           freehandHighlighter: { key: '', triggerOption: '' },
           note: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
