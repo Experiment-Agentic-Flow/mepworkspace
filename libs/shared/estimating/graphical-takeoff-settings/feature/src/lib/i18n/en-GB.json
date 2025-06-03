@@ -71,6 +71,7 @@
     "rectangle": "Rectangle",
     "circle": "Circle",
     "note": "Note",
+    "arrow": "Arrow",
     "lineHighlighter": "Line Highlighter",
     "freehandHighlighter": "Freehand Highlighter",
     "search": "New Auto Count Search",
