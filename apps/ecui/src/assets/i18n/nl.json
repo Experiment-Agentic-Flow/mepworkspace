@@ -1376,8 +1376,10 @@
       "estimateItemDeletedSuccess": "nl - {{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "nl - {{value}} Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
-      "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated"
-    }
+      "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated",
+      "costLibraryItemsBatchUpdateFirstRequestPartialFailure": "nl - Failed to update {{failedCount}} cost library items out of {{totalCount}}",
+      "costLibraryItemsBatchUpdateSecondRequestFailure": "nl - Failed to completely update {{failedCount}} cost library items out of {{totalCount}}",
+      "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"    }
   },
 
   "fieldDisplayNames": {

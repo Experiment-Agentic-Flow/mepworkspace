@@ -4,7 +4,7 @@
     *dxTemplate="let cell of 'cellValidationTemplate'"
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
-    [title]="cell.data[cell.column.name]?.value ?? ''"
+    [title]="cell.data[cell.column.name]?.value ? cell.data[cell.column.name]?.value : ''"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
       'read-only-cell': cell.data[cell.column.name]?.hasAnnotation,
@@ -14,7 +14,8 @@
     <ng-container
       *ngIf="
         cell.data[cell.column.name]?.hasAnnotation ||
-          (cell.data[cell.column.name]?.isManuallyEdited && (cell.data.origin === '3D Model' || cell.data.origin === 'Varies'));
+          (cell.data[cell.column.name]?.isManuallyEdited &&
+            (cell.data.origin === '3D Model' || cell.data.origin === 'Varies'));
         else unlinkedQuantity
       "
     >
@@ -52,16 +53,14 @@
               | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
           }}
         </div>
-        <div
-          class="model-based-edited-quantity-cell"
-          *ngIf="cell.data[cell.column.name]?.isManuallyEdited"
-        >
+        <div class="model-based-edited-quantity-cell" *ngIf="cell.data[cell.column.name]?.isManuallyEdited">
           <div
             #restoreIconContainer
             id="restoreIconContainer"
             class="restore-icon-container"
             *ngIf="
-              cell.data[cell.column.name]?.isManuallyEdited && (cell.data.origin === '3D Model' || cell.data.origin === 'Varies')
+              cell.data[cell.column.name]?.isManuallyEdited &&
+              (cell.data.origin === '3D Model' || cell.data.origin === 'Varies')
             "
           >
             <button
@@ -99,10 +98,7 @@
               </span>
             </span>
             <dx-tooltip
-              *ngIf="
-                cell.data[cell.column.name]?.isManuallyEdited &&
-                !cell.data[cell.column.name]?.hasAnnotation
-              "
+              *ngIf="cell.data[cell.column.name]?.isManuallyEdited && !cell.data[cell.column.name]?.hasAnnotation"
               id="manualQuantityValueTooltip"
               [target]="'#editedQuantityValue-' + cell.data[cell.column.name]?.quantityTakeoffId"
               position="top"
