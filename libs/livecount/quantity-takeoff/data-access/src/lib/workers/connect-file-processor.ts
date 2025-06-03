@@ -27,33 +27,11 @@ export class ConnectFileProcessor {
       return [];
     }
 
-    // Early return if no grouping fields (but we have data)
-    if (groupBy.length === 0) {
-      return this.assignModelIdToItems(connectFileItems, modelId);
-    }
-
     // Group items by composite key
     const groups = this.groupItemsByCompositeKey(connectFileItems, groupBy, modelId);
 
     // Create result array with headers and children
     return this.createHeadersAndChildItems(groups, modelId);
-  }
-
-  /**
-   * Assigns model ID to items
-   * @param items Items to process
-   * @param modelId Model ID to assign
-   * @returns Items with model ID assigned if provided
-   */
-  private assignModelIdToItems(items: ConnectFileItem[], modelId: string): ConnectFileItem[] {
-    if (!modelId) {
-      return items;
-    }
-
-    return items.map((item) => ({
-      ...item,
-      jobModelId: modelId,
-    }));
   }
 
   /**
@@ -108,7 +86,7 @@ export class ConnectFileProcessor {
 
       // Create header record
       const headerRecord: ConnectFileItem = {
-        id: compositeKey,
+        id: modelId ? `${modelId}_${compositeKey}` : compositeKey,
         parentId: null,
         itemDescription: compositeKey,
         itemType: firstItem.itemType,
@@ -120,9 +98,11 @@ export class ConnectFileProcessor {
       };
 
       // Map child items with parent reference
+      const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
       const childItems = items.map((item, index) => ({
         ...item,
-        parentId: compositeKey,
+        id: modelId ? `${modelId}_${item.id}` : item.id,
+        parentId: parentId,
         itemDescription: `${compositeKey} (${index + 1})`,
       }));
 
