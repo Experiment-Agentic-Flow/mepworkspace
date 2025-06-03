@@ -26,6 +26,8 @@ export enum KEY_BINDING_ACTION {
   lineHighlighter = 'lineHighlighter',
   freehandHighlighter = 'freehandHighlighter',
   note = 'note',
+  rectangle = 'rectangle',
+  circle = 'circle',
 }
 
 export type KeyboardShortcuts = {

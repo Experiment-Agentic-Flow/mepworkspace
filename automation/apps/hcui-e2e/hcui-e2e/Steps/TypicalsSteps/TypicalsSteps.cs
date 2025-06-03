@@ -729,5 +729,36 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _finalPricingHelper.LaborCalculations(finalPricing[13]);
     }
 
+    [Given("the estimator selects length item with bends and opens create typical dialog in split window")]
+    public void WhenTheEstimatorSelectsLengthItemWithBendsAndOpensCreateTypicalDialogInSplitWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> { 0, 1, 2 };
+      _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index1);
+    }
+
+    [When("the estimator deletes the length item and bends from typical item grid and creates a typical")]
+    public void WhenTheEstimatorDeletesTheLengthItemAndBendsFromTypicalItemGridAndCreatesATypical()
+    {
+      _typicalsHelper.DeleteLengthItemsWithBendsFromCreateTypicalDialogAndCreateATypical(typicalsDataList[1], 1);
+    }
+
+    [Then("the deleted length item and bends should be displayed in audit trail grid")]
+    public void ThenTheDeletedLengthItemAndBendsShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[37], 1, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[38], 2, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[39], 3, typicalGraphical: true);
+    }
+
+    [Then("the typical should be created with zero values and displayed in audit trail grid")]
+    public void ThenTheTypicalShouldBeCreatedWithZeroValuesAndDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[40], 0, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
+    }
+
   }
 }
