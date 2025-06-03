@@ -20,11 +20,9 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class CircleAnnotationToolHandler extends CanvasToolHandler {
-  private mouseState: 'up' | 'down';
   private circle: FabricCircleAnnotation;
   private mouseStartCoord: { x: number; y: number };
   private checkedDetailScale = false;
-  private runStarted = false;
 
   constructor(
     private calculate: Calculate,
@@ -41,9 +39,7 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
   }
 
   onMouseDown(event): void {
-    if (!this.runStarted) {
-      this.mouseState = 'down';
-
+    if (!this.circle) {
       this.mouseStartCoord = this.canvas.getPointer(event.e);
       this.options.groupId = ObjectUtils.generateGuid();
 
@@ -66,11 +62,10 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
         this.checkedDetailScale = true;
       }
     }
-    this.runStarted = true;
   }
 
   onMouseMove(event): void {
-    if (this.mouseState === 'down') {
+    if (this.circle) {
       const coords = this.canvas.getPointer(event.e);
       const radius = Math.abs(this.mouseStartCoord.x - coords.x);
       this.calculate.setCircleDimensions(this.circle, radius);
@@ -83,14 +78,11 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
   }
 
   onMouseUp(event): void {
-    if (this.runStarted) {
-      this.mouseState = 'up';
-
+    if (this.circle) {
       const coords = this.canvas.getPointer(event.e);
       if (coords.x === this.mouseStartCoord.x && coords.y === this.mouseStartCoord.y) {
         this.canvas.remove(this.circle);
       } else {
-        this.runStarted = true;
         this.circle.setCoords();
         this.canvas.fire(Constants.EVENTS.newObjectAdded, this.circle);
         this.canvas.remove(ActiveCanvas.circleAreaText);
@@ -106,15 +98,19 @@ export class CircleAnnotationToolHandler extends CanvasToolHandler {
       groupId: this.options.groupId,
     };
 
+    this.circle?.canvas?.remove(this.circle);
     this.resetToolState();
+    this.canvas.requestRenderAll();
 
     return data;
   }
 
   protected resetToolState(): void {
+    ActiveCanvas.circleAreaText.canvas?.remove(ActiveCanvas.circleAreaText);
+    ActiveCanvas.circleLengthText.canvas?.remove(ActiveCanvas.circleLengthText);
+
     this.circle = null;
     this.checkedDetailScale = false;
-    this.runStarted = false;
 
     super.resetToolState();
   }
