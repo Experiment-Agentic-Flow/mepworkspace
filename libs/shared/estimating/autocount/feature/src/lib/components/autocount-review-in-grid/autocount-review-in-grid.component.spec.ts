@@ -13,6 +13,7 @@ import {
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { format } from 'date-fns';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -109,8 +110,10 @@ describe('AutoCountReviewInGridComponent', () => {
 
   describe('selectedSearchStartDate', () => {
     it('should have a correct start date', () => {
+      const testDate = '2024-04-17T00:00:00';
+
       autocountFacade.selectedSearch = signal({
-        startDate: '2024-04-17T00:00:00',
+        startDate: testDate,
         isAutomated: false,
       } as SearchResult);
 
@@ -119,7 +122,11 @@ describe('AutoCountReviewInGridComponent', () => {
 
       createComponent();
 
-      expect(component.selectedSearchStartDate()).toEqual('04/17/2024 03:00');
+      //Create the expected date in a timezone-independent way
+      const expectedDate = new Date(testDate + 'Z'); // Ensure UTC interpretation
+      const expectedFormat = format(expectedDate, 'MM/dd/yyyy HH:mm');
+
+      expect(component.selectedSearchStartDate()).toEqual(expectedFormat);
     });
 
     ['invalid', null, undefined].forEach((invalidDate) => {
