@@ -68,6 +68,8 @@
     "count": "Nombre",
     "length": "Longueur",
     "polygon": "Polygone",
+    "rectangle": "Rectangle",
+    "circle": "Cerclee",
     "note": "Note",
     "lineHighlighter": "Surligneur de ligne",
     "freehandHighlighter": "Surligneur à main levée",

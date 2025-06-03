@@ -1047,6 +1047,18 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.rectangle.dataTestId).toBe('canvasToolRectangle');
     });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        rectangle: { key: 'alt+r' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.rectangle.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.rectangle.key);
+      expect(config.rectangle.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.rectangle');
+    });
   });
 
   describe('circle', () => {
@@ -1164,6 +1176,18 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct dataTestId', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.circle.dataTestId).toBe('canvasToolCircle');
+    });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        circle: { key: 'alt+c' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.circle.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.circle.key);
+      expect(config.circle.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.circle');
     });
   });
 
