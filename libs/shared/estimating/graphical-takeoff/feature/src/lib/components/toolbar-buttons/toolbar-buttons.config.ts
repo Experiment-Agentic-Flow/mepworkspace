@@ -209,6 +209,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('rectangle.svg') }),
     dataTestId: 'canvasToolRectangle',
     dataProductId: 'rectangleToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.rectangle.key)),
+      description: this.translocoService.translate(this.translatePath('rectangle')),
+    },
   };
 
   readonly circle: ToolbarButtonData = {
@@ -225,6 +229,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('circle.svg') }),
     dataTestId: 'canvasToolCircle',
     dataProductId: 'circleToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.circle.key)),
+      description: this.translocoService.translate(this.translatePath('circle')),
+    },
   };
 
   readonly note: ToolbarButtonData = {
