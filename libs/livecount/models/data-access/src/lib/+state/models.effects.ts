@@ -56,9 +56,9 @@ export class ModelsEffects {
       concatMap((_action) => {
         const model = _action.model;
         return this.modelsService.addModelAndTakeoffItems(model).pipe(
-          map((response) => {
-            const isSuccess = response != null;
-            return ModelsActions.addModelSuccess({ isSuccess, model: response });
+          map((addModelResponse) => {
+            const isSuccess = addModelResponse != null;
+            return ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
           }),
           catchError((error) => {
             return of(ModelsActions.addModelError(error));
