@@ -68,9 +68,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private FinalPricingPage _finalPricingPage;
     private FinalPricingHelper _finalPricingHelper;
     private List<CloseoutLineItemData> finalPricing = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/FinalPricing.json"));
-    private Toast _toast;
 
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper,Toast toast)
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -97,7 +96,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _finalPricingHelper = finalPricingHelper;
       _finalPricingPage = finalPricingPage;
-      _toast = toast;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -744,18 +742,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When("the estimator deletes the length item and bends from typical item grid and creates a typical")]
     public void WhenTheEstimatorDeletesTheLengthItemAndBendsFromTypicalItemGridAndCreatesATypical()
     {
-      _typicalsPage.EnterTypicalName(typicalsDataList[1].TypicalName);
-      _typicalsPage.SelectWBSCategory("Area");
-      _typicalsPage.WaitForWbsGridToBeVisible();
-      _typicalsPage.EnterQuantityForWbsTag("Area 1", typicalsDataList[1].Quantity);
-      _typicalsHelper.DeleteItemFromTypicalItemsGrid(0, 1);
-      _typicalsPage.ClickCreateButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _toast.WaitForToastSuccessToBeVisible();
-      _toast.WaitForToastSuccessToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _typicalsHelper.DeleteLengthItemsWithBendsFromCreateTypicalDialogAndCreateATypical(typicalsDataList[1], 1);
     }
 
     [Then("the deleted length item and bends should be displayed in audit trail grid")]
