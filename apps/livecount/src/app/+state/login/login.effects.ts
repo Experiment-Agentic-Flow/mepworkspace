@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   applicationSettingsFailure,
@@ -29,11 +27,9 @@ import { ROUTE_PATHS } from './../../app.constants';
 @Injectable()
 export class LoginEffects {
   private environmentFeatures = environment.features;
-  private isStandaloneBrowserApp = toSignal(this.authenticateApi.hasIdToken$);
 
   constructor(
     private actions$: Actions,
-    private authenticateApi: AuthenticateApi,
     private customerFacade: CustomerFacade,
     private estimatesApi: EstimatesApi,
     private estimatesFacade: EstimatesFacade,
@@ -64,7 +60,7 @@ export class LoginEffects {
     () =>
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.navigateToJobs())
+        tap(() => this.navigateToHome())
       ),
     { dispatch: false }
   );
@@ -122,7 +118,7 @@ export class LoginEffects {
     () =>
       this.actions$.pipe(
         ofType(OrchestrationActions.navigateToHome),
-        tap(() => (this.isStandaloneBrowserApp() ? this.navigateToAllJobs() : this.navigateToJobs()))
+        tap(() => this.navigateToHome())
       ),
     { dispatch: false }
   );
@@ -139,7 +135,7 @@ export class LoginEffects {
   navigateFromEstimateSelectedToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.selectEstimateSuccess),
+        ofType(EstimateActions.loadAndSelectEstimateSuccess),
         withLatestFrom(
           this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_3dQuantityTakeoff)),
           this.projectsApi.deletedProjectsIds$,
@@ -155,7 +151,7 @@ export class LoginEffects {
   navigateFromEstimateSelectedToSubJobs$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.selectEstimateSuccess),
+        ofType(EstimateActions.loadAndSelectEstimateSuccess),
         withLatestFrom(this.estimatesFacade.selectedEstimate$.pipe(map((estimate) => estimate?.subJobs?.length))),
         filter(([selectEstimate, hasSubJobs]) => !!hasSubJobs && this.environmentFeatures.subJobs),
         tap(() => {
@@ -201,12 +197,14 @@ export class LoginEffects {
     this.router.navigate([routePath], { state: { waitForResolver: false } });
   }
 
-  private navigateToJobs() {
-    this.router.navigate([ROUTE_PATHS.JOBS]);
-  }
-
-  private navigateToAllJobs() {
-    this.router.navigate([ROUTE_PATHS.ALL_JOBS]);
+  private async navigateToHome() {
+    const pendingJobToSelect = this.livecountJobsFacade.pendingJobToSelect();
+    if (pendingJobToSelect) {
+      this.livecountJobsFacade.selectPendingJob();
+      this.router.navigate([ROUTE_PATHS.DRAWINGS]);
+    } else {
+      this.router.navigate([ROUTE_PATHS.ALL_JOBS]);
+    }
   }
 
   private navigateToRegion() {

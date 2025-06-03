@@ -286,9 +286,9 @@ describe('CanvasComponent', () => {
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.perimeterText).toBe('canvas.perimeter');
-      expect(options.areaText).toBe('canvas.area');
-      expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
+      expect(options.perimeterText).toBe('sharedGraphicalTakeoffFeature.canvas.perimeter');
+      expect(options.areaText).toBe('sharedGraphicalTakeoffFeature.canvas.area');
+      expect(options.stickyNoteText).toBe('sharedGraphicalTakeoffFeature.canvas.stickyNoteText');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('test-user-name');
     }));
@@ -308,9 +308,9 @@ describe('CanvasComponent', () => {
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.perimeterText).toBe('canvas.perimeter');
-      expect(options.areaText).toBe('canvas.area');
-      expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
+      expect(options.perimeterText).toBe('sharedGraphicalTakeoffFeature.canvas.perimeter');
+      expect(options.areaText).toBe('sharedGraphicalTakeoffFeature.canvas.area');
+      expect(options.stickyNoteText).toBe('sharedGraphicalTakeoffFeature.canvas.stickyNoteText');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('');
     }));

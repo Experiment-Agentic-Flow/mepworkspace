@@ -11,7 +11,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
   selector: 'change-associated-project',
   templateUrl: './change-associated-project.component.html',
   styleUrls: ['./change-associated-project.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ChangeAssociatedProjectComponent {
   selectedProject: ProjectResponse;
@@ -58,7 +58,7 @@ export class ChangeAssociatedProjectComponent {
 
   private editSelectedEstimate(projectId: string) {
     const estimateToEdit = { ...this.selectedEstimate, projectId };
-    this.estimatesFacade.editEstimate(estimateToEdit);
+    this.estimatesFacade.updateSelectedEstimate(estimateToEdit);
   }
 
   onClose() {
