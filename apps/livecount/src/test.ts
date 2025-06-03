@@ -1,11 +1,11 @@
+import { ISignalRHub } from '@hcworkspace/livecount/signalr/data-access';
 import '@hcworkspace/shared/testing/utilities/jest-extensions';
-import { ISignalRHub } from 'ngrx-signalr';
 import { EMPTY, of } from 'rxjs';
 
 jest.mock('jspdf', () => ({}));
 jest.mock('pdfjs-dist', () => ({}));
 jest.mock('svg2pdf.js', () => ({}));
-jest.mock('ngrx-signalr', () => ({
+jest.mock('@hcworkspace/livecount/signalr/data-access', () => ({
   createSignalRHub: jest.fn().mockImplementation((hub) => {
     return {
       ...hub,

@@ -68,6 +68,8 @@
     "count": "Anzahl",
     "length": "Länge",
     "polygon": "Polygon",
+    "rectangle": "[Rectangle]",
+    "circle": "[Circle]",
     "note": "[Note]",
     "lineHighlighter": "Line Highlighter",
     "freehandHighlighter": "Freehand Highlighter",

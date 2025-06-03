@@ -25,7 +25,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       get activeContext() {
         return signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
       },
-      selectedSearch$: EMPTY,
+      selectedSearch: signal(undefined),
       remainingSelectionCount$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
@@ -95,28 +95,32 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
 
   describe('init', () => {
     it('primary search - happy', () => {
-      createComponent();
-      autocountFacade.selectedSearch$ = of({ searchId: 'expectedSearchId' } as SearchResult);
+      autocountFacade.selectedSearch = signal({ searchId: 'expectedSearchId' } as SearchResult);
       autocountFacade.remainingSelectionCount$ = of(150);
+
+      createComponent();
+
       jest.spyOn(component.autoDrawComponent, 'init');
 
       component.init('searchId', undefined, 90);
 
       expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', undefined, 90);
-      expect(component.selectedSearch).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
+      expect(component.selectedSearch()).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
       expect(component.remainingSelectionCount).toEqual(150);
     });
 
     it('secondary search - happy', () => {
-      createComponent();
-      autocountFacade.selectedSearch$ = of({ searchId: 'expectedSearchId' } as SearchResult);
+      autocountFacade.selectedSearch = signal({ searchId: 'expectedSearchId' } as SearchResult);
       autocountFacade.remainingSelectionCount$ = of(150);
+
+      createComponent();
+
       jest.spyOn(component.autoDrawComponent, 'init');
 
       component.init('searchId', 'subSearchId', 90);
 
       expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', 'subSearchId', 90);
-      expect(component.selectedSearch).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
+      expect(component.selectedSearch()).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
       expect(component.remainingSelectionCount).toEqual(150);
     });
   });

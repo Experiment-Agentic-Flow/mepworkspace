@@ -275,6 +275,7 @@
       "@hcworkspace/livecount/quantity-takeoff/model": ["libs/livecount/quantity-takeoff/model/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/tokens": ["libs/livecount/quantity-takeoff/tokens.ts"],
       "@hcworkspace/livecount/quantity-takeoff/ui": ["libs/livecount/quantity-takeoff/ui/src/index.ts"],
+      "@hcworkspace/livecount/signalr/data-access": ["libs/livecount/signalr/data-access/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/quic/homepage/data-access": ["libs/vendorweb3d/homepage/data-access/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/data-access": [
