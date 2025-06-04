@@ -28,6 +28,7 @@ export enum KEY_BINDING_ACTION {
   note = 'note',
   rectangle = 'rectangle',
   circle = 'circle',
+  arrow = 'arrow',
 }
 
 export type KeyboardShortcuts = {

@@ -71,6 +71,7 @@
     "rectangle": "Rectangle",
     "circle": "Cerclee",
     "note": "Note",
+    "arrow": "Flèche",
     "lineHighlighter": "Surligneur de ligne",
     "freehandHighlighter": "Surligneur à main levée",
     "search": "Nouvelle recherche de comptage automatique",
