@@ -20,8 +20,8 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 import { Estimate, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FormatParse, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SnackbarService, TextInputLogic } from '@hcworkspace/ecui/ui-common';

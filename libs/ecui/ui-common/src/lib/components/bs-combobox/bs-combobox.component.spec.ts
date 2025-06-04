@@ -34,7 +34,7 @@ describe(BsComboBoxComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([`${component.id}Button`, `${component.id}Sel`, `${component.id}List`]);
+    expect(helper.mustHaveIds([`${component.id}Button`, `${component.id}Sel`, `${component.id}List`])).toEqual([]);
   });
 
   it('should work with items', () => {
