@@ -60,9 +60,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
 
     // Create the data processor worker for data processing tasks only
-    this.dataProcessorWorker = new Worker(new URL('../workers/data-processor.worker', import.meta.url), {
-      type: 'module',
-    });
+    this.dataProcessorWorker = new Worker(new URL('../workers/data-processor.worker', import.meta.url));
 
     // Listen for messages from the worker
     this.dataProcessorWorker.onmessage = ({ data }: MessageEvent<DataProcessorMessage>) => {
