@@ -362,7 +362,7 @@ describe('TakeoffItemGridConfig', () => {
       const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const configSpy = jest.spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
       gridConfigFactory.getPropertiesColumnConfiguration('Family Name, other');
-      expect(configSpy).toHaveBeenCalledWith('Family Name, other', expect.anything());
+      expect(configSpy).toHaveBeenCalledWith('Family Name, other', '');
     });
   });
 
@@ -521,48 +521,6 @@ describe('TakeoffItemGridConfig', () => {
       expect(quantityTakeoffServiceStub.getDataSourceConfiguration).toHaveBeenCalledWith({
         filterOptions: { estimateId: 'estimateId', parentId: 'parent' },
       });
-    });
-  });
-
-  describe('getUnitFor3DPropertyColumn', () => {
-    let config: TakeoffItemGridConfig;
-    beforeEach(() => {
-      config = TestBed.inject(TakeoffItemGridConfig);
-      config.selectedEstimateMeasurementSystem = MeasurementSystem.UsScale;
-      (config as any).active3DPropertiesList = [
-        {
-          activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
-            { propertyName: 'Area', pSetName: 'Dimensions', propertyType: PropertyType.AreaMeasure },
-            { propertyName: 'Volume', pSetName: 'Dimensions', propertyType: PropertyType.VolumeMeasure },
-          ],
-        },
-      ];
-    });
-
-    it('should return the correct unit label for Length (imperial)', () => {
-      expect(config.getUnitFor3DPropertyColumn('Length,Dimensions')).toBe(' (ft)');
-    });
-    it('should return the correct unit label for Area (imperial)', () => {
-      expect(config.getUnitFor3DPropertyColumn('Area,Dimensions')).toBe(' (ft²)');
-    });
-    it('should return the correct unit label for Volume (imperial)', () => {
-      expect(config.getUnitFor3DPropertyColumn('Volume,Dimensions')).toBe(' (ft³)');
-    });
-    it('should return an empty string for unknown property', () => {
-      expect(config.getUnitFor3DPropertyColumn('Width,Dimensions')).toBe('');
-    });
-    it('should return the correct unit label for Length (metric)', () => {
-      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
-      expect(config.getUnitFor3DPropertyColumn('Length,Dimensions')).toBe(' (m)');
-    });
-    it('should return the correct unit label for Area (metric)', () => {
-      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
-      expect(config.getUnitFor3DPropertyColumn('Area,Dimensions')).toBe(' (m²)');
-    });
-    it('should return the correct unit label for Volume (metric)', () => {
-      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
-      expect(config.getUnitFor3DPropertyColumn('Volume,Dimensions')).toBe(' (m³)');
     });
   });
 

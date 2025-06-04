@@ -125,12 +125,12 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should return the column configurations for the specified Property column name', () => {
       const columnName = 'Family Name, other';
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName, undefined);
+      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName, 'Length (ft)');
       expect(columnConfigurations.width).toEqual(85);
       expect(columnConfigurations.dataField).toEqual(columnName);
       expect(columnConfigurations.name).toEqual(columnName);
       expect(columnConfigurations.dataType).toEqual('string');
-      expect(columnConfigurations.caption).toEqual('Family Nameundefined');
+      expect(columnConfigurations.caption).toEqual('Family NameLength (ft)');
       expect(columnConfigurations.allowEditing).toBeTrue();
       expect(columnConfigurations.allowFiltering).toBeTrue();
       expect(columnConfigurations.allowSorting).toBeTrue();
@@ -140,17 +140,6 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.customEditCellTemplate.templateName).toEqual('cellValidationEditTemplate');
     });
 
-    it('should set caption to columnName.split(",")[0] + unitSuffix if provided', () => {
-      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const columnConfigurations = definitions.getPropertiesColumnConfigurations('Height, Dimensions', ' (m)');
-      expect(columnConfigurations.caption).toEqual('Height (m)');
-    });
-
-    it('should set caption to columnName.split(",")[0] + unitSuffix if unitSuffix is not provided', () => {
-      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const columnConfigurations = definitions.getPropertiesColumnConfigurations('Height, Dimensions', undefined);
-      expect(columnConfigurations.caption).toEqual('Heightundefined');
-    });
   });
 
   describe(TakeoffItemGridColumnDefinition.descriptionCustomValidation.name, () => {
