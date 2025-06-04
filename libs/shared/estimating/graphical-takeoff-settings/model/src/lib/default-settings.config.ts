@@ -37,6 +37,14 @@ export const defaultData: GraphicalTakeoffSettings = {
 export const defaultKeyboardShortcuts = {
   [KEY_BINDING_ACTION.pan]: { key: 'p', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.select]: { key: 's', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.rectangularWorkspace]: {
+    key: 'alt+shift+w',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.polygonWorkspace]: {
+    key: 'alt+shift+p',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
   [KEY_BINDING_ACTION.count]: { key: 'c', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.polygon]: { key: 'a', triggerOption: KeyboardShortcutTriggerOption.press },
