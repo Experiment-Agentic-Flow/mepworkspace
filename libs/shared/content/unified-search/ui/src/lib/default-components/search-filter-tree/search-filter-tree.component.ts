@@ -122,6 +122,8 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
         this.selectedRowKeys = [lastSelectedNodeKey];
         this.expandedNodeKeys.pop();
       }
+    } else{
+      this.selectedRowKeys = [];
     }
   }
 

@@ -71,14 +71,14 @@ describe(BsConfirmModalComponent.name, () => {
     expect(component.okDisabled).toBeTruthy();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([
+    expect(helper.mustHaveIds([
       component.id,
       `title-${component.id}`,
       `paragraphs-${component.id}`,
       `label-${component.id}`,
       `name-text-${component.id}`,
       `buttons-${component.id}`
-    ]);
+    ])).toEqual([]);
   });
 
   it('should work with confirmText', () => {

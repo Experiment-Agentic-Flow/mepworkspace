@@ -84,6 +84,8 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.VerifyGreenToastMessage("Successfully duplicated items");
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
     }
 
     [When(@"the estimator selects a single row to duplicate and edits the Drawing")]
@@ -96,6 +98,8 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.VerifyGreenToastMessage("Successfully duplicated items");
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
     }
   }
 }

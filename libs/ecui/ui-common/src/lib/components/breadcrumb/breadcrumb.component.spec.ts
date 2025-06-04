@@ -34,7 +34,7 @@ describe(BreadcrumbComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"]);
+    expect(helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"])).toEqual([]);
 
     let elem = helper.getById("bcrumb0");
     expect(elem.textContent).toBe(" Changed ");
