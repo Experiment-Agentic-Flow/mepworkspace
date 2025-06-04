@@ -573,6 +573,40 @@ export class CloseoutEffects {
   );
   //END FINAL PRICING
 
+  //QUOTES
+  loadQuotes$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.loadQuotes),
+      switchMap((action) => {
+        return this.closeoutService.getQuotes(action.estimateId).pipe(
+          map((quotes) => {
+            return CloseoutActions.loadQuotesSuccess({ quotes: quotes });
+          }),
+          catchError(() => {
+            return of(CloseoutActions.loadQuotesFailure({ estimateId: action.estimateId }));
+          })
+        );
+      })
+    )
+  );
+
+  quoteCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.quoteCreated),
+      switchMap((action) =>
+        this.closeoutService.createQuote(action.quote).pipe(
+          map((quote) => {
+            return CloseoutActions.quoteCreatedSuccess({ quote: quote });
+          }),
+          catchError(() => {
+            return of(CloseoutActions.quoteCreatedFailure({ quote: action.quote }));
+          })
+        )
+      )
+    )
+  );
+  //END OF QUOTES
+
   //BEGIN BREAKDOWN FACTORING
   loadBreakdownFactoring$ = createEffect(() =>
     this.actions$.pipe(

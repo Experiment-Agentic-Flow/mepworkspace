@@ -69,6 +69,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
 
   tax = createColumnOptions({
     dataField: 'tax',
+    dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.tax'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
@@ -85,6 +86,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
 
   overhead = createColumnOptions({
     dataField: 'overhead',
+    dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.overhead'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
@@ -101,6 +103,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
 
   markup = createColumnOptions({
     dataField: 'markup',
+    dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.markup'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
