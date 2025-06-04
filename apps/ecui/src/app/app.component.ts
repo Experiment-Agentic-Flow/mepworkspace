@@ -47,11 +47,10 @@ class FeatureMenuItem {
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss', './app.component.css'],
-  standalone: false
+  styleUrls: ['./app.component.scss'],
+  standalone: false,
 })
 export class AppComponent implements OnInit {
-  hideMenu = false;
   showVerticalMenu = false;
   showRightNavMenu = true;
   menuData = null;
@@ -64,15 +63,15 @@ export class AppComponent implements OnInit {
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
-  labEqDatabaseURL: string;
-  labEqRateTableURL: string;
-  estimateOpenedURL: string;
-  estimateURL: string;
-  projectURL: string;
-  drawingsURL: string;
-  graphicalTakeoffURL: string;
-  settingsURL: string;
-  eulaURL: string;
+  eulaURL = '/eula/download';
+  labEqDatabaseURL = '/labor/tables';
+  labEqRateTableURL = '/labor/ratetable';
+  estimateOpenedURL = '/estimates/';
+  estimateURL = '/estimates';
+  projectURL = '/projects';
+  drawingsURL = '/drawings';
+  graphicalTakeoffURL = '/graphical-takeoff';
+  settingsURL = '/settings';
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -88,6 +87,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
+  companyName: string;
   closeTabs: string = 'closeTabs';
   private unsubscribe = new Subject<void>();
 
@@ -157,15 +157,6 @@ export class AppComponent implements OnInit {
     private estimatesFacade: EstimatesFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.labEqDatabaseURL = '/labor/tables';
-    this.labEqRateTableURL = '/labor/ratetable';
-    this.estimateOpenedURL = '/estimates/';
-    this.estimateURL = '/estimates';
-    this.projectURL = '/projects';
-    this.drawingsURL = '/drawings';
-    this.graphicalTakeoffURL = '/graphical-takeoff';
-    this.settingsURL = '/settings';
-    this.eulaURL = '/eula';
     let drawingsMenu;
 
     this.estimatesFacade.allEstimates$
@@ -178,6 +169,8 @@ export class AppComponent implements OnInit {
       });
 
     this.loadMenuItems();
+
+    this.customerFacade.customer$.subscribe((customer) => (this.companyName = customer?.accountName));
 
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
@@ -218,7 +211,9 @@ export class AppComponent implements OnInit {
       drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.featureNameTwine2DTO);
       if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
         if (!this.featureMenuItems.includes(drawingsMenu)) {
-          let estimateMenuIndex = this.featureMenuItems.findIndex((f) => f.featureName === this.featureNameTwineEstimate);
+          let estimateMenuIndex = this.featureMenuItems.findIndex(
+            (f) => f.featureName === this.featureNameTwineEstimate
+          );
           if (estimateMenuIndex > -1) {
             this.featureMenuItems.splice(estimateMenuIndex + 1, 0, drawingsMenu);
           }
@@ -227,8 +222,7 @@ export class AppComponent implements OnInit {
         this.featureMenuItems.remove(drawingsMenu);
       }
 
-      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) 
-        this.setTitleBarItem(undefined);
+      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
     });
 
     router.events.subscribe((event) => {
@@ -309,15 +303,18 @@ export class AppComponent implements OnInit {
         this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
           if (flagsLoaded && data != null) {
             localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
-
             if (data.Twine_Estimate && data.Twine_CostLib) {
               if (this.location.path().match(this.projectURL)) {
-                const projectMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineProject); 
+                const projectMenuItem = this.featureMenuItems.find(
+                  (menuItem) => menuItem.featureName === this.featureNameTwineProject
+                );
                 if (projectMenuItem) {
                   projectMenuItem.selected = true;
                 }
               } else {
-                const estimateMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineEstimate); 
+                const estimateMenuItem = this.featureMenuItems.find(
+                  (menuItem) => menuItem.featureName === this.featureNameTwineEstimate
+                );
                 if (estimateMenuItem) {
                   estimateMenuItem.selected = true;
                 }
@@ -331,20 +328,18 @@ export class AppComponent implements OnInit {
             ) {
               this.router.navigate([ROUTE_PATHS.LIBRARIES]);
               this.featureMenuItems.find((menuItem) => {
-                if (menuItem.featureName === this.featureNameTwineCostLib) 
-                  menuItem.selected = true;
+                if (menuItem.featureName === this.featureNameTwineCostLib) menuItem.selected = true;
               });
             } else if (
               !data.Twine_CostLib &&
               data.Twine_Estimate &&
-            (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
-              this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
-              this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
+                this.router.url === '/')
             ) {
               this.router.navigate([ROUTE_PATHS.ESTIMATES]);
               this.featureMenuItems.find((menuItem) => {
-                if (menuItem.featureName === this.featureNameTwineEstimate) 
-                  menuItem.selected = true;
+                if (menuItem.featureName === this.featureNameTwineEstimate) menuItem.selected = true;
               });
             } else if (!data.Twine_Estimate && !data.Twine_CostLib) {
               this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
@@ -353,10 +348,7 @@ export class AppComponent implements OnInit {
 
           const selectedMenuItem = this.featureMenuItems.firstOrDefault((mi) => mi.selected === true);
           if (selectedMenuItem) {
-            localStorage.setItem(
-              'selectedFeature',
-              selectedMenuItem.link
-            );
+            localStorage.setItem('selectedFeature', selectedMenuItem.link);
           }
         });
       });
@@ -442,6 +434,16 @@ export class AppComponent implements OnInit {
   private showAlert(key: string) {
     let message = this.translation.translate(key);
     alert(message);
+  }
+
+  get isSharedPage(): boolean {
+    const currentPath = this.location.path();
+    return (
+      currentPath.indexOf(this.drawingsURL) > -1 ||
+      currentPath.indexOf(this.graphicalTakeoffURL) > -1 ||
+      currentPath.indexOf(this.settingsURL) > -1 ||
+      currentPath.indexOf(this.eulaURL) > -1
+    );
   }
 
   isTakeoffPage(): boolean {
@@ -643,8 +645,8 @@ export class AppComponent implements OnInit {
   }
 
   translateMenuItems() {
-    this.featureMenuItems.forEach((mi) => mi.text = this.translation.translate(mi.translocoKey));
-    this.graphicalTakeoffMenuItems.forEach((mi) => mi.text = this.translation.translate(mi.translocoKey));
+    this.featureMenuItems.forEach((mi) => (mi.text = this.translation.translate(mi.translocoKey)));
+    this.graphicalTakeoffMenuItems.forEach((mi) => (mi.text = this.translation.translate(mi.translocoKey)));
   }
 
   clickMenu(menuId: string, menuLink: string) {
