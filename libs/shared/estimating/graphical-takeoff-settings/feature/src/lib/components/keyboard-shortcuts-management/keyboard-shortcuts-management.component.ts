@@ -32,6 +32,7 @@ export class KeyboardShortcutsManagementComponent {
       rectangle: { key: '', triggerOption: '' },
       circle: { key: '', triggerOption: '' },
       note: { key: '', triggerOption: '' },
+      arrow: { key: '', triggerOption: '' },
       lineHighlighter: { key: '', triggerOption: '' },
       freehandHighlighter: { key: '', triggerOption: '' },
     },
@@ -271,6 +272,7 @@ export class KeyboardShortcutsManagementComponent {
       rectangle: { key: '' },
       circle: { key: '' },
       note: { key: '' },
+      arrow: { key: '' },
       lineHighlighter: { key: '' },
       freehandHighlighter: { key: '' },
     };

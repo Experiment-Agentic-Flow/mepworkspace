@@ -269,6 +269,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('arrow.svg') }),
     dataTestId: 'canvasToolArrow',
     dataProductId: 'arrowToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.arrow.key)),
+      description: this.translocoService.translate(this.translatePath('arrow')),
+    },
   };
 
   readonly lineHighlighter: ToolbarButtonData = {
