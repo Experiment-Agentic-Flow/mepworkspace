@@ -183,7 +183,7 @@ export class TakeoffItemGridConfig {
     if (!unitType) {
       return '';
     }
-    const unitSymbol = UnitDefinitions[unitType]?.[this.selectedEstimateMeasurementSystem] || '';
+    const unitSymbol = UnitDefinitions[unitType]?.[this.selectedEstimateMeasurementSystem];
     return unitSymbol ? ` (${unitSymbol})` : '';
   }
   private findPropertyInfoByColumnName(columnName: string): any {
