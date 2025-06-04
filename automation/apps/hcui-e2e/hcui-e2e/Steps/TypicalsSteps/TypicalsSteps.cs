@@ -774,8 +774,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
     }
 
-    [Then("edited typical details should be displayed in audit trail for cout items grid after editing typical in split window")]
-    public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailForCoutItemsGridAfterEditingTypicalInSplitWindow()
+    [Then("edited typical details should be displayed in audit trail for count items grid after editing typical in split window")]
+    public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailForCountItemsGridAfterEditingTypicalInSplitWindow()
     {
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[41], 0, typicalGraphical: true);
       _projectHelper.DeleteAllProjects();
