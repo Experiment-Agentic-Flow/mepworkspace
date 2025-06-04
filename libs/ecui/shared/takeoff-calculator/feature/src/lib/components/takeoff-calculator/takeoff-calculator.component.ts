@@ -12,6 +12,7 @@ import {
   OnInit,
   signal,
   HostListener,
+  AfterViewInit,
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
@@ -53,7 +54,7 @@ export enum TakeoffCalculatorStatus {
   styleUrls: ["./takeoff-calculator.component.scss"],
   standalone: false
 })
-export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
+export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit, AfterViewInit {
   readonly linkedValueDifferentErrorCode = "linkedValueDifferent";
   showInputConsoleMessages = true;
   variablesList: TakeoffVariable[] = [];
@@ -79,6 +80,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input() showAddSubButtons: boolean = true;
   @Input() showPassControls = true;
   @Input() heightWithoutVariables = 500;
+  @Input() titleHeight = 0;
 
   public showTakeoff2DButton = false;
 
@@ -107,7 +109,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   @HostListener('window:resize', ['$event'])
   onResize(event: Event) {
-    this.heightOfVariablesList.set(this.calcHeightOfVariablesList() + "px");
+    this.heightOfVariablesList.set(this.calcHeightOfVariablesList());
   }
 
   setFormula(formula: Formula) {
@@ -135,15 +137,40 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.setVariablesList(this.takeoffCalculatorState.variablesList);
   }
 
-  calcHeightOfVariablesList() {
-    const containerdiv = document.getElementById("takeoff-calculator-container-div");
-
-    if (containerdiv) {
-      const containerHeight = containerdiv.offsetHeight;
-      return Math.max(100, containerHeight - this.heightWithoutVariables);
+  get containerHeight() {
+    if (!this.heightWithoutVariables) {
+      return "auto";
     }
 
-    return 300; // default height if container is not found
+    const containerdiv = document.getElementById("takeoff-calculator-container-div");
+    let height = "800px"; // default height
+
+    if (containerdiv) {
+      if (containerdiv.offsetHeight) {
+        height = containerdiv.offsetHeight - this.titleHeight + "px"; // 60 is the height of the header
+      }
+    }
+
+    return height;
+  }
+
+  calcHeightOfVariablesList() {
+    if (!this.heightWithoutVariables) {
+      return "auto";
+    }
+
+    //const containerdiv = document.getElementById("takeoff-calculator-container-div");
+    let containerdiv = this.elementRef.nativeElement.parentElement;
+    while (containerdiv && containerdiv.id !== "takeoff-calculator-container-div") {
+      containerdiv = containerdiv.parentElement;
+    }
+
+    if (containerdiv && containerdiv.id === "takeoff-calculator-container-div") {
+      const containerHeight = containerdiv.offsetHeight - this.titleHeight;
+      return Math.max(100, containerHeight - this.heightWithoutVariables) + "px";
+    }
+
+    return "300px"; // default height if container is not found
   }
 
   setVariablesList(variables: Variable[]) {
@@ -386,6 +413,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     public snackbarService: SnackbarService,
     public stateService: StateService,
     public readonly unitRepository: UnitRepository,
+    private elementRef: ElementRef
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
@@ -536,8 +564,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     
     if (this.takeoffCalculatorState.status === TakeoffCalculatorStatus.Loading)
       this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+  }
 
-    this.heightOfVariablesList.set(this.calcHeightOfVariablesList() + "px");
+  ngAfterViewInit() {
+    this.heightOfVariablesList.set(this.calcHeightOfVariablesList());
   }
 
   ngOnChanges(changes: SimpleChanges) {
