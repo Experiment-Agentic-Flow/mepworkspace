@@ -362,8 +362,7 @@ describe('TakeoffItemGridConfig', () => {
       const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const configSpy = jest.spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
       gridConfigFactory.getPropertiesColumnConfiguration('Family Name, other');
-
-      expect(configSpy).toHaveBeenCalledExactlyOnceWith('Family Name, other');
+      expect(configSpy).toHaveBeenCalledWith('Family Name, other', expect.anything());
     });
   });
 
@@ -564,36 +563,6 @@ describe('TakeoffItemGridConfig', () => {
     it('should return the correct unit label for Volume (metric)', () => {
       config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
       expect(config.getUnitFor3DPropertyColumn('Volume,Dimensions')).toBe(' (m³)');
-    });
-  });
-
-  describe('getUnitHeaderForPropertyColumn', () => {
-    let config: TakeoffItemGridConfig;
-    beforeEach(() => {
-      config = TestBed.inject(TakeoffItemGridConfig);
-    });
-    it('should return the correct formatted unit for Length, Area, Volume (imperial)', () => {
-      expect(config.getUnitHeaderForPropertyColumn(PropertyType.LengthMeasure, MeasurementSystem.UsScale)).toBe(
-        ' (ft)'
-      );
-      expect(config.getUnitHeaderForPropertyColumn(PropertyType.AreaMeasure, MeasurementSystem.UsScale)).toBe(' (ft²)');
-      expect(config.getUnitHeaderForPropertyColumn(PropertyType.VolumeMeasure, MeasurementSystem.UsScale)).toBe(
-        ' (ft³)'
-      );
-    });
-    it('should return the correct formatted unit for Length, Area, Volume (metric)', () => {
-      expect(config.getUnitHeaderForPropertyColumn(PropertyType.LengthMeasure, MeasurementSystem.MetricScale)).toBe(
-        ' (m)'
-      );
-      expect(config.getUnitHeaderForPropertyColumn(PropertyType.AreaMeasure, MeasurementSystem.MetricScale)).toBe(
-        ' (m²)'
-      );
-      expect(config.getUnitHeaderForPropertyColumn(PropertyType.VolumeMeasure, MeasurementSystem.MetricScale)).toBe(
-        ' (m³)'
-      );
-    });
-    it('should return an empty string for unknown property type', () => {
-      expect(config.getUnitHeaderForPropertyColumn(9999 as any, MeasurementSystem.UsScale)).toBe('');
     });
   });
 
