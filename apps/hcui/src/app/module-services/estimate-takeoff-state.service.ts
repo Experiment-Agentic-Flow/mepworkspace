@@ -1,11 +1,6 @@
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable, OnDestroy } from '@angular/core';
-import {
-  Catalog,
-  CompanySettings,
-  ContentProvider,
-  DiscriminatorIndustry,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -19,17 +14,18 @@ import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Observable, combineLatest, of } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 
 @Injectable({ providedIn: 'root' })
@@ -46,7 +42,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimateId$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
-  estimateIndustry$: Observable<DiscriminatorIndustry>;
+  estimateIndustry$: Observable<Industry>;
   isItemAdded$: Observable<boolean>;
   wbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;

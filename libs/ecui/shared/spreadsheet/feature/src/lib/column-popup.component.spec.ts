@@ -7,7 +7,7 @@ import { FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
 import { AlignText, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { HttpClientModule } from '@angular/common/http';
 import { UiCommonModule, ViewColumnInfo, ViewInfoKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 
 describe(ColumnPopupComponent.name, () => {
   let component: ColumnPopupComponent;
@@ -55,7 +55,7 @@ describe(ColumnPopupComponent.name, () => {
     component.init(ColumnInfoOperations.EditColumnLabel, columns[0], 0);
     fixture.detectChanges();
 
-    helper.cantHaveIds([`${component.id}-paras`]);
+    expect(helper.cantHaveIds([`${component.id}-paras`])).toEqual([]);
     expect(component.okDisabled).toBeFalsy();
     expect(component.name.errorCode).toBe('');
   });

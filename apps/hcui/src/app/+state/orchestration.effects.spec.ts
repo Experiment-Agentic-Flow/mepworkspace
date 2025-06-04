@@ -114,11 +114,11 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should redirect to drawings when the selectEstimateSuccess action is dispatched', () => {
+  it('should redirect to drawings when the loadAndSelectEstimateSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     jest.spyOn(router, 'navigate');
 
-    actions$ = hot('--a', { a: EstimateActions.selectEstimateSuccess({ estimate: <Estimate>{ id: 'id' } }) });
+    actions$ = hot('--a', { a: EstimateActions.loadAndSelectEstimateSuccess({ estimate: <Estimate>{ id: 'id' } }) });
     const subject = TestBed.inject(OrchestrationEffects);
 
     subject.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
@@ -196,9 +196,9 @@ describe('Orchestration effects', () => {
   describe('selectOrCreateEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-          actions on ${EstimateActions.selectEstimateSuccess}`, () => {
+          actions on ${EstimateActions.loadAndSelectEstimateSuccess}`, () => {
       actions$ = hot('a', {
-        a: EstimateActions.selectEstimateSuccess({
+        a: EstimateActions.loadAndSelectEstimateSuccess({
           estimate: <Estimate>{ id: 'some-id' },
         }),
       });

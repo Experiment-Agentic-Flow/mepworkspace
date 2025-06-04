@@ -7,7 +7,18 @@
   <div class="auto-rename-wrapper" *transloco="let t; read: 'sharedAutoRenameFeature.drawingsRenameReview'">
     <form [formGroup]="renameDrawingForm" class="rename-drawing-form">
       <div>
-        <div>
+        <div class="input-fields-container">
+          <input
+            #numberText
+            id="numberText"
+            type="text"
+            class="theme-input input-with-clear"
+            [ngModel]="
+              cell.data.extractedNumberText === '' ? cell.data.originalNumberText : cell.data.extractedNumberText
+            "
+            [class.invalid]="renameDrawingForm.get('numberText').errors"
+            formControlName="numberText"
+          />
           <input
             #drawingName
             id="drawingName"

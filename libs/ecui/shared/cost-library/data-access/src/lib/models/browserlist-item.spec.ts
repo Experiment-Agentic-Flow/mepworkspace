@@ -70,4 +70,47 @@ describe('BrowserListItem', () => {
     expect(bli.isAssembly).toBe(false);
     expect(bli.isWbsItemHeader).toBe(true);
   });
+
+  it('should get and set', () => {
+    const itemDto = new ItemDto();
+    const assemblyDto = new AssemblyDto();
+    const bliItem = BrowserListItem.createFromItemDto(itemDto, "");
+    const bliAssembly = BrowserListItem.createFromAssemblyDto(assemblyDto, "");
+
+    bliItem.description = "description 1";
+    expect(bliItem.description).toBe("description 1");
+
+    bliItem.id = "id 1";
+    expect(bliItem.id).toBe("id 1");
+
+    bliItem.id = undefined;
+    expect(bliItem.id).toBe("");
+
+    bliItem.code = "code 1";
+    expect(bliItem.code).toBe("code 1");
+    expect(itemDto.code).toBe("code 1");
+
+    bliAssembly.code = "code 1";
+    expect(bliAssembly.code).toBe("code 1");
+    expect(assemblyDto.code).toBe("code 1");
+
+    expect(bliItem.keyFieldDisplayValue).toBe("code 1");
+
+    bliItem.workBreakDownIds = { test: "id 1"};
+    expect(bliItem.workBreakDownIds).toEqual({ test: "id 1"});
+    expect(itemDto.workBreakDownIds).toEqual({ test: "id 1"});
+
+    bliAssembly.workBreakDownIds = { test: "id 1"};
+    expect(bliAssembly.workBreakDownIds).toEqual({ test: "id 1"});
+    expect(assemblyDto.workBreakDownIds).toEqual({ test: "id 1"});
+
+    const costDto = new CostDto();
+    bliItem.costItemsByCode = { test: costDto};
+    expect(bliItem.costItemsByCode).toEqual({ test: costDto});
+    expect(itemDto.costs).toEqual({ test: costDto});
+
+    bliAssembly.costItemsByCode = { test: costDto};
+    expect(bliAssembly.costItemsByCode).toEqual({});
+
+  });
 });

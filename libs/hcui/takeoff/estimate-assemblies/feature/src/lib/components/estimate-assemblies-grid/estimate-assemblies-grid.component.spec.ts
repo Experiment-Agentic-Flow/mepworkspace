@@ -580,8 +580,7 @@ describe('EstimateAssembliesGridComponent', () => {
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
       fixture.detectChanges();
-      expect(noDataDiv.innerHTML).toContain('noEstimateAssembliesInfoTitle');
-      expect(noDataDiv.innerHTML).toContain('noEstimateAssembliesInfo');
+      expect(noDataDiv.innerHTML).toContain('<mep-no-data-placeholder');
     });
 
     it('should not show the no data text when the grid has items', () => {

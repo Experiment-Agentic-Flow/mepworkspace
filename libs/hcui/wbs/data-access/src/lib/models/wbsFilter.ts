@@ -1,8 +1,9 @@
-import { DiscriminatorIndustry, Region } from "@hcworkspace/data-models/estimate-models";
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 export interface WbsFilter {
-  industry: DiscriminatorIndustry,
-  region: Region,
-  customerForestId: string,
-  estimateId: string
+  industry: Industry;
+  region: Region;
+  customerForestId: string;
+  estimateId: string;
 }
