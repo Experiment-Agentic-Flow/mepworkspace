@@ -6,7 +6,8 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
 import { LabEqDbsEffects } from './labeqdb.effects';
-import { LabEqDbsFacade, LabEqDbsFacadeStub } from './labeqdb.facade';
+import { LabEqDbsFacade } from './labeqdb.facade';
+import { LabEqDbsFacadeStub } from './labeqdb.facade.stub';
 
 import {
   RestoreLabEqDb,
