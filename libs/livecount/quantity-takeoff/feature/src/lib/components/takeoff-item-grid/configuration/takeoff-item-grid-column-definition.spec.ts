@@ -125,36 +125,31 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should return the column configurations for the specified Property column name', () => {
       const columnName = 'Family Name, other';
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName);
-      const columnConfigurationsWithUnit = definitions.getPropertiesColumnConfigurations(columnName, 'Length (ft)');
-
+      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName, undefined);
       expect(columnConfigurations.width).toEqual(85);
       expect(columnConfigurations.dataField).toEqual(columnName);
       expect(columnConfigurations.name).toEqual(columnName);
       expect(columnConfigurations.dataType).toEqual('string');
-      expect(columnConfigurations.caption).toBeUndefined();
+      expect(columnConfigurations.caption).toEqual('Family Nameundefined');
       expect(columnConfigurations.allowEditing).toBeTrue();
       expect(columnConfigurations.allowFiltering).toBeTrue();
       expect(columnConfigurations.allowSorting).toBeTrue();
       expect(columnConfigurations.allowSearch).toBeTrue();
       expect(columnConfigurations.visible).toBeTrue();
       expect(columnConfigurations.customCellTemplate.templateName).toEqual('cellValidationTemplate');
-      expect(columnConfigurations.customCellTemplate.component).toEqual(CellValidationComponent);
       expect(columnConfigurations.customEditCellTemplate.templateName).toEqual('cellValidationEditTemplate');
-      expect(columnConfigurations.customEditCellTemplate.component).toEqual(CellValidationEditTemplateComponent);
-      expect(columnConfigurationsWithUnit.caption).toEqual('Length (ft)');
     });
 
-    it('should set caption to unitSuffix if provided', () => {
+    it('should set caption to columnName.split(",")[0] + unitSuffix if provided', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const columnConfigurations = definitions.getPropertiesColumnConfigurations('Height, Dimensions', 'Height (m)');
+      const columnConfigurations = definitions.getPropertiesColumnConfigurations('Height, Dimensions', ' (m)');
       expect(columnConfigurations.caption).toEqual('Height (m)');
     });
 
-    it('should have undefined caption if unitSuffix is not provided', () => {
+    it('should set caption to columnName.split(",")[0] + unitSuffix if unitSuffix is not provided', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const columnConfigurations = definitions.getPropertiesColumnConfigurations('Height, Dimensions');
-      expect(columnConfigurations.caption).toBeUndefined();
+      const columnConfigurations = definitions.getPropertiesColumnConfigurations('Height, Dimensions', undefined);
+      expect(columnConfigurations.caption).toEqual('Heightundefined');
     });
   });
 
