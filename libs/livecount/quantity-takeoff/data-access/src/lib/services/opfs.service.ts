@@ -63,7 +63,6 @@ export class OPFSService {
     } catch (error) {
       console.error('Failed to get or create estimates directory:', error);
       throw new Error('Estimates directory not initialized');
-      
     }
   }
 
@@ -185,30 +184,6 @@ export class OPFSService {
       return true;
     } catch (err) {
       console.error(`Failed to delete connect file ${connectFileId}:`, err);
-      return false;
-    }
-  }
-
-  /**
-   * Clear all connect files data
-   */
-  async clearAllConnectFiles(): Promise<boolean> {
-    try {
-      const connectFiles = await this.listConnectFiles();
-      let allDeleted = true;
-
-      // Delete each connect file using the existing deleteConnectFile method
-      for (const connectFileId of connectFiles) {
-        const deleted = await this.deleteConnectFile(connectFileId);
-        // If any deletion fails, mark the overall operation as failed
-        if (!deleted) {
-          allDeleted = false;
-        }
-      }
-
-      return allDeleted;
-    } catch (err) {
-      console.error('Failed to clear connect files:', err);
       return false;
     }
   }
