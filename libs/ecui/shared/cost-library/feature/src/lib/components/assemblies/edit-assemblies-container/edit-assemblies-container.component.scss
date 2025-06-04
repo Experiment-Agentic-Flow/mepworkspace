@@ -130,3 +130,7 @@
 .sidePanelScroll {
   overflow: auto;
 }
+
+.hidescrollbar::-webkit-scrollbar {
+  display: none;
+}

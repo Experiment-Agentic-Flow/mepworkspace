@@ -1,4 +1,4 @@
-<div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;">
+<div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;" [style.overflowY]="'hidden'">
   <div *ngIf="displayingManageTotalsPagePanel">
     <twineworkspace-manage-totalspageitem
       #manageTotalsPageItem
@@ -299,7 +299,8 @@
                       [unitByCodeRepository]="unitByCodeRepository"
                       [estimateItem]="takeoffCalculatorEstimateItem"
                       [passes]="takeoffCalculatorEstimateItem?.passesByNumber"
-                      [heightWithoutVariables]="500"
+                      [heightWithoutVariables]="370"
+                      [titleHeight]="60"
                       (addToQuantity)="takeoffQuantityChange.onAddToQuantity($event)"
                       (subtractFromQuantity)="takeoffQuantityChange.onSubtractFromQuantity($event)"
                       (replacePass)="takeoffQuantityChange.onReplacePass($event)"

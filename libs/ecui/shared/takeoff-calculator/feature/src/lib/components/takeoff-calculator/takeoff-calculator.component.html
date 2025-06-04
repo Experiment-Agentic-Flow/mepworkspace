@@ -1,4 +1,4 @@
-<div *transloco="let tl" style="padding: 0px 1em 1em 1em; height: fit-content;">
+<div *transloco="let tl" style="padding: 0px 1em 1em 1em;" [style.height]="containerHeight" [style.overflowY]="'auto'" class="hidescrollbar">
     <div *ngIf="variablesList && ! (isLoading || ! (takeoffCalculatorEstimateItem || formula)); else noCalculator">
       <div *ngIf="itemTitleVisible" class="row">
         <div class="col-4">
