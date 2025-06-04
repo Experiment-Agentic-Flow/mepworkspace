@@ -64,13 +64,13 @@ import {
   ImportOptions,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ElementRef } from '@angular/core';
@@ -78,11 +78,11 @@ import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
-import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
-import { LabEqTradeServiceStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
-import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
+import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";
+import { DatabaseServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { LabEqTradeServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
@@ -495,14 +495,14 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
     // Must have buttons
-    helper.mustHaveIds([
+    expect(helper.mustHaveIds([
       'add-item',
       'import',
       'panelWbsTypes',
-    ]);
+    ])).toEqual([]);
 
     // Can't have cost center panel for library w/o pricing
-    helper.cantHaveIds([ccpId]);
+    expect(helper.cantHaveIds([ccpId])).toEqual([]);
   });
 
   it('should have panel with cost centers', () => {
@@ -513,7 +513,7 @@ describe(CostLibraryComponent.name, () => {
     ccpId = 'panelCostCenters';
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([ccpId, `${ccpId}Error`]);
+    expect(helper.mustHaveIds([ccpId, `${ccpId}Error`])).toEqual([]);
 
     // TODO: FIX! onAddingCostCenter seems to have changed.
     // component.onAddingCostCenter();

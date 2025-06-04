@@ -14,7 +14,6 @@ import {
   SearchTemplate,
   SecondarySearchArea,
   SubSearchPatch,
-  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -44,8 +43,8 @@ export class AutocountFacade {
   pendingMissedSymbolsData$ = this.store.select(AutocountSelectors.getPendingMissedSymbolsData);
   remainingSelectionCount$ = this.store.select(AutocountSelectors.getRemainingSelectionCount);
   resultsToReviewOnDrawing$ = this.store.select(AutocountSelectors.getResultsToReviewOnDrawing);
-  selectedSearch$ = this.store.select(AutocountSelectors.getSelectedSearch);
-  selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
+  selectedSearch = this.store.selectSignal(AutocountSelectors.getSelectedSearch);
+  selectedSearchId = this.store.selectSignal(AutocountSelectors.getSelectedSearchId);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
