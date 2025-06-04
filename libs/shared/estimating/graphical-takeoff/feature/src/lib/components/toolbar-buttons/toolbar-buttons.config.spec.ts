@@ -1437,6 +1437,18 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.arrow.dataTestId).toBe('canvasToolArrow');
     });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        arrow: { key: 'alt+a' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.arrow.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.arrow.key);
+      expect(config.arrow.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.arrow');
+    });
   });
 
   describe('lineHighlighter', () => {

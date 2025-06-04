@@ -104,3 +104,15 @@ Scenario: Adding items without bends to existing typical in split window
   Examples:
   | regionIndustry | 
   | USPro          |
+
+  Scenario: Editing a typical in split window - count items
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  And the estimator takeoff and commit a count based item in Primary Drawing Window
+  And the estimator takeoff mulitiple estimate items and create typical in graphical takeoff in split window
+  When the estimator edits typical in split window
+  Then edited typical details should be displayed in audit trail for count items grid after editing typical in split window
+
+  Examples:
+  | regionIndustry | 
+  | USPro          |

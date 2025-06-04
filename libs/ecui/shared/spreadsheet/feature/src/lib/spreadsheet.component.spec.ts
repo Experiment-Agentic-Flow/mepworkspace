@@ -30,7 +30,7 @@ import {
   SpreadsheetClipboard,
 } from '@hcworkspace/ecui/ui-common';
 import { PrintOptionComponent } from './print-option/print-option.component';
-import { createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { createKeyboardEvent } from '@hcworkspace/ecui/ui-common';
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { EffectsModule } from '@ngrx/effects';
