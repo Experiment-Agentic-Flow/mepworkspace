@@ -107,6 +107,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     [KEY_BINDING_ACTION.circle]: 'pressKeys',
     [KEY_BINDING_ACTION.rectangularWorkspace]: 'pressKeys',
     [KEY_BINDING_ACTION.polygonWorkspace]: 'pressKeys',
+    [KEY_BINDING_ACTION.actualSize]: 'pressKeys',
   } as KeyboardShortcuts;
 
   describe('constructor', () => {
@@ -156,6 +157,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           previouslySelectedDrawing: { key: '', triggerOption: '' },
           nextSelectedDrawing: { key: '', triggerOption: '' },
           renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
           fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {
@@ -214,6 +216,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           previouslySelectedDrawing: { key: '', triggerOption: '' },
           nextSelectedDrawing: { key: '', triggerOption: '' },
           renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
           fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {
@@ -273,6 +276,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           previouslySelectedDrawing: { key: '', triggerOption: '' },
           nextSelectedDrawing: { key: '', triggerOption: '' },
           renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
           fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {
@@ -331,6 +335,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           previouslySelectedDrawing: { key: '', triggerOption: '' },
           nextSelectedDrawing: { key: '', triggerOption: '' },
           renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
           fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {
@@ -478,6 +483,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.arrow]: { key: 'alt+a', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.rectangle]: { key: 'alt+r', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.circle]: { key: 'alt+c', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
       };
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -756,8 +762,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.cancelRun]: { key: 'esc', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.copy]: { key: 'ctrl+c', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.paste]: { key: 'ctrl+v', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.fitToWindow]: {
-          key: 'ctrl+0',
+          key: 'shift+1',
           triggerOption: KeyboardShortcutTriggerOption.press,
         },
         [KEY_BINDING_ACTION.crosshairs]: { key: 'h', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -848,6 +855,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
           previouslySelectedDrawing: { key: '', triggerOption: '' },
           nextSelectedDrawing: { key: '', triggerOption: '' },
           renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
           fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {

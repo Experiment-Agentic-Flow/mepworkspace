@@ -100,7 +100,8 @@
     "toggleAddersAndElevations": "Addierer oder Höhe umschalten",
     "renameDrawing": "Aktuelle Zeichnung umbenennen",
     "rectangularWorkspace": "[Rectangular Workspace]",
-    "polygonWorkspace": "[Polygon Workspace]"
+    "polygonWorkspace": "[Polygon Workspace]",
+    "actualSize": "[Actual Size]"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Auswahl-Umriss",
