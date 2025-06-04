@@ -29,8 +29,8 @@ import {
   WbsHierarchySettings,
 } from '../../wbs-model';
 import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('WbsSettingsComponent', () => {
@@ -159,7 +159,7 @@ describe('WbsSettingsComponent', () => {
     component.beginEdit();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['edit-btn', `${component.wbsHierarchy.id}-attribute-list`, 'toggleOnlineSwitch']);
+    expect(helper.mustHaveIds(['edit-btn', `${component.wbsHierarchy.id}-attribute-list`, 'toggleOnlineSwitch'])).toEqual([]);
 
     expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
 
