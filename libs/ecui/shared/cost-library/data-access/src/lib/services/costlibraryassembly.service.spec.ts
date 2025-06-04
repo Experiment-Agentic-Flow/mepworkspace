@@ -2,8 +2,6 @@ import { TestBed } from '@angular/core/testing';
 
 import { CostLibraryAssemblyService } from './costlibraryassembly.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
-import { of } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 
 const config: CostLibraryConfig = <any>{costLibraryURI : 'https://dev-costlibraryTest'};
@@ -97,10 +95,3 @@ describe(CostLibraryAssemblyService.name, () => {
     expect(results.length).toBe(1);
   });
 });
-
-export class CostLibraryAssemblyServiceStub extends CrudServiceStub {
-  static provide() { return { provide: CostLibraryAssemblyService, useFactory: () => new CostLibraryAssemblyServiceStub() } }
-
-  getAssemblies() { return of([]) }
-  // TODO: Finish
-}
