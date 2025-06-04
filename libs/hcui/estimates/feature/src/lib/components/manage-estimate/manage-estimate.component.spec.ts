@@ -1,4 +1,4 @@
-import { getDebugNode } from '@angular/core';
+import { getDebugNode, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Region } from '@hcworkspace/data-models/estimate-models';
@@ -28,6 +28,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 
 validateDevExtremeLicense();
 
@@ -78,9 +79,8 @@ describe('ManageEstimateComponent', () => {
       get applicationSettings$() {
         return of(<ApplicationSettings>{ region: 'US', tenant: '12345678' })
       },
-      get region$() {
-        return of('US');
-      },
+      region: signal<Region>('US'),
+
     };
 
     const estimatesFacadeStub = {
@@ -101,7 +101,11 @@ describe('ManageEstimateComponent', () => {
     };
 
     const hcuiMcaaApiStub = {
-      mcaaAuthDetails$: of({}),
+      mcaaAuthDetails: signal<McaaAuthDetails>(
+        {mcaaToken: 'ABCDE',
+        mcaaLinkDate: new Date('01/01/2019'),
+        mcaaTokenExpired: false}
+      ),
     };
 
     const projectsApiStub = {
@@ -295,7 +299,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   it('should set referenceWbsTreeListForRegion when creating the component', () => {
-    const regionData: Region = 'US';
+    const regionData = signal<Region>('US');
     const referenceData: WbsReferenceData[] = [
       <any>{
         color: 'red',
@@ -308,7 +312,7 @@ describe('ManageEstimateComponent', () => {
     const applicationSettingsApiStub: ApplicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
     const hcuiWbsApiStub = TestBed.inject(HcuiWbsApi);
     
-    jest.spyOn(applicationSettingsApiStub, 'region$', 'get').mockReturnValue(of(regionData));
+    jest.spyOn(applicationSettingsApiStub, 'region').mockReturnValue(regionData());
     jest.spyOn(hcuiWbsApiStub, "getRegionalWbsReferenceData").mockReturnValue(of(referenceData))
     
     initComponent();
@@ -1739,11 +1743,13 @@ describe('ManageEstimateComponent', () => {
     it('should return true when MCAA is not valid and creating a new estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1759,11 +1765,13 @@ describe('ManageEstimateComponent', () => {
     it('should return false when MCAA is valid and creating a new estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1780,11 +1788,15 @@ describe('ManageEstimateComponent', () => {
     it('should return true when form is invalid and creating a new estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
+
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1801,11 +1813,13 @@ describe('ManageEstimateComponent', () => {
     it('should return false when form is valid and creating a new estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1821,11 +1835,13 @@ describe('ManageEstimateComponent', () => {
     it('should return true when updating a estimate from TrimbleLabour to MCAALabour and MCAA is invalid', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1844,11 +1860,13 @@ describe('ManageEstimateComponent', () => {
     it('should return false when updating a estimate from TrimbleLabour to MCAALabour and MCAA is valid', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1868,11 +1886,13 @@ describe('ManageEstimateComponent', () => {
     it('should return true when form is invalid and editing an estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1892,11 +1912,13 @@ describe('ManageEstimateComponent', () => {
     it('should return false when form is valid and editing an estimate', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);;
 
       initComponent();
@@ -1916,11 +1938,13 @@ describe('ManageEstimateComponent', () => {
     it('should return true when selected project is invalid and isProjectRequired is true and isCreateNewProjectOption is false', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);;
 
       initComponent();
@@ -1937,11 +1961,13 @@ describe('ManageEstimateComponent', () => {
     it('should return false when selected project is invalid and isProjectRequired is false', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       initComponent();
       jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
@@ -1958,11 +1984,13 @@ describe('ManageEstimateComponent', () => {
     it('should return false when selected project is valid, isProjectRequired is true and isCreateNewProjectOption is true', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1983,11 +2011,13 @@ describe('ManageEstimateComponent', () => {
     it('should set isValidMCAA to false if MCAA token is invalid', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -1998,11 +2028,13 @@ describe('ManageEstimateComponent', () => {
     it('should set isValidMCAA to true if MCAA token is valid', () => {
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -2030,11 +2062,13 @@ describe('ManageEstimateComponent', () => {
       const expectedResult = false;
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -2051,11 +2085,13 @@ describe('ManageEstimateComponent', () => {
       const expectedResult = false;
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -2072,11 +2108,13 @@ describe('ManageEstimateComponent', () => {
       const expectedResult = false;
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: false,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
 
       initComponent();
@@ -2093,11 +2131,13 @@ describe('ManageEstimateComponent', () => {
       const expectedResult = true;
       const hcuiMcaaApiStub: HcuiMcaaApi = TestBed.inject(HcuiMcaaApi);
       const featureFlagsApiStub: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi)
-      hcuiMcaaApiStub.mcaaAuthDetails$ = of({
+      const mcaaAuthDetailsSignal = signal<McaaAuthDetails>({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
         mcaaTokenExpired: true,
       });
+
+      jest.spyOn(hcuiMcaaApiStub, 'mcaaAuthDetails').mockReturnValue(mcaaAuthDetailsSignal());
       featureFlagsApiStub.isUkLicenseFlag$ = of(false);
       initComponent();
       component.isNewEstimate = true;

@@ -41,7 +41,7 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -112,7 +112,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isAlive = true;
     this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
    
-    this.applicationSettingsApi.region$
+    toObservable(this.applicationSettingsApi.region)
     .pipe(
       switchMap((region) => this.hcuiWbsApi.getRegionalWbsReferenceData(region)),      
       take(1),
@@ -137,7 +137,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.mcaaAuthDetails$ = this.hcuiMcaaApi.mcaaAuthDetails$;
+    this.mcaaAuthDetails$ = toObservable(this.hcuiMcaaApi.mcaaAuthDetails);
 
     this.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)).subscribe((mcaaAuthDetails) => {
       this.isMCAAValid = mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense;
