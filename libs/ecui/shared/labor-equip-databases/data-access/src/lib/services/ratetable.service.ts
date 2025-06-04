@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
@@ -10,9 +10,11 @@ import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 })
 export class RateTableService {
   private requestOptions = { headers: {} };
-  private baseUrl = this.config.laborEquipDatabasesURI + '/ratetable';
+  private baseUrl: string;  
 
-  constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) { }
+  constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) { 
+    this.baseUrl = this.config.laborEquipDatabasesURI + '/ratetable';
+  }
 
   getAllRateTables(): Observable<LabEqRateTableDto[]> {
     return this.httpClient.get<LabEqRateTableDto[]>(this.baseUrl);
@@ -78,9 +80,3 @@ export class RateTableService {
   }
 }
 
-export class RateTableServiceStub {
-  static provide() { return { provide: RateTableService, useFactory: () => new RateTableServiceStub() } }
-
-  getAllRateTables() { return of([]) }
-  getAllRateTableMembers() { return of([]) }
-}
