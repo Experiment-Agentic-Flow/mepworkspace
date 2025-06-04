@@ -51,12 +51,14 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.IsDuplicateItemPanelDisplayed();
     }
+
     public void ClickOnDuplicateIconForSelectingMultipleItems()
     {
       _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnMultiDuplicateAllItems();
       _auditTrailPage.ClickDuplicateButton();
     }
+
     public void DuplicateMultipleItems()
     {
       _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
@@ -66,6 +68,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.IsGreenToastDisplayed();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
     }
+
     public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
     {
       _waitHelper.PowerNap("large");
@@ -79,6 +82,8 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.VerifyGreenToastMessage("Successfully duplicated items");
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
     }
 
     public void MultiDuplicateSelectedItemsInAuditWithNewWBS(int noofLineItems, string data, bool graphical = false)
@@ -90,6 +95,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.EnterNameForNewWbsTag(data);
       DuplicateMultipleItems();
     }
+
     public void MultiDuplicateByFilteringDrawing()
     {
       ClickOnDuplicateIconForSelectingMultipleItems();
@@ -97,12 +103,14 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.FilterDrawing("SinglePage");
       DuplicateMultipleItems();
     }
+
     public void MultiDuplicateByFilteringWBS(string wbs)
     {
       ClickOnDuplicateIconForSelectingMultipleItems();
       _auditTrailPage.FilterWBS(wbs);
       DuplicateMultipleItems();
     }
+
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
       switch (contentType)

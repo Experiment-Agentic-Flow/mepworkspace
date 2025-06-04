@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -9,6 +9,8 @@ import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-reports',
@@ -22,6 +24,9 @@ export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
   private language;
   private currencySymbol;
+  private estimateId: string;
+  private estimateLineItemBaseURI = inject(ESTIMATE_LINE_ITEM_BASE_URI);
+  private mepAuthenticateApi = inject(AuthenticateApi);
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -51,6 +56,7 @@ export class ReportsComponent implements OnDestroy {
         take(1)
       )
       .subscribe(([selectedEstimate, closeoutFinalPrice]) => {
+        this.estimateId = selectedEstimate.id;
         this.currencySymbol = Intl.NumberFormat(this.language, {
           style: 'currency',
           currency: selectedEstimate.currency.toString(),
@@ -83,6 +89,9 @@ export class ReportsComponent implements OnDestroy {
           parameterValues: [
             { name: 'QuotationId', value: quotationId },
             { name: 'Language', value: this.language },
+            { name: 'EstimateId', value: this.estimateId },
+            { name: 'AccessToken', value: this.mepAuthenticateApi.accessToken() },
+            { name: 'EliURL', value: this.estimateLineItemBaseURI },
           ],
         };
       });
