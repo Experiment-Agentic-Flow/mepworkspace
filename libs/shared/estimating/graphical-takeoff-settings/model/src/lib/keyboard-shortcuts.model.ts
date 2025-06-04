@@ -1,6 +1,8 @@
 export enum KEY_BINDING_ACTION {
   pan = 'pan',
   select = 'select',
+  rectangularWorkspace = 'rectangularWorkspace',
+  polygonWorkspace = 'polygonWorkspace',
   count = 'count',
   length = 'length',
   polygon = 'polygon',
