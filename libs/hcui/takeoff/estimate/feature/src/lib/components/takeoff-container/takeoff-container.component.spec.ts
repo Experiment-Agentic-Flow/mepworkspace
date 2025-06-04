@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
@@ -27,14 +28,14 @@ import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffContainerComponent', () => {
-  const featureFlagsApi = MockService(FeatureFlagsApi,{
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
   let stateService: StateService;
   let coreTakeoffFacade: CoreTakeoffFacade;
-  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
 
@@ -102,7 +103,7 @@ describe('TakeoffContainerComponent', () => {
       it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.HVAC } as Estimate);
+        stateService.selectedEstimate$ = of({ industry: Industry.HVAC } as Estimate);
 
         createComponent();
         const results = [];
@@ -117,7 +118,7 @@ describe('TakeoffContainerComponent', () => {
 
     describe('showAssembliesTakeoff$', () => {
       it('should return true if the selected estimate is not of type HVAC ', () => {
-        stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+        stateService.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
         createComponent();
         const results = [];
@@ -143,10 +144,7 @@ describe('TakeoffContainerComponent', () => {
         });
       });
 
-    [
-      {},
-      { id: '1' },
-    ].forEach((estimate) => {
+      [{}, { id: '1' }].forEach((estimate) => {
         it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
           const testSelectedEstimate = estimate as Estimate;
           stateService.selectedEstimate$ = of(testSelectedEstimate);
@@ -163,9 +161,9 @@ describe('TakeoffContainerComponent', () => {
 
     describe('showRecommendedTakeoff$', () => {
       [
-        { industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: true, expected: true },
-        { industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: false, expected: false },
-        { industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false },
+        { industry: Industry.Electrical, showRecommendedTakeoff: true, expected: true },
+        { industry: Industry.Electrical, showRecommendedTakeoff: false, expected: false },
+        { industry: Industry.Mechanical, showRecommendedTakeoff: true, expected: false },
       ].forEach((testCase) => {
         it(`should return ${testCase.expected} if the featureRecommendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
           const featureFlagsApi = TestBed.inject(FeatureFlagsApi);

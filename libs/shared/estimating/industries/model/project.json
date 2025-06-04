@@ -1,0 +1,13 @@
+{
+  "name": "shared-estimating-industries-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/industries/model/src",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

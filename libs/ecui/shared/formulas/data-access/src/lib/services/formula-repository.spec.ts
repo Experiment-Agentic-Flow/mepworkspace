@@ -5,7 +5,6 @@ import { FormulaRepository } from './formula-repository';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { of } from "rxjs"
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
@@ -98,10 +97,3 @@ describe("FormulaRepository", () => {
         done();
     });
 });
-
-export class FormulaRepositoryStub {
-    static provide() { return { provide: FormulaRepository, useFactory: () => new FormulaRepositoryStub() } } 
-    getFormulas() { return of([]) }
-    getById() { return of(undefined) }
-    // TODO: More
-}

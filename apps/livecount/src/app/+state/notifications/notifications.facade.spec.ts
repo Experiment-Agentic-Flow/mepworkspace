@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { signalrReducer } from '@hcworkspace/livecount/signalr/data-access';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { signalrReducer } from 'ngrx-signalr';
 import { NotificationsFacade } from './notifications.facade';
 
 describe('NotificationsFacade', () => {

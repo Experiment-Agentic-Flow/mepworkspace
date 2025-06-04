@@ -16,7 +16,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -30,6 +30,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
+import * as OrchestrationActions from '../orchestration.actions';
 import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ROUTE_PATHS } from './../../app.constants';
@@ -83,6 +84,8 @@ describe('LoginEffects', () => {
 
     livecountJobsFacade = MockService(LivecountJobsFacade, {
       isOnEditJob: signal(false),
+      pendingJobToSelect: signal(undefined),
+      selectPendingJob: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -121,27 +124,55 @@ describe('LoginEffects', () => {
     expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
-  it(`should navigate to "${ROUTE_PATHS.JOBS}" route on sameCustomerSelection`, () => {
-    actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
+  describe('sameCustomerSelection$', () => {
+    it('should navigate to home page, if there is no pending job to select', (done) => {
+      livecountJobsFacade.pendingJobToSelect.set(undefined);
 
-    const subject = TestBed.inject(LoginEffects);
-    subject.sameCustomerSelection$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.JOBS);
+      actions$ = of(LicenseActions.sameCustomerSelection());
+
+      const effects = TestBed.inject(LoginEffects);
+      effects.sameCustomerSelection$.subscribe(() => {
+        expectNavigatedTo(ROUTE_PATHS.ALL_JOBS);
+        done();
+      });
+    });
+
+    it('should select pending job and navigate to drawings page, if there is a pending job to select', (done) => {
+      livecountJobsFacade.pendingJobToSelect.set({ id: 'job-id' } as EstimateWithCustomerId);
+
+      actions$ = of(LicenseActions.sameCustomerSelection());
+
+      const effects = TestBed.inject(LoginEffects);
+      effects.sameCustomerSelection$.subscribe(() => {
+        expect(livecountJobsFacade.selectPendingJob).toHaveBeenCalled();
+        expectNavigatedTo(ROUTE_PATHS.DRAWINGS);
+        done();
+      });
     });
   });
 
-  [
-    { isStandaloneBrowserApp: true, expectedNavigationPath: ROUTE_PATHS.ALL_JOBS },
-    { isStandaloneBrowserApp: false, expectedNavigationPath: ROUTE_PATHS.JOBS },
-  ].forEach((testCase) => {
-    it(`should navigate to home page route on [Orchestration] Navigate to home`, (done) => {
-      authenticateApi.hasIdToken$ = of(testCase.isStandaloneBrowserApp);
+  describe('navigateToHome$', () => {
+    it('should navigate to home page, if there is no pending job to select', (done) => {
+      livecountJobsFacade.pendingJobToSelect.set(undefined);
+
+      actions$ = of(OrchestrationActions.navigateToHome());
+
+      const effects = TestBed.inject(LoginEffects);
+      effects.navigateToHome$.subscribe(() => {
+        expectNavigatedTo(ROUTE_PATHS.ALL_JOBS);
+        done();
+      });
+    });
+
+    it('should select pending job and navigate to drawings page, if there is a pending job to select', (done) => {
+      livecountJobsFacade.pendingJobToSelect.set({ id: 'job-id' } as EstimateWithCustomerId);
+
       actions$ = of({ type: '[Orchestration] Navigate to home' });
 
       const effects = TestBed.inject(LoginEffects);
       effects.navigateToHome$.subscribe(() => {
-        expectNavigatedTo(testCase.expectedNavigationPath);
-
+        expect(livecountJobsFacade.selectPendingJob).toHaveBeenCalled();
+        expectNavigatedTo(ROUTE_PATHS.DRAWINGS);
         done();
       });
     });
@@ -221,7 +252,9 @@ describe('LoginEffects', () => {
         estimatesApi.selectedEstimateProjectId$ = of('id1');
         jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(false);
 
-        actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+        actions$ = of({
+          type: EstimateActions.loadAndSelectEstimateSuccess({ estimate: { id: '' } as Estimate }).type,
+        });
 
         const effects = TestBed.inject(LoginEffects);
 
@@ -242,7 +275,9 @@ describe('LoginEffects', () => {
         estimatesApi.selectedEstimateProjectId$ = of('id1');
         jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(true);
 
-        actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+        actions$ = of({
+          type: EstimateActions.loadAndSelectEstimateSuccess({ estimate: { id: '' } as Estimate }).type,
+        });
 
         const effects = TestBed.inject(LoginEffects);
         2;
@@ -260,7 +295,7 @@ describe('LoginEffects', () => {
       jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(false);
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
 
-      actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+      actions$ = of({ type: EstimateActions.loadAndSelectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
       const effects = TestBed.inject(LoginEffects);
 
@@ -287,7 +322,7 @@ describe('LoginEffects', () => {
       jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(true);
       jest.spyOn(mepDialogService, 'customDialog');
 
-      actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+      actions$ = of({ type: EstimateActions.loadAndSelectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
       const effects = TestBed.inject(LoginEffects);
 
@@ -314,7 +349,7 @@ describe('LoginEffects', () => {
 
     estimatesFacade.selectedEstimate$ = of(mockEstimate);
 
-    actions$ = of(EstimateActions.selectEstimateSuccess({ estimate: { id: 'Est Id' } as Estimate }));
+    actions$ = of(EstimateActions.loadAndSelectEstimateSuccess({ estimate: { id: 'Est Id' } as Estimate }));
     environment.features.subJobs = true;
 
     const subject = TestBed.inject(LoginEffects);

@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   AnnotationGroup,
   CountTakeoffAnnotation,
@@ -25,7 +25,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
   source: SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE,
   events: {
     Init: emptyProps(),
-    'Migrate Company Styles': props<{ jobId: string; industry: DiscriminatorIndustry }>(),
+    'Migrate Company Styles': props<{ jobId: string; industry: Industry }>(),
     'Migrate Company Styles Success': emptyProps(),
     'Migrate Company Styles Failure': emptyProps(),
     'Restore Annotation Group In Canvas': props<{ groupId: string }>(),

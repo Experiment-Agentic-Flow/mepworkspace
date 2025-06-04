@@ -7,20 +7,11 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  Estimate,
-  EstimateInfo,
-  EstimateWithCustomerId,
-  LaborUnits,
-  MeasurementSystem,
-} from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { signal } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -30,7 +21,6 @@ import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesState } from './estimates.reducer';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<Action>;
@@ -39,7 +29,6 @@ describe('EstimatesEffects', () => {
   let estimatesFacade: EstimatesFacade;
   let projectsApi: ProjectsApi;
   let estimateDataService: EstimateDataService;
-  let annotationsApi: AnnotationsApi;
 
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
@@ -49,7 +38,6 @@ describe('EstimatesEffects', () => {
     estimatesFacade = MockService(EstimatesFacade, {
       selectedEstimateProjectId$: of(),
       selectedEstimate$: of(),
-      pendingUpdate: signal(null),
     });
 
     estimateDataService = MockService(EstimateDataService);
@@ -76,10 +64,6 @@ describe('EstimatesEffects', () => {
       deletedProjectsIds$: of([]),
     });
 
-    annotationsApi = MockService(AnnotationsApi, {
-      updateAnnotationBaseFilters() {},
-    });
-
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -102,7 +86,6 @@ describe('EstimatesEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore({}),
         { provide: ProjectsApi, useValue: projectsApi },
-        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     });
 
@@ -354,35 +337,22 @@ describe('EstimatesEffects', () => {
     });
   });
 
-  describe('selectEstimate$', () => {
-    it('should emit selectEstimateSuccess action with the payload of the retrieved estimate', () => {
+  describe('loadAndSelectEstimate$', () => {
+    it('should emit loadAndSelectEstimateSuccess action with the payload of the retrieved estimate', () => {
       const createEstimateResponse = cold('-a|', { a: { id: 'estimate-1' } as Estimate }, null);
       jest.spyOn(estimateDataService, 'getEstimate').mockReturnValue(createEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
-      actions$ = hot('-a', { a: EstimateActions.selectEstimate({ id: 'estimate-1' }) });
-      expect(effects.selectEstimate$).toBeObservable(
+      actions$ = hot('-a', { a: EstimateActions.loadAndSelectEstimate({ id: 'estimate-1' }) });
+      expect(effects.loadAndSelectEstimate$).toBeObservable(
         hot('--a', {
-          a: EstimateActions.selectEstimateSuccess({
+          a: EstimateActions.loadAndSelectEstimateSuccess({
             estimate: {
               id: 'estimate-1',
             } as Estimate,
           }),
         })
       );
-    });
-
-    it('should reset the base filters on estimate change', (done) => {
-      jest.spyOn(estimateDataService, 'getEstimate').mockReturnValue(of({ id: 'estimate-1' } as Estimate));
-      jest.spyOn(annotationsApi, 'updateAnnotationBaseFilters');
-
-      actions$ = of(EstimateActions.selectEstimate({ id: 'estimate-1' }));
-      effects = TestBed.inject(EstimatesEffects);
-
-      effects.selectEstimate$.subscribe(() => {
-        expect(annotationsApi.updateAnnotationBaseFilters).toHaveBeenCalledWith(new AnnotationFilterState());
-        done();
-      });
     });
 
     it('should emit an error action when there has been error retrieving the estimate', () => {
@@ -395,10 +365,12 @@ describe('EstimatesEffects', () => {
       jest.spyOn(estimateDataService, 'getEstimate').mockReturnValue(createEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
-      actions$ = hot('-a', { a: EstimateActions.selectEstimate({ id: 'estimate-1' }) });
+      actions$ = hot('-a', { a: EstimateActions.loadAndSelectEstimate({ id: 'estimate-1' }) });
 
-      const expectedObservable = hot('-a', { a: EstimateActions.selectEstimateFailure({ error: errorResponse }) });
-      expect(effects.selectEstimate$).toBeObservable(expectedObservable);
+      const expectedObservable = hot('-a', {
+        a: EstimateActions.loadAndSelectEstimateFailure({ error: errorResponse }),
+      });
+      expect(effects.loadAndSelectEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
         expect(console.log).toHaveBeenCalledTimes(3);
@@ -484,7 +456,7 @@ describe('EstimatesEffects', () => {
     });
   });
 
-  describe('editEstimate$', () => {
+  describe('updateSelectedEstimate$', () => {
     it('should emit an action labor units changed when edit na mechanical v2 estimate success and labor units is changed', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
       jest
@@ -494,20 +466,20 @@ describe('EstimatesEffects', () => {
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({
+        a: EstimateActions.updateSelectedEstimate({
           estimate: {
             id: 'estimate-id-1',
             laborUnits: LaborUnits.MCAALabor,
             region: 'US',
-            industry: DiscriminatorIndustry.Mechanical,
+            industry: Industry.Mechanical,
             version: 2,
           } as Estimate,
         }),
       });
 
-      expect(effects.editEstimate$).toBeObservable(
+      expect(effects.updateSelectedEstimate$).toBeObservable(
         hot('--(a)', {
-          a: EstimateActions.editEstimateSuccess({
+          a: EstimateActions.updateSelectedEstimateSuccess({
             estimate: {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
@@ -518,7 +490,7 @@ describe('EstimatesEffects', () => {
       );
     });
 
-    it('should not set projectName if the selectedEstimateProjectId is the same as the projectId of the editEstimate action', () => {
+    it('should not set projectName if the selectedEstimateProjectId is the same as the projectId of the updateSelectedEstimate action', () => {
       const editedEstimateResponse = of({
         id: 'estimate-id-1',
         name: 'name',
@@ -538,7 +510,7 @@ describe('EstimatesEffects', () => {
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = of(
-        EstimateActions.editEstimate({
+        EstimateActions.updateSelectedEstimate({
           estimate: {
             id: 'estimate-id-1',
             name: 'name',
@@ -547,9 +519,9 @@ describe('EstimatesEffects', () => {
       );
 
       const emits = [];
-      effects.editEstimate$.subscribe((res) => emits.push(res));
+      effects.updateSelectedEstimate$.subscribe((res) => emits.push(res));
       expect(emits[0]).toEqual(
-        EstimateActions.editEstimateSuccess({
+        EstimateActions.updateSelectedEstimateSuccess({
           estimate: {
             id: 'estimate-id-1',
             name: 'name',
@@ -586,7 +558,7 @@ describe('EstimatesEffects', () => {
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = of(
-        EstimateActions.editEstimate({
+        EstimateActions.updateSelectedEstimate({
           estimate: {
             id: 'estimate-id-1',
             name: 'name',
@@ -594,9 +566,9 @@ describe('EstimatesEffects', () => {
         })
       );
       const emits = [];
-      effects.editEstimate$.subscribe((res) => emits.push(res));
+      effects.updateSelectedEstimate$.subscribe((res) => emits.push(res));
       expect(emits[0]).toEqual(
-        EstimateActions.editEstimateSuccess({
+        EstimateActions.updateSelectedEstimateSuccess({
           estimate: {
             id: 'estimate-id-1',
             name: 'name',
@@ -631,7 +603,7 @@ describe('EstimatesEffects', () => {
       });
 
       actions$ = of(
-        EstimateActions.editEstimate({
+        EstimateActions.updateSelectedEstimate({
           estimate: {
             id: 'estimate-id-1',
             name: 'name',
@@ -642,9 +614,9 @@ describe('EstimatesEffects', () => {
       );
 
       const emits = [];
-      effects.editEstimate$.subscribe((res) => emits.push(res));
+      effects.updateSelectedEstimate$.subscribe((res) => emits.push(res));
       expect(emits[0]).toEqual(
-        EstimateActions.editEstimateSuccess({
+        EstimateActions.updateSelectedEstimateSuccess({
           estimate: {
             id: 'estimate-id-1',
             name: 'name',
@@ -666,11 +638,11 @@ describe('EstimatesEffects', () => {
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
+        a: EstimateActions.updateSelectedEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
       });
 
-      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) });
-      expect(effects.editEstimate$).toBeObservable(expectedObservable);
+      const expectedObservable = hot('-a', { a: EstimateActions.updateSelectedEstimateFailure({ error: 'error' }) });
+      expect(effects.updateSelectedEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
         expect(console.log).toHaveBeenCalledTimes(1);
@@ -686,19 +658,19 @@ describe('EstimatesEffects', () => {
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = of(
-        EstimateActions.editEstimate({
+        EstimateActions.updateSelectedEstimate({
           estimate: {
             id: 'estimate-id',
             laborUnits: LaborUnits.TrimbleLabor,
             region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
+            industry: Industry.Electrical,
             version: 2,
           } as Estimate,
         })
       );
 
       const emits = [];
-      effects.editEstimate$.subscribe((res) => emits.push(res));
+      effects.updateSelectedEstimate$.subscribe((res) => emits.push(res));
 
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -716,136 +688,15 @@ describe('EstimatesEffects', () => {
       });
 
       actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
+        a: EstimateActions.updateSelectedEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
       });
 
-      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) });
-      expect(effects.editEstimate$).toBeObservable(expectedObservable);
+      const expectedObservable = hot('-a', { a: EstimateActions.updateSelectedEstimateFailure({ error: 'error' }) });
+      expect(effects.updateSelectedEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
         expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
       });
-    });
-  });
-
-  describe('selectNextEstimate$', () => {
-    it(' should emit applyPendingChangesForSelectedEstimate action', () => {
-      estimatesFacade.selectedEstimate$ = of({
-        id: 'estimate-id',
-        name: 'Selected Estimate',
-      } as Estimate);
-
-      effects = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', {
-        a: EstimateActions.selectNextEstimate(),
-      });
-
-      const expectedObservable = hot('-a', {
-        a: EstimateActions.applyPendingChangesForSelectedEstimate(),
-      });
-      expect(effects.selectNextEstimate$).toBeObservable(expectedObservable);
-    });
-  });
-
-  describe('setNextEstimate', () => {
-    it('should reset the base filters on estimate change from desktop application', (done) => {
-      jest.spyOn(annotationsApi, 'updateAnnotationBaseFilters');
-
-      actions$ = of(
-        EstimateActions.setNextEstimate({ estimate: { customerId: 'customer-id' } as EstimateWithCustomerId })
-      );
-      effects = TestBed.inject(EstimatesEffects);
-
-      effects.setNextEstimate$.subscribe(() => {
-        expect(annotationsApi.updateAnnotationBaseFilters).toHaveBeenCalledWith(new AnnotationFilterState());
-        done();
-      });
-    });
-  });
-
-  describe('applyPendingChangesForSelectedEstimate$', () => {
-    it('should emit applyPendingChangesForSelectedEstimateSuccess action after update selected estimate with pending changes', () => {
-      const estimate = {
-        id: 'estimate-id',
-        name: 'Selected Estimate',
-        subJobs: [{ id: 'other-sub-job-id', name: 'other-sub-job-name' }],
-      } as Estimate;
-
-      const pendingUpdate: EstimatesState['pendingUpdate'] = {
-        estimateId: 'estimate-id',
-        subJobs: [{ id: 'sub-job-id', name: 'sub-job-name' }],
-        industry: DiscriminatorIndustry.Mechanical,
-        systemOfMeasurement: MeasurementSystem.UsScale,
-      };
-      estimatesFacade.selectedEstimate$ = of(estimate);
-      estimatesFacade.pendingUpdate = signal(pendingUpdate);
-      const updatedEstimate = { ...estimate, ...pendingUpdate } as Estimate;
-      const editedEstimateResponse = cold('-a', { a: updatedEstimate });
-
-      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(editedEstimateResponse);
-      effects = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', {
-        a: EstimateActions.applyPendingChangesForSelectedEstimate(),
-      });
-
-      expect(effects.applyPendingChangesForSelectedEstimate$).toBeObservable(
-        hot('--a', { a: EstimateActions.applyPendingChangesForSelectedEstimateSuccess({ estimate: updatedEstimate }) })
-      );
-    });
-
-    it(' should call updateEstimate service method', () => {
-      const estimate = {
-        id: 'estimate-id',
-        name: 'Selected Estimate',
-        subJobs: [{ id: 'sub-job-id', name: 'other-sub-job-name' }],
-        industry: DiscriminatorIndustry.Mechanical,
-      } as Estimate;
-      const pendingUpdate: EstimatesState['pendingUpdate'] = {
-        estimateId: 'estimate-id',
-        subJobs: [{ id: 'sub-job-id', name: 'sub-job-name' }],
-        systemOfMeasurement: MeasurementSystem.UsScale,
-      };
-      estimatesFacade.selectedEstimate$ = of(estimate);
-      estimatesFacade.pendingUpdate = signal(pendingUpdate);
-      const editedEstimateResponse = of(estimate);
-
-      const updateEstimateSpy = jest
-        .spyOn(estimateDataService, 'updateEstimate')
-        .mockReturnValue(editedEstimateResponse);
-      effects = TestBed.inject(EstimatesEffects);
-
-      actions$ = of(EstimateActions.applyPendingChangesForSelectedEstimate());
-
-      expect(effects.applyPendingChangesForSelectedEstimate$).toSatisfyOnFlush(() => {
-        expect(updateEstimateSpy).toHaveBeenCalledWith({
-          id: 'estimate-id',
-          name: 'Selected Estimate',
-          subJobs: [{ id: 'sub-job-id', name: 'sub-job-name' }],
-          industry: pendingUpdate.industry,
-          measurementSystem: pendingUpdate.systemOfMeasurement,
-        });
-      });
-    });
-
-    it('should emit an error action when there has been error applying pending changes for selected estimate', () => {
-      const estimate = {
-        id: 'estimate-id',
-        name: 'Selected Estimate',
-      } as Estimate;
-      estimatesFacade.selectedEstimate$ = of(estimate);
-      const createEstimateResponse = cold('#', null, 'error');
-      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(createEstimateResponse);
-      effects = TestBed.inject(EstimatesEffects);
-      jest.spyOn(console, 'log').mockImplementation();
-
-      actions$ = hot('-a', {
-        a: EstimateActions.applyPendingChangesForSelectedEstimate(),
-      });
-
-      const expectedObservable = cold('-a', { a: EstimateActions.applyPendingChangesForSelectedEstimateFailure() });
-      expect(effects.applyPendingChangesForSelectedEstimate$).toBeObservable(expectedObservable);
     });
   });
 

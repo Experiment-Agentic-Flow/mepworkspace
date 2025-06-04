@@ -1,7 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -10,14 +8,12 @@ import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projec
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
-import { cloneDeep } from 'lodash';
 import { Subject, of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { aptrinsicConstants } from '../constants/aptrinsic-constants';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesState } from './estimates.reducer';
 
 @Injectable()
 export class EstimatesEffects implements OnInitEffects, OnDestroy {
@@ -47,20 +43,18 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  selectEstimate$ = createEffect(() =>
+  loadAndSelectEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimate),
+      ofType(EstimateActions.loadAndSelectEstimate),
       switchMap((action) => {
         return this.estimateDataService.getEstimate(action.id).pipe(
           map((estimate: Estimate) => {
-            this.annotationsApi.updateAnnotationBaseFilters(new AnnotationFilterState());
-
-            return EstimateActions.selectEstimateSuccess({ estimate });
+            return EstimateActions.loadAndSelectEstimateSuccess({ estimate });
           }),
           catchError((error) => {
             console.log('Estimate Select Error', error);
             this.apiErrorRaise(error, 'selectEstimate');
-            return of(EstimateActions.selectEstimateFailure({ error }));
+            return of(EstimateActions.loadAndSelectEstimateFailure({ error }));
           })
         );
       })
@@ -90,9 +84,9 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  editEstimate$ = createEffect(() =>
+  updateSelectedEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.editEstimate),
+      ofType(EstimateActions.updateSelectedEstimate),
       withLatestFrom(this.estimatesFacade.selectedEstimate$, this.projectsFacade.allUserProjects$),
       switchMap(([action, selectedEstimate, allUserProjects]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
@@ -104,59 +98,17 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
               updatedEstimate = { ...estimate, ...projectEstimate };
             }
 
-            return EstimateActions.editEstimateSuccess({ estimate: updatedEstimate, showSuccessToast: true });
+            return EstimateActions.updateSelectedEstimateSuccess({ estimate: updatedEstimate, showSuccessToast: true });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
             console.log('Error', error);
 
-            return of(EstimateActions.editEstimateFailure({ error }));
+            return of(EstimateActions.updateSelectedEstimateFailure({ error }));
           })
         );
       })
     )
-  );
-
-  selectNextEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.selectNextEstimate),
-      map(() => EstimateActions.applyPendingChangesForSelectedEstimate())
-    )
-  );
-
-  applyPendingChangesForSelectedEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.applyPendingChangesForSelectedEstimate),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$),
-      switchMap(([action, selectedEstimate]) => {
-        const selectedEstimateWithChanges = this.applyPendingUpdate(
-          selectedEstimate,
-          this.estimatesFacade.pendingUpdate()
-        );
-
-        return this.estimateDataService.updateEstimate(selectedEstimateWithChanges).pipe(
-          map((estimate: Estimate) => {
-            return EstimateActions.applyPendingChangesForSelectedEstimateSuccess({ estimate });
-          }),
-          catchError((error) => {
-            console.log('Error', error);
-
-            return of(EstimateActions.applyPendingChangesForSelectedEstimateFailure());
-          })
-        );
-      })
-    )
-  );
-
-  setNextEstimate$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateActions.setNextEstimate),
-        map(() => {
-          this.annotationsApi.updateAnnotationBaseFilters(new AnnotationFilterState());
-        })
-      ),
-    { dispatch: false }
   );
 
   deleteEstimate$ = createEffect(() =>
@@ -178,7 +130,6 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
   constructor(
     protected actions$: Actions,
-    protected annotationsApi: AnnotationsApi,
     protected aptrinsicService: AptrinsicService,
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: EstimatesFacade,
@@ -257,31 +208,5 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }
-
-  private applyPendingUpdate(estimateToUpdate: Estimate, pendingUpdate: EstimatesState['pendingUpdate']): Estimate {
-    if (estimateToUpdate.id !== pendingUpdate?.estimateId) {
-      return estimateToUpdate;
-    }
-
-    const estimate = cloneDeep(estimateToUpdate);
-    if (pendingUpdate.subJobs) {
-      estimate.subJobs ||= [];
-      pendingUpdate.subJobs.forEach((subJob) => {
-        const existingIndex = estimate.subJobs.findIndex((s) => s.id === subJob.id);
-        if (existingIndex < 0) {
-          estimate.subJobs.push(subJob);
-        } else {
-          estimate.subJobs[existingIndex].name = subJob.name;
-        }
-      });
-    }
-
-    if (pendingUpdate.industry || pendingUpdate.systemOfMeasurement) {
-      estimate.measurementSystem = pendingUpdate.systemOfMeasurement;
-      estimate.industry = pendingUpdate.industry;
-    }
-
-    return estimate;
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { select, Store } from '@ngrx/store';
 import * as EstimateActions from './estimates.actions';
@@ -14,7 +14,7 @@ export class EstimatesFacade {
   allEstimatesInfo$ = this.store.select(estimatesQuery.getEstimatesInfo);
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
-  selectedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
+  selectedEstimate$ = this.store.select(estimatesQuery.getSelectedEstimate);
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
   selectedEstimateId = toSignal(this.selectedEstimateId$);
 
@@ -34,9 +34,6 @@ export class EstimatesFacade {
   selectedEstimateRegion$ = this.store.select(estimatesQuery.getRegion);
   selectedEstimateIndustry$ = this.store.select(estimatesQuery.getIndustry);
 
-  selectedPhysicalDrawing$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawing);
-  selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
-
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
   isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
@@ -45,10 +42,6 @@ export class EstimatesFacade {
   selectedEstimateSubJobs$ = this.store.select(estimatesQuery.getSubJobs);
   selectedSubJob$ = this.store.select(estimatesQuery.getSelectedSubJob);
   selectedSubJob = toSignal(this.selectedSubJob$);
-
-  pendingUpdate$ = this.store.select(estimatesQuery.getPendingUpdate);
-  pendingUpdate = toSignal(this.pendingUpdate$);
-  nextEstimate$ = this.store.select(estimatesQuery.getNextEstimate);
 
   constructor(protected store: Store<EstimatePartialState>) {}
 
@@ -60,20 +53,12 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.createEstimate({ estimate }));
   }
 
-  editEstimate(estimate: Estimate) {
-    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
+  updateSelectedEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.updateSelectedEstimate({ estimate }));
   }
 
-  selectEstimate(id: string) {
-    this.store.dispatch(EstimateActions.selectEstimate({ id }));
-  }
-
-  selectNextEstimate() {
-    this.store.dispatch(EstimateActions.selectNextEstimate());
-  }
-
-  selectPhysicalDrawing(drawingId: string) {
-    this.store.dispatch(EstimateActions.selectPhysicalDrawing({ drawingId }));
+  loadAndSelectEstimate(id: string) {
+    this.store.dispatch(EstimateActions.loadAndSelectEstimate({ id }));
   }
 
   deleteEstimate(id: string) {
@@ -93,15 +78,7 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
   }
 
-  setNextSubJob(estimateId: string, subJob: SubJob) {
-    this.store.dispatch(EstimateActions.setNextSubJob({ estimateId, subJob }));
-  }
-
   clearSelectedSubJob() {
     this.store.dispatch(EstimateActions.clearSelectedSubJob());
-  }
-
-  setNextEstimate(estimate: EstimateWithCustomerId) {
-    this.store.dispatch(EstimateActions.setNextEstimate({ estimate }));
   }
 }

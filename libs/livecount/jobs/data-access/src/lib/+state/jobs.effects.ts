@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, mapTo, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { CopyJobOrchestratorService } from '../services/copy-job-orchestrator.service';
-import * as LivecountJobsActions from './jobs.actions';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-
+import { LivecountJobsActions } from './jobs.actions';
 
 @Injectable()
 export class LivecountJobsEffects {
@@ -15,7 +14,7 @@ export class LivecountJobsEffects {
     private actions$: Actions,
     private copyJobOrchestratorService: CopyJobOrchestratorService,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   copyJob$ = createEffect(() =>
@@ -24,26 +23,26 @@ export class LivecountJobsEffects {
       switchMap((action) => {
         return this.copyJobOrchestratorService.copyJob(action.payload).pipe(
           map((result) => {
-            return LivecountJobsActions.copyJobSuccess({payload: result});
+            return LivecountJobsActions.copyJobSuccess({ payload: result });
           }),
           catchError((error) => {
-            return of(LivecountJobsActions.copyJobFailure({error: error}));
+            return of(LivecountJobsActions.copyJobFailure({ error: error }));
           })
         );
       })
     )
   );
 
-  editEstimateToastMessage$ = createEffect(() => 
-    this.actions$.pipe(
-      ofType(EstimateActions.editEstimateSuccess),
-      map((action) => {
-        if (action.showSuccessToast) {
-          this.toastService.success(this.translocoService.translate('mepEstimates.estimates.editEstimateStatus'))
-        }
-      })
-    ),
+  editEstimateToastMessage$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateActions.updateSelectedEstimateSuccess),
+        map((action) => {
+          if (action.showSuccessToast) {
+            this.toastService.success(this.translocoService.translate('mepEstimates.estimates.editEstimateStatus'));
+          }
+        })
+      ),
     { dispatch: false }
   );
-
 }

@@ -78,23 +78,23 @@ namespace liveCount_e2e.Helper
       _jobsPage.ClickAllJobsButton();
       _spinners.WaitForBigBlueSpinnerToBeVisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
-      var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
-
-      if (firstJobDisplayed == true)
+      
+      while(true)
       {
-        //var count = _jobsPage.CountOfAllJobsDisplayed(); --- To be re-enabled when the all jobs page has been cleared of all jobs
-        //var internalCount = count;
-        for (var i = 0; i < 500; i++) // change 500 to count when the all jobs page has been cleared of all jobs
+
+        var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
+        if (!firstJobDisplayed)
         {
-          _jobsPage.ClickFirstJobDisplayed();
-          _waitHelper.PowerNap();
-          _jobsPage.ClickDeleteJobButton();
-          _waitHelper.PowerNap("large");
-          _deleteJobPopUpPage.ClickConfirmJobDelete();
-          //_waitHelper.PowerNap("large"); --- To be removed when all jobs page is cleared of all jobs, these were added to allow mass deletion without failures
-          //_waitHelper.PowerNap("large"); --- To be removed when all jobs page is cleared of all jobs, these were added to allow mass deletion without failures
-          //_jobsPage.WaitForCountOfJobsToBe(--internalCount); --- To be re-enabled when the all jobs page has been cleared of all jobs
+          break;
         }
+
+        _jobsPage.ClickFirstJobDisplayed();
+        _waitHelper.PowerNap();
+        _jobsPage.ClickDeleteJobButton();
+        _deleteJobPopUpPage.ClickConfirmJobDelete();
+        _waitHelper.PowerNap("large");
+        //_waitHelper.PowerNap("large"); --- To be removed when all jobs page is cleared of all jobs, these were added to allow mass deletion without failures
+        //_jobsPage.WaitForCountOfJobsToBe(--internalCount); --- To be re-enabled when the all jobs page has been cleared of all jobs
       }
     }
 

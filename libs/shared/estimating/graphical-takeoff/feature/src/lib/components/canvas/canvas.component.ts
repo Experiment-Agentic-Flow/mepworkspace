@@ -117,9 +117,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
         showAdderAndElevation: showVerticalLength,
-        perimeterText: this.translocoService.translate('canvas.perimeter'),
-        areaText: this.translocoService.translate('canvas.area'),
-        stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+        perimeterText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.perimeter'),
+        areaText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.area'),
+        stickyNoteText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.stickyNoteText'),
         maxZoomLevel: this.canvasMaxZoomLevel,
       });
 

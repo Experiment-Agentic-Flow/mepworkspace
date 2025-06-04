@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { forwardRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -21,16 +21,18 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimationStatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
 import { ManageJobComponent } from './manage-job.component';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
   let fixture: ComponentFixture<ManageJobComponent>;
 
   let applicationSettingsApi: ApplicationSettingsApi;
-  let stateService: StateService;
-  let livecountJobsFacade: LivecountJobsFacade;
-  let estimatesApi: EstimatesApi;
   let authenticateApi: AuthenticateApi;
+  let estimatesApi: EstimatesApi;
+  let industriesApi: IndustriesApi;
+  let livecountJobsFacade: LivecountJobsFacade;
+  let stateService: StateService;
 
   beforeEach(async () => {
     stateService = MockService(StateService, {
@@ -59,12 +61,23 @@ describe('ManageJobComponent', () => {
     });
 
     estimatesApi = MockService(EstimatesApi, {
-      editEstimate: jest.fn() as any,
+      updateSelectedEstimate: jest.fn() as any,
     });
 
     authenticateApi = MockService(AuthenticateApi, {
       userName$: of('userName'),
     });
+
+    industriesApi = {
+      getIndustries: () => [
+        { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
+        { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
+        { type: Industry.ICT, name: 'sharedIndustries.industry.ict' },
+        { type: Industry.SheetMetal, name: 'sharedIndustries.industry.sheetMetal' },
+        { type: Industry.SpecialtyConstruction, name: 'sharedIndustries.industry.specialtyConstruction' },
+        { type: Industry.GeneralConstruction, name: 'sharedIndustries.industry.generalConstruction' },
+      ],
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -97,6 +110,11 @@ describe('ManageJobComponent', () => {
         },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
+        { provide: IndustriesApi, useFactory: () => industriesApi },
+        {
+          provide: 'EstimationStatusTypes',
+          useValue: EstimationStatusTypes,
+        },
       ],
     }).compileComponents();
 
@@ -123,7 +141,7 @@ describe('ManageJobComponent', () => {
       name: 'test',
       measurementSystem: MeasurementSystem.UsScale,
       projectId: 'test',
-      industry: DiscriminatorIndustry.Mechanical,
+      industry: Industry.Mechanical,
       status: 'InProgress',
     } as Estimate;
     return component;
@@ -170,21 +188,21 @@ describe('ManageJobComponent', () => {
 
       const _localStorage = Object.getPrototypeOf(localStorage);
       (_localStorage.getItem as jest.Mock).mockReturnValue(
-        JSON.stringify({ name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical })
+        JSON.stringify({ name: 'sharedIndustries.industry.electrical', type: Industry.Electrical })
       );
 
       component.ngOnInit();
       expect(component.currentIndustry).toEqual({
-        name: 'mepEstimates.industry.electrical',
-        type: DiscriminatorIndustry.Electrical,
+        name: 'sharedIndustries.industry.electrical',
+        type: Industry.Electrical,
       });
       expect(component.availableIndustries).toEqual([
-        { name: 'mepEstimates.industry.mechanical', type: DiscriminatorIndustry.Mechanical },
-        { name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical },
-        { name: 'mepEstimates.industry.ict', type: DiscriminatorIndustry.ICT },
-        { name: 'mepEstimates.industry.sheetmetal', type: DiscriminatorIndustry.SheetMetal },
-        { name: 'mepEstimates.industry.specialtyconstruction', type: DiscriminatorIndustry.SpecialtyConstruction },
-        { name: 'mepEstimates.industry.generalconstruction', type: DiscriminatorIndustry.GeneralConstruction },
+        { name: 'sharedIndustries.industry.mechanical', type: Industry.Mechanical },
+        { name: 'sharedIndustries.industry.electrical', type: Industry.Electrical },
+        { name: 'sharedIndustries.industry.ict', type: Industry.ICT },
+        { name: 'sharedIndustries.industry.sheetMetal', type: Industry.SheetMetal },
+        { name: 'sharedIndustries.industry.specialtyConstruction', type: Industry.SpecialtyConstruction },
+        { name: 'sharedIndustries.industry.generalConstruction', type: Industry.GeneralConstruction },
       ]);
     });
 
@@ -302,13 +320,11 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       component.projectId = NO_PROJECT;
       component.isNoProjectSelected = true;
-      component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
+      component.availableIndustries = [{ name: 'test', type: Industry.Mechanical }];
       component.isNewJob = true;
 
       const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jest.Mock).mockReturnValue(
-        JSON.stringify({ name: 'test', type: DiscriminatorIndustry.Mechanical })
-      );
+      (_localStorage.getItem as jest.Mock).mockReturnValue(JSON.stringify({ name: 'test', type: Industry.Mechanical }));
 
       component.onShowing();
 
@@ -340,7 +356,7 @@ describe('ManageJobComponent', () => {
         name: 'test',
         measurementSystem: MeasurementSystem.UsScale,
         projectId: 'test',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         status: 'InProgress',
       } as Estimate;
 
@@ -358,7 +374,7 @@ describe('ManageJobComponent', () => {
         name: 'test',
         measurementSystem: MeasurementSystem.UsScale,
         projectId: 'test',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         status: 'Draft',
       } as Estimate;
 
@@ -382,7 +398,7 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.isNoProjectSelected = true;
       component.isNewJob = true;
       component.user = 'testUserName';
@@ -391,7 +407,7 @@ describe('ManageJobComponent', () => {
         name: 'test',
         measurementSystem: MeasurementSystem.UsScale,
         projectId: undefined,
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         version: 2,
         status: 'None',
         estimatorName: 'testUserName',
@@ -403,30 +419,30 @@ describe('ManageJobComponent', () => {
       expect(stateService.createEstimate).toHaveBeenCalledWith(expectedEstimate);
     });
 
-    it('should call editEstimate when editing', () => {
+    it('should call updateSelectedEstimate when editing', () => {
       const component = createComponent();
       const estimate: Estimate = { id: '123', name: 'Updated Estimate' } as Estimate;
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.isNewJob = false;
       component.selectedEstimate = {
         name: 'test',
         measurementSystem: MeasurementSystem.UsScale,
         projectId: 'test',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         status: 'InProgress',
       } as Estimate;
 
       component.onSubmit();
 
-      expect(estimatesApi.editEstimate).toHaveBeenCalledWith(component.selectedEstimate);
+      expect(estimatesApi.updateSelectedEstimate).toHaveBeenCalledWith(component.selectedEstimate);
     });
 
     it('should emit close event', () => {
       const component = createComponent();
       jest.spyOn(component.close, 'emit').mockImplementation(() => {});
-      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
@@ -439,7 +455,7 @@ describe('ManageJobComponent', () => {
     it('should reset job form', () => {
       const component = createComponent();
       jest.spyOn(component.close, 'emit').mockImplementation(() => {});
-      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
@@ -463,7 +479,7 @@ describe('ManageJobComponent', () => {
       component.isNewJob = true;
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.selectedProject = component.createNewProjectOption;
       component.user = 'testUserName';
       component.onSubmit();
@@ -472,7 +488,7 @@ describe('ManageJobComponent', () => {
         name: 'test',
         measurementSystem: MeasurementSystem.UsScale,
         projectId: undefined,
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         version: 2,
         status: 'None',
         estimatorName: 'testUserName',
@@ -483,7 +499,7 @@ describe('ManageJobComponent', () => {
     it('should set selected status ', () => {
       const component = createComponent();
       jest.spyOn(component.close, 'emit').mockImplementation(() => {});
-      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
@@ -715,14 +731,14 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.currentIndustry = { name: 'test', type: Industry.Mechanical };
       component.selectedStatusId = 'InProgress';
 
       component.mapFormFieldsToSelectedEstimate();
 
       expect(component.selectedEstimate.name).toEqual('test');
       expect(component.selectedEstimate.measurementSystem).toEqual(MeasurementSystem.UsScale);
-      expect(component.selectedEstimate.industry).toEqual(DiscriminatorIndustry.Mechanical);
+      expect(component.selectedEstimate.industry).toEqual(Industry.Mechanical);
       expect(component.selectedEstimate.status).toEqual('InProgress');
       expect(component.selectedEstimate.version).toEqual(2);
     });
