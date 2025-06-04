@@ -11,7 +11,7 @@ import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-
 import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
 import { RepriceMode } from '../../reprice/helpers/reprice-mode';
 import { RepriceDetails, RepriceEstimateItem } from '../../reprice/helpers/RepriceEstimateItem';
@@ -443,5 +443,205 @@ describe('EstimateItemCommandExecuter', () => {
     adapter.cancelClicked();
     expect(hideSpy).toHaveBeenCalledTimes(2);
 
+  });
+
+  describe('costLibraryItemsBatchUpdate', () => {
+    let itemServiceSpy: jasmine.SpyObj<CostLibraryItemService>;
+    let snackbarServiceSpy: jasmine.SpyObj<SnackbarService>;    
+    let translateSpy;
+
+    beforeEach(() => {
+      itemServiceSpy = jasmine.createSpyObj('CostLibraryItemService', ['patchItems']);
+      snackbarServiceSpy = jasmine.createSpyObj('SnackbarService', ['show']);      
+      translateSpy = spyOn(translation, 'translate');
+      
+      subject['_itemService'] = itemServiceSpy;
+      subject['snackbarService'] = snackbarServiceSpy;
+    });
+
+    it('should handle successful update with both itemsWithCostItemsToAdd and itemsToUpdate', () => {
+      // Arrange
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      const itemsToUpdate = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValues(
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }])  // Second call for itemsToUpdate
+      );
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
+        jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
+    });
+
+    it('should handle successful update with only itemsWithCostItemsToAdd', () => {
+      // Arrange
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]));
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
+        jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
+    });
+
+    it('should handle successful update with only itemsToUpdate', () => {
+      // Arrange
+      const itemsToUpdate = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }]));
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
+        jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
+    });
+
+    it('should handle no patches to apply', () => {
+      // Act
+      subject.costLibraryItemsBatchUpdate(null, null, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).not.toHaveBeenCalled();
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated', 
+        jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
+    });
+
+    it('should handle partial failures in itemsWithCostItemsToAdd patch', () => {
+      // Arrange
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      const itemsToUpdate = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValue(
+        of([
+          { chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: 'Error updating cost types' },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsWithCostItemsToAdd, errorMessage: null }
+        ]),
+      );
+      
+      // Act & Assert
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
+      
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1); // Should not call for itemsToUpdate
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));
+    });
+
+    it('should handle partial failures in itemsToUpdate patch with cost types updated', () => {
+      // Arrange
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
+      
+      itemServiceSpy.patchItems.and.returnValues(
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
+        of([
+          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
+        ])  // Second call for itemsToUpdate with partial failure
+      );
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateSecondRequestFailure', jasmine.any(Object));
+    });
+
+    it('should handle partial failures in itemsToUpdate patch with no cost types updated', () => {
+      // Arrange
+      const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
+      
+      itemServiceSpy.patchItems.and.returnValues(
+        of([
+          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
+        ])  // Second call for itemsToUpdate with partial failure
+      );
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));
+    });
+
+    it('should not display snackbar when showSnackBar is false', () => {
+      // Arrange
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]));
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, false);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalled();
+      expect(snackbarServiceSpy.show).not.toHaveBeenCalled();
+    });
+
+    it('should handle observable error in itemsWithCostItemsToAdd patch', () => {
+      // Arrange
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValue(throwError(() => new Error('Service error message')));
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));   
+    });
+
+    it('should handle observable error in itemsToUpdate patch with no costItems', () => {
+      // Arrange
+      const itemsToUpdate = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValue(throwError(() => new Error('Service error message')));
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));   
+    });
+
+    it('should handle observable error in itemsToUpdate patch with successfull costItems update', () => {
+      // Arrange
+      const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
+      const itemsToUpdate = { item1: new JsonPatch() };
+      itemServiceSpy.patchItems.and.returnValues(
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]),
+        throwError(() => new Error('Service error message'))        
+      );
+
+      // Act
+      subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
+
+      // Assert
+      expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(2);
+      expect(snackbarServiceSpy.show).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));   
+    });
   });
 });

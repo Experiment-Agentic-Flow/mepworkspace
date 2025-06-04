@@ -10,6 +10,7 @@ export * from './lib/models/viewmodel/costcenter';
 export * from './lib/models/viewmodel/item';
 export * from './lib/services/costlibrary.service';
 export * from './lib/services/costlibraryitem.service';
+export * from './lib/services/items-patch-chunk.model';
 export * from './lib/services/costlibrary.service.mocks';
 export * from './lib/services/costlibraryassembly.service';
 export * from './lib/+state/costlibraries/costlibraries.effects';
