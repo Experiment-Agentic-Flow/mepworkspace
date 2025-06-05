@@ -3,6 +3,7 @@ import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasTool,
+  CanvasTooltipInfo,
   DrawingViewport,
   FabricWorkspaceAnnotation,
   LeftCanvasPanelContext,
@@ -140,6 +141,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * The currently open right canvas panel. `undefined` if no panel is open.
    */
   abstract readonly rightCanvasPanelData: Signal<RightCanvasPanelData>;
+
+  /**
+   * Emits the current canvas tooltip information.
+   */
+  abstract readonly canvasTooltip: Signal<CanvasTooltipInfo>;
 
   /**
    * Sets the active canvas tool.

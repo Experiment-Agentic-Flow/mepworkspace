@@ -17,12 +17,12 @@ import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 import { ExportService } from '../services/export.service';
+import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let exportService: ExportService
+  let exportService: ExportService;
 
   beforeEach(() => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -48,6 +48,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       isMultiPageRunInProgress$: EMPTY,
       isMultiPageRunInProgress: signal(undefined),
       workspaceToCreate: signal(undefined),
+      canvasTooltip: signal(undefined),
       setMergeMode: jest.fn().mockName('setMergeMode'),
       setSplitMode: jest.fn().mockName('setSplitMode'),
       get mergeMode() {
@@ -149,6 +150,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('workspaceToCreate should be sharedGraphicalTakeoffFacade.workspaceToCreate', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.workspaceToCreate).toBe(sharedGraphicalTakeoffFacade.workspaceToCreate);
+  });
+
+  it('canvasTooltip should be sharedGraphicalTakeoffFacade.canvasTooltip', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.canvasTooltip).toBe(sharedGraphicalTakeoffFacade.canvasTooltip);
   });
 
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
