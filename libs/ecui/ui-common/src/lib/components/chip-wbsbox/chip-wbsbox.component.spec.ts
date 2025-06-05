@@ -67,7 +67,7 @@ describe(ChipWbsBoxComponent.name, () => {
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([component.id, component.id + '-title']);
+    expect(helper.mustHaveIds([component.id, component.id + '-title'])).toEqual([]);
 
     // And this by className
     const cls = 'chip-wbsbox-title';

@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -12,35 +12,36 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of } from 'rxjs';
+import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
 
 describe('NotificationsHandler', () => {
+  let annotationsApi: AnnotationsApi;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
-  let customerFacade: CustomerFacade;
+  let customerApi: CustomerApi;
   let detachedWindowService: DetachedWindowService;
   let drawingsFacade: DrawingsFacade;
-  let estimatesFacade: EstimatesFacade;
-  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let estimatesApi: EstimatesApi;
   let layersFacade: LayersFacade;
+  let livecountJobsFacade: LivecountJobsFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let notificationsHandler: NotificationsHandler;
   let router: Router;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let stylesFacade: StylesFacade;
-  let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -53,19 +54,22 @@ describe('NotificationsHandler', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    customerFacade = MockService(CustomerFacade);
-    spyOnAllFunctions(customerFacade);
-    customerFacade.customerSelected$ = of(false);
+    customerApi = MockService(CustomerApi, {
+      customerSelected: signal(false),
+    });
+    spyOnAllFunctions(customerApi);
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.selectedId$ = EMPTY;
     spyOnAllFunctions(drawingsFacade);
 
-    estimatesFacade = MockService(EstimatesFacade);
-    spyOnAllFunctions(estimatesFacade);
-    estimatesFacade.selectedEstimate$ = NEVER;
-    estimatesFacade.nextEstimate$ = NEVER;
-    estimatesFacade.selectedEstimateId$ = NEVER;
+    estimatesApi = MockService(EstimatesApi, {
+      get selectedEstimateId() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(estimatesApi);
+    estimatesApi.selectedEstimateId$ = NEVER;
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get isInitializedCanvasManager$() {
@@ -87,6 +91,11 @@ describe('NotificationsHandler', () => {
     layersFacade = MockService(LayersFacade);
     spyOnAllFunctions(layersFacade);
     layersFacade.layers$ = NEVER;
+
+    livecountJobsFacade = MockService(LivecountJobsFacade, {
+      pendingJobToSelect: signal(null),
+    });
+    spyOnAllFunctions(livecountJobsFacade);
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade);
     spyOnAllFunctions(mepAuthenticateFacade);
@@ -119,11 +128,12 @@ describe('NotificationsHandler', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: CustomerFacade, useValue: customerFacade },
+        { provide: CustomerApi, useValue: customerApi },
         { provide: DetachedWindowService, useValue: detachedWindowService },
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: LayersFacade, useValue: layersFacade },
+        { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: Router, useValue: router },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
@@ -470,16 +480,7 @@ describe('NotificationsHandler', () => {
     });
 
     describe('updateJob', () => {
-      it('should not update job if id for update does not match the selectedEstimateId because selectedEstimate has not yet been set in state', () => {
-        const selectedEstimate = {
-          id: 'job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        estimatesFacade.selectedEstimate$ = of(selectedEstimate);
-
+      it('should patch imperial job by id', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.updateJob,
           actionParams: {
@@ -490,181 +491,29 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
-      });
-
-      it('should update job if id for update does match the selectedEstimateId because selectedEstimate has been set in state', () => {
-        const selectedEstimate = {
-          id: 'job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
+        expect(livecountJobsFacade.patchJobById).toHaveBeenCalledWith('updated_job_id', {
+          name: 'updated_job_name',
+          industry: 'Electrical',
           measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        estimatesFacade.selectedEstimate$ = of(selectedEstimate);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
-          actionParams: {
-            id: 'job_id',
-            name: 'updated_job_name',
-            industry: 'Electrical',
-            systemOfMeasurement: 'Imperial',
-          },
         });
-
-        expect(estimatesFacade.editEstimate).toHaveBeenCalled();
       });
 
-      it('should update job when selectedEstimate$ emits a job with same id as the id parameter of update method', () => {
-        const job = {
-          id: 'job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-        const updatedJob = {
-          id: 'updated_job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        let selectedJob$ = new BehaviorSubject(job);
-        estimatesFacade.selectedEstimate$ = selectedJob$;
-
+      it('should patch metric job by id', () => {
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.updateJob,
           actionParams: {
             id: 'updated_job_id',
             name: 'updated_job_name',
-            industry: 'Electrical',
-            systemOfMeasurement: 'Imperial',
-          },
-        });
-
-        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
-
-        selectedJob$.next(updatedJob);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
-          actionParams: {
-            id: 'updated_job_id',
-            name: 'updated_job_name',
-            industry: 'Electrical',
-            systemOfMeasurement: 'Imperial',
-          },
-        });
-
-        expect(estimatesFacade.editEstimate).toHaveBeenCalled();
-      });
-
-      it('should do nothing if the job is not changed', () => {
-        const estimate = {
-          id: 'job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        estimatesFacade.selectedEstimate$ = of(estimate);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
-          actionParams: {
-            id: 'job_id',
-            name: 'job_name',
-            industry: 'Electrical',
-            systemOfMeasurement: 'Imperial',
-          },
-        });
-
-        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
-      });
-
-      it('should update job if its name is changed', () => {
-        const estimate = {
-          id: 'job_id',
-          name: 'estimate_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        estimatesFacade.selectedEstimate$ = of(estimate);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
-          actionParams: {
-            id: 'job_id',
-            name: 'job_name_updated',
-            industry: 'Electrical',
-            systemOfMeasurement: 'Imperial',
-          },
-        });
-
-        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
-          id: 'job_id',
-          name: 'job_name_updated',
-          industry: DiscriminatorIndustry.Electrical.toString(),
-          measurementSystem: MeasurementSystem.UsScale.toString(),
-        } as Estimate);
-      });
-
-      it('should update job if its industry is changed', () => {
-        const estimate = {
-          id: 'job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        estimatesFacade.selectedEstimate$ = of(estimate);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
-          actionParams: {
-            id: 'job_id',
-            name: 'job_name',
             industry: 'Mechanical',
-            systemOfMeasurement: 'Imperial',
+            systemOfMeasurement: 'Metric',
           },
         });
 
-        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
-          id: 'job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Mechanical.toString(),
-          measurementSystem: MeasurementSystem.UsScale.toString(),
-        } as Estimate);
-      });
-
-      it('should update job if its measurement system is changed', () => {
-        const estimate = {
-          id: 'job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        estimatesFacade.selectedEstimate$ = of(estimate);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
-          actionParams: {
-            id: 'job_id',
-            name: 'job_name',
-            industry: 'Electrical',
-            systemOfMeasurement: 'Not_Imperial',
-          },
+        expect(livecountJobsFacade.patchJobById).toHaveBeenCalledWith('updated_job_id', {
+          name: 'updated_job_name',
+          industry: 'Mechanical',
+          measurementSystem: MeasurementSystem.MetricScale,
         });
-
-        expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
-          id: 'job_id',
-          name: 'job_name',
-          industry: DiscriminatorIndustry.Electrical.toString(),
-          measurementSystem: MeasurementSystem.MetricScale.toString(),
-        } as Estimate);
       });
     });
 
@@ -682,44 +531,35 @@ describe('NotificationsHandler', () => {
     });
 
     describe('setJobActive', () => {
-      it('should navigate to job page with job id as parameter', () => {
-        estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-        estimatesFacade.nextEstimate$ = of({ id: 'test-nextEstimateId' } as EstimateWithCustomerId);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.setJobActive,
-          actionParams: {
-            id: 'test-jobId',
-          },
-        });
-
-        expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], { replaceUrl: true });
-      });
-
       describe('if customer is selected', () => {
         beforeEach(() => {
-          customerFacade.customerSelected$ = of(true);
+          jest.spyOn(customerApi, 'customerSelected').mockImplementation(signal(true));
         });
 
-        it('should not navigate to job page when job is already selected', () => {
+        it('should set sub-job but not navigate to job page when job is already selected', () => {
           const setJobId = 'test-jobId';
-          estimatesFacade.selectedEstimateId$ = of(setJobId);
-          estimatesFacade.nextEstimate$ = of(null);
+          jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(setJobId));
+          jest.spyOn(livecountJobsFacade, 'pendingJobToSelect').mockImplementation(signal(undefined));
 
           notificationsHandler.handle({
             action: NOTIFICATION_COMMANDS.setJobActive,
             actionParams: {
               id: setJobId,
+              filterJobId: 'sub-id',
+              filterJobName: 'Sub Name',
             },
           });
 
           expect(router.navigate).not.toHaveBeenCalled();
+          expect(livecountJobsFacade.setOrClearSubJob).toHaveBeenCalledWith(setJobId, 'sub-id', 'Sub Name');
         });
 
         it('should not navigate to job page when job was already set as next selected job', () => {
           const setJobId = 'test-jobId';
-          estimatesFacade.selectedEstimateId$ = of('test-selectedEstimateId');
-          estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+          estimatesApi.selectedEstimateId$ = of('test-selectedEstimateId');
+          jest
+            .spyOn(livecountJobsFacade, 'pendingJobToSelect')
+            .mockImplementation(signal({ id: setJobId } as EstimateWithCustomerId));
 
           notificationsHandler.handle({
             action: NOTIFICATION_COMMANDS.setJobActive,
@@ -729,12 +569,52 @@ describe('NotificationsHandler', () => {
           });
 
           expect(router.navigate).not.toHaveBeenCalled();
+        });
+
+        it('should navigate to set job page (without sub-job params) when job is not already selected', () => {
+          jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-differentEstimateId'));
+          jest
+            .spyOn(livecountJobsFacade, 'pendingJobToSelect')
+            .mockImplementation(signal({ id: 'test-nextEstimateId' } as EstimateWithCustomerId));
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.setJobActive,
+            actionParams: {
+              id: 'test-jobId',
+            },
+          });
+
+          expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], {
+            replaceUrl: true,
+            queryParams: { subJobId: undefined, subJobName: undefined },
+          });
+        });
+
+        it('should navigate to set job page (with sub-job params) when job is not already selected', () => {
+          jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-differentEstimateId'));
+          jest
+            .spyOn(livecountJobsFacade, 'pendingJobToSelect')
+            .mockImplementation(signal({ id: 'test-nextEstimateId' } as EstimateWithCustomerId));
+
+          notificationsHandler.handle({
+            action: NOTIFICATION_COMMANDS.setJobActive,
+            actionParams: {
+              id: 'test-jobId',
+              filterJobId: 'sub-id',
+              filterJobName: 'Sub Name',
+            },
+          });
+
+          expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], {
+            replaceUrl: true,
+            queryParams: { subJobId: 'sub-id', subJobName: 'Sub Name' },
+          });
         });
       });
 
       describe('if customer is not selected', () => {
         beforeEach(() => {
-          customerFacade.customerSelected$ = of(false);
+          jest.spyOn(customerApi, 'customerSelected').mockImplementation(signal(false));
         });
 
         it('should navigate to job page even if job is already selected', () => {
@@ -746,8 +626,10 @@ describe('NotificationsHandler', () => {
           // selection page).
 
           const setJobId = 'test-jobId';
-          estimatesFacade.selectedEstimateId$ = of(setJobId);
-          estimatesFacade.nextEstimate$ = of({ id: setJobId } as EstimateWithCustomerId);
+          jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(setJobId));
+          jest
+            .spyOn(livecountJobsFacade, 'pendingJobToSelect')
+            .mockImplementation(signal({ id: setJobId } as EstimateWithCustomerId));
 
           notificationsHandler.handle({
             action: NOTIFICATION_COMMANDS.setJobActive,
@@ -756,32 +638,11 @@ describe('NotificationsHandler', () => {
             },
           });
 
-          expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], { replaceUrl: true });
+          expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB}/test-jobId`], {
+            replaceUrl: true,
+            queryParams: { subJobId: undefined, subJobName: undefined },
+          });
         });
-      });
-
-      it('should set next subJob, if given filterJobId', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.setJobActive,
-          actionParams: {
-            id: 'estimate-id',
-            filterJobId: 'sub-id',
-            filterJobName: 'Sub Name',
-          },
-        });
-        expect(estimatesFacade.setNextSubJob).toHaveBeenCalledWith('estimate-id', { id: 'sub-id', name: 'Sub Name' });
-        expect(estimatesFacade.clearSelectedSubJob).not.toHaveBeenCalled();
-      });
-
-      it('should clear selected subJob, if NOT given filterJobId', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.setJobActive,
-          actionParams: {
-            id: 'estimate-id',
-          },
-        });
-        expect(estimatesFacade.setNextSubJob).not.toHaveBeenCalled();
-        expect(estimatesFacade.clearSelectedSubJob).toHaveBeenCalled();
       });
     });
 
@@ -1185,7 +1046,7 @@ describe('NotificationsHandler', () => {
             type: RefreshType.Drawings,
           };
 
-          estimatesFacade.selectedEstimateId$ = of(null);
+          estimatesApi.selectedEstimateId$ = of(null);
 
           notificationsHandler.handle({
             action: NOTIFICATION_COMMANDS.refresh,
@@ -1200,7 +1061,7 @@ describe('NotificationsHandler', () => {
             type: RefreshType.Drawings,
           };
 
-          estimatesFacade.selectedEstimateId$ = of('selectedEstimateId-test');
+          estimatesApi.selectedEstimateId$ = of('selectedEstimateId-test');
 
           notificationsHandler.handle({
             action: NOTIFICATION_COMMANDS.refresh,

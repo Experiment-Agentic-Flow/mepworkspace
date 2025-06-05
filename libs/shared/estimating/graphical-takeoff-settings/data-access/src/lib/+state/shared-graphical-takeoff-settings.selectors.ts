@@ -21,10 +21,16 @@ const getGraphicalTakeoffSettings = createSelector(
         const keyboardShortcut = userSettings.keyboardShortcuts[keyboardShortcutKey];
         if (typeof keyboardShortcut === 'string') {
           keyboardShortcuts[keyboardShortcutKey].key = keyboardShortcut;
-        } else if (keyboardShortcuts[keyboardShortcutKey]) {
-          keyboardShortcuts[keyboardShortcutKey] = keyboardShortcut;
+        } else {
+          keyboardShortcuts[keyboardShortcutKey] = keyboardShortcut
+            ? keyboardShortcut
+            : defaultKeyboardShortcuts[keyboardShortcutKey];
         }
       });
+
+      if (keyboardShortcuts['actualSize'].key === keyboardShortcuts['fitToWindow'].key) {
+        keyboardShortcuts['fitToWindow'].key = defaultKeyboardShortcuts['fitToWindow'].key;
+      }
     }
 
     const settings: GraphicalTakeoffSettings = {

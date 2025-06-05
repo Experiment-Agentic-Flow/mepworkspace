@@ -1,8 +1,8 @@
 import { effect, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { Store } from '@ngrx/store';
 import * as StylesActions from './styles.actions';
@@ -57,7 +57,7 @@ export class StylesFacade {
     );
   }
 
-  loadJobStyles(jobId: string, industry: DiscriminatorIndustry) {
+  loadJobStyles(jobId: string, industry: Industry) {
     this.store.dispatch(StylesActions.loadJobStyles({ jobId, industry }));
   }
 

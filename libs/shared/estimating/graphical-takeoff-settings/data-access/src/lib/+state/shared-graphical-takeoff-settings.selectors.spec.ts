@@ -38,6 +38,16 @@ describe('GraphicalTakeoffSettings Selectors', () => {
       });
     });
 
+    it('should use default shortcut if keyboardShortcut is undefined', () => {
+      storeState[USER_SETTINGS_FEATURE_KEY].settings.keyboardShortcuts = {
+        lineHighlighter: undefined,
+      };
+
+      const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
+
+      expect(result.keyboardShortcuts.lineHighlighter).toEqual(defaultKeyboardShortcuts.lineHighlighter);
+    });
+
     it('should return default settings if userSettings is empty', () => {
       storeState[USER_SETTINGS_FEATURE_KEY].settings = {};
 
@@ -123,5 +133,15 @@ describe('GraphicalTakeoffSettings Selectors', () => {
 
       expect(result.keyboardShortcuts.pan.triggerOption).toBe(defaultKeyboardShortcuts.pan.triggerOption);
     });
+  });
+
+  it('should return default fitToWindow key if it conflicts with actualSize', () => {
+    storeState[USER_SETTINGS_FEATURE_KEY].settings.keyboardShortcuts = {
+      actualSize: { key: 'ctrl+0' },
+      fitToWindow: { key: 'ctrl+0' },
+    };
+    const result = sharedGraphicalTakeoffSettingsQuery.getGraphicalTakeoffSettings(storeState);
+    expect(result.keyboardShortcuts.fitToWindow.key).toBe(defaultKeyboardShortcuts.fitToWindow.key);
+    expect(result.keyboardShortcuts.actualSize.key).toBe('ctrl+0');
   });
 });

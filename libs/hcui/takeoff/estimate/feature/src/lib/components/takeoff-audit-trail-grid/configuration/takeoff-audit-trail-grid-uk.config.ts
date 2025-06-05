@@ -61,7 +61,14 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
       {
-        key: Catalog.Custom,
+        key: Catalog.AssemblyLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
+      { key: Catalog.Custom,
         translation: this.translocoService.translate(`source.EstimateItems`),
       },
       {
@@ -77,23 +84,15 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
         translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
       },
       {
-        key: Catalog.EstimateAssembly,
-        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
-      },
-      {
-        key: Catalog.CustomAssembly,
-        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
-      },
-      {
         key: Catalog.Assemblies,
         translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
       },
       {
-        key: Catalog.AssemblyLibrary,
-        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+        key: Catalog.Typical,
+        translation: this.translocoService.translate(`source.${Catalog.Typical}`),
       },
-    ];
 
+    ];
     return sourceFilterValues;
   }
 
