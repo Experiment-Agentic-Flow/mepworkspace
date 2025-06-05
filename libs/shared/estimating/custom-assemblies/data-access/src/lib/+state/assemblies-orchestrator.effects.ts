@@ -106,7 +106,7 @@ export class AssembliesOrchestratorEffects {
       filter((action) => action.hubName === this.assembliesSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onUpdateAssemblySuccess$ = hub
-          .on<{ correlationId, assemblyId, assemblyCategory }>('UpdateAssemblyAndTakeoffStateSuccess')
+          .on<{ correlationId, assemblyId, description, assemblyCategory, assemblyType, createdDate, modifiedDate, itemsResponse }>('UpdateAssemblyAndTakeoffStateSuccess')
           .pipe(
             map((result) => {
               result.assemblyCategory === 'Designation'
@@ -116,8 +116,16 @@ export class AssembliesOrchestratorEffects {
               : this.toastService.success(
                   this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
                 );
-
-              return updateAssemblySuccess();
+              const assembly: Assembly = {
+                id: result.assemblyId,
+                description: result.description,
+                assemblyType: result.assemblyType,
+                category: result.assemblyCategory,
+                created: result.createdDate,
+                modified: result.modifiedDate,
+              };
+                
+              return updateAssemblySuccess({assembly, itemsResponse: result.itemsResponse});
             })
           );
         const onUpdateAssemblyError$ = hub

@@ -119,11 +119,11 @@ const assembliesReducer = createReducer(
       updatedAssemblyCategory: action.assemblyCategory,
       updatedAssemblyName: action.name,
       updatedAssemblyType: action.assemblyType,
+      isSpinnerVisible: true,
     };
   }),
 
   on(
-    AssembliesOrchestratorActions.updateAssemblySuccess,
     AssembliesOrchestratorActions.updateAssemblyFailed,
     (state) => {
       return {
@@ -131,6 +131,7 @@ const assembliesReducer = createReducer(
         updatedAssemblyCategory: undefined,
         updatedAssemblyName: undefined,
         updatedAssemblyType: undefined,
+        isSpinnerVisible: false,
       };
   }),
   on(AssembliesActions.setSelectedCategories, (state, action) => {
@@ -278,7 +279,9 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.saveAssemblySuccess, (state, action) => {
+  on(AssembliesActions.saveAssemblySuccess, 
+    AssembliesOrchestratorActions.updateAssemblySuccess,
+    (state, action) => {
     // Save both assembly and assembly items
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
@@ -300,6 +303,9 @@ const assembliesReducer = createReducer(
       assemblyItems: currentAssemblyItems,
       trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
       isSpinnerVisible: false,
+      updatedAssemblyCategory: undefined,
+      updatedAssemblyName: undefined,
+      updatedAssemblyType: undefined,
     };
   }),
   on(AssembliesActions.moveAssembly, (state) => ({
