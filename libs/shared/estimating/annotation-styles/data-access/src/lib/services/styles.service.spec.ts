@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { IndustryType, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { StylesService } from './styles.service';
 
@@ -126,7 +127,7 @@ describe('StylesService', () => {
   describe('copyCompanyStylesToJob', () => {
     it('should call the styles service POST endpoint', (done) => {
       const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
-      service.copyCompanyStylesToJob('job-id', IndustryType.Electrical).subscribe((data) => {
+      service.copyCompanyStylesToJob('job-id', Industry.Electrical).subscribe((data) => {
         expect(data).toEqual({
           styles: [STYLE_MOCK],
           stylesMap: { oldStyleId: 'newStyleId' },
@@ -138,7 +139,7 @@ describe('StylesService', () => {
         url: `${annotationsStylesURI}/styles/copy`,
         method: 'POST',
       });
-      expect(req.request.body).toEqual({ fromCompany: true, toJobId: 'job-id', industry: IndustryType.Electrical });
+      expect(req.request.body).toEqual({ fromCompany: true, toJobId: 'job-id', industry: Industry.Electrical });
       expect(req.request.method).toEqual('POST');
       req.flush({
         styles: [STYLE_MOCK],

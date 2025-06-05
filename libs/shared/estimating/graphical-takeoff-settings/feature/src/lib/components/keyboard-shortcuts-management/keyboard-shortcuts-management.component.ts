@@ -29,6 +29,12 @@ export class KeyboardShortcutsManagementComponent {
       count: { key: '', triggerOption: '' },
       search: { key: '', triggerOption: '' },
       polygon: { key: '', triggerOption: '' },
+      rectangle: { key: '', triggerOption: '' },
+      circle: { key: '', triggerOption: '' },
+      note: { key: '', triggerOption: '' },
+      arrow: { key: '', triggerOption: '' },
+      lineHighlighter: { key: '', triggerOption: '' },
+      freehandHighlighter: { key: '', triggerOption: '' },
     },
     duringActiveTakeoff: {
       polar: { key: '', triggerOption: '' },
@@ -263,6 +269,12 @@ export class KeyboardShortcutsManagementComponent {
       setActiveLayer: { key: '' },
       setActiveStyle: { key: '' },
       crosshairs: { key: '' },
+      rectangle: { key: '' },
+      circle: { key: '' },
+      note: { key: '' },
+      arrow: { key: '' },
+      lineHighlighter: { key: '' },
+      freehandHighlighter: { key: '' },
     };
 
     Object.values(this.clientKeyboardShortcutsByCategory).forEach((category) => {

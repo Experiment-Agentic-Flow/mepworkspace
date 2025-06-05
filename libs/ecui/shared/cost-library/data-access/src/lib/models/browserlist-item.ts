@@ -154,14 +154,6 @@ export class BrowserListItem {
     return value;
    }
 
-  get descValue(): string {
-    let value = "";
-
-    value += this.description;
-
-    return value;
-  }
-
   get workBreakDownIds(): { [wbsTypeCode: string]: string } {
     let value: { [wbsTypeCode: string]: string };
 
@@ -180,14 +172,14 @@ export class BrowserListItem {
       (this.dto as AssemblyDto).workBreakDownIds = value;  
   }
 
-  get costs(): { [costTypeCode: string]: CostDto } {
+  get costItemsByCode(): { [costTypeCode: string]: CostDto } {
     if (this.isItem)
       return (this.dto as ItemDto).costs ?? {};
     
     return {};
   }
 
-  set costs(value: { [costTypeCode: string]: CostDto }) {
+  set costItemsByCode(value: { [costTypeCode: string]: CostDto }) {
     if (this.isItem)
       (this.dto as ItemDto).costs = value;
   }

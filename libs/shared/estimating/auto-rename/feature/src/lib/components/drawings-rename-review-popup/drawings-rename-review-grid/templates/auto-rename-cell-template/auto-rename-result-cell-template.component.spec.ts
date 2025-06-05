@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { AutoRenameResultCellTemplateComponent } from './auto-rename-result-cell-template.component';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { AutoRenameResultCellTemplateComponent } from './auto-rename-result-cell-template.component';
 
 validateDevExtremeLicense();
-
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
@@ -20,12 +20,13 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-auto-rename-result-cell-template>
   </dx-data-grid> `,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
     {
       extractedDrawingName: '',
+      extractedNumberText: '',
     },
   ];
   extensionMethods: MEPExtensionMethods;
@@ -43,6 +44,7 @@ describe('AutoRenameResultWrapperComponent', () => {
         DxDataGridModule,
         DxTemplateModule,
         DxTooltipModule,
+        DrawingFullNamePipe,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -69,7 +71,12 @@ describe('AutoRenameResultWrapperComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.componentInstance.isGroupingApplied = false;
     fixture.componentInstance.extensionMethods = {};
-    fixture.componentInstance.dataSource = [{ extractedDrawingName: 'extracted-drawing-name-1' }];
+    fixture.componentInstance.dataSource = [
+      {
+        extractedDrawingName: 'extracted-drawing-name-1',
+        extractedNumberText: '123',
+      },
+    ];
     fixture.detectChanges();
     tick(100);
 
@@ -78,11 +85,16 @@ describe('AutoRenameResultWrapperComponent', () => {
     expect(templateElement.title).toEqual('extracted-drawing-name-1');
   }));
 
-  it('should show extracted drawing image', fakeAsync(() => {
+  it('should show extracted drawing image when both numberText and name are valid', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.componentInstance.isGroupingApplied = false;
     fixture.componentInstance.extensionMethods = {};
-    fixture.componentInstance.dataSource = [{ extractedDrawingName: 'extracted-drawing-name-1' }];
+    fixture.componentInstance.dataSource = [
+      {
+        extractedDrawingName: 'extracted-drawing-name-1',
+        extractedNumberText: '123',
+      },
+    ];
     fixture.detectChanges();
     tick(100);
 
@@ -90,7 +102,26 @@ describe('AutoRenameResultWrapperComponent', () => {
       '.dx-template-wrapper div'
     ) as HTMLDivElement;
 
-    expect(extractedDrawingName.textContent).toEqual('extracted-drawing-name-1');
+    expect(extractedDrawingName.textContent?.trim()).toEqual('123 - extracted-drawing-name-1');
+  }));
+  it('should show extracted drawing image when both numberText is null and name is valid', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    fixture.componentInstance.isGroupingApplied = false;
+    fixture.componentInstance.extensionMethods = {};
+    fixture.componentInstance.dataSource = [
+      {
+        extractedDrawingName: 'extracted-drawing-name-1',
+        extractedNumberText: null,
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const extractedDrawingName = fixture.debugElement.nativeElement.querySelector(
+      '.dx-template-wrapper div'
+    ) as HTMLDivElement;
+
+    expect(extractedDrawingName.textContent?.trim()).toEqual('extracted-drawing-name-1');
   }));
 
   it('should show name not detected image when extracted drawing image empty', fakeAsync(() => {
@@ -111,6 +142,7 @@ describe('AutoRenameResultWrapperComponent', () => {
 describe('ContractorActionsTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [DrawingFullNamePipe],
       declarations: [AutoRenameResultCellTemplateComponent],
     }).compileComponents();
   });
