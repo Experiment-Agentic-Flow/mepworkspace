@@ -161,6 +161,7 @@ export const updateTakeoffByScaleChangeSuccess = createAction(
   props<{
     updateInformation: {
       drawingId: string;
+      newScale: Scale;
     };
   }>()
 );

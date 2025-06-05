@@ -3,15 +3,17 @@ import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/a
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from '../annotations.actions';
+import { AnnotationsFacade } from '../annotations.facade';
 
 @Injectable()
 export class ConsumeAnnotationCommandsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private annotationsFacade: AnnotationsFacade
   ) {}
 
   syncDeletedAnnotationGroups$ = createEffect(
@@ -81,4 +83,12 @@ export class ConsumeAnnotationCommandsEffects {
       })
     );
   });
+
+  reloadAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationCommands.reloadAnnotationGroups),
+      withLatestFrom(this.annotationsFacade.drawingId$),
+      map(([_, drawingId]) => AnnotationActions.loadDrawingAnnotations(drawingId))
+    )
+  );
 }
