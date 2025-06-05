@@ -152,11 +152,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.workspaceToCreate).toBe(sharedGraphicalTakeoffFacade.workspaceToCreate);
   });
 
-  it('canvasTooltip should be sharedGraphicalTakeoffFacade.canvasTooltip', () => {
-    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.canvasTooltip).toBe(sharedGraphicalTakeoffFacade.canvasTooltip);
-  });
-
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.canvasTool$).toBe(sharedGraphicalTakeoffFacade.canvasTool$);
