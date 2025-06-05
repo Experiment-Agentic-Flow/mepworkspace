@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
@@ -172,7 +172,7 @@ describe('HcuiEstimateGridComponent', () => {
       jest.clearAllTimers();
     });
   });
-  
+
   describe('ngOnInit', () => {
     it('should  call clearSelectedEstimate from EstimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -355,7 +355,7 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('Edit estimate', () => {
-    it('editEstimate should call selectEstimate and setIsOnManageEstimate with true from estimatesFacade', () => {
+    it('editEstimate should call loadAndSelectEstimate and setIsOnManageEstimate with true from estimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.allEstimatesInfo$ = of(estimates as EstimateInfo[]);
       estimatesFacade.loaded$ = of(true);
@@ -382,15 +382,15 @@ describe('HcuiEstimateGridComponent', () => {
         currency: Currency.USD,
         mcaaLaborChosen: false,
         region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         status: 'Draft',
       };
 
       testFixture.detectChanges();
 
       component.onEditEstimate(expectedViewModel);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedViewModel.id);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedViewModel.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
       expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledWith(true);
       expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledTimes(1);
     });
@@ -526,7 +526,7 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('it should trigger a selectEstimate action', () => {
+    it('it should trigger a loadAndSelectEstimate action', () => {
       const expectedEstimate = {
         id: '123587',
       } as HcuiEstimateViewModel;
@@ -536,8 +536,8 @@ describe('HcuiEstimateGridComponent', () => {
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -555,7 +555,7 @@ describe('HcuiEstimateGridComponent', () => {
 
       component.onCopyEstimateWithTakeoff(estimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(estimate.id);
       expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true);
     });
   });

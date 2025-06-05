@@ -342,7 +342,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           // regular fields
           let value = FieldUtils.getFieldValue(this.item, entry.fieldName);
 
-          if (value === undefined) {
+          if (value == undefined) {
             value = DataTypeUtils.defaultValueFromDataType(entry.dataType);
           }
 
@@ -471,7 +471,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       // regular fields
       let oldValue = FieldUtils.getFieldValue(this.item, fieldName);
 
-      if (oldValue === undefined) {
+      if (oldValue == undefined) {
         oldValue = DataTypeUtils.defaultValueFromDataType(dataType);
       }
 
@@ -509,7 +509,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         this.itemRowFieldChanged.emit();
         if (this.item instanceof CLItem) {
           // if we have an undefined key for the item and we enter the key field, we create the record
-          if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
+          if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] == undefined) {
             this.addItem(this.itemKeyFieldName, newValue);
           } else {
             this.updateItem(fieldName, newValue);

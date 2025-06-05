@@ -1,6 +1,6 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -118,14 +118,14 @@ describe('WorkBreakdownQuantityGridComponent', () => {
         forestId: 'forestId',
         id: 'treeId1',
         name: 'WorkBreakdown3',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
       <WbsTreeResponse>{
         forestId: 'forestId',
         id: 'treeId2',
         name: 'WorkBreakdown4',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
     ];

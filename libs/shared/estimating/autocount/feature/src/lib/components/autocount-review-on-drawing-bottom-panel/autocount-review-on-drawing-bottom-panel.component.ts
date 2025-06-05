@@ -16,7 +16,7 @@ import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.compone
 export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
   primarySearchId: string;
-  selectedSearch: SearchResult;
+  readonly selectedSearch = this.autocountFacade.selectedSearch;
   remainingSelectionCount: number;
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -34,10 +34,6 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
     this.autoDrawComponent.init(searchId, subSearchId, rotation);
 
     this.primarySearchId = searchId;
-
-    this.autocountFacade.selectedSearch$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearch) => {
-      this.selectedSearch = selectedSearch;
-    });
 
     this.autocountFacade.remainingSelectionCount$
       .pipe(takeUntil(this.unsubscribe$))

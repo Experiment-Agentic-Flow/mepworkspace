@@ -43,6 +43,7 @@ import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-database
 import { environment } from '../environments/environment';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import LocalStore from 'devextreme/data/local_store';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 interface TestSchema {
   app: AppState;
@@ -93,6 +94,9 @@ const customerFacadeStub = {
   },
   get error$() {
     return of();
+  },
+  get customer$() {
+    return of({ accountName: 'Test Company' });
   },
 };
 
@@ -359,7 +363,7 @@ describe('AppComponent', () => {
   });
 
   it('set active language', () => {
-    const translocoService = TestBed.get(TranslocoService);
+    const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'setActiveLang');
 
     let lang = 'en-US';
@@ -883,5 +887,97 @@ describe('AppComponent', () => {
 
     expect(component.featureMenuItems[0].selected).toBeTruthy();
     expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set companyName from CustomerFacade customer account name', () => {
+    const testAccountName = 'Test Company';
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    app.ngOnInit();
+    
+    expect(app.companyName).toEqual(testAccountName);
+  });
+
+   describe('isSharedPage', () => {
+
+    beforeEach(() => {
+      component.estimateURL = '/estimates';
+      component.drawingsURL = '/drawings';
+      component.graphicalTakeoffURL = '/graphical-takeoff';
+      component.settingsURL = '/settings';
+      component.eulaURL = '/eula/download';
+    });
+
+    it('should return true when the current path contains drawingsURL', () => {
+      // Arrange
+      locationSpy.and.returnValue('/drawings/123');
+      
+      // Act
+      const result = component.isSharedPage;
+      
+      // Assert
+      expect(result).toBeTruthy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return true when the current path contains graphicalTakeoffURL', () => {
+      // Arrange
+      locationSpy.and.returnValue('/graphical-takeoff');
+      
+      // Act
+      const result = component.isSharedPage;
+      
+      // Assert
+      expect(result).toBeTruthy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return true when the current path contains settingsURL', () => {
+      // Arrange
+      locationSpy.and.returnValue('/settings');
+      
+      // Act
+      const result = component.isSharedPage;
+      
+      // Assert
+      expect(result).toBeTruthy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return true when the current path contains eula', () => {
+      // Arrange
+      locationSpy.and.returnValue('/eula/downloads');
+      
+      // Act
+      const result = component.isSharedPage;
+      
+      // Assert
+      expect(result).toBeTruthy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return false when the current path does not contain any special URLs', () => {
+      // Arrange
+      locationSpy.and.returnValue('/estimates');
+      
+      // Act
+      const result = component.isSharedPage;
+      
+      // Assert
+      expect(result).toBeFalsy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
+
+    it('should return false when the current path is empty', () => {
+      // Arrange
+      locationSpy.and.returnValue('');
+      
+      // Act
+      const result = component.isSharedPage;
+      
+      // Assert
+      expect(result).toBeFalsy();
+      expect(locationSpy).toHaveBeenCalled();
+    });
   });
 });

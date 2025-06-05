@@ -39,7 +39,8 @@
   </div>
   <hr />
 
-  <ng-container *ngIf="productsLength && !showSpinner && !searchInProgress; else noData">
+<ng-container *ngIf="!showSpinner && !searchInProgress">
+  <ng-container *ngIf="productsLength; else noData">
     <div class="products-listing">
       <ng-container *ngFor="let item of items">
         <mep-product-tile [item]="item" [isCompactView]="true"></mep-product-tile>
@@ -47,13 +48,15 @@
       </ng-container>
     </div>
   </ng-container>
-  <ng-template #noData>
-    <div class="no-data-wrapper d-flex text-center align-items-center flex-column">
-      <i class="icon icon-medium icon-search d-flex no-data-icon"></i>
-      <p class="pt-3 no-data-title">No results matched criteria.</p>
-      <span class="px-3 no-data-helper-text">Try modifying your criteria or add your product to <br />Quick List as custom item</span>
-    </div>
-  </ng-template>
+</ng-container>
+
+<ng-template #noData>
+  <div class="no-data-wrapper d-flex text-center align-items-center flex-column">
+    <i class="icon icon-medium icon-search d-flex no-data-icon"></i>
+    <p class="pt-3 no-data-title">No results matched criteria.</p>
+    <span class="px-3 no-data-helper-text">Try modifying your criteria or add your product to <br />Quick List as custom item</span>
+  </div>
+</ng-template>
 
   <ng-container *ngIf="productPopupVisible$ | async">
     <mep-default-popup

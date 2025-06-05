@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasSettings,
   PointTexts,
@@ -31,6 +32,7 @@ describe('CanvasComponent', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
   const polarSettings: PolarSettings = {
@@ -62,6 +64,20 @@ describe('CanvasComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings$() {
+        return of({
+          maxZoomLevel: 5,
+          crossHairEnabled: false,
+          polarModeEnabled: false,
+        } as CanvasSettings);
+      },
+      get canvasSettings() {
+        return signal({} as CanvasSettings);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       calculateCanvasViewPort$: EMPTY,
       takeoffInProgress$: EMPTY,
@@ -79,14 +95,6 @@ describe('CanvasComponent', () => {
       showVerticalLength$: EMPTY,
       showPointText$: EMPTY,
       polarSettings$: of(polarSettings),
-      canvasSettings$: of({
-        maxZoomLevel: 5,
-        crossHairEnabled: false,
-        polarModeEnabled: false,
-      } as CanvasSettings),
-      get canvasSettings() {
-        return signal({ adderValue: 0, crossHairEnabled: false, polarModeEnabled: false } as CanvasSettings);
-      },
     });
     spyOnAllFunctions(stateService);
 
@@ -116,6 +124,7 @@ describe('CanvasComponent', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: IntervalUtils, useValue: intervalUtils },
       ],
     }).compileComponents();
@@ -268,7 +277,6 @@ describe('CanvasComponent', () => {
       tick();
 
       expect(canvasManager.init).toHaveBeenCalled();
-
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
@@ -278,9 +286,9 @@ describe('CanvasComponent', () => {
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.perimeterText).toBe('canvas.perimeter');
-      expect(options.areaText).toBe('canvas.area');
-      expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
+      expect(options.perimeterText).toBe('sharedGraphicalTakeoffFeature.canvas.perimeter');
+      expect(options.areaText).toBe('sharedGraphicalTakeoffFeature.canvas.area');
+      expect(options.stickyNoteText).toBe('sharedGraphicalTakeoffFeature.canvas.stickyNoteText');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('test-user-name');
     }));
@@ -291,7 +299,6 @@ describe('CanvasComponent', () => {
       tick();
 
       expect(canvasManager.init).toHaveBeenCalled();
-
       const options = (canvasManager.init as jest.Mock).mock.calls[
         (canvasManager.init as jest.Mock).mock.calls.length - 1
       ][0] as Parameters<CanvasManager['init']>[0];
@@ -301,9 +308,9 @@ describe('CanvasComponent', () => {
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.perimeterText).toBe('canvas.perimeter');
-      expect(options.areaText).toBe('canvas.area');
-      expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
+      expect(options.perimeterText).toBe('sharedGraphicalTakeoffFeature.canvas.perimeter');
+      expect(options.areaText).toBe('sharedGraphicalTakeoffFeature.canvas.area');
+      expect(options.stickyNoteText).toBe('sharedGraphicalTakeoffFeature.canvas.stickyNoteText');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('');
     }));
@@ -468,7 +475,7 @@ describe('CanvasComponent', () => {
   describe('crosshairMode', () => {
     [false, true].forEach((status) =>
       it(`should set crossModeEnabled ${status}`, () => {
-        jest.spyOn(stateService, 'canvasSettings').mockImplementation(
+        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
           signal({
             crossHairEnabled: status,
           } as CanvasSettings)

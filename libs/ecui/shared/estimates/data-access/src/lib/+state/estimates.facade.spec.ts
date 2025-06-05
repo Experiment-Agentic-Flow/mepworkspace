@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
@@ -9,7 +9,8 @@ import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 
 import { HttpClientModule } from '@angular/common/http';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/ecui/utils-common-model';
 import {
   EstimateStatus,
@@ -69,7 +70,7 @@ describe('EstimatesFacade', () => {
     currency: Currency,
     mcaaLaborChosen: boolean,
     region: Region,
-    industry: DiscriminatorIndustry,
+    industry: Industry,
     status: EstimateStatus,
     contentLanguage: string,
     isModelBased: boolean,
@@ -77,7 +78,7 @@ describe('EstimatesFacade', () => {
     firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
-    subJobs?: SubJob[],
+    subJobs?: SubJob[]
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -115,9 +116,11 @@ describe('EstimatesFacade', () => {
         StoreModule.forFeature('estimates', estimatesReducer, { initialState: initialEstimatesState }),
         EffectsModule.forFeature([EstimatesEffects]),
       ],
-      providers: [EstimatesFacade,
+      providers: [
+        EstimatesFacade,
         { provide: EstimatesConfig, useFactory: () => config },
-        { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => estimateURI }],
+        { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => estimateURI },
+      ],
     })
     class CustomFeatureModule {}
 
@@ -133,8 +136,8 @@ describe('EstimatesFacade', () => {
   });
 
   it('loadAll should dispatch appropriate action', async () => {
-    const list = await readFirst(facade.allEstimates$);
-    const isLoaded = await readFirst(facade.loaded$);
+    const list = await firstValueFrom(facade.allEstimates$);
+    const isLoaded = await firstValueFrom(facade.loaded$);
 
     expect(list.length).toBe(0);
     expect(isLoaded).toBe(false);

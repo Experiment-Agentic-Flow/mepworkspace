@@ -34,7 +34,7 @@ describe('InsertColumnComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(InsertColumnComponent);
     component = fixture.componentInstance;
-    // viewState = TestBed.get(ViewState) as ViewState;
+    // viewState = TestBed.inject(ViewState) as ViewState;
     // viewState.init();
     //viewState.refreshDetailsByView();
     // viewState.insertColumns.push(

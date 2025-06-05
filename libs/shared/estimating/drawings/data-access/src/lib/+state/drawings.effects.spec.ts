@@ -2117,6 +2117,7 @@ describe('DrawingsEffects', () => {
         expect(injectedConfigService.handleScaleChange).toHaveBeenCalledExactlyOnceWith(
           mockScale,
           mockDrawing.id,
+          mockDrawing.estimateId,
           mockScaleMultiplier
         );
         expect(currentFacade.editDrawingScale).not.toHaveBeenCalled();

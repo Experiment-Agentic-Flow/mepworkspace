@@ -548,6 +548,43 @@ describe('TrimbleContentExplorerGridComponent', () => {
     });
   });
 
+  describe('Grid Options stateStoring', () => {
+    it('should be disabled when customSave is not defined', () => {
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+            stateStoring: { 
+              customSave: undefined
+            }
+        })
+      };
+      
+      component.ngOnInit();
+      
+      expect(component.gridOptions.stateStoring.enabled).toEqual(false);
+    });
+
+    it('should be enabled when customSave is defined', () => {
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+          stateStoring: { 
+            enabled: true,
+            customSave: jest.fn() 
+          }
+        })
+      };
+      
+      component.ngOnInit();
+      
+      expect(component.gridOptions.stateStoring.enabled).toEqual(true);
+    });
+  });
+
   describe('onContentReady', () => {
     it('should emit component busy false when grid content is ready', () => {
       component.showBeginYourSearchImage = false;
