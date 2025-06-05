@@ -25,6 +25,8 @@ export class KeyboardShortcutsManagementComponent {
 
   clientKeyboardShortcutsByCategory = {
     newAnnotations: {
+      rectangularWorkspace: { key: '', triggerOption: '' },
+      polygonWorkspace: { key: '', triggerOption: '' },
       length: { key: '', triggerOption: '' },
       count: { key: '', triggerOption: '' },
       search: { key: '', triggerOption: '' },
@@ -245,6 +247,8 @@ export class KeyboardShortcutsManagementComponent {
     }
 
     const serverShortcuts: KeyboardShortcuts = {
+      rectangularWorkspace: { key: '' },
+      polygonWorkspace: { key: '' },
       length: { key: '' },
       count: { key: '' },
       search: { key: '' },
