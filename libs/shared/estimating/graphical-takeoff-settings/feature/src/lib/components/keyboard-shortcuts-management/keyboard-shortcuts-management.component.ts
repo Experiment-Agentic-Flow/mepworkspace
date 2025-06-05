@@ -52,6 +52,7 @@ export class KeyboardShortcutsManagementComponent {
       previouslySelectedDrawing: { key: '', triggerOption: '' },
       nextSelectedDrawing: { key: '', triggerOption: '' },
       renameDrawing: { key: '', triggerOption: '' },
+      actualSize: { key: '', triggerOption: '' },
       fitToWindow: { key: '', triggerOption: '' },
     },
     tools: {
@@ -264,6 +265,7 @@ export class KeyboardShortcutsManagementComponent {
       previouslySelectedDrawing: { key: '' },
       nextSelectedDrawing: { key: '' },
       renameDrawing: { key: '' },
+      actualSize: { key: '' },
       fitToWindow: { key: '' },
       pan: { key: '' },
       select: { key: '' },
