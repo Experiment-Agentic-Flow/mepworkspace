@@ -324,10 +324,29 @@ describe('AssembliesOrchestratorEffects', () => {
       const toastSpy = jest.spyOn(toastServiceStub, 'success');
       const userId = 'userId';
       const assemblyId = '1234567';
+      const assemblyCategory = "Designation";
+      const description = 'Test Designation';
+      const createdDate = new Date();
+      const modifiedDate = new Date();
+      const correlationId = Guid.create().toString();
+      const assemblyType = AssemblyType.LengthAndCount;
+      const itemsResponse = {
+        createdItems: [{id: 'item1', description: 'Item 1'}],
+      };
+
       const hub: any = {
         on: jest.fn((eventName) => {
           if (eventName === 'UpdateAssemblyAndTakeoffStateSuccess') {
-            return of({correlationId: 'correlationId', assemblyId, assemblyCategory: 'Designation'});
+            return of({
+              correlationId, 
+              assemblyId, 
+              assemblyCategory, 
+              description,
+              createdDate,
+              modifiedDate,
+              assemblyType,
+              itemsResponse,
+            });
           } else {
             return EMPTY;
           }
@@ -359,7 +378,17 @@ describe('AssembliesOrchestratorEffects', () => {
       subject.listenToUpdateAssemblyEvents$.subscribe((result) => emits.push(result));
 
        expect(emits).toEqual([
-        AssembliesOrchestratorActions.updateAssemblySuccess(),
+        AssembliesOrchestratorActions.updateAssemblySuccess({
+          assembly: {
+            id: assemblyId,
+            description,
+            assemblyType,
+            category: assemblyCategory,
+            created: createdDate, 
+            modified: modifiedDate,
+          },
+          itemsResponse: <any>itemsResponse
+        }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
 
@@ -370,12 +399,31 @@ describe('AssembliesOrchestratorEffects', () => {
       and display an Assembly saved successfully message if an assembly`, () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'success');
-      const userId = 'userId';
+       const userId = 'userId';
       const assemblyId = '1234567';
+      const assemblyCategory = AssemblyCategory.Assembly;
+      const description = 'Test Assembly';
+      const createdDate = new Date();
+      const modifiedDate = new Date();
+      const correlationId = Guid.create().toString();
+      const assemblyType = AssemblyType.LengthAndCount;
+      const itemsResponse = {
+        createdItems: [{id: 'item1', description: 'Item 1'}],
+      };
+
       const hub: any = {
         on: jest.fn((eventName) => {
           if (eventName === 'UpdateAssemblyAndTakeoffStateSuccess') {
-            return of({correlationId: 'correlationId', assemblyId, assemblyCategory: AssemblyCategory.Assembly});
+           return of({
+              correlationId, 
+              assemblyId, 
+              assemblyCategory, 
+              description,
+              createdDate,
+              modifiedDate,
+              assemblyType,
+              itemsResponse,
+            });
           } else {
             return EMPTY;
           }
@@ -407,7 +455,17 @@ describe('AssembliesOrchestratorEffects', () => {
       subject.listenToUpdateAssemblyEvents$.subscribe((result) => emits.push(result));
 
        expect(emits).toEqual([
-        AssembliesOrchestratorActions.updateAssemblySuccess(),
+         AssembliesOrchestratorActions.updateAssemblySuccess({
+          assembly: {
+            id: assemblyId,
+            description,
+            assemblyType,
+            category: assemblyCategory,
+            created: createdDate, 
+            modified: modifiedDate,
+          },
+          itemsResponse: <any>itemsResponse
+        }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
 
