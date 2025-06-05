@@ -156,8 +156,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       height = Math.max(100, this.containerHeight - this.titleHeight - this.heightWithoutVariables) + "px";
     }
 
-    console.log("@@@ calcHeightOfVariablesList:", height, this.containerHeight, this.titleHeight, this.heightWithoutVariables); 
-
     return height;
   }
 

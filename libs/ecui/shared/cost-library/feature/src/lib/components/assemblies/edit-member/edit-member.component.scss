@@ -61,3 +61,9 @@
   font-family: 'Open Sans', sans-serif;
   color: #9d9da6;
 }
+
+.member-panel-container {
+  margin: 0px 15px 0px 15px; 
+  height: calc(100vh - 280px); 
+  overflow-y: hidden;
+}
