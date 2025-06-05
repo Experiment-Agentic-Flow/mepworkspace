@@ -142,7 +142,9 @@ describe('AnnotationMergeProcessor', () => {
       ]);
 
       expect(result).toEqual(false);
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPointsFromSameGroup');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.selection.onlyPointsFromSameGroup'
+      );
     });
 
     it('should return true if the selections are in the same group', () => {
@@ -225,7 +227,9 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test1' }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBeSelf');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.toast.warning.cannotBeSelf'
+      );
     });
 
     it('should create warning toast and return false if verifying pointGroup against connectedLine', () => {
@@ -236,7 +240,9 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', groupType: AnnotationGroupType.lengthTakeoff }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.mustBeSameType');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.toast.warning.mustBeSameType'
+      );
       expect(mergeValid).toEqual(false);
     });
 
@@ -260,7 +266,9 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', takeoffId: '2' }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBothBeLinked');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.toast.warning.cannotBothBeLinked'
+      );
     });
 
     it('should return false if the first group selected does not support the merge', () => {

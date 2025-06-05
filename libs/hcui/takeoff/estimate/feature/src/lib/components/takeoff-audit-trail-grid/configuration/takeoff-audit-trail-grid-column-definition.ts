@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -97,7 +96,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
         lookup: {
           dataSource: this.drawings,
           valueExpr: 'id',
-          displayExpr: 'name',
+          displayExpr: function(item) {
+              return item.numberText ? `${item.numberText} - ${item.name}` : item.name;
+          }
         },
       });
     })();
@@ -387,7 +388,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
         ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
-        : drawing.name;
+        : drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
   }
 
   updateWbsFilterDataSource(treeId: string){

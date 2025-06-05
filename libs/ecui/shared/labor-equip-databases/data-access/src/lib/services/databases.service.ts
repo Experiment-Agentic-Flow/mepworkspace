@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 
@@ -9,12 +9,14 @@ import { LabEqDbDto } from '../models/dto/labeqdbdto';
 })
 export class DatabaseService {
   private requestOptions = { headers: {} };
-  private baseUrl = this.config.laborEquipDatabasesURI + '/db';
+  private baseUrl: string;  
 
   constructor(
     private httpClient: HttpClient,
     private config: LaborEquipDatabasesConfig
-  ) { }
+  ) { 
+    this.baseUrl = this.config.laborEquipDatabasesURI + '/db';
+  }
 
   getRateTableDbs(): Observable<LabEqDbDto[]> {
     return this.httpClient
@@ -36,8 +38,3 @@ export class DatabaseService {
   }
 }
 
-export class DatabaseServiceStub {
-  static provide() { return { provide: DatabaseService, useFactory: () => new DatabaseServiceStub() } }
-
-  getRateTableDbs() { return of([]); }
-}

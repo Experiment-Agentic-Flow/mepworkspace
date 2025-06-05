@@ -176,10 +176,10 @@ export class ContactsPanelComponent{
     this.contactForm = this.formBuilder.group({
       id: [],
       firstName: [],
-      lastName: ['', [this.whitespaceValidator]],
+      lastName: [],
       email: ['', [Validators.email]],
       phoneNumber: [],
-      company: [],
+      company: ['', [this.whitespaceValidator]],
       addressLine1: [],
       addressLine2: [],
       city: [],
@@ -203,11 +203,15 @@ export class ContactsPanelComponent{
     return this.contactForm.get('email');
   }
 
-  public get showWarningForInvalidLastName() {
-    return this.lastName.invalid && this.isOnSubmit;
+  public get company() {
+    return this.contactForm.get('company');
   }
 
   public get showWarningForInvalidEmail() {
     return this.email.invalid && this.isOnSubmit;
+  }
+
+  public get showWarningForInvalidCompany() {
+    return this.company.invalid && this.isOnSubmit;
   }
 }

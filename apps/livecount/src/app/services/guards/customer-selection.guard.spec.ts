@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GuardResult, Router, UrlTree } from '@angular/router';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
@@ -9,12 +9,16 @@ import { ROUTE_PATHS } from '../../app.constants';
 import { canActivateCustomerSelection } from './customer-selection.guard';
 
 describe('canActivateCustomerSelection', () => {
-  let estimatesFacade: EstimatesFacade;
+  let livecountJobsFacade: LivecountJobsFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let router: Router;
 
   beforeEach(() => {
-    estimatesFacade = MockService(EstimatesFacade);
+    livecountJobsFacade = MockService(LivecountJobsFacade, {
+      get pendingJobToSelect$() {
+        return of(null);
+      },
+    });
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade);
 
@@ -28,7 +32,7 @@ describe('canActivateCustomerSelection', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: Router, useValue: router },
       ],
@@ -43,7 +47,7 @@ describe('canActivateCustomerSelection', () => {
     it(`should navigate to "${ROUTE_PATHS.SET_JOB}" if next estimate is NOT set`, async () => {
       // they must await a "setJobActive" message to set the next estimate
 
-      estimatesFacade.nextEstimate$ = of(null);
+      jest.spyOn(livecountJobsFacade, 'pendingJobToSelect$', 'get').mockReturnValue(of(null));
 
       const result = await TestBed.runInInjectionContext(() =>
         firstValueFrom(canActivateCustomerSelection(undefined, undefined) as Observable<GuardResult>)
@@ -57,7 +61,7 @@ describe('canActivateCustomerSelection', () => {
       // it is created without a customer id, and the user must be allowed
       // on the customer route to choose the customer
 
-      estimatesFacade.nextEstimate$ = of({} as EstimateWithCustomerId);
+      jest.spyOn(livecountJobsFacade, 'pendingJobToSelect$', 'get').mockReturnValue(of({} as EstimateWithCustomerId));
 
       const result = await TestBed.runInInjectionContext(() =>
         firstValueFrom(canActivateCustomerSelection(undefined, undefined) as Observable<GuardResult>)
@@ -73,7 +77,7 @@ describe('canActivateCustomerSelection', () => {
     });
 
     it(`should activate even if next estimate is not set`, async () => {
-      estimatesFacade.nextEstimate$ = of(null);
+      jest.spyOn(livecountJobsFacade, 'pendingJobToSelect$', 'get').mockReturnValue(of(null));
 
       const result = await TestBed.runInInjectionContext(() =>
         firstValueFrom(canActivateCustomerSelection(undefined, undefined) as Observable<GuardResult>)

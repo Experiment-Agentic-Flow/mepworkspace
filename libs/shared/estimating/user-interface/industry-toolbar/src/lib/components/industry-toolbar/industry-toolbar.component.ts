@@ -1,31 +1,31 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-industry-toolbar',
   templateUrl: './industry-toolbar.component.html',
   styleUrls: ['./industry-toolbar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class IndustryToolbarComponent implements OnInit, OnDestroy {
   @Input() industries;
   @Input() selectedIndustry;
 
-  @Output() industryTabClicked: EventEmitter<DiscriminatorIndustry> = new EventEmitter<DiscriminatorIndustry>();
+  @Output() industryTabClicked: EventEmitter<Industry> = new EventEmitter<Industry>();
 
-  activeIndustryTab: DiscriminatorIndustry;
+  activeIndustryTab: Industry;
   private unsubscribe$ = new Subject<void>();
 
   constructor() {}
 
   ngOnInit() {
     if (this.selectedIndustry) {
-      this.activeIndustryTab = this.selectedIndustry as DiscriminatorIndustry;
+      this.activeIndustryTab = this.selectedIndustry as Industry;
     }
   }
 
-  onToolbarItemClick(toolbarSelection: DiscriminatorIndustry) {
+  onToolbarItemClick(toolbarSelection: Industry) {
     if (this.activeIndustryTab === toolbarSelection) {
       return;
     }
@@ -34,7 +34,7 @@ export class IndustryToolbarComponent implements OnInit, OnDestroy {
   }
 
   get discriminatorIndustries() {
-    return DiscriminatorIndustry;
+    return Industry;
   }
 
   getImageSource(industry: string) {

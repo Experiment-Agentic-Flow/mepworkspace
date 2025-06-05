@@ -3,7 +3,7 @@ import { WbsStateApiService } from './wbs-state.service';
 import { EMPTY, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
@@ -22,8 +22,7 @@ describe('WbsStateService', () => {
     estimateWbsTreeList$: EMPTY,
   };
 
-  const featureFlagsApiStub = <any>{
-  };
+  const featureFlagsApiStub = <any>{};
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -75,7 +74,7 @@ describe('WbsStateService', () => {
 
   it('should return selectedEstimateIndustry$ from HcuiEstimatesFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const industry = DiscriminatorIndustry.Electrical;
+    const industry = Industry.Electrical;
     estimatesFacade.selectedEstimateIndustry$ = of(industry);
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 

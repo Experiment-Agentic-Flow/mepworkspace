@@ -16,6 +16,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
 import {
   DxButtonModule,
   DxDateBoxModule,
@@ -72,6 +73,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedEstimatingEstimatesFeatureModule,
     SharedUserInterfaceMepSnackbarModule,
     DxTooltipModule,
+    SharedEstimatesIndustriesDataAccessModule,
   ],
   declarations: [
     EstimatesComponent,

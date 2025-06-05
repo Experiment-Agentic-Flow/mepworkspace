@@ -1,14 +1,14 @@
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
-  IndustryType,
   LayerNodeChange,
   LayerNodeToCreate,
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -19,7 +19,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-create-edit-layer-template',
   templateUrl: './create-edit-layer-template.component.html',
   styleUrls: ['./create-edit-layer-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CreateEditLayerTemplateComponent implements OnInit {
   @Input() layerTemplate: LayerTemplate;
@@ -41,6 +41,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   companyStyles$ = this.stateService.companyStyles$;
 
   constructor(
+    private industriesApi: IndustriesApi,
     private layersFacade: LayersFacade,
     private stateService: StateService,
     private transloco: TranslocoService
@@ -91,14 +92,10 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }
 
   private getIndustriesData(): { key: string; value: string }[] {
-    const industries = Object.keys(IndustryType).map((key) => {
-      return {
-        key: key,
-        value: this.transloco.translate(`${featureScopeName}.layerTemplates.${key.toLowerCase()}`),
-      };
-    });
-
-    return industries;
+    return this.industriesApi.getIndustries().map((industry) => ({
+      key: industry.type,
+      value: industry.name,
+    }));
   }
 
   industriesValidator(control: AbstractControl) {
@@ -162,8 +159,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       const createLayersNodes: LayerNodeToCreate[] = this.layerTemplateForm.value.layers.map((layer, index) => {
         const createLayer: LayerNodeToCreate = {
           nodeName:
-            layer.layerName ||
-            `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
+            layer.layerName || `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
         return createLayer;
@@ -181,8 +177,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       const changedLayerNodes: LayerNodeChange[] = this.layerTemplateForm.value.layers.map((layer, index) => {
         const changedLayer: LayerNodeChange = {
           nodeName:
-            layer.layerName ||
-            `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
+            layer.layerName || `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
 
@@ -200,7 +195,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         .filter((layer) => {
           return !this.layerTemplateForm.value.layers.some((layerForm) => layerForm.layerId === layer.id);
         })
-        .map((layer) => ({ ...layer, deleted: true } as LayerNodeChange));
+        .map((layer) => ({ ...layer, deleted: true }) as LayerNodeChange);
 
       const allChangedLayersNodes = changedLayerNodes.concat(deletedLayers);
 

@@ -220,14 +220,14 @@ describe('SetProjectComponent', () => {
       component.selectProject();
 
       expect(projectsFacade.selectProject).toHaveBeenCalledWith('project-id-new');
-      expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+      expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
         id: estimate.id,
         projectId: 'project-id-new',
       } as Estimate);
     });
   });
 
-  it(`should call estimatesFacade.editEstimate when project was successfully created`, () => {
+  it(`should call estimatesFacade.updateSelectedEstimate when project was successfully created`, () => {
     const estimate = { id: 'estimate-id', projectId: null } as Estimate;
     const projectStatusSubject = new Subject<ProjectStatus>();
     const selectedProjectIdSubject = new Subject<string>();
@@ -242,11 +242,11 @@ describe('SetProjectComponent', () => {
     selectedProjectIdSubject.next('selected-project-id');
     selectedEstimateSubject.next(estimate);
 
-    expect(estimatesFacade.editEstimate).not.toHaveBeenCalledWith(estimate);
+    expect(estimatesFacade.updateSelectedEstimate).not.toHaveBeenCalledWith(estimate);
 
     projectStatusSubject.next(ProjectStatus.CreateProjectSuccess);
 
-    expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+    expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
       id: 'estimate-id',
       projectId: 'selected-project-id',
     } as Estimate);

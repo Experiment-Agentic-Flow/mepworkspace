@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LinePatternType, PopupType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import * as stylesActions from './styles.actions';
@@ -462,7 +462,7 @@ describe('styles Reducer', () => {
       const stateIndicatingProgress = { ...initialState, stylesLoaded: false };
       const JOB_ID = 'job-id';
 
-      const action = stylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
+      const action = stylesActions.loadJobStyles({ jobId: JOB_ID, industry: Industry.Electrical });
       const result = reducer(stateWithStylesAlreadyLoaded, action);
 
       expect(result).toEqual(stateIndicatingProgress);
@@ -577,7 +577,7 @@ describe('styles Reducer', () => {
       const action = stylesActions.loadJobStylesSuccess({
         payload: JOB_STYLES_MOCK,
         jobId: JOB_ID,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       const result: StylesState = reducer(initialState, action);
 
@@ -593,7 +593,7 @@ describe('styles Reducer', () => {
       const action = stylesActions.loadJobStylesSuccess({
         payload: jobStylesIncludingDefaultStyle,
         jobId: JOB_ID,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       const result: StylesState = reducer(initialState, action);
 
@@ -644,7 +644,7 @@ describe('styles Reducer', () => {
         const action = stylesActions.loadJobStylesSuccess({
           payload: JOB_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK,
           jobId: JOB_ID,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         });
         const result: StylesState = reducer(initialState, action);
 
@@ -659,7 +659,7 @@ describe('styles Reducer', () => {
       const action = stylesActions.loadJobStylesSuccess({
         payload: JOB_STYLES_MOCK_UNORDERED,
         jobId: JOB_ID,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       const result: StylesState = reducer(initialState, action);
