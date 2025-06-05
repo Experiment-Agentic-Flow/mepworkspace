@@ -54,7 +54,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([`searchTextInput`, `${component.id}List`]);
+    expect(helper.mustHaveIds([`searchTextInput`, `${component.id}List`])).toEqual([]);
   });
 
   it('should work with items', () => {

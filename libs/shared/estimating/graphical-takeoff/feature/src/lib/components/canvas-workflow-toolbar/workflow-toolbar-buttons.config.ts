@@ -74,7 +74,7 @@ export class WorkflowToolbarButtonsConfig {
       this.canDrawAnnotations$,
       this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
     ]).pipe(map(([canDraw, takeoffEditingDisabled]) => !canDraw || takeoffEditingDisabled)),
-    tooltipText$: of(this.translocoService.translate('canvas.drawingCompare')),
+    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.drawingCompare')),
     icon$: of({ svgSrc: this.assetPath('drawing_compare.svg') }),
     dataTestId: 'canvasDrawingCompare',
     dataProductId: 'drawingCompareToolbarButton',
@@ -90,7 +90,7 @@ export class WorkflowToolbarButtonsConfig {
       })
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: of(this.translocoService.translate('canvas.renameDrawing')),
+    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.renameDrawing')),
     icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
     dataTestId: 'canvasRenameCurrentDrawing',
     dataProductId: 'renameCurrentDrawingToolbarButton',

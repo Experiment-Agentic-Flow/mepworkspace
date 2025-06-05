@@ -1,21 +1,21 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 
 export const canActivateCustomerSelection: CanActivateFn = () => {
-  const estimatesFacade = inject(EstimatesFacade);
+  const livecountJobsFacade = inject(LivecountJobsFacade);
   const mepAuthenticateFacade = inject(MepAuthenticateFacade);
   const router = inject(Router);
 
-  return combineLatest([mepAuthenticateFacade.hasIdToken$, estimatesFacade.nextEstimate$]).pipe(
-    switchMap(([hasIdToken, nextEstimate]) => {
-      if (!hasIdToken && !nextEstimate) {
+  return combineLatest([mepAuthenticateFacade.hasIdToken$, livecountJobsFacade.pendingJobToSelect$]).pipe(
+    switchMap(([hasIdToken, pendingJobToSelect]) => {
+      if (!hasIdToken && !pendingJobToSelect) {
         // If id token is not set, then user is from a desktop app
-        // and if next estimate is not set, they must await a "setJobActive" message to set the next estimate.
+        // and if there is no pending job to select, they must await a "setJobActive" message to set the pending job.
         return buildTree(`${ROUTE_PATHS.SET_JOB}/`);
       }
 
