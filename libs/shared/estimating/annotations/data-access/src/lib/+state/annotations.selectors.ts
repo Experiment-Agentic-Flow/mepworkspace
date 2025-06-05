@@ -53,7 +53,7 @@ export class AnnotationsSelectors {
     }
   );
 
-  private readonly getDrawingId = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
+  readonly getDrawingId = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
     return state.drawingId;
   });
 

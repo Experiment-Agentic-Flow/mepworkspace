@@ -6,6 +6,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffFacade } from './graphical-takeoff.facade';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 let actions$: ReplaySubject<any>;
 
@@ -136,5 +137,23 @@ describe('ItemManagerFacade', () => {
     subject.initializeStateForCreateLineItemsAnnotation();
 
     expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
+  });
+
+  it('should filter and map updateTakeoffByScaleChangeSuccess actions', (done) => {
+    const subject = TestBed.inject(GraphicalTakeoffFacade);
+    const mockScale = <Scale>{ id: 'scale-1', name: 'Test Scale' };
+    const mockDrawingId = 'drawing-123';
+
+    subject.updateTakeoffByScaleChangeSuccess$.subscribe((result) => {
+      expect(result).toEqual({ drawingId: mockDrawingId, newScale: mockScale });
+      done();
+    });
+
+    actions$.next(
+      GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
+        drawingId: mockDrawingId,
+        newScale: mockScale,
+      })
+    );
   });
 });

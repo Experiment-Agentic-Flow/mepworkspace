@@ -1572,6 +1572,9 @@ describe('TakeoffOrchestratorEffects', () => {
     const updateInformation = {
       success: true,
       drawingId: 'drawingId',
+      newScale: <Scale>{
+        id: 'scaleId'
+      }
     };
 
     const hub: any = {
@@ -1662,6 +1665,7 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('updateTakeoffByScaleChange$', () => {
     it('should call updateTakeoffByScaleChange() method', () => {
       const updateByScaleChange = {
+        estimateId: 'estimateId',
         newScale: <Scale>{
           id: 'scaleId',
         },
@@ -1692,6 +1696,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should dispatch updateTakeoffByScaleChangeFailed when there is an error thrown by takeoffOrchestratorService.updateTakeoffByScaleChange()', () => {
       const updateByScaleChange = {
+        estimateId: 'estimateId',
         newScale: <Scale>{
           id: 'scaleId',
         },
@@ -1759,6 +1764,30 @@ describe('TakeoffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith('estimate-2', 'user-1', 'guid-123');
+    });
+
+    describe('updateTakeoffByScaleChangeSuccess$', () => {
+      it('should map updateTakeoffByScaleChangeSuccess action to updateTakeoffByScaleChangeSuccess event', () => {
+        const drawingId = 'drawing-123';
+        const newScale = { id: 'scale-456' } as Scale;
+        const updateInformation = {
+          success: true,
+          drawingId,
+          newScale
+        };
+
+        actions$ = hot('a', {
+          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({ updateInformation })
+        });
+
+        const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+        expect(effect.updateTakeoffByScaleChangeSuccess$).toBeObservable(
+          hot('a', {
+            a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale })
+          })
+        );
+      });
     });
   });
 });
