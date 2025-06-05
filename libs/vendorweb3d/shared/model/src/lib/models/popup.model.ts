@@ -21,6 +21,7 @@ export interface ConfirmDownloadPopupDescription {
 }
 
 export interface PopupState {
+  fileType: string;
   screenType: string;
   visible: boolean;
 }

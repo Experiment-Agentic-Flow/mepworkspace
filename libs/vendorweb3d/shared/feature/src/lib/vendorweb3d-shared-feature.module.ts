@@ -86,6 +86,7 @@ import {
 import { FittingIssueStatusIconPipe } from './pipes/fitting-issue-status-icon.pipe';
 import { FittingIssueStatusClassPipe } from './pipes/fitting-issue-status-class.pipe';
 import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
+import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 
 @NgModule({
   imports: [
@@ -113,7 +114,7 @@ import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
     DxTooltipModule,
     DxTagBoxModule,
     DxTextAreaModule,
-    DxDateRangeBoxModule,
+    DxDateRangeBoxModule
   ],
   declarations: [
     ProductTileComponent,
@@ -158,7 +159,8 @@ import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
     ReportFittingIssuesPopupTitleComponent,
     RequestStatusPopupComponent,
     RequestStatusPopupTitleComponent,
-    RequestStatusPopupGridComponent
+    RequestStatusPopupGridComponent,
+    ToggleButtonComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -187,7 +189,8 @@ import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
     RequestStatusPopupComponent,
     RequestStatusPopupTitleComponent,
     RequestStatusPopupGridComponent,
-    ReportFittingIssuesPopupComponent
+    ReportFittingIssuesPopupComponent,
+    ToggleButtonComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

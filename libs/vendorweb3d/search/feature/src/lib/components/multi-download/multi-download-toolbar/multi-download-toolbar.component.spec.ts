@@ -27,8 +27,10 @@ describe('MultiDownloadToolbarComponent', () => {
   let popupService: PopupControlService;
   let downloadFilesService: DownloadFilesService;
   let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
+  let isBasicActive$: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
+    isBasicActive$ = new BehaviorSubject<boolean>(false);
     altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
       isVisible: false,
       screenType: '',
@@ -40,6 +42,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
     const mockSearchFacade = {
       clearSelectedProductsWithFiles: jest.fn(),
+      getIsBasicTreeViewStucture$: isBasicActive$.asObservable(),
     };
 
     const mockPopupControlService = {
@@ -87,6 +90,20 @@ describe('MultiDownloadToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
+   describe('handle isBasicActive change', () => {
+    it('should update isBasicActive when observable emits true', () => {
+      isBasicActive$.next(true);
+      fixture.detectChanges();
+      expect(component.isBasicActive).toBe(true);
+    });
+
+    it('should update isBasicActive when observable emits false', () => {
+      isBasicActive$.next(false);
+      fixture.detectChanges();
+      expect(component.isBasicActive).toBe(false);
+    });
+  });
+
   it('should call addDownloads and clearSelectedProductsWithFiles when addToDownloads is invoked', () => {
     component.addToDownloads(MultiDownloadOptions.RFA);
 
@@ -104,6 +121,10 @@ describe('MultiDownloadToolbarComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: [ProductFileTypeEnum.ITM],
       },
@@ -127,6 +148,10 @@ describe('MultiDownloadToolbarComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: [ProductFileTypeEnum.RFA],
       },
@@ -150,6 +175,10 @@ describe('MultiDownloadToolbarComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: [ProductFileTypeEnum.RFA],
       },
@@ -160,6 +189,10 @@ describe('MultiDownloadToolbarComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: [ProductFileTypeEnum.ITM],
       },
@@ -189,7 +222,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should call switchPopup when showRouteFolderPopup is invoked', () => {
     component['showRouteFolderPopup']();
-    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductView);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductView, undefined);
   });
 
   it('should add files to download list', () => {
@@ -214,7 +247,8 @@ describe('MultiDownloadToolbarComponent', () => {
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
       [{ productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' }],
       DownloadScreenType.ProductView,
-      component.altchaWidget
+      component.altchaWidget,
+      false
     );
   });
 
@@ -262,6 +296,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['rfa'],
         },
@@ -272,6 +310,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -282,6 +324,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -375,6 +421,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
         },
         {
@@ -385,6 +435,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
         },
       ];
@@ -406,6 +460,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
         },
         {
@@ -416,6 +474,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
         },
       ];
@@ -436,6 +498,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
         },
         {
@@ -446,6 +512,10 @@ describe('MultiDownloadToolbarComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
         },
       ];

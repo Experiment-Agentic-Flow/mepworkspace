@@ -494,6 +494,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showToastNotification = true;
   }
 
+  onTreeViewChanged() {
+    this.searchFacade.loadTreeData();
+  }
+
   private checkUserAccess(): void {
     combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe))

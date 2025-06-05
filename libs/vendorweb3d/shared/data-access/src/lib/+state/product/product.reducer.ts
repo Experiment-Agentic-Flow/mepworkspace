@@ -23,6 +23,10 @@ export const initialState: ProductState = {
     material: null,
     manufacturer: null,
     path: null,
+    downloadPath: {
+      advanced: null,
+      basic: null
+    },
     productLine: null,
   },
   loading: false
@@ -38,6 +42,10 @@ const emptyStateCopy: ProductState = {
     material: null,
     manufacturer: null,
     path: null,
+    downloadPath: {
+      advanced: null,
+      basic: null
+    },
     productLine: null,
   },
   loading: false

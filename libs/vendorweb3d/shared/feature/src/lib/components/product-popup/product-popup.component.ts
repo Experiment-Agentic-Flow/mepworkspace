@@ -24,6 +24,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-product-popup',
@@ -37,6 +38,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
   selectedFileId: string | undefined;
+  selectedFileType: string | undefined;
   showToastNotification: boolean = false;
   hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
@@ -44,6 +46,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
+  isBasicActive: boolean = false;
 
   popupConfig = {
     class: 'popup',
@@ -67,11 +70,16 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
     private licenseFacade: LicenseFacade,
+    private searchFacade: Vendorweb3dSearchFacade,
     private challengeService: ChallengeService,
     private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnInit(): void {
+    this.searchFacade.getIsBasicTreeViewStucture$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(isBasicActive => this.isBasicActive = isBasicActive);
+
     this.checkUserAccess();
     this.initializeProductDetails();
     this.initializeDownloadProcess();
@@ -80,6 +88,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToDownloading();
     this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
+      // eslint-disable-next-line max-len
       filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType),
       map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
     );
@@ -101,8 +110,14 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
   }
 
-  initiateFileDownload(selectedFileId: string | undefined = undefined): void {
-    this.selectedFileId = selectedFileId;
+  initiateFileDownload(event: { selectedFileId: string; selectedFileType: string }): void {
+    if(event) {
+      this.selectedFileId = event.selectedFileId;
+      this.selectedFileType = event.selectedFileType;
+    } else {
+      this.selectedFileType = undefined;
+    }
+  
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
       if (!acceptedGuestTerms && !this.hasExtendedAccess) {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
@@ -209,7 +224,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private showRouteFolderPopup(): void {
-    this.popupService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup);
+    this.popupService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup, this.selectedFileType);
   }
 
   private startFileDownload(): void {
@@ -254,7 +269,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
-            this.altchaWidget
+            this.altchaWidget,
+            this.isBasicActive
           );
         }
       });

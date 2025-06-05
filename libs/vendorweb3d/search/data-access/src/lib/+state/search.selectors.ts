@@ -5,6 +5,7 @@ import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 export const getSearchState = createFeatureSelector<Vendorweb3dSearchState>(SEARCH_FEATURE_KEY);
 
 const getTreeData = createSelector(getSearchState, (state) => state.treeData);
+const getIsBasicTreeViewStucture = createSelector(getSearchState, (state) => state.isBasicTreeStucture);
 const getToggleTreeView = createSelector(getSearchState, (state) => state.toggleTreeView);
 const getSelectSchedule = createSelector(getSearchState, (state) => state.selectedSchedule);
 const getAllProducts = createSelector(getSearchState, (state) => state.products);
@@ -14,6 +15,7 @@ const getSelectProductsWithFiles = createSelector(getSearchState, (state) => sta
 
 export const searchQuery = {
   getTreeData,
+  getIsBasicTreeViewStucture,
   getToggleTreeView,
   getSelectSchedule,
   getAllProducts,

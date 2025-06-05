@@ -31,3 +31,4 @@ export * from './lib/models/toast.model';
 export * from './lib/models/altcha-status.model';
 export * from './lib/models/report-fitting-issue-product-info.model';
 export * from './lib/models/report-issues.model';
+export * from './lib/models/toggle-button.model';

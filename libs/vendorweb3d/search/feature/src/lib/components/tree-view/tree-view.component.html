@@ -1,5 +1,17 @@
 <h1>Categories</h1>
+<div class="tree-view-subtitle">Folder structure</div>
+
+<mep-toggle-button
+  [buttons]="buttons"
+  [selected]="selectedButton"
+  (selectedChange)="toggle($event)"
+></mep-toggle-button>
+
+<div [mepSpinner]="isLoading" mepSpinnerSize="large"></div>
+
 <dx-tree-view
+  *ngIf="!isLoading"
+  [dataSource]="treeData"
   [createChildren]="createChildren"
   dataStructure="plain"
   rootValue=""

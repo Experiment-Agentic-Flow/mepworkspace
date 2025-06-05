@@ -10,11 +10,11 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 })
 export class RouteFolderPopupComponent {
   @Input() screenType: string;
-  
+  @Input() fileType: string;
+
   popupConfig = {
     class: 'route-folder-popup',
     width: '448px',
-    height: '419px',
     popupPosition: {
       my: 'center',
       at: 'center',

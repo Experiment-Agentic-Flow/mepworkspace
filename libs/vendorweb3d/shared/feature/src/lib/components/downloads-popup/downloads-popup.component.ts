@@ -25,6 +25,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-downloads-popup',
@@ -67,6 +68,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
+  isBasicActive: boolean = false;
+  selectedFileType: string | undefined;
 
   tabs = [
     {
@@ -91,7 +94,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     private toastControlService: ToastControlService,
     private store: Store,
     private challengeService: ChallengeService,
-    private altchaVerificationService: AltchaVerificationService
+    private altchaVerificationService: AltchaVerificationService,
+    private searchFacade: Vendorweb3dSearchFacade
   ) {}
 
   ngOnInit(): void {
@@ -104,6 +108,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       ),
       map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
+
+    this.searchFacade.getIsBasicTreeViewStucture$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(isBasicActive => this.isBasicActive = isBasicActive);
+
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
@@ -188,10 +197,16 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  initiateFileDownload(fileId: string | undefined = undefined): void {
-    this.selectedFileId = fileId;
+  initiateFileDownload(event: { fileId: string | undefined; fileType: string }): void {
+    if(event) {
+      this.selectedFileId = event.fileId;
+      this.selectedFileType = event.fileType;
+    } else {
+      this.selectedFileType = undefined;
+    }
+
     if (!this.hideRoutePopup) {
-      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
+      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup, this.selectedFileType);
     } else {
       this.fileDownloadService.downloadFilesInit.next({
         screenType: DownloadScreenType.DownloadPopup,
@@ -276,7 +291,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.DownloadPopup,
-            this.altchaWidget
+            this.altchaWidget,
+            this.isBasicActive
           );
         }
       });

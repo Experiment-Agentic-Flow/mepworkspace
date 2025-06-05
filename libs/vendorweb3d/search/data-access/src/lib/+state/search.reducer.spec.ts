@@ -21,6 +21,7 @@ describe('Search Reducer', () => {
     const result = searchReducer(
       {
         treeData: [],
+        isBasicTreeStucture: false,
         selectedSchedule: { path: '', schedulePath: '' },
         toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
@@ -323,6 +324,10 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -333,6 +338,10 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+           downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },

@@ -43,6 +43,10 @@ export const MOCK_DOWNLOAD_FILES: DownloadFile[] = [
   {
     productId: 1,
     path: '',
+    downloadPath: {
+      basic: '',
+      advanced: '',
+    },
     fileDownloads: [
       {
         fileType: 'itm',
