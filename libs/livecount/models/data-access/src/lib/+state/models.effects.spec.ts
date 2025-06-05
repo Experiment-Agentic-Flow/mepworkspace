@@ -33,7 +33,7 @@ describe(ModelsEffects.name, () => {
     projectId: 'projectId',
     customerId: 'customerId',
     connectFileId: 'connectFileId',
-    groupProperties: [],
+    groupingDefinition: [],
     itemTypes: [],
     modelProperties: [],
     versionId: '1',
@@ -50,9 +50,7 @@ describe(ModelsEffects.name, () => {
     connectFileId: 'connectFileId',
     itemTypes: ['other', 'beam', 'column'],
     modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-    groupProperties: ['Class,Tekla Common'],
-    quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
-    isMetricJob: true,
+    groupingDefinition: ['Class,Tekla Common'],
   };
   const applicationId = 'test-application-id';
   const customerId = 'customerId';
@@ -92,7 +90,7 @@ describe(ModelsEffects.name, () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupProperties: [],
+          groupingDefinition: [],
           itemTypes: [],
           modelProperties: [],
           customerId: 'CustomerId',
@@ -124,10 +122,11 @@ describe(ModelsEffects.name, () => {
   describe('add3DModelAndTakeoffItems$', () => {
     it('should dispatch addModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(true));
+      const addModelResponse = { ...addModel, id: 'newId' };
+      const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(addModelResponse));
       actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.addModelSuccess({ isSuccess: true, model: addModel }),
+        a: ModelsActions.addModelSuccess({ isSuccess: addModelResponse != null, model: addModelResponse }),
       });
       expect(effects.add3DModelAndTakeoffItems$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -386,7 +385,9 @@ describe(ModelsEffects.name, () => {
 
       actions = hot('-a-|', { a: ModelsActions.updateTemplate({ template }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.updateTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }),
+        a: ModelsActions.updateTemplateSuccess({
+          template: mapSettingsGroupToTemplate(response),
+        }),
       });
 
       expect(effects.updateTemplate$).toBeObservable(expected);

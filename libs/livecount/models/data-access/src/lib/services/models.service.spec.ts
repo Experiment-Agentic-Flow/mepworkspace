@@ -56,9 +56,7 @@ describe('ModelsService', () => {
         connectFileId: 'connectFileId',
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-        groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
-        isMetricJob: true,
+        groupingDefinition: ['Class,Tekla Common'],
       };
       subject.addModelAndTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -79,8 +77,6 @@ describe('ModelsService', () => {
           id: 'id1',
           status: '1',
           connectFileId: 'connectFileId',
-          quantityMappings: [{ quantityName: 'Width', mappingFields: ['Frame Width,Construction'] }],
-          isMetricJob: true,
         })
       );
     });
@@ -129,7 +125,7 @@ describe('ModelsService', () => {
         thumbnailPath: '',
         createdDate: '',
         status: '',
-        groupProperties: [],
+        groupingDefinition: [],
         itemTypes: [],
         modelProperties: [],
         customerId: 'CustomerId',
@@ -162,9 +158,7 @@ describe('ModelsService', () => {
         connectFileId: 'connectFileId',
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-        groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
-        isMetricJob: true,
+        groupingDefinition: ['Class,Tekla Common'],
       };
       subject.addModelAndTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

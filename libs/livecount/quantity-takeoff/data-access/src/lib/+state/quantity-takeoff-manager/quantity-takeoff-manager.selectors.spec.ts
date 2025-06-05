@@ -140,4 +140,20 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getConnectModelsDataDownloaded', () => {
+    it('should return connectModelsDataDownloaded from state', () => {
+      quantityTakeoffManagerState.connectModelsDataDownloaded = true;
+      const result = quantityTakeoffManagerQuery.getConnectModelsDataDownloaded(storeState);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('getConnectModelsDataProcessed', () => {
+    it('should return connectModelsDataProcessed from state', () => {
+      quantityTakeoffManagerState.connectModelsDataProcessed = true;
+      const result = quantityTakeoffManagerQuery.getConnectModelsDataProcessed(storeState);
+      expect(result).toBe(true);
+    });
+  });
 });
