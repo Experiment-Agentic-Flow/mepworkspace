@@ -107,7 +107,8 @@
     "saveChanges": "Enregistrer les modifications",
     "enterShortcutKey": "Entrer les touches de raccourci",
     "rectangularWorkspace": "Espace de travail rectangulaire",
-    "polygonWorkspace": "Espace de travail polygone"
+    "polygonWorkspace": "Espace de travail polygone",
+    "actualSize": "Taille actuelle"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Sélection de la bordure",
