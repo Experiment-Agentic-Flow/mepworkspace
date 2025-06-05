@@ -12,8 +12,8 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsCreateComponent } from './containers/wbs-create/wbs-create.component';
-import { ModalUrlService } from 'libs/ecui/utils-common/src/lib/services/modal-url/modal-url-service';
-import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
+import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 @NgModule({
