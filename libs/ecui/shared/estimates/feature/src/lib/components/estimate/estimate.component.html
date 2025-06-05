@@ -210,7 +210,7 @@
                 >
             </twine-spreadsheet>
         </div>
-        <div *ngIf="showSidePanel" class="row col-auto" id="takeoff-calculator-container-div">
+        <div #sidePanelContainer *ngIf="showSidePanel" class="row col-auto">
             <div class="col">
               <side-panel
                   #sidePanel
@@ -299,6 +299,7 @@
                       [unitByCodeRepository]="unitByCodeRepository"
                       [estimateItem]="takeoffCalculatorEstimateItem"
                       [passes]="takeoffCalculatorEstimateItem?.passesByNumber"
+                      [containerHeight]="sidePanelHeight()"
                       [heightWithoutVariables]="370"
                       [titleHeight]="60"
                       (addToQuantity)="takeoffQuantityChange.onAddToQuantity($event)"
