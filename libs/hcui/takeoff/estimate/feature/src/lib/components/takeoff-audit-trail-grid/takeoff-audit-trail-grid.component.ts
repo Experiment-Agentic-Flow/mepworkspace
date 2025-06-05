@@ -654,6 +654,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
+    this.hcuiWbsApi.createNodeSuccess$
+      .pipe(
+        withLatestFrom(this.hcuiWbsApi.lastCreatedNode$),
+        filter(([_, node]) => !!node),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([successEvent, lastNode]) => {
+        this.updateWbsFilterDataSource(lastNode.treeId);
+      });
+
     this.estimateTakeoffFacade.editAssemblySuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
@@ -979,6 +989,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
+  }
+
+  private updateWbsFilterDataSource(treeId: string) {
+    const updatedFilter = this.auditTrailGridColumnDefinition.updateWbsFilterDataSource(treeId);
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+
+    if (updatedFilter) {
+      dxGridInstance.columnOption(updatedFilter.dataField, 'lookup', {
+        ...dxGridInstance.columnOption(updatedFilter.dataField, 'lookup'),
+        dataSource: updatedFilter.dataSource,
+      });
+    }
   }
 
   onCtrlAShortcut() {

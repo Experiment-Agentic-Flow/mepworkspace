@@ -187,6 +187,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       pricePerUnit: {},
       priceUnit: {},
       workBreakdownExtendedColumns: [],
+      updateWbsFilterDataSource: jest.fn(),
     };
     const router: Router = {
       navigate: () => {},
@@ -221,6 +222,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     hcuiWbsApi = MockService(HcuiWbsApi, {
       setSelectedTags: jest.fn(),
+      createNodeSuccess$: EMPTY,
+      lastCreatedNode$: EMPTY,
     });
 
     takeoffWbsBuilderService = MockService(TakeoffWbsBuilderService, {
@@ -4217,6 +4220,104 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
   });
+    describe('updateWbsFilterDataSource', () => {
 
+    it('should call updateWbsFilterDataSource on createNodeSuccess$ emission', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+
+    const updateWbsSpy = jest.spyOn(component as any, 'updateWbsFilterDataSource');
+
+    const mockTreeId = 'testTreeId';
+    const mockWbsNode = { treeId: mockTreeId} as WbsNode;
+
+    const mockCreateNodeSuccessSubject = new BehaviorSubject<string>('initialValue');
+    const mockLastCreatedNodeSubject = new BehaviorSubject<WbsNode | null>(null);
+
+
+    Object.defineProperty(hcuiWbsApi, 'createNodeSuccess$', {
+      get: () => mockCreateNodeSuccessSubject.asObservable(),
+      configurable: true
+    });
+    Object.defineProperty(hcuiWbsApi, 'lastCreatedNode$', {
+      get: () => mockLastCreatedNodeSubject.asObservable(),
+      configurable: true
+    });
+
+    fixture.detectChanges();
+
+    mockLastCreatedNodeSubject.next(mockWbsNode);
+    mockCreateNodeSuccessSubject.next('anySuccessString');
+
+    expect(updateWbsSpy).toHaveBeenCalledWith(mockTreeId);
+  });
+
+    it('should update column lookup dataSource when updatedFilter is returned', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      const mockUpdatedFilter = {
+        dataField: 'workBreakdown1',
+        dataSource: [
+          { nodeKey: 'node1', nodeValue: 'node1' },
+          { nodeKey: 'node2', nodeValue: 'node2' }
+        ]
+      };
+
+      const mockLookup = { valueExpr: 'id', displayExpr: 'name' };
+
+      const mockColumnOption = jest.fn().mockImplementation((dataField, option) => {
+        if (dataField === 'workBreakdown1' && option === 'lookup') {
+          return mockLookup;
+        }
+        return null;
+      });
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            columnOption: mockColumnOption
+          }
+        }
+      } as any;
+
+      const auditTrailGridColumnDefinition = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      jest.spyOn(auditTrailGridColumnDefinition, 'updateWbsFilterDataSource')
+        .mockReturnValue(mockUpdatedFilter);
+
+      component['updateWbsFilterDataSource']('testTreeId');
+
+      expect(auditTrailGridColumnDefinition.updateWbsFilterDataSource).toHaveBeenCalledWith('testTreeId');
+      expect(mockColumnOption).toHaveBeenCalledWith('workBreakdown1', 'lookup', {
+        ...mockLookup,
+        dataSource: mockUpdatedFilter.dataSource
+      });
+    });
+
+    it('should not update column options when updatedFilter is not returned', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            columnOption: jest.fn()
+          }
+        }
+      } as any;
+
+      const mockColumnOption = jest.spyOn(component.mepGrid.dxGrid.instance, 'columnOption');
+
+      const auditTrailGridColumnDefinition = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      jest.spyOn(auditTrailGridColumnDefinition, 'updateWbsFilterDataSource')
+        .mockReturnValue(null);
+
+      component['updateWbsFilterDataSource']('testTreeId');
+
+      expect(auditTrailGridColumnDefinition.updateWbsFilterDataSource).toHaveBeenCalledWith('testTreeId');
+      expect(mockColumnOption).not.toHaveBeenCalled();
+    });
+  });
 
 });

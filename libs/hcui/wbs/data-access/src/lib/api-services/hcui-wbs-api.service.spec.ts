@@ -13,6 +13,8 @@ describe('HcuiWbsApiService', () => {
       allWbsNodes$: EMPTY,
       customerForestId$: EMPTY,
       wbsNodes$: EMPTY,
+      createNodeSuccess$: EMPTY,
+      lastCreatedNode$: EMPTY,
     });
     spyOnAllFunctions(wbsFacade);
 
@@ -99,4 +101,37 @@ describe('HcuiWbsApiService', () => {
       expect(wbsFacade.isForestTreeDataLoaded).toHaveBeenCalledWith(forestId, treeIds);
     });
   });
+
+  describe('createNodeSuccess$', () => {
+  it('should provide the createNodeSuccess$ observable from facade', () => {
+    const mockSuccessEvent = undefined;
+    wbsFacade.createNodeSuccess$ = of(mockSuccessEvent);
+
+    const subject = TestBed.inject(HcuiWbsApiService);
+    let createNodeSuccessResult;
+    subject.createNodeSuccess$.subscribe((success) => (createNodeSuccessResult = success));
+
+    expect(createNodeSuccessResult).toEqual(mockSuccessEvent);
+  });
+});
+
+  describe('lastCreatedNode$', () => {
+    it('should provide the lastCreatedNode$ observable from facade', () => {
+      const mockLastCreatedNode = {
+        id: 'newNodeId',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'newTestNode'
+      } as WbsNode;
+
+      wbsFacade.lastCreatedNode$ = of(mockLastCreatedNode);
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+      let lastCreatedNodeResult;
+      subject.lastCreatedNode$.subscribe((node) => (lastCreatedNodeResult = node));
+
+      expect(lastCreatedNodeResult).toEqual(mockLastCreatedNode);
+    });
+  });
+
 });
