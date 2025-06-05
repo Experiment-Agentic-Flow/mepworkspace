@@ -89,29 +89,26 @@ describe('Assemblies Reducer', () => {
         updatedAssemblyCategory: AssemblyCategory.Designation,
         updatedAssemblyType: AssemblyType.LengthAndCount,
         updatedAssemblyName: 'New Assembly Name',
+        isSpinnerVisible: true,
       });
     });
   });
 
-  describe('updateAssemblySuccess, updateAssemblyFailed', () => {
-    [
-      AssembliesOrchestratorActions.updateAssemblySuccess,
-      AssembliesOrchestratorActions.updateAssemblyFailed,
-    ].forEach((action) => {
-      it('should set updated category, type and name to undefined', () => {
-        initialState.updatedAssemblyCategory = AssemblyCategory.Designation;
-        initialState.updatedAssemblyType = AssemblyType.LengthAndCount;
-        initialState.updatedAssemblyName = "Test Assembly Name";
+  describe('updateAssemblyFailed', () => {
+    it('should set updated category, type and name to undefined', () => {
+      initialState.updatedAssemblyCategory = AssemblyCategory.Designation;
+      initialState.updatedAssemblyType = AssemblyType.LengthAndCount;
+      initialState.updatedAssemblyName = "Test Assembly Name";
 
-        const newState = reducer(initialState, action);
-        expect(newState).toEqual({ 
-          ...initialState, 
-          updatedAssemblyCategory: undefined,
-          updatedAssemblyType: undefined,
-          updatedAssemblyName: undefined,
-        });
+      const newState = reducer(initialState, AssembliesOrchestratorActions.updateAssemblyFailed);
+      expect(newState).toEqual({ 
+        ...initialState, 
+        updatedAssemblyCategory: undefined,
+        updatedAssemblyType: undefined,
+        updatedAssemblyName: undefined,
       });
     });
+    
   });
 
   describe('loadAssemblyItemsFailure', () => {
@@ -275,94 +272,105 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('saveAssemblySuccess', () => {
-    it('should set selectAssembly and update assemblies and items on update action', () => {
-      const expectedAssembly = { id: '1' } as Assembly;
-      const assemblies = [
-        { id: '1', description: 'Dimmer Assembly' },
-        { id: '2', description: 'Pipe Assembly' },
-      ] as Assembly[];
+    [
+      AssembliesActions.saveAssemblySuccess,
+      AssembliesOrchestratorActions.updateAssemblySuccess
+    ].forEach((action) => {
+      it('should set selectAssembly and update assemblies and items on update action', () => {
+        const expectedAssembly = { id: '1' } as Assembly;
+        const assemblies = [
+          { id: '1', description: 'Dimmer Assembly' },
+          { id: '2', description: 'Pipe Assembly' },
+        ] as Assembly[];
 
-      initialState.assemblies = assemblies;
-      const assemblyItems: AssemblyItemUi[] = [
-        {
-          id: '456',
-          itemDescription: 'Item 1',
-          sourceId: 'sourceId1',
-          source: 'source1',
-          calculationBase: CalculationBaseType.Count,
-          measureType: MeasureType.Count,
-          quantity: 1,
-          frequency: 2,
-          size: '1x',
-          price: 10,
-          labor: 5,
-          priceUnit: 2,
-          laborUnit: 1,
-          catalogNumber: 'catalogNumber',
-          manufacturerName: 'manufacturerName',
-          installationType: 'installationType',
-          color: 'color',
-          material: 'material',
-          finish: 'finish',
-          isQuotedItem: false,
-        },
-        {
-          id: '456',
-          itemDescription: 'Item 2',
-          sourceId: 'sourceId2',
-          source: 'source2',
-          calculationBase: CalculationBaseType.Length,
-          measureType: MeasureType.Length,
-          quantity: 1,
-          frequency: 2,
-          size: '2x',
-          price: 10,
-          labor: 5,
-          priceUnit: 2,
-          laborUnit: 1,
-          catalogNumber: 'catalogNumber',
-          manufacturerName: 'manufacturerName',
-          installationType: 'installationType',
-          color: 'color',
-          material: 'material',
-          finish: 'finish',
-          isQuotedItem: false,
-        },
-      ];
-      initialState.assemblyItems = assemblyItems;
-
-      const state = Object.freeze({ ...initialState });
-      const expectedAssemblies = [{ id: '1' }, { id: '2', description: 'Pipe Assembly' }] as Assembly[];
-
-      const expectedAssemblyItems = assemblyItems.map((item) => {
-        return { ...item, id: '123' };
-      });
-
-      const itemResponse: ItemsResponse = {
-        createdItems: [
+        initialState.assemblies = assemblies;
+        const assemblyItems: AssemblyItemUi[] = [
           {
-            index: 0,
-            itemId: '123',
+            id: '456',
+            itemDescription: 'Item 1',
+            sourceId: 'sourceId1',
+            source: 'source1',
+            calculationBase: CalculationBaseType.Count,
+            measureType: MeasureType.Count,
+            quantity: 1,
+            frequency: 2,
+            size: '1x',
+            price: 10,
+            labor: 5,
+            priceUnit: 2,
+            laborUnit: 1,
+            catalogNumber: 'catalogNumber',
+            manufacturerName: 'manufacturerName',
+            installationType: 'installationType',
+            color: 'color',
+            material: 'material',
+            finish: 'finish',
+            isQuotedItem: false,
           },
           {
-            index: 1,
-            itemId: '123',
+            id: '456',
+            itemDescription: 'Item 2',
+            sourceId: 'sourceId2',
+            source: 'source2',
+            calculationBase: CalculationBaseType.Length,
+            measureType: MeasureType.Length,
+            quantity: 1,
+            frequency: 2,
+            size: '2x',
+            price: 10,
+            labor: 5,
+            priceUnit: 2,
+            laborUnit: 1,
+            catalogNumber: 'catalogNumber',
+            manufacturerName: 'manufacturerName',
+            installationType: 'installationType',
+            color: 'color',
+            material: 'material',
+            finish: 'finish',
+            isQuotedItem: false,
           },
-        ],
-      };
-      const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({
-        assembly: expectedAssembly,
-        itemsResponse: itemResponse,
-      });
+        ];
+        initialState.assemblyItems = assemblyItems;
+        initialState.updatedAssemblyCategory = AssemblyCategory.Designation;
+        initialState.updatedAssemblyName = 'New Assembly Name';
+        initialState.updatedAssemblyType = AssemblyType.LengthAndCount;
 
-      const newState = reducer(state, selectAssemblyAction);
-      expect(newState).toEqual({
-        ...state,
-        selectedAssembly: expectedAssembly,
-        assemblyItems: expectedAssemblyItems,
-        trackingAssemblyItems: expectedAssemblyItems,
-        isSpinnerVisible: false,
-        assemblies: expectedAssemblies,
+        const state = Object.freeze({ ...initialState });
+        const expectedAssemblies = [{ id: '1' }, { id: '2', description: 'Pipe Assembly' }] as Assembly[];
+
+        const expectedAssemblyItems = assemblyItems.map((item) => {
+          return { ...item, id: '123' };
+        });
+
+        const itemResponse: ItemsResponse = {
+          createdItems: [
+            {
+              index: 0,
+              itemId: '123',
+            },
+            {
+              index: 1,
+              itemId: '123',
+            },
+          ],
+        };
+        const selectAssemblyAction = action({
+          assembly: expectedAssembly,
+          itemsResponse: itemResponse,
+        });
+
+        const newState = reducer(state, selectAssemblyAction);
+        expect(newState).toEqual({
+          ...state,
+          selectedAssembly: expectedAssembly,
+          assemblyItems: expectedAssemblyItems,
+          trackingAssemblyItems: expectedAssemblyItems,
+          isSpinnerVisible: false,
+          assemblies: expectedAssemblies,
+          updatedAssemblyCategory: undefined,
+          updatedAssemblyName: undefined,
+          updatedAssemblyType: undefined,
+        });
       });
     });
   });
