@@ -1,4 +1,4 @@
-<div class="ecuiAnnotationPropertiesContainer" *transloco="let tl; read:'canvasSidePanel'" id="takeoff-calculator-container-div">
+<div class="ecuiAnnotationPropertiesContainer" *transloco="let tl; read:'canvasSidePanel'">
   <div>
     <div id="item-calculator-header">
       <h3 id="item-calculator-title">{{ itemCalculatorHeaderPrefix + tl('itemCalculator') }}</h3>
@@ -14,7 +14,9 @@
         [estimateItem]="selectedEstimateItem" 
         [passes]="passesByNumber" 
         [itemTitleVisible]="true"
+        [containerHeight]="0"
         [heightWithoutVariables]="0"
+        [titleHeight]="0"
         (selectAnnotationGroup)="onSelectAnnotationGroup($event)"
         (addToQuantity)="onAddToQuantity($event)" 
         (subtractFromQuantity)="onSubtractFromQuantity($event)"

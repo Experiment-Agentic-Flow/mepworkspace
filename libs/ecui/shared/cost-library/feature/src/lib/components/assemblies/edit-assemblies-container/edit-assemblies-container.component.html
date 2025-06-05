@@ -174,7 +174,7 @@
     </div>
   </div>
   <!-- Side panel -->
-  <div class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 320px);" id="takeoff-calculator-container-div">
+  <div #sidePanelContainer class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 280px);">
     <div class="card h-100 mw-100 sidePanelScroll hidescrollbar">
       <div *ngIf="showEditMemberPanel && toggle.assemblyMember">
         <edit-assembly-member
@@ -215,6 +215,7 @@
           [showPassControls]="false"
           [unitByCodeRepository]="unitByCodeRepository"
           [formula]="formulaForCalculator"
+          [containerHeight]="sidePanelHeight()"
           [heightWithoutVariables]="160"
           [titleHeight]="0"
         ></twineworkspace-takeoff-calculator>
