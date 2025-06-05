@@ -3,7 +3,6 @@ import {
   Input,
   Output,
   EventEmitter,
-  ChangeDetectorRef,
   ElementRef,
   ViewChild,
   AfterViewChecked,
@@ -395,15 +394,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   constructor(
     private translation: TranslocoService,
-    private changeDetectionRef: ChangeDetectorRef,
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService,
     //public takeoffCalculatorService: TakeoffCalculatorService,
     public snackbarService: SnackbarService,
     public stateService: StateService,
-    public readonly unitRepository: UnitRepository,
-    private elementRef: ElementRef
+    public readonly unitRepository: UnitRepository
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
