@@ -360,7 +360,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     component.takeoffCalculator = new TakeoffCalculatorComponent(
       translocoService,
-      null,
       formulaRepository,
       null,
       null,
