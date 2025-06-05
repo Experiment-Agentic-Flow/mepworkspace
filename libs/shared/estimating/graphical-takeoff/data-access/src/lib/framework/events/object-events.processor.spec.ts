@@ -126,7 +126,7 @@ describe('ObjectEventsProcessor', () => {
     jest.spyOn(ActiveCanvas.rectangleAreaText, 'set');
     jest.spyOn(ActiveCanvas.rectangleLengthText, 'set');
     ActiveCanvas.activeSelectionGroupId = undefined;
-    UncountUtils.isUncountedIsActive = false;
+    UncountUtils.override = false;
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);

@@ -16,7 +16,7 @@ export class WbsOrchestrationEffects {
 
   updateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimateSuccess),
+      ofType(EstimateActions.loadAndSelectEstimateSuccess),
       map((action) => {
         const estimate: HcuiEstimate = cloneDeep(action.estimate);
         if (estimate.workBreakdownTreeList.length === 0) {

@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { combineLatest, debounceTime, fromEvent, Observable, skip, Subject, takeUntil, tap } from 'rxjs';
+import { combineLatest, fromEvent, Observable, skip, Subject, takeUntil, tap } from 'rxjs';
 import { PresetList, PurchaseList, PurchaseListItemType } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
@@ -75,13 +75,16 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   }
 
   getListsInfo(): void {
-    combineLatest(this.projectsFacade.allPresetListItems$, this.projectsFacade.allPurchaseListItems$)
-      .pipe(takeUntil(this.unsubscribe$), skip(1))
-      .subscribe(([presetLists, purchaseLists]) => {
-        this.presetLists = [...presetLists];
-        this.purchaseLists = [...purchaseLists];
-      });
-  }
+  combineLatest([
+    this.projectsFacade.allPresetListItems$,
+    this.projectsFacade.allPurchaseListItems$
+  ])
+  .pipe(takeUntil(this.unsubscribe$), skip(1))
+  .subscribe(([presetLists, purchaseLists]) => {
+    this.presetLists = [...presetLists];
+    this.purchaseLists = [...purchaseLists];
+  });
+}
 
   listsErrorsHandler(): void {
     this.projectsFacade.isLoadPurchaseListsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {

@@ -1,5 +1,5 @@
+import { signalrReducer } from '@hcworkspace/livecount/signalr/data-access';
 import { ActionReducerMap } from '@ngrx/store';
-import { signalrReducer } from 'ngrx-signalr';
 
 export interface NotificationState {
   notification: any;

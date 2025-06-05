@@ -58,7 +58,12 @@ export class TakeoffOrchestratorFacade {
     );
   }
 
-  updateTakeoffByScaleChange(updateByScale: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number }) {
+  updateTakeoffByScaleChange(updateByScale: {
+    estimateId: string;
+    newScale: Scale;
+    drawingId: string;
+    scaleMultiplierRatio: number;
+  }) {
     this.store.dispatch(TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale }));
   }
 }

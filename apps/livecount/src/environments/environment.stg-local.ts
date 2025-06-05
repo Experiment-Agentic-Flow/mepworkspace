@@ -1,8 +1,10 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+import { environment as stgEnvironment } from './environment.stg';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  ...stgEnvironment,
   applicationHome: 'assemblies',
   applicationId: 'livecount-next',
   region: 'NA',

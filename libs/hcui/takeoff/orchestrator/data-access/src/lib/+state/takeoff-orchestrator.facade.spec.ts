@@ -12,10 +12,7 @@ import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/model
 describe('Service: TakeoffOrchestrator', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        TakeoffOrchestratorFacade,
-        provideMockStore(),
-      ],
+      providers: [TakeoffOrchestratorFacade, provideMockStore()],
     });
   });
 
@@ -209,8 +206,9 @@ describe('Service: TakeoffOrchestrator', () => {
     const newScale = <Scale>{
       id: 'scaleId',
     };
+    const estimateId = 'estimateId';
 
-    const updateByScale = { newScale, drawingId, scaleMultiplierRatio };
+    const updateByScale = { estimateId, newScale, drawingId, scaleMultiplierRatio };
 
     subject.updateTakeoffByScaleChange(updateByScale);
 

@@ -14,8 +14,6 @@ export const editLineItem = createAction(
   props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
-export const takeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
-
 export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Disconnected');
 
 export const takeoffCreated = createAction(
@@ -153,7 +151,9 @@ export const updateScaleFailure = createAction(
 
 export const updateTakeoffByScaleChange = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change',
-  props<{ updateByScaleChange: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number } }>()
+  props<{
+    updateByScaleChange: { estimateId: string; newScale: Scale; drawingId: string; scaleMultiplierRatio: number };
+  }>()
 );
 
 export const updateTakeoffByScaleChangeSuccess = createAction(
@@ -208,7 +208,6 @@ export const excludeAnnotationFailed = createAction(
 );
 
 const takeoffOrchestratorActions = union({
-  takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffThroughSagaWithAutomaticFittingsSuccess,

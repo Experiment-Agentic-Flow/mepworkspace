@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -7,14 +6,13 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 
@@ -26,15 +24,14 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+  canvasSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
-  canvasSettings = toSignal(this.canvasSettings$);
 
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableTrimbleConnectProjects$ = of(false);
 
-  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
@@ -72,9 +69,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
-    private stylesFacade: StylesFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private stylesFacade: StylesFacade
   ) {
     super();
   }

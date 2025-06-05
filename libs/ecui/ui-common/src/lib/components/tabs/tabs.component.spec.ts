@@ -59,7 +59,7 @@ describe(TabsComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds(['tab1', 'tab2', 'tab3']);
+    expect(helper.mustHaveIds(['tab1', 'tab2', 'tab3'])).toEqual([]);
 
     comp.reselectTab = false;
     expect(tab3.active).toBeTruthy();

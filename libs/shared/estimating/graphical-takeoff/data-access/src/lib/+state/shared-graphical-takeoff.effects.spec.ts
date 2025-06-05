@@ -1,11 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -138,7 +138,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         a: StyleActions.loadJobStylesSuccess({
           payload: [],
           jobId: JOB_ID,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         }),
       });
 
@@ -148,7 +148,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         hot('-a-|', {
           a: SharedGraphicalTakeoffActions.migrateCompanyStyles({
             jobId: JOB_ID,
-            industry: DiscriminatorIndustry.Electrical,
+            industry: Industry.Electrical,
           }),
         })
       );
@@ -159,12 +159,12 @@ describe('SharedGraphicalTakeoffEffects', () => {
     it('should dispatch an action to copy company styles to job when styles migration started', () => {
       const JOB_ID = 'job-id';
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ id: JOB_ID, industry: IndustryType.Electrical });
+      estimatesFacade.selectedEstimate$ = of(<any>{ id: JOB_ID, industry: Industry.Electrical });
 
       actions = hot('-a-|', {
         a: SharedGraphicalTakeoffActions.migrateCompanyStyles({
           jobId: JOB_ID,
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         }),
       });
 
@@ -172,7 +172,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
       expect(effects.copyCompanyStylesToJob$).toBeObservable(
         hot('-a-|', {
-          a: StyleActions.copyCompanyStylesToJob({ jobId: 'job-id', industry: IndustryType.Electrical }),
+          a: StyleActions.copyCompanyStylesToJob({ jobId: 'job-id', industry: Industry.Electrical }),
         })
       );
     });

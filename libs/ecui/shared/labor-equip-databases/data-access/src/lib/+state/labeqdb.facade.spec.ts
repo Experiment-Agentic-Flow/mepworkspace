@@ -1,12 +1,13 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
 import { LabEqDbsEffects } from './labeqdb.effects';
-import { LabEqDbsFacade, LabEqDbsFacadeStub } from './labeqdb.facade';
+import { LabEqDbsFacade } from './labeqdb.facade';
+import { LabEqDbsFacadeStub } from './labeqdb.facade.stub';
 
 import {
   RestoreLabEqDb,
@@ -197,16 +198,16 @@ describe('LabEqDbsFacade', () => {
      * Use `LabEqDbsLoaded` to manually submit list for state management
      */
     it('allLabEqDbs$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.databases$);
-      let isLoaded = await readFirst(facade.databasesLoaded$);
+      let list = await firstValueFrom(facade.databases$);
+      let isLoaded = await firstValueFrom(facade.databasesLoaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
 
       store.dispatch(LabEqActions.LabEqDbsLoaded({ payload: [createLabEqDb('AAA'), createLabEqDb('BBB')] }));
 
-      list = await readFirst(facade.databases$);
-      isLoaded = await readFirst(facade.databasesLoaded$);
+      list = await firstValueFrom(facade.databases$);
+      isLoaded = await firstValueFrom(facade.databasesLoaded$);
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
@@ -392,8 +393,8 @@ describe('LabEqDbsFacade', () => {
 
     describe('Trades', () => {
       it('allTrades$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allTrades$);
-        let isLoaded = await readFirst(facade.tradesLoaded$);
+        let list = await firstValueFrom(facade.allTrades$);
+        let isLoaded = await firstValueFrom(facade.tradesLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
@@ -404,8 +405,8 @@ describe('LabEqDbsFacade', () => {
           })
         );
 
-        list = await readFirst(facade.allTrades$);
-        isLoaded = await readFirst(facade.tradesLoaded$);
+        list = await firstValueFrom(facade.allTrades$);
+        isLoaded = await firstValueFrom(facade.tradesLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
@@ -449,8 +450,8 @@ describe('LabEqDbsFacade', () => {
 
     describe('Ratetables', () => {
       it('allRatetables$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allRateTables$);
-        let isLoaded = await readFirst(facade.rateTablesLoaded$);
+        let list = await firstValueFrom(facade.allRateTables$);
+        let isLoaded = await firstValueFrom(facade.rateTablesLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
@@ -461,8 +462,8 @@ describe('LabEqDbsFacade', () => {
           })
         );
 
-        list = await readFirst(facade.allRateTables$);
-        isLoaded = await readFirst(facade.rateTablesLoaded$);
+        list = await firstValueFrom(facade.allRateTables$);
+        isLoaded = await firstValueFrom(facade.rateTablesLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
@@ -505,8 +506,8 @@ describe('LabEqDbsFacade', () => {
 
     describe('Crews', () => {
       it('allCrews$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allCrews$);
-        let isLoaded = await readFirst(facade.crewsLoaded$);
+        let list = await firstValueFrom(facade.allCrews$);
+        let isLoaded = await firstValueFrom(facade.crewsLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
@@ -515,8 +516,8 @@ describe('LabEqDbsFacade', () => {
           LabEqActions.CrewsLoaded({ payload: [createLabeqCrew('crew1', 'DBID'), createLabeqCrew('crew2', 'DBID')] })
         );
 
-        list = await readFirst(facade.allCrews$);
-        isLoaded = await readFirst(facade.crewsLoaded$);
+        list = await firstValueFrom(facade.allCrews$);
+        isLoaded = await firstValueFrom(facade.crewsLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
@@ -559,8 +560,8 @@ describe('LabEqDbsFacade', () => {
 
     describe('BlendedRateTable', () => {
       it('BlendedRateTable$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allBlendedRateTables$);
-        let isLoaded = await readFirst(facade.blendedRateTablesLoaded$);
+        let list = await firstValueFrom(facade.allBlendedRateTables$);
+        let isLoaded = await firstValueFrom(facade.blendedRateTablesLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
@@ -571,8 +572,8 @@ describe('LabEqDbsFacade', () => {
           })
         );
 
-        list = await readFirst(facade.allBlendedRateTables$);
-        isLoaded = await readFirst(facade.blendedRateTablesLoaded$);
+        list = await firstValueFrom(facade.allBlendedRateTables$);
+        isLoaded = await firstValueFrom(facade.blendedRateTablesLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
@@ -617,15 +618,15 @@ describe('LabEqDbsFacade', () => {
 
     describe('RateTableMembers', () => {
       it('allRateTableMembers$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allRateTableMembers$);
-        let isLoaded = await readFirst(facade.rateTableMembersLoaded$);
+        let list = await firstValueFrom(facade.allRateTableMembers$);
+        let isLoaded = await firstValueFrom(facade.rateTableMembersLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
         let dtos = [createLabEqRateTableMember('rateTable1', 'DBID'), createLabEqRateTableMember('rateTable2', 'DBID')];
         store.dispatch(LabEqActions.RateTableMembersLoaded({ payload: dtos }));
-        list = await readFirst(facade.allRateTableMembers$);
-        isLoaded = await readFirst(facade.rateTableMembersLoaded$);
+        list = await firstValueFrom(facade.allRateTableMembers$);
+        isLoaded = await firstValueFrom(facade.rateTableMembersLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);

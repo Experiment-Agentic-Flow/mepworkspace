@@ -5,5 +5,10 @@ export abstract class TakeoffOrchestratorApi {
   abstract transactionIdSignal: Signal<string>;
   abstract createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string, transactionId: string);
-  abstract updateTakeoffByScaleChange(newScale: Scale, drawingId: string, scaleMultiplierRatio: number);
+  abstract updateTakeoffByScaleChange(
+    estimateId: string,
+    newScale: Scale,
+    drawingId: string,
+    scaleMultiplierRatio: number
+  );
 }

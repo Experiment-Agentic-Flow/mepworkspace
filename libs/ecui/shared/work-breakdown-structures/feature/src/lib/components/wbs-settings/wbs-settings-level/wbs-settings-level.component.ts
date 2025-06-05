@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { HierarchyLevel, WbsCreationComponentConsts } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { HierarchyLevel, WbsCreationComponentConsts } from '../../../wbs-model';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 

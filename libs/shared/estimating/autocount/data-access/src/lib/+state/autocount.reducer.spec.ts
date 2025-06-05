@@ -278,7 +278,7 @@ describe('Autocount Reducer', () => {
       state.activeDrawingSearches = [{ name: 'old search', matches: [] }] as SearchResult[];
       state.selectedMatches = [];
       state.deletedSearchIds = [];
-      const updatedSearches = [{ name: 'new search', matches: [] }] as SearchResult[];
+      const updatedSearches = [{ name: 'new search', matches: [], subSearches: [] }] as SearchResult[];
 
       const result = autocountReducer(
         state,
@@ -298,8 +298,8 @@ describe('Autocount Reducer', () => {
       state.deletedSearchIds = ['search-Id1'];
 
       const updatedSearches = [
-        { searchId: 'search-Id1', name: 'new search 1', matches: [] },
-        { searchId: 'search-Id2', name: 'new search 2', matches: [] },
+        { searchId: 'search-Id1', name: 'new search 1', matches: [], subSearches: [] },
+        { searchId: 'search-Id2', name: 'new search 2', matches: [], subSearches: [] },
       ] as SearchResult[];
 
       const result = autocountReducer(
@@ -312,7 +312,7 @@ describe('Autocount Reducer', () => {
 
       expect(result.activeDrawingUrl).toBe('test-url');
       expect(result.activeDrawingSearches).toEqual([
-        { searchId: 'search-Id2', name: 'new search 2', matches: [], totalCounted: 0 } as SearchResult,
+        { searchId: 'search-Id2', name: 'new search 2', matches: [], subSearches: [], totalCounted: 0 } as SearchResult,
       ]);
     });
 
@@ -364,6 +364,7 @@ describe('Autocount Reducer', () => {
             { className: 'match2' },
             { className: 'match3', counted: true },
           ],
+          subSearches: [],
         },
         {
           searchId: 'search-Id2',
@@ -485,7 +486,12 @@ describe('Autocount Reducer', () => {
         loadSearchesSuccess({
           drawingUrl: 'test-drawing-url',
           searchResults: [
-            { searchId: 'search-Id1', matches: [{ className: 'match1', counted: true }], isAutomated: true },
+            {
+              searchId: 'search-Id1',
+              matches: [{ className: 'match1', counted: true }],
+              isAutomated: true,
+              subSearches: [],
+            },
           ] as SearchResult[],
         })
       );
@@ -505,6 +511,72 @@ describe('Autocount Reducer', () => {
 
       expect(result.activeDrawingUrl).toEqual(null);
       expect(result.activeDrawingSearches).toEqual([]);
+    });
+
+    it('should keep selected subSearch if it exists in the loaded searches', () => {
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [],
+          subSearches: [{ searchId: 'sub-search-Id1', name: 'sub search 1', matches: [] }],
+        },
+      ] as SearchResult[];
+      state.selectedSearchId = 'sub-search-Id1';
+      state.selectedMatches = [];
+
+      const updatedSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [],
+          subSearches: [{ searchId: 'sub-search-Id1', name: 'sub search 1', matches: [] }],
+        },
+      ] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-url',
+          searchResults: updatedSearches,
+        })
+      );
+
+      expect(result.selectedSearchId).toEqual('sub-search-Id1');
+    });
+
+    it('should reset selected subSearch if it does not exist in the loaded searches', () => {
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [],
+          subSearches: [{ searchId: 'sub-search-Id1', name: 'sub search 1', matches: [] }],
+        },
+      ] as SearchResult[];
+      state.selectedSearchId = 'sub-search-Id1';
+      state.selectedMatches = [];
+
+      const updatedSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [],
+          subSearches: [],
+        },
+      ] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-url',
+          searchResults: updatedSearches,
+        })
+      );
+
+      expect(result.selectedSearchId).toEqual(null);
     });
   });
 

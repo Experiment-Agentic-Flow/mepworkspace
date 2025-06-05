@@ -6,6 +6,7 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationPropertiesToUpdate,
   AnnotationType,
   CalibrationKnownLength,
   CircleStyle,
@@ -24,6 +25,7 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -56,7 +58,6 @@ import { take } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock';
-import { StateService } from '../application-services/state.service';
 import ActiveCanvas from './+state/active-canvas';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
@@ -112,10 +113,10 @@ describe('CanvasManager', () => {
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let stateService: StateService;
 
   let spyResults;
   let spies;
@@ -242,11 +243,12 @@ describe('CanvasManager', () => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
 
-    stateService = MockService(StateService, {
-      canvasSettings: signal({
-        polarModeEnabled: false,
-      } as CanvasSettings),
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings() {
+        return signal({ polarModeEnabled: false } as CanvasSettings);
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     fabric.MepCanvas ||= function () {} as any;
     jest.spyOn(fabric, 'MepCanvas').mockImplementation(function () {
@@ -344,7 +346,7 @@ describe('CanvasManager', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
-        { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
@@ -455,9 +457,11 @@ describe('CanvasManager', () => {
     });
 
     it('should set polar mode', async () => {
-      stateService.canvasSettings = signal({
-        polarModeEnabled: true,
-      } as CanvasSettings);
+      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+        signal({
+          polarModeEnabled: true,
+        } as CanvasSettings)
+      );
 
       TestBed.inject(CanvasManager);
 
@@ -2313,9 +2317,11 @@ describe('CanvasManager', () => {
     it(`should update properties of lines and not circles for ${AnnotationGroupType.lineHighlighter}`, () => {
       const line = {
         id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
         type: AnnotationType.line,
         strokeWidth: 3,
         dirty: false,
+        counted: true,
       } as FabricLineHighlighterLineAnnotation;
 
       const connections1: ObjectConnection[] = [{ attach: 'start', line: line }];
@@ -2356,7 +2362,7 @@ describe('CanvasManager', () => {
         type: AnnotationType.circle,
         strokeWidth: 3,
         connections: connections1,
-        dirty: true,
+        dirty: false,
       });
       expect(circle2).toEqual({
         id: 'id_3',
@@ -2364,11 +2370,65 @@ describe('CanvasManager', () => {
         type: AnnotationType.circle,
         strokeWidth: 3,
         connections: connections2,
-        dirty: true,
+        dirty: false,
       });
 
       expect(line.strokeWidth).toEqual(5);
       expect(line.dirty).toEqual(true);
+    });
+
+    it(`should not update properties for un-counted ${AnnotationGroupType.lineHighlighter}`, () => {
+      const line = {
+        id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.line,
+        strokeWidth: 3,
+        dirty: false,
+        counted: false,
+        opacity: 0,
+      } as FabricLineHighlighterLineAnnotation;
+
+      const connections1: ObjectConnection[] = [{ attach: 'start', line: line }];
+      const connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
+
+      const circle1 = {
+        id: 'id_1',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
+        strokeWidth: 3,
+        connections: connections1,
+        dirty: false,
+      };
+      const circle2 = {
+        id: 'id_3',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
+        strokeWidth: 3,
+        connections: connections2,
+        dirty: false,
+      };
+
+      spyResults.Selector.getObjectGroup = [circle1, line, circle2];
+
+      const properties: AnnotationPropertiesToUpdate = {
+        groupId: 'test-group-id',
+        radius: 7,
+        strokeWidth: 5,
+        opacity: 0.8,
+        selectedAnnotationIds: [line.id],
+      };
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(line).toEqual({
+        id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.line,
+        strokeWidth: 3,
+        dirty: false,
+        counted: false,
+        opacity: 0,
+      });
     });
 
     it(`should not update pointText property if style is changed and circle is uncounted for
