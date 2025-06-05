@@ -40,6 +40,7 @@ import { ElectricaldomainProtectivedeviceDataAccessModule } from '@hcworkspace/e
 import { WebViewService } from '../../../../libs/electricaldomain/common/data-access/src/lib/web-view-service';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 
 @NgModule({
   declarations: [AppComponent],
@@ -71,6 +72,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     HttpClientModule,
     TranslocoRootModule,
+    SharedPlatformGainsightUtilModule
   ],
   providers: [
     {
