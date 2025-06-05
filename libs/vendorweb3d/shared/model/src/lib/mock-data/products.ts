@@ -7,6 +7,10 @@ export const MOCK_PRODUCTS: Product[] = Array.from({ length: 60 }, (_, index) =>
   productLine: '',
   image: '',
   path: '',
+  downloadPath: {
+    advanced: '',
+    basic: '',
+  },
   isFergusonApproved: false,
   fileTypes: ['itm'],
 }));
@@ -18,6 +22,10 @@ export const PRODUCT_MOCK: Product = {
   productLine: 'Line',
   image: '',
   path: '',
+  downloadPath: {
+    advanced: '',
+    basic: '',
+  },
   isFergusonApproved: false,
   fileTypes: ['itm'],
 };
@@ -46,6 +54,10 @@ export const PRODUCT_DETAILS_MOCK = {
   material: 'Test material',
   manufacturer: 'Test manufacturer',
   path: '/test/path',
+  downloadPath: {
+    advanced: '/test/path',
+    basic: '/test',
+  },
   productLine: 'Test product line',
 };
 

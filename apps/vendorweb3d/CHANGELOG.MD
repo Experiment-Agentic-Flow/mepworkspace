@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Ongoing work goes here - gives users an idea on upcoming changes
 - Ongoing work should be moved to a release when the work is ready for public consumption
 
+## [2025.week.version] [date]
+- UI - set the tree menu type: basic or advanced [CONHI-56743](https://jira.trimble.tools/browse/CONHI-56743)
+
 ## [2025.21.1] [05/22/2025]
 - Request form status pop-up [CONHI-55991](https://jira.trimble.tools/browse/CONHI-55991)
 - Checkbox issue for "Don't show this again" [CONHI-58187](https://jira.trimble.tools/browse/CONHI-58187)

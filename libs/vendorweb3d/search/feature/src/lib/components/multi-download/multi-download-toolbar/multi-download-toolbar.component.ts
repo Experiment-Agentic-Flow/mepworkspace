@@ -57,6 +57,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   rfaSelectedCount: number;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   challengeUrl: string;
+  isBasicActive: boolean = false;
   isAltchaStatusVisible$: Observable<boolean>;
   altchaStatusConfig: AltchaStatusConfig = {
     top: '35px',
@@ -86,6 +87,11 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       ),
       map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
+
+    this.searchFacade.getIsBasicTreeViewStucture$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(isBasicActive => this.isBasicActive = isBasicActive);
+
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToDownloading();
@@ -198,7 +204,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   private showRouteFolderPopup(): void {
-    this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductView);
+    this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductView, this.downloadOption);
   }
 
   private initializeDownloadProcess(): void {
@@ -216,7 +222,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
           this.fileDownloadService.initDownloadFiles(
             this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
             DownloadScreenType.ProductView,
-            this.altchaWidget
+            this.altchaWidget,
+            this.isBasicActive
           );
         }
       });

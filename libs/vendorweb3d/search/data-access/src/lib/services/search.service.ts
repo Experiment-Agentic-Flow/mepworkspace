@@ -15,8 +15,8 @@ export class SearchService {
     @Inject(CONTENT_BASE_URI) private baseUri: string
   ) {}
 
-  getTree(): Observable<TreeNode[]> {
-    return this.httpClient.get<TreeNode>(`${this.baseUri}/foldertreeview`).pipe(map((tree) => tree.folders));
+  getTree(isBasic: boolean): Observable<TreeNode[]> {
+    return this.httpClient.get<TreeNode>(`${this.baseUri}/foldertreeview?isBasic=${isBasic}`).pipe(map((tree) => tree.folders));
   }
 
   getItems(searchWords: string, pageSize: number, pageNumber: number, filters: FilterParam[]): Observable<PaginatedProduct> {

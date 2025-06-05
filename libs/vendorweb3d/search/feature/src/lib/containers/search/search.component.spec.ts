@@ -23,6 +23,7 @@ import {
   DEFAULT_RECORD_COUNT,
   DownloadFilesData,
   MAX_SELECTION_LIMIT,
+  PopupType,
   PRODUCT_MOCK,
   ProductDetailsFile,
   PRODUCTS_OBJECT,
@@ -53,6 +54,7 @@ describe('SearchComponent', () => {
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let downloadNotificationsService: DownloadNotificationsService;
   let selectionService: ProductSelectionService;
+  let productDetailsSubject: Subject<any>;
 
   beforeAll(() => {
     globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -64,6 +66,7 @@ describe('SearchComponent', () => {
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
+    productDetailsSubject = new Subject<any>();
     const downloadFilesFacadeStub = {
       downloadsList$: downloadsListSubject.asObservable(),
     };
@@ -82,6 +85,7 @@ describe('SearchComponent', () => {
       setFiltersState: jest.fn(),
       removeSelectedProductsWithFiles: jest.fn(),
       clearSelectedProductsWithFiles: jest.fn(),
+      loadTreeData: jest.fn(),
       filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
       filtersData$: of(FILTERS_TEST_DATA_MOCK),
     };
@@ -322,6 +326,67 @@ describe('SearchComponent', () => {
     expect(transformedFilters).toEqual([{ property: 'Manufacturer', values: ['test'] }]);
   });
 
+  describe('fetchAndShowProductDetails', () => {
+    it('should call loadProductDetails with product id and showProductViewPopup with result', () => {
+      const product = { id: 123 } as any;
+      const productDetails = {
+        id: 123,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        downloadPath: { advanced: '', basic: '' },
+        isFergusonApproved: false,
+        fileTypes: [],
+        files: [],
+        material: '',
+      };
+
+      (component as any).productFacade.loadProductDetails = jest.fn();
+
+      component.productDetails$ = productDetailsSubject.asObservable();
+
+      jest.spyOn(component, 'showProductViewPopup');
+      component.fetchAndShowProductDetails(product);
+
+      expect((component as any).productFacade.loadProductDetails).toHaveBeenCalledWith(123);
+
+      productDetailsSubject.next({});
+      productDetailsSubject.next(productDetails);
+
+      expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
+    });
+  });
+
+  describe('showProductViewPopup', () => {
+    it('should call switchPopup with true and PopupType.Product, and setData with productDetails', () => {
+      const productDetails =  {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
+        isFergusonApproved: false,
+        fileTypes: [],
+        files: [],
+        material: '',
+      };
+      const switchPopupSpy = jest.spyOn(popupService, 'switchPopup');
+      const setDataSpy = jest.spyOn(popupService, 'setData');
+
+      component.showProductViewPopup(productDetails);
+
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.Product);
+      expect(setDataSpy).toHaveBeenCalledWith(productDetails);
+    });
+  });
+
   it('should change products view', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
     expect(component.productsViewType).toEqual(ProductsViewTypes.GridView);
@@ -339,6 +404,10 @@ describe('SearchComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: ['itm'],
       },
@@ -349,6 +418,10 @@ describe('SearchComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+         downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: ['itm'],
       },
@@ -372,6 +445,10 @@ describe('SearchComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: ['itm'],
       },
@@ -382,6 +459,10 @@ describe('SearchComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: ['itm'],
       },
@@ -393,6 +474,10 @@ describe('SearchComponent', () => {
       productLine: 'Line',
       image: '',
       path: '',
+      downloadPath: {
+        advanced: '',
+        basic: '',
+      },
       isFergusonApproved: false,
       fileTypes: ['itm'],
     }));
@@ -714,6 +799,10 @@ describe('SearchComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -724,6 +813,10 @@ describe('SearchComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -754,6 +847,10 @@ describe('SearchComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -764,6 +861,10 @@ describe('SearchComponent', () => {
           productLine: 'Line',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -786,6 +887,10 @@ describe('SearchComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
         isFergusonApproved: false,
         fileTypes: ['itm'],
       }));
@@ -794,5 +899,10 @@ describe('SearchComponent', () => {
 
       expect(component.showToastNotification).toBe(true);
     });
+  });
+
+  it('should call loadTreeData on searchFacade when onTreeViewChanged is called', () => {
+    component.onTreeViewChanged();
+    expect(searchFacade.loadTreeData).toHaveBeenCalled();
   });
 });

@@ -43,7 +43,7 @@ describe('SearchService', () => {
     it('should get tree data successfully', () => {
       const mockTreeData: TreeNode[] = [{ folders: [], name: 'Test Tree' }];
 
-      searchService.getTree().subscribe((data) => {
+      searchService.getTree(false).subscribe((data) => {
         expect(data).toEqual(mockTreeData);
       });
 
@@ -53,7 +53,7 @@ describe('SearchService', () => {
     });
 
     it('should handle errors when getting tree data', () => {
-      searchService.getTree().subscribe({
+      searchService.getTree(false).subscribe({
         next: () => fail('should have failed with a 500 error'),
         error: (error) => {
           expect(error.status).toEqual(500);

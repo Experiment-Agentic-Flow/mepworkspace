@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TreeViewComponent } from './tree-view.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { SearchViewModes, ToggleButton } from '@hcworkspace/vendorweb3d/shared/model';
 import { MOCKED_SCHEDULE, MOCKED_TREE_VIEW, MOCKED_TREE_VIEW_NODE } from '@hcworkspace/vendorweb3d/search/model';
 import dxTreeView, {
   ItemClickEvent,
@@ -43,10 +43,17 @@ describe('TreeViewComponent', () => {
   let searchService: SearchService;
   let mockActivatedRoute: Partial<ActivatedRoute>;
   let route: ActivatedRoute;
+  let isBasicActive$: BehaviorSubject<boolean>;
+  let treeDataSubject: Subject<any[]>;
 
   beforeEach(async () => {
+    isBasicActive$ = new BehaviorSubject<boolean>(false);
+    treeDataSubject = new Subject<any[]>();
+
     const searchFacadeStub = {
-      treeData$: of([]),
+      treeData$: treeDataSubject.asObservable(),
+      toggleTreeViewStuctureButton: jest.fn(),
+      getIsBasicTreeViewStucture$: isBasicActive$.asObservable(),
       selectSchedule: jest.fn(),
       selectSchedule$: of({}),
       setSearchBreadcrumbs: jest.fn(),
@@ -87,6 +94,55 @@ describe('TreeViewComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('getIsBasicTreeViewStucture$ subscription - onInit', () => {
+    it('should set isBasicActive, update buttons and selectedButton when observable emits true', () => {
+      isBasicActive$.next(true);
+      fixture.detectChanges();
+
+      expect(component.isBasicActive).toBe(true);
+      expect(component.buttons.find(b => b.label === 'Basic')?.isSelected).toBe(true);
+      expect(component.buttons.find(b => b.label === 'Advanced')?.isSelected).toBe(false);
+      expect(component.selectedButton.label).toBe('Basic');
+    });
+
+    it('should set isBasicActive, update buttons and selectedButton when observable emits false', () => {
+      isBasicActive$.next(false);
+      fixture.detectChanges();
+
+      expect(component.isBasicActive).toBe(false);
+      expect(component.buttons.find(b => b.label === 'Basic')?.isSelected).toBe(false);
+      expect(component.buttons.find(b => b.label === 'Advanced')?.isSelected).toBe(true);
+      expect(component.selectedButton.label).toBe('Advanced');
+    });
+  });
+
+  describe('loadTreeViewData - onInit', () => {
+    it('should set isLoading true, subscribe to treeData$, update treeData and set isLoading false', () => {
+      component.isLoading = false;
+      const mockData = [{ id: 1 }, { id: 2 }];
+
+      component.loadTreeViewData();
+
+      expect(component.isLoading).toBe(true);
+
+      treeDataSubject.next(mockData);
+
+      expect(component.treeData).toBe(mockData);
+      expect(component.isLoading).toBe(false);
+    });
+
+    it('should set isLoading false if treeData$ emits empty array', () => {
+      component.isLoading = true;
+
+      component.loadTreeViewData();
+
+      treeDataSubject.next([]);
+
+      expect(component.treeData).toEqual([]);
+      expect(component.isLoading).toBe(false);
+    });
   });
 
   it('should call unselectAll and subscribeToQueryParamsSpy on ngOnInit', () => {
@@ -255,4 +311,36 @@ describe('TreeViewComponent', () => {
     component.onItemRendered(event as ItemRenderedEvent);
     expect(event.itemElement.classList.contains('active')).toBe(false);
   });
+
+   describe('handle toggle method', () => {
+    it('should set selectedButton, isBasicActive, isLoading and call facade, refreshTreeView, emit event for Basic', () => {
+      const refreshSpy = jest.spyOn(component, 'refreshTreeView');
+      const emitSpy = jest.spyOn(component.treeViewChanged, 'emit');
+      const event: ToggleButton = { label: 'Basic', isSelected: true };
+
+      component.toggle(event);
+
+      expect(component.selectedButton).toBe(event);
+      expect(component.isBasicActive).toBe(true);
+      expect(component.isLoading).toBe(true);
+      expect(searchFacade.toggleTreeViewStuctureButton).toHaveBeenCalledWith(true);
+      expect(refreshSpy).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalled();
+    });
+
+    it('should set selectedButton, isBasicActive, isLoading and call facade, refreshTreeView, emit event for Advanced', () => {
+      const refreshSpy = jest.spyOn(component, 'refreshTreeView');
+      const emitSpy = jest.spyOn(component.treeViewChanged, 'emit');
+      const event: ToggleButton = { label: 'Advanced', isSelected: true };
+
+      component.toggle(event);
+
+      expect(component.selectedButton).toBe(event);
+      expect(component.isBasicActive).toBe(false);
+      expect(component.isLoading).toBe(true);
+      expect(searchFacade.toggleTreeViewStuctureButton).toHaveBeenCalledWith(false);
+      expect(refreshSpy).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalled();
+    });
+   });
 });

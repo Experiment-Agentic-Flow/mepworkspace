@@ -9,9 +9,9 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
 import { Column, RowClickEvent } from 'devextreme/ui/data_grid';
 
 const MOCK_FILES: ProductDetailsFile[] = [
-  { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
-  { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
-  { fileName: 'file3', fileType: 'rfa', sizeInBytes: 1234567, image: 'test3' },
+  { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test', applicationVersion: 0 },
+  { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2', applicationVersion: 0 },
+  { fileName: 'file3', fileType: 'rfa', sizeInBytes: 1234567, image: 'test3', applicationVersion: 0 },
 ];
 
 describe('ProductPopupFilesComponent', () => {
@@ -71,7 +71,7 @@ describe('ProductPopupFilesComponent', () => {
     };
 
     component.onLoad(rowClickEvent);
-    expect(downloadSpy).toHaveBeenCalledWith(1);
+    expect(downloadSpy).toHaveBeenCalledWith({ selectedFileId: 1 });
   });
 
   it('should emit add event on onAdd', () => {

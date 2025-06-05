@@ -6,10 +6,12 @@ import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { take } from 'rxjs';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
   treeData$ = this.store.select(searchQuery.getTreeData);
+  getIsBasicTreeViewStucture$ = this.store.select(searchQuery.getIsBasicTreeViewStucture);
   toggleTreeView$ = this.store.select(searchQuery.getToggleTreeView);
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
@@ -23,11 +25,18 @@ export class Vendorweb3dSearchFacade {
   ) {}
 
   loadTreeData(): void {
-    this.store.dispatch(SearchActions.loadTreeData());
+    this.getIsBasicTreeViewStucture$.pipe(take(1)).subscribe(isBasicActive => {
+      this.store.dispatch(SearchActions.loadTreeData({ isBasicActive }));
+    });
   }
+
 
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
+  }
+
+  toggleTreeViewStuctureButton(isBasicTreeStucture: boolean): void {
+    this.store.dispatch(SearchActions.toggleTreeViewStuctureButton({ isBasicTreeStucture }));
   }
 
   resetToggleTreeView() {

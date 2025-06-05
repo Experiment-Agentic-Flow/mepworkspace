@@ -16,7 +16,7 @@ export class PopupControlService {
   showProductPopup = new BehaviorSubject<boolean>(false);
   showDownloadsPopup = new BehaviorSubject<boolean>(false);
   showSignInPopup = new BehaviorSubject<boolean>(false);
-  showRouteFolderPopup = new BehaviorSubject<PopupState>({ screenType: '', visible: false });
+  showRouteFolderPopup = new BehaviorSubject<PopupState>({ screenType: '', fileType: '', visible: false });
   showDisclaimerPopup = new BehaviorSubject<boolean>(false);
   showGuestPopup = new BehaviorSubject<boolean>(false);
   showFileReplacePopup = new BehaviorSubject<boolean>(false);
@@ -29,7 +29,7 @@ export class PopupControlService {
   replaceFilesPopupDescription = new BehaviorSubject<ReplaceFilesPopupDescription>(null);
   confirmDownloadPopupDescription = new BehaviorSubject<ConfirmDownloadPopupDescription>(null);
 
-  switchPopup(value: boolean, popupType: string, screenType?: string) {
+  switchPopup(value: boolean, popupType: string, screenType?: string, fileType?: string) {
     switch (popupType) {
       case PopupType.Product:
         this.showProductPopup.next(value);
@@ -41,7 +41,7 @@ export class PopupControlService {
         this.showSignInPopup.next(value);
         break;
       case PopupType.RouteFolder:
-        this.showRouteFolderPopup.next({ screenType, visible: value });
+        this.showRouteFolderPopup.next({ screenType, fileType, visible: value });
         break;
       case PopupType.Disclaimer:
         this.showDisclaimerPopup.next(value);
