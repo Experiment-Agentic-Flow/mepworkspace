@@ -154,9 +154,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       PointCoords[] selectWSCoords = { new(125, 125) };
 
       _rectangularWorkspaceHelper.UpdateRectangleWorkSpaceStyleProperties();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedTransparency("50");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.WorkspaceAssertHelper("Workspace 1", "1/8\" = 1'");
