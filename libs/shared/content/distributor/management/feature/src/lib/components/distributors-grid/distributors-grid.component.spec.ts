@@ -352,7 +352,7 @@ describe('DistributorsGridComponent', () => {
       tick(100);
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
-      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors');
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors', 'toastError', 4000);
       expect(mepGrid.gridOptions.noDataInfoGraphic).toEqual({
         imageSrc: 'assets/estimation/images/sad-faces.svg',
         title: 'Title',
