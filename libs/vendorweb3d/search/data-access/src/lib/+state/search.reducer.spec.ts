@@ -338,7 +338,7 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
-           downloadPath: {
+          downloadPath: {
             advanced: '',
             basic: '',
           },
@@ -363,6 +363,10 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },

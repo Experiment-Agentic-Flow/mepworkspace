@@ -82,6 +82,7 @@ describe('Search Selectors', () => {
 
   describe('getIsBasicTreeViewStucture selector', () => {
     it('should return true when isBasicTreeStucture is true', () => {
+      storeState.search.isBasicTreeStucture = true;
       const result = searchQuery.getIsBasicTreeViewStucture(storeState);
       expect(result).toBe(true);
     });
