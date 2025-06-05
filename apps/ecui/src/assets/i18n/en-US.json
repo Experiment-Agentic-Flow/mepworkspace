@@ -1295,7 +1295,7 @@
     "title": "Estimates",
     "createButton": "+ Create Estimate",
     "addEstimate": {
-      "text": "ADD ESTIMATE",
+      "text": "Add Estimate",
       "menuItemCreateNew": "Create New",
       "menuItemImportFrom": "Import from Project"
     },
@@ -1659,8 +1659,8 @@
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
       "breadcrumbTitle": "Projects",
-      "breadcrumbLoadingProjectsList": "Loading Projects list...",
-      "breadcrumbTableName": "PROJECT INVENTORY",
+      "breadcrumbTableName": "Project Inventory",
+      "loadingProjectName": "Loading Project Name...",
       "unableToGetProject": "Unable to get project"
     },
     "searchPerson": {

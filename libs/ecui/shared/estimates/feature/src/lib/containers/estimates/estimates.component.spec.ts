@@ -365,6 +365,15 @@ describe('EstimatesComponent', () => {
     component.estimates = [dto];
   }
 
+  function createProjects() {
+    component.projects = [new ProjectDto(), new ProjectDto()];
+    component.projects[0].id = "test id 1";
+    component.projects[0].name = "test project 1";
+    component.projects[1].id = "test id 2";
+    component.projects[1].name = "test project 2";
+  }
+
+
   it('Estimate duplication error - estimateAlreadyExists', () => {
     spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
       queryParamMap: {
@@ -610,13 +619,73 @@ describe('EstimatesComponent', () => {
     expect(eiSvcBatchAdd).toHaveBeenCalled();*/
   });
 
+  it('should updateProjectUIOperation on projects estimate page with getDetails success', () => {
+    let projectDetails = { item1: { isDisabled: false }, item2: [component.projects[0], component.projects[1]]};
+    const projectSvc = TestBed.inject(ProjectService);
+    const spyGetDetails = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
+    const spyBreadcrumbs = spyOn(component, 'setProjectBreadcrumbs');
+    const spySnackbar = spyOn(component, 'showSnackbar');
+
+    createEstimateRows();
+    createProjects();
+    
+    component.projectId = undefined;
+    component.updateProjectUIOperation(false);
+    expect(spyGetDetails).toHaveBeenCalledTimes(0);
+
+    component.projectId = component.projects[0].id;
+    component.updateProjectUIOperation(true);
+    expect(spyGetDetails).toHaveBeenCalledTimes(0);
+
+    component.projectId = component.projects[0].id;
+    component.updateProjectUIOperation(false);
+    expect(spyGetDetails).toHaveBeenCalledTimes(1);
+    expect(spyBreadcrumbs).toHaveBeenCalledTimes(1);    
+    expect(spySnackbar).toHaveBeenCalledTimes(0);   
+  });
+
+  it('should updateProjectUIOperation on projects estimate page with getDetails return undefined', () => {
+    let projectDetails = undefined;
+    const projectSvc = TestBed.inject(ProjectService);
+    const spyGetDetails = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
+    const spyBreadcrumbs = spyOn(component, 'setProjectBreadcrumbs');
+    const spySnackbar = spyOn(component, 'showSnackbar');
+
+    createEstimateRows();
+    createProjects();    
+
+    component.projectId = component.projects[0].id;
+    component.updateProjectUIOperation(false);
+    expect(spyGetDetails).toHaveBeenCalledTimes(1);
+    expect(spyBreadcrumbs).toHaveBeenCalledTimes(0);    
+    expect(spySnackbar).toHaveBeenCalledTimes(1);   
+  });
+
+  it('should updateProjectUIOperation on non-projects estimate page', () => {
+    createEstimateRows();
+    createProjects();    
+
+    component.projectId = undefined;
+    component.estimates[0].projectId = component.projects[0].id;
+    component.estimates[0].loadingProjectName = true;
+    component.updateProjectUIOperation(false);
+    expect(component.estimates[0].loadingProjectName).toBe(false);
+    expect(component.estimates[0].projectName).toBe(component.projects[0].name);
+  });
+
+  it('should allow move estimate', () => {
+    createEstimateRows();
+    const spy = spyOn(component.projectsRequiredOperation$, "next");
+    component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
+    expect(spy).toHaveBeenCalled();
+  });
+  
   it('can move estimate', () => {
     createEstimateRows();
     component.projects = [new ProjectDto(), new ProjectDto()];
     component.projects[0].name = "test project 1";
     component.projects[1].name = "test project 2";
     component.importData = new ImportEstimateData();    
-    component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
     component.moveEstimateOperation(component.estimates[0].id, false);
     //fixture.detectChanges();
     expect(component.importData.isImport).toBeFalsy();
@@ -629,7 +698,7 @@ describe('EstimatesComponent', () => {
     expect(estimateUpdateSpy).toHaveBeenCalled();
     expect(component.isEstimateRestore).toBe(false);
   });
-  
+
   it('should showNowhereToMoveToModal', () => {
     const spy = spyOn(component, "showNowhereToMoveToModal").and.callThrough();
     component.moveEstimateOperation('1', true);
@@ -693,11 +762,9 @@ describe('EstimatesComponent', () => {
     const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(
       of({ item1: { isDisabled: false }, item2: [p1, p2] }) as any
     );
-    const spy2 = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
-    component.projectId = p2.id;
 
     const estimateSvc = TestBed.inject(EstimatesFacade);
-    const spy3 = spyOnProperty(estimateSvc, 'allEstimates$').and.returnValue(
+    const spy2 = spyOnProperty(estimateSvc, 'allEstimates$').and.returnValue(
       of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any
     );
 
@@ -706,7 +773,6 @@ describe('EstimatesComponent', () => {
 
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
-    expect(spy3).toHaveBeenCalled();
 
     component.showImportModal();
     component.importData.sourceEstimate = component.estimates[0];
@@ -768,6 +834,13 @@ describe('EstimatesComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should deleteEstimate', () => {
+    createEstimateRows();    
+    const spy = spyOn(component.wbsHierarchiesRequiredOperation$, 'next');
+    component.deleteEstimate(component.estimates[0].id);
+    expect(spy).toHaveBeenCalled();
+  });
+  
   it('should resortedRows', () => {
     createEstimateRows();
     component.columnHeadersLogic.rows = [...component.estimates];
