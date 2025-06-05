@@ -144,7 +144,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   deletingEstimate = false;
   navigatingToEstimate = false;
   navigatingToCreate = false;
-  movingToProject = false;
+  movingEstimateToProject = false;
 
   // create this just before we invoke the duplicate modal
   duplicateData: DuplicateEstimateData;
@@ -223,7 +223,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   performProjectsRequiredOperation(operation: ProjectsRequiredOperation, configAndProjects: ConfigAndProjects) {
-    console.log("performProjectsRequiredOperation " + operation.commandKey);
     this.projects = configAndProjects?.item2 ?? [];
     const isDisabled = configAndProjects?.item1?.isDisabled ?? false;
     
@@ -279,11 +278,12 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   moveEstimateOperation(estimateId: string, projectsDisabled: boolean) {
-    this.movingToProject = false;
-    if (projectsDisabled || this.isMoveItemDisabled)  {
+    const estimateToMove = this.estimates.mustFind((e) => e.id === estimateId);
+    this.movingEstimateToProject = false;
+    if (projectsDisabled || !this.canMoveEstimate(estimateToMove))  {
       this.showNowhereToMoveToModal();
     } else {
-      this.moveEstimate = this.estimates.mustFind((e) => e.id === estimateId);
+      this.moveEstimate = estimateToMove;
       this.showImportModal(false);
     }
   }  
@@ -427,10 +427,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
 
     this.estimatesFacade.loadAll();
-
-    // setTimeout( () => {
-    // this.getProjects();
-    // }, 5000);
   }
 
   // Subscribe to this observable to get the hierarchy wbs types.  The values will be cached after the
@@ -499,8 +495,28 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.setupTitleBarItem()      
   }
 
-  private get isMoveItemDisabled(): boolean {
-      return (!this.projectId && this.projects.length === 0) || (this.projectId && this.projects.length < 2);
+  canMoveEstimate(estimateRow: EstimateRow): boolean {
+    // are we on a Project's Estimates list page?
+    if (this.projectId) {
+      // Can only move from one project to another.  
+      // Someday we should allow moving out of a project but not into another project, then this test will need to change
+      return this.projects.length > 1;
+    }
+
+    // We on the regular Estimates list page
+
+    // If no Projects, nowhere to move to 
+    if (this.projects.length === 0) {
+      return false;
+    }
+
+    // If this estimate is in a project already, and there is only one project, there is nowhere to move.
+    // Someday we should allow moving out of a project but not into another project, then this test will need to change
+    if (estimateRow.projectId && this.projects.length === 1) {
+      return false;
+    }
+
+    return true;
   }
 
   ngOnDestroy() {
@@ -626,7 +642,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         break;
 
       case EstimatesComponent.moveKey:
-        this.movingToProject = true;
+        this.movingEstimateToProject = true;
         this.projectsRequiredOperation$.next({commandKey: EstimatesComponent.moveKey, estimateId: id});
         break;
     }
