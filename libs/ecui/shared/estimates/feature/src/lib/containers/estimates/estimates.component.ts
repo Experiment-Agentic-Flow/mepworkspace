@@ -70,7 +70,6 @@ class DuplicatingEstimate {
 export class EstimateRow extends MEPEstimateDto {
   focused: boolean;
   loadingProjectName: boolean;
-  get displayProjectName(): string { return this.projectId && this.loadingProjectName ? "Loading Project Names..." : this.projectName};
   constructor() {
     super();
     this.focused = false;  
@@ -118,6 +117,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   displayedEstimates: EstimateRow[] = [];
   projects: ProjectDto[] = [];
   projectId: string;
+  loadingProjectNameProgressText = "";
 
   estimatesLoaded = false;
   loadingProjects = false;
@@ -227,17 +227,12 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.projects = configAndProjects?.item2 ?? [];
     const isDisabled = configAndProjects?.item1?.isDisabled ?? false;
     
-    if (operation.commandKey === EstimatesComponent.updateUIKey) {
+    if ( ! this.isProjectUIUpdated) {
       this.updateProjectUIOperation(isDisabled);
-    } else {
-      // in the rare case that the updateUIKey command was not done already, then it got bumped off the queue.  So do it now
-      if ( ! this.isProjectUIUpdated) {
-        this.updateProjectUIOperation(configAndProjects.item1.isDisabled);
-      }
+    }
 
-      if (operation.commandKey === EstimatesComponent.moveKey) {
-        this.moveEstimateOperation(operation.estimateId, isDisabled);        
-      }
+    if (operation.commandKey === EstimatesComponent.moveKey) {
+      this.moveEstimateOperation(operation.estimateId, isDisabled);        
     }
   }
 
@@ -245,9 +240,20 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   updateProjectUIOperation(projectsDisabled: boolean) {
     if (this.projectId) {
       if ( ! projectsDisabled) {
-        this.projectService.getDetails(this.projectId).subscribe((projectDetails) => {
-          if (projectDetails) {
-            this.setProjectBreadcrumbs(projectDetails);
+        this.projectService.getDetails(this.projectId).subscribe({ 
+          next: (projectDetails) => {
+            if (projectDetails) {
+              this.setProjectBreadcrumbs(projectDetails);
+            } else {
+              this.showSnackbar(
+                this.translation.translate('errorMessageForServiceFailures.projectDetatils'),
+                SnackbarEntryMessageType.Error);            
+            }
+          },
+          error: (error: HttpErrorResponse) => {
+            this.showSnackbar(
+              this.translation.translate('errorMessageForServiceFailures.projectDetatils'),
+              SnackbarEntryMessageType.Error);
           }
         });
       }
@@ -263,13 +269,12 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     // mark all estimates as having loaded their project name, if any
-    this.estimates
-    .forEach((est) => {
-      if (est.projectId)              
+    this.estimates.forEach((est) => {
+      if (est.projectId) {           
         est.loadingProjectName = false;
+      }
     });          
 
-    this.setMoveItemDisabledState();
     this.isProjectUIUpdated = true;
   }
 
@@ -325,17 +330,17 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe), filter((loaded) => loaded), withLatestFrom(this.estimatesFacade.allEstimates$)).subscribe(([, estimates]) => {
       if (estimates) {
-        const ests: EstimateRow[] = [];
-        estimates.forEach(e => {
-          const ee = new EstimateRow();
-          Object.assign(ee, e);
+        const estimateRows: EstimateRow[] = [];
+        estimates.forEach(estimate => {
+          const estimateRow = new EstimateRow();
+          Object.assign(estimateRow, estimate);
 
-          if (ee.projectId)              
-            ee.loadingProjectName = true;
+          if (estimateRow.projectId)              
+            estimateRow.loadingProjectName = true;
 
-          ests.push(ee);
+          estimateRows.push(estimateRow);
         });
-        this.init(ests);
+        this.init(estimateRows);
       }
     });
 
@@ -459,7 +464,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   languageChanged() {
-
+    this.loadingProjectNameProgressText = this.translation.translate("projects.project.loadingProjectName");
     this.copyOfTemplate = this.translation.translate("copyOf");
     this.copyCountOfTemplate = this.translation.translate("copyCountOf");
 
@@ -496,13 +501,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   private get isMoveItemDisabled(): boolean {
       return (!this.projectId && this.projects.length === 0) || (this.projectId && this.projects.length < 2);
-  }
-
-  private setMoveItemDisabledState() {
-    // Disable it if non-project estimates page has no project or project estimates page has fewer than 2
-    const moveMenuItem = this.menuItems.firstOrDefault((mi) => mi.key === EstimatesComponent.moveKey);
-    if (moveMenuItem)
-      moveMenuItem.disabled = this.isMoveItemDisabled;
   }
 
   ngOnDestroy() {
@@ -753,12 +751,12 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (folder) 
         this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
     } else {
+      // we don't have project info yet, so the breadcrumbs indicate this
       this.breadcrumbItems.push(
         BreadcrumbItem.createRouteItem(this.translation.translate('projects.project.breadcrumbTitle'), '/projects')
       );
 
-      //this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate('projects.project.breadcrumbTitle')));
-      this.breadcrumbItems.push(BreadcrumbItem.createItalicLabelItem(this.translation.translate('projects.project.breadcrumbLoadingProjectsList')));
+      this.breadcrumbItems.push(BreadcrumbItem.createItalicLabelItem(this.translation.translate('projects.project.loadingProjectName')));
     }
   }
 

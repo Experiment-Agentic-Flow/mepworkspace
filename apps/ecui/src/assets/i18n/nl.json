@@ -1653,8 +1653,8 @@
       "lastModifiedBy": "nl - Last Modified By",
       "modifiedDate": "nl - Modified Date",
       "breadcrumbTitle": "nl - Projects",
-      "breadcrumbLoadingProjectsList": "nl - Loading Projects list...",
-      "breadcrumbTableName": "nl - PROJECT INVENTORY",
+      "breadcrumbTableName": "nl - Project Inventory",
+      "loadingProjectName": "nl - Loading Project Name...",      
       "unableToGetProject": "nl - Unable to get project"
     },
     "searchPerson": {

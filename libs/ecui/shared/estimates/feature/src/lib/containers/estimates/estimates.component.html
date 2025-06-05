@@ -79,26 +79,19 @@
             (onSortBy)="resortedRows()"
             [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
         </div>
-
-<!--  
-        <div id="header3" class="col-2 column-header-cell centerVertical" style="cursor: pointer" tabindex="0"
-          (keyup)="onKeyUpColumnHeader($event, 'modifiedDate')" (click)="sort('modifiedDate')">
-          {{'lastModified' | transloco}}
-          <i *ngIf="showSortIcon('modifiedDate')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0"
-            id="arrow3"></i>
-        </div> 
--->
-
-      <div id="header4" class="col-3 column-header-cell centerVertical" style="cursor: pointer" *ngIf="!projectId">
-        <sorting-column-header *ngIf="!projectId"
-            fieldName="projectName" 
-            dataType="{{columnHeadersLogic.dataTypeEnum.String}}"
-            [isCssMedium]="true" 
-            label="{{'projects.createProject.projectName' | transloco}}" 
-            (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
-      </div>
-
+      
+        @if (!projectId)
+        {
+          <div id="header4" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
+            <sorting-column-header
+                fieldName="projectName" 
+                dataType="{{columnHeadersLogic.dataTypeEnum.String}}"
+                [isCssMedium]="true" 
+                label="{{'projects.createProject.projectName' | transloco}}" 
+                (onSortBy)="resortedRows()"
+                [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+          </div>
+        }
       </div>
         <div class="col-auto">
         <div class="column-header-cell" style="width: 40px">&nbsp;</div>
@@ -127,8 +120,12 @@
               <div id="last-modified-estimate" class="col-2 est-cell useEllipses" (click)="navigateToEstimate(est.id)">
                 {{ est.modifiedDate | formatDate}}
               </div>
-              <div [ngClass]="[est.loadingProjectName ? 'project-name-loading' : '', 'col-3', 'est-cell', 'useEllipses']" *ngIf="!projectId" (click)="navigateToEstimate(est.id)">
-                {{est.displayProjectName}}</div>
+              @if (!projectId)
+              {
+                <div [ngClass]="[est.loadingProjectName ? 'project-name-loading' : '', 'col-3', 'est-cell', 'useEllipses']" (click)="navigateToEstimate(est.id)">
+                  {{est.loadingProjectName ? loadingProjectNameProgressText : est.projectName}}
+                </div>
+              }
             </div>
           </div>
           <div class="col-auto more-menu" style="width: 40px;">
@@ -150,8 +147,6 @@
 >
 </bs-simple-modal>
 
-<twineworkspace-spinner [loading]="!estimatesLoaded || duplicatingEstimate || deletingEstimate || navigatingToEstimate || navigatingToCreate || movingToProject"></twineworkspace-spinner>
-
 <twineworkspace-bs-component-modal [id]="'import-modal'" #importModal [style]="importModalStyle">
   <import-estimate #importPopup (close)="closeImportModal($event)">
   </import-estimate>
@@ -161,3 +156,5 @@
   <duplicate-estimate #duplicatePopup (close)="closeDuplicateModal($event)">
   </duplicate-estimate>
 </twineworkspace-bs-component-modal>
+
+<twineworkspace-spinner [loading]="!estimatesLoaded || duplicatingEstimate || deletingEstimate || navigatingToEstimate || navigatingToCreate || movingToProject"></twineworkspace-spinner>
