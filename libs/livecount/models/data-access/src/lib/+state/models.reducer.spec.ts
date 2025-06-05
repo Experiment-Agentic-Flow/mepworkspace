@@ -35,7 +35,7 @@ describe('Models Reducer', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupProperties: [],
+          groupingDefinition: [],
           itemTypes: [],
           modelProperties: [],
           customerId: 'CustomerId',
@@ -75,14 +75,12 @@ describe('Models Reducer', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupProperties: [],
+          groupingDefinition: [],
           itemTypes: [],
           modelProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
-          quantityMappings: [],
-          isMetricJob: true,
         },
       });
       const result: ModelsState = modelsReducer(<any>state, action);
@@ -113,6 +111,35 @@ describe('Models Reducer', () => {
       expect(result.model3DTakeoffItemsAdded).toBe(false);
       expect(result.model3DTakeoffItemsAdding).toBe(false);
       expect(result.modelsList.length).toBe(1);
+    });
+    it('should add model to empty modelsList if modelsList is undefined', () => {
+      const model: Model3D = {
+        id: 'id1',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+        name: '3DModel1',
+        thumbnailPath: 'mode1.png',
+        createdDate: '21/06/23',
+        status: '1',
+        groupingDefinition: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'customerId',
+        projectId: 'projectId',
+        versionId: '1',
+      };
+
+      const stateWithUndefinedList: ModelsState = {
+        ...initialState,
+        modelsList: undefined,
+      };
+
+      const action = ModelsActions.addModelSuccess({ model, isSuccess: true });
+      const result = modelsReducer(stateWithUndefinedList, action);
+
+      expect(result.modelsList).toEqual([model]);
+      expect(result.model3DTakeoffItemsAdded).toBe(true);
+      expect(result.model3DTakeoffItemsAdding).toBe(false);
     });
 
     it('should set model3DTakeoffItemsAdding as false on takeoffItem add error', () => {

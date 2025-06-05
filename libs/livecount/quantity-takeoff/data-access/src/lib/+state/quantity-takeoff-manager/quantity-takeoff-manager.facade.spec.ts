@@ -275,4 +275,19 @@ describe('QuantityTakeoffManagerFacade', () => {
       expect(completeSpy).toHaveBeenCalled();
     });
   });
+
+  describe('downloadConnectModelsData', () => {
+    it('should dispatch downloadConnectModels action with jobModelsList', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const jobModelsList = [{ id: '1', connectFileId: 'cf1', name: 'model1' }] as any[];
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.downloadConnectModelsData(jobModelsList);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.downloadConnectModels({ jobModelsList })
+      );
+    });
+  });
 });

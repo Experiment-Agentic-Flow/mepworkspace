@@ -179,4 +179,55 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.show3DView).toBe(value);
     });
   });
+
+  describe('downloadConnectModels', () => {
+    it('should set connectModelsDataDownloaded and connectModelsDataProcessed to false on downloadConnectModels', () => {
+      state.connectModelsDataDownloaded = true;
+      state.connectModelsDataProcessed = true;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.downloadConnectModels()
+      );
+      expect(result.connectModelsDataDownloaded).toBe(false);
+      expect(result.connectModelsDataProcessed).toBe(false);
+    });
+
+    it('should set connectModelsDataDownloaded to true on downloadConnectModelsSuccess', () => {
+      state.connectModelsDataDownloaded = false;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.downloadConnectModelsSuccess({ result: true })
+      );
+      expect(result.connectModelsDataDownloaded).toBe(true);
+    });
+
+    it('should set connectModelsDataDownloaded to false on downloadConnectModelsFailure', () => {
+      state.connectModelsDataDownloaded = true;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.downloadConnectModelsFailure()
+      );
+      expect(result.connectModelsDataDownloaded).toBe(false);
+    });
+  });
+
+  describe('processConnectModelsData', () => {
+    it('should set connectModelsDataProcessed to true on processConnectModelsDataSuccess', () => {
+      state.connectModelsDataProcessed = false;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.processConnectModelsDataSuccess({ result: true })
+      );
+      expect(result.connectModelsDataProcessed).toBe(true);
+    });
+
+    it('should set connectModelsDataProcessed to false on processConnectModelsDataFailure', () => {
+      state.connectModelsDataProcessed = true;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.processConnectModelsDataFailure()
+      );
+      expect(result.connectModelsDataProcessed).toBe(false);
+    });
+  });
 });
