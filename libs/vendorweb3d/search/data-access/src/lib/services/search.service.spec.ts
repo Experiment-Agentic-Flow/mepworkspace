@@ -47,7 +47,7 @@ describe('SearchService', () => {
         expect(data).toEqual(mockTreeData);
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview`);
+      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview?isBasic=false`);
       expect(req.request.method).toEqual('GET');
       req.flush({ folders: mockTreeData });
     });
@@ -60,7 +60,7 @@ describe('SearchService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview`);
+      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview?isBasic=false`);
       req.flush('Failed to load tree data', { status: 500, statusText: 'Server Error' });
     });
   });
