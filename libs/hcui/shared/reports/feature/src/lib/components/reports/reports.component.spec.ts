@@ -129,7 +129,7 @@ describe('ReportsComponent', () => {
         { name: 'CloseoutURL', value: mockCloseoutBaseURI },
         { name: 'Currency', value:"$"},
         { name: 'UserEstimateId', value: 'userEstimateId' },
-        { name: 'TotalPrice', value: 100 },
+        { name: 'TotalPrice', value: '100' },
         { name: 'EstimateName', value: 'test' },
 
       ]);
@@ -199,7 +199,7 @@ describe('ReportsComponent', () => {
             { name: 'CloseoutURL', value: mockCloseoutBaseURI },
             { name: 'Currency', value: "$" },
             { name: 'UserEstimateId', value: 'userEstimateId' },
-            { name: 'TotalPrice', value: 100 },
+            { name: 'TotalPrice', value: '100' },
             { name: 'EstimateName', value: 'test' },
           ]);
         });
