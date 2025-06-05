@@ -673,6 +673,36 @@ describe('EstimatesComponent', () => {
     expect(component.estimates[0].projectName).toBe(component.projects[0].name);
   });
 
+  it('should canMoveEstimate', () => {
+    createEstimateRows();
+
+    // create 2 projects
+    createProjects();
+    
+    component.projectId = component.projects[0].id;
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
+
+    component.projectId = undefined;
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
+
+    component.estimates[0].projectId = component.projects[0].id; 
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
+
+    // change to only one project
+    component.projects.pop();
+
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(false);
+
+    component.estimates[0].projectId = component.projects[0].id; 
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(false);
+
+    // change to zero projects
+    component.projects.pop();
+
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(false);
+  });
+
+
   it('should allow move estimate', () => {
     createEstimateRows();
     const spy = spyOn(component.projectsRequiredOperation$, "next");
@@ -701,7 +731,8 @@ describe('EstimatesComponent', () => {
 
   it('should showNowhereToMoveToModal', () => {
     const spy = spyOn(component, "showNowhereToMoveToModal").and.callThrough();
-    component.moveEstimateOperation('1', true);
+    createEstimateRows();
+    component.moveEstimateOperation(component.estimates[0].id, true);
     expect(spy).toHaveBeenCalled();
   });
 

@@ -1286,7 +1286,7 @@
     "title": "nl - Estimates",
     "createButton": "nl - + Create Estimate",
     "addEstimate": {
-      "text": "nl - ADD ESTIMATE",
+      "text": "nl - Add Estimate",
       "menuItemCreateNew": "nl - Create New",
       "menuItemImportFrom": "nl - Import from Project"
     },
