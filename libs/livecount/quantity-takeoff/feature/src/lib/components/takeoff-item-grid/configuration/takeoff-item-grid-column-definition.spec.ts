@@ -123,21 +123,23 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
   describe('getPropertiesColumnConfigurations', () => {
     it('should return the column configurations for the specified Property column name', () => {
-      const columnName = 'Family Name, other';
+      const columnName = 'Length, Dimensions';
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName, 'Length (ft)');
+      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName, ' (ft)');
       expect(columnConfigurations.width).toEqual(85);
       expect(columnConfigurations.dataField).toEqual(columnName);
       expect(columnConfigurations.name).toEqual(columnName);
       expect(columnConfigurations.dataType).toEqual('string');
-      expect(columnConfigurations.caption).toEqual('Family NameLength (ft)');
+      expect(columnConfigurations.caption).toEqual('Length (ft)');
       expect(columnConfigurations.allowEditing).toBeTrue();
       expect(columnConfigurations.allowFiltering).toBeTrue();
       expect(columnConfigurations.allowSorting).toBeTrue();
       expect(columnConfigurations.allowSearch).toBeTrue();
       expect(columnConfigurations.visible).toBeTrue();
       expect(columnConfigurations.customCellTemplate.templateName).toEqual('cellValidationTemplate');
+      expect(columnConfigurations.customCellTemplate.component).toEqual(CellValidationComponent);
       expect(columnConfigurations.customEditCellTemplate.templateName).toEqual('cellValidationEditTemplate');
+      expect(columnConfigurations.customEditCellTemplate.component).toEqual(CellValidationEditTemplateComponent);
     });
 
   });
