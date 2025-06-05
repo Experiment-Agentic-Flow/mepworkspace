@@ -3,7 +3,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasTooltipInfo, Viewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { take } from 'rxjs';
 
@@ -35,10 +35,10 @@ export class HoverPanelComponent {
   constructor(
     private annotationsApi: AnnotationsApi,
     private drawingsApi: DrawingsApi,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     effect(() => {
-      const tooltipInfo = this.sharedGraphicalTakeoffApi.canvasTooltip();
+      const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
       this.toggleHoverPanel(tooltipInfo);
     });
   }
@@ -46,7 +46,7 @@ export class HoverPanelComponent {
   followLink(data: HoverInfo['linkData']) {
     this.displayHoverPanel = false;
     if (data.viewport) {
-      this.sharedGraphicalTakeoffApi.setNextDrawingViewport({
+      this.sharedGraphicalTakeoffFacade.setNextDrawingViewport({
         drawingId: data.drawingId,
         viewport: data.viewport,
       });

@@ -66,8 +66,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
 
-  canvasTooltip = this.sharedGraphicalTakeoffFacade.canvasTooltip;
-
   readonly leftCanvasPanelContext = this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext;
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffFacade.rightCanvasPanelData;
