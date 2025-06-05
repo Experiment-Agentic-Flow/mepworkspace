@@ -105,6 +105,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
     [KEY_BINDING_ACTION.arrow]: 'pressKeys',
     [KEY_BINDING_ACTION.rectangle]: 'pressKeys',
     [KEY_BINDING_ACTION.circle]: 'pressKeys',
+    [KEY_BINDING_ACTION.rectangularWorkspace]: 'pressKeys',
+    [KEY_BINDING_ACTION.polygonWorkspace]: 'pressKeys',
   } as KeyboardShortcuts;
 
   describe('constructor', () => {
@@ -127,6 +129,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory).toEqual({
         newAnnotations: {
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
           length: { key: 'L', triggerOption: 'PressKeys' },
           count: { key: '', triggerOption: '' },
           search: { key: '', triggerOption: '' },
@@ -185,6 +189,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory).toEqual({
         newAnnotations: {
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
           length: { key: 'L', triggerOption: 'PressKeys' },
           count: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
@@ -241,6 +247,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory).toEqual({
         newAnnotations: {
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
           length: { key: 'L', triggerOption: 'PressKeys' },
           count: { key: '', triggerOption: '' },
           search: { key: '', triggerOption: '' },
@@ -297,6 +305,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory).toEqual({
         newAnnotations: {
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
           length: { key: 'L', triggerOption: 'PressKeys' },
           count: { key: '', triggerOption: '' },
           polygon: { key: '', triggerOption: '' },
@@ -402,6 +412,14 @@ describe('KeyboardShortcutsManagementComponent', () => {
       let serverKeyboardShortcuts: KeyboardShortcuts = {
         [KEY_BINDING_ACTION.pan]: { key: 'p', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.select]: { key: 's', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.rectangularWorkspace]: {
+          key: 'alt+shift+w',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.polygonWorkspace]: {
+          key: 'alt+shift+p',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
         [KEY_BINDING_ACTION.count]: { key: 'c', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.polygon]: { key: 'a', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -803,6 +821,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       const clientKeyboardShortcutsByCategory = {
         newAnnotations: {
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
           length: { key: 'l', triggerOption: 'pressKey' },
           count: { key: '', triggerOption: '' },
           search: { key: '', triggerOption: '' },
