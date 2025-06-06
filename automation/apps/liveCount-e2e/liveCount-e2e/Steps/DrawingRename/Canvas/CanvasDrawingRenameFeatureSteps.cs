@@ -132,7 +132,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     {
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
-
+      // the code for validating the automatic renaming of drawings after solving the task HON-32800 will be uncommented  
       //_assertHelper.AutoRenamedDrawingsFromDrawingsPageAssertHelper(_expectedDrawingsNames);
     }
 
@@ -141,7 +141,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
-
+      // the code for validating the automatic renaming of drawings after solving the task HON-32800 will be uncommented  
       //_assertHelper.AutoRenamedDrawingsCanvasDrawingListAssertHelper(_expectedDrawingsNames);
     }
 
@@ -150,7 +150,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
-
+      // the code for validating the automatic renaming of drawings after solving the task HON-32800 will be uncommented  
       //_assertHelper.AutoRenamedDrawingsDropdownDrawingListAssertHelper(_expectedDrawingsNames);
     }
 
