@@ -280,6 +280,32 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
+  createAssemblyLineItemAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.createAssemblyLineItemAnnotation),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .createAssemblyLineItemAnnotation(
+            action.lineItem,
+            action.annotationGroup,
+            this.takeoffOrchestratorApi.transactionIdSignal()
+          )
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(
+                TakeoffOrchestratorActions.takeoffError({
+                  takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
+                })
+              );
+            })
+          )
+      )
+    )
+  );
+
   takeoffError$ = createEffect(
     () =>
       this.actions$.pipe(

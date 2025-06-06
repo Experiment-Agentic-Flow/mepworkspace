@@ -142,7 +142,7 @@ export class DistributorsGridComponent implements OnInit {
         title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
         message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
       };
-      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
+      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'), 'toastError', 4000);
       return;
     });
 
