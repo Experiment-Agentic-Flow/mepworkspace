@@ -22,10 +22,7 @@ export class GraphicalTakeoffFacade {
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
   updateTakeoffSuccess$: Observable<boolean> = this.actions$.pipe(ofType(GraphicalTakeoffActions.updateTakeoffSuccess));
-  updateTakeoffByScaleChangeSuccess$: Observable<{ drawingId: string; newScale: Scale }> = this.actions$.pipe(
-    ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess),
-    map((action) => <{ drawingId: string; newScale: Scale }>{ drawingId: action.drawingId, newScale: action.newScale })
-  );
+  updateTakeoffByScaleChangeSuccess$: Observable<boolean> = this.actions$.pipe(ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess));
 
   updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
     this.store.dispatch(
