@@ -15,20 +15,20 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { StateService } from '../application-services/state.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('EstimateLineItemService', () => {
   const accessTokenValue = 'accessToken';
-
+  let authenticateApi: AuthenticateApi;
   beforeEach(() => {
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
 
-    const stateServiceStub = MockService(StateService, {
+    authenticateApi = MockService(AuthenticateApi, {
       accessToken$: of(accessTokenValue),
-    });
-
+    })
+   
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
       getLoadFunction() {},
     };
@@ -51,8 +51,9 @@ describe('EstimateLineItemService', () => {
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: AssemblyCalculationService, useFactory: () => MockService(AssemblyCalculationService) },
-        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),
+        { provide: AuthenticateApi, useValue: authenticateApi}
+
       ],
     });
   });
@@ -539,8 +540,7 @@ describe('EstimateLineItemService', () => {
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.accessToken$ = of(accessTokenValue);
+      authenticateApi.accessToken$ = of(accessTokenValue);
       const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
       const calculateTotalSpy = jest.spyOn(assemblyCalculationService, 'calculateTotal');
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
