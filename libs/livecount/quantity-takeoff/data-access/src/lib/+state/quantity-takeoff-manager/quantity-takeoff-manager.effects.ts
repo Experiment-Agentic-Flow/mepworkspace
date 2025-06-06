@@ -134,6 +134,11 @@ export class QuantityTakeoffManagerEffects {
       switchMap(({ result, jobModelsList }) => 
         this.quantityTakeoffOPFSService.processConnectFilesData(jobModelsList).pipe(
           map((result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({ 
+                error: new Error('Connect files processing failed') 
+              });
+            }
             return QuantityTakeoffManagerAction.processConnectModelsDataSuccess({ result });
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))

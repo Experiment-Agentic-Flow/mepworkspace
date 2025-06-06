@@ -4,8 +4,12 @@
  */
 
 // Import type declarations for the FileSystem Access API
+import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class OPFSService {
   private root: FileSystemDirectoryHandle | null = null;
   private readonly connectFilesDir = 'connect-files';
@@ -327,3 +331,4 @@ export class OPFSService {
     }
   }
 }
+

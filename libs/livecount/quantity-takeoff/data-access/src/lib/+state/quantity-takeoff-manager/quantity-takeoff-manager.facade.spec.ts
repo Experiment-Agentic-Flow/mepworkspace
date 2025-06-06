@@ -10,7 +10,7 @@ import {
   QuantityTakeoffItemType,
   ApplyActivatedProperties,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 
 describe('QuantityTakeoffManagerFacade', () => {
@@ -21,13 +21,15 @@ describe('QuantityTakeoffManagerFacade', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     quantityTakeoffServiceMock = {
-      getActiveProperties: jest.fn().mockReturnValue(of([]))
+      getActiveProperties: jest.fn().mockReturnValue(of([])),
     } as unknown as jest.Mocked<QuantityTakeoffService>;
     TestBed.configureTestingModule({
       imports: [],
-      providers: [QuantityTakeoffManagerFacade, provideMockStore({}),
-      provideMockActions(() => actions$,),
-      {provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock},
+      providers: [
+        QuantityTakeoffManagerFacade,
+        provideMockStore({}),
+        provideMockActions(() => actions$),
+        { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
       ],
     });
   });
@@ -230,8 +232,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.loadActiveProperties(estimateId);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadActiveProperties({ estimateId }));
-      
-    });   
+    });
   });
 
   describe('activeProperties$', () => {
@@ -242,10 +243,10 @@ describe('QuantityTakeoffManagerFacade', () => {
       const action = QuantityTakeoffManagerAction.loadActivePropertiesSuccess({
         activeProperties: mockActiveProperties,
       });
-  
+
       // Act
       actions$.next(action); // Emit the action
-  
+
       // Assert
       facade.activeProperties$.subscribe((result) => {
         expect(result).toEqual(mockActiveProperties);
@@ -261,16 +262,16 @@ describe('QuantityTakeoffManagerFacade', () => {
         activeProperties: mockActiveProperties,
       });
       const completeSpy = jest.fn();
-  
+
       // Act
       facade.activeProperties$.subscribe({
         next: () => {},
         complete: completeSpy,
       });
-  
+
       actions$.next(action); // Emit the action
       facade.ngOnDestroy(); // Trigger destroy$
-  
+
       // Assert
       expect(completeSpy).toHaveBeenCalled();
     });
@@ -280,14 +281,23 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should dispatch downloadConnectModels action with jobModelsList', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const jobModelsList = [{ id: '1', connectFileId: 'cf1', name: 'model1' }] as any[];
+      const jobModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'connect1',
+          fileDownloadUrl: 'url1',
+        } as Model3D,
+        {
+          id: 'model2',
+          connectFileId: 'connect2',
+          fileDownloadUrl: 'url2',
+        } as Model3D,
+      ];
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.downloadConnectModelsData(jobModelsList);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.downloadConnectModels({ jobModelsList })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.downloadConnectModels({ jobModelsList }));
     });
   });
 });

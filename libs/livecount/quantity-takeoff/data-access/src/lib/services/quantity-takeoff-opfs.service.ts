@@ -1,7 +1,20 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin } from 'rxjs';
 import { map, catchError, takeUntil, switchMap, tap } from 'rxjs/operators';
-import { v4 as uuidv4 } from 'uuid';
+
+/**
+ * Simple UUID generator that works in both browser and test environments
+ * - Replaces the need for problematic imports that Jest may not resolve
+ * - Generates a version 4 UUID as per RFC 4122
+ */
+function generateUUID(): string {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
 import {
   DataProcessorMessage,
   DataProcessorMessageType,
@@ -16,6 +29,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
+import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -30,11 +44,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
 
-  // File storage operations handled directly in the service
-  private opfsService: OPFSService;
-
-  constructor(private estimatesApi: EstimatesApi) {
-    this.opfsService = new OPFSService();
+  constructor(
+    private estimatesApi: EstimatesApi,
+    private opfsService: OPFSService
+  ) {
     this.initializeOPFS();
     this.initializeWorker();
   }
@@ -59,8 +72,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       return;
     }
 
-    // Create the data processor worker for data processing tasks only
-    this.dataProcessorWorker = new Worker(new URL('../workers/data-processor.worker', import.meta.url));
+    // Use the utility function to create the worker
+    this.dataProcessorWorker = createDataProcessorWorker();
+
+    if (!this.dataProcessorWorker) {
+      console.error('Failed to create data processor worker');
+      return;
+    }
 
     // Listen for messages from the worker
     this.dataProcessorWorker.onmessage = ({ data }: MessageEvent<DataProcessorMessage>) => {
@@ -116,7 +134,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
 
     // Create a unique ID for this request
-    const requestId = uuidv4();
+    const requestId = generateUUID();
 
     // Create a subject to handle the response
     const responseSubject = new Subject<TResponse>();
