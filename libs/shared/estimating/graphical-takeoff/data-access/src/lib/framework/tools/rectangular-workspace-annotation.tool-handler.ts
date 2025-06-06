@@ -22,9 +22,7 @@ import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-hand
 })
 export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotationToolHandler {
   private mouseStartCoord: { x: number; y: number };
-  private mouseState: 'up' | 'down';
   private rectangle: FabricRectangularWorkspaceAnnotation;
-  private runStarted = false;
 
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
@@ -38,9 +36,7 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
   }
 
   onMouseDown(event) {
-    if (!this.runStarted) {
-      this.mouseState = 'down';
-
+    if (!this.rectangle) {
       this.options.groupId = ObjectUtils.generateGuid();
 
       const style = this.annotationStylesApi.activeStyle();
@@ -58,15 +54,11 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
       );
 
       this.canvas.add(this.rectangle);
-
-      this.runStarted = true;
     }
   }
 
   onMouseUp() {
-    if (this.runStarted) {
-      this.mouseState = 'up';
-
+    if (this.rectangle) {
       if (!this.rectangle.isValidSize()) {
         this.canvas.remove(this.rectangle);
         this.canvas.requestRenderAll();
@@ -82,7 +74,7 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
   }
 
   onMouseMove(event) {
-    if (this.mouseState === 'down') {
+    if (this.rectangle) {
       const coords = this.canvas.getPointer(event.e);
 
       let width = coords.x - this.mouseStartCoord.x;
@@ -113,15 +105,15 @@ export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotati
       groupId: this.options.groupId,
     };
 
+    this.rectangle?.canvas?.remove(this.rectangle);
     this.resetToolState();
+    this.canvas.requestRenderAll();
 
     return data;
   }
 
   private resetRun() {
-    this.mouseState = 'up';
     this.rectangle = null;
-    this.runStarted = false;
   }
 
   protected resetToolState() {
