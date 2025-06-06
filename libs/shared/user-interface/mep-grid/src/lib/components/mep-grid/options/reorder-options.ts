@@ -7,7 +7,7 @@ export interface MEPReorderOptions {
   disabledText?: Signal<string>;
 }
 export const defaultReorderOptions = {
-  isVisible: signal(false),
+  isVisible: signal(true),
   isDisabled: signal(false),
 };
 

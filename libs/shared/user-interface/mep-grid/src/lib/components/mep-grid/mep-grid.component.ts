@@ -21,7 +21,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
-  defaultLabelToolbarItem,
   getDefaultCustomButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -319,7 +318,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-    
+
     if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
       this.totalItemsCount.set(event.component.getTotalSummaryValue('count'))
     }
@@ -347,9 +346,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         this.setupGridSelectedItemsCountLabel(toolbarItems);
       }
 
-      if (this.gridOptions.toolbarOptions.reorderItems.isVisible) {
-        this.setupReorderItems(toolbarItems);
-      }
+      this.setupReorderItems(toolbarItems);
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(toolbarItems);
@@ -483,7 +480,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       getDefaultCustomButtonToolbarItem({
         id: reorderItemsId,
         location: 'before',
-        isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
         isDisabled: this.isRowOrderingDisabled,
         tooltip: computed(() => {
           if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
