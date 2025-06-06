@@ -1,18 +1,17 @@
 import { HttpClientModule } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
-import { Observable, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { SupplyDataAccessConfig } from '../config/supply.config';
 import * as SupplyActions from './supply.actions';
 import { SupplyEffects } from './supply.effects';
-import { SupplyService } from './supply.services';
-import { SupplyEntity } from './supply.models';
 import { SupplyFacade } from './supply.facade';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-
+import { SupplyEntity } from './supply.models';
+import { SupplyService } from './supply.services';
 
 describe('SupplyEffects', () => {
   let actions$: Observable<Action>;
@@ -20,11 +19,160 @@ describe('SupplyEffects', () => {
   let supplyService: jasmine.SpyObj<SupplyService>;
   let supplyFacade: SupplyFacade;
 
-  const supplyFacadeStub: SupplyFacade = <any>{  
-    projectId$: "",
-    supplyId$: "",
-    supply$: {}
-  };
+  const supplyFacadeStub = {
+    projectId$: of(''),
+    supplyId$: of(''),
+    supply$: of({}),
+    fetchedSupply$: of({}),
+    fetchedNominalThreePhaseVoltageOptions$: of({
+      minValue: 0,
+      minValueInclusive: true,
+      maxValue: 100,
+      maxValueInclusive: true,
+      available: true,
+      notAvailableReason: '',
+      selectAlternativeStep: 0,
+      preferredAlternativeValue: 0,
+      additionalInfo: '',
+    }),
+    fetchedNominalSinglePhaseVoltageOptions$: of({
+      minValue: 0,
+      minValueInclusive: true,
+      maxValue: 100,
+      maxValueInclusive: true,
+      available: true,
+      notAvailableReason: '',
+      selectAlternativeStep: 0,
+      preferredAlternativeValue: 0,
+      additionalInfo: '',
+    }),
+    phaseFaultLevelsOptions$: of({
+      faultCurrent: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      },
+      powerFactor: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 1,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 2
+      },
+      ze: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      },
+      re: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      },
+      xe: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      }
+    }),
+    earthFaultLevelsOptions$: of({
+      faultCurrent: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      },
+      powerFactor: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 1,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      },
+      ze: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      },
+      re: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      },
+      xe: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0,
+        additionalInfo: '',
+        decimalPlaces: 3
+      }
+    }),
+    fetchedProjectId$: of(''),
+    fetchedSupplyId$: of(''),
+  } as Partial<SupplyFacade>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -88,6 +236,4 @@ describe('SupplyEffects', () => {
     const expected = cold('--(b|)', { b: outcome });
     expect(effects.getSupplyOptions$).toBeObservable(expected);
   });
-
-
 });
