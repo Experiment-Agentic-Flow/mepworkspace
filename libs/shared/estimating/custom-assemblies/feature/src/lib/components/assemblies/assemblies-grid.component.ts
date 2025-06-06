@@ -1,6 +1,6 @@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,
@@ -292,6 +292,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       onDragStart: this.onDragStart,
       container: '#assembliesGrid',
     };
+    this.gridOptions.toolbarOptions.reorderItems.isVisible = signal(true);
   }
 
   setToolbarItems() {
