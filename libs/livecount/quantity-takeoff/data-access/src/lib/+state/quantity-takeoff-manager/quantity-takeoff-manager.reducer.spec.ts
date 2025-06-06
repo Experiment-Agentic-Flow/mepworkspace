@@ -10,6 +10,7 @@ import {
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
   let state: QuantityTakeoffManagerState;
@@ -184,9 +185,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     it('should set connectModelsDataDownloaded and connectModelsDataProcessed to false on downloadConnectModels', () => {
       state.connectModelsDataDownloaded = true;
       state.connectModelsDataProcessed = true;
+      const jobModelsList = [{ id: 'model1', connectFileId: 'connect1' }] as Model3D[];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.downloadConnectModels()
+        quantityTakeoffManagerAction.downloadConnectModels({ jobModelsList })
       );
       expect(result.connectModelsDataDownloaded).toBe(false);
       expect(result.connectModelsDataProcessed).toBe(false);
@@ -194,18 +196,20 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
     it('should set connectModelsDataDownloaded to true on downloadConnectModelsSuccess', () => {
       state.connectModelsDataDownloaded = false;
+      const jobModelsList = [{ id: 'model1', connectFileId: 'connect1' }] as Model3D[];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.downloadConnectModelsSuccess({ result: true })
+        quantityTakeoffManagerAction.downloadConnectModelsSuccess({ result: true, jobModelsList })
       );
       expect(result.connectModelsDataDownloaded).toBe(true);
     });
 
     it('should set connectModelsDataDownloaded to false on downloadConnectModelsFailure', () => {
       state.connectModelsDataDownloaded = true;
+      const error = new Error('Download failed');
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.downloadConnectModelsFailure()
+        quantityTakeoffManagerAction.downloadConnectModelsFailure({ error })
       );
       expect(result.connectModelsDataDownloaded).toBe(false);
     });
@@ -223,9 +227,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
     it('should set connectModelsDataProcessed to false on processConnectModelsDataFailure', () => {
       state.connectModelsDataProcessed = true;
+      const error = new Error('Processing failed');
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.processConnectModelsDataFailure()
+        quantityTakeoffManagerAction.processConnectModelsDataFailure({ error })
       );
       expect(result.connectModelsDataProcessed).toBe(false);
     });
