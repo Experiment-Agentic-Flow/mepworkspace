@@ -112,14 +112,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isAlive = true;
     this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
    
-    toObservable(this.applicationSettingsApi.region)
-    .pipe(
-      switchMap((region) => this.hcuiWbsApi.getRegionalWbsReferenceData(region)),      
-      take(1),
-      takeUntilDestroyed()
-    )
+    this.hcuiWbsApi.getRegionalWbsReferenceData(this.applicationSettingsApi.region()).pipe(take(1))
     .subscribe((estimateWbsTrees) => {
-      this.referenceWbsTreeListForRegion = estimateWbsTrees;
+    this.referenceWbsTreeListForRegion = estimateWbsTrees;
     });
     
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
@@ -137,11 +132,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.mcaaAuthDetails$ = toObservable(this.hcuiMcaaApi.mcaaAuthDetails);
+    this.isMCAAValid = this.hcuiMcaaApi.mcaaAuthDetails().mcaaTokenExpired === false && !this.isUkLicense;
 
-    this.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)).subscribe((mcaaAuthDetails) => {
-      this.isMCAAValid = mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense;
-    });
     this.createNewProjectOption = <any>{
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
