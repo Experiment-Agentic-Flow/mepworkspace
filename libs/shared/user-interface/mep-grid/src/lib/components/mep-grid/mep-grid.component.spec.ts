@@ -69,7 +69,7 @@ describe('MEPGridComponent', () => {
       columns: [{}],
       toolbarOptions: {
         showColumnGrouping: false,
-        reorderItems: { isVisible: signal(true) },
+        reorderItems: { isVisible: signal(false) },
       },
       filterRow: {},
       grouping: {},
