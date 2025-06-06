@@ -3482,8 +3482,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   navigateToDrawingsPage() {
-    this.onOpeningCanvasTab();
-
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
@@ -3495,6 +3493,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       );
       window.open(url, "_blank");
     }
+    
+    this.onOpeningCanvasTab();
   }
 
   get selectModalStyle(): { [key: string]: string } {
