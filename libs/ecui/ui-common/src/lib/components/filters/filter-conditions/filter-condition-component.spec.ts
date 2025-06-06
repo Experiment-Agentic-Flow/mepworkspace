@@ -51,6 +51,6 @@ describe(FilterConditionComponent.name, () => {
         expect(component).toBeDefined();
 
         const helper = new TestHelper(fixture.debugElement);
-        helper.mustHaveIds(["fc-input1", "and", "fc-input2"]);
+        expect(helper.mustHaveIds(["fc-input1", "and", "fc-input2"])).toEqual([]);
     });
 });

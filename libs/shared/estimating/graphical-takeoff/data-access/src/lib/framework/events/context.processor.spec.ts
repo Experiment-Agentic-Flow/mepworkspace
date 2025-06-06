@@ -345,6 +345,18 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
+    it('should return false if is detached window', () => {
+      window['stateOptions'] = { isDetached: true };
+
+      const result = contextProcessor.canToggleAddersAndElevations({
+        activeRun: true,
+        runType: AnnotationGroupType.lengthTakeoff,
+      } as ContextInfo);
+      expect(result).toBe(false);
+
+      window['stateOptions'] = undefined; // reset for other tests
+    });
+
     describe('if run is active', () => {
       it(`should return true if run type is connectedLine`, () => {
         const result = contextProcessor.canToggleAddersAndElevations({
@@ -389,6 +401,18 @@ describe('ContextProcessor', () => {
         runType: AnnotationGroupType.lengthTakeoff,
       } as ContextInfo);
       expect(result).toBe(false);
+    });
+
+    it('should return false if is detached window', () => {
+      window['stateOptions'] = { isDetached: true };
+
+      const result = contextProcessor.canMultiPageRun({
+        activeRun: true,
+        runType: AnnotationGroupType.lengthTakeoff,
+      } as ContextInfo);
+      expect(result).toBe(false);
+
+      window['stateOptions'] = undefined; // reset for other tests
     });
 
     it('should return false for a length run with 2 objects', () => {

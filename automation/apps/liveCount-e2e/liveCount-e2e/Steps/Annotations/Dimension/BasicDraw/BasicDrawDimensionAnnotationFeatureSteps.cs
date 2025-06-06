@@ -355,7 +355,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _dimensionHelper.DrawDimensionWithPolarMode();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _dimensionLengthImperialPolar);
     }
