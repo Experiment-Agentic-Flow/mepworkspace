@@ -12,16 +12,16 @@ import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
   QuantityTakeoffService,
-  RequestOptions,
   QuantityTakeoffOPFSService,
+  loadTakeoffManager,
+  takeoffManagerLoadedSuccess,
+  QuantityTakeoffPartialState
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
-import { QuantityTakeoffPartialState } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff.reducer';
-import { loadTakeoffManager, takeoffManagerLoadedSuccess } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
