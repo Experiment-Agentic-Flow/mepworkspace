@@ -6,7 +6,7 @@ Delete model
 @LcProjects
 Scenario: Delete model
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   And added a model into a job
   When the estimator click on delete icon and click  Delete Model and Takeoff Items button in the prompt
@@ -20,7 +20,7 @@ Examples:
 @LcProjects
 Scenario: Cancel delete Model
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   And added a model into a job
   When the estimator click on delete icon and click Cancel button in the prompt
