@@ -7,8 +7,8 @@
   <!-- White background rectangle for text -->
   <rect x="30" y="0" width="365" height="24" fill="white" rx="2"/>
   
-  <!-- Application Name text - with larger font size -->
+  <!-- Corsa text - with larger font size -->
   <text x="40" y="19" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#252A2E">
-    Application Name
+    Corsa
   </text>
 </svg>
