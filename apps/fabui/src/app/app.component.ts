@@ -96,7 +96,7 @@ export class AppComponent implements OnInit, OnDestroy {
       } else if (action.type === MepAuthenticateActionTypes.SetToken) {
         console.log('SetToken action detected - successful login');
         this.toastService.success(
-          'Authentication successful! Welcome to the Fabrication UI.',
+          'Authentication successful! Welcome to Corsa.',
           'loginActionSuccess',
           5000
         );
