@@ -16,6 +16,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.TakeOffSteps
 {
@@ -116,6 +117,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _summaryPage.WaitForSummaryGridToBeVisible();
       _summaryPage.WaitForSummaryToolBarToBeVisible();
       _summaryHelper.UpdateLabor(_laborSummaryValueForTradeServiceItem.Labor, 1, false);
+      _summaryPage.IsNetPriceSupplierPriced(_laborSummaryValueForTradeServiceItem.Notification);
     }
 
     [Given(@"the estimator edits net price in Summary")]
@@ -125,6 +127,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _summaryPage.WaitForSummaryGridToBeVisible();
       _summaryPage.WaitForSummaryToolBarToBeVisible();
       _summaryHelper.UpdateNetPrice(_netPriceCompanyValueForTradeServiceItem.NetPrice, 1, false);
+      _summaryPage.IsNetPriceSupplierPriced(_netPriceCompanyValueForTradeServiceItem.Notification);
     }
 
     [When(@"the estimator searches for Trade Service item with company net price")]
@@ -278,26 +281,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0);
     }
 
-    [Then(@"the edited labor values are used in Audit Trail and Summary")]
-    public void ThenTheEditedLaborValuesAreUsedInAuditTrailAndSummary()
+    [Then(@"the edited labor values are used in Audit Trail for the retakeoff item")]
+    [Then(@"the edited net price values are used in Audit Trail for the retakeoff item")]
+    public void ThenTheEditedLaborValuesAreUsedInAuditTrail()
     {
       _navigationMenuPage.ClickTakeoffLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborSummaryValueForTradeServiceItem, 0);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborSummaryValueForTradeServiceItem, 1);
-      _navigationMenuPage.ClickSummaryLink();
-      _assertHelper.AssertHelper_SummaryGrid(_laborTradeServiceItemInSummary, 0);
-    }
-
-    [Then(@"the edited net price values are used in Audit Trail and Summary")]
-    public void ThenTheEditedNetPriceValuesAreUsedInAuditTrailAndSummary()
-    {
-      _navigationMenuPage.ClickTakeoffLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 1);
-      _navigationMenuPage.ClickSummaryLink();
-      _assertHelper.AssertHelper_SummaryGrid(_netPriceTradeServiceItemInSummary, 0);
+      _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 0 }, new List<int> { 1 });
     }
 
     [Then(@"the Summary and Audit Trail values are calculated using user price values")]

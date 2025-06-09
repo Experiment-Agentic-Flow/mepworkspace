@@ -988,7 +988,8 @@
     "TotalPrice": "80.00",
     "Area": "Area 1",
     "Supplier": "",
-    "QuoteRequest": ""
+    "QuoteRequest": "",
+    "Notification": "Net Price set by user"
   },
   // 43 Company discount multiplier trade service item
   {
@@ -1976,7 +1977,8 @@
     "TotalPrice": "75.82",
     "Area": "Area 1",
     "Supplier": "",
-    "QuoteRequest": ""
+    "QuoteRequest": "",
+    "Notification": "Labor set by user"
   },
   // 84 Summary labor trade service item with estimate with NECA Labor
   {

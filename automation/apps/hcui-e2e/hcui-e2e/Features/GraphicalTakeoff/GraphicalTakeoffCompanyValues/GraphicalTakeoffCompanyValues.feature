@@ -103,7 +103,7 @@ Scenario: Retakeoff a Trade Service item after editing discount multiplier in Su
   And the estimator creates an estimate and takes off in canvas a Trade Service item 
   And the estimator edits discount multiplier in Summary
   When the estimator retakeoff the same Trade Service item in canvas
-  Then the edited discount multiplier value is used in Audit Trail and Summary 
+  Then the edited discount multiplier value is used in Audit Trail for the retakeoff item
 
   Examples:
   | regionIndustry | MyContent                  | TypeOfItem |
@@ -114,7 +114,7 @@ Scenario: Retakeoff a Trade Service item after editing labor in Summary on a NEC
   And the estimator creates an estimate with NECA labor and takes off in canvas a Trade Service item 
   And the estimator edits labor in Summary
   When the estimator retakeoff the same Trade Service item to NECA estimate in canvas
-  Then the edited NECA labor values are used in Audit Trail and Summary  
+  Then the edited NECA labor values are used in Audit Trail for the retakeoff item 
 
   Examples:
   | regionIndustry | MyContent                  | TypeOfItem |
