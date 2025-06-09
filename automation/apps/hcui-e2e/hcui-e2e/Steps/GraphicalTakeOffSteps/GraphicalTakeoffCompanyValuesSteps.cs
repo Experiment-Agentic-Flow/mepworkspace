@@ -295,21 +295,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInAuditTrailForNECAEstimate, true, true);
     }
 
-    [Then(@"the edited discount multiplier value is used in Audit Trail and Summary")]
+    [Then(@"the edited discount multiplier value is used in Audit Trail for the retakeoff item")]
+    [Then(@"the edited NECA labor values are used in Audit Trail for the retakeoff item")]
     public void ThenTheEditedDiscountMultiplierValueIsUsedInAuditTrailAndSummary()
     {
-      _navigationMenuPage.ClickSummaryLink();
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _discountMultiplierTradeServiceItemInSummary);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItem, true, true);
+      _auditTrailPage.ClickAuditTrailLink();
+      _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 0 }, new List<int> { 1 });
     }
-
-    [Then(@"the edited NECA labor values are used in Audit Trail and Summary")]
-    public void ThenTheEditedNECALaborValuesAreUsedInAuditTrailAndSummary()
-    {
-      _navigationMenuPage.ClickSummaryLink();
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _laborForTradeServiceItemInSummary);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _laborValueForTradeServiceItem, true, true);
-    }
-
   }
 }
