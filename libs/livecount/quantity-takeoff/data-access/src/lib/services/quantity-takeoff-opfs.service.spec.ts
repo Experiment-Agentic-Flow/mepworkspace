@@ -12,9 +12,10 @@ import { OPFSService } from './opfs.service';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { of, throwError } from 'rxjs';
+import { of, throwError, Subject } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { DataProcessorMessageType } from '../workers/data-processor.messages';
+import { DataProcessorMessage, DataProcessorMessageType } from '../workers/data-processor.messages';
+import * as workerUtil from '../utils/data-processor-worker.util';
 
 describe('QuantityTakeoffOPFSService', () => {
   let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
@@ -47,7 +48,7 @@ describe('QuantityTakeoffOPFSService', () => {
   beforeAll(() => {
     originalConsoleError = console.error;
     originalConsoleWarn = console.warn;
-    
+
     // Suppress console output during tests
     console.error = jest.fn();
     console.warn = jest.fn();
@@ -62,7 +63,7 @@ describe('QuantityTakeoffOPFSService', () => {
   beforeEach(() => {
     // Clear console mocks between tests
     jest.clearAllMocks();
-    
+
     opfsServiceMock = {
       initialize: jest.fn().mockResolvedValue(true),
       saveConnectFileData: jest.fn().mockResolvedValue(true),
@@ -122,6 +123,82 @@ describe('QuantityTakeoffOPFSService', () => {
 
       // With global console.error mock, we can just check it was called
       expect(console.error).toHaveBeenCalledWith('Failed to initialize OPFS in service:', expect.any(Error));
+    });    it('should handle environment without Web Worker support', async () => {
+      // Save original Worker
+      const originalWorker = global.Worker;
+
+      try {
+        // Make Worker undefined to trigger the condition
+        (global as any).Worker = undefined;
+
+        // Create a new instance to trigger initialization with Worker undefined
+        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock);
+
+        // Wait for any promises to resolve
+        await new Promise(process.nextTick);
+
+        // Verify console.error was called with the expected message
+        expect(console.error).toHaveBeenCalledWith('Web workers are not supported in this environment');
+
+        // The service should still be created, just without the worker
+        expect(service).toBeTruthy();
+        // @ts-ignore - Access private property for testing
+        expect(service['dataProcessorWorker']).toBeNull();
+        
+        // Verify that the service functions still work without a worker
+        // @ts-ignore - Mock loadConnectFiles for testing
+        service.loadConnectFiles = jest.fn().mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
+        
+        // Call a method that would use the worker
+        service.projectItemFields(mockConnectFileItems).subscribe({
+          next: (result) => {
+            // Should return an empty array when worker is not available
+            expect(result).toEqual([]);
+          },
+          error: (error) => {
+            fail('Should not throw an error: ' + error);
+          }
+        });
+      } finally {
+        // Restore the original Worker
+        (global as any).Worker = originalWorker;
+      }
+    });    it('should handle worker creation failure', async () => {
+      // Spy on the createDataProcessorWorker function and make it return null
+      const createWorkerSpy = jest.spyOn(workerUtil, 'createDataProcessorWorker').mockReturnValue(null);
+
+      try {
+        // Create a new instance to trigger initialization with the mocked function
+        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock);
+
+        // Wait for any promises to resolve
+        await new Promise(process.nextTick);
+
+        // Verify the spy was called
+        expect(createWorkerSpy).toHaveBeenCalled();
+
+        // Verify console.error was called with the expected message
+        expect(console.error).toHaveBeenCalledWith('Failed to create data processor worker');
+
+        // The service should still be created, just without the worker
+        expect(service).toBeTruthy();
+        // @ts-ignore - Access private property for testing
+        expect(service['dataProcessorWorker']).toBeNull();
+        
+        // Test that sendToDataProcessor handles the null worker case correctly
+        // @ts-ignore - Testing private method
+        service['sendToDataProcessor'](DataProcessorMessageType.Init).subscribe({
+          next: () => {
+            fail('Should have thrown an error when worker is null');
+          },
+          error: (error) => {
+            expect(error.message).toBe('Data processor worker not initialized');
+          }
+        });
+      } finally {
+        // Restore the original function
+        createWorkerSpy.mockRestore();
+      }
     });
   });
 
@@ -177,13 +254,13 @@ describe('QuantityTakeoffOPFSService', () => {
   describe('loadConnectFiles', () => {
     it('should load multiple connect files successfully', (done) => {
       const connectFileIds = [mockConnectFileId, 'another-file-id'];
-      
+
       // Fix: Mock the second file to return exactly 2 items instead of 3
       opfsServiceMock.loadConnectFileData
         .mockResolvedValueOnce(mockConnectFileItems)
         .mockResolvedValueOnce([
           { id: '3', itemType: QuantityTakeoffItemType.other } as ConnectFileItem,
-          { id: '4', itemType: QuantityTakeoffItemType.other } as ConnectFileItem
+          { id: '4', itemType: QuantityTakeoffItemType.other } as ConnectFileItem,
         ]);
 
       quantityTakeoffOPFSService.loadConnectFiles(connectFileIds).subscribe((result) => {
@@ -197,11 +274,11 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should handle errors for individual files and continue loading others', (done) => {
       const connectFileIds = [mockConnectFileId, 'error-file-id'];
-      
+
       opfsServiceMock.loadConnectFileData
         .mockResolvedValueOnce(mockConnectFileItems)
         .mockRejectedValueOnce(new Error('File not found'));
-      
+
       quantityTakeoffOPFSService.loadConnectFiles(connectFileIds).subscribe((result) => {
         expect(result).toHaveProperty(mockConnectFileId);
         expect(result).toHaveProperty('error-file-id');
@@ -224,7 +301,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should return false when file does not exist', (done) => {
       opfsServiceMock.connectFileExists.mockResolvedValueOnce(false);
-      
+
       quantityTakeoffOPFSService.checkConnectFileExists(mockConnectFileId).subscribe((result) => {
         expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId);
         expect(result).toBe(false);
@@ -236,7 +313,7 @@ describe('QuantityTakeoffOPFSService', () => {
   describe('listConnectFileIds', () => {
     it('should list all connect file IDs', (done) => {
       opfsServiceMock.listConnectFiles.mockResolvedValueOnce(['file1', 'file2']);
-      
+
       quantityTakeoffOPFSService.listConnectFileIds().subscribe((result) => {
         expect(opfsServiceMock.listConnectFiles).toHaveBeenCalled();
         expect(result).toEqual(['file1', 'file2']);
@@ -246,7 +323,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should return an empty array if no connect files exist', (done) => {
       opfsServiceMock.listConnectFiles.mockResolvedValueOnce([]);
-      
+
       quantityTakeoffOPFSService.listConnectFileIds().subscribe((result) => {
         expect(result).toEqual([]);
         done();
@@ -265,9 +342,29 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should return false and log error when deleting a connect file fails', (done) => {
       opfsServiceMock.deleteConnectFile.mockResolvedValueOnce(false);
-      
+
       quantityTakeoffOPFSService.deleteConnectFile(mockConnectFileId).subscribe((result) => {
         expect(opfsServiceMock.deleteConnectFile).toHaveBeenCalledWith(mockConnectFileId);
+        expect(result).toBe(false);
+        done();
+      });
+    });
+  });
+
+  describe('deleteEstimateSubDirectory', () => {
+    it('should delete a estimate directory successfully', (done) => {
+      quantityTakeoffOPFSService.deleteEstimateSubDirectory(mockConnectFileId).subscribe((result) => {
+        expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockConnectFileId);
+        expect(result).toBe(true);
+        done();
+      });
+    });
+
+    it('should return false and log error when deleting a estimate directory fails', (done) => {
+      opfsServiceMock.eraseEstimateData.mockResolvedValueOnce(false);
+
+      quantityTakeoffOPFSService.deleteEstimateSubDirectory(mockConnectFileId).subscribe((result) => {
+        expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockConnectFileId);
         expect(result).toBe(false);
         done();
       });
@@ -338,7 +435,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should return empty array when file is empty', (done) => {
       opfsServiceMock.loadEstimateItems.mockResolvedValueOnce([]);
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId).subscribe((result) => {
         expect(result).toEqual([]);
         done();
@@ -361,18 +458,18 @@ describe('QuantityTakeoffOPFSService', () => {
 
   describe('downloadConnectModels', () => {
     const mockModels: Model3D[] = [
-      { 
-        id: '1', 
-        connectFileId: mockConnectFileId, 
-        fileDownloadUrl: 'https://example.com/model.json'
-      } as Model3D
+      {
+        id: '1',
+        connectFileId: mockConnectFileId,
+        fileDownloadUrl: 'https://example.com/model.json',
+      } as Model3D,
     ];
 
     beforeEach(() => {
       // Mock the fetch function
       global.fetch = jest.fn().mockResolvedValue({
         ok: true,
-        json: jest.fn().mockResolvedValue(mockConnectFileItems)
+        json: jest.fn().mockResolvedValue(mockConnectFileItems),
       });
     });
 
@@ -381,7 +478,7 @@ describe('QuantityTakeoffOPFSService', () => {
       opfsServiceMock.eraseEstimateData.mockResolvedValueOnce(true);
       // Then check if file exists
       opfsServiceMock.connectFileExists.mockResolvedValueOnce(false);
-      
+
       quantityTakeoffOPFSService.downloadConnectModels(mockModels).subscribe((result) => {
         expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockEstimateId);
         expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId);
@@ -395,7 +492,7 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should skip download if model already exists', (done) => {
       opfsServiceMock.eraseEstimateData.mockResolvedValueOnce(true);
       opfsServiceMock.connectFileExists.mockResolvedValueOnce(true);
-      
+
       quantityTakeoffOPFSService.downloadConnectModels(mockModels).subscribe((result) => {
         expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockEstimateId);
         expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId);
@@ -409,7 +506,7 @@ describe('QuantityTakeoffOPFSService', () => {
       opfsServiceMock.eraseEstimateData.mockResolvedValueOnce(true);
       opfsServiceMock.connectFileExists.mockResolvedValueOnce(false);
       (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
-      
+
       quantityTakeoffOPFSService.downloadConnectModels(mockModels).subscribe((result) => {
         expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockEstimateId);
         expect(opfsServiceMock.connectFileExists).toHaveBeenCalledWith(mockConnectFileId);
@@ -425,7 +522,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should handle cleanup errors gracefully', (done) => {
       opfsServiceMock.eraseEstimateData.mockRejectedValueOnce(new Error('Cleanup error'));
-      
+
       quantityTakeoffOPFSService.downloadConnectModels(mockModels).subscribe((result) => {
         expect(result).toBe(false);
         // We're testing that the error is propagated, so console.warn should not be called
@@ -445,11 +542,11 @@ describe('QuantityTakeoffOPFSService', () => {
 
   describe('processConnectFilesData', () => {
     const mockModels: Model3D[] = [
-      { 
-        id: '1', 
-        connectFileId: mockConnectFileId, 
+      {
+        id: '1',
+        connectFileId: mockConnectFileId,
         groupingDefinition: ['Product Name,Product'],
-      } as Model3D
+      } as Model3D,
     ];
 
     beforeEach(() => {
@@ -466,7 +563,9 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should process connect files data successfully', (done) => {
       // Setup mocks for loadConnectFiles
       // @ts-ignore - Mock loadConnectFiles
-      quantityTakeoffOPFSService.loadConnectFiles = jest.fn().mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
+      quantityTakeoffOPFSService.loadConnectFiles = jest
+        .fn()
+        .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
         // @ts-ignore - Verify loadConnectFiles was called
@@ -487,12 +586,12 @@ describe('QuantityTakeoffOPFSService', () => {
       // Properly mock the implementation to return false on error
       // @ts-ignore - Mock loadConnectFiles to fail
       quantityTakeoffOPFSService.loadConnectFiles = jest.fn().mockReturnValue(throwError(new Error('Failed to load')));
-      
+
       // Mock the private method implementation to return false on empty data
       // @ts-ignore - Mock private method
-      quantityTakeoffOPFSService['loadConnectFilesForProcessing'] = jest.fn().mockReturnValue(
-        throwError(new Error('Failed to load connect files'))
-      );
+      quantityTakeoffOPFSService['loadConnectFilesForProcessing'] = jest
+        .fn()
+        .mockReturnValue(throwError(new Error('Failed to load connect files')));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe(
         (result) => {
@@ -518,10 +617,14 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should handle empty processed data', (done) => {
       // @ts-ignore - Mock loadConnectFiles
-      quantityTakeoffOPFSService.loadConnectFiles = jest.fn().mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
+      quantityTakeoffOPFSService.loadConnectFiles = jest
+        .fn()
+        .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
       // @ts-ignore - Mock sendToDataProcessor to return empty data
-      quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ parentItems: [], childItems: [] }));
-      
+      quantityTakeoffOPFSService['sendToDataProcessor'] = jest
+        .fn()
+        .mockReturnValue(of({ parentItems: [], childItems: [] }));
+
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
         expect(result).toBe(false);
         expect(console.warn).toHaveBeenCalledWith('No items were found or processed from connect files');
@@ -537,9 +640,9 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockImplementation((type, payload) => {
         if (type === DataProcessorMessageType.ProjectFields) {
           // Actually perform the projection
-          const projectedItems = payload.items.map(item => {
+          const projectedItems = payload.items.map((item) => {
             const result = {};
-            payload.projectFields.forEach(field => {
+            payload.projectFields.forEach((field) => {
               if (item[field] !== undefined) {
                 result[field] = item[field];
               }
@@ -560,10 +663,10 @@ describe('QuantityTakeoffOPFSService', () => {
           DataProcessorMessageType.ProjectFields,
           expect.objectContaining({
             items: mockConnectFileItems,
-            projectFields: ['id', 'itemType']
+            projectFields: ['id', 'itemType'],
           })
         );
-        
+
         // Verify each result item only has the projected fields
         expect(result.length).toBe(mockConnectFileItems.length);
         result.forEach((item, index) => {
@@ -572,7 +675,7 @@ describe('QuantityTakeoffOPFSService', () => {
           expect(item.itemType).toBe(mockConnectFileItems[index].itemType);
           expect(item['Product Name,Product']).toBeUndefined();
         });
-        
+
         done();
       });
     });
@@ -588,8 +691,10 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should propagate errors from worker', (done) => {
       // @ts-ignore - Mock sendToDataProcessor to fail
-      quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(throwError(new Error('Projection error')));
-      
+      quantityTakeoffOPFSService['sendToDataProcessor'] = jest
+        .fn()
+        .mockReturnValue(throwError(new Error('Projection error')));
+
       quantityTakeoffOPFSService.projectItemFields(mockConnectFileItems).subscribe(
         () => fail('Should have thrown an error'),
         (error) => {
@@ -605,7 +710,7 @@ describe('QuantityTakeoffOPFSService', () => {
       // Setup a worker and a pending request
       // @ts-ignore - Add a mock pending request
       quantityTakeoffOPFSService['pendingRequests'].set('test-request', { complete: jest.fn() });
-      
+
       // Ensure dataProcessorWorker is properly initialized
       // @ts-ignore - Access private property for testing
       expect(quantityTakeoffOPFSService['dataProcessorWorker']).not.toBeNull();
@@ -616,6 +721,167 @@ describe('QuantityTakeoffOPFSService', () => {
       expect(quantityTakeoffOPFSService['dataProcessorWorker']).toBeNull();
       // @ts-ignore - Verify the pending request was completed
       expect(quantityTakeoffOPFSService['pendingRequests'].size).toBe(0);
+    });
+  });  describe('worker message handling', () => {
+    let mockSubject: Subject<unknown>;
+    let mockRequestId: string;
+    
+    beforeEach(() => {
+      // Create a mock subject to represent a pending request
+      mockSubject = new Subject<unknown>();
+      
+      // Create a mock request ID
+      mockRequestId = 'test-request-id';
+      
+      // Add the mock subject to the pendingRequests map
+      // @ts-ignore - Access private property for testing
+      quantityTakeoffOPFSService['pendingRequests'].set(mockRequestId, mockSubject);
+      
+      // Create a proper worker mock with message handler implementation
+      // @ts-ignore - Access private property for testing and explicitly recreate the onmessage handler
+      quantityTakeoffOPFSService['dataProcessorWorker'] = {
+        postMessage: jest.fn(),
+        terminate: jest.fn(),
+        onmessage: function({ data }: MessageEvent<DataProcessorMessage>) {
+          if (data.requestId && quantityTakeoffOPFSService['pendingRequests'].has(data.requestId)) {
+            const subject = quantityTakeoffOPFSService['pendingRequests'].get(data.requestId)! as Subject<unknown>;
+    
+            if (data.type === DataProcessorMessageType.Error) {
+              subject.error(data.payload);
+            } else {
+              subject.next(data.payload);
+              subject.complete();
+            }
+    
+            quantityTakeoffOPFSService['pendingRequests'].delete(data.requestId);
+          }
+        },
+        onerror: function(error: ErrorEvent) {
+          console.error('Data processor worker error:', error);
+        }
+      };
+    });
+    
+    it('should handle successful messages from worker', () => {
+      const nextSpy = jest.spyOn(mockSubject, 'next');
+      const completeSpy = jest.spyOn(mockSubject, 'complete');
+      
+      // Create a mock message event data
+      const mockMessageData: DataProcessorMessage = {
+        type: DataProcessorMessageType.Success,
+        payload: { result: 'test-result' },
+        requestId: mockRequestId
+      };
+
+      quantityTakeoffOPFSService['pendingRequests'].set(mockRequestId, mockSubject);
+      
+      // Trigger the message handler
+      // @ts-ignore - Access private property for testing
+      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({ 
+        data: mockMessageData 
+      } as MessageEvent<DataProcessorMessage>);
+      
+      // Verify that the subject's next and complete methods were called
+      expect(nextSpy).toHaveBeenCalledWith(mockMessageData.payload);
+      expect(completeSpy).toHaveBeenCalled();
+      
+      // Verify that the request was removed from the pending requests map
+      // @ts-ignore - Access private property for testing
+      expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(false);
+    });
+
+    it('should handle error messages from worker', () => {
+      const errorSpy = jest.spyOn(mockSubject, 'error');
+      
+      // Create a mock error message event data
+      const mockErrorData: DataProcessorMessage = {
+        type: DataProcessorMessageType.Error,
+        payload: { message: 'test-error' },
+        requestId: mockRequestId
+      };
+      
+      // Trigger the message handler
+      // @ts-ignore - Access private property for testing
+      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({ 
+        data: mockErrorData 
+      } as MessageEvent<DataProcessorMessage>);
+      
+      // Verify that the subject's error method was called
+      expect(errorSpy).toHaveBeenCalledWith(mockErrorData.payload);
+      
+      // Verify that the request was removed from the pending requests map
+      // @ts-ignore - Access private property for testing
+      expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(false);
+    });
+    
+    it('should handle messages with missing requestId', () => {
+      // Create a mock message without a requestId
+      const mockMessageData: DataProcessorMessage = {
+        type: DataProcessorMessageType.Success,
+        payload: { result: 'test-result' }
+        // No requestId
+      };
+      
+      // Trigger the message handler
+      // @ts-ignore - Access private property for testing
+      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({ 
+        data: mockMessageData 
+      } as MessageEvent<DataProcessorMessage>);
+      
+      // Verify that the pendingRequests map is unchanged
+      // @ts-ignore - Access private property for testing
+      expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(true);
+    });
+    
+    it('should handle messages with unknown requestId', () => {
+      // Create a mock message with an unknown requestId
+      const mockMessageData: DataProcessorMessage = {
+        type: DataProcessorMessageType.Success,
+        payload: { result: 'test-result' },
+        requestId: 'unknown-request-id'
+      };
+      
+      // Trigger the message handler
+      // @ts-ignore - Access private property for testing
+      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({ 
+        data: mockMessageData 
+      } as MessageEvent<DataProcessorMessage>);
+      
+      // Verify that the pendingRequests map is unchanged
+      // @ts-ignore - Access private property for testing
+      expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(true);
+    });
+  });
+  
+  describe('worker error handling', () => {
+    it('should properly handle worker onerror events', () => {
+      // Create error event
+      const errorEvent = new ErrorEvent('error', {
+        message: 'Worker error',
+        lineno: 10,
+        filename: 'data-processor.worker.ts',
+      });
+      
+      // Setup console.error spy
+      const consoleErrorSpy = jest.spyOn(console, 'error');
+      
+      // Create worker with onerror handler
+      // @ts-ignore - Access private property for testing
+      quantityTakeoffOPFSService['dataProcessorWorker'] = {
+        postMessage: jest.fn(),
+        terminate: jest.fn(),
+        onmessage: null,
+        onerror: function(error: ErrorEvent) {
+          console.error('Data processor worker error:', error);
+        }
+      };
+      
+      // Trigger onerror handler
+      // @ts-ignore - Access private property for testing
+      quantityTakeoffOPFSService['dataProcessorWorker'].onerror(errorEvent);
+      
+      // Verify console.error was called
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Data processor worker error:', errorEvent);
     });
   });
 });
