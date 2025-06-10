@@ -24,6 +24,8 @@ describe('Data Processor Worker', () => {
     // This is crucial for isolated tests
     messageHandler = undefined;
 
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
     // Mock `self.postMessage`
     postMessageSpy = jest.spyOn(self, 'postMessage').mockImplementation(() => {});
 

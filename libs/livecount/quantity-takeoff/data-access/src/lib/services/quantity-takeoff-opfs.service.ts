@@ -326,13 +326,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable indicating the cleanup operation result
    */
   private cleanupEstimateDirectory(estimateId: string): Observable<boolean> {
-    return from(this.opfsService.eraseEstimateData(estimateId)).pipe(
-      tap((result) => {
-        if (!result) {
-          console.warn(`Failed to clean up estimate directory ${estimateId}, continuing anyway`);
-        }
-      })
-    );
+    return from(this.opfsService.eraseEstimateData(estimateId));
   }
 
   /**
