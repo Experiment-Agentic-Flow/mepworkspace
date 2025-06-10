@@ -205,18 +205,18 @@ describe(SpreadsheetComponent.name, () => {
     setupViewColumns();
     const column2 = viewColumns[1];
     component.onMouseEnterColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
+    expect(component.hoveringColumnIndex).toEqual(column2.fieldName);
 
     component.onMouseLeaveColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnFieldName).toBeFalsy();
+    expect(component.hoveringColumnIndex).toBeFalsy();
   });
 
   it('is hovering', () => {
     setupViewColumns();
     const column2 = viewColumns[1];
     component.onMouseEnterColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
-    expect(component.isHovering(column2.fieldName)).toBeTruthy();
+    expect(component.hoveringColumnIndex).toEqual(column2.fieldName);
+    expect(component.isHoveringOverColumnHeader(column2.fieldName)).toBeTruthy();
   });
 
   it('should click menu item', () => {
@@ -732,8 +732,8 @@ describe(SpreadsheetComponent.name, () => {
 
     const estimateAutoCompleteCustomEditor = mockCustomEditor;
     component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
-    const save = component.getSelectedColumnInfo;
-    component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
+    const save = component.getSelectedSingleCellColumnInfo;
+    component.getSelectedSingleCellColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
 
     provider = component.autoCompleteSearchProvider;
     expect(provider).toBeTruthy();
@@ -747,7 +747,7 @@ describe(SpreadsheetComponent.name, () => {
     disabled = component.autoCompleteDisabled;
     expect(disabled).toBeFalsy();
 
-    component.getSelectedColumnInfo = () => {return undefined as ColumnInfo};
+    component.getSelectedSingleCellColumnInfo = () => {return undefined as ColumnInfo};
 
     provider = component.autoCompleteSearchProvider;
     expect(provider).toBeFalsy();
@@ -761,7 +761,7 @@ describe(SpreadsheetComponent.name, () => {
     disabled = component.autoCompleteDisabled;
     expect(disabled).toBeFalsy();
 
-    component.getSelectedColumnInfo = save; 
+    component.getSelectedSingleCellColumnInfo = save; 
 
   });
 
