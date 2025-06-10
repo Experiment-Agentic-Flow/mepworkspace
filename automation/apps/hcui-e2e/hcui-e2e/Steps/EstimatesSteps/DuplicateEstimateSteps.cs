@@ -37,7 +37,7 @@ public class DuplicateEstimateSteps
     private SubContractorsHelper _subContractorsHelper;
     private WaitHelper _waitHelper;
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
-    private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
+    private List<CloseoutLineItemData> closeoutRentalEquipmentList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
   private List<CloseoutLineItemData> closeoutGeneralExpensesList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
   private List<CloseoutLineItemData> closeoutIndirectLaborList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
   private List<CloseoutLineItemData> closeoutSubContractorsList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
@@ -68,7 +68,7 @@ public class DuplicateEstimateSteps
     _navigationMenuPage.ClickRentalEquipmentLink();
     _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
     _rentalEquipmentPage.ClickAddRentalEquipmentButton();
-    _rentalEquipmentHelper.AddANewRentalEquipment(closeoutDataList[0]);
+    _rentalEquipmentHelper.AddANewRentalEquipment(closeoutRentalEquipmentList[0]);
     _waitHelper.PowerNap("large");
   }
 
@@ -131,7 +131,7 @@ public class DuplicateEstimateSteps
     _navigationMenuPage.ClickCloseoutLink();
     _navigationMenuPage.ClickRentalEquipmentLink();
     _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
-    _rentalEquipmentHelper.VerifyRentalEquipmentsValues(closeoutDataList[0]);
+    _rentalEquipmentHelper.VerifyRentalEquipmentsValues(closeoutRentalEquipmentList[0]);
     _projectHelper.DeleteAllProjects();
   }
 
