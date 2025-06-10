@@ -51,7 +51,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         },
       ],
       stateStoring: { storageKey: '' },
-      toolbarOptions: { reorderItems: { isVisible: signal(false), isDisabled: signal(false) } },
+      toolbarOptions: { reorderItems: { isVisible: signal(true), isDisabled: signal(false) } },
       dataSource: [],
       width: 10,
       height: 10,
@@ -83,7 +83,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         }),
       ],
       declarations: [
-       
+
         MockComponent(MEPGridComponent),
        ],
       providers: [
@@ -104,7 +104,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         ],
       }
   })
-    
+
     .compileComponents();
   });
 
@@ -122,7 +122,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
   describe('ngOnInit', () => {
     describe('auditTrailExpandedRowDetails$', () => {
       it(`should set the datasource to the value emited from auditTrailExpandedRowDetails$ and call refreshGrid,
-        if the rowUpdated flag is set to false and the assembly line item is in the list, 
+        if the rowUpdated flag is set to false and the assembly line item is in the list,
         and the dataLoaded flag is false and gridoptions is not null`, () => {
         const auditTrailExpandedRowDetails = <any>[
           {
@@ -131,7 +131,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
             rowUpdated: false,
           },
         ];
-        
+
         initComponent();
         component.refreshGrid = jest.fn();
         component.dataLoaded = false;
@@ -143,15 +143,15 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         fixture.detectChanges();
 
         component.ngOnInit();
-  
+
         expect(component.gridOptions.dataSource).toEqual([{ id: '2' }]);
         expect(component.refreshGrid).toHaveBeenCalled();
         expect(estimateTakeoffFacade.getTypicalLineItemsDetails).not.toHaveBeenCalled();
         expect(component.dataLoaded).toEqual(true);
         expect(component.hasItems).toEqual(true);
       });
-     
-      it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$ 
+
+      it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$
         observable and reload the data if from the service if the rowUpdated flag is true `, () => {
           const auditTrailExpandedRowDetails = <any>[
             {
@@ -160,7 +160,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
               rowUpdated: true,
             },
           ];
-          
+
           initComponent();
           component.refreshGrid = jest.fn();
           component.dataLoaded = false;
@@ -169,18 +169,18 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
           jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
           estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
           fixture.detectChanges();
-  
+
           component.ngOnInit();
-    
+
           expect(component.gridOptions.dataSource).toEqual([]);
           expect(component.refreshGrid).not.toHaveBeenCalled();
           expect(estimateTakeoffFacade.getTypicalLineItemsDetails).toHaveBeenCalled();
       });
 
-      it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$ 
+      it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$
         observable but instead load the data from the service if the data is not already loaded but the auditTrailExpandedRowDetails is null `, () => {
           const auditTrailExpandedRowDetails =  null;
-          
+
           initComponent();
           component.refreshGrid = jest.fn();
           component.dataLoaded = false;
@@ -189,10 +189,10 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
           jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
           estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
           fixture.detectChanges();
-  
+
           component.ngOnInit();
-    
-          expect(component.dataLoaded).toEqual(false);  
+
+          expect(component.dataLoaded).toEqual(false);
           expect(component.gridOptions.dataSource).toEqual([]);
           expect(component.refreshGrid).not.toHaveBeenCalled();
           expect(estimateTakeoffFacade.getTypicalLineItemsDetails).toHaveBeenCalled();
@@ -200,23 +200,23 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
     });
 
     describe('grid options', () => {
-      it(`should set the gridoptions and call createGridOptions `, () => {       
+      it(`should set the gridoptions and call createGridOptions `, () => {
         initComponent();
         component.gridOptions = null;
         component.ngOnInit();
-  
-        expect(component.gridOptions.editing.mode).toEqual('cell');  
+
+        expect(component.gridOptions.editing.mode).toEqual('cell');
         expect(component.gridOptions.selection.showRowSelector).toEqual(false);
       });
     });
-   
+
   });
 
   describe('refresh grid', () => {
     it('should refresh the grid when refreshGrid is called', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailTypicalDetailGridComponent);
       const component = fixture.componentInstance;
-     
+
       fixture.detectChanges();
 
       component.typicalDetailGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
@@ -342,13 +342,13 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
 
       initComponent();
-     
+
       component.wbsTreeActiveNodesDictionary['WorkBreakdown3'] = wbsNodes;
       component.selectedWbsCategoryName = 'WorkBreakdown3';
 
       fixture.detectChanges();
 
-      
+
 
       const result = component.loadWbsLookUpData({ column: { name: 'workBreakdown3', dataField: 'WorkBreakdown3' } });
 
@@ -361,9 +361,9 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       initComponent();
       component.hasItems = false;
       component.typicalDetailGrid = { dxGrid: { instance: {} } } as any;
-      
+
       component.onContentReady({});
-      
+
       expect(component.gridOptions.height).toBe(300);
       expect(mepGridHelperServiceStub.replaceNoDataElement).toHaveBeenCalledWith(
         component.typicalDetailGrid.dxGrid.instance,
