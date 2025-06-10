@@ -9,7 +9,7 @@ import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngne
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CommonModule } from '@angular/common';
@@ -18,9 +18,9 @@ import DataSource from 'devextreme/data/data_source';
 
 describe('CompanyTagsComponent', () => {
   @Component({
-  selector: 'mep-wbs-tags-grid',
+    selector: 'mep-wbs-tags-grid',
     standalone: true,
-})
+  })
   class CompanyTagsGridComponentStub {}
 
   beforeEach(() => {
@@ -218,14 +218,13 @@ describe('CompanyTagsComponent', () => {
         { id: '1', nodeName: 'n1', treeId: 't1', forestId: 'f1' },
       ] as WbsNode[]);
 
-      
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
       let items: any;
-      
+
       await (component.gridOptions.dataSource as DataSource).load().then((res) => {
         items = res;
       });
@@ -243,7 +242,7 @@ describe('CompanyTagsComponent', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'companyForest1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       const wbsTagsService = TestBed.inject(WbsTagsService);
@@ -280,7 +279,7 @@ describe('CompanyTagsComponent', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'companyForest1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       const toastService = TestBed.inject(MepToastService);
@@ -324,7 +323,7 @@ describe('CompanyTagsComponent', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'companyForest1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
@@ -359,7 +358,7 @@ describe('CompanyTagsComponent', () => {
         name: 'category1',
         treeName: 'wbsCategory1',
         forestId: 'companyForest1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       const wbsTagsService = TestBed.inject(WbsTagsService);
 
@@ -416,7 +415,7 @@ describe('CompanyTagsComponent', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'fr1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       const toastService = TestBed.inject(MepToastService);
@@ -473,7 +472,7 @@ describe('CompanyTagsComponent', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'fr1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       const wbsTagsService = TestBed.inject(WbsTagsService);

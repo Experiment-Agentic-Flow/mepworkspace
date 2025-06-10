@@ -101,15 +101,6 @@
     "readyforestimating": "Ready for estimating",
     "completed": "Completed"
   },
-  "industry": {
-    "mechanical": "Mechanical",
-    "electrical": "Electrical",
-    "hvac": "HVAC",
-    "ict": "ICT",
-    "sheetmetal": "Sheet Metal",
-    "specialtyconstruction": "Specialty Construction (Non-MEP)",
-    "generalconstruction": "General Construction"
-  },
   "projectPlaceholder": "Select Project",
   "selectProject": "Select Project",
   "createNewProject": "Create New Project",

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { LinePreviewTemplateComponent } from './templates/line-preview-template/line-preview-template.component';
@@ -9,7 +10,10 @@ import { PointStyleTemplateComponent } from './templates/point-style-template/po
   providedIn: 'root',
 })
 export class StylesOverviewGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private industriesApi: IndustriesApi
+  ) {}
 
   name = createColumnOptions({
     dataField: 'name',
@@ -31,7 +35,10 @@ export class StylesOverviewGridColumnDefinition {
     allowSearch: true,
     calculateCellValue: (rowData) =>
       rowData.industries
-        ?.map((industryKey) => this.translocoService.translate(`stylesFeature.style.${industryKey.toLowerCase()}`))
+        ?.map(
+          (industryKey) =>
+            this.industriesApi.getIndustries().find((industry) => industry.type === industryKey)?.name || industryKey
+        )
         .join(', '),
   });
 

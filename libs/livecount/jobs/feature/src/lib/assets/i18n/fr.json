@@ -101,15 +101,6 @@
     "readyforestimating": "Prêt pour l'estimation",
     "completed": "Terminé"
   },
-  "industry": {
-    "mechanical": "CVS",
-    "electrical": "Électricité",
-    "hvac": "CVC",
-    "ict": "TIC",
-    "sheetmetal": "Tôle",
-    "specialtyconstruction": "Construction spécialisée (non MEP)",
-    "generalconstruction": "Construction générale"
-  },
   "projectPlaceholder": "Sélectionnez le projet",
   "selectProject": "Sélectionnez le projet",
   "createNewProject": "Créer un nouveau projet",

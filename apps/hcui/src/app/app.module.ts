@@ -7,6 +7,7 @@ import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-ac
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
+import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import {
@@ -165,7 +166,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { StateService as EstimateTakeoffDataAccessStateServiceInterface } from '@hcworkspace/takeoff/estimate/data-access';
 import {
   StateService as EstimateTakeoffStateServiceInterface,
   HcuiTakeoffEstimateFeatureModule,
@@ -219,7 +219,6 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
-import { EstimateTakeoffDataAccessStateService } from './module-services/estimate-takeoff-data-access-state.service';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
@@ -267,8 +266,9 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access'
+import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { FeatureFlags } from '../hcui-flags';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
@@ -317,7 +317,6 @@ import { FeatureFlags } from '../hcui-flags';
     { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
     { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
-    { provide: EstimateTakeoffDataAccessStateServiceInterface, useExisting: EstimateTakeoffDataAccessStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
@@ -343,6 +342,11 @@ import { FeatureFlags } from '../hcui-flags';
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideIndustriesConfig(() => {
+      return {
+        industries: [Industry.Electrical, Industry.Mechanical],
+      };
+    }),
     provideSharedGraphicalTakeoffConfig(() => {
       const featureFlagsApi = inject(FeatureFlagsApi);
       return {
@@ -453,7 +457,12 @@ import { FeatureFlags } from '../hcui-flags';
         return {
           handleScaleChange: (scale, drawingId, estimateId, multiplier) => {
             store.dispatch(
-              handleScaleChangeRequested ({ newScale: scale, drawingId: drawingId, estimateId: estimateId, scaleMultiplier: multiplier })
+              handleScaleChangeRequested({
+                newScale: scale,
+                drawingId: drawingId,
+                estimateId: estimateId,
+                scaleMultiplier: multiplier,
+              })
             );
           },
         };

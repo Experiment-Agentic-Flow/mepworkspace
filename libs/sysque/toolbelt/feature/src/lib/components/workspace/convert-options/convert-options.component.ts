@@ -294,8 +294,7 @@ export class ConvertOptionsComponent implements OnInit {
   /**
    * Close the window
    */
-  private closeWindow(): void {
-    this.acrylicSurfaceService.hide();
+  private closeWindow(): void {    
     this.facade.closeWindow();
     this.ngOnDestroy();
     this.close.emit();
