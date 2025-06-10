@@ -391,13 +391,13 @@ export class TakeoffAuditTrailGridColumnDefinition {
         : drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
   }
 
-  updateWbsFilterDataSource(treeId: string){
+  updateWbsFilterDataSource(treeId: string) {
     const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
     if (!wbsTrees?.length) {
       return null;
     }
 
-    const matchedTree = wbsTrees.find(tree => tree.id === treeId);
+    const matchedTree = wbsTrees.find((tree) => tree.id === treeId);
     if (!matchedTree) {
       return null;
     }
@@ -406,9 +406,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
     const dataSource = [...this.getFilterTagsForTree(matchedTree)];
 
     return { dataField, dataSource };
-}
+  }
 
-  getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
+  private getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
     const wbsTags = this.hcuiWbsApi.wbsNodesList();
     const tags = wbsTags.filter((node) => node.treeId === tree.id);
 
