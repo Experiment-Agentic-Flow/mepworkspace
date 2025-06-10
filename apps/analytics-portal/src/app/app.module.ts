@@ -79,9 +79,6 @@ import { AlertsComponent } from './alerts/alerts.component';
 import { SortAlerts } from './pipes/sort-alerts.pipe';
 import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component';
 import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-report.component';
-// import { ForecastComponent } from './forecast/forecast.component';
-// import { ForecastSelectionComponent } from './forecast/selection/forecast-selection.component';
-// import { ForecastReportComponent } from './forecast/report/forecast-report.component';
 import { ContractorReportsComponent } from './reports/contractor-reports.component';
 import { CustomerSelectComponent } from './reports/contractor/customer-select.component';
 
