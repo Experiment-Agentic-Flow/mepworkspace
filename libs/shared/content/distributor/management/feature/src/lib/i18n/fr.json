@@ -5,7 +5,7 @@
     "deleteDistributorSuccess": "Le fournisseur a été supprimé avec succès",
     "deleteDistributorFailure": "Erreur lors de la suppression d'un fournisseur",
     "loadContactsFailure": "Failed to load contacts",
-    "loadDistributorsFailure": "Failed to load suppliers",
+    "loadDistributorsFailure": "Une erreur s'est produite. Veuillez réessayer plus tard. Si l'erreur persiste, veuillez contacter Trimble pour vérifier que votre compte est correctement configuré pour la tarification fournisseur.",
     "deleteTooltip": "Supprimer un fournisseur",
     "disableDeleteTooltip": "Sélectionner un fournisseur à supprimer",
     "disableDeleteTooltipOnSubmittedStatus": "Les fournisseurs soumis ne peuvent pas être supprimés",
