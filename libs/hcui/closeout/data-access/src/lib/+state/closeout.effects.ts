@@ -6,7 +6,7 @@ import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
 import { Store } from '@ngrx/store';
 import { forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { BreakdownsPayload } from '../models';
+import { BreakdownsPayload, CloseoutQuote } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
@@ -580,10 +580,24 @@ export class CloseoutEffects {
       switchMap((action) => {
         return this.closeoutService.getQuotes(action.estimateId).pipe(
           map((quotes) => {
-            return CloseoutActions.loadQuotesSuccess({ quotes: quotes });
+            const quoteData: CloseoutQuote[] = quotes.map(quote => ({
+              id: quote.id,
+              estimateId: quote.estimateId,
+              description: quote.description,
+              supplier: null,
+              cost: null,
+              costAdjPercent: null,
+              costAdjAmount: null,
+              netCost: null,
+              tax: quote.tax,
+              overhead: quote.overhead,
+              markup: quote.markup,
+              total: quote.total
+            }));
+            return CloseoutActions.loadQuotesSuccess({ quotes: quoteData });
           }),
-          catchError(() => {
-            return of(CloseoutActions.loadQuotesFailure({ estimateId: action.estimateId }));
+          catchError((error) => {
+            return of(CloseoutActions.loadQuotesFailure(error));
           })
         );
       })
@@ -596,7 +610,21 @@ export class CloseoutEffects {
       switchMap((action) =>
         this.closeoutService.createQuote(action.quote).pipe(
           map((quote) => {
-            return CloseoutActions.quoteCreatedSuccess({ quote: quote });
+            const quoteData: CloseoutQuote = {
+              id: quote.id,
+              estimateId: quote.estimateId,
+              description: quote.description,
+              supplier: null,
+              cost: null,
+              costAdjPercent: null,
+              costAdjAmount: null,
+              netCost: null,
+              tax: quote.tax,
+              overhead: quote.overhead,
+              markup: quote.markup,
+              total: quote.total
+            };
+            return CloseoutActions.quoteCreatedSuccess({ quote: quoteData });
           }),
           catchError(() => {
             return of(CloseoutActions.quoteCreatedFailure({ quote: action.quote }));

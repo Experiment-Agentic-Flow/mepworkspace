@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable, Observer, of } from 'rxjs';
 import { filter, map, raceWith, take, tap } from 'rxjs/operators';
-import { CloseoutQuote, CloseoutQuotePayload } from '../models';
+import { CloseoutQuote } from '../models';
 import { CloseoutFacade } from '../+state/closeout.facade';
 
 @Injectable()
 export class CustomStoreProviderService {
   private cachedItems: CloseoutQuote[] = [];
+
   constructor(
     private closeoutFacade: CloseoutFacade,
   ) {}
@@ -15,15 +16,14 @@ export class CustomStoreProviderService {
   createCustomStore(estimateId: string): CustomStore {
     const dataSource = new CustomStore({
       key: 'id',
-      insert: (newQuote: CloseoutQuotePayload) => {
-        newQuote.estimateId = estimateId;
+      insert: (newQuote: CloseoutQuote) => {
         this.closeoutFacade.quoteCreated(newQuote);
         const success$ = this.closeoutFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
         const failure$ = this.closeoutFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
 
         return this.convertToPromise(success$, failure$);
       },
-      update: (key, values: Partial<CloseoutQuotePayload>) => {
+      update: (key, values: Partial<CloseoutQuote>) => {
         // Add update functionality in follow up ticket
         const success$ = of(true);
         const failure$ = of(false);
