@@ -5,7 +5,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('WbsTagsGridColumnDefinition', () => {
   const wbsFacadeStub: WbsFacade = <any>{
@@ -82,7 +82,7 @@ describe('WbsTagsGridColumnDefinition', () => {
         name: 'name',
         treeName: 'treeName',
         forestId: 'forestId',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
@@ -102,7 +102,7 @@ describe('WbsTagsGridColumnDefinition', () => {
         name: 'name',
         treeName: 'treeName',
         forestId: 'forestId',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
@@ -121,7 +121,7 @@ describe('WbsTagsGridColumnDefinition', () => {
         name: 'name',
         treeName: 'treeName',
         forestId: 'forestId',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
@@ -131,16 +131,16 @@ describe('WbsTagsGridColumnDefinition', () => {
 
     it('should return false when the tag already exists regardless of case sensitivity', () => {
       wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
-      { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
-      { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
-      { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
+        { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
+        { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
+        { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
       wbsFacadeStub.selectedCategory$ = of({
-      id: '1',
-      name: 'name',
-      treeName: 'treeName',
-      forestId: 'forestId',
-      industry: DiscriminatorIndustry.Electrical,
+        id: '1',
+        name: 'name',
+        treeName: 'treeName',
+        forestId: 'forestId',
+        industry: Industry.Electrical,
       });
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
@@ -159,7 +159,7 @@ describe('WbsTagsGridColumnDefinition', () => {
         name: 'name',
         treeName: 'treeName',
         forestId: 'forestId',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
@@ -178,7 +178,7 @@ describe('WbsTagsGridColumnDefinition', () => {
         name: 'name',
         treeName: 'treeName',
         forestId: 'forestId',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
@@ -214,7 +214,7 @@ describe('WbsTagsGridColumnDefinition', () => {
         name: 'name',
         treeName: 'treeName',
         forestId: 'forestId',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       const columnDefinitions = TestBed.inject(WbsTagsGridColumnDefinition);
 

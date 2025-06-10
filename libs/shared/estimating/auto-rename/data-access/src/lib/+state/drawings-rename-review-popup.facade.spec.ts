@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 
 import * as AutoRenameActions from './auto-rename.actions';
@@ -146,29 +146,33 @@ describe('DrawingsRenameReviewPopupFacade', () => {
     });
   });
 
-  describe('drawingNameOverwritten', () => {
-    it('should dispatch the drawing name overwritten action', () => {
+  describe('drawingNameAndNumberOverwritten', () => {
+    it('should dispatch the drawing name and number overwritten action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
-      subject.drawingNameOverwritten(
+      subject.drawingNameAndNumberOverwritten(
         {
           extractedDrawingName: 'extracted-drawing-name-1',
           id: 'id-1',
           originalDrawingName: 'original-drawing-name-1',
+          extractedNumberText: 'sheet-number-1',
         },
-        'new-drawing-name'
+        'new-drawing-name',
+        'sheet-number-1'
       );
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AutoRenameActions.drawingNameOverwritten({
+        AutoRenameActions.drawingNameAndNumberOverwritten({
           drawing: {
             extractedDrawingName: 'extracted-drawing-name-1',
             id: 'id-1',
             originalDrawingName: 'original-drawing-name-1',
+            extractedNumberText: 'sheet-number-1',
           },
           newDrawingName: 'new-drawing-name',
+          newNumberText: 'sheet-number-1',
         })
       );
     });

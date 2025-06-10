@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -16,7 +16,7 @@ export class ContentViewTypeService {
         if (isUkLicense) {
           return ContentViewType.UK;
         } else {
-          if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+          if (estimateIndustry === Industry.Electrical) {
             return ContentViewType.NAElectrical;
           } else {
             return ContentViewType.NAMechanical;

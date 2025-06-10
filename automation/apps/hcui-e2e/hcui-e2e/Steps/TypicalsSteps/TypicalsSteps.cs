@@ -729,5 +729,56 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _finalPricingHelper.LaborCalculations(finalPricing[13]);
     }
 
+    [Given("the estimator selects length item with bends and opens create typical dialog in split window")]
+    public void WhenTheEstimatorSelectsLengthItemWithBendsAndOpensCreateTypicalDialogInSplitWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> { 0, 1, 2 };
+      _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index1);
+    }
+
+    [When("the estimator deletes the length item and bends from typical item grid and creates a typical")]
+    public void WhenTheEstimatorDeletesTheLengthItemAndBendsFromTypicalItemGridAndCreatesATypical()
+    {
+      _typicalsHelper.DeleteLengthItemsWithBendsFromCreateTypicalDialogAndCreateATypical(typicalsDataList[1], 1);
+    }
+
+    [Then("the deleted length item and bends should be displayed in audit trail grid")]
+    public void ThenTheDeletedLengthItemAndBendsShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[37], 1, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[38], 2, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[39], 3, typicalGraphical: true);
+    }
+
+    [Then("the typical should be created with zero values and displayed in audit trail grid")]
+    public void ThenTheTypicalShouldBeCreatedWithZeroValuesAndDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[40], 0, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Given("the estimator takeoff mulitiple estimate items and create typical in graphical takeoff in split window")]
+    public void GivenTheEstimatorTakeoffMulitipleEstimateItemsAndCreateTypicalInGraphicalTakeoffInSplitWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      List<int> index1 = new List<int> { 0, 1, 2 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
+    }
+
+    [Then("edited typical details should be displayed in audit trail for count items grid after editing typical in split window")]
+    public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailForCountItemsGridAfterEditingTypicalInSplitWindow()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[41], 0, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }

@@ -123,7 +123,8 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     public void CommonStepsToVerifyALinkedItem(string measureType, bool checkInSplit = false, bool navigateToPrimaryApplicationWindow = false, bool doneSplit = false)
     {
       _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_linkedItem.Message);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
 
       _linkAndUnlinkAnnotationPage.VerifyGreenLinkedBadgIsPresent();
 

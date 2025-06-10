@@ -34,20 +34,30 @@ export class TestHelper {
     return `rgb(${parseInt(match[1], 16)}, ${parseInt(match[2], 16)}, ${parseInt(match[3], 16)})`;
   }
 
-  // Must have visible elements by IDs
-  mustHaveIds(ids: string[]) {
+  // return an array of ids that DON'T exist, so you expect(testhelper.mustHaveIds(idsarray)).toEqual([])) and you'll get good error message from jest/jasmine
+  mustHaveIds(ids: string[]): string[] {
+    const result: string[] = [];
     ids.forEach(id => {
       const res = TestHelper.findElement(this.debugElement, nl => nl.id === id) as HTMLElement;
-      expect(res).toBeTruthy(); // TODOSS `Id element ${id} not found`
-     expect(res.hidden).toBeFalsy(); // TODOSS `Id element ${id} not visible`
+      if (! res || res.hidden) {
+        result.push(id);
+      }
     });
+    
+    return result;
   }
 
-  cantHaveIds(ids: string[]) {
+  // return an array of ids that DO exist, so you expect(testhelper.cantHaveIds(idsarray)).toEqual([])) and you'll get good error message from jest/jasmine
+  cantHaveIds(ids: string[]): string[] {
+    const result: string[] = [];
     ids.forEach(id => {
       const res = TestHelper.findElement(this.debugElement, nl => nl.id === id) as HTMLElement;
-      expect(res).toBeNull(); // TODOSS `Id element ${id} not null`
+      if (res) {
+        result.push(id);
+      }
     });
+
+    return result;
   }
 
   getElementById(id: string) {
@@ -63,13 +73,6 @@ export class TestHelper {
     return TestHelper.findElement(this.debugElement, nl =>
       nl.className ? nl.className.indexOf(clsName) > -1 : false
     ) as T;
-  }
-
-  testByClassName<T extends HTMLElement>(clsName: string) {
-    const el = this.getByClassName<T>(clsName);
-    expect(el).toBeTruthy(); // TODOSS `Class element '${clsName}' not found`
-    expect(el.hidden).toBeFalsy(); // TODOSS `Class element '${clsName}' not visible`
-    return el;
   }
 }
 

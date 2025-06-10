@@ -1,8 +1,4 @@
-import {
-  ApplicationSettings,
-  DiscriminatorIndustry,
-  RegionalSettings,
-} from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, RegionalSettings } from '@hcworkspace/shared/application-settings/model';
 import { applicationSettingsQuery } from './application-settings.selectors';
 
 describe('ApplicationSettings Selectors', () => {

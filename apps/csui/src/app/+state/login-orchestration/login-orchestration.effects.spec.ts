@@ -5,29 +5,26 @@ import { hot } from 'jest-marbles';
 import { ObservableWithSubscriptions } from 'jest-marbles/typings';
 import { Observable, of } from 'rxjs';
 
-import {
-  GetSession,
-  SessionAcquired,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { GetSession, SessionAcquired } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     const customerFacadeStub = {
@@ -37,7 +34,7 @@ describe('LoginOrchestrationEffects', () => {
     } as any;
 
     const applicationSettingsFacadeStub = {
-      buildApplicationSettingsByRegion: () => { },
+      buildApplicationSettingsByRegion: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -143,7 +140,9 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }),
+    });
 
     expect(subject.selectRegion$).toSatisfyOnFlush(() => {
       expect(subject.selectRegion$).toBeObservable(actions$ as ObservableWithSubscriptions);
@@ -166,7 +165,10 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.fetchFlagsByRegion$).toSatisfyOnFlush(() => {
       expect(subject.fetchFlagsByRegion$).toBeObservable(
         hot('(ab)', {
-          a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null } as any),
+          a: FeatureFlagsActions.loadFeatureFlagsByGroup({
+            region: 'UK',
+            applicationSpecificFeatureFlags: null,
+          } as any),
           b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
@@ -180,7 +182,11 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
 
     expect(subject.loadFeatureFlags$).toBeObservable(
-      hot('(ab)', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null}), b: new RequestLoadUserSettings() }));
+      hot('(ab)', {
+        a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
+        b: new RequestLoadUserSettings(),
+      })
+    );
   });
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {

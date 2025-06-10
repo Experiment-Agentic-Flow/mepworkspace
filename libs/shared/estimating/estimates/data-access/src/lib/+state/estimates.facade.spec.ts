@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 import {
@@ -180,7 +181,7 @@ describe('EstimatesFacade', () => {
     });
 
     it('selectedEstimateIndustry$ should return the industry of the selected Estimate', () => {
-      const industry = DiscriminatorIndustry.Electrical;
+      const industry = Industry.Electrical;
       store.overrideSelector(estimatesQuery.getIndustry, industry);
 
       const emits = [];

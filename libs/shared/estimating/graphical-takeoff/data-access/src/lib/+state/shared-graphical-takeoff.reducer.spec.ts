@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -94,7 +94,7 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const JOB_ID = 'job-id';
       const action = SharedGraphicalTakeoffActions.migrateCompanyStyles({
         jobId: JOB_ID,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       const expectedState = {
         ...initialSharedGraphicalTakeoffState,
