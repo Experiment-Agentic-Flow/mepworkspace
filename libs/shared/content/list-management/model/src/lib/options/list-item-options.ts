@@ -20,6 +20,4 @@ export interface ListItemOptions {
   columnOptions: MEPColumnOptions[];
 
   canComponentDeactivate?: () => boolean | Observable<boolean>;
-
-  isReorderingEnabled: Signal<boolean>;
 }

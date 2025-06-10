@@ -275,7 +275,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   // HON-25599: Improve encapsulation of toolbar configuration
   private setupToolbarOptions() {
-    this.gridOptions.toolbarOptions.reorderItems.isVisible = this.listItemOptions.isReorderingEnabled;
+    this.gridOptions.toolbarOptions.reorderItems.isVisible = signal(true);
     this.gridOptions.toolbarOptions.reorderItems.isDisabled = computed(
       () => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()
     );
