@@ -121,7 +121,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       },
       {
         key: Catalog.ItemLibrary,
-        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        translation: translocoService.translate(`source.CustomLibrary`),
       },
       {
         key: Catalog.TopazComponent,

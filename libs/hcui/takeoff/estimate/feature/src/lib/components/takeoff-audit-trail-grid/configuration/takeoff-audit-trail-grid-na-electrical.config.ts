@@ -73,7 +73,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
       },
       {
         key: Catalog.ItemLibrary,
-        translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        translation: this.translocoService.translate(`source.CustomLibrary`),
       },
       {
         key: Catalog.UpcCode,
