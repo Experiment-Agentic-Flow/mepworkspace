@@ -123,7 +123,9 @@ describe('QuantityTakeoffOPFSService', () => {
 
       // With global console.error mock, we can just check it was called
       expect(console.error).toHaveBeenCalledWith('Failed to initialize OPFS in service:', expect.any(Error));
-    });    it('should handle environment without Web Worker support', async () => {
+    });
+
+    it('should handle environment without Web Worker support', async () => {
       // Save original Worker
       const originalWorker = global.Worker;
 
@@ -144,11 +146,11 @@ describe('QuantityTakeoffOPFSService', () => {
         expect(service).toBeTruthy();
         // @ts-ignore - Access private property for testing
         expect(service['dataProcessorWorker']).toBeNull();
-        
+
         // Verify that the service functions still work without a worker
         // @ts-ignore - Mock loadConnectFiles for testing
         service.loadConnectFiles = jest.fn().mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
-        
+
         // Call a method that would use the worker
         service.projectItemFields(mockConnectFileItems).subscribe({
           next: (result) => {
@@ -157,13 +159,14 @@ describe('QuantityTakeoffOPFSService', () => {
           },
           error: (error) => {
             fail('Should not throw an error: ' + error);
-          }
+          },
         });
       } finally {
         // Restore the original Worker
         (global as any).Worker = originalWorker;
       }
-    });    it('should handle worker creation failure', async () => {
+    });
+    it('should handle worker creation failure', async () => {
       // Spy on the createDataProcessorWorker function and make it return null
       const createWorkerSpy = jest.spyOn(workerUtil, 'createDataProcessorWorker').mockReturnValue(null);
 
@@ -184,7 +187,7 @@ describe('QuantityTakeoffOPFSService', () => {
         expect(service).toBeTruthy();
         // @ts-ignore - Access private property for testing
         expect(service['dataProcessorWorker']).toBeNull();
-        
+
         // Test that sendToDataProcessor handles the null worker case correctly
         // @ts-ignore - Testing private method
         service['sendToDataProcessor'](DataProcessorMessageType.Init).subscribe({
@@ -193,7 +196,7 @@ describe('QuantityTakeoffOPFSService', () => {
           },
           error: (error) => {
             expect(error.message).toBe('Data processor worker not initialized');
-          }
+          },
         });
       } finally {
         // Restore the original function
@@ -722,69 +725,71 @@ describe('QuantityTakeoffOPFSService', () => {
       // @ts-ignore - Verify the pending request was completed
       expect(quantityTakeoffOPFSService['pendingRequests'].size).toBe(0);
     });
-  });  describe('worker message handling', () => {
+  });
+  
+  describe('worker message handling', () => {
     let mockSubject: Subject<unknown>;
     let mockRequestId: string;
-    
+
     beforeEach(() => {
       // Create a mock subject to represent a pending request
       mockSubject = new Subject<unknown>();
-      
+
       // Create a mock request ID
       mockRequestId = 'test-request-id';
-      
+
       // Add the mock subject to the pendingRequests map
       // @ts-ignore - Access private property for testing
       quantityTakeoffOPFSService['pendingRequests'].set(mockRequestId, mockSubject);
-      
+
       // Create a proper worker mock with message handler implementation
       // @ts-ignore - Access private property for testing and explicitly recreate the onmessage handler
       quantityTakeoffOPFSService['dataProcessorWorker'] = {
         postMessage: jest.fn(),
         terminate: jest.fn(),
-        onmessage: function({ data }: MessageEvent<DataProcessorMessage>) {
+        onmessage: function ({ data }: MessageEvent<DataProcessorMessage>) {
           if (data.requestId && quantityTakeoffOPFSService['pendingRequests'].has(data.requestId)) {
             const subject = quantityTakeoffOPFSService['pendingRequests'].get(data.requestId)! as Subject<unknown>;
-    
+
             if (data.type === DataProcessorMessageType.Error) {
               subject.error(data.payload);
             } else {
               subject.next(data.payload);
               subject.complete();
             }
-    
+
             quantityTakeoffOPFSService['pendingRequests'].delete(data.requestId);
           }
         },
-        onerror: function(error: ErrorEvent) {
+        onerror: function (error: ErrorEvent) {
           console.error('Data processor worker error:', error);
-        }
+        },
       };
     });
-    
+
     it('should handle successful messages from worker', () => {
       const nextSpy = jest.spyOn(mockSubject, 'next');
       const completeSpy = jest.spyOn(mockSubject, 'complete');
-      
+
       // Create a mock message event data
       const mockMessageData: DataProcessorMessage = {
         type: DataProcessorMessageType.Success,
         payload: { result: 'test-result' },
-        requestId: mockRequestId
+        requestId: mockRequestId,
       };
 
       quantityTakeoffOPFSService['pendingRequests'].set(mockRequestId, mockSubject);
-      
+
       // Trigger the message handler
       // @ts-ignore - Access private property for testing
-      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({ 
-        data: mockMessageData 
+      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({
+        data: mockMessageData,
       } as MessageEvent<DataProcessorMessage>);
-      
+
       // Verify that the subject's next and complete methods were called
       expect(nextSpy).toHaveBeenCalledWith(mockMessageData.payload);
       expect(completeSpy).toHaveBeenCalled();
-      
+
       // Verify that the request was removed from the pending requests map
       // @ts-ignore - Access private property for testing
       expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(false);
@@ -792,67 +797,67 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should handle error messages from worker', () => {
       const errorSpy = jest.spyOn(mockSubject, 'error');
-      
+
       // Create a mock error message event data
       const mockErrorData: DataProcessorMessage = {
         type: DataProcessorMessageType.Error,
         payload: { message: 'test-error' },
-        requestId: mockRequestId
+        requestId: mockRequestId,
       };
-      
+
       // Trigger the message handler
       // @ts-ignore - Access private property for testing
-      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({ 
-        data: mockErrorData 
+      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({
+        data: mockErrorData,
       } as MessageEvent<DataProcessorMessage>);
-      
+
       // Verify that the subject's error method was called
       expect(errorSpy).toHaveBeenCalledWith(mockErrorData.payload);
-      
+
       // Verify that the request was removed from the pending requests map
       // @ts-ignore - Access private property for testing
       expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(false);
     });
-    
+
     it('should handle messages with missing requestId', () => {
       // Create a mock message without a requestId
       const mockMessageData: DataProcessorMessage = {
         type: DataProcessorMessageType.Success,
-        payload: { result: 'test-result' }
+        payload: { result: 'test-result' },
         // No requestId
       };
-      
+
       // Trigger the message handler
       // @ts-ignore - Access private property for testing
-      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({ 
-        data: mockMessageData 
+      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({
+        data: mockMessageData,
       } as MessageEvent<DataProcessorMessage>);
-      
+
       // Verify that the pendingRequests map is unchanged
       // @ts-ignore - Access private property for testing
       expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(true);
     });
-    
+
     it('should handle messages with unknown requestId', () => {
       // Create a mock message with an unknown requestId
       const mockMessageData: DataProcessorMessage = {
         type: DataProcessorMessageType.Success,
         payload: { result: 'test-result' },
-        requestId: 'unknown-request-id'
+        requestId: 'unknown-request-id',
       };
-      
+
       // Trigger the message handler
       // @ts-ignore - Access private property for testing
-      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({ 
-        data: mockMessageData 
+      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({
+        data: mockMessageData,
       } as MessageEvent<DataProcessorMessage>);
-      
+
       // Verify that the pendingRequests map is unchanged
       // @ts-ignore - Access private property for testing
       expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(true);
     });
   });
-  
+
   describe('worker error handling', () => {
     it('should properly handle worker onerror events', () => {
       // Create error event
@@ -861,25 +866,25 @@ describe('QuantityTakeoffOPFSService', () => {
         lineno: 10,
         filename: 'data-processor.worker.ts',
       });
-      
+
       // Setup console.error spy
       const consoleErrorSpy = jest.spyOn(console, 'error');
-      
+
       // Create worker with onerror handler
       // @ts-ignore - Access private property for testing
       quantityTakeoffOPFSService['dataProcessorWorker'] = {
         postMessage: jest.fn(),
         terminate: jest.fn(),
         onmessage: null,
-        onerror: function(error: ErrorEvent) {
+        onerror: function (error: ErrorEvent) {
           console.error('Data processor worker error:', error);
-        }
+        },
       };
-      
+
       // Trigger onerror handler
       // @ts-ignore - Access private property for testing
       quantityTakeoffOPFSService['dataProcessorWorker'].onerror(errorEvent);
-      
+
       // Verify console.error was called
       expect(consoleErrorSpy).toHaveBeenCalledWith('Data processor worker error:', errorEvent);
     });
