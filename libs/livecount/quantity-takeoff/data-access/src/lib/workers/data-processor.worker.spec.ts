@@ -1,11 +1,9 @@
-import { post } from 'jquery';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ConnectFileProcessor } from './connect-file-processor';
 import {
   DataProcessorMessageType,
   ProcessConnectFileDataRequest,
   ProjectFieldsRequest,
-  DEFAULT_CONNECT_FILE_ITEM_FIELDS,
   DataProcessorMessage,
 } from './data-processor.messages';
 import { Model3D } from '@hcworkspace/livecount/models/model';
@@ -56,16 +54,6 @@ describe('Data Processor Worker', () => {
         messageHandler = handler;
       }
     });
-    // Set up the mocked ConnectFileProcessor
-    // (You'll inject this into the worker later, or if the worker directly creates it,
-    // you'll need to mock the module containing ConnectFileProcessor).
-    // For now, we'll assume the worker imports and uses it directly.
-    // If you need to mock the constructor of ConnectFileProcessor, you'd do:
-    // jest.mock('./connect-file-processor', () => ({
-    //   ConnectFileProcessor: jest.fn().mockImplementation(() => mockConnectFileProcessor)
-    // }));
-    // However, given your worker structure, it seems `connectFileProcessor` is a direct instance.
-    // So we'll directly spy on its methods later.
   });
 
   afterEach(() => {
@@ -251,6 +239,8 @@ describe('Data Processor Worker', () => {
       jest
         .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
         .mockReturnValue({ parentItems: [], childItems: [] });
+      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-req-123' });
+      postMessageSpy.mockClear(); // Clear the init message
     });
 
     afterEach(() => {
@@ -258,10 +248,6 @@ describe('Data Processor Worker', () => {
     });
 
     it('should process connect file data and aggregate items', async () => {
-      const initRequestId = 'init-req-123';
-      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: initRequestId });
-      postMessageSpy.mockClear(); // Clear the init message
-
       const requestId = 'process-data-req-1';
       const mockConnectFilesData: Record<string, ConnectFileItem[]> = {
         file1: [
@@ -314,7 +300,7 @@ describe('Data Processor Worker', () => {
           status: '',
           itemTypes: [],
           modelProperties: [],
-        }, // Will use default
+        },
       ];
 
       // Mock the behavior of groupItemsWithAggregation and segregateItemsByParentId
@@ -348,26 +334,6 @@ describe('Data Processor Worker', () => {
         payload: request,
         requestId,
       });
-
-      // expect(ConnectFileProcessor.prototype.groupItemsWithAggregation).toHaveBeenCalledTimes(2);
-      // expect(ConnectFileProcessor.prototype.groupItemsWithAggregation).toHaveBeenCalledWith(
-      //   mockConnectFilesData['file1'],
-      //   ['Product Name'],
-      //   'model1'
-      // );
-      // expect(ConnectFileProcessor.prototype.groupItemsWithAggregation).toHaveBeenCalledWith(
-      //   mockConnectFilesData['file2'],
-      //   ['Product Name,Product'], // Expecting default if empty groupingDefinition
-      //   'model2'
-      // );
-
-      // expect(ConnectFileProcessor.prototype.segregateItemsByParentId).toHaveBeenCalledTimes(1);
-      // expect(ConnectFileProcessor.prototype.segregateItemsByParentId).toHaveBeenCalledWith(
-      //   expect.arrayContaining([
-      //     expect.objectContaining({ id: 'grouped1' }),
-      //     expect.objectContaining({ id: 'grouped2' }),
-      //   ])
-      // );
 
       expect(postMessageSpy).toHaveBeenCalledTimes(1);
       expect(postMessageSpy).toHaveBeenCalledWith({
@@ -470,10 +436,6 @@ describe('Data Processor Worker', () => {
     });
 
     it('should use default grouping fields if groupingDefinition is empty', async () => {
-      const initRequestId = 'init-req-123';
-      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: initRequestId });
-      postMessageSpy.mockClear(); // Clear the init message
-
       const requestId = 'process-data-default-grouping';
       const mockConnectFilesData: Record<string, ConnectFileItem[]> = {
         file1: [
@@ -498,7 +460,7 @@ describe('Data Processor Worker', () => {
           status: '',
           itemTypes: [],
           modelProperties: [],
-        }, // Empty groupingDefinition
+        },
       ];
 
       (ConnectFileProcessor.prototype.groupItemsWithAggregation as jest.Mock).mockReturnValue([
