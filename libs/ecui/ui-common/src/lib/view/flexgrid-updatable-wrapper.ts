@@ -23,6 +23,7 @@ export class FlexGridUpdatableWrapper {
   // OTM implements UpdatableGrid {
   private _wijmoColumns: WijmoColumn[] = [];
   private _columns: ColumnInfo[] = [];
+  private lastSelectedColumnIndex: number;
   private itemStyleInitialValues = CssStyleOverride.initialValues();
   private readonly defaultNumberOfPaddingRows = 100;
   // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
@@ -59,7 +60,7 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.selectionChanged.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
         const newSelection = new ViewSelection();
         newSelection.fromWijmoCellRanges(s, s.selectedRanges);
-
+        
         this.currentSelection = newSelection;
         this._viewState.gridSelectionChangedHandler(this.currentSelection);
       });
@@ -322,6 +323,14 @@ export class FlexGridUpdatableWrapper {
     }
 
     return wjColumns;
+  }
+
+  columnClicked(columnIndex: number, isShift: boolean, isCtrl: boolean) {
+    // For now we only support single selected column
+    // but we can eventiually support shift and ctrl click
+    this.lastSelectedColumnIndex = columnIndex;
+
+    this.setSelectionToColumn(columnIndex, true);
   }
 
   updateColumns(columns: ColumnInfo[]) {
@@ -631,7 +640,7 @@ export class FlexGridUpdatableWrapper {
   public setSelectionToColumn(colIndex: number, scrollIntoView = true): void {
     const rowCount = this._flexGrid.rows.length;
     // this is the best we can do from the perspective of wijmo
-    const range = new CellRange(0, colIndex, rowCount - 1, colIndex);
+    const range = new CellRange(0, colIndex, rowCount, colIndex);
     this.selectionChanging(range);
 
     this._flexGrid.selectedRanges = [range];
