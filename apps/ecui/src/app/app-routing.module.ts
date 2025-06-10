@@ -79,7 +79,6 @@ const appRoutes: Routes = [
     },
   },
   { path: ROUTE_PATHS.ACCESS_FORBIDDEN, component: AccessForbiddenComponent },
-  { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
   {
     path: ROUTE_PATHS.LOGIN,
     component: LoginComponent,
@@ -110,6 +109,12 @@ const appRoutes: Routes = [
   },
   { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards] },
   { path: ROUTE_PATHS.LIBRARIES + '/system-tables', children: [...librariesRoutes], canActivate: [...authGuards] },
+  { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  {
+    path: 'libraries/key-quantity-type/list',
+    component: KeyQuantityTypeTableComponent,
+    canActivate: [...authGuards],
+  },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
   { path: 'wbs/list', component: WbsHierarchyTableComponent, canActivate: [...authGuards] },
   { path: 'wbs/edit/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
@@ -119,7 +124,7 @@ const appRoutes: Routes = [
   { path: 'formulas/edit/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
-  { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards] },
+
   {
     path: 'labor/databases/list',
     component: LabEqDatabasesContainer,
@@ -141,11 +146,6 @@ const appRoutes: Routes = [
   {
     path: 'labor/crews/:crewId',
     component: LabEqCrewContainerComponent,
-    canActivate: [...authGuards],
-  },
-  {
-    path: 'libraries/key-quantity-type/list',
-    component: KeyQuantityTypeTableComponent,
     canActivate: [...authGuards],
   },
   {
@@ -207,6 +207,7 @@ const appRoutes: Routes = [
     },
     resolve: { CustomerResolverService },
   },
+  { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
 ];
 
 @NgModule({
