@@ -169,17 +169,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
    * @returns Promise that resolves when data source is initialized
    */
   private async initializeDataSourceAfterModelProcessing(): Promise<void> {
-    // Create an observable that completes when connect models data is processed
-    const dataProcessed$ = this.quantityTakeoffManagerFacade.connectModelsDataProcessed$.pipe(
-      filter(processed => processed === true),
-      takeUntil(this.unsubscribe$)
-    );
-    
-    // Wait for the observable to emit using firstValueFrom
-    await firstValueFrom(dataProcessed$);
-    
-    // Initialize data source only after connect files data is processed
-    this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
+    // Use take(1) to automatically complete after first true value
+    this.quantityTakeoffManagerFacade.connectModelsDataProcessed$
+      .pipe(
+        filter((processed) => processed === true),
+        take(1) // This alone is sufficient - no takeUntil needed
+      )
+      .subscribe(() => {
+        // Initialize data source only after connect files data is processed
+        this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
+      });
   }
 
   private initializeSubscriptions(): void {

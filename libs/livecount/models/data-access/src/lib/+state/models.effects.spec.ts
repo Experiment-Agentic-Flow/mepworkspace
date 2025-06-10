@@ -120,13 +120,27 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('add3DModelAndTakeoffItems$', () => {
-    it('should dispatch addModelSuccess', () => {
+    it('should dispatch addModelSuccess with isSuccess=true when response is not null', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const addModelResponse = { ...addModel, id: 'newId' };
+      const addModelResponse: Model3D = { 
+        ...addModel, 
+        fileDownloadUrl: 'https://example.com/model-download',
+      };
       const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(addModelResponse));
       actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.addModelSuccess({ isSuccess: addModelResponse != null, model: addModelResponse }),
+        a: ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }),
+      });
+      expect(effects.add3DModelAndTakeoffItems$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch addModelSuccess with isSuccess=false when response is null', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(null));
+      actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.addModelSuccess({ isSuccess: false, model: null }),
       });
       expect(effects.add3DModelAndTakeoffItems$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
