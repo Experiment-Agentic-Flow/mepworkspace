@@ -15,6 +15,7 @@ import {
   inject,
   Signal,
   output,
+  effect
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -157,6 +158,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
+
+    effect(() => {
+      const node = this.hcuiWbsApi.lastCreatedNode();
+      if (this.hcuiWbsApi.createNodeSuccess() && node) {
+        this.updateWbsFilterDataSource(node.treeId);
+      }
+    });
+
+
   }
 
   @HostListener('window:resize', ['$event'])
@@ -652,16 +662,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           };
           this.selectedRows.next([linkedLineItem]);
         }
-      });
-
-    this.hcuiWbsApi.createNodeSuccess$
-      .pipe(
-        withLatestFrom(this.hcuiWbsApi.lastCreatedNode$),
-        filter(([_, node]) => !!node),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([successEvent, lastNode]) => {
-        this.updateWbsFilterDataSource(lastNode.treeId);
       });
 
     this.estimateTakeoffFacade.editAssemblySuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
