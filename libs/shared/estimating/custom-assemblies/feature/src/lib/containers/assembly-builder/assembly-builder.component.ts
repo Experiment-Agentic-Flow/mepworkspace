@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
@@ -30,6 +30,8 @@ import { AssemblyDetailsComponent } from '../../components/assembly-details/asse
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 
 const ASSEMBLY_DETAIL_AREA_INDEX = 0;
 const CONTENT_SEARCH_AREA_INDEX = 1;
@@ -82,6 +84,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   takeoffType: AssemblyType
   assemblyType: AssemblyType;
 
+  private readonly isTruEst_Designations: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Designations
+  );
+
   @Input() assemblyCategory: string;
 
   private trackingItems: AssemblyItemUi[] = [];
@@ -94,7 +100,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     private toastService: ToastService,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
-    private contentListManagementApi: ContentListManagementApi
+    private contentListManagementApi: ContentListManagementApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.currentCustomerId = this.customerApi.selectedCustomerId();
   }
@@ -331,7 +338,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     if (this.isNewAssembly) {
       this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems, this.assemblyType);
     } else {
-      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
+      if (this.isTruEst_Designations()) {
+        //the new orchestration for assemblies
+        this.assembliesFacade.updateAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
+      }
+      else{
+        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
+      }
     }
   }
 
