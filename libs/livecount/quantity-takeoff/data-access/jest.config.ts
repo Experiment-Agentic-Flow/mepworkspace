@@ -13,8 +13,8 @@ const config = jestConfigBuilder('livecount/quantity-takeoff/data-access', {
 
 config.moduleNameMapper = {
   ...config.moduleNameMapper,
-  // Mock the data-processor-worker.util module
-  '^.*data-processor-worker.util$': '<rootDir>/src/lib/utils/data-processor-worker.util.mock.ts',
+  // Mock the *worker.util module
+  '(.+)\\worker.util$': '$1worker.util.mock.ts',
 };
 
 export default config;

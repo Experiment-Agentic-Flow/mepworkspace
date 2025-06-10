@@ -1,6 +1,6 @@
 import jestConfigBuilder from '../../jest.config-builder';
 
-export default jestConfigBuilder('livecount', {
+const config =  jestConfigBuilder('livecount', {
   coverageThreshold: {
     global: {
       statements: 97,
@@ -10,3 +10,11 @@ export default jestConfigBuilder('livecount', {
     },
   },
 });
+
+config.moduleNameMapper = {
+  ...config.moduleNameMapper,
+  // Mock the *worker.util module
+  '(.+)\\worker.util$': '$1worker.util.mock.ts',
+};
+
+export default config;

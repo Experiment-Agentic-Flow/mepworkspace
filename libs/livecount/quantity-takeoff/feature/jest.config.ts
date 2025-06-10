@@ -12,13 +12,10 @@ const config = jestConfigBuilder('livecount/quantity-takeoff/feature', {
   },
 });
 
-// Create absolute path to the mock file using the current directory as base
-const mockFilePath = join(__dirname, '../../../../libs/livecount/quantity-takeoff/data-access/src/lib/utils/data-processor-worker.util.mock.ts');
-
 config.moduleNameMapper = {
   ...config.moduleNameMapper,
-  // Mock the data-processor-worker.util module with an absolute path
-  '\\.+/utils/data-processor-worker\\.util$': mockFilePath,
+  // Mock the *worker.util module
+  '(.+)\\worker.util$': '$1worker.util.mock.ts',
 };
 
 // The "tsConfig" option is deprecated message can be ignored as it's handled by the jest.config-builder
