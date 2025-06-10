@@ -93,6 +93,7 @@ namespace liveCount_e2e.Helper
       DrawPolygonOnLayerStyle("default");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Polygon", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }
 
     // PowerNap code lines are added temporarily until task HON-30325 is resolved.
