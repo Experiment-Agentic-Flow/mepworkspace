@@ -123,7 +123,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       },
       {
         key: Catalog.ItemLibrary,
-        translation: 'source.ItemLibrary',
+        translation: 'source.CustomLibrary',
       },
       {
         key: Catalog.UpcCode,
