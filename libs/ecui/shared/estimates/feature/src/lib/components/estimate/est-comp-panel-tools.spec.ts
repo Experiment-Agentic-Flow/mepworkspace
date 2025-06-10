@@ -207,7 +207,7 @@
 //     it('should get the list of toolbar icons in the grid', () => {
 //         const toolbarItems = fixture.debugElement.queryAll(By.css('#toolbar-icons'));
 //         fixture.detectChanges();
-//         expect(toolbarItems.length).toEqual(6); // 7 if TWINE_Alternates
+//         expect(toolbarItems.length).toEqual(6);
     
 //         toolbarItems[0].nativeElement.click();
 //         fixture.detectChanges();
