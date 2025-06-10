@@ -18,10 +18,10 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   gridOptions: MEPGridOptions;
 
   constructor(
+    private customStoreProviderService: CustomStoreProviderService,
+    private estimatesApi: EstimatesApi,
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
-    private estimatesApi: EstimatesApi,
-    private customStoreProviderService: CustomStoreProviderService,
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
@@ -63,6 +63,8 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
 
     this.gridOptions.onInitNewRow = (e) => {
       e.data = {
+        id: null,
+        estimateId: this.estimatesApi.selectedEstimateId(),
         description: '',
         supplier: '',
         cost: null,

@@ -7,7 +7,7 @@ import {
   BreakdownPayloadModel,
   BreakdownsPayload,
   CloseoutQuote,
-  CloseoutQuotePayload
+  CloseoutQuoteResponse
 } from '../models/index';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
@@ -75,11 +75,12 @@ export class CloseoutService {
   //END SUBCONTRACTORS
 
   //BEGIN QUOTES
-  getQuotes(estimateId): Observable<CloseoutQuote[]> {
-    return this.httpClient.get<CloseoutQuote[]>(this.closeoutBaseUri + '/quotes/' + estimateId);
+  getQuotes(estimateId): Observable<CloseoutQuoteResponse[]> {
+    return this.httpClient.get<CloseoutQuoteResponse[]>(this.closeoutBaseUri + '/quotes/' + estimateId);
   }
-  createQuote(quote: CloseoutQuotePayload): Observable<CloseoutQuotePayload> {
-    return this.httpClient.post<CloseoutQuotePayload>(this.closeoutBaseUri + '/quotes', quote);
+  
+  createQuote(quote: CloseoutQuote): Observable<CloseoutQuoteResponse> {
+    return this.httpClient.post<CloseoutQuoteResponse>(this.closeoutBaseUri + '/quotes', quote);
   }
   //END QUOTES
 

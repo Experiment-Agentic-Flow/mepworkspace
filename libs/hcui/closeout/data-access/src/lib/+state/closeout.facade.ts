@@ -9,7 +9,7 @@ import {
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
-  CloseoutQuotePayload,
+  CloseoutQuote,
   ContractPayloadModel,
   EquipmentPayloadModel,
   FinalPricingPayloadModel,
@@ -84,7 +84,7 @@ export class CloseoutFacade {
 
   quoteLoadedFailure$ = this.actions$.pipe(
     ofType(CloseoutActions.loadQuotesFailure),
-    map((action) => action.estimateId)
+    map((action) => action.error)
   );
 
   constructor(
@@ -196,11 +196,11 @@ export class CloseoutFacade {
 
   //BEGIN QUOTES
   loadQuotes(estimateId: string) {
-    this.store.dispatch(CloseoutActions.loadQuotes({estimateId: estimateId}));
+    this.store.dispatch(CloseoutActions.loadQuotes({ estimateId: estimateId }));
   }
 
-  quoteCreated(quote: CloseoutQuotePayload) {
-    this.store.dispatch(CloseoutActions.quoteCreated({quote: quote}));
+  quoteCreated(quote: CloseoutQuote) {
+    this.store.dispatch(CloseoutActions.quoteCreated({ quote: quote }));
   }
   //END QUOTES
 
