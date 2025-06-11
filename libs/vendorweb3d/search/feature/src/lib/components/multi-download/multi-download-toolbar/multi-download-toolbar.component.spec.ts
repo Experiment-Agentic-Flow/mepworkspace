@@ -27,10 +27,8 @@ describe('MultiDownloadToolbarComponent', () => {
   let popupService: PopupControlService;
   let downloadFilesService: DownloadFilesService;
   let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
-  let isBasicActive$: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
-    isBasicActive$ = new BehaviorSubject<boolean>(false);
     altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
       isVisible: false,
       screenType: '',
@@ -42,7 +40,6 @@ describe('MultiDownloadToolbarComponent', () => {
 
     const mockSearchFacade = {
       clearSelectedProductsWithFiles: jest.fn(),
-      getIsBasicTreeViewStucture$: isBasicActive$.asObservable(),
     };
 
     const mockPopupControlService = {
@@ -88,20 +85,6 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-   describe('handle isBasicActive change', () => {
-    it('should update isBasicActive when observable emits true', () => {
-      isBasicActive$.next(true);
-      fixture.detectChanges();
-      expect(component.isBasicActive).toBe(true);
-    });
-
-    it('should update isBasicActive when observable emits false', () => {
-      isBasicActive$.next(false);
-      fixture.detectChanges();
-      expect(component.isBasicActive).toBe(false);
-    });
   });
 
   it('should call addDownloads and clearSelectedProductsWithFiles when addToDownloads is invoked', () => {

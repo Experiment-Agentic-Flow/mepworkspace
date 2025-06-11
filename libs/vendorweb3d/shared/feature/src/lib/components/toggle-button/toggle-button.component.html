@@ -1,7 +1,7 @@
 <div class="toggle-button">
   <ng-container *ngFor="let button of buttons; let i = index">
     <div
-      [class.active]="selected.isSelected === button.isSelected"
+      [class.active]="button.isSelected"
       (click)="onSelectedChange(button)"
       class="toggle-switch-option"
     >

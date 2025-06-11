@@ -42,12 +42,19 @@ describe('SearchFacade', () => {
   });
 
   describe('Tree Data', () => {
-    it('should dispatch loadTreeData action', () => {
-      store.overrideSelector('getIsBasicTreeViewStucture', false);
-      searchFacade.getIsBasicTreeViewStucture$ = store.select('getIsBasicTreeViewStucture');
+    it('should dispatch loadTreeData with isBasicActive=true from localStorage', () => {
+      localStorage.setItem('isBasicTreeViewActive', 'true');
       
       searchFacade.loadTreeData();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicActive: false}));
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicActive: true}));
+    });
+
+    it('should dispatch loadTreeData with isBasicActive=false if localStorage is null', () => {
+      jest.spyOn(localStorage.__proto__, 'getItem').mockReturnValue(null);
+      searchFacade.loadTreeData();
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.loadTreeData({ isBasicActive: false })
+      );
     });
 
     it('should dispatch toggleTreeView action', () => {
@@ -58,22 +65,6 @@ describe('SearchFacade', () => {
     it('should dispatch an action to refresh toggleTreeView from state', () => {
       searchFacade.resetToggleTreeView();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.resetToggleTreeView());
-    });
-  });
-
-  describe('Tree View Structure Toggle', () => {
-    it('should dispatch toggleTreeViewStuctureButton action with true', () => {
-      searchFacade.toggleTreeViewStuctureButton(true);
-      expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.toggleTreeViewStuctureButton({ isBasicTreeStucture: true })
-      );
-    });
-
-    it('should dispatch toggleTreeViewStuctureButton action with false', () => {
-      searchFacade.toggleTreeViewStuctureButton(false);
-      expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.toggleTreeViewStuctureButton({ isBasicTreeStucture: false })
-      );
     });
   });
 

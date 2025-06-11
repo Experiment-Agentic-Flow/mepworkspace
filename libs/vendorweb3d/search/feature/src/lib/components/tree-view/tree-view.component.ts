@@ -42,7 +42,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       isSelected: true
     }
   ];
-  selectedButton: ToggleButton = this.buttons[0];
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -53,22 +52,19 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.searchFacade.getIsBasicTreeViewStucture$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(isBasicActive => {
-        this.isBasicActive = isBasicActive
-
-        this.buttons.forEach(btn => {
-          btn.isSelected = (btn.label === (isBasicActive ? 'Basic' : 'Advanced'));
-        });
-
-        this.selectedButton = this.buttons.find(btn => btn.isSelected) ?? this.buttons[0];
-      });
-
+    this.createTreeViewButtons()
     this.loadTreeViewData();
     this.subscribeToQueryParams();
     this.unselectAll();
     this.refreshTreeView();
+  }
+
+  createTreeViewButtons(): void{
+    this.isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
+
+    this.buttons.forEach(btn => {
+      btn.isSelected = (btn.label === (this.isBasicActive ? 'Basic' : 'Advanced'));
+    });
   }
 
   loadTreeViewData(): void {
@@ -207,13 +203,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   toggle(event: ToggleButton): void {
-    this.selectedButton = event;
     this.isBasicActive = event.label === 'Basic';
     this.isLoading = true;
 
-    this.searchFacade.toggleTreeViewStuctureButton(this.isBasicActive);
+    localStorage.setItem('isBasicTreeViewActive', JSON.stringify(this.isBasicActive));
 
-    this.refreshTreeView();
     this.treeViewChanged.emit();
   }
 

@@ -9,11 +9,15 @@ import { ToggleButton } from '@hcworkspace/vendorweb3d/shared/model';
 })
 export class ToggleButtonComponent {
   @Input() buttons: ToggleButton[];
-  @Input() selected: ToggleButton;
   @Output() selectedChange = new EventEmitter<ToggleButton>();
 
   onSelectedChange(value: ToggleButton): void {
-    if (this.selected.label !== value.label) {
+    const currentlySelected = this.buttons?.find(btn => btn.isSelected);
+    if (currentlySelected) {
+      currentlySelected.isSelected = false;
+    }
+
+    if (!currentlySelected || currentlySelected.label !== value.label) {
       value.isSelected = true;
       this.selectedChange.emit(value);
     }
