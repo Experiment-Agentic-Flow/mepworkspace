@@ -32,3 +32,24 @@ export const ASSEMBLY_HOST_URI_OVERRIDE = new InjectionToken<string>('ASSEMBLY_H
   providedIn: 'root',
   factory: () => '',
 });
+
+export const ASSEMBLIES_SAGA_HUB_HOST_URI_OVERRIDE = new InjectionToken<string>(
+  'ASSEMBLIES_SAGA_HUB_HOST_URI_OVERRIDE',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);
+
+export const ASSEMBLIES_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>('ASSEMBLIES_SAGA_HUB_HOST_URI_BASE', {
+  providedIn: 'root',
+  factory: () => {
+    const assemblyServiceURI = inject(ASSEMBLY_BASE_URI);
+    const serviceHostOverrideURI = inject(ASSEMBLIES_SAGA_HUB_HOST_URI_OVERRIDE);
+
+    return {
+      hubName: 'assemblyHub',
+      url: `${serviceHostOverrideURI || assemblyServiceURI}/assemblyservices/assemblyHub`,
+    };
+  },
+});
