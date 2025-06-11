@@ -149,11 +149,7 @@ describe('AssembliesComponent', () => {
     expect(component.selectedList).toBe(selectedList);
   });
 
-  it('should call showOrderedContent when TruEst_DEV_UserDefinedOrder is set on true', () => {
-    featureFlagsApi.getFlagStatus = (flag) => {
-      return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? true : false);
-    };
-
+  it('should call showOrderedContent', () => {
     initComponent();
 
     expect(contentListManagementApiMock.showOrderedContent).toHaveBeenCalled();
