@@ -9,13 +9,10 @@ using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
-using Microsoft.AspNetCore.Mvc.Razor;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
-using Xunit;
-using Xunit.Sdk;
 
 namespace hcui_e2e.Steps.EstimatesSteps;
 
@@ -61,27 +58,27 @@ public class DuplicateEstimateSteps
         _waitHelper = waitHelper;
   }
 
-  [Given(@"the estimator adds rental equipment")]
-  public void GivenTheEstimatorAddsRentalEquipment()
-  {
-    _commonHelper.CommonStepsToNavigateToCloseout();
-    _navigationMenuPage.ClickRentalEquipmentLink();
-    _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
-    _rentalEquipmentPage.ClickAddRentalEquipmentButton();
-    _rentalEquipmentHelper.AddANewRentalEquipment(closeoutRentalEquipmentList[0]);
-    _waitHelper.PowerNap("large");
-  }
+  //[Given(@"the estimator adds rental equipment")]
+  //public void GivenTheEstimatorAddsRentalEquipment()
+  //{
+  //  _commonHelper.CommonStepsToNavigateToCloseout();
+  //  _navigationMenuPage.ClickRentalEquipmentLink();
+  //  _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
+  //  _rentalEquipmentPage.ClickAddRentalEquipmentButton();
+  //  _rentalEquipmentHelper.AddANewRentalEquipment(closeoutRentalEquipmentList[0]);
+  //  _waitHelper.PowerNap("large");
+  //}
 
-  [Given(@"the estimator adds general expenses")]
-  public void GivenTheEstimatorAddsGeneralExpenses()
-  {
-    _commonHelper.CommonStepsToNavigateToCloseout();
-    _navigationMenuPage.ClickGeneralExpensesLink();
-    _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
-    _generalExpensesPage.ClickAddGeneralExpensesButton();
-    _generalExpensesHelper.AddANewGeneralExpenses(closeoutGeneralExpensesList[0]);
-    _waitHelper.PowerNap("large");
-  }
+  //[Given(@"the estimator adds general expenses")]
+  //public void GivenTheEstimatorAddsGeneralExpenses()
+  //{
+  //  _commonHelper.CommonStepsToNavigateToCloseout();
+  //  _navigationMenuPage.ClickGeneralExpensesLink();
+  //  _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
+  //  _generalExpensesPage.ClickAddGeneralExpensesButton();
+  //  _generalExpensesHelper.AddANewGeneralExpenses(closeoutGeneralExpensesList[0]);
+  //  _waitHelper.PowerNap("large");
+  //}
 
   [Given(@"the estimator adds subcontractor group")]
   public void GivenTheEstimatorAddsSubcontractorGroup()
