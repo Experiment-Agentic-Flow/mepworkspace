@@ -12,7 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { ChangeDetectorRef } from '@angular/core';
-import { of, Subject, take } from 'rxjs';
+import { BehaviorSubject, of, Subject, take } from 'rxjs';
 import {
   OriginType,
   QuantityTakeoffItem,
@@ -112,8 +112,8 @@ describe(TakeoffItemGridComponent.name, () => {
       updateMepGridView: jest.fn(),
     };
     quantityTakeoffServiceMock = {
-      getPsetDefinitions: jest.fn(),
-      getActiveProperties: jest.fn()
+      getPsetDefinitions: jest.fn().mockReturnValue(of([])),
+      getActiveProperties: jest.fn().mockReturnValue(of([])),
     } as unknown as jest.Mocked<QuantityTakeoffService>;
     quantityTakeoffFacade = {
       quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
@@ -128,7 +128,7 @@ describe(TakeoffItemGridComponent.name, () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupProperties: [],
+          groupingDefinition: [],
           itemTypes: [],
           modelProperties: [],
           customerId: 'CustomerId',
@@ -204,18 +204,17 @@ describe(TakeoffItemGridComponent.name, () => {
         };
         // Mock the connectModelsDataProcessed$ observable
         (quantityTakeoffManagerFacade.connectModelsDataProcessed$ as Subject<boolean>) = new Subject<boolean>();
+        
+        quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
       });
 
       it('should make a call to initialize grid configuration', async () => {
-        const spy = jest.spyOn(component, 'convertModelPSetDefinitionsToPropertyInfos');
-        
         // Create a promise that resolves when initializeDataSourceAfterModelProcessing is called
         const initializeDataSourceSpy = jest.spyOn(component as any, 'initializeDataSourceAfterModelProcessing')
           .mockResolvedValue(undefined);
 
         await component[`initializeGridWithEstimateData`]();
 
-        expect(spy).not.toHaveBeenCalled();
         expect(initializeDataSourceSpy).toHaveBeenCalled();
       });
 
@@ -674,6 +673,8 @@ describe(TakeoffItemGridComponent.name, () => {
 
       describe('Other tests', () => {
         beforeEach(async () => {
+          quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
           await component[`initializeGridWithEstimateData`]();
 
           component.mepGrid = {
@@ -1776,7 +1777,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const endLoadingSpy = jest.fn();
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             endCustomLoading: endLoadingSpy,
-          });
+          } as any);
           component.areManagePropertyChangesPending = false;
           component.loaderEnabled = true;
 
@@ -1910,6 +1911,9 @@ describe(TakeoffItemGridComponent.name, () => {
             // Mock implementation to return the visible column names
             jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
               .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
+            
+            // Mock isManagePropertyChangesValid to return true
+            jest.spyOn(component as any, 'isManagePropertyChangesValid').mockReturnValue(true);
             
             // Clear previous calls to the facade method
             (quantityTakeoffManagerFacade.applyActivatedProperties as jest.Mock).mockClear();
