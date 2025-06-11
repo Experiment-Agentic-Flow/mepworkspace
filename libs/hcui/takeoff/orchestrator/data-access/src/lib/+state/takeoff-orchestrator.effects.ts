@@ -30,6 +30,7 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { Guid } from 'guid-typescript';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -174,7 +175,7 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onUpdateByScaleChangeSuccess$ = hub
-          .on<{ success: boolean; drawingId: string }>('UpdateByScaleChangeCompleted')
+          .on<{ success: boolean; drawingId: string; newScale: Scale }>('UpdateByScaleChangeCompleted')
           .pipe(
             map((updateInformation) => {
               return TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
@@ -617,5 +618,14 @@ export class TakeoffOrchestratorEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  updateTakeoffByScaleChangeSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
+      map((action) => {
+        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId: action.updateInformation.drawingId, newScale: action.updateInformation.newScale });
+      })
+    )
   );
 }
