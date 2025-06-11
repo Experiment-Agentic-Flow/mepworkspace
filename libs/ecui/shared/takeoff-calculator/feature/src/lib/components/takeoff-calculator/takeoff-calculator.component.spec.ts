@@ -211,8 +211,18 @@ describe('TakeoffCalculatorComponent', () => {
     const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
     component.onSubtractClicked();
     expect(onSubSpy).not.toHaveBeenCalled();
-  });
 
+    // test with assy member results
+    component.calculationResultLogic.setValueDirect(0);
+    component.takeoffCalculatorState.assemblyMemberCalculationResults = [new FormulaResult("1", "one", 0, "sqft")];
+    component.onAddClicked();
+    expect(onAddSpy).not.toHaveBeenCalled();
+
+    component.calculationResultLogic.setValueDirect(0);
+    component.takeoffCalculatorState.assemblyMemberCalculationResults = [new FormulaResult("1", "one", 0, "sqft")];
+    component.onSubtractClicked();
+    expect(onSubSpy).not.toHaveBeenCalled();
+  });
 
   it('should emit value on changed quantity result', () => {
     component.setResultValue(new FormulaResult('', '', NaN, 'ft'));
