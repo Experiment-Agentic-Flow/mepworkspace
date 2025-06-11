@@ -39,19 +39,11 @@ $paginationControlMarginTop: 24px;
     height: calc(100vh - $pageHeaderHeight - $pageFooterHeight);
     min-height: calc($minScreenHeight - $pageHeaderHeight - $pageFooterHeight);
     padding: $categoriesContainerPadding;
-    margin: 0 auto;
+    margin: 0 64px;
     will-change: margin-left;
-
-    @include desktop {
-      margin: 0 calc(64px - $categoriesContainerPadding);
-    }
 
     @include wide {
       margin: 0 calc(248px - $categoriesContainerPadding);
-    }
-
-    @media ((min-width: 2420px) and (max-width: 2559px)) {
-      margin: 0 calc(328px - $categoriesContainerPadding);;
     }
 
     @include ultra {
@@ -63,7 +55,7 @@ $paginationControlMarginTop: 24px;
     }
 
     &.opened-tree-view {
-      @include desktop{
+      @include desktop {
         margin-left: 0;
         padding-left: 0;
       }
