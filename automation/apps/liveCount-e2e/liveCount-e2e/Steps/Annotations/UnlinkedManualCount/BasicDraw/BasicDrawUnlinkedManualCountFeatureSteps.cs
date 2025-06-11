@@ -518,6 +518,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.SetPolarDegreeAndTurnOnPolarForCounting(5, "DeselectCheckbox");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoordsPolar);
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
     }

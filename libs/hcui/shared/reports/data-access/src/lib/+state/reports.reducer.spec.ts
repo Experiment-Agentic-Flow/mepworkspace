@@ -8,7 +8,6 @@ describe('ReportsReducer', () => {
   beforeEach(() => {
     initialState = {
       reportConfiguration: null,
-      quotationId: null,
       closeoutFinalPrice: null,
     };
   });
@@ -36,39 +35,6 @@ describe('ReportsReducer', () => {
     });
   });
 
-  describe('createQuotationReport', () => {
-    it('should set reportConfiguration', () => {
-      const state = Object.freeze({ ...initialState, reportConfiguration: null, quotationId: '1212' });
-
-      const action = ReportsActions.createQuotationReport({
-        estimateId: 'estimateId',
-        userEstimateId: 'userEstimateId',
-        estimateName: 'estimateName',
-        projectTotal: 100,
-        currency: '$',
-      });
-      const result = reportsReducer(initialState, action);
-      expect(result).toEqual({
-        ...state,
-        quotationId: null,
-      });
-    });
-  });
-
-  describe('createQuotationReportSuccess', () => {
-    it('should set reportConfiguration', () => {
-      const state = Object.freeze({ ...initialState, reportConfiguration: null, quotationId: null });
-
-      const action = ReportsActions.createQuotationReportSuccess({
-        quotationId: '123',
-      });
-      const result = reportsReducer(initialState, action);
-      expect(result).toEqual({
-        ...state,
-        quotationId: '123',
-      });
-    });
-  });
 
   describe('refreshTokenSuccess', () => {
     it('should set reportConfiguration', () => {
