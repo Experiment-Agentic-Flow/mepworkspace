@@ -1016,7 +1016,8 @@
     "TotalPrice": "22.75",
     "Area": "",
     "Supplier": "",
-    "QuoteRequest": ""
+    "QuoteRequest": "",
+    "Notification": "Net Price set by user"
   },
   // 44 Company labor trade service item with Trimble Labor
   {
