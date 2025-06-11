@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { ProjectDetails, ProjectItemTypes, ProjectService, ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
+import { ProjectDetails, ProjectItemTypes, ProjectService, ProjectDto, ProjectConfigAndProjects } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsTypeDto,
   WbsTypeClients,
@@ -26,7 +26,7 @@ import {
   WbsItemDto,
   WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-
+import { EstimateRow } from './estimate-row';
 import { EstDataCloner } from './estimate-data-cloner';
 import {
   ImportEstimateComponent,
@@ -67,25 +67,6 @@ class DuplicatingEstimate {
   }
 }
 
-export class EstimateRow extends MEPEstimateDto {
-  focused: boolean;
-  loadingProjectName: boolean;
-  constructor() {
-    super();
-    this.focused = false;  
-    this.loadingProjectName = false; 
-  }
-}
-
-// this is what projectService.getConfigAndProjects returns
-class ConfigAndProjects {
-  item1: {
-    isDisabled: boolean;
-  };
-  item2: ProjectDto[];
-}
-
-
 class WbsHierarchiesRequiredOperation {
   commandKey: string;
   estimateId: string; 
@@ -118,6 +99,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   projects: ProjectDto[] = [];
   projectId: string;
   loadingProjectNameProgressText = "";
+  notInvitedToProjectText = "";
 
   estimatesLoaded = false;
   loadingProjects = false;
@@ -172,8 +154,8 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   public projectsRequiredOperation$ = new BehaviorSubject<ProjectsRequiredOperation>(null);
   searchSettings: UserAppSettingsSearch = { matchCase: false, matchWholeWord: false, recentTexts: []};
   focusHelper = new FocusHelper();
-  isProjectsPage = false;
-  isProjectUIUpdated = false;
+  isProjectsPage = false; // does the route contain 'projects/'?
+  isProjectUIUpdated = false; // have the parts or the UI that rely on the projects list been updated yet?
 
   constructor(
     authFacade: MepAuthenticateFacade,
@@ -197,7 +179,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.columnHeadersLogic = new SortingColumnHeadersLogic<EstimateRow>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<EstimateRow>('modifiedDate'), DataType.String, true);
 
-    this.isProjectsPage = router.url.includes('projects');
+    this.isProjectsPage = router.url.includes('projects/');
 
     this.languageChanged();
     this.setupTitleBarItem();
@@ -212,6 +194,11 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
+  // Improve readability
+  get viewingProjectSpecificEstimates(): boolean {
+    return !!this.projectId;
+  }
+
   performWbsHierarchiesRequiredOperation(operation: WbsHierarchiesRequiredOperation, wbsHierarchies: WbsHierarchy[]) {
     if (operation.commandKey === MoreKeys.Delete) {
       this.deleteEstimateOperation(operation.estimateId, wbsHierarchies);
@@ -222,7 +209,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  performProjectsRequiredOperation(operation: ProjectsRequiredOperation, configAndProjects: ConfigAndProjects) {
+  performProjectsRequiredOperation(operation: ProjectsRequiredOperation, configAndProjects: ProjectConfigAndProjects) {
     this.projects = configAndProjects?.item2 ?? [];
     const isDisabled = configAndProjects?.item1?.isDisabled ?? false;
     
@@ -237,7 +224,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // Once we know that we have loaded the projects, we can make some adjustments to the UI
   updateProjectUIOperation(projectsDisabled: boolean) {
-    if (this.projectId) {
+    if (this.viewingProjectSpecificEstimates) {
       if ( ! projectsDisabled) {
         this.projectService.getDetails(this.projectId).subscribe({ 
           next: (projectDetails) => {
@@ -269,8 +256,13 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     // mark all estimates as having loaded their project name, if any
     this.estimates.forEach((est) => {
-      if (est.projectId) {           
-        est.loadingProjectName = false;
+      if (est.projectId) {
+        if (est.loadingProjectName) {
+          est.loadingProjectName = false;
+          if ( ! est.projectName) {
+            est.notInvitedToProject = true;
+          }
+        }
       }
     });          
 
@@ -461,6 +453,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   languageChanged() {
     this.loadingProjectNameProgressText = this.translation.translate("projects.project.loadingProjectName");
+    this.notInvitedToProjectText = this.translation.translate("projects.project.notInvitedToProject");
     this.copyOfTemplate = this.translation.translate("copyOf");
     this.copyCountOfTemplate = this.translation.translate("copyCountOf");
 
@@ -495,9 +488,15 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.setupTitleBarItem()      
   }
 
+  getEstimateDisplayProjectName(estimateRow: EstimateRow) {
+    if (estimateRow.loadingProjectName)
+      return this.loadingProjectNameProgressText;
+
+    return estimateRow.notInvitedToProject ? this.notInvitedToProjectText : estimateRow.projectName;
+  }
+
   canMoveEstimate(estimateRow: EstimateRow): boolean {
-    // are we on a Project's Estimates list page?
-    if (this.projectId) {
+    if (this.viewingProjectSpecificEstimates) {
       // Can only move from one project to another.  
       // Someday we should allow moving out of a project but not into another project, then this test will need to change
       return this.projects.length > 1;
@@ -574,10 +573,13 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       // Then original array
       let index = this.estimates.findIndex((e) => e.id === dto.id);
       this.estimates[index] = dto;
+      this.estimates = [...this.estimates];
 
       index = this.displayedEstimates.findIndex((e) => e.id === dto.id);
-      if (index >= 0)
+      if (index >= 0) {
         this.displayedEstimates[index] = dto;
+        this.displayedEstimates = [...this.displayedEstimates];
+      }
     }
   }
 
@@ -889,7 +891,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   closeImportModal(save: boolean) {
     if (save) {
-      if (this.projectId && this.importData.sourceEstimate) {
+      if (this.viewingProjectSpecificEstimates && this.importData.sourceEstimate) {
         this.duplicatingEstimate = new DuplicatingEstimate(this.importData.sourceEstimate, this.importData.name);
         this.duplicateEstimate(this.projectId);
       } else {
@@ -898,7 +900,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.estimatesFacade.updateEstimate(this.moveEstimate);
       }
     } else {
-      if (!this.projectId) {
+      if (!this.viewingProjectSpecificEstimates) {
         this.moveEstimate = undefined;
       }
       

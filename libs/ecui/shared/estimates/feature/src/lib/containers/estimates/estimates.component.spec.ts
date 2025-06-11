@@ -12,7 +12,8 @@ import {
   MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateRow, EstimatesComponent } from './estimates.component';
+import { EstimateRow } from './estimate-row';
+import { EstimatesComponent } from './estimates.component';
 import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MEPEstimateDto, EstimatesFacade} from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Router, ActivatedRoute } from '@angular/router';

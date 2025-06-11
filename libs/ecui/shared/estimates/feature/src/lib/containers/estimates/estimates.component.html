@@ -24,13 +24,19 @@
             ></searchbar>
           </div>
  
-          <primary-button class="col-auto" id='add-estimate' *ngIf="!projectId"
-            height="40px" text="{{'estimates.createButton' | transloco}}" (onButton)="navigateToCreate()">
-          </primary-button>
-          <bs-dropdown id='add-estimate1' *ngIf="projectId" [items]="addMenuItems"
-            height="40px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" menuWidth="100%"
-            text="{{'estimates.addEstimate.text' | transloco}}" toolTipTextForButton="{{'estimates.addEstimate.text' | transloco}}">
-          </bs-dropdown>
+          @if (!viewingProjectSpecificEstimates) 
+          {
+            <primary-button class="col-auto" id='add-estimate'
+              height="40px" text="{{'estimates.createButton' | transloco}}" (onButton)="navigateToCreate()">
+            </primary-button>
+          }
+          @else 
+          {
+            <bs-dropdown id='add-estimate1' [items]="addMenuItems"
+              height="40px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" menuWidth="100%"
+              text="{{'estimates.addEstimate.text' | transloco}}" toolTipTextForButton="{{'estimates.addEstimate.text' | transloco}}">
+            </bs-dropdown>
+          }
         </div>
       </div>
     </div>
@@ -80,7 +86,7 @@
             [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
         </div>
       
-        @if (!projectId)
+        @if (!viewingProjectSpecificEstimates)
         {
           <div id="header4" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
             <sorting-column-header
@@ -120,10 +126,17 @@
               <div id="last-modified-estimate" class="col-2 est-cell useEllipses" (click)="navigateToEstimate(est.id)">
                 {{ est.modifiedDate | formatDate}}
               </div>
-              @if (!projectId)
+
+              @if (!viewingProjectSpecificEstimates)
               {
                 <div [ngClass]="[est.loadingProjectName ? 'project-name-loading' : '', 'col-3', 'est-cell', 'useEllipses']" (click)="navigateToEstimate(est.id)">
-                  {{est.loadingProjectName ? loadingProjectNameProgressText : est.projectName}}
+                  <div class="row centerVertical">
+                    @if (est.notInvitedToProject)
+                    {
+                      <img class="col-auto ml-1 mr-1" src="/assets/estimation/images/not-invited-project.svg">
+                    }
+                    <div class="col" [title]="getEstimateDisplayProjectName(est)">{{getEstimateDisplayProjectName(est)}}</div>
+                  </div>
                 </div>
               }
             </div>
