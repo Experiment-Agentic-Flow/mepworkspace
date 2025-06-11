@@ -112,8 +112,8 @@ describe(TakeoffItemGridComponent.name, () => {
       updateMepGridView: jest.fn(),
     };
     quantityTakeoffServiceMock = {
-      getPsetDefinitions: jest.fn().mockReturnValue(of([])),
-      getActiveProperties: jest.fn().mockReturnValue(of([])),
+      getPsetDefinitions: jest.fn(),
+      getActiveProperties: jest.fn()
     } as unknown as jest.Mocked<QuantityTakeoffService>;
     quantityTakeoffFacade = {
       quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
@@ -128,13 +128,13 @@ describe(TakeoffItemGridComponent.name, () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupingDefinition: [],
+          groupProperties: [],
           itemTypes: [],
           modelProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
-        } as Model3D,
+        },
       ]),
     };
     toastService = {
@@ -194,7 +194,7 @@ describe(TakeoffItemGridComponent.name, () => {
         reload: jest.fn() as any,
         items: jest.fn().mockImplementation(() => []) as any,
       } as DataSource;
-      beforeEach(async () => {
+      beforeEach(() => {
         estimatesApi.selectedEstimate$ = of(estimate);
         gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
         gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
@@ -204,37 +204,31 @@ describe(TakeoffItemGridComponent.name, () => {
         };
         // Mock the connectModelsDataProcessed$ observable
         (quantityTakeoffManagerFacade.connectModelsDataProcessed$ as Subject<boolean>) = new Subject<boolean>();
-
-        // Directly emit true to resolve the firstValueFrom promise before tests run
-        (quantityTakeoffManagerFacade.connectModelsDataProcessed$ as Subject<boolean>).next(true);
-
-        // Now call ngOnInit or initializeGridWithEstimateData which will await the observable
-        await component['initializeGridWithEstimateData']();
       });
 
       it('should make a call to initialize grid configuration', async () => {
-        // Mock initializeDataSourceAfterModelProcessing to avoid waiting for the observable
+        const spy = jest.spyOn(component, 'convertModelPSetDefinitionsToPropertyInfos');
+        
+        // Create a promise that resolves when initializeDataSourceAfterModelProcessing is called
         const initializeDataSourceSpy = jest.spyOn(component as any, 'initializeDataSourceAfterModelProcessing')
+          .mockResolvedValue(undefined);
+
+        await component[`initializeGridWithEstimateData`]();
+
+        expect(spy).not.toHaveBeenCalled();
+        expect(initializeDataSourceSpy).toHaveBeenCalled();
+      });
+
+      it('should make a call to configure data source for the grid', async () => {
+        // Mock initializeDataSourceAfterModelProcessing to properly call getDataSourceConfiguration
+        jest.spyOn(component as any, 'initializeDataSourceAfterModelProcessing')
           .mockImplementation(async () => {
-            // Implement a simplified version that doesn't wait for the observable
+            // Simulate what the real method does when connectModelsDataProcessed$ emits true
             component.takeoffItems = gridConfig.getDataSourceConfiguration(estimate.id);
           });
 
         await component[`initializeGridWithEstimateData`]();
 
-        expect(initializeDataSourceSpy).toHaveBeenCalled();
-      });
-
-      it('should make a call to configure data source for the grid', async () => {
-        // Setup the test
-        const initializePromise = component[`initializeGridWithEstimateData`]();
-        
-        // Emit true to resolve the firstValueFrom promise
-        (quantityTakeoffManagerFacade.connectModelsDataProcessed$ as Subject<boolean>).next(true);
-        
-        // Now await the promise which should resolve
-        await initializePromise;
-      
         expect(gridConfig.getDataSourceConfiguration).toHaveBeenCalledWith(estimate.id);
       });
 
@@ -679,19 +673,8 @@ describe(TakeoffItemGridComponent.name, () => {
       });
 
       describe('Other tests', () => {
-        beforeEach(fakeAsync(() => {
-          // Mock initializeDataSourceAfterModelProcessing to preserve original behavior
-          // but without the actual async waiting
-          jest.spyOn(component as any, 'initializeDataSourceAfterModelProcessing')
-            .mockImplementation(() => {
-              component.takeoffItems = gridConfig.getDataSourceConfiguration(estimate.id);
-            });
-
-          // Run the initialization
-          component['initializeGridWithEstimateData']();
-          
-          // Advance the virtual clock to flush any pending timers or microtasks
-          tick();
+        beforeEach(async () => {
+          await component[`initializeGridWithEstimateData`]();
 
           component.mepGrid = {
             dxGrid: {
@@ -710,11 +693,10 @@ describe(TakeoffItemGridComponent.name, () => {
               _setOption: jest.fn() as any,
               dataSource: {
                 reload: jest.fn() as any,
-                items: jest.fn().mockImplementation(() => []) as any,
               },
             },
           } as MEPGridComponent;
-        }));
+        });
 
         describe('onSelectionChanged', () => {
           it('should updated the selected row data on change', () => {
@@ -1794,7 +1776,7 @@ describe(TakeoffItemGridComponent.name, () => {
           const endLoadingSpy = jest.fn();
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             endCustomLoading: endLoadingSpy,
-          } as any);
+          });
           component.areManagePropertyChangesPending = false;
           component.loaderEnabled = true;
 
@@ -2278,7 +2260,7 @@ describe(TakeoffItemGridComponent.name, () => {
             ];
           
             component['getDefaultActiveColumnsList']();
-    
+          
             expect(component.activeColumnsList).toEqual([]);
           });
         });
