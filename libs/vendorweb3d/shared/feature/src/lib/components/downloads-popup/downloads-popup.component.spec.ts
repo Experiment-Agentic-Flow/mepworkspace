@@ -36,7 +36,6 @@ import {
 import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 describe('DownloadsPopupComponent', () => {
   let component: DownloadsPopupComponent;
@@ -52,7 +51,6 @@ describe('DownloadsPopupComponent', () => {
   let toastControlService: ToastControlService;
   let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
   let storeStub: Partial<jest.Mocked<Store>>;
-  let isBasicActive$: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
@@ -63,7 +61,6 @@ describe('DownloadsPopupComponent', () => {
       isVisible: false,
       screenType: '',
     });
-    isBasicActive$ = new BehaviorSubject<boolean>(false);
 
     const popupControlServiceMock = {
       hideRoutePopup: new BehaviorSubject<boolean>(false),
@@ -88,10 +85,6 @@ describe('DownloadsPopupComponent', () => {
       getSuccessToastConfig: jest.fn().mockReturnValue({}),
       getFailedToastConfig: jest.fn().mockReturnValue({}),
       getBrowserNotSupportToastConfig: jest.fn().mockReturnValue({}),
-    };
-
-    const mockSearchFacade = {
-      getIsBasicTreeViewStucture$: isBasicActive$.asObservable(),
     };
 
     const downloadFilesFacadeStub = {
@@ -130,7 +123,6 @@ describe('DownloadsPopupComponent', () => {
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
-        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         { provide: Store, useFactory: () => storeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         DownloadService,
@@ -158,20 +150,6 @@ describe('DownloadsPopupComponent', () => {
     component.downloadListFiles = [];
 
     expect(component.showActions).toBe(false);
-  });
-
-  describe('handle isBasicActive change', () => {
-    it('should update isBasicActive when observable emits true', () => {
-      isBasicActive$.next(true);
-      fixture.detectChanges();
-      expect(component.isBasicActive).toBe(true);
-    });
-
-    it('should update isBasicActive when observable emits false', () => {
-      isBasicActive$.next(false);
-      fixture.detectChanges();
-      expect(component.isBasicActive).toBe(false);
-    });
   });
 
   it('should clear the downloads list via facade', () => {

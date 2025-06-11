@@ -26,7 +26,6 @@ import { MockService } from 'ng-mocks';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 describe('ProductPopupComponent', () => {
   let component: ProductPopupComponent;
@@ -40,14 +39,12 @@ describe('ProductPopupComponent', () => {
   let guestTermsService: GuestTermsService;
   let licenseFacade: LicenseFacade;
   let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
-  let isBasicActive$: BehaviorSubject<boolean>;
 
   beforeEach(() => {
     altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
       isVisible: false,
       screenType: '',
     });
-    isBasicActive$ = new BehaviorSubject<boolean>(false);
 
     const mockPopupService = {
       data: new Subject<ProductDetails>(),
@@ -83,10 +80,6 @@ describe('ProductPopupComponent', () => {
       getBrowserNotSupportToastConfig: jest.fn().mockReturnValue({}),
     };
 
-    const mockSearchFacade = {
-      getIsBasicTreeViewStucture$: isBasicActive$.asObservable(),
-    };
-
     const guestTermsFacadeStub = {
       acceptedGuestTerms$: of(false),
     };
@@ -109,7 +102,6 @@ describe('ProductPopupComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
         { provide: ToastControlService, useValue: mockToastControlService },
-        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
@@ -140,20 +132,6 @@ describe('ProductPopupComponent', () => {
   describe('Initialization', () => {
     it('should create the component', () => {
       expect(component).toBeTruthy();
-    });
-
-    describe('handle isBasicActive change', () => {
-      it('should update isBasicActive when observable emits true', () => {
-        isBasicActive$.next(true);
-        fixture.detectChanges();
-        expect(component.isBasicActive).toBe(true);
-      });
-
-      it('should update isBasicActive when observable emits false', () => {
-        isBasicActive$.next(false);
-        fixture.detectChanges();
-        expect(component.isBasicActive).toBe(false);
-      });
     });
     
     it('should check user authentication on initialization', () => {

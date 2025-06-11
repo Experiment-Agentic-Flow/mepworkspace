@@ -3,8 +3,6 @@ import { RouteFolderPopupTitleComponent } from './route-folder-popup-title.compo
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { DxButtonModule } from 'devextreme-angular';
 import { DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
-import { of } from 'rxjs';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 describe('RouteFolderPopupTitleComponent', () => {
   let component: RouteFolderPopupTitleComponent;
@@ -15,16 +13,12 @@ describe('RouteFolderPopupTitleComponent', () => {
     const downloadFilesServiceMock = {
       downloadFilesInit: { next: jest.fn() },
     };
-    const mockSearchFacade = {
-      getIsBasicTreeViewStucture$: of(true),
-    };
 
     TestBed.configureTestingModule({
       declarations: [RouteFolderPopupTitleComponent],
       imports: [DxButtonModule],
       providers: [
-        { provide: DownloadFilesService, useValue: downloadFilesServiceMock },
-        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
+        { provide: DownloadFilesService, useValue: downloadFilesServiceMock }
     ],
     }).compileComponents();
 
@@ -40,6 +34,7 @@ describe('RouteFolderPopupTitleComponent', () => {
 
   describe('RouteFolderPopupTitleComponent', () => {
     describe('with isBasicActive=false', () => {
+      localStorage.setItem('isBasicTreeViewActive', 'false');
       let fixture: ComponentFixture<RouteFolderPopupTitleComponent>;
       let component: RouteFolderPopupTitleComponent;
 
@@ -49,7 +44,6 @@ describe('RouteFolderPopupTitleComponent', () => {
           imports: [DxButtonModule],
           providers: [
             { provide: DownloadFilesService, useValue: { downloadFilesInit: { next: jest.fn() } } },
-            { provide: Vendorweb3dSearchFacade, useValue: { getIsBasicTreeViewStucture$: of(false) } },
           ],
         }).compileComponents();
 

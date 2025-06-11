@@ -79,6 +79,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   ngOnInit(): void {
+    this.isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
     this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
       filter(
@@ -87,10 +88,6 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       ),
       map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
-
-    this.searchFacade.getIsBasicTreeViewStucture$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(isBasicActive => this.isBasicActive = isBasicActive);
 
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();

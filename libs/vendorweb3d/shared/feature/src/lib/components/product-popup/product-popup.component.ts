@@ -24,7 +24,6 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-product-popup',
@@ -70,15 +69,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
     private licenseFacade: LicenseFacade,
-    private searchFacade: Vendorweb3dSearchFacade,
     private challengeService: ChallengeService,
     private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnInit(): void {
-    this.searchFacade.getIsBasicTreeViewStucture$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(isBasicActive => this.isBasicActive = isBasicActive);
+    this.isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
 
     this.checkUserAccess();
     this.initializeProductDetails();

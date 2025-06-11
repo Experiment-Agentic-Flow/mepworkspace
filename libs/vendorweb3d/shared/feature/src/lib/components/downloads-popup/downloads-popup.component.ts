@@ -25,7 +25,6 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-downloads-popup',
@@ -94,11 +93,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     private toastControlService: ToastControlService,
     private store: Store,
     private challengeService: ChallengeService,
-    private altchaVerificationService: AltchaVerificationService,
-    private searchFacade: Vendorweb3dSearchFacade
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnInit(): void {
+    this.isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
     this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
@@ -108,10 +107,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       ),
       map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
-
-    this.searchFacade.getIsBasicTreeViewStucture$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(isBasicActive => this.isBasicActive = isBasicActive);
 
     this.initializeDownloadCSV();
     this.loadDownloadHistory();

@@ -6,6 +6,13 @@ describe('ToggleButtonComponent', () => {
   let fixture: ComponentFixture<ToggleButtonComponent>;
 
   beforeEach(async () => {
+    component = new ToggleButtonComponent();
+    component.buttons = [
+      { label: 'currentLabel', isSelected: true },
+      { label: 'newLabel', isSelected: false },
+    ];
+    component.selectedChange = { emit: jest.fn() } as any;
+
     await TestBed.configureTestingModule({
       declarations: [ToggleButtonComponent],
     }).compileComponents();
@@ -19,9 +26,8 @@ describe('ToggleButtonComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('selectedChange', () => {
+  describe('onSelectedChange', () => {
     it('should emit selectedChange with the new value when labels are different', () => {
-      component.selected = { label: 'currentLabel', isSelected: true };
       const newValue = { label: 'newLabel', isSelected: false };
       const spy = jest.spyOn(component.selectedChange, 'emit');
 
@@ -31,15 +37,28 @@ describe('ToggleButtonComponent', () => {
       expect(spy).toHaveBeenCalledWith(newValue);
     });
 
-    it('should not emit selectedChange when labels are the same', () => {
-      component.selected = { label: 'currentLabel', isSelected: true };
-      const sameValue = { label: 'currentLabel', isSelected: false };
+    it('should emit selectedChange when labels are the same', () => {
+      const sameValue = { label: 'currentLabel', isSelected: true };
       const spy = jest.spyOn(component.selectedChange, 'emit');
 
       component.onSelectedChange(sameValue);
 
-      expect(sameValue.isSelected).toBe(false);
-      expect(spy).not.toHaveBeenCalled();
+      expect(sameValue.isSelected).toBe(true);
+      expect(spy).toHaveBeenCalledWith(sameValue);
+    });
+
+    it('should emit selectedChange if no button is currently selected', () => {
+      component.buttons = [
+        { label: 'currentLabel', isSelected: false },
+        { label: 'newLabel', isSelected: false },
+      ];
+      const newValue = { label: 'newLabel', isSelected: false };
+      const spy = jest.spyOn(component.selectedChange, 'emit');
+
+      component.onSelectedChange(newValue);
+
+      expect(newValue.isSelected).toBe(true);
+      expect(spy).toHaveBeenCalledWith(newValue);
     });
   });
 });
