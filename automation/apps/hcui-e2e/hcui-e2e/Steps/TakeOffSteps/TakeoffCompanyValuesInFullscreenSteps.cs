@@ -117,7 +117,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _summaryPage.WaitForSummaryGridToBeVisible();
       _summaryPage.WaitForSummaryToolBarToBeVisible();
       _summaryHelper.UpdateLabor(_laborSummaryValueForTradeServiceItem.Labor, 1, false);
-      _summaryPage.IsNetPriceSupplierPriced(_laborSummaryValueForTradeServiceItem.Notification);
+      _summaryPage.IsNotificationDisplayed(_laborSummaryValueForTradeServiceItem.Notification);
     }
 
     [Given(@"the estimator edits net price in Summary")]
@@ -127,7 +127,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _summaryPage.WaitForSummaryGridToBeVisible();
       _summaryPage.WaitForSummaryToolBarToBeVisible();
       _summaryHelper.UpdateNetPrice(_netPriceCompanyValueForTradeServiceItem.NetPrice, 1, false);
-      _summaryPage.IsNetPriceSupplierPriced(_netPriceCompanyValueForTradeServiceItem.Notification);
+      _summaryPage.IsNotificationDisplayed(_netPriceCompanyValueForTradeServiceItem.Notification);
     }
 
     [When(@"the estimator searches for Trade Service item with company net price")]
