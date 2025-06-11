@@ -49,7 +49,7 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -763,11 +763,11 @@ describe('EstimateComponent', () => {
   xit('should show deleted modal', () => {
     const id = 'deleted-modal';
     const helper = new TestHelper(fixture.debugElement);
-    helper.cantHaveIds([id]);
+    expect(helper.cantHaveIds([id])).toEqual([]);
 
     component.deleted = true;
     fixture.detectChanges();
-    helper.mustHaveIds([id]);
+    expect(helper.mustHaveIds([id])).toEqual([]);
   });
 
   function setupServices(eid: string) {

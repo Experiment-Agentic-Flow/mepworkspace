@@ -7,7 +7,6 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
@@ -86,7 +85,6 @@ describe('EstimateTakeoffEffects', () => {
       getTypicalRowDetails(){}
     }
 
-    const stateServiceStub = MockService(StateService, {});
     const toastServiceStub: ToastService = <any>{
       success(): any {},
       error(message: string) {},
@@ -120,7 +118,6 @@ describe('EstimateTakeoffEffects', () => {
         { provide: TypicalsApi, useFactory: () => typicalApiStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
-        { provide: StateService, useValue: stateServiceStub },
         { provide: AssembliesTakeoffApi, useValue: assembliesTakeoffApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
         { provide: Router, useFactory: () => router },
@@ -410,7 +407,6 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       const toastServiceStub = TestBed.inject(ToastService);
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -434,7 +430,6 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');
@@ -459,7 +454,6 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('updateLineItemQuantities$', () => {
     it('should call updateLineItemQuantities() method and dispatch updateLineItemQuantitiesSuccess() action when service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = jest.spyOn(estimateItemService, 'updateLineItemQuantities').mockReturnValue(of(true));
 
@@ -477,7 +471,6 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateLineItemQuantities()', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');
@@ -504,7 +497,6 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('deleteLineItemsByAnnotations$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsSuccess when the service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
@@ -542,7 +534,6 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');

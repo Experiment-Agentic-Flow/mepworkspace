@@ -96,9 +96,8 @@ describe('ContentListContainerComponent', () => {
       expect(scopeService.setScope).toHaveBeenCalledWith('consumer-scope');
     });
 
-    it('should show ordered content if reordering is enabled', () => {
+    it('should show ordered content', () => {
       setupFixture();
-      component.options.listItemOptions.isReorderingEnabled = signal(true);
       const contextFacade = TestBed.inject(ContextFacade);
       jest.spyOn(contextFacade, 'showOrderedContent');
 
@@ -242,7 +241,6 @@ describe('ContentListContainerComponent', () => {
       component.options.listItemOptions = {
         searchConfigs: searchConfigs,
         columnOptions: columnOptions,
-        isReorderingEnabled: signal(false),
         isCreateItemEnabled: signal(false),
         isAddItemEnabled: signal(false),
       } as ListItemOptions;

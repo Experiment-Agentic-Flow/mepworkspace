@@ -64,13 +64,13 @@ import {
   ImportOptions,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ElementRef } from '@angular/core';
@@ -495,14 +495,14 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
     // Must have buttons
-    helper.mustHaveIds([
+    expect(helper.mustHaveIds([
       'add-item',
       'import',
       'panelWbsTypes',
-    ]);
+    ])).toEqual([]);
 
     // Can't have cost center panel for library w/o pricing
-    helper.cantHaveIds([ccpId]);
+    expect(helper.cantHaveIds([ccpId])).toEqual([]);
   });
 
   it('should have panel with cost centers', () => {
@@ -513,7 +513,7 @@ describe(CostLibraryComponent.name, () => {
     ccpId = 'panelCostCenters';
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([ccpId, `${ccpId}Error`]);
+    expect(helper.mustHaveIds([ccpId, `${ccpId}Error`])).toEqual([]);
 
     // TODO: FIX! onAddingCostCenter seems to have changed.
     // component.onAddingCostCenter();

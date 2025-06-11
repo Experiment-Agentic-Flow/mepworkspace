@@ -760,5 +760,25 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Given("the estimator takeoff mulitiple estimate items and create typical in graphical takeoff in split window")]
+    public void GivenTheEstimatorTakeoffMulitipleEstimateItemsAndCreateTypicalInGraphicalTakeoffInSplitWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      List<int> index1 = new List<int> { 0, 1, 2 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
+    }
+
+    [Then("edited typical details should be displayed in audit trail for count items grid after editing typical in split window")]
+    public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailForCountItemsGridAfterEditingTypicalInSplitWindow()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[41], 0, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }
