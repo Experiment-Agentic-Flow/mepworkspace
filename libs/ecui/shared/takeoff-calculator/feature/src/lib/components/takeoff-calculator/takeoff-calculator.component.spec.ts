@@ -186,11 +186,12 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should emit onAddResult and onSubtractResult', () => {
-    component.calculationResultLogic.value = '12';
+    component.calculationResultLogic.setValueDirect(12);
     const onAddSpy = spyOn(component.addToQuantity, 'emit');
     component.onAddClicked();
     expect(onAddSpy).toHaveBeenCalled();
 
+    component.calculationResultLogic.setValueDirect(12);
     const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
     component.onSubtractClicked();
     expect(onSubSpy).toHaveBeenCalled();
@@ -199,6 +200,19 @@ describe('TakeoffCalculatorComponent', () => {
     component.onUpdateClicked();
     expect(onUpdateSpy).toHaveBeenCalled();
   });
+
+  it('should not emit onAddResult and onSubtractResult if the result is 0' , () => {
+    component.calculationResultLogic.setValueDirect(0);
+    const onAddSpy = spyOn(component.addToQuantity, 'emit');
+    component.onAddClicked();
+    expect(onAddSpy).not.toHaveBeenCalled();
+
+    component.calculationResultLogic.setValueDirect(0);
+    const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
+    component.onSubtractClicked();
+    expect(onSubSpy).not.toHaveBeenCalled();
+  });
+
 
   it('should emit value on changed quantity result', () => {
     component.setResultValue(new FormulaResult('', '', NaN, 'ft'));
@@ -1063,7 +1077,7 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should onRemovePassClicked', () => {
-    const spy = spyOn(component, 'showSuccessSnackBar');
+    const spy = spyOn(component, 'showSnackBar');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
     component.onRemovePassClicked();
     expect(spy).toHaveBeenCalled();
@@ -1075,7 +1089,7 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should onReplacePassClicked', () => {
-    const spy = spyOn(component, 'showSuccessSnackBar');
+    const spy = spyOn(component, 'showSnackBar');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
     component.onReplacePassClicked();
     expect(spy).toHaveBeenCalled();
