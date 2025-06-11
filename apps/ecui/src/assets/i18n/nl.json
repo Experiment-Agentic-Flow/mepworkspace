@@ -1654,7 +1654,8 @@
       "modifiedDate": "nl - Modified Date",
       "breadcrumbTitle": "nl - Projects",
       "breadcrumbTableName": "nl - Project Inventory",
-      "loadingProjectName": "nl - Loading Project Name...",      
+      "loadingProjectName": "nl - Loading Project Name...", 
+      "notInvitedToProject": "nl - Not invited to Project",           
       "unableToGetProject": "nl - Unable to get project"
     },
     "searchPerson": {
