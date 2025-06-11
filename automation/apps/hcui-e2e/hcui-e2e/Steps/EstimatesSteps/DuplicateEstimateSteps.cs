@@ -58,28 +58,6 @@ public class DuplicateEstimateSteps
         _waitHelper = waitHelper;
   }
 
-  //[Given(@"the estimator adds rental equipment")]
-  //public void GivenTheEstimatorAddsRentalEquipment()
-  //{
-  //  _commonHelper.CommonStepsToNavigateToCloseout();
-  //  _navigationMenuPage.ClickRentalEquipmentLink();
-  //  _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
-  //  _rentalEquipmentPage.ClickAddRentalEquipmentButton();
-  //  _rentalEquipmentHelper.AddANewRentalEquipment(closeoutRentalEquipmentList[0]);
-  //  _waitHelper.PowerNap("large");
-  //}
-
-  //[Given(@"the estimator adds general expenses")]
-  //public void GivenTheEstimatorAddsGeneralExpenses()
-  //{
-  //  _commonHelper.CommonStepsToNavigateToCloseout();
-  //  _navigationMenuPage.ClickGeneralExpensesLink();
-  //  _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
-  //  _generalExpensesPage.ClickAddGeneralExpensesButton();
-  //  _generalExpensesHelper.AddANewGeneralExpenses(closeoutGeneralExpensesList[0]);
-  //  _waitHelper.PowerNap("large");
-  //}
-
   [Given(@"the estimator adds subcontractor group")]
   public void GivenTheEstimatorAddsSubcontractorGroup()
   {
