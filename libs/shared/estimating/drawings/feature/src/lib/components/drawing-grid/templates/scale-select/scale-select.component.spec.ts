@@ -11,7 +11,6 @@ import { StateService } from '../../../../application-services/state.service';
 import { ScalesService } from '../../../../services/scales.service';
 import { ScaleSelectComponent } from './scale-select.component';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { Subject } from 'rxjs';
 
 describe('ScaleSelectComponent', () => {
   let component: ScaleSelectComponent;
@@ -21,11 +20,8 @@ describe('ScaleSelectComponent', () => {
   let scalesService: ScalesService;
   let annotationsApi: AnnotationsApi;
   let stateService: StateService;
-  let scaleChangeFailedSubject: Subject<void>;
 
   beforeEach(async () => {
-    scaleChangeFailedSubject = new Subject<void>();
-
     drawingsFacade = MockService(DrawingsFacade, {
       allActiveDrawings: signal([])
     });
