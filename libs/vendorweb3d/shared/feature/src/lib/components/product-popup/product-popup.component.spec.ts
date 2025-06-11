@@ -289,6 +289,15 @@ describe('ProductPopupComponent', () => {
 
       expect(spy).toHaveBeenCalled();
     });
+
+    it('should set selectedFileType to undefined if event is falsy', () => {
+      const acceptedGuestTerms$ = new Subject<boolean>();
+      guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+
+      component.initiateFileDownload(undefined);
+
+      expect(component.selectedFileType).toBeUndefined();
+    });
   });
 
   describe('Download Notifications', () => {
