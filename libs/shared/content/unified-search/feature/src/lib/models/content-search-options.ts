@@ -16,11 +16,6 @@ export class ContentSearchOptions {
 
   breadcrumbsEnabled = true;
 
-  // rememberLastUsedProvider = false;
-
-  // /** Must provide a unique key to store last used provider in local storage if rememberLastUsedProvider == true **/
-  // lastUsedProviderLocalStorageKey = '';
-
   /** Set the selected search provider **/
   selectedProviderKey = '';
 
