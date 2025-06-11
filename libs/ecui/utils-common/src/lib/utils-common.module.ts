@@ -8,7 +8,6 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchPipe } from './components/pipes/search.pipe';
 import { FormatDatePipe } from './components/pipes/format-date.pipe';
-import { ErrorMessagesComponent } from './components/errormessages/error-messages.component';
 import { TwineCommonDirectivesModule } from './components/directives/twine-common-directives.module';
 import { NonDeletedPipe } from './components/pipes/pipe';
 import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
@@ -20,11 +19,10 @@ import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
     TranslocoModule,
     TranslocoLocaleModule
   ],
-  declarations: [BusyDirective, ErrorMessagesComponent, SearchPipe, FormatDatePipe, NonDeletedPipe, SafeHtmlPipe],
+  declarations: [BusyDirective, SearchPipe, FormatDatePipe, NonDeletedPipe, SafeHtmlPipe],
   exports: [
     BusyDirective,
     TwineCommonDirectivesModule,
-    ErrorMessagesComponent,
     FormatDatePipe,
     SearchPipe,
     NonDeletedPipe,

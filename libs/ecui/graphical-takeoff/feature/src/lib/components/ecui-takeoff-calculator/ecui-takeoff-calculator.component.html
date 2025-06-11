@@ -1,10 +1,10 @@
-<div class="ecuiAnnotationPropertiesContainer" *transloco="let tl; read:'canvasSidePanel'">
+<div class="ecuiAnnotationPropertiesContainer">
   <div>
     <div id="item-calculator-header">
-      <h3 id="item-calculator-title">{{ itemCalculatorHeaderPrefix + tl('itemCalculator') }}</h3>
+      <h3 id="item-calculator-title">{{itemCalculatorHeader}}</h3>
     </div>
     <div *ngIf="!selectedEstimateItem" class="mt-2" style="margin-bottom: 6px; padding-left: 15px">
-      <span class="use-this-feature-to">{{tl('noItemSelectedMessage')}}</span>
+      <span class="use-this-feature-to">{{noItemSelectedMessage}}</span>
     </div>
     <div *ngIf="selectedEstimateItem">
       <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="true"
@@ -29,9 +29,8 @@
       <div *ngIf="showItemPicker" class="col-10" style="margin-bottom: 6px; padding-left: 15px">
         <secondary-button
         id="add-item-button"
-        text="{{tl('addItemOrAssemblyButton')}}"
-        title="{{tl('addItemOrAssemblyButton')}}"              
-        [rightIcon]="false"
+        [text]="addItemOrAssemblyButtonLabel"
+        [title]="addItemOrAssemblyButtonLabel"
         height="2.5em"
         [isButtonMedium]="true"
         [darkGreyBgColor]="true"                

@@ -5,7 +5,6 @@ import { TextInputComponent } from './textinput.component';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { TextInputErrorComponent } from './text-input-error/textinput-error.component';
 import { TextInputLogic, TextInputValidator, TextInputLogicMode, TextInputErrorCodes } from './logic/text-input-logic';
 import { BaseInputLogic } from './logic/base-input-logic';
@@ -19,7 +18,7 @@ describe(TextInputComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent],
       imports: [FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -498,33 +497,7 @@ describe(TextInputComponent.name, () => {
 
     number.value = 'test';
     number.validateBlur();
-    textInputError.errorMessagesComponent = new ErrorMessagesComponent(null);
-    jest.spyOn(translation, 'translate').mockReturnValue('test');
-
-    expect(textInputError.translationErrorMessage).toEqual('test');
-    expect(textInputError.errorMessage).toEqual('');
-    textInputError.code = 'code';
-
-    expect(textInputError.translationErrorMessage).toEqual('test');
-    expect(textInputError.errorMessage).toEqual('???');
-
-    textInputError.textInput = number;
-
-    expect(textInputError.translationErrorMessage).toEqual('test');
-    expect(textInputError.errorMessage).toEqual('???');
-
-    textInputError.textInput.errorCode = '';
-    textInputError.errorMessageGetter = undefined;
-
-    expect(textInputError.translationErrorMessage).toEqual('test');
-    expect(textInputError.errorMessage).toEqual('');
-
-    textInputError.textInput.errorCode = 'code';
-    textInputError.textInput.errorArgs = ['code'];
-
-    expect(textInputError.translationErrorMessage).toEqual('test');
-    expect(textInputError.errorMessage).toEqual('code code');
-
+ 
     expect(textInputError.getErrorTooltipWidth()).toEqual(95);
 
     textInputError.bubbleErrorTooltipElement = { nativeElement: document.createElement('div') } as ElementRef;
