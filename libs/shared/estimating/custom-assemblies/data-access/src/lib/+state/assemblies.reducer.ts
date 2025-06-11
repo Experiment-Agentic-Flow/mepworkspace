@@ -9,6 +9,8 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -26,6 +28,9 @@ export interface AssembliesState {
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
   showOrderedContent: boolean;
+  updatedAssemblyName?: string; // optional description for the assembly
+  updatedAssemblyCategory?: string; // category of the assembly, used for filtering
+  updatedAssemblyType?: AssemblyType; // type of the assembly, used for filtering
 }
 
 export interface AssembliesPartialState {
@@ -46,6 +51,9 @@ export const initialState: AssembliesState = {
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   showOrderedContent: false,
+  updatedAssemblyName: undefined, // optional description for the assembly
+  updatedAssemblyCategory: undefined, // category of the assembly, used for filtering
+  updatedAssemblyType: undefined
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -105,6 +113,27 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
+  on(AssembliesOrchestratorActions.startUpdateAssembly, (state, action) => {
+    return {
+      ...state,
+      updatedAssemblyCategory: action.assemblyCategory,
+      updatedAssemblyName: action.name,
+      updatedAssemblyType: action.assemblyType,
+      isSpinnerVisible: true,
+    };
+  }),
+
+  on(
+    AssembliesOrchestratorActions.updateAssemblyFailed,
+    (state) => {
+      return {
+        ...state,
+        updatedAssemblyCategory: undefined,
+        updatedAssemblyName: undefined,
+        updatedAssemblyType: undefined,
+        isSpinnerVisible: false,
+      };
+  }),
   on(AssembliesActions.setSelectedCategories, (state, action) => {
     return {
       ...state,
@@ -250,7 +279,9 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.saveAssemblySuccess, (state, action) => {
+  on(AssembliesActions.saveAssemblySuccess, 
+    AssembliesOrchestratorActions.updateAssemblySuccess,
+    (state, action) => {
     // Save both assembly and assembly items
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
@@ -272,6 +303,9 @@ const assembliesReducer = createReducer(
       assemblyItems: currentAssemblyItems,
       trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
       isSpinnerVisible: false,
+      updatedAssemblyCategory: undefined,
+      updatedAssemblyName: undefined,
+      updatedAssemblyType: undefined,
     };
   }),
   on(AssembliesActions.moveAssembly, (state) => ({

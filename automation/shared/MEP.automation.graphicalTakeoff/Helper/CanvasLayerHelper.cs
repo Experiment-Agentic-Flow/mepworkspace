@@ -41,6 +41,18 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void CreateCustomLayerWithNoAssociatedStyle(string layerName)
+    {
+      _canvasLayerPage.WaitUntilLayerDropdownIsVisible();
+      _canvasLayerPage.ClickLayerDropdown();
+      _canvasLayerPage.ClickManageLayers();
+      _canvasLayerPage.ClickAddNewLayerButton();
+      _waitHelper.PowerNap("large");
+      _canvasLayerPage.SendKeysNewLayerNameField(layerName);
+      _canvasLayerPage.ClickCreateLayerButton();
+      _waitHelper.PowerNap("large");
+    }
+
     public void ImportLayerTemplate(string layerTemplateName)
     {
       _canvasLayerPage.ClickLayerDropdown();
