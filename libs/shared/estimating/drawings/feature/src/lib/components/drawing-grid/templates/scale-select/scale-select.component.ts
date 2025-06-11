@@ -1,16 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, ViewChild } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
-import { StateService } from '../../../../application-services/state.service';
 import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../../../services/scale-detection.utils';
 import { ScalesService } from '../../../../services/scales.service';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-drawing-grid-scale-select',
@@ -21,9 +18,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class ScaleSelectComponent {
   readonly drawingId = input<string>(undefined);
-
-  @ViewChild(NgSelectComponent) ngSelect: NgSelectComponent;
-  
   readonly drawing = computed(() => this.drawingsFacade.allActiveDrawings().find((x) => x.id === this.drawingId()));
   readonly scaleId = computed(() => this.drawing()?.scaleId);
   readonly isDetectedScaleInUse = computed(() => isDetectedScaleInUse(this.drawing()));
@@ -42,11 +36,7 @@ export class ScaleSelectComponent {
   constructor(
     private scalesService: ScalesService,
     private drawingsFacade: DrawingsFacade,
-  ) {
-     this.drawingsFacade.scaleChangeFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.ngSelect.writeValue(this.scaleId());
-    });
-  }
+  ) {}
 
   readonly isDisabled = computed(() => {
     const drawing = this.drawing();

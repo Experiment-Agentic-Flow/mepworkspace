@@ -12,7 +12,7 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -1684,9 +1684,11 @@ describe('TakeoffOrchestratorEffects', () => {
     const updateErrorInformation: {
       errorMessage: string;
       newScaleName: string;
+      drawingId: string;
     } = {
       errorMessage: 'Error message',
-      newScaleName: 'Scale Name'
+      newScaleName: 'Scale Name',
+      drawingId: 'drawingId',
     };
 
     const hub: any = {
@@ -1720,7 +1722,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
       hot('(abc|)', {
-        a: DrawingsCommands.updateTakeoffByScaleChangeFailed(),
+        a: DrawingCommands.updateTakeoffByScaleChangeFailed({drawingId: updateErrorInformation.drawingId}),
         b: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
           errorMessage: updateErrorInformation.errorMessage,
         }),

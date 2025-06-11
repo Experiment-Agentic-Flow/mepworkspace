@@ -27,8 +27,7 @@ describe('ScaleSelectComponent', () => {
     scaleChangeFailedSubject = new Subject<void>();
 
     drawingsFacade = MockService(DrawingsFacade, {
-      allActiveDrawings: signal([]),
-      scaleChangeFailed$: scaleChangeFailedSubject.asObservable()
+      allActiveDrawings: signal([])
     });
     scalesService = MockService(ScalesService, { scales: signal([]) });
     stateService = MockService(StateService, {
@@ -270,40 +269,6 @@ describe('ScaleSelectComponent', () => {
 
         expect(component.scaleId()).toBeUndefined();
       });
-    });
-  });
-
-  describe('constructor', () => {
-    it('should subscribe to scaleChangeFailed$ and call ngSelect.writeValue with current scaleId', () => {
-      const mockDrawings = [
-        { id: 'drawing1', scaleId: 'scale-A' },
-      ] as Drawing[];
-
-      drawingsFacade.allActiveDrawings = signal(mockDrawings);
-
-      createComponent({ drawingId: 'drawing1' });
-
-      jest.spyOn(component.ngSelect, 'writeValue');
-
-      scaleChangeFailedSubject.next();
-
-      expect(component.ngSelect.writeValue).toHaveBeenCalledWith('scale-A');
-    });
-
-    it('should handle undefined scaleId when scale change fails', () => {
-      const mockDrawings = [
-        { id: 'drawing1', scaleId: undefined },
-      ] as Drawing[];
-
-      drawingsFacade.allActiveDrawings = signal(mockDrawings);
-
-      createComponent({ drawingId: 'drawing1' });
-
-      jest.spyOn(component.ngSelect, 'writeValue');
-
-      scaleChangeFailedSubject.next();
-
-      expect(component.ngSelect.writeValue).toHaveBeenCalledWith(undefined);
     });
   });
 });
