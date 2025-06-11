@@ -770,6 +770,7 @@
       "@hcworkspace/sysque/toolbelt/data-access": ["libs/sysque/toolbelt/data-access/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/utils": ["libs/sysque/toolbelt/utils/src/index.ts"],
+      "@hcworkspace/takeoff/automatic-fittings/api": ["libs/hcui/takeoff/automatic-fittings/api/src/index.ts"],
       "@hcworkspace/takeoff/estimate/api": ["libs/hcui/takeoff/estimate/api/src/index.ts"],
       "@hcworkspace/takeoff/estimate/data-access": ["libs/hcui/takeoff/estimate/data-access/src/index.ts"],
       "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],

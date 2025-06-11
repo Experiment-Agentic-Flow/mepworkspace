@@ -6,7 +6,6 @@ import { FormsModule } from '@angular/forms';
 import { ElementRef, QueryList, SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { TestHelper } from '../../test-helper';
 import { ChipComponent, ChipItem, ChipSelectionLogic, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip.component';
 import { KeyboardEventKey } from '../common/keyboard';
@@ -27,7 +26,6 @@ describe(ChipWbsBoxComponent.name, () => {
         ChipComponent,
         TextInputComponent,
         TextInputErrorComponent,
-        ErrorMessagesComponent,
         InputLabelComponent
       ],
       imports: [FormsModule, HttpClientModule, 

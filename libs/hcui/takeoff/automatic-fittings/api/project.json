@@ -1,0 +1,8 @@
+{
+  "name": "hcui-takeoff-automatic-fittings-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/takeoff/automatic-fittings/api/src",
+  "prefix": "mep",
+  "tags": ["scope:hcui", "type:api"],
+  "projectType": "library"
+}

@@ -100,7 +100,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       // Assert
-      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], [], undefined, null);
+      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], [], undefined, "orderKey");
       expect(searchConfig.searchAdapter).toEqual(searchAdapter);
     });
 
@@ -120,7 +120,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
       subject.getSearchConfig('NA' as Region, sourceFilters).subscribe((result) => (searchConfig = result));
 
       // Assert
-      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], sourceFilters, undefined, null);
+      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], sourceFilters, undefined, "orderKey");
       expect(searchConfig.searchAdapter).toEqual(searchAdapter);
     });
   });
@@ -226,21 +226,6 @@ describe('FavoriteListsSearchConfigFactory', () => {
         expect.anything(),
         undefined,
         'orderKey'
-      );
-    });
-
-    it('should create search adapter without order key when user defined order feature is disabled', () => {
-      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
-      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
-      featureFlagsApi.getFlagStatus = () => signal(false);
-      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-      subject.getSearchConfig('NA' as Region).subscribe();
-
-      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        undefined,
-        null
       );
     });
   });
