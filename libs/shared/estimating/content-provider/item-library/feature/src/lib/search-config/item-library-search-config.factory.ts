@@ -1,4 +1,4 @@
-import { Inject, Injectable, Signal } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   amberCellNotificationOption,
@@ -15,17 +15,11 @@ import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/conten
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Column } from 'devextreme/ui/data_grid';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../item-library-flags';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
   private translationScope: ProviderScope | undefined;
   private readonly ITEM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary';
-
-  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_UserDefinedOrder
-  );
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
@@ -33,7 +27,6 @@ export class ItemLibrarySearchConfigFactory {
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
     private regionService: RegionService,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -54,7 +47,7 @@ export class ItemLibrarySearchConfigFactory {
           listCategories,
           sourceFilters,
           searchFields,
-          this.featureUserDefinedOrder() ? 'orderKey' : null
+          'orderKey'
         );
         searchAdapter.keywordSearchSupported = true;
         const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(region);
