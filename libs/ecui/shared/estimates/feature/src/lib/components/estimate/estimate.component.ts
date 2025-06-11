@@ -203,7 +203,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
-import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -267,7 +266,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
 
-  featureEnableTakeoff2D: boolean = false;
+  // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
+  readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
 
   includeWbsTableInViewManager: boolean = false;
@@ -460,7 +460,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
           this.panelToolbarItemAlternate.visible = true;
-          this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
           this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
