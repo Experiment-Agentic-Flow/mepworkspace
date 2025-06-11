@@ -28,6 +28,18 @@ describe('TakeoffSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should set search options', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    component.providerConfigs = [{ providerKey: 'provider1' }] as any[];
+    component.providerIdentifier = 'provider1';
+    fixture.detectChanges();
+
+    expect(component.contentSearchOptions.providers[0].providerKey).toEqual('provider1');
+    expect(component.contentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
+    expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-takeoff-provider1');
+  });
+
   describe('Search configuration', () => {
     it('should add the configured provider search configs', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);

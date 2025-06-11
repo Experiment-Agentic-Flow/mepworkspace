@@ -87,7 +87,7 @@ export class ContentSearchComponent implements OnInit {
     this.currentSliderWidth = localStorage.getItem(this.localStorageName) ?? this.currentSliderWidth;
     this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects, this.resultFilterEffects]);
 
-    // LOAD LOCAL STORAGE PROVIDER HERE IF REMEMBER LAST USED PROVIDER IS ENABLED
+    // Load local storage provider key if available and rememberLastUsedProvider is enabled
     if (this.options.search.rememberLastUsedProvider) {
       const lastUsedProviderKey = localStorage.getItem(this.options.search.lastUsedProviderLocalStorageKey);
       if (lastUsedProviderKey) {
