@@ -18,6 +18,7 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('SplitWindowUpdateOrchestratorEffects', () => {
   let actions$;
@@ -154,7 +155,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffSuccess({annotationGroupSaveObjects}),
+        a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
       });
 
       effects.updateTakeoffSuccess$.subscribe();
@@ -188,9 +189,9 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffSuccess({annotationGroupSaveObjects}),
+        a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
       });
-      
+
       effects.updateTakeoffSuccess$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).not.toHaveBeenCalled();
@@ -245,6 +246,43 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
 
       expect(effects.broadcastUpdateScale$).toSatisfyOnFlush(() => {
         expect(effects.broadcastUpdateScale$).toBeObservable(expected);
+      });
+    });
+  });
+  
+  describe('updateTakeoffByScaleChangeSuccess$', () => {
+    const mockScale = <Scale>{
+      id: '123',
+      name: 'Test Scale'
+    };
+
+    it('should publish broadcastUpdateTakeoffByScaleChangeSuccess when isWindowDrawingDetached is true', () => {
+      const drawingId = 'test-drawing-id';
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({ drawingId, newScale: mockScale }),
+      });
+
+      effects.updateTakeoffByScaleChangeSuccess$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId })
+        );
+      });
+    });
+
+    it('should NOT publish broadcastUpdateTakeoffByScaleChangeSuccess when isWindowDrawingDetached is false', () => {
+      const drawingId = 'test-drawing-id';
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({ drawingId, newScale: mockScale }),
+      });
+
+      effects.updateTakeoffByScaleChangeSuccess$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
       });
     });
   });
