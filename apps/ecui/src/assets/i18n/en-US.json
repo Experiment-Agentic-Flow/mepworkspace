@@ -1661,7 +1661,7 @@
       "breadcrumbTitle": "Projects",
       "breadcrumbTableName": "Project Inventory",
       "loadingProjectName": "Loading Project Name...",
-      "notInvitedToProject": "Not invited to project",
+      "notInvitedToProject": "Not invited to Project",
       "unableToGetProject": "Unable to get project"
     },
     "searchPerson": {
