@@ -6,22 +6,12 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { DrawingScaleSelectComponent } from './drawing-scale-select.component';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Subject } from 'rxjs';
 
 describe('DrawingScaleSelectComponent', () => {
   let component: DrawingScaleSelectComponent;
   let fixture: ComponentFixture<DrawingScaleSelectComponent>;
-  let drawingsFacadeMock: Partial<DrawingsFacade>;
-  let scaleChangeFailedSubject: Subject<void>;
 
   beforeEach(async () => {
-    scaleChangeFailedSubject = new Subject<void>();
-
-    drawingsFacadeMock = {
-      scaleChangeFailed$: scaleChangeFailedSubject.asObservable()
-    };
-
     await TestBed.configureTestingModule({
       declarations: [DrawingScaleSelectComponent, MockComponent(AiErrorIcon)],
       imports: [
@@ -34,9 +24,7 @@ describe('DrawingScaleSelectComponent', () => {
         }),
         MockModule(NgSelectModule),
       ],
-      providers: [
-        { provide: DrawingsFacade, useValue: drawingsFacadeMock }
-      ],
+      providers: [],
     }).compileComponents();
 
     component = undefined;
@@ -147,30 +135,6 @@ describe('DrawingScaleSelectComponent', () => {
 
       expect(component.ngSelect.close).toHaveBeenCalled();
       expect(component.calibrate.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('constructor', () => {
-    it('should subscribe to drawingFacade.scaleChangeFailed$ and call ngSelect.writeValue on emission', () => {
-      createComponent({
-        activeDrawing: { scale: { id: 'current-scale' } } as Drawing,
-      });
-
-      jest.spyOn(component.ngSelect, 'writeValue');
-
-      scaleChangeFailedSubject.next();
-
-      expect(component.ngSelect.writeValue).toHaveBeenCalledWith('current-scale');
-    });
-
-    it('should handle undefined activeDrawingScaleId when scale change fails', () => {
-      createComponent();
-
-      jest.spyOn(component.ngSelect, 'writeValue');
-
-      scaleChangeFailedSubject.next();
-
-      expect(component.ngSelect.writeValue).toHaveBeenCalledWith(undefined);
     });
   });
 });

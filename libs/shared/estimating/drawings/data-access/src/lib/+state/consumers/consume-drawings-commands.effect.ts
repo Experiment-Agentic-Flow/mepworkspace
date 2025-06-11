@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingsCommands } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import { scaleChangeFailed } from '../drawings.actions';
@@ -10,9 +10,9 @@ export class ConsumeDrawingsCommandsEffect {
 
   scaleChangeFailed$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingsCommands.updateTakeoffByScaleChangeFailed),
+      ofType(DrawingCommands.updateTakeoffByScaleChangeFailed),
       map((action) => {
-        return scaleChangeFailed();
+        return scaleChangeFailed({ drawingId: action.drawingId });
       })
     )
   );

@@ -36,11 +36,6 @@ export class DrawingScaleSelectComponent {
   readonly isDetectedScaleInUse = computed(() => isDetectedScaleInUse(this.activeDrawing()));
   readonly isDetectedScaleNotFound = computed(() => isDetectedScaleNotFound(this.activeDrawing()));
 
-  constructor(private drawingFacade: DrawingsFacade) {
-    this.drawingFacade.scaleChangeFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.ngSelect.writeValue(this.activeDrawingScaleId());
-    });
-  }
 
   open() {
     this.ngSelect.open();

@@ -65,11 +65,10 @@ import {
   sortDrawings,
   updateDrawingOverlay,
   scaleChange as scaleChange,
-  scaleChangeFailed,
+  requestScaleChange
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -83,11 +82,8 @@ export class DrawingsFacade {
     private featureFlagsApi: FeatureFlagsApi,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi,
-    private actions$: Actions
+    private estimatesApi: EstimatesApi
   ) {}
-
-  scaleChangeFailed$: Observable<void> = this.actions$.pipe(ofType(scaleChangeFailed));
   
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
@@ -384,5 +380,9 @@ export class DrawingsFacade {
 
   drawingsPageDestroyed(estimateId: string ) {
     this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId  }));
+  }
+
+  requestScaleChange(newScale: Scale, drawing: Drawing, scaleMultiplier: number, previousScale: Scale) {
+    this.store.dispatch(requestScaleChange({ newScale, drawing, scaleMultiplier, previousScale }));
   }
 }

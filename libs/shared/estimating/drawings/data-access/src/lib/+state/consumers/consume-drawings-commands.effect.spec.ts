@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DrawingsCommands } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -23,11 +23,12 @@ describe('ConsumeDrawingsCommandsEffect', () => {
   });
 
   describe('scaleChangeFailed$', () => {
-    it('should map DrawingsCommands.updateTakeoffByScaleChangeFailed to scaleChangeFailed action', () => {
+    it('should map DrawingCommands.updateTakeoffByScaleChangeFailed to scaleChangeFailed action', () => {
 
-      actions$ = hot('-a-', { a: DrawingsCommands.updateTakeoffByScaleChangeFailed() });
+      const drawingId = '12345';
+      actions$ = hot('-a-', { a: DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId }) });
 
-      const expected = hot('-b-', { b: scaleChangeFailed() });
+      const expected = hot('-b-', { b: scaleChangeFailed({ drawingId }) });
 
       expect(effects.scaleChangeFailed$).toBeObservable(expected);
     });

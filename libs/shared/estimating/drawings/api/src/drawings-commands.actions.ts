@@ -7,12 +7,13 @@ export const scaleChangeSuccess = createAction(
 );
 
 export const updateTakeoffByScaleChangeFailed = createAction(
-  '[Drawings API] Update Takeoff By Scale Change Failed'
+  '[Drawings API] Update Takeoff By Scale Change Failed',
+  props<{ drawingId: any }>()
 );
 
-export const DrawingsCommands = {
+export const DrawingCommands = {
   updateTakeoffByScaleChangeFailed
 };
 
-const allDrawingsCommands = union(DrawingsCommands);
+const allDrawingsCommands = union(DrawingCommands);
 export type DrawingsCommandsUnion = typeof allDrawingsCommands;
