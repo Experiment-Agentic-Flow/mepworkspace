@@ -122,6 +122,7 @@ public class DuplicateEstimateSteps
     _navigationMenuPage.ClickLabourLink();
     _laborPage.ClickIndirectLabor();
     _indirectLaborHelper.VerifyIndirectLaborValues(closeoutIndirectLaborList[2]);
+    _projectHelper.DeleteAllProjects();
   }
 
   [Then(@"the data for Rental Equipment is displayed correctly in the duplicated estimate")]
@@ -153,5 +154,6 @@ public class DuplicateEstimateSteps
     _navigationMenuPage.ClickGeneralExpensesLink();
     _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
     _generalExpensesHelper.VerifyGeneralExpensesValues(closeoutGeneralExpensesList[0]);
+    _projectHelper.DeleteAllProjects();
   }
 }
