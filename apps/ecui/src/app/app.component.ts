@@ -75,15 +75,17 @@ export class AppComponent implements OnInit {
   // So a customer could pay for 5 Estimating seats and one Cost library seat. 
   // The main navigation panel seems is designed around this.
   // These flags should be replaced with an actual license check or removed when MEPTW-5613 is handled.
-  public hasCostLibraryLicense = true;
-  public hasEstimatesLicense = true;
-  public hasProjectsLicense = true;
-  public has2DTOLicense = true;
+  features = {
+    Estimates : true, 
+    CostLibrary : true, 
+    Projects : true, 
+    TwoDTO : true
+  };
 
-  readonly featureNameTwineCostLib = 'CostLibrary';
-  readonly featureNameTwineEstimates = 'Estimates';
-  readonly featureNameTwineProjects = 'Projects';
-  readonly featureNameTwine2DTO = '2DTO';
+  readonly featureNameEstimates = 'Estimates';
+  readonly featureNameCostLib = 'CostLibrary';
+  readonly featureNameProjects = 'Projects';
+  readonly featureName2DTO = 'TwoDTO';
 
   alive = true;
 
@@ -211,11 +213,11 @@ export class AppComponent implements OnInit {
         this.showRightNavMenu = true;
       }
 
-      drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.featureNameTwine2DTO);
+      drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.featureName2DTO);
       if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
         if (!this.featureMenuItems.includes(drawingsMenu)) {
           let estimateMenuIndex = this.featureMenuItems.findIndex(
-            (f) => f.featureName === this.featureNameTwineEstimates
+            (f) => f.featureName === this.featureNameEstimates
           );
           if (estimateMenuIndex > -1) {
             this.featureMenuItems.splice(estimateMenuIndex + 1, 0, drawingsMenu);
@@ -301,59 +303,52 @@ export class AppComponent implements OnInit {
         this.dumpTranslocoDifferences(event);
       });
 
-    console.log('this.hasEstimatesLicense', this.hasEstimatesLicense);
-    console.log('this.hasCostLibraryLicense', this.hasCostLibraryLicense);
-    console.log('this.has2DTOLicense', this.has2DTOLicense);
-    console.log('this.hasProjectsLicense', this.hasProjectsLicense);
-    console.log('this.location.path()', this.location.path());
-    console.log('this.router.url', this.router.url);
-
 
     this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
-        if (this.hasEstimatesLicense && this.hasCostLibraryLicense) {
+        if (this.features.Estimates && this.features.CostLibrary) {
           if (this.location.path().match(this.projectURL)) {
-            const projectMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineProjects);
+            const projectMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameProjects);
             if (projectMenuItem) {
               projectMenuItem.selected = true;
             }
           } else if (this.location.path().match(ROUTE_PATHS.LIBRARIES)){
-            const costLibMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineCostLib);
+            const costLibMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameCostLib);
             if (costLibMenuItem) {
               costLibMenuItem.selected = true;
             }
           } else {
-            const estimateMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineEstimates);
+            const estimateMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameEstimates);
             if (estimateMenuItem) {
               estimateMenuItem.selected = true;
             }
           }
         } else if (
-          !this.hasEstimatesLicense &&
-          this.hasCostLibraryLicense &&
+          !this.features.Estimates &&
+          this.features.CostLibrary &&
           (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
             this.router.url.includes(ROUTE_PATHS.ESTIMATES) ||
             this.router.url === '/')
         ) {
           this.router.navigate([ROUTE_PATHS.LIBRARIES]);
           this.featureMenuItems.find((menuItem) => {
-            if (menuItem.featureName === this.featureNameTwineCostLib) {
+            if (menuItem.featureName === this.featureNameCostLib) {
               menuItem.selected = true;
             }
           });
         } else if (
-          !this.hasCostLibraryLicense &&
-          this.hasEstimatesLicense &&
+          !this.features.CostLibrary &&
+          this.features.Estimates &&
           (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
             this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
             this.router.url === '/')
         ) {
           this.router.navigate([ROUTE_PATHS.ESTIMATES]);
           this.featureMenuItems.find((menuItem) => {
-            if (menuItem.featureName === this.featureNameTwineEstimates) {
+            if (menuItem.featureName === this.featureNameEstimates) {
               menuItem.selected = true;
             }
           });
-        } else if (!this.hasEstimatesLicense && !this.hasCostLibraryLicense) {
+        } else if (!this.features.Estimates && !this.features.CostLibrary) {
           this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
         }
 
@@ -468,7 +463,7 @@ export class AppComponent implements OnInit {
 
   onLoadingEstimates() {
     let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
-    let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameTwine2DTO);
+    let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureName2DTO);
     if (childWindow.length <= 0 && drawingsMenu) {
       if (drawingsMenu.selected) {
         this.estimatesFacade.openingCanvasTab(false);
@@ -590,7 +585,7 @@ export class AppComponent implements OnInit {
         icon: 'monetization_on',
         isSvgIcon: true,
         selected: false,
-        featureName: this.featureNameTwineCostLib,
+        featureName: this.featureNameCostLib,
         id: 'left-nav-menu-item-cost-library',
       },
       {
@@ -600,7 +595,7 @@ export class AppComponent implements OnInit {
         icon: 'folder_project',
         isSvgIcon: true,
         selected: false,
-        featureName: this.featureNameTwineEstimates,
+        featureName: this.featureNameEstimates,
         id: 'left-nav-menu-item-estimate',
       },
       {
@@ -610,7 +605,7 @@ export class AppComponent implements OnInit {
         icon: 'projects',
         isSvgIcon: true,
         selected: false,
-        featureName: this.featureNameTwineProjects,
+        featureName: this.featureNameProjects,
         id: 'left-nav-menu-item-project',
       },
     ];
@@ -623,7 +618,7 @@ export class AppComponent implements OnInit {
         icon: 'icon-drawings.svg',
         isSvgIcon: false,
         selected: false,
-        featureName: this.featureNameTwine2DTO,
+        featureName: this.featureName2DTO,
         id: 'left-nav-menu-item-drawings',
       },
       {
@@ -633,7 +628,7 @@ export class AppComponent implements OnInit {
         icon: 'icon-takeoff.svg',
         isSvgIcon: true,
         selected: false,
-        featureName: this.featureNameTwine2DTO,
+        featureName: this.featureName2DTO,
         id: 'left-nav-menu-item-takeoff',
       },
       {
@@ -643,7 +638,7 @@ export class AppComponent implements OnInit {
         icon: 'icon-settings.svg',
         isSvgIcon: true,
         selected: false,
-        featureName: this.featureNameTwine2DTO,
+        featureName: this.featureName2DTO,
         id: 'left-nav-menu-item-settings',
       },
     ];
@@ -674,9 +669,9 @@ export class AppComponent implements OnInit {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
       this.deSelectAll();
-      if (this.showRightNavMenu && match.featureName === this.featureNameTwine2DTO) {
-        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameTwineEstimates);
-        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameTwine2DTO);
+      if (this.showRightNavMenu && match.featureName === this.featureName2DTO) {
+        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameEstimates);
+        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureName2DTO);
         if (match) {
           match.selected = true;
         }
