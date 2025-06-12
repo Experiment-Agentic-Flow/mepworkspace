@@ -20,7 +20,6 @@ export interface IEnvironment {
   readonly logRocketKey: string;
 
   readonly ampURI: string;
-  readonly assembliesURI: string;
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
