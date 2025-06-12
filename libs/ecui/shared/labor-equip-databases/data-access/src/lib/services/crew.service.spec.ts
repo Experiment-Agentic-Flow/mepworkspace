@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
+import { CrewService } from './crew.service';
 
-import { CrewService, CrewServiceStub } from './crew.service';
+import { CrewServiceStub } from './crew.service.stub';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 describe('CrewServiceService', () => {

@@ -179,7 +179,7 @@ describe('DistributorsSelectComponent', () => {
       component.loadApprovedRelationships();
       isLoadedRelationshipFailureSubject.next(true);
 
-      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors');
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors', 'toastError', 4000);
       expect(translocoSpy).toHaveBeenCalledWith('distributorManagement.distributorsGrid.loadDistributorsFailure');
     }));
 

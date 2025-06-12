@@ -11,7 +11,6 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
 import { TextInputComponent } from "../textinput/textinput.component";
 import { AutoCompleteComponent } from "./auto-complete.component";
 import { ISearchType, UnitSearchProvider } from "./search-providers";
-import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
 import { TestHelper } from '../../test-helper';
 
 class UnitDto {
@@ -27,7 +26,7 @@ describe(AutoCompleteComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent],
       imports: [FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -91,8 +90,8 @@ describe(AutoCompleteComponent.name, () => {
     expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`]);
-    helper.cantHaveIds([`${component.id}Error`]);
+    expect(helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`])).toEqual([]);
+    expect(helper.cantHaveIds([`${component.id}Error`])).toEqual([]);
 
     const input = helper.getById<HTMLInputElement>(`${component.id}Input`);
     expect(input.placeholder).toBe(component.placeHolder);

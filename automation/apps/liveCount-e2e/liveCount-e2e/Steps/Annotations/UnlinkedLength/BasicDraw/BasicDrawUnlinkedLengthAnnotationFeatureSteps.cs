@@ -409,6 +409,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       PointCoords[] selectCoords2 = { new(85, 85) };
       PointCoords[] deselectCoords = { new(500, 500) };
 
+      //_canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords2);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 85, "split");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
 
@@ -477,6 +478,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       Assert.Equal("6 @ 75 m = 450 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
       _assertHelper.LengthAdderAssertHelper("39.38 m");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
     }
 
     #endregion Scenario: Draw run with unique adder values, update adder value on side panel, split run on adder point
@@ -712,6 +714,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", fivePointDrawCoordsPolar);
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }
 
     [When(@"the the estimator perform an undo while in run")]

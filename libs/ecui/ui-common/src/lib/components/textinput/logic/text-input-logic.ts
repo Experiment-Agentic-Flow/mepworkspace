@@ -332,7 +332,6 @@ export interface NumberFormatterParser {
 // Basic validators for text input, to be composited as complex ones for the likes of CL name.
 // Suggested by Dan, key validation only concider accepted chars and max length, leaving others to blur one.
 export class TextInputValidator {
-  // 2nd param must match ErrorMessagesComponent's
   static validateMinLength(logic: TextInputLogic, minLength: number) {
     if (logic.logicMode === TextInputLogicMode.Text && logic.hasValue && logic.value.length > 0 && logic.value.length < minLength) {
       logic.errorCode = TextInputErrorCodes.FieldMustBeMoreChars;

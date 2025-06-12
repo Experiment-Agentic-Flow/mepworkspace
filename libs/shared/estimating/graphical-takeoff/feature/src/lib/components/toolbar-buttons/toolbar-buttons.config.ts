@@ -70,6 +70,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('rectangular-workspace.svg') }),
     dataTestId: 'canvasRectangleWorkspace',
     dataProductId: 'rectangularWorkspaceToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.rectangularWorkspace.key)),
+      description: this.translocoService.translate(this.translatePath('rectangleWorkspace')),
+    },
   };
 
   readonly polygonWorkspace: ToolbarButtonData = {
@@ -86,6 +90,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('polygon-workspace.svg') }),
     dataTestId: 'canvasPolygonWorkspace',
     dataProductId: 'polygonWorkspaceToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.polygonWorkspace.key)),
+      description: this.translocoService.translate(this.translatePath('polygonWorkspace')),
+    },
   };
 
   readonly areaTakeoff: ToolbarButtonData = {
@@ -209,6 +217,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('rectangle.svg') }),
     dataTestId: 'canvasToolRectangle',
     dataProductId: 'rectangleToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.rectangle.key)),
+      description: this.translocoService.translate(this.translatePath('rectangle')),
+    },
   };
 
   readonly circle: ToolbarButtonData = {
@@ -225,6 +237,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('circle.svg') }),
     dataTestId: 'canvasToolCircle',
     dataProductId: 'circleToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.circle.key)),
+      description: this.translocoService.translate(this.translatePath('circle')),
+    },
   };
 
   readonly note: ToolbarButtonData = {
@@ -261,6 +277,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('arrow.svg') }),
     dataTestId: 'canvasToolArrow',
     dataProductId: 'arrowToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.arrow.key)),
+      description: this.translocoService.translate(this.translatePath('arrow')),
+    },
   };
 
   readonly lineHighlighter: ToolbarButtonData = {

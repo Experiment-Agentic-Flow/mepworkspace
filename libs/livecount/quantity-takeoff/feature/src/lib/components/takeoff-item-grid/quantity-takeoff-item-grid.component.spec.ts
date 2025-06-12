@@ -2350,7 +2350,33 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.activeColumnsList).toEqual([]);
     });
   });
+
+  describe('loadActiveColumnsDetails', () => {
+    it('should emit activeColumnsListChange$ with correct text for both 3D and non-3D properties', () => {
+      // Arrange
+      const nextSpy = jest.spyOn((component as any).activeColumnsListChange$, 'next');
+      (component as any).selectedView = {
+        isDefaultView: false,
+        gridConfig: {
+          columns: [
+            { name: 'Length,Product', caption: 'Length', visible: true }, // 3D property (has comma)
+            { name: 'itemDescription', caption: 'Item Description', visible: true }, // non-3D property
+          ],
+        },
+      };
+
+      // Act
+      (component as any).loadActiveColumnsDetails();
+
+      // Assert
+      expect(nextSpy).toHaveBeenCalledWith([
+        { text: 'Length,Product', id: 'Length,Product' },
+        { text: 'Item Description', id: 'itemDescription' },
+      ]);
+    });
+  });
 });
+
 function getBareMinimumGridConfig(): TakeoffItemGridConfig {
   return {
     quantityTakeoffItemDetailColumns: [],

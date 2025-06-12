@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -9,6 +9,10 @@ import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
+import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
 
 @Component({
   selector: 'mep-reports',
@@ -21,7 +25,10 @@ import { filter, take, withLatestFrom } from 'rxjs';
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
   private language;
-  private currencySymbol;
+  private estimateLineItemBaseURI = inject(ESTIMATE_LINE_ITEM_BASE_URI);
+  private mepAuthenticateApi = inject(AuthenticateApi);
+  private closeoutBaseURI = inject(CLOSEOUT_CONFIG_BASE_URI);
+  private reportsBaseURI = inject(REPORTS_MANAGER_SERVICE_BASE_URI);
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -44,45 +51,42 @@ export class ReportsComponent implements OnDestroy {
     private translocoService: TranslocoService
   ) {
     this.language = this.translocoService.getActiveLang();
-    this.estimatesApi.selectedEstimate$
+    this.reportFacade.getQuotationEmbedConfig();
+
+    this.reportFacade.reportConfiguration$
       .pipe(
-        withLatestFrom(this.reportFacade.closeoutFinalPrice$),
-        filter(([selectedEstimate, _]) => !!selectedEstimate),
+        withLatestFrom(  this.estimatesApi.selectedEstimate$, this.reportFacade.closeoutFinalPrice$),
+        filter(([response, selectedEstimate]) => !!response && !!selectedEstimate),
         take(1)
       )
-      .subscribe(([selectedEstimate, closeoutFinalPrice]) => {
-        this.currencySymbol = Intl.NumberFormat(this.language, {
+      .subscribe(([response, selectedEstimate, closeoutFinalPrice]) => {
+        this.isSpinnerVisible = false;
+        const currencySymbol = Intl.NumberFormat(this.language, {
           style: 'currency',
           currency: selectedEstimate.currency.toString(),
           currencyDisplay: 'narrowSymbol',
         })
           .formatToParts()
           .find((part) => part.type === 'currency').value;
-        this.reportFacade.createQuotationReport(
-          selectedEstimate.id,
-          selectedEstimate.estimateid,
-          selectedEstimate.name,
-          closeoutFinalPrice,
-          this.currencySymbol
-        );
-      });
 
-    this.reportFacade.reportConfiguration$
-      .pipe(
-        withLatestFrom(this.reportFacade.quotationId$),
-        filter(([response, quotationId]) => !!response && !!quotationId),
-        take(1)
-      )
-      .subscribe(([response, quotationId]) => {
-        this.isSpinnerVisible = false;
+        const accessToken = this.mepAuthenticateApi.accessToken();
+
         this.reportConfiguration = {
           ...this.reportConfiguration,
           accessToken: response.embedToken.token,
           id: response.id,
           embedUrl: response.embedUrl,
           parameterValues: [
-            { name: 'QuotationId', value: quotationId },
             { name: 'Language', value: this.language },
+            { name: 'EstimateId', value: selectedEstimate.id },
+            { name: 'AccessToken', value: accessToken },
+            { name: 'EliURL', value: this.estimateLineItemBaseURI },
+            { name: 'CloseoutURL', value: this.closeoutBaseURI },
+            { name: 'ReportsURL', value: this.reportsBaseURI },
+            { name: 'Currency', value: currencySymbol },
+            { name: 'UserEstimateId', value: selectedEstimate.estimateid },
+            { name: 'TotalPrice', value: closeoutFinalPrice.toString() },
+            { name: 'EstimateName', value: selectedEstimate.name }
           ],
         };
       });
@@ -98,11 +102,6 @@ export class ReportsComponent implements OnDestroy {
         this.powerBi.reset(reportContainer);
         this.powerBi.embed(reportContainer, this.reportConfiguration);
       }
-    });
-
-    this.reportFacade.createQuotationReportFailure$.pipe(takeUntilDestroyed()).subscribe((response) => {
-      console.error('Error creating report:', response.error);
-      this.isSpinnerVisible = false;
     });
   }
 
