@@ -8,8 +8,6 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../services/scale-detection.utils';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 @Component({
   selector: 'mep-drawing-scale-select',
@@ -35,7 +33,6 @@ export class DrawingScaleSelectComponent {
   readonly activeDrawingScaleId = computed(() => this.activeDrawing()?.scale?.id);
   readonly isDetectedScaleInUse = computed(() => isDetectedScaleInUse(this.activeDrawing()));
   readonly isDetectedScaleNotFound = computed(() => isDetectedScaleNotFound(this.activeDrawing()));
-
 
   open() {
     this.ngSelect.open();
