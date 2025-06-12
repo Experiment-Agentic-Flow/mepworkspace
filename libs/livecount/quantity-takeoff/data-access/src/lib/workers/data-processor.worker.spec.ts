@@ -5,7 +5,7 @@ import {
   ProcessConnectFileDataRequest,
   ProjectFieldsRequest,
   DataProcessorMessage,
-} from './data-processor.messages';
+} from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 
 // Mock the entire worker file so we can control `self` and its interactions

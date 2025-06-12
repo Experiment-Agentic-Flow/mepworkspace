@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin } from 'rxjs';
-import { map, catchError, takeUntil, switchMap, tap } from 'rxjs/operators';
+import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
 
 /**
  * Simple UUID generator that works in both browser and test environments
@@ -10,7 +10,7 @@ import { map, catchError, takeUntil, switchMap, tap } from 'rxjs/operators';
 function generateUUID(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
     const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
 }
@@ -23,13 +23,13 @@ import {
   ProjectFieldsRequest,
   ProjectFieldsResponse,
   InitResponse,
-  DEFAULT_CONNECT_FILE_ITEM_FIELDS,
-} from '../workers/data-processor.messages';
+} from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -536,7 +536,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param projectFields Optional array of field names to include in the result (defaults to standard fields)
    * @returns Observable of the projected ConnectFileItems
    */
-  projectItemFields(
+  private projectItemFields(
     items: ConnectFileItem[],
     projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
   ): Observable<ConnectFileItem[]> {

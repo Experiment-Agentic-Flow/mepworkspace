@@ -14,7 +14,7 @@ import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quan
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { of, throwError, Subject } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { DataProcessorMessage, DataProcessorMessageType } from '../workers/data-processor.messages';
+import { DataProcessorMessage, DataProcessorMessageType } from '../models/data-processor';
 import * as workerUtil from '../utils/data-processor-worker.util';
 
 describe('QuantityTakeoffOPFSService', () => {
@@ -151,7 +151,7 @@ describe('QuantityTakeoffOPFSService', () => {
         service.loadConnectFiles = jest.fn().mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
 
         // Call a method that would use the worker
-        service.projectItemFields(mockConnectFileItems).subscribe({
+        service[`projectItemFields`](mockConnectFileItems).subscribe({
           next: (result) => {
             // Should return an empty array when worker is not available
             expect(result).toEqual([]);
@@ -703,7 +703,8 @@ describe('QuantityTakeoffOPFSService', () => {
     });
 
     it('should project fields from items', (done) => {
-      quantityTakeoffOPFSService.projectItemFields(mockConnectFileItems, ['id', 'itemType']).subscribe((result) => {
+      // @ts-ignore - Access private method for testing
+      quantityTakeoffOPFSService['projectItemFields'](mockConnectFileItems, ['id', 'itemType']).subscribe((result) => {
         // Verify sendToDataProcessor was called with correct parameters
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
@@ -728,7 +729,8 @@ describe('QuantityTakeoffOPFSService', () => {
     });
 
     it('should return empty array for empty input', (done) => {
-      quantityTakeoffOPFSService.projectItemFields([]).subscribe((result) => {
+      // @ts-ignore - Access private method for testing
+      quantityTakeoffOPFSService['projectItemFields']([]).subscribe((result) => {
         expect(result).toEqual([]);
         // @ts-ignore - Verify sendToDataProcessor was not called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).not.toHaveBeenCalled();
@@ -741,7 +743,8 @@ describe('QuantityTakeoffOPFSService', () => {
       const filteredElements: any[] = [];
       const projectFields = ['id', 'itemType'];
       // Act
-      quantityTakeoffOPFSService.projectItemFields(filteredElements, projectFields).subscribe((result) => {
+      // @ts-ignore - Access private method for testing
+      quantityTakeoffOPFSService['projectItemFields'](filteredElements, projectFields).subscribe((result) => {
         expect(result).toEqual([]);
         done();
       });
@@ -753,7 +756,8 @@ describe('QuantityTakeoffOPFSService', () => {
         .fn()
         .mockReturnValue(throwError(new Error('Projection error')));
 
-      quantityTakeoffOPFSService.projectItemFields(mockConnectFileItems).subscribe(
+      // @ts-ignore - Access private method for testing
+      quantityTakeoffOPFSService['projectItemFields'](mockConnectFileItems).subscribe(
         () => fail('Should have thrown an error'),
         (error) => {
           expect(error).toBeTruthy();

@@ -2,17 +2,15 @@ import { Inject, Injectable } from '@angular/core';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { take } from 'rxjs/operators';
-import { RequestOptions } from '../models/request-options';
 import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { firstValueFrom, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ApplyActivatedProperties, ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({
   providedIn: 'root',

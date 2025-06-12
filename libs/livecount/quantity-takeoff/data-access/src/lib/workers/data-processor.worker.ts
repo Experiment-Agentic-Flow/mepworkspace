@@ -13,9 +13,13 @@ import {
   ProjectFieldsResponse,
   ErrorResponse,
   InitResponse,
-  DEFAULT_CONNECT_FILE_ITEM_FIELDS
-} from './data-processor.messages';
+  ModelProcessingConfigMap,
+  ConnectFileDataMap,
+} from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+import { SegregatedConnectFileItems } from '../models/data-processor';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/constants';
 
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
@@ -68,75 +72,34 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
       case DataProcessorMessageType.Init:
         // Initialize the processor
         isInitialized = true;
-        sendResponse<InitResponse>(
-          DataProcessorMessageType.Success,
-          { initialized: true },
-          requestId
-        );
+        sendResponse<InitResponse>(DataProcessorMessageType.Success, { initialized: true }, requestId);
         break;
 
       case DataProcessorMessageType.ProjectFields: {
         // Handle field projection operation
         const { items, projectFields = DEFAULT_CONNECT_FILE_ITEM_FIELDS } = payload as ProjectFieldsRequest;
-        
+
         // Apply field projection to items
         const projectedItems = applyFieldProjection(items, projectFields);
 
         // Send processed data back to main thread
-        sendResponse<ProjectFieldsResponse>(
-          DataProcessorMessageType.Success,
-          { items: projectedItems },
-          requestId
-        );
+        sendResponse<ProjectFieldsResponse>(DataProcessorMessageType.Success, { items: projectedItems }, requestId);
         break;
       }
 
       case DataProcessorMessageType.ProcessConnectFileData: {
         // Process full dataset from multiple connect files
         const { connectFilesData, modelsList } = payload as ProcessConnectFileDataRequest;
-        
-        // Create a map to hold model processing configurations
-        const modelProcessingConfigMap: Record<string, { 
-          connectFileId: string; 
-          groupingDefinition: string[];
-        }> = {};
-        
-        // Map using model ID as the key
-        modelsList.forEach((model) => {
-          modelProcessingConfigMap[model.id] = {
-            connectFileId: model.connectFileId,
-            groupingDefinition: model.groupingDefinition || [],
-          };
-        });
-        
-        // Process and aggregate results
-        let allItems: ConnectFileItem[] = [];
 
-        // Process each model by ID
-        Object.keys(modelProcessingConfigMap).forEach((modelId) => {
-          const { connectFileId, groupingDefinition } = modelProcessingConfigMap[modelId];
-          const items = connectFilesData[connectFileId];
-          
-          if (!items?.length) return;
-
-          // Determine grouping fields
-          const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : ['Product Name,Product'];
-
-          // Group items and add to collection - pass the modelId to assign it to each item
-          const groupedItems = connectFileProcessor.groupItemsWithAggregation(items, groupByFields, modelId);
-
-          allItems = allItems.concat(groupedItems);
-        });
-
-        // Segregate items by parentId
-        const { parentItems, childItems } = connectFileProcessor.segregateItemsByParentId(allItems);
+        // Process the data and get the results
+        const { parentItems, childItems } = processConnectFileDataForModels(connectFilesData, modelsList);
 
         // Send processed data back to main thread
         sendResponse<ProcessConnectFileDataResponse>(
           DataProcessorMessageType.Success,
           {
             parentItems,
-            childItems
+            childItems,
           },
           requestId
         );
@@ -162,13 +125,82 @@ function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof Co
     return items;
   }
 
-  return items.map(item => {
+  return items.map((item) => {
     const projectedItem: ConnectFileItem = {} as ConnectFileItem;
-    projectFields.forEach(field => {
+    projectFields.forEach((field) => {
       if (item[field] !== undefined) {
         projectedItem[field] = item[field];
       }
     });
     return projectedItem;
   });
+}
+
+/**
+ * Process connect file data for multiple models
+ * @param connectFilesData - Map of connect file data by connect file ID
+ * @param modelsList - List of models with their processing configurations
+ * @returns Segregated connect file items (parent items and child items by parent ID)
+ */
+function processConnectFileDataForModels(
+  connectFilesData: ConnectFileDataMap,
+  modelsList: Model3D[]
+): SegregatedConnectFileItems {
+  // Create a model processing configuration map
+  const modelProcessingConfigMap = createModelProcessingConfigMap(modelsList);
+
+  // Process and aggregate items from all models
+  const allItems = processAllModels(connectFilesData, modelProcessingConfigMap);
+
+  // Segregate items by parentId
+  return connectFileProcessor.segregateItemsByParentId(allItems);
+}
+
+/**
+ * Create a map of model processing configurations using model ID as the key
+ * @param modelsList - List of models with their processing configurations
+ * @returns Record mapping model IDs to their processing configurations
+ */
+function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingConfigMap {
+  const modelProcessingConfigMap: ModelProcessingConfigMap = {};
+
+  modelsList.forEach((model) => {
+    modelProcessingConfigMap[model.id] = {
+      connectFileId: model.connectFileId,
+      groupingDefinition: model.groupingDefinition || [],
+    };
+  });
+
+  return modelProcessingConfigMap;
+}
+
+/**
+ * Process all models and collect grouped items
+ * @param connectFilesData - Map of connect file data by connect file ID
+ * @param modelProcessingConfigMap - Map of model processing configurations
+ * @returns Array of processed connect file items
+ */
+function processAllModels(
+  connectFilesData: ConnectFileDataMap,
+  modelProcessingConfigMap: ModelProcessingConfigMap
+): ConnectFileItem[] {
+  let allItems: ConnectFileItem[] = [];
+
+  // Process each model by ID
+  Object.keys(modelProcessingConfigMap).forEach((modelId) => {
+    const { connectFileId, groupingDefinition } = modelProcessingConfigMap[modelId];
+    const items = connectFilesData[connectFileId];
+
+    if (!items?.length) return;
+
+    // Determine grouping fields
+    const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
+
+    // Group items and add to collection - pass the modelId to assign it to each item
+    const groupedItems = connectFileProcessor.groupItemsWithAggregation(items, groupByFields, modelId);
+
+    allItems = allItems.concat(groupedItems);
+  });
+
+  return allItems;
 }
