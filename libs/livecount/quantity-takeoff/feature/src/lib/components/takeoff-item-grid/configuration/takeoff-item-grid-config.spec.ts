@@ -17,7 +17,7 @@ import {
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
-import DataSource from 'devextreme/data/data_source';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffItemGridConfig', () => {
   let stateServiceStub = MockService(StateService, {
