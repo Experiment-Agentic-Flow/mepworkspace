@@ -29,6 +29,7 @@ export enum ActionType {
   deleteLinkedView = 'deleteLinkedView',
   setOrder = 'setOrder',
   deleteWorkspace = 'deleteWorkspace',
+  commit = 'commit',
   createGroup = 'createGroup',
   paste = 'paste',
   lock = 'lock',

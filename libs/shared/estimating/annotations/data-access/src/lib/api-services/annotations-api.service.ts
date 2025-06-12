@@ -112,6 +112,16 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
 
+  setPendingAnnotationGroups(groups: AnnotationGroup[]): void {
+    groups.forEach(group => {
+      this.annotationsFacade.setPendingAnnotationGroup(group);
+    });
+  }
+
+  commitAllPendingAnnotationGroups(): void {
+    this.annotationsFacade.commitAllPendingAnnotationGroups();
+  }
+
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {
     this.annotationsFacade.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport);
   }

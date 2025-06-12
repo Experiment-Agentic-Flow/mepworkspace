@@ -309,7 +309,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
     this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
-
   endRun(args?: { continueRun?: boolean; notify?: boolean }) {
     if (!args) {
       args = {};
@@ -433,15 +432,15 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       }
 
       this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
-
       this.dataSerializer.saveObjects([...this.objectsToSave], {
         isNew: !tool.addToGroupId,
         isAddition: Boolean(tool.addToGroupId),
         unCount: false,
         notify: args.notify,
         context: null,
-        runEnded: true,
-        actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
+        runEnded: !args.continueRun, // Set runEnded=true only when we're not continuing on another drawing
+        actionType: args.continueRun ? ActionType.addToRun :
+                    tool.addToGroupId ? ActionType.addToRun : ActionType.commit,
       });
 
       this.resetToolState();
