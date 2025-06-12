@@ -1139,6 +1139,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnInit() {
+    console.time("GetAllItems");
+    this.itemService.getAllItems('13bf7348-099c-4879-8ac4-2eb968574902').subscribe((items) =>
+      {
+        console.log("getAllItems", items);
+        console.timeEnd("GetAllItems");
+      });
+
     this.estimateWbsItemsChange = new EstimateWbsItemsChange(this.estimateDataAccess, this.changeHelper);
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
@@ -1232,6 +1239,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     costLibraryItemId: string,
     costCenterId: string
   ) {
+    this.itemService.getAllItems('06a56412-b3e7-4699-b80d-7a2bdd72f90f').subscribe((items) => console.log("getAllItems", items));
     this.itemService.getItemsByIds([costLibraryItemId]).subscribe((item) => {
       let browserItem = BrowserListItem.createFromItemDto(item[0], costCenterId);
       const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
