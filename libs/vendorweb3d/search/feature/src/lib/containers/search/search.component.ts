@@ -175,7 +175,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       this.searchFacade.toggleTreeView(showCategories);
       this.searchControlService.ignoreToggle.pipe(takeUntil(this.unsubscribe), take(1)).subscribe((ignoreToggle) => {
         if (mode === SearchViewModes.TreeView && path && !ignoreToggle) {
-          this.runScheduleFilter(path);
+          this.searchFacade.selectSchedule(undefined, path as string);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
           this.searchFacade.clearSelectedSchedule();

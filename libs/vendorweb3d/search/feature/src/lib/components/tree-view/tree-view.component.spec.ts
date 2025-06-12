@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TreeViewComponent } from './tree-view.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
-import { BehaviorSubject, of, Subject } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { SearchViewModes, ToggleButton } from '@hcworkspace/vendorweb3d/shared/model';
 import { MOCKED_SCHEDULE, MOCKED_TREE_VIEW, MOCKED_TREE_VIEW_NODE } from '@hcworkspace/vendorweb3d/search/model';
@@ -13,8 +12,9 @@ import dxTreeView, {
   ItemRenderedEvent,
 } from 'devextreme/ui/tree_view';
 import { DxTreeViewTypes } from 'devextreme-angular/ui/tree-view';
+import { Subject, of } from 'rxjs';
 
-const INITIAL_PATH_MOCK = ['0'];
+const INITIAL_PATH_MOCK = ['path1', 'path2', 'path3', 'path4', 'path5', 'path6'];
 const PARENT_NODE_MOCK = { itemData: { schedulePath: '123', parentId: '', id: '0', text: '', hasItems: true } };
 const ITEM_EVENT_COMPONENT_MOCK = {
   collapseItem: jest.fn(),
@@ -92,8 +92,12 @@ describe('TreeViewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('getIsBasicTreeViewStucture$ subscription - onInit', () => {
-    it('should set isBasicActive, update buttons and selectedButton when observable emits true', () => {
+  describe('createTreeViewButtons - onInit', () => {
+    afterEach(() => {
+      localStorage.removeItem('isBasicTreeViewActive');
+    });
+
+    it('should set isBasicActive and update buttons when observable emits true', () => {
       localStorage.setItem('isBasicTreeViewActive', 'true');
       fixture.detectChanges();
 
@@ -103,8 +107,18 @@ describe('TreeViewComponent', () => {
       expect(component.buttons.find(b => b.isSelected)?.label).toBe('Basic');
     });
 
-    it('should set isBasicActive, update buttons and selectedButton when observable emits false', () => {
+    it('should set isBasicActive and update buttons when observable emits false', () => {
       localStorage.setItem('isBasicTreeViewActive', 'false');
+      fixture.detectChanges();
+
+      expect(component.isBasicActive).toBe(false);
+      expect(component.buttons.find(b => b.label === 'Basic')?.isSelected).toBe(false);
+      expect(component.buttons.find(b => b.label === 'Advanced')?.isSelected).toBe(true);
+      expect(component.buttons.find(b => b.isSelected)?.label).toBe('Advanced');
+    });
+
+    it('should set isBasicActive to false and select Advanced when localStorage is null', () => {
+      localStorage.removeItem('isBasicTreeViewActive');
       fixture.detectChanges();
 
       expect(component.isBasicActive).toBe(false);
@@ -115,6 +129,10 @@ describe('TreeViewComponent', () => {
   });
 
   describe('loadTreeViewData - onInit', () => {
+    afterEach(() => {
+      localStorage.removeItem('isBasicTreeViewActive');
+    });
+
     it('should set isLoading true, subscribe to treeData$, update treeData and set isLoading false', () => {
       component.isLoading = false;
       const mockData = [{ id: 1 }, { id: 2 }];
@@ -141,86 +159,130 @@ describe('TreeViewComponent', () => {
     });
   });
 
-  it('should call unselectAll and subscribeToQueryParamsSpy on ngOnInit', () => {
-    const subscribeToQueryParamsSpy = jest.spyOn(component, 'subscribeToQueryParams');
-    const unselectAllSpy = jest.spyOn(component, 'unselectAll');
-    component.ngOnInit();
-    expect(subscribeToQueryParamsSpy).toHaveBeenCalled();
-    expect(unselectAllSpy).toHaveBeenCalled();
+  describe('subscribeToQueryParams', () => {
+    it('should call subscribeToScheduleState if showCategories is true and mode is TreeView', () => {
+      const subscribeToScheduleStateSpy = jest.spyOn(component, 'subscribeToScheduleState');
+      const params = { showCategories: true, mode: SearchViewModes.TreeView };
+      route.queryParams = of(params);
+
+      component.subscribeToQueryParams();
+      expect(subscribeToScheduleStateSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call subscribeToScheduleState if showCategories is false', () => {
+      const subscribeToScheduleStateSpy = jest.spyOn(component, 'subscribeToScheduleState');
+      const params = { showCategories: false, mode: SearchViewModes.TreeView };
+      route.queryParams = of(params);
+
+      component.subscribeToQueryParams();
+      expect(subscribeToScheduleStateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call subscribeToScheduleState if mode is not TreeView', () => {
+      const subscribeToScheduleStateSpy = jest.spyOn(component, 'subscribeToScheduleState');
+      const params = { showCategories: false, mode: SearchViewModes.Filter };
+      route.queryParams = of(params);
+
+      component.subscribeToQueryParams();
+      expect(subscribeToScheduleStateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call subscribeToScheduleState if showCategories is missing', () => {
+      const subscribeToScheduleStateSpy = jest.spyOn(component, 'subscribeToScheduleState');
+      const params = { mode: SearchViewModes.TreeView };
+      route.queryParams = of(params);
+
+      component.subscribeToQueryParams();
+      expect(subscribeToScheduleStateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call subscribeToScheduleState if mode is missing', () => {
+      const subscribeToScheduleStateSpy = jest.spyOn(component, 'subscribeToScheduleState');
+      const params = { showCategories: true };
+      route.queryParams = of(params);
+
+      component.subscribeToQueryParams();
+      expect(subscribeToScheduleStateSpy).not.toHaveBeenCalled();
+    });
   });
 
-  it('should call unselectAll on ngOnInit when searchService emit value', () => {
-    const unselectAllSpy = jest.spyOn(component, 'unselectAll');
-    searchService.resetTreeView = new BehaviorSubject(true);
-    component.ngOnInit();
-    expect(unselectAllSpy).toHaveBeenCalled();
+  describe('subscribeToScheduleState', () => {
+    afterEach(() => {
+      localStorage.removeItem('isBasicTreeViewActive');
+    });
+
+    it('should call subscribeToScheduleState when subscribe on query params', () => {
+      const subscribeToScheduleStateSpy = jest.spyOn(component, 'subscribeToScheduleState');
+      const params = { showCategories: true, mode: SearchViewModes.TreeView };
+      route.queryParams = of(params);
+      component.subscribeToScheduleState();
+      expect(subscribeToScheduleStateSpy).toHaveBeenCalled();
+    });
+
+    it('should set activeSchedulePath and initialPathSegments - advancedPath', () => {
+      localStorage.setItem('isBasicTreeViewActive', 'false');
+
+      const expectedInitialPath = MOCKED_SCHEDULE.schedulePath.replace('.\\', '').split('\\');
+      const params = { showCategories: true, mode: SearchViewModes.TreeView };
+      route.queryParams = of(params);
+      searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);
+      component.ngOnInit();
+      component.subscribeToScheduleState();
+      expect(component.isBasicActive).toBe(false);
+      expect(component.activeSchedulePath).toBe(MOCKED_SCHEDULE.schedulePath);
+      expect(component.initialPathSegments).toStrictEqual(expectedInitialPath);
+    });
+
+    it('should set activeSchedulePath and initialPathSegments - basicPath', () => {
+      localStorage.setItem('isBasicTreeViewActive', 'true');
+
+      const expectedInitialPath = MOCKED_SCHEDULE.schedulePath.replace('.\\', '').split('\\').slice(2, 4);
+      const params = { showCategories: true, mode: SearchViewModes.TreeView };
+      route.queryParams = of(params);
+      searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);
+      component.ngOnInit();
+      component.subscribeToScheduleState();
+      expect(component.isBasicActive).toBe(true);
+      expect(component.activeSchedulePath).toBe(MOCKED_SCHEDULE.schedulePath);
+      expect(component.initialPathSegments).toStrictEqual(expectedInitialPath);
+    });
   });
 
-  it('should call subscribeToScheduleState when subscribe on query params', () => {
-    const subscribeToScheduleStateSpy = jest.spyOn(component, 'subscribeToScheduleState');
-    const params = { showCategories: true, mode: SearchViewModes.TreeView };
-    route.queryParams = of(params);
-    component.ngOnInit();
-    expect(subscribeToScheduleStateSpy).toHaveBeenCalled();
-  });
+  describe('loadScheduleByExistPath', () => {
+    it('should call searchService.getChildren in createChildren', async () => {
+      const loadScheduleByExistPathSpy = jest.spyOn(component, 'loadScheduleByExistPath');
+      searchFacade.treeData$ = of(MOCKED_TREE_VIEW);
+      component.itemClicked = false;
+      (component as unknown as { treeView: { instance: Pick<dxTreeView, 'expandItem'> } }).treeView = {
+        instance: {
+          expandItem: jest.fn(),
+        },
+      };
+      await component.createChildren(PARENT_NODE_MOCK);
+      expect(searchService.getChildren).toHaveBeenCalledWith(MOCKED_TREE_VIEW, PARENT_NODE_MOCK);
+      expect(loadScheduleByExistPathSpy).not.toHaveBeenCalled();
+    });
 
-  it('should set activeSchedulePath and initialPath', () => {
-    const expectedInitialPath = MOCKED_SCHEDULE.path.split('/');
-    const params = { showCategories: true, mode: SearchViewModes.TreeView };
-    route.queryParams = of(params);
-    searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);
-    component.ngOnInit();
-    expect(component.activeSchedulePath).toBe(MOCKED_SCHEDULE.schedulePath);
-    expect(component.initialPath).toStrictEqual(expectedInitialPath);
-  });
-
-  it('should call treeView unselectAll and collapseAll', () => {
-    (
-      component as unknown as { treeView: { instance: Partial<Pick<dxTreeView, 'unselectAll' | 'collapseAll'>> } }
-    ).treeView = {
-      instance: {
-        unselectAll: jest.fn(),
-        collapseAll: jest.fn(),
-      },
-    };
-    component.unselectAll();
-    expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
-    expect(component.treeView.instance.collapseAll).toHaveBeenCalled();
-  });
-
-  it('should call searchService.getChildren in createChildren', async () => {
-    const loadScheduleByExistPathSpy = jest.spyOn(component, 'loadScheduleByExistPath');
-    searchFacade.treeData$ = of(MOCKED_TREE_VIEW);
-    component.itemClicked = false;
-    (component as unknown as { treeView: { instance: Pick<dxTreeView, 'expandItem'> } }).treeView = {
-      instance: {
-        expandItem: jest.fn(),
-      },
-    };
-    await component.createChildren(PARENT_NODE_MOCK);
-    expect(searchService.getChildren).toHaveBeenCalledWith(MOCKED_TREE_VIEW, PARENT_NODE_MOCK);
-    expect(loadScheduleByExistPathSpy).not.toHaveBeenCalled();
-  });
-
-  it('should call searchService.getChildren in createChildren and load loadScheduleByExistPath', async () => {
-    jest.useFakeTimers();
-    const loadScheduleByExistPathSpy = jest.spyOn(component, 'loadScheduleByExistPath');
-    jest.spyOn(searchService, 'getChildren').mockReturnValue(MOCKED_TREE_VIEW_NODE);
-    searchFacade.treeData$ = of(MOCKED_TREE_VIEW);
-    component.initialPath = INITIAL_PATH_MOCK;
-    component.itemClicked = false;
-    (component as unknown as { treeView: { instance: Pick<dxTreeView, 'expandItem'> } }).treeView = {
-      instance: {
-        expandItem: jest.fn(),
-      },
-    };
-    const expectedChildNode = MOCKED_TREE_VIEW_NODE[INITIAL_PATH_MOCK[0]];
-    const result = await component.createChildren(PARENT_NODE_MOCK);
-    expect(searchService.getChildren).toHaveBeenCalledWith(MOCKED_TREE_VIEW, PARENT_NODE_MOCK);
-    expect(loadScheduleByExistPathSpy).toHaveBeenCalledWith(result);
-    jest.runAllTimers();
-    expect(component.treeView.instance.expandItem).toHaveBeenCalledWith(expectedChildNode);
-    jest.useRealTimers();
+    it('should call searchService.getChildren in createChildren and load loadScheduleByExistPath', async () => {
+      jest.useFakeTimers();
+      const loadScheduleByExistPathSpy = jest.spyOn(component, 'loadScheduleByExistPath');
+      jest.spyOn(searchService, 'getChildren').mockReturnValue(MOCKED_TREE_VIEW_NODE);
+      searchFacade.treeData$ = of(MOCKED_TREE_VIEW);
+      component.initialPathSegments = INITIAL_PATH_MOCK;
+      component.itemClicked = false;
+      (component as unknown as { treeView: { instance: Pick<dxTreeView, 'expandItem'> } }).treeView = {
+        instance: {
+          expandItem: jest.fn(),
+        },
+      };
+      const expectedChildNode = MOCKED_TREE_VIEW_NODE[0];
+      const result = await component.createChildren(PARENT_NODE_MOCK);
+      expect(searchService.getChildren).toHaveBeenCalledWith(MOCKED_TREE_VIEW, PARENT_NODE_MOCK);
+      expect(loadScheduleByExistPathSpy).toHaveBeenCalledWith(result);
+      jest.runAllTimers();
+      expect(component.treeView.instance.expandItem).toHaveBeenCalledWith(expectedChildNode);
+      jest.useRealTimers();
+    });
   });
 
   it('should add bold class on item expanded', () => {
@@ -267,24 +329,24 @@ describe('TreeViewComponent', () => {
 
   it('should call selectSchedule on item click if schedules exist', () => {
     const event: Partial<ItemClickEvent> = {
-      itemData: { schedulePath: 'testSchedulePath', parentId: 'parent1' },
+      itemData: { schedulePath: 'testSchedulePath', id: 'id' },
       itemElement: document.createElement('div'),
     };
     component.previousNodeSelected = null;
     component.onItemClick(event as ItemClickEvent);
-    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'testSchedulePath');
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('id', 'testSchedulePath');
     expect(searchFacade.clearSelectedProductsWithFiles).toHaveBeenCalled();
   });
 
   it('should exist node previousNodeSelected', () => {
     const event: Partial<ItemClickEvent> = {
-      itemData: { schedulePath: 'testSchedulePath', parentId: 'parent1' },
+      itemData: { schedulePath: 'testSchedulePath', id: 'id' },
     };
     const mockPreviousNode = document.createElement('div');
     mockPreviousNode.classList.add('active');
     component.previousNodeSelected = mockPreviousNode;
     component.onItemClick(event as ItemClickEvent);
-    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'testSchedulePath');
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('id', 'testSchedulePath');
     expect(mockPreviousNode.classList.contains('active')).toBe(false);
   });
 

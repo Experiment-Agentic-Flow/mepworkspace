@@ -25,7 +25,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
   @Output() treeViewChanged = new EventEmitter<void>();
   private readonly unsubscribe$ = new Subject<void>();
-  initialPath: string[] = [];
+  initialPathSegments: string[] = [];
+  expandedNodes = new Set<string>();
   previousNodeSelected: HTMLElement;
   activeSchedulePath: string;
   itemClicked = false;
@@ -54,9 +55,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.createTreeViewButtons()
     this.loadTreeViewData();
-    this.subscribeToQueryParams();
-    this.unselectAll();
-    this.refreshTreeView();
   }
 
   createTreeViewButtons(): void{
@@ -75,6 +73,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     .subscribe(data => {
       this.treeData = data;
       this.isLoading = false;
+      this.expandedNodes.clear();
+
+      this.subscribeToQueryParams();
     });
   }
 
@@ -84,14 +85,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       const mode = params['mode'];
       if (showCategories && mode === SearchViewModes.TreeView) {
         this.subscribeToScheduleState();
-      }
-    });
-  }
-
-  refreshTreeView(): void {
-     this.searchService.resetTreeView.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      if (value) {
-        this.unselectAll();
       }
     });
   }
@@ -106,30 +99,31 @@ export class TreeViewComponent implements OnInit, OnDestroy {
             selectedSchedule && (selectedSchedule.schedulePath != null || selectedSchedule.path != null)
         ),
         tap((selectedSchedule: Schedule) => {
-          if (selectedSchedule && selectedSchedule.path) {
+          if (selectedSchedule && selectedSchedule.schedulePath) {
             this.activeSchedulePath = selectedSchedule.schedulePath;
-            this.initialPath = selectedSchedule.path.split('/');
+            const advancedPathSegments = selectedSchedule.schedulePath.replace('.\\', '').split('\\');
+            const basicPathSegments = advancedPathSegments.slice(2, 4);
+
+            this.initialPathSegments = this.isBasicActive ? basicPathSegments : advancedPathSegments;
           }
         })
       )
       .subscribe();
   }
 
-  unselectAll() {
-    if (!this.treeView) {
-      return;
-    }
-    this.treeView.instance.unselectAll();
-    this.treeView.instance.collapseAll();
-  }
-
   loadScheduleByExistPath(children: TreeViewNode[]): void {
-    const index = this.initialPath[0];
-    const childNode = children[index];
-    this.initialPath.shift();
-    if (childNode && !this.itemClicked) {
+    const segment = this.initialPathSegments[0];
+    const childNode = children.find(node => node.text === segment);
+   
+    if (childNode) {
       setTimeout(() => {
+        if(!this.expandedNodes.has(segment)) {
+          this.initialPathSegments.shift();
+        }
+        
         this.treeView.instance.expandItem(childNode);
+
+        this.expandedNodes.add(segment);
       });
     }
   }
@@ -140,7 +134,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         filter((nodeMap) => nodeMap && Object.keys(nodeMap).length > 0),
         switchMap((nodeMap) => {
           const children = this.searchService.getChildren(nodeMap, parentNode);
-          if (this.initialPath.length) {
+          if (this.initialPathSegments.length) {
             this.loadScheduleByExistPath(children);
           }
           return of(children);
@@ -190,7 +184,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       event.itemElement?.classList.add('active');
       this.previousNodeSelected = event.itemElement;
       this.itemClicked = true;
-      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedulePath as string);
+      this.searchFacade.selectSchedule(event.itemData.id as string, event.itemData.schedulePath as string);
       this.searchFacade.clearSelectedProductsWithFiles();
     }
   }
