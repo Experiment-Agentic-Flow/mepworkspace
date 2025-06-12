@@ -113,6 +113,12 @@ describe('OPFSService', () => {
       expect(result).toBe(true);
     });
 
+     it('should throw if root initialization fails', async () => {
+        jest.spyOn(service, 'initialize').mockResolvedValueOnce(false as any);
+        (service as any).root = null;
+        await expect((service as any).ensureRootInitialized()).rejects.toThrow('Failed to initialize OPFS root directory');
+      });
+
     it('should handle initialization failure', async () => {
       // Mock the getDirectory to fail
       (navigator.storage.getDirectory as jest.Mock).mockRejectedValueOnce(new Error('Failed to get directory'));
@@ -125,6 +131,19 @@ describe('OPFSService', () => {
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to initialize OPFS:', 'Failed to get directory');
       consoleErrorSpy.mockRestore(); // Restore original console.error
     });
+
+    it('should log string error if thrown value is not an Error', async () => {
+        (navigator.storage.getDirectory as jest.Mock).mockRejectedValueOnce('some string error');
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      
+        const result = await service.initialize();
+
+      
+        expect(result).toBe(false);
+        expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to initialize OPFS:', 'some string error');
+        consoleErrorSpy.mockRestore();
+      });
   });
 
   describe('saveConnectFileData', () => {
@@ -207,6 +226,12 @@ describe('OPFSService', () => {
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to write data:', expect.any(Error));
       consoleErrorSpy.mockRestore();
     });
+
+      it('should throw if connectFilesDirHandle is falsy', async () => {
+        const spy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValueOnce(null as any);
+        await expect(service.saveConnectFileData('id', [])).rejects.toThrow('Connect files directory not initialized');
+        expect(spy).toHaveBeenCalled();
+      });
   });
 
   describe('loadConnectFileData', () => {
@@ -262,6 +287,12 @@ describe('OPFSService', () => {
       expect(fileHandle.getFile).toHaveBeenCalled();
       expect(file.text).toHaveBeenCalled();
     });
+
+    it('should throw if connectFilesDirHandle is falsy', async () => {
+        const spy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValueOnce(null as any);
+        await expect(service.loadConnectFileData('id')).rejects.toThrow('Connect files directory not initialized');
+        expect(spy).toHaveBeenCalled();
+      });
   });
 
   describe('listConnectFiles', () => {
@@ -669,5 +700,31 @@ describe('OPFSService', () => {
       expect(consoleErrorSpy).toHaveBeenCalledWith(`Failed to delete estimate ${estimateId}:`, expect.any(Error));
       consoleErrorSpy.mockRestore();
     });
+  }); 
+
+  
+    
+    describe('getEstimatesDirectory', () => {
+      it('should throw and log error if getDirectoryHandle fails', async () => {
+        jest.spyOn(service as any, 'ensureRootInitialized').mockResolvedValue(rootDirectoryHandle);
+        rootDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('fail'));
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        await expect((service as any).getEstimatesDirectory()).rejects.toThrow('Estimates directory not initialized');
+        expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to get or create estimates directory:', expect.any(Error));
+        consoleErrorSpy.mockRestore();
+      });
+    });
+
+    describe('getConnectFilesDirectory', () => {
+      it('should throw and log error if getDirectoryHandle fails', async () => {
+        jest.spyOn(service as any, 'ensureRootInitialized').mockResolvedValue(rootDirectoryHandle);
+        rootDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('fail'));
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        await expect((service as any).getConnectFilesDirectory()).rejects.toThrow('Connect files directory not initialized');
+        expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to get or create connect files directory:', expect.any(Error));
+        consoleErrorSpy.mockRestore();
+      });
+    });
   });
-});

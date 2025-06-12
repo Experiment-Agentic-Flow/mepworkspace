@@ -245,6 +245,37 @@ describe('ConnectFileProcessor', () => {
       expect(beetleHeader).toBeDefined();
       expect(beetleHeader.count.value).toBe(20);
     });
+
+    it('should use compositeKey as id when modelId is falsy', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product': 'TestProduct',
+        },
+        {
+          id: '2',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 10 },
+          'Product Name,Product': 'TestProduct',
+        },
+      ];
+      
+      const result = processor.groupItemsWithAggregation(items, ['Product Name,Product'], null);
+      
+      const header = result.find((h) => h.parentId === null);
+      expect(header).toBeDefined();
+      expect(header.id).toBe('TestProduct');
+      expect(header.count.value).toBe(15);
+     
+      const children = result.filter((item) => item.parentId === 'TestProduct');
+      expect(children.length).toBe(2);
+    });
   });
 
   describe('segregateItemsByParentId', () => {

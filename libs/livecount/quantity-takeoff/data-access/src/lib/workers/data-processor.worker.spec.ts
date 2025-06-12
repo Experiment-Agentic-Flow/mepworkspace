@@ -12,9 +12,13 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 // This is important because the worker file directly uses `self`
 let postMessageSpy: jest.SpyInstance;
 let addEventListenerSpy: jest.SpyInstance;
-
-// We'll reset this before each test to ensure a clean state
 let messageHandler: ((event: MessageEvent) => void) | undefined;
+
+// Helper to simulate a message being sent to the worker
+async function simulateWorkerMessage(message: DataProcessorMessage) {
+  if (!messageHandler) throw new Error('Worker message handler not registered.');
+  await messageHandler(new MessageEvent('message', { data: message }));
+}
 
 describe('Data Processor Worker', () => {
   beforeEach(() => {
@@ -59,15 +63,6 @@ describe('Data Processor Worker', () => {
   afterEach(() => {
     jest.clearAllMocks();
   });
-
-  // Helper to simulate a message being sent to the worker
-  const simulateWorkerMessage = async (message: DataProcessorMessage) => {
-    if (!messageHandler) {
-      throw new Error('Worker message handler not registered.');
-    }
-    // Call the captured handler directly, simulating the event
-    await messageHandler(new MessageEvent('message', { data: message }));
-  };
 
   it('should initialize the worker', async () => {
     const requestId = 'init-req-123';
@@ -220,14 +215,6 @@ describe('Data Processor Worker', () => {
   });
 
   describe('ProcessConnectFileData', () => {
-    // Mock the ConnectFileProcessor methods specifically for these tests
-    let realConnectFileProcessor: ConnectFileProcessor;
-
-    beforeAll(() => {
-      // Create a real instance to spy on its methods
-      realConnectFileProcessor = new ConnectFileProcessor();
-    });
-
     beforeEach(async () => {
       // Ensure worker is initialized
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-process' });
@@ -433,6 +420,49 @@ describe('Data Processor Worker', () => {
       expect(ConnectFileProcessor.prototype.groupItemsWithAggregation).not.toHaveBeenCalled();
       expect(ConnectFileProcessor.prototype.segregateItemsByParentId).not.toHaveBeenCalled();
       expect(postMessageSpy).toHaveBeenCalledTimes(1);
+    });
+
+     it('should skip models with empty or missing connectFilesData', async () => {
+      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-skip-empty' });
+      postMessageSpy.mockClear();
+
+      // Spy on groupItemsWithAggregation
+      const groupSpy = jest.spyOn(ConnectFileProcessor.prototype, 'groupItemsWithAggregation').mockReturnValue([]);
+      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId').mockReturnValue({ parentItems: [], childItems: [] });
+
+      const requestId = 'process-skip-empty';
+      const mockConnectFilesData: Record<string, ConnectFileItem[]> = {
+        file1: [], // empty array triggers the branch
+        file2: [], // also empty
+      };
+      const mockModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'file1',
+          groupingDefinition: ['Product Name'],
+          estimateId: '',
+          name: '',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          itemTypes: [],
+          modelProperties: [],
+        },
+      ];
+
+      const request: ProcessConnectFileDataRequest = {
+        connectFilesData: mockConnectFilesData,
+        modelsList: mockModelsList,
+      };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ProcessConnectFileData,
+        payload: request,
+        requestId,
+      });
+      expect(postMessageSpy).toHaveBeenCalledTimes(1);
+      expect(ConnectFileProcessor.prototype.segregateItemsByParentId).not.toHaveBeenCalled();
+    
     });
 
     it('should use default grouping fields if groupingDefinition is empty', async () => {
