@@ -269,10 +269,10 @@ describe('AppComponent', () => {
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
     component.activeEstimate = { id: 'Est-1', name: 'Estimate 1' } as MEPEstimateDto;
-    component.hasEstimatesLicense = true;
-    component.hasCostLibraryLicense = true;
-    component.hasProjectsLicense = false;
-    component.has2DTOLicense = false;
+    component.features.Estimates = true;
+    component.features.CostLibrary = true;
+    component.features.Projects = false;
+    component.features.TwoDTO = false;
 
     const location = TestBed.inject(Location);
     locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
@@ -435,7 +435,7 @@ describe('AppComponent', () => {
         icon: 'icon-settings.svg',
         selected: false,
         isSvgIcon: true,
-        featureName: component.featureNameTwine2DTO,
+        featureName: component.featureName2DTO,
         id: 'left-nav-menu-item-settings',
       },
     ];
@@ -447,7 +447,7 @@ describe('AppComponent', () => {
         icon: 'folder_project',
         isSvgIcon: true,
         selected: false,
-        featureName: component.featureNameTwineEstimates,
+        featureName: component.featureNameEstimates,
         id: 'left-nav-menu-item-estimate',
       },
     ];
@@ -579,9 +579,9 @@ describe('AppComponent', () => {
 
     ['/', '/login', '/estimates'].forEach((path) => {
       it('should navigate to libraries is there is no estimates license and the path is ' + path, async () => {
-        component.hasCostLibraryLicense = true;
-        component.hasEstimatesLicense = false;
-        const router = TestBed.inject(Router);      
+        component.features.CostLibrary = true;
+        component.features.Estimates = false;
+        const router = TestBed.inject(Router);
         const routerSpy = spyOn(router, 'navigate');
         spyOnProperty(router, 'url', 'get').and.returnValue(path);
 
@@ -593,9 +593,9 @@ describe('AppComponent', () => {
 
     ['/', '/login', '/libraries'].forEach((path) => {
       it('should navigate to estimates is there is no estimates license and the path is ' + path, async () => {
-        component.hasCostLibraryLicense = false;
-        component.hasEstimatesLicense = true;
-        const router = TestBed.inject(Router);      
+        component.features.CostLibrary = false;
+        component.features.Estimates = true;
+        const router = TestBed.inject(Router);
         const routerSpy = spyOn(router, 'navigate');
         spyOnProperty(router, 'url', 'get').and.returnValue(path);
 
@@ -606,9 +606,9 @@ describe('AppComponent', () => {
     });
 
     it('should navigate to Access forbidden if both estimates and cost library are disabled', async () => {
-      component.hasCostLibraryLicense = false;
-      component.hasEstimatesLicense = false;
-      const router = TestBed.inject(Router);      
+      component.features.CostLibrary = false;
+      component.features.Estimates = false;
+      const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       component.ngOnInit();
       
@@ -649,7 +649,7 @@ describe('AppComponent', () => {
           icon: 'icon-drawings.svg',
           isSvgIcon: true,
           selected: false,
-          featureName: component.featureNameTwine2DTO,
+          featureName: component.featureName2DTO,
           id: 'left-nav-menu-item-drawings',
         },
       ];
@@ -903,7 +903,7 @@ describe('AppComponent', () => {
     component.knownWindowsList = [];
     component.knownWindowsList.push(<any>{ id: 'a1', name: '2' });
     component.featureMenuItems = [];
-    component.featureMenuItems.push(<any>{ featureName: component.featureNameTwine2DTO, selected: true });
+    component.featureMenuItems.push(<any>{ featureName: component.featureName2DTO, selected: true });
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
@@ -919,7 +919,7 @@ describe('AppComponent', () => {
     component.knownWindowsList = [];
     component.knownWindowsList.push(<any>{ id: 'a1', name: '1' });
     component.featureMenuItems = [];
-    component.featureMenuItems.push(<any>{ featureName: component.featureNameTwine2DTO, selected: false });
+    component.featureMenuItems.push(<any>{ featureName: component.featureName2DTO, selected: false });
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');

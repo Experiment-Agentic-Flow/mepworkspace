@@ -4,7 +4,7 @@
       <div class="col-auto">
         <!-- <twine-header></twine-header> -->
         <div
-          *ngIf="(featureFlagLoaded$ | async) && (isSidebarShown$ | async)"
+          *ngIf="(isSidebarShown$ | async)"
           class="hamburger float-left"
           (click)="clickMenuExpandCollapse()"
           [title]="isMenuExpanded ? tl('collapseNav') : tl('expandNav')"
@@ -91,11 +91,11 @@
       <div      
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagLoaded$ | async) && (isSidebarShown$ | async) && !isSharedPage"
+        *ngIf="!isModal && (isSidebarShown$ | async) && !isSharedPage"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
-        <feature-toggle-provider [features]="featureFlagData$ | async">
+        <feature-toggle-provider [features]="features">
           <div *ngFor="let item of featureMenuItems">
             <div
               *featureToggle="item.featureName"
@@ -123,7 +123,7 @@
       style="background-color: #0E416C"
       [style.width]="menuWidth"
     >
-      <feature-toggle-provider [features]="featureFlagData$ | async">
+      <feature-toggle-provider [features]="features">
         <div *ngFor="let item of graphicalTakeoffMenuItems">
           <div
             *featureToggle="item.featureName"
@@ -156,8 +156,7 @@
 <twineworkspace-spinner
   [loading]="
     !isSignOut &&
-    (!(customerLoaded$ | async)) &&
-    !(authSessionAcquired$ | async) &&
-    !(featureFlagLoaded$ | async)
+    ((customerLoaded$ | async) === false) &&
+    ((authSessionAcquired$ | async) === false)
   "
 ></twineworkspace-spinner>
