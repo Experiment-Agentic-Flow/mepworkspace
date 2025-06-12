@@ -1,4 +1,4 @@
-import { Directive, Input, signal } from '@angular/core';
+import { Directive, Input, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -94,6 +94,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let hcuiWbsApi: HcuiWbsApi;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
+  let createNodeSuccessSignal: WritableSignal<boolean>;
+  let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -218,10 +220,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
+    createNodeSuccessSignal = signal(false);
+    lastCreatedNodeSignal = signal(null);
+
     hcuiWbsApi = MockService(HcuiWbsApi, {
       setSelectedTags: jest.fn(),
-      createNodeSuccess: signal(false),
-      lastCreatedNode: signal(null),
+      createNodeSuccess: createNodeSuccessSignal,
+      lastCreatedNode: lastCreatedNodeSignal,
     });
 
     takeoffWbsBuilderService = MockService(TakeoffWbsBuilderService, {
@@ -4261,32 +4266,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should call updateWbsFilterDataSource when a new WBS node is created successfully', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
-
-      const mockNode: WbsNode = {
-        id: 'nodeId123',
-        treeId: 'testTreeId',
-        forestId: 'testForestId',
-        nodeName: 'Test WBS Node',
-      };
-
-      jest.spyOn(hcuiWbsApi, 'lastCreatedNode').mockReturnValue(mockNode);
-      jest.spyOn(hcuiWbsApi, 'createNodeSuccess').mockReturnValue(true);
-
       const updateWbsFilterDataSourceSpy = jest
         .spyOn(component as any, 'updateWbsFilterDataSource')
         .mockImplementation();
 
       fixture.detectChanges();
-
-      expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith('testTreeId');
-    });
-
-    it('should not call updateWbsFilterDataSource when createNodeSuccess returns false', () => {
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
 
       const mockNode: WbsNode = {
         id: 'nodeId123',
@@ -4295,18 +4280,39 @@ describe('TakeoffAuditTrailGridComponent', () => {
         nodeName: 'Test WBS Node',
       };
 
-      jest.spyOn(hcuiWbsApi, 'lastCreatedNode').mockReturnValue(mockNode);
-      jest.spyOn(hcuiWbsApi, 'createNodeSuccess').mockReturnValue(false);
+      lastCreatedNodeSignal.set(mockNode);
+      createNodeSuccessSignal.set(true);
 
+      fixture.detectChanges();
+
+      expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
+    });
+
+    it('should not call updateWbsFilterDataSource when createNodeSuccess is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
       const updateWbsFilterDataSourceSpy = jest
         .spyOn(component as any, 'updateWbsFilterDataSource')
         .mockImplementation();
+
+      const mockNode: WbsNode = {
+        id: 'nodeId123',
+        treeId: 'testTreeId',
+        forestId: 'testForestId',
+        nodeName: 'Test WBS Node',
+      };
+
+      fixture.detectChanges();
+      expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+
+      lastCreatedNodeSignal.set(mockNode);
+
+      createNodeSuccessSignal.set(false);
 
       fixture.detectChanges();
 
       expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
     });
-
     it('should not call updateWbsFilterDataSource when lastCreatedNode returns null', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
