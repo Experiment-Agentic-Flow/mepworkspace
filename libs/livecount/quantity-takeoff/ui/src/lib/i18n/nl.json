@@ -12,6 +12,9 @@
     "summationTooltip": "Hoeveelheidswaarde",
     "filterResultsHeader": "Resultaten filteren",
     "searchPlaceholder": "Zoeken",
-    "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters."
+    "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters.",
+    "models": "Modellen",
+    "all": "Alle",
+    "selectAll": "Alles selecteren"
   }
 }

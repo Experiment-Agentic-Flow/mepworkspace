@@ -22,10 +22,12 @@ export class ManagePropertyRowComponent implements OnInit {
   @Input() allowItemReordering: boolean;
   @Input() showHideColumnCheckbox: boolean;
   @Input() isActiveList: boolean;
+  @Input() modelList: { id: string; name: string; selected: boolean }[] = [];
 
   @Output() itemStateChanged = new EventEmitter<string>();
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
+  @Output() modelsSelectionApplied = new EventEmitter<{ id: string; name: string; selected: boolean }[]>();
   constructor() {}
 
   ngOnInit() {}
@@ -57,5 +59,9 @@ export class ManagePropertyRowComponent implements OnInit {
   toggleColumnVisibility(property: PropertyInfo) {
     property.isHidden = !property.isHidden;
     this.columnVisibilityChanged.emit(property);
+  }
+
+  applyModelSelection(models){
+    this.modelsSelectionApplied.emit(models)
   }
 }
