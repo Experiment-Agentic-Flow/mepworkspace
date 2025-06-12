@@ -141,94 +141,51 @@ export class CostLibraryItemService extends CrudService {
   }
 
   getAllItems(libraryId: string): Observable<ItemDto[]> {
-    const firstPageNumber = 1;
-    const firstPageSize = 500;
-    const subsequentPageSize = 500;
-    const maxConcurrentRequests = 10; // Maximum number of concurrent page requests
-    
-    // Create an array of Observables, one for each HTTP batch request
-    const getRequestsObservables: Observable<ItemsPatchChunk>[] = chunks.map(chunk => 
-      this.client.patch<any>(this.apiUri, chunk.patches).pipe(
-        map(_ => {
-          // Return a new object representing the successful chunk result
-          return { ...chunk, errorMessage: null }; 
-        }),
-        catchError(exception => {
-          console.error(
-            `Batch update (chunk ${chunk.chunkIndex}) failed with exception: `, 
-            exception
-          );
-          
-          // exception.error should contain the actual exception message from the backend
-          const errorMessage : string = exception?.error?.toString() || exception?.message?.toString() || 'Batch update failed';
+  // First, get metadata about total items with a small page size for quick response
+  return this.getItemsWithPaging(libraryId, 1, 10).pipe(
+    mergeMap((firstPage) => {
+      if (!firstPage || firstPage.totalItems === 0) {
+        return of([]);
+      }
 
-          // Return an Observable of a new object representing the failed chunk result
-          return of({ ...chunk, errorMessage });
-        })
-      )
-    );
-    
-    return from(getRequestsObservables).pipe(
-      mergeMap(requestObservable => requestObservable, this.concurrencyLimit),
-      toArray()
-    );
-
-    // Call getItems for first page with smaller page size to get a quick response
-    return this.getItemsWithPaging(libraryId, firstPageNumber, 10).pipe(
-      mergeMap((firstItemsPage) => {
-        if (!firstItemsPage || firstItemsPage.totalItems === 0) {
-          return of([]);
-        }
-
-        // Calculate remaining items after the first page
-        const remainingItems = firstItemsPage.totalItems - firstPageSize;
-        
-        // If no more items or all fit in first page, return just the first page
-        if (remainingItems <= 0) {
-          return of([firstItemsPage]);
-        }
-        
-        // Calculate how many additional pages we need with the larger page size
-        const additionalPages = Math.ceil(remainingItems / subsequentPageSize);
-        
-        // Create array of page numbers for remaining pages (starting at 2)
-        const remainingPageNumbers = Array.from(
-          { length: additionalPages }, 
-          (_, i) => i + 1
+      const totalItems = firstPage.totalItems;
+      const pageSize = 1500;
+      const totalPages = Math.ceil(totalItems / pageSize);
+      
+      // If all items fit in one page, fetch that single page
+      if (totalPages <= 1) {
+        return this.getItemsWithPaging(libraryId, 1, pageSize).pipe(
+          map(page => page.items || [])
         );
-        
-        // Split the remaining pages into chunks of maxConcurrentRequests
-        const pageChunks: number[][] = [];
-        for (let i = 0; i < remainingPageNumbers.length; i += maxConcurrentRequests) {
-          pageChunks.push(remainingPageNumbers.slice(i, i + maxConcurrentRequests));
-        }
-
-        // Process each chunk of pages sequentially, with pages within each chunk processed in parallel
-        return from(pageChunks).pipe(
-          // Process one chunk at a time
-          concatMap(pageChunk => {            // For each page in the chunk, create an observable with the larger page size
-            const chunkRequests = pageChunk.map(page => 
-              this.getItemsWithPaging(libraryId, page, subsequentPageSize)
-            );
-            
-            // Process all requests in the current chunk in parallel
-            return forkJoin(chunkRequests);
-          }),
-          toArray(),
-
-          // Flatten the array of arrays into a single array
-          map(chunkResults => {
-            // Flatten array of chunk results and add the first page
-            return [firstItemsPage, ...chunkResults.flat()];
+      }
+      
+      // Create an array of page numbers (starting at 1)
+      const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 2);
+      
+      // Create observables for each page request
+      const pageRequestObservables = pageNumbers.map(pageNumber => 
+        this.getItemsWithPaging(libraryId, pageNumber, pageSize).pipe(
+          map(page => page.items || []),
+          catchError(error => {
+            console.error(`Failed to fetch page ${pageNumber}:`, error);
+            return of([] as ItemDto[]); // Return empty array on error
           })
-        );
-      }),
+        )
+      );
+      
+      // Process page requests with the specified concurrency limit
+      return from(pageRequestObservables).pipe(
+        mergeMap(pageObservable => pageObservable, this.concurrencyLimit),
+        toArray(),
+        map(pageResults => {
+          // Flatten the array of page results into a single array of items
+          return pageResults.flat();
+        })
+      );
+    })
+  );
+}
 
-      map((pageResponses: PageResponse<ItemDto>[]) => {
-        return this.extractItemsFromPages(pageResponses)
-      })
-    );
-  }
   private getItemsWithPaging(libraryId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ItemDto>> {
     return this.getRequest<PageResponse<ItemDto>>(`${libraryId}/paging?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
