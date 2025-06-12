@@ -25,6 +25,8 @@ export class KeyboardShortcutsManagementComponent {
 
   clientKeyboardShortcutsByCategory = {
     newAnnotations: {
+      rectangularWorkspace: { key: '', triggerOption: '' },
+      polygonWorkspace: { key: '', triggerOption: '' },
       length: { key: '', triggerOption: '' },
       count: { key: '', triggerOption: '' },
       search: { key: '', triggerOption: '' },
@@ -50,6 +52,7 @@ export class KeyboardShortcutsManagementComponent {
       previouslySelectedDrawing: { key: '', triggerOption: '' },
       nextSelectedDrawing: { key: '', triggerOption: '' },
       renameDrawing: { key: '', triggerOption: '' },
+      actualSize: { key: '', triggerOption: '' },
       fitToWindow: { key: '', triggerOption: '' },
     },
     tools: {
@@ -245,6 +248,8 @@ export class KeyboardShortcutsManagementComponent {
     }
 
     const serverShortcuts: KeyboardShortcuts = {
+      rectangularWorkspace: { key: '' },
+      polygonWorkspace: { key: '' },
       length: { key: '' },
       count: { key: '' },
       search: { key: '' },
@@ -260,6 +265,7 @@ export class KeyboardShortcutsManagementComponent {
       previouslySelectedDrawing: { key: '' },
       nextSelectedDrawing: { key: '' },
       renameDrawing: { key: '' },
+      actualSize: { key: '' },
       fitToWindow: { key: '' },
       pan: { key: '' },
       select: { key: '' },

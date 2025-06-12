@@ -44,7 +44,6 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
-    <Feature>{ coreFeature: 'FEA-MEPGC-AIM-SUB', licenseType: LicenseType.EmsNamed },
   ],
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';

@@ -374,4 +374,11 @@ export class SplitWindowDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
+  
+  broadcastUpdateTakeoffByScaleChangeSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess),
+      map(() => AnnotationCommands.reloadAnnotationGroups())
+    )
+  );
 }

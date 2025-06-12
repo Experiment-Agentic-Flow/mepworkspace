@@ -25,6 +25,7 @@ import { AssemblyDetailsComponent } from '../../components/assembly-details/asse
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -32,6 +33,7 @@ describe('AssemblyBuilderComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let mepDialogService: MepDialogService;
   let contentListManagementApiMock: ContentListManagementApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const router: Router = <any>{
     navigate() {},
@@ -43,6 +45,10 @@ describe('AssemblyBuilderComponent', () => {
   const MIN_AREA_SIZE = 0;
 
   beforeEach(async () => {
+     featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+    
     const defaultAssemblyBuilderConfig: SplitterConfig = {
       name: 'AssemblyBuilder',
       columns: [
@@ -123,6 +129,7 @@ describe('AssemblyBuilderComponent', () => {
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyBuilderComponent, {
@@ -695,7 +702,16 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onSaveAssembly', () => {
-    it('should call saveAssembly with pending data', async () => {
+    [
+      { methodName: 'updateAssembly', hasFlag: true },
+      { methodName: 'saveAssembly', hasFlag: false },
+    ].forEach((testCase) => {
+    it(`should call ${testCase.methodName} with pending data if isTruEst_Designations is ${testCase.hasFlag} `, async () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === 'TruEst_Designations') {
+            return signal(testCase.hasFlag);
+          }
+        });
       const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [
         {
@@ -714,7 +730,9 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.selectedAssembly$ = of(assembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
 
-      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
+      const saveMethod = testCase.methodName.toString();
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, <any>saveMethod);
 
       const toastService: ToastService = TestBed.inject(ToastService);
       toastService.error = jest.fn();
@@ -747,6 +765,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(toastService.error).toBeCalledTimes(0);
       expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems, AssemblyCategory.Designation, AssemblyType.LengthAndCount);
     });
+  });
 
     it('should call saveAssembly with pending data', async () => {
       const assembly = { description: 'AssemblyName' } as Assembly;

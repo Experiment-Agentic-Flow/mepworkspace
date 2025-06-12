@@ -56,7 +56,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
 
       this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
         this.isBusy = false;
-        this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
+        this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'), 'toastError', 4000);
         reject({data: [], totalCount: 0});
       });
 

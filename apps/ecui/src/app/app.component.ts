@@ -305,16 +305,17 @@ export class AppComponent implements OnInit {
             localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
             if (data.Twine_Estimate && data.Twine_CostLib) {
               if (this.location.path().match(this.projectURL)) {
-                const projectMenuItem = this.featureMenuItems.find(
-                  (menuItem) => menuItem.featureName === this.featureNameTwineProject
-                );
+                const projectMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineProject);
                 if (projectMenuItem) {
                   projectMenuItem.selected = true;
                 }
+              } else if (this.location.path().match(ROUTE_PATHS.LIBRARIES)){
+                const costLibMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineCostLib);
+                if (costLibMenuItem) {
+                  costLibMenuItem.selected = true;
+                }
               } else {
-                const estimateMenuItem = this.featureMenuItems.find(
-                  (menuItem) => menuItem.featureName === this.featureNameTwineEstimate
-                );
+                const estimateMenuItem = this.featureMenuItems.find((menuItem) => menuItem.featureName === this.featureNameTwineEstimate);
                 if (estimateMenuItem) {
                   estimateMenuItem.selected = true;
                 }
@@ -328,7 +329,9 @@ export class AppComponent implements OnInit {
             ) {
               this.router.navigate([ROUTE_PATHS.LIBRARIES]);
               this.featureMenuItems.find((menuItem) => {
-                if (menuItem.featureName === this.featureNameTwineCostLib) menuItem.selected = true;
+                if (menuItem.featureName === this.featureNameTwineCostLib) {
+                  menuItem.selected = true;
+                }
               });
             } else if (
               !data.Twine_CostLib &&
@@ -339,7 +342,9 @@ export class AppComponent implements OnInit {
             ) {
               this.router.navigate([ROUTE_PATHS.ESTIMATES]);
               this.featureMenuItems.find((menuItem) => {
-                if (menuItem.featureName === this.featureNameTwineEstimate) menuItem.selected = true;
+                if (menuItem.featureName === this.featureNameTwineEstimate) {
+                  menuItem.selected = true;
+                }
               });
             } else if (!data.Twine_Estimate && !data.Twine_CostLib) {
               this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);

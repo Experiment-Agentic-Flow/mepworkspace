@@ -179,7 +179,7 @@ namespace liveCount_e2e.Steps.Settings
       _layerTemplatesHelper.CreateLayerTemplate
         (
         LayerTemplateProperties.layerTemplateName,
-        LayerTemplateProperties.industryMechanical,
+        LayerTemplateProperties.industryElectrical,
         LayerTemplateProperties.newLayerTemplateDescription,
         LayerTemplateProperties.layer1,
         LayerTemplateProperties.layer2,
