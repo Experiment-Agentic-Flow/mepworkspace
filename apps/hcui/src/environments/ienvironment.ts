@@ -18,7 +18,6 @@ export interface IEnvironment {
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
   readonly logRocketKey: string;
-
   readonly ampURI: string;
   readonly connectURI: string;
   readonly connectLicensesURI: string;
@@ -79,7 +78,6 @@ export class IEnvironmentTest implements IEnvironment {
   regionLocales = null;
   features = null;
   ampURI = null;
-  assembliesURI = null;
   connectURI = null;
   connectLicensesURI = null;
   connectEcomURI = null;
