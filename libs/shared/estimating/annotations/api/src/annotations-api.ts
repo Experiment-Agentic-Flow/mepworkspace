@@ -165,4 +165,16 @@ export abstract class AnnotationsApi {
   abstract toggleAnnotationDetailsPanel(): void;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
+
+  /**
+   * Stores annotation groups as pending (temporary) without committing to server.
+   * Used during Multi-Page Runs to accumulate annotations across multiple pages.
+   */
+  abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
+
+  /**
+   * Commits all pending annotation groups that were previously stored via setPendingAnnotationGroups.
+   * Used to finalize Multi-Page Run annotations after all pages have been processed.
+   */
+  abstract commitAllPendingAnnotationGroups(): void;
 }

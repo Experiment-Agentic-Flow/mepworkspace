@@ -1,4 +1,5 @@
 import { Injectable, effect } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
@@ -112,6 +113,7 @@ export class CanvasManager {
     fabricExtensionsService: FabricExtensionsService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
+    private annotationsApi: AnnotationsApi,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -1278,12 +1280,29 @@ export class CanvasManager {
   clearSelection() {
     this.utilities.clearSelection();
   }
-
   endRun(continueRun: boolean) {
+    // For Multi-Page Run, annotations are already stored as "pending"
+    // If we're not continuing the run (i.e. committing), then save the pending annotations
+    if (!continueRun) {
+      // Check for the existence of pending annotations
+      this.commitPendingAnnotationsIfExists();
+    }
+
     this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
+  }
+
+  /**
+   * Checks if pending annotations exist associated with an MPR and commits them
+   */
+  private commitPendingAnnotationsIfExists() {
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    if (multiPageRunInfo) {
+      // Use the commit action to save pending annotations
+      this.annotationsApi.commitAllPendingAnnotationGroups();
+    }
   }
 
   undoInRun() {

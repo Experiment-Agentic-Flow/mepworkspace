@@ -106,6 +106,19 @@ export default class DataSerializer {
       return;
     }
 
+    // Check for Multi-Page Run
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    // If we are in an MPR and NOT at the end of the run (not runEnded)
+    // and it's not a commit action, then store as pending
+    if (multiPageRunInfo && !options.runEnded && options.actionType !== ActionType.commit) {
+      const { groupsToCreate } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
+      if (groupsToCreate.length > 0) {
+        // Add annotations as "pending" instead of saving them directly
+        this.annotationsApi.setPendingAnnotationGroups(groupsToCreate);
+        return;
+      }
+    }
+
     const { groupsToCreate, groupsToUpdate, groupIdsToDelete } = this.parseAnnotationGroupSaveData(
       annotationGroupSaveData,
       options
