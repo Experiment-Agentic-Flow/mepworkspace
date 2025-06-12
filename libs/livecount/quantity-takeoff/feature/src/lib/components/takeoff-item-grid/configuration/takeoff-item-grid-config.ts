@@ -15,17 +15,16 @@ import {
   QuantityTakeoffOPFSService,
   loadTakeoffManager,
   takeoffManagerLoadedSuccess,
-  QuantityTakeoffPartialState
+  QuantityTakeoffPartialState,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { firstValueFrom, Subject } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { invisibleUnicodeText } from '../../../constants/constants';
-import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { firstValueFrom } from 'rxjs';
+import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-definitions';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
+import { invisibleUnicodeText } from '../../../constants/constants';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -57,7 +56,7 @@ export class TakeoffItemGridConfig {
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
-    private store: Store<QuantityTakeoffPartialState>,
+    private store: Store<QuantityTakeoffPartialState>
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -103,9 +102,7 @@ export class TakeoffItemGridConfig {
         return [
           ...result,
           ...propItem.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(
-              `${prop.propertyName},${prop.pSetName}`
-            )
+            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
           ),
         ];
       }
@@ -158,8 +155,7 @@ export class TakeoffItemGridConfig {
         // Select the appropriate data source based on whether we're loading
         // parent items or child elements
         const dataObservable = parentId
-          ? this.quantityTakeoffOPFSService
-              .loadEstimateElements(selectedEstimateId, parentId)
+          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId)
           : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId);
 
         // Convert observable to promise and handle results

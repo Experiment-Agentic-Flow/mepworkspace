@@ -5,6 +5,7 @@
 
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
+import { SegregatedConnectFileItems } from '../models/data-processor';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,7 @@ export class ConnectFileProcessor {
    */
   groupItemsWithAggregation(
     connectFileItems: ConnectFileItem[],
-    groupBy: string[],
+    groupBy: Array<keyof ConnectFileItem>,
     modelId: string
   ): ConnectFileItem[] {
     // Early return if no data
@@ -43,7 +44,7 @@ export class ConnectFileProcessor {
    */
   private groupItemsByCompositeKey(
     items: ConnectFileItem[],
-    groupBy: string[],
+    groupBy: Array<keyof ConnectFileItem>,
     modelId: string
   ): Map<string, ConnectFileItem[]> {
     const groups = new Map<string, ConnectFileItem[]>();
@@ -85,8 +86,10 @@ export class ConnectFileProcessor {
       }, 0);
 
       // Create header record
+      const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
+
       const headerRecord: ConnectFileItem = {
-        id: modelId ? `${modelId}_${compositeKey}` : compositeKey,
+        id: parentId,
         parentId: null,
         itemDescription: compositeKey,
         itemType: firstItem.itemType,
@@ -98,7 +101,6 @@ export class ConnectFileProcessor {
       };
 
       // Map child items with parent reference
-      const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
       const childItems = items.map((item, index) => ({
         ...item,
         id: modelId ? `${modelId}_${item.id}` : item.id,
@@ -116,12 +118,9 @@ export class ConnectFileProcessor {
   /**
    * Segregates ConnectFileItems into parent and child items based on parentId
    * @param items The ConnectFileItem array to segregate
-   * @returns An object containing parent items (parentId is null) and child items (parentId is not null)
+   * @returns A SegregatedConnectFileItems object with parent items and child items
    */
-  segregateItemsByParentId(items: ConnectFileItem[]): {
-    parentItems: ConnectFileItem[];
-    childItems: ConnectFileItem[];
-  } {
+  segregateItemsByParentId(items: ConnectFileItem[]): SegregatedConnectFileItems {
     if (!items || items.length === 0) {
       return { parentItems: [], childItems: [] };
     }
