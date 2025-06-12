@@ -31,7 +31,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  assembliesURI: 'https://euservices.trimbleplatform.com/assemblyservices',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

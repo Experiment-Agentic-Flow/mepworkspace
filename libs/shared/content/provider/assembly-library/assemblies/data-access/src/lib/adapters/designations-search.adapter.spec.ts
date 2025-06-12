@@ -165,8 +165,6 @@ describe('DesignationSearchAdapter', () => {
       const emits = [];
       subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
 
-      console.log(emits);
-
       expect(emits[0][0]).toEqual(
         expect.objectContaining({
           filterHeading: 'description',
