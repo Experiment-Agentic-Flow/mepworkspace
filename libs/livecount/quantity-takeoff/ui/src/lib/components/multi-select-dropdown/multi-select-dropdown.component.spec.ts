@@ -1,0 +1,115 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MultiSelectDropdownComponent } from './multi-select-dropdown.component';
+import { TranslocoService } from '@ngneat/transloco';
+import { EventEmitter } from '@angular/core';
+
+describe('MultiSelectDropdownComponent', () => {
+  let component: MultiSelectDropdownComponent;
+  let fixture: ComponentFixture<MultiSelectDropdownComponent>;
+  let translocoServiceMock: { translate: jest.Mock };
+
+  beforeEach(async () => {
+    translocoServiceMock = { translate: jest.fn() };
+    await TestBed.configureTestingModule({
+      declarations: [MultiSelectDropdownComponent],
+      providers: [
+        { provide: TranslocoService, useValue: translocoServiceMock },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(MultiSelectDropdownComponent);
+    component = fixture.componentInstance;
+    component.dataSource = [
+      { id: '1', name: 'A', selected: true },
+      { id: '2', name: 'B', selected: true },
+    ];
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should toggle dropdownOpen', () => {
+    expect(component.dropdownOpen).toBe(false);
+    component.toggleDropdown();
+    expect(component.dropdownOpen).toBe(true);
+    component.toggleDropdown();
+    expect(component.dropdownOpen).toBe(false);
+  });
+
+  it('should close dropdown onDropdownClose', () => {
+    component.dropdownOpen = true;
+    component.onDropdownClose();
+    expect(component.dropdownOpen).toBe(false);
+  });
+
+  it('should select all when onSelectAllChange is called', () => {
+    const event = { target: { checked: true } };
+    component.onSelectAllChange(event);
+    expect(component.dataSource.every(f => f.selected)).toBe(true);
+    expect(component.allSelected).toBe(true);
+  });
+
+  it('should deselect all when onSelectAllChange is called with false', () => {
+    const event = { target: { checked: false } };
+    component.onSelectAllChange(event);
+    expect(component.dataSource.every(f => !f.selected)).toBe(true);
+    expect(component.allSelected).toBe(false);
+  });
+
+  it('should emit selected fields on onApplyFields', () => {
+    const emitSpy = jest.spyOn(component.modelsSelectionApplied, 'emit');
+    component.dataSource[0].selected = true;
+    component.dataSource[1].selected = false;
+    component.dropdownOpen = true;
+    component.onApplyFields();
+    expect(emitSpy).toHaveBeenCalledWith([
+      component.dataSource[0],
+    ]);
+    expect(component.dropdownOpen).toBe(false);
+  });
+
+  it('should return translated title if all selected', () => {
+    translocoServiceMock.translate.mockReturnValue('All');
+    component.dataSource.forEach(f => (f.selected = true));
+    expect(component.title).toBe('All');
+  });
+
+  it('should return count if not all selected', () => {
+    component.dataSource[0].selected = true;
+    component.dataSource[1].selected = false;
+    expect(component.title).toBe(1);
+  });
+
+  describe('onChange', () => {
+    it('should set allSelected to true if all fields are selected after onChange', () => {
+      const event = { target: { checked: true } };
+      component.dataSource[0].selected = true;
+      component.dataSource[1].selected = true;
+      component.onChange(component.dataSource[0] as any, event);
+      expect(component.allSelected).toBe(true);
+    });
+
+    it('should set allSelected to false if not all fields are selected after onChange', () => {
+      const event = { target: { checked: false } };
+      component.dataSource[0].selected = true;
+      component.dataSource[1].selected = true;
+      component.onChange(component.dataSource[0] as any, event);
+      expect(component.allSelected).toBe(false);
+    });
+
+    it('should set selected to true when checkbox is checked', () => {
+      const event = { target: { checked: true } };
+      component.dataSource[0].selected = false;
+      component.onChange(component.dataSource[0] as any, event);
+      expect(component.dataSource[0].selected).toBe(true);
+    });
+
+    it('should set selected to false when checkbox is unchecked', () => {
+      const event = { target: { checked: false } };
+      component.dataSource[0].selected = true;
+      component.onChange(component.dataSource[0] as any, event);
+      expect(component.dataSource[0].selected).toBe(false);
+    });
+  });
+});

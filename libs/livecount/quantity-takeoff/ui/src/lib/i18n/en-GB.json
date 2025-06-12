@@ -12,6 +12,9 @@
     "summationTooltip": "Quantity-based value",
     "filterResultsHeader": "Filter results",
     "searchPlaceholder": "Search",
-    "noItemsToDisplay": "There are no items to display. Clear the filters."
+    "noItemsToDisplay": "There are no items to display. Clear the filters.",
+    "models": "Models",
+    "all": "All",
+    "selectAll": "Select all"
   }
 }

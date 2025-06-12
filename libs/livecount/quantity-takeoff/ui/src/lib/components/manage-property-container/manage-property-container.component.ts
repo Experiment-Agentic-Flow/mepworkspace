@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 
 @Component({
   selector: 'mep-manage-property-container',
@@ -17,16 +18,31 @@ export class ManagePropertyContainerComponent implements OnInit {
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
   fixedColumns = ['itemType', 'itemDescription'];
+  modelIdNameList: { id: string; name: string; selected: boolean }[];
+  originalInactiveColumnsList: PropertyInfo[];
 
-  constructor() {}
+  constructor(private modelsFacade: ModelsFacade) {}
 
   ngOnInit() {
+    this.originalInactiveColumnsList = [...this.inactiveColumnsList];
     if (this.activeColumnsList.length > 0) {
       this.fixedActiveColumnsList = this.activeColumnsList.filter((col) => this.fixedColumns.includes(col.id));
       this.draggableActiveColumnsList = this.activeColumnsList.filter(
         (col) => this.fixedColumns.indexOf(col.id) === -1
       );
     }
+
+    this.modelsFacade.models$.subscribe((models) => {
+      let modelsList = models.map((model) => {
+        model = { ...model };
+        return model;
+      });
+      this.modelIdNameList = modelsList.map((model) => ({
+        id: model.id,
+        name: model.name,
+        selected: true,
+      }));
+    });
   }
 
   closeManagePropertyPopup() {
@@ -83,5 +99,10 @@ export class ManagePropertyContainerComponent implements OnInit {
 
   toggleColumnVisibility(property: PropertyInfo) {
     this.activeColumnsList.find((col) => col.name === property.name).isHidden = property.isHidden;
+  }
+
+  filterInactiveColumnsBySelectedModels(models) {
+    const selectedModelIds = new Set(models.map((model) => model.id));
+    this.inactiveColumnsList = this.originalInactiveColumnsList.filter((col) => selectedModelIds.has(col.modelId));
   }
 }
