@@ -22,6 +22,10 @@ import { map } from 'rxjs/operators';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
+import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-definitions';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -31,6 +35,7 @@ export class TakeoffItemGridConfig {
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
   jobModelProperties: string[];
+  selectedEstimateMeasurementSystem: MeasurementSystem;
   validEditOperations = [
     ValidEditOperations.filtering,
     ValidEditOperations.orderChange,
@@ -82,7 +87,8 @@ export class TakeoffItemGridConfig {
    * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
    * we can add them here
    */
-  public async initializeConfigurations(): Promise<void> {
+  public async initializeConfigurations(selectedEstimate: Estimate): Promise<void> {
+    this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
@@ -97,7 +103,7 @@ export class TakeoffItemGridConfig {
         return [
           ...result,
           ...propItem.activeProperties.map((prop) =>
-            this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(
+            this.getPropertiesColumnConfiguration(
               `${prop.propertyName},${prop.pSetName}`
             )
           ),
@@ -202,7 +208,37 @@ export class TakeoffItemGridConfig {
   };
 
   getPropertiesColumnConfiguration(columnName: string) {
-    return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName);
+    const unitSuffix = this.getUnitFor3DPropertyColumn(columnName);
+    return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName, unitSuffix);
+  }
+
+  getUnitFor3DPropertyColumn(columnName: string): string {
+    const propertyInfo = this.findPropertyInfoByColumnName(columnName);
+    if (!propertyInfo || propertyInfo.propertyType === undefined) {
+      return '';
+    }
+    const unitType = this.getUnitTypeForPropertyColumn(propertyInfo.propertyType);
+    if (!unitType) {
+      return '';
+    }
+    const unitSymbol = UnitDefinitions[unitType]?.[this.selectedEstimateMeasurementSystem];
+    return unitSymbol ? ` (${unitSymbol})` : '';
+  }
+  private findPropertyInfoByColumnName(columnName: string): any {
+    for (const propertyGroup of this.active3DPropertiesList || []) {
+      if (propertyGroup?.activeProperties?.length) {
+        const propertyInfo = propertyGroup.activeProperties.find(
+          (prop) => `${prop.propertyName},${prop.pSetName}` === columnName
+        );
+        if (propertyInfo) {
+          return propertyInfo;
+        }
+      }
+    }
+    return undefined;
+  }
+  getUnitTypeForPropertyColumn(propertyType: PropertyType): UnitTypes | undefined {
+    return PropertyTypeToUnitTypeMap[propertyType];
   }
 
   validateGridEditEvent(event: any): boolean {

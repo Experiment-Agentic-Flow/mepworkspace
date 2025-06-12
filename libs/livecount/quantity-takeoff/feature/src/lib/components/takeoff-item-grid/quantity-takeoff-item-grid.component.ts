@@ -143,10 +143,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private async initializeGridWithEstimateData(): Promise<void> {
-    const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
-    this.selectedEstimateId = estimate.id;
+    const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+    this.selectedEstimateId = selectedEstimate.id;
     this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
-    await this.gridConfig.initializeConfigurations();
+    await this.gridConfig.initializeConfigurations(selectedEstimate);
     await this.initializeDataSourceAfterModelProcessing();
     this.setUpGridOptions();
     this.defaultView = {
@@ -924,7 +924,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private addColumnConfiguration(columnNames: string[]) {
     columnNames.forEach((columnName) => {
-      let column = this.gridConfig.getPropertiesColumnConfiguration(columnName);
+      // No need to calculate unitSuffix here; handled in gridConfig
+      const column = this.gridConfig.getPropertiesColumnConfiguration(columnName);
       if (this.mepGrid.dxGrid?.instance?.addColumn) {
         this.mepGrid.dxGrid.instance.addColumn(column);
       }

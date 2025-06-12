@@ -8,7 +8,6 @@ import { BsConfirmModalComponent, ConfirmModalData, NumberConfig } from './bs-co
 import { ModalAdapter } from '../modal-adapter';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { InputLabelComponent } from '../../input-label/input-label.component';
@@ -30,7 +29,6 @@ describe(BsConfirmModalComponent.name, () => {
         InputLabelComponent,
         TextInputComponent,
         TextInputErrorComponent,
-        ErrorMessagesComponent,
         PlusMinusTextInputComponent
       ],
       imports: [FormsModule, RouterTestingModule, 
@@ -71,14 +69,14 @@ describe(BsConfirmModalComponent.name, () => {
     expect(component.okDisabled).toBeTruthy();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([
+    expect(helper.mustHaveIds([
       component.id,
       `title-${component.id}`,
       `paragraphs-${component.id}`,
       `label-${component.id}`,
       `name-text-${component.id}`,
       `buttons-${component.id}`
-    ]);
+    ])).toEqual([]);
   });
 
   it('should work with confirmText', () => {
