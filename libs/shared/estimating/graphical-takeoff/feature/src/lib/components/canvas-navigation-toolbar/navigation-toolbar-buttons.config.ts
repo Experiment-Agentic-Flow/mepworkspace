@@ -110,6 +110,10 @@ export class NavigationToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('actual-size.svg') }),
     dataTestId: 'canvasToolZoomActualSize',
     dataProductId: 'actualSizeToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.actualSize.key)),
+      description: this.translocoService.translate(this.translatePath('actualSize')),
+    },
   };
 
   readonly fitToWindow: ToolbarButtonData = {

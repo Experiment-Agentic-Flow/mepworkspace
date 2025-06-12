@@ -114,6 +114,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
+  private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ScaleChange
+  );
+
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
@@ -718,6 +722,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
+    
+    this.graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(() => this.isScaleChangeEnabled())
+      )
+      .subscribe(() => {
+        this.reloadGrid();
+      });
   }
 
   private addNoDataText(event: any) {

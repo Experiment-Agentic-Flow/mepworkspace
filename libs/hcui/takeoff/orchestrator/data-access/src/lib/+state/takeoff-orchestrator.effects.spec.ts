@@ -37,6 +37,9 @@ describe('TakeoffOrchestratorEffects', () => {
       createLineItemsAnotations() {
         return EMPTY;
       },
+      createAssemblyLineItemAnnotation() {
+        return EMPTY;
+      },
     });
 
     const annotationsFacadeStub = MockService(AnnotationsFacade, {
@@ -863,6 +866,67 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
+  describe('createAssemblyLineItemAnnotation$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using createAssemblyLineItemAnnotation() method', () => {
+      const lineItem = { id: '1' } as EstimateLineItem;
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
+          lineItem: lineItem,
+          annotationGroup: annotation as AnnotationGroup,
+        }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'createAssemblyLineItemAnnotation')
+        .mockReturnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.createAssemblyLineItemAnnotation$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createAssemblyLineItemAnnotation()', () => {
+      const lineItem = { id: '1' } as EstimateLineItem;
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
+          lineItem: lineItem,
+          annotationGroup: annotation as AnnotationGroup,
+        }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      const errorMessage = <any>{ message: 'Server error' };
+      jest
+        .spyOn(takeoffOrchestratorService, 'createAssemblyLineItemAnnotation')
+        .mockReturnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.createAssemblyLineItemAnnotation$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.takeoffError({
+            takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage },
+          }),
+        })
+      );
+    });
+  });
+
   describe('unlinkLineItemsAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using unlinkLineItemAnnotation() method', () => {
       const item = {
@@ -1572,6 +1636,9 @@ describe('TakeoffOrchestratorEffects', () => {
     const updateInformation = {
       success: true,
       drawingId: 'drawingId',
+      newScale: <Scale>{
+        id: 'scaleId'
+      }
     };
 
     const hub: any = {
@@ -1662,6 +1729,7 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('updateTakeoffByScaleChange$', () => {
     it('should call updateTakeoffByScaleChange() method', () => {
       const updateByScaleChange = {
+        estimateId: 'estimateId',
         newScale: <Scale>{
           id: 'scaleId',
         },
@@ -1692,6 +1760,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should dispatch updateTakeoffByScaleChangeFailed when there is an error thrown by takeoffOrchestratorService.updateTakeoffByScaleChange()', () => {
       const updateByScaleChange = {
+        estimateId: 'estimateId',
         newScale: <Scale>{
           id: 'scaleId',
         },
@@ -1759,6 +1828,30 @@ describe('TakeoffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith('estimate-2', 'user-1', 'guid-123');
+    });
+
+    describe('updateTakeoffByScaleChangeSuccess$', () => {
+      it('should map updateTakeoffByScaleChangeSuccess action to updateTakeoffByScaleChangeSuccess event', () => {
+        const drawingId = 'drawing-123';
+        const newScale = { id: 'scale-456' } as Scale;
+        const updateInformation = {
+          success: true,
+          drawingId,
+          newScale
+        };
+
+        actions$ = hot('a', {
+          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({ updateInformation })
+        });
+
+        const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+        expect(effect.updateTakeoffByScaleChangeSuccess$).toBeObservable(
+          hot('a', {
+            a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale })
+          })
+        );
+      });
     });
   });
 });

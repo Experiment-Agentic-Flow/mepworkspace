@@ -76,7 +76,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   @Directive({
     selector: '[mepSpinner]',
     standalone: false,
-    })
+  })
   class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
@@ -96,7 +96,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
 
   beforeEach(() => {
-
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
       deleteTakeoffInformation$: EMPTY,
       updateScaleInformation$: EMPTY,
@@ -158,7 +157,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return of(false);
       },
 
-
       getTypicalDefinition() {},
       resetTypical() {},
       getTypicalRowDetails() {
@@ -174,7 +172,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getOriginValues: () => {},
     };
 
-    estimateTakeoffFacade = MockService(EstimateTakeoffFacade,{
+    estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       auditTrailExpandedRowDetails$: EMPTY,
     });
     spyOnAllFunctions(estimateTakeoffFacade);
@@ -233,6 +231,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     spyOnAllFunctions(graphicalTakeoffFacade);
     graphicalTakeoffFacade.updateTakeoffSuccess$ = EMPTY;
+    graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$ = EMPTY;
 
     TestBed.configureTestingModule({
       imports: [
@@ -403,7 +402,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('12345');
     });
   });
-
 
   it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
@@ -734,14 +732,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.summary.totalItems).toBeDefined();
       expect(mepGrid.gridOptions.summary.totalItems).toContainEqual({
         column: 'id',
-        summaryType: 'count'
+        summaryType: 'count',
       });
       expect(mepGrid.isLoadPanelDisabled).toBeTruthy();
     });
 
     [
-      { isTypicalsEnabled: true, isMultipleDeleteEnabled: false},
-      { isTypicalsEnabled: false, isMultipleDeleteEnabled: true},
+      { isTypicalsEnabled: true, isMultipleDeleteEnabled: false },
+      { isTypicalsEnabled: false, isMultipleDeleteEnabled: true },
     ].forEach((testCase) => {
       it(`should allow selection on multiple rows when isTypicalsEnabled is ${testCase.isTypicalsEnabled}
         and isMultipleDeleteEnabled is ${testCase.isMultipleDeleteEnabled}`, () => {
@@ -1566,7 +1564,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should be enable or disable according to selection', () => {
-
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
         initComponent();
@@ -1604,7 +1601,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should enable duplicate button and provide specific translated tooltip when selected rows are valid for duplicate', () => {
-
         initComponent();
 
         const translateService = TestBed.inject(TranslocoService);
@@ -1630,7 +1626,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should disable duplicate button and provide specific translated tooltip when selected rows contain typicals', () => {
-
         initComponent();
 
         const translateService = TestBed.inject(TranslocoService);
@@ -1644,19 +1639,18 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
+    it('should disable duplicate button and provide specific translated tooltip when no rows are selected', () => {
+      initComponent();
 
-      it('should disable duplicate button and provide specific translated tooltip when no rows are selected', () => {
-        initComponent();
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translateService, 'translate');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
+      item.tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
 
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
-        item.tooltipText$.subscribe();
-        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-        fixture.detectChanges();
-
-        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
-      });
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
+    });
 
     describe('Duplicate Multiple Audit Trail Items', () => {
       it('should emit isMultipleDuplicateItemsPopUpVisible and set selected items', () => {
@@ -3439,8 +3433,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
-        { id: '1', quantity: 10 }
-       ] as EstimateLineItem[]);
+        { id: '1', quantity: 10 },
+      ] as EstimateLineItem[]);
     });
 
     it('should enable editAssemblyOrTypical if grid row selected and isAssembly', () => {
@@ -3881,17 +3875,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         selection: [],
         expectedDisabled: true,
-        state: 'it contains no selection'
+        state: 'it contains no selection',
       },
       {
         selection: [{ catalog: Catalog.Assemblies }],
         expectedDisabled: false,
-        state: 'selection contains assemblies'
+        state: 'selection contains assemblies',
       },
       {
         selection: [{ catalog: Catalog.Typical }, { catalog: Catalog.Assemblies }],
         expectedDisabled: false,
-        state: 'selection contains a typical'
+        state: 'selection contains a typical',
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.expectedDisabled ? 'disabled' : 'enabled'} when ${testcase.state}`, () => {
@@ -3915,84 +3909,85 @@ describe('TakeoffAuditTrailGridComponent', () => {
           selectedRowsData: testcase.selection,
         });
         fixture.detectChanges();
-        expect(buttonIsDisabled).toBe(testcase.expectedDisabled)
+        expect(buttonIsDisabled).toBe(testcase.expectedDisabled);
       });
-    [
-      {
-        selectedRowsData: [{ catalog: Catalog.Assemblies }],
-        tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip',
-        state: 'selection contains assemblies'
-      },
-      {
-        selectedRowsData: [{ catalog: Catalog.Typical }],
-        tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip',
-        state: 'selection contains a typical'
-      },
-      {
-        selectedRowsData: [],
-        tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip',
-        state: 'it contains no selection'
-      },
-    ].forEach((testcase) => {  it(`should provide a translated tooltip text when ${testcase.state}`, () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
+      [
+        {
+          selectedRowsData: [{ catalog: Catalog.Assemblies }],
+          tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip',
+          state: 'selection contains assemblies',
+        },
+        {
+          selectedRowsData: [{ catalog: Catalog.Typical }],
+          tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip',
+          state: 'selection contains a typical',
+        },
+        {
+          selectedRowsData: [],
+          tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip',
+          state: 'it contains no selection',
+        },
+      ].forEach((testcase) => {
+        it(`should provide a translated tooltip text when ${testcase.state}`, () => {
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+            if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
+              return signal(true);
+            }
             return signal(true);
-          }
-          return signal(true);
+          });
+
+          initComponent();
+
+          const translateService = TestBed.inject(TranslocoService);
+          const translateSpy = jest.spyOn(translateService, 'translate');
+          const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+          item.tooltipText$.subscribe();
+
+          component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+
+          fixture.detectChanges();
+
+          expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
         });
-
-        initComponent();
-
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
-        item.tooltipText$.subscribe();
-
-        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
-
-        fixture.detectChanges();
-
-        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
       });
-    });
 
-    [
-      {
-        isChangeWorkBreakdownsEnabled: true,
-        expectedVisibility: true,
-      },
-      {
-        isChangeWorkBreakdownsEnabled: false,
-        expectedVisibility: false,
-      },
+      [
+        {
+          isChangeWorkBreakdownsEnabled: true,
+          expectedVisibility: true,
+        },
+        {
+          isChangeWorkBreakdownsEnabled: false,
+          expectedVisibility: false,
+        },
 
-      {
-        isChangeWorkBreakdownsEnabled: undefined,
-        expectedVisibility: false,
-      },
-      {
-        isChangeWorkBreakdownsEnabled: null,
-        expectedVisibility: false,
-      },
-    ].forEach((testcase) => {
-      it(`should be ${testcase.expectedVisibility ? 'visible' : 'hidden'} when the feature flag is ${
-        testcase.isChangeWorkBreakdownsEnabled ? 'enabled' : 'disabled'
-      }`, () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
-            return signal(testcase.isChangeWorkBreakdownsEnabled);
-          }
-          return signal(true);
+        {
+          isChangeWorkBreakdownsEnabled: undefined,
+          expectedVisibility: false,
+        },
+        {
+          isChangeWorkBreakdownsEnabled: null,
+          expectedVisibility: false,
+        },
+      ].forEach((testcase) => {
+        it(`should be ${testcase.expectedVisibility ? 'visible' : 'hidden'} when the feature flag is ${
+          testcase.isChangeWorkBreakdownsEnabled ? 'enabled' : 'disabled'
+        }`, () => {
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+            if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
+              return signal(testcase.isChangeWorkBreakdownsEnabled);
+            }
+            return signal(true);
+          });
+
+          initComponent();
+
+          const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+          expect(item.visible).toBe(testcase.expectedVisibility);
         });
-
-        initComponent();
-
-        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
-        expect(item.visible).toBe(testcase.expectedVisibility);
       });
-    });
 
-     it('should emit isChangeWorkBreakdownsPopUpVisible and set selected items', () => {
+      it('should emit isChangeWorkBreakdownsPopUpVisible and set selected items', () => {
         initComponent();
         const mockData = [<EstimateLineItem>{ id: '1', quantity: 10 }, <EstimateLineItem>{ id: '2', quantity: 20 }];
 
@@ -4028,7 +4023,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
       });
     });
-
   });
 
   describe('deleteTakeoffInformation$', () => {
@@ -4123,7 +4117,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
     });
-
   });
 
   describe('updateScaleInformation$', () => {
@@ -4218,7 +4211,50 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
     });
+  });
 
+  describe('updateTakeoffByScaleChangeSuccess$', () => {
+    it('should call reloadGrid when updateTakeoffByScaleChangeSuccess$ emits and isScaleChangeEnabled is true', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === FeatureFlags.TruEst_DEV_ScaleChange) {
+          return signal(true);
+        }
+        return signal(false);
+      });
+
+      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(undefined);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.reloadGrid = jest.fn();
+
+      fixture.detectChanges();
+
+      expect(component.reloadGrid).toHaveBeenCalled();
+    });
+
+    it('should not call reloadGrid when updateTakeoffByScaleChangeSuccess$ emits and isScaleChangeEnabled is false', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === FeatureFlags.TruEst_DEV_ScaleChange) {
+          return signal(false);
+        }
+        return signal(true);
+      });
+
+      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(undefined);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.reloadGrid = jest.fn();
+
+      fixture.detectChanges();
+
+      expect(component.reloadGrid).not.toHaveBeenCalled();
+    });
   });
 
   describe('updateWbsFilterDataSource', () => {
@@ -4341,5 +4377,4 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.columnOption).not.toHaveBeenCalled();
     });
   });
-
 });
