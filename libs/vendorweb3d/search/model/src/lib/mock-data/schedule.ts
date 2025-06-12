@@ -2,7 +2,7 @@ import { Schedule } from '../models/schedule.model';
 import { TreeNode, TreeViewNode } from '../models/tree.model';
 
 export const MOCKED_SCHEDULE: Schedule = {
-  schedulePath: 'path1',
+  schedulePath: '..\\path1\\path2\\path3\\path4\\path5\\path6',
   path: 'path1/path2',
 };
 
@@ -10,15 +10,15 @@ export const MOCKED_TREE_VIEW_NODE: TreeViewNode[] = [
   {
     schedulePath: MOCKED_SCHEDULE.schedulePath,
     parentId: '1',
-    id: MOCKED_SCHEDULE.schedulePath,
-    text: '',
+    id: '0',
+    text: 'path1',
     hasItems: true,
   },
   {
     schedulePath: MOCKED_SCHEDULE.schedulePath,
     parentId: '2',
-    id: MOCKED_SCHEDULE.schedulePath,
-    text: '',
+    id: '1',
+    text: 'path2',
     hasItems: true,
   },
 ];
