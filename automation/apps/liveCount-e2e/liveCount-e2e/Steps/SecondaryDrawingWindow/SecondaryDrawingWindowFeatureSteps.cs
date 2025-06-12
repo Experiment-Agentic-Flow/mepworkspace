@@ -228,6 +228,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
 
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _waitHelper.PowerNap();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_polyWS);
       _assertHelper.WorkspaceAssertHelper("Polygon Workspace 1", "1/8\" = 1'");
@@ -473,10 +474,12 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
         perimeter = "45.15 ft"
       };
       SwitchToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_rectangle);
       _assertHelper.RectangleAssertHelper(rectangleData);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _waitHelper.PowerNap();
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 250, "delete");
       _waitHelper.PowerNap("xlarge");
     }
@@ -607,6 +610,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] deselectCoords = { new(400, 400) };
 
       SwitchToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_arrow);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
@@ -692,6 +696,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] deselectCoords = { new(500, 500) };
 
       SwitchToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_freehandHighlighter);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
@@ -772,6 +777,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       Thread.Sleep(2500); //wait is needed to load the drawing and have the canvas and annotations displayed
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("xLarge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectlengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(rightClickX, rightClickY);
       Assert.True(_canvasContextMenuPage.IsContextMenuVisible());
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectlengthCoords);
