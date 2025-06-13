@@ -674,6 +674,17 @@ describe('EstimatesComponent', () => {
     expect(component.estimates[0].projectName).toBe(component.projects[0].name);
   });
 
+  it('should updateProjectUIOperation on set notInvitedToProject', () => {
+    createEstimateRows();
+    createProjects();    
+
+    component.projectId = undefined;
+    component.estimates[0].projectId = "notinvitedid";
+    component.estimates[0].loadingProjectName = true;
+    component.updateProjectUIOperation(false);
+    expect(component.estimates[0].notInvitedToProject).toBe(true);
+  });
+
   it('should canMoveEstimate', () => {
     createEstimateRows();
 
