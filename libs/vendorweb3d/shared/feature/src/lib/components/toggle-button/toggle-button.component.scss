@@ -1,0 +1,32 @@
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
+
+.toggle-button {
+  width: auto;
+  height: 32px;
+  display: flex;
+  border-radius: 8px;
+  background-color: $buildable-content-primary;
+  border: 1px solid $buildable-content-primary;
+  padding: 4px;
+  gap: 8px;
+  margin-bottom: 5px;
+
+  .toggle-switch-option {
+    cursor: pointer;
+    width: 50%;
+    text-align: center;
+    font-size: $font-size-12;
+    line-height: 16px;
+    letter-spacing: 0.25px;
+    background-color: $buildable-content-primary;
+    color: $primaty-prog-white;
+    padding: 4px 12px;
+  }
+
+  .active {
+    background-color: $primaty-prog-white;
+    color: $buildable-content-primary;
+    border-radius: 4px;
+  }
+}
