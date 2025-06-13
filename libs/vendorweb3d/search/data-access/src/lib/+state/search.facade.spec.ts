@@ -42,9 +42,14 @@ describe('SearchFacade', () => {
   });
 
   describe('Tree Data', () => {
-    it('should dispatch loadTreeData action', () => {
-      searchFacade.loadTreeData();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData());
+    it('should dispatch loadTreeData with isBasicTreeStucture=true', () => {
+      searchFacade.loadTreeData(true);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStucture: true }));
+    });
+
+    it('should dispatch loadTreeData with isBasicTreeStucture=false', () => {
+      searchFacade.loadTreeData(false);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStucture: false }));
     });
 
     it('should dispatch toggleTreeView action', () => {
@@ -55,6 +60,22 @@ describe('SearchFacade', () => {
     it('should dispatch an action to refresh toggleTreeView from state', () => {
       searchFacade.resetToggleTreeView();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.resetToggleTreeView());
+    });
+  });
+
+  describe('Tree View Structure Toggle', () => {
+    it('should dispatch toggleTreeViewStuctureButton action with true', () => {
+      searchFacade.toggleTreeViewBasicStructure(true);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: true })
+      );
+    });
+
+    it('should dispatch toggleTreeViewStuctureButton action with false', () => {
+      searchFacade.toggleTreeViewBasicStructure(false);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: false })
+      );
     });
   });
 
