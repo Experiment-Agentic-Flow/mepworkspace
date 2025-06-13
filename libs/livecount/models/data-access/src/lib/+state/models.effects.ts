@@ -12,7 +12,6 @@ import {
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
-import { QuantityTakeoffOPFSService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Injectable()
 export class ModelsEffects {
@@ -55,7 +54,7 @@ export class ModelsEffects {
       ofType(ModelsActions.addModel),
       concatMap((_action) => {
         const model = _action.model;
-        return this.modelsService.addModelAndTakeoffItems(model).pipe(
+        return this.modelsService.addModel(model).pipe(
           map((addModelResponse) => {
             const isSuccess = addModelResponse != null;
             return ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });

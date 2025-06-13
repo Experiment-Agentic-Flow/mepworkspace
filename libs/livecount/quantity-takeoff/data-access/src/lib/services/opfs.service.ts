@@ -75,27 +75,17 @@ export class OPFSService {
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
   async saveConnectFileData(connectFileId: string, data: ConnectFileItem[]): Promise<boolean> {
-    const connectFilesDirHandle = await this.getConnectFilesDirectory();
-    if (!connectFilesDirHandle) {
-      throw new Error('Connect files directory not initialized');
-    }
-
-    // Create or get a file with the connectFileId as name
-    const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`, { create: true });
-
-    const writableStream = await fileHandle.createWritable();
-
     try {
-      // Convert data to JSON
-      const jsonString = JSON.stringify(data);
-
-      // Write data to file
-      await writableStream.write(jsonString);
-      await writableStream.close(); // Ensure data is written to disk
-      return true; // Return true to indicate success
+      const connectFilesDirHandle = await this.getConnectFilesDirectory();
+      
+      // Create or get a file with the connectFileId as name
+      const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`, { create: true });
+      
+      // Use the common file writing helper
+      return this.writeJsonToFile(fileHandle, data, `connect file ${connectFileId}`);
     } catch (err) {
-      console.error('Failed to write data:', err);
-      return false; // Return false to indicate failure
+      console.error(`Failed to save connect file data for ${connectFileId}:`, err);
+      return false; // Operation failed
     }
   }
 
@@ -103,21 +93,18 @@ export class OPFSService {
    * Load connect file data from a JSON file
    */
   async loadConnectFileData(connectFileId: string): Promise<ConnectFileItem[]> {
-    const connectFilesDirHandle = await this.getConnectFilesDirectory();
-    if (!connectFilesDirHandle) {
-      throw new Error('Connect files directory not initialized');
-    }
-
     try {
+      const connectFilesDirHandle = await this.getConnectFilesDirectory();
+      
       // Get the file handle
       const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`);
-
-      // Use standard File API for reading
-      const file = await fileHandle.getFile();
-      const fileContent = await file.text();
-
-      // Parse and return the data
-      return JSON.parse(fileContent);
+      
+      // Use the common file reading helper
+      return await this.readJsonFromFile<ConnectFileItem[]>(
+        fileHandle, 
+        `connect file ${connectFileId}`,
+        []
+      );
     } catch (err) {
       throw new Error(`Connect file ${connectFileId} not found or corrupted: ${err.message}`);
     }
@@ -228,20 +215,72 @@ export class OPFSService {
       // Create or get the file within the estimate's subfolder
       const fileHandle = await estimateSubDirHandle.getFileHandle(filename, { create: true });
 
-      // Use SyncAccessHandle for fast write operations
-      const writableStream = await fileHandle.createWritable();
+      // Use the common file writing helper
+      return await this.writeJsonToFile(fileHandle, data, `estimate data for ${estimateId} to ${filename}`);
+    } catch (err) {
+      console.error(`Failed to write estimate data for ${estimateId} to ${filename}:`, err);
+      return false; // Operation failed
+    }
+  }
 
+  /**
+   * Helper method to write JSON data to a file using a FileSystemFileHandle
+   * @param fileHandle The file handle to write to
+   * @param data The data to write as JSON
+   * @param errorContext Context information for error messages
+   * @returns Promise<boolean> indicating whether the write operation was successful
+   */
+  private async writeJsonToFile<T>(
+    fileHandle: FileSystemFileHandle,
+    data: T,
+    errorContext: string
+  ): Promise<boolean> {
+    try {
+      const writableStream = await fileHandle.createWritable();
+      
       // Convert data to JSON
       const jsonString = JSON.stringify(data);
 
       // Write data to file
       await writableStream.write(jsonString);
       await writableStream.close(); // Ensure data is written to disk
-
-      return true; // Operation completed successfully
+      
+      return true; // Return true to indicate success
     } catch (err) {
-      console.error(`Failed to write estimate data for ${estimateId} to ${filename}:`, err);
-      return false; // Operation failed
+      console.error(`Failed to write ${errorContext}:`, err);
+      return false; // Return false to indicate failure
+    }
+  }
+
+  /**
+   * Helper method to read JSON data from a file using a FileSystemFileHandle
+   * @param fileHandle The file handle to read from
+   * @param errorContext Context information for error messages
+   * @param defaultValue Default value to return if reading fails
+   * @returns Promise resolving to the parsed JSON data
+   */
+  private async readJsonFromFile<T>(
+    fileHandle: FileSystemFileHandle,
+    errorContext: string,
+    defaultValue: T
+  ): Promise<T> {
+    try {
+      // Get the file
+      const file = await fileHandle.getFile();
+      
+      // Read the file contents as text
+      const fileContent = await file.text();
+      
+      // Return default value if file is empty
+      if (!fileContent) {
+        return defaultValue;
+      }
+      
+      // Parse and return the data
+      return JSON.parse(fileContent);
+    } catch (err) {
+      console.error(`Failed to read ${errorContext}:`, err);
+      return defaultValue; // Return default value on error
     }
   }
 
@@ -272,24 +311,12 @@ export class OPFSService {
       // Get the file handle
       const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
 
-      // Use SyncAccessHandle for fast read operations
-      const file = await fileHandle.getFile();
-
-      try {
-        // Read the file contents as text
-        const fileContent = await file.text();
-
-        // Return empty array if file is empty
-        if (!fileContent) {
-          return [];
-        }
-
-        // Parse and return the data
-        return JSON.parse(fileContent);
-      } catch (err) {
-        console.error(`Failed to read file ${filename} for estimate ${estimateId}:`, err);
-        return [];
-      }
+      // Use our common file reading helper
+      return await this.readJsonFromFile<T[]>(
+        fileHandle,
+        `file ${filename} for estimate ${estimateId}`,
+        []
+      );
     } catch (err) {
       // If file doesn't exist yet or can't be read, return empty array
       console.warn(`File ${filename} for estimate ${estimateId} not found: ${err.message}`);
@@ -313,22 +340,6 @@ export class OPFSService {
     }
 
     return estimates;
-  }
-
-  /**
-   * Delete an estimate and all its associated files
-   */
-  async deleteEstimate(estimateId: string): Promise<boolean> {
-    const estimatesDirHandle = await this.getEstimatesDirectory();
-
-    try {
-      // Remove the entire estimate subfolder
-      await estimatesDirHandle.removeEntry(estimateId, { recursive: true });
-      return true;
-    } catch (err) {
-      console.error(`Failed to delete estimate ${estimateId}:`, err);
-      return false;
-    }
   }
 }
 

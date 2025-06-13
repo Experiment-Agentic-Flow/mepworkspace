@@ -41,7 +41,7 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('addModelAndTakeoffItems', () => {
+  describe('addModel', () => {
     it('should add Model and takeoff items', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       let model: AddModelDetails = {
@@ -58,7 +58,7 @@ describe('ModelsService', () => {
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupingDefinition: ['Class,Tekla Common'],
       };
-      subject.addModelAndTakeoffItems(model).subscribe();
+      subject.addModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
@@ -160,7 +160,7 @@ describe('ModelsService', () => {
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupingDefinition: ['Class,Tekla Common'],
       };
-      subject.addModelAndTakeoffItems(model).subscribe();
+      subject.addModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
