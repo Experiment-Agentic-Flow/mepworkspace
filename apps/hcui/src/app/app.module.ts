@@ -206,7 +206,6 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -546,7 +545,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedContentProviderTopazAssembliesDataAccessModule,
-    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
+    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
     MultiWindowModule.forRoot({

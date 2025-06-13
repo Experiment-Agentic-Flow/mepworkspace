@@ -10,10 +10,9 @@ import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topa
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { Observable, forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
-import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLY_BASE_URI, LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
@@ -25,7 +24,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 export class AssemblyLibrarySearchService {
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
-    private config: AssemblyLibraryDataAccessConfig,
+    @Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI,
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagementService
@@ -36,7 +35,7 @@ export class AssemblyLibrarySearchService {
     resultSetsize: number,
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
-    const searchPathUri = `${this.config.assemblyServiceURI}/Assemblies/search`;
+    const searchPathUri = `${this.assemblyBaseURI}/Assemblies/search`;
     const params = new HttpParams()
       .set('description', searchString)
       .set('pageNumber', pageNumber)
@@ -110,7 +109,7 @@ export class AssemblyLibrarySearchService {
       queryParams.append('OrderBy', orderBy);
     }
 
-    return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assemblies?${queryParams.toString()}`).pipe(
+    return this.httpClient.get<any>(`${this.assemblyBaseURI}/assemblies?${queryParams.toString()}`).pipe(
       map((assembly) => {
         if (!assembly || assembly.totalItems == 0) {
           const emptyResponse: AssemblyLibrarySearchResponse = {
@@ -288,7 +287,7 @@ export class AssemblyLibrarySearchService {
   }
 
   getAssemblyDetail(assemblyId: string): Observable<AssemblyLibraryDetailResponse> {
-    return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assemblies/${assemblyId}`);
+    return this.httpClient.get<any>(`${this.assemblyBaseURI}/assemblies/${assemblyId}`);
   }
 
   getAssemblyItems(
@@ -300,6 +299,6 @@ export class AssemblyLibrarySearchService {
     queryParams.append('AssemblyId', assemblyId);
     queryParams.append('PageNumber', pageNumber.toString());
     queryParams.append('PageSize', pageSize.toString());
-    return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/items?${queryParams.toString()}`);
+    return this.httpClient.get<any>(`${this.assemblyBaseURI}/items?${queryParams.toString()}`);
   }
 }
