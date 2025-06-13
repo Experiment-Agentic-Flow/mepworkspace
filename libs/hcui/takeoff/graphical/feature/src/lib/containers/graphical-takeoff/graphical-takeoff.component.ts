@@ -89,7 +89,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+  isScaleChangeEnabled: Signal<boolean> = signal(false);
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -145,24 +145,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             this.deleteLinkedAnnotationGroup(groupToDelete.estimateLineItemId, groupToDelete.id);
           }
         });
-      });
-
-    this.drawingsApi.scaleChangeRequested$
-      .pipe(
-        filter((scaleChange) => !!scaleChange),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
-        if (this.isScaleChangeEnabled()) {
-          this.takeoffOrchestratorApi.updateTakeoffByScaleChange(
-            drawing.estimateId,
-            scale,
-            drawing.id,
-            scaleMultiplier
-          );
-        } else {
-          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
-        }
       });
 
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$

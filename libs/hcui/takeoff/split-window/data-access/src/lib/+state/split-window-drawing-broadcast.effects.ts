@@ -67,22 +67,6 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateScale$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateScale),
-        map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateScale({
-              drawingId: action.payload.drawingId,
-              scaleMultiplier: action.payload.scaleMultiplier,
-            })
-          )
-        )
-      ),
-    { dispatch: false }
-  );
-
   broadcastStartDeleteTakeoff$ = createEffect(
     () =>
       this.actions$.pipe(

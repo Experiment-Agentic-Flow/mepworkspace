@@ -110,10 +110,6 @@ export class SplitWindowDrawingFacade {
     this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
   }
 
-  updateScale(drawingId: string, scaleMultiplier: number) {
-    this.store.dispatch(SplitWindowActions.updateScale({ drawingId, scaleMultiplier }));
-  }
-
   startDeleteTakeoff(estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string) {
     this.store.dispatch(
       SplitWindowActions.startDeleteTakeoff({ estimateLineItemIdList, annotationGroupIdList, estimateId })

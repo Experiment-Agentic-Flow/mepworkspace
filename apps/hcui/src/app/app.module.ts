@@ -452,7 +452,7 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
     provideDrawingsConfig(() => {
       const featureFlagsApi = inject(FeatureFlagsApi);
       const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange)();
-      if (isScaleChangeEnabled) {
+      if (false) {
         const store = inject(Store);
         return {
           handleScaleChange: (scale, drawingId, estimateId, multiplier) => {

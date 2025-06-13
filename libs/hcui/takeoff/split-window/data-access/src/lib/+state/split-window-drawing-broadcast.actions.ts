@@ -39,11 +39,6 @@ export const broadcastUnlinkAnnotationFailed = createAction(
   '[Split Window Drawing Broadcast] Unlink Annotation Failed'
 );
 
-export const broadcastUpdateScale = createAction(
-  '[Split Window Drawing Broadcast] Update Scale',
-  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
-);
-
 export const broadcastSetActiveTakeoff = createAction(
   '[Split Window Drawing Broadcast] Set Active Takeoff',
   (payload: {
@@ -203,7 +198,7 @@ export const SplitWindowBroadcastActions = {
   broadcastLinkLineItemAnnotation,
   broadcastLinkLineItemAnnotationFailed,
   broadcastUnlinkAnnotationFailed,
-  broadcastUpdateScale,
+  //broadcastUpdateScale,
   broadcastSetActiveTakeoff,
   broadcastChangeMeasureType,
   broadcastStartDeleteTakeoff,

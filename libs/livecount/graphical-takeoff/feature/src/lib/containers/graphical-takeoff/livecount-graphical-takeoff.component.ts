@@ -42,15 +42,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       });
-
-    this.drawingsApi.scaleChangeRequested$
-      .pipe(
-        filter((scaleChange) => !!scaleChange),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
-        this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
-      });
   }
 
   ngOnInit(): void {
