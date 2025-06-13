@@ -1,0 +1,28 @@
+{
+  "name": "shared-utilities-network",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/utilities/network/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/utilities/network/**/*.ts", "libs/shared/utilities/network/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/utilities/network/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-network"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

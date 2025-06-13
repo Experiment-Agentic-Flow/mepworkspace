@@ -160,7 +160,8 @@
   },
   "connectionInterrupted": {
     "title": "Connexion interrompue",
-    "message": "La connexion entre LiveCount et votre application de devis a été interrompue. Veuillez vérifier que votre connexion Internet fonctionne et <b>redémarrer votre application</b> pour rétablir la connexion.<br><br>Ce message disparaîtra automatiquement lorsque la connexion sera rétablie.<br><br>Si le problème persiste, contactez le support pour obtenir de l’aide."
+    "message": "La connexion entre LiveCount et votre application de devis a été interrompue. Veuillez vérifier que votre connexion Internet fonctionne et <b>redémarrer votre application</b> pour rétablir la connexion.<br><br>Ce message disparaîtra automatiquement lorsque la connexion sera rétablie.<br><br>Si le problème persiste, contactez le support pour obtenir de l’aide.",
+    "networkOfflineMessage": "Il semble que vous soyez hors ligne. Veuillez vérifier votre connexion Internet pour continuer à utiliser l'application.<br><br>Ce message disparaîtra automatiquement lorsque la connexion sera rétablie.<br><br>Si le problème persiste, contactez le support pour obtenir de l’aide."
   },
   "calendar": {
     "today": "Aujourd'hui"

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, effect, ElementRef, ViewChild } from '@angular/core';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, ViewChild } from '@angular/core';
+import { NetworkService } from '@hcworkspace/shared/utilities/network';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { NotificationsFacade } from '../+state/notifications/notifications.facade';
 
 @Component({
@@ -12,7 +13,7 @@ import { NotificationsFacade } from '../+state/notifications/notifications.facad
       <div *transloco="let t; read: 'connectionInterrupted'">
         <i class="modus-icons">warning</i>
         <h4>{{ t('title') }}</h4>
-        <p [innerHTML]="t('message')"></p>
+        <p [innerHTML]="message()"></p>
       </div>
     </dialog>
   `,
@@ -21,9 +22,26 @@ import { NotificationsFacade } from '../+state/notifications/notifications.facad
 export class ConnectionInterruptedComponent {
   @ViewChild('dialog', { static: true }) dialogElementRef: ElementRef<HTMLDialogElement>;
 
-  constructor(notificationsFacade: NotificationsFacade) {
+  message = computed(() => {
+    const signalRDisconnected = this.notificationsFacade.disconnected();
+    const networkDisconnected = this.networkService.disconnected();
+
+    if (signalRDisconnected || networkDisconnected) {
+      return this.translocoService.translate(
+        networkDisconnected ? 'connectionInterrupted.networkOfflineMessage' : 'connectionInterrupted.message'
+      );
+    }
+
+    return '';
+  });
+
+  constructor(
+    private notificationsFacade: NotificationsFacade,
+    private networkService: NetworkService,
+    private translocoService: TranslocoService
+  ) {
     effect(() => {
-      if (notificationsFacade.disconnected()) {
+      if (this.message()) {
         this.dialogElementRef?.nativeElement.showModal();
       } else {
         this.dialogElementRef?.nativeElement.close();

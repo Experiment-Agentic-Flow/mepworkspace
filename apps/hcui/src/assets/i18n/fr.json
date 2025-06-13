@@ -1251,5 +1251,9 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
+  },
+  "networkInterrupted": {
+    "title": "Connexion interrompue",
+    "message": "Il semble que vous soyez hors ligne. Veuillez vérifier votre connexion Internet pour continuer à utiliser l'application.<br><br>Ce message disparaîtra automatiquement lorsque la connexion sera rétablie.<br><br>Si le problème persiste, contactez le support pour obtenir de l’aide."
   }
 }
