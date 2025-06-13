@@ -1239,7 +1239,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     costLibraryItemId: string,
     costCenterId: string
   ) {
-    this.itemService.getAllItems('06a56412-b3e7-4699-b80d-7a2bdd72f90f').subscribe((items) => console.log("getAllItems", items));
     this.itemService.getItemsByIds([costLibraryItemId]).subscribe((item) => {
       let browserItem = BrowserListItem.createFromItemDto(item[0], costCenterId);
       const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
