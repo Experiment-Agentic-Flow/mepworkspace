@@ -6,7 +6,7 @@ import {
   OrderDirection,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { map } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -110,6 +110,12 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
+  }
+
+  getPendingAnnotationGroups(): Observable<AnnotationGroup[]> {
+    return this.annotationsFacade.pendingAnnotationGroupsById$.pipe(
+      map((pendingGroupsById) => Object.values(pendingGroupsById))
+    );
   }
 
   setPendingAnnotationGroups(groups: AnnotationGroup[]): void {
