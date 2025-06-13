@@ -215,6 +215,7 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {
+    component.isBasicActive = false;
     component.downloadOption = MultiDownloadOptions.ITM;
     const mockElement = {
       verify: jest.fn(),

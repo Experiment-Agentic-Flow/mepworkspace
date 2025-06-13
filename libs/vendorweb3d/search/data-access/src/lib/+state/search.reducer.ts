@@ -97,7 +97,7 @@ export const searchReducer = createReducer(
     ...state,
     toggleTreeView,
   })),
-  on(searchActions.toggleTreeViewStuctureButton, (state, { isBasicTreeStucture }) => ({
+  on(searchActions.toggleTreeViewBasicStructure, (state, { isBasicTreeStucture }) => ({
     ...state,
     isBasicTreeStucture,
   })),

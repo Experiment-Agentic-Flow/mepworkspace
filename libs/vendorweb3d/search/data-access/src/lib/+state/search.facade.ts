@@ -11,6 +11,7 @@ import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 export class Vendorweb3dSearchFacade {
   treeData$ = this.store.select(searchQuery.getTreeData);
   toggleTreeView$ = this.store.select(searchQuery.getToggleTreeView);
+  toggleTreeViewBasicStructure$ = this.store.select(searchQuery.getIsBasicTreeViewStucture);
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
@@ -22,13 +23,16 @@ export class Vendorweb3dSearchFacade {
     protected actions$: Actions
   ) {}
 
-  loadTreeData(): void {
-    const isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
+  loadTreeData(isBasicActive: boolean): void {
     this.store.dispatch(SearchActions.loadTreeData({ isBasicActive }));
   }
 
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
+  }
+
+  toggleTreeViewBasicStructure(isBasicTreeStucture: boolean): void {
+    this.store.dispatch(SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture }));
   }
 
   resetToggleTreeView() {

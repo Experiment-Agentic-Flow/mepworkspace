@@ -42,19 +42,14 @@ describe('SearchFacade', () => {
   });
 
   describe('Tree Data', () => {
-    it('should dispatch loadTreeData with isBasicActive=true from localStorage', () => {
-      localStorage.setItem('isBasicTreeViewActive', 'true');
-      
-      searchFacade.loadTreeData();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicActive: true}));
+    it('should dispatch loadTreeData with isBasicActive=true', () => {
+      searchFacade.loadTreeData(true);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicActive: true }));
     });
 
-    it('should dispatch loadTreeData with isBasicActive=false if localStorage is null', () => {
-      jest.spyOn(localStorage.__proto__, 'getItem').mockReturnValue(null);
-      searchFacade.loadTreeData();
-      expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.loadTreeData({ isBasicActive: false })
-      );
+    it('should dispatch loadTreeData with isBasicActive=false', () => {
+      searchFacade.loadTreeData(false);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicActive: false }));
     });
 
     it('should dispatch toggleTreeView action', () => {
@@ -65,6 +60,22 @@ describe('SearchFacade', () => {
     it('should dispatch an action to refresh toggleTreeView from state', () => {
       searchFacade.resetToggleTreeView();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.resetToggleTreeView());
+    });
+  });
+
+  describe('Tree View Structure Toggle', () => {
+    it('should dispatch toggleTreeViewStuctureButton action with true', () => {
+      searchFacade.toggleTreeViewBasicStructure(true);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: true })
+      );
+    });
+
+    it('should dispatch toggleTreeViewStuctureButton action with false', () => {
+      searchFacade.toggleTreeViewBasicStructure(false);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: false })
+      );
     });
   });
 

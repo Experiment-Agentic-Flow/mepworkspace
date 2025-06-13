@@ -12,6 +12,7 @@ import { Subject } from 'rxjs';
 export class RouteFolderPopupTitleComponent implements OnInit, OnDestroy {
   @Input() screenType: string;
   @Input() fileType: string;
+  @Input() isBasicActive: boolean;
   @Output() closePopup = new EventEmitter<void>();
 
   isStructureImageLoaded = false;
@@ -29,8 +30,7 @@ export class RouteFolderPopupTitleComponent implements OnInit, OnDestroy {
   }
 
   setImageSource() {
-    const isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
-    const mode = isBasicActive ? 'basic' : 'advanced';
+    const mode = this.isBasicActive ? 'basic' : 'advanced';
         
     let rfa = '';
     if(this.fileType && this.fileType.toLowerCase() === 'rfa') {

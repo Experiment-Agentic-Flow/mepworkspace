@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -33,6 +33,7 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
   @ViewChild('altchaWidget') altchaWidget: ElementRef;
+  @Input() isBasicActive: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
@@ -45,7 +46,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
-  isBasicActive: boolean = false;
 
   popupConfig = {
     class: 'popup',
@@ -74,8 +74,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
-
     this.checkUserAccess();
     this.initializeProductDetails();
     this.initializeDownloadProcess();

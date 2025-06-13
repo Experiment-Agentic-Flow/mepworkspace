@@ -50,6 +50,7 @@ describe('TreeViewComponent', () => {
     
     const searchFacadeStub = {
       treeData$: treeDataSubject.asObservable(),
+      toggleTreeViewBasicStructure: jest.fn(),
       selectSchedule: jest.fn(),
       selectSchedule$: of({}),
       setSearchBreadcrumbs: jest.fn(),
@@ -93,13 +94,9 @@ describe('TreeViewComponent', () => {
   });
 
   describe('createTreeViewButtons - onInit', () => {
-    afterEach(() => {
-      localStorage.removeItem('isBasicTreeViewActive');
-    });
-
-    it('should set isBasicActive and update buttons when observable emits true', () => {
-      localStorage.setItem('isBasicTreeViewActive', 'true');
-      fixture.detectChanges();
+    it('should update buttons when isBasicActive is true', () => {
+      component.isBasicActive = true;
+      component.createTreeViewButtons();
 
       expect(component.isBasicActive).toBe(true);
       expect(component.buttons.find(b => b.label === 'Basic')?.isSelected).toBe(true);
@@ -107,19 +104,9 @@ describe('TreeViewComponent', () => {
       expect(component.buttons.find(b => b.isSelected)?.label).toBe('Basic');
     });
 
-    it('should set isBasicActive and update buttons when observable emits false', () => {
-      localStorage.setItem('isBasicTreeViewActive', 'false');
-      fixture.detectChanges();
-
-      expect(component.isBasicActive).toBe(false);
-      expect(component.buttons.find(b => b.label === 'Basic')?.isSelected).toBe(false);
-      expect(component.buttons.find(b => b.label === 'Advanced')?.isSelected).toBe(true);
-      expect(component.buttons.find(b => b.isSelected)?.label).toBe('Advanced');
-    });
-
-    it('should set isBasicActive to false and select Advanced when localStorage is null', () => {
-      localStorage.removeItem('isBasicTreeViewActive');
-      fixture.detectChanges();
+    it('should update buttons when isBasicActive is false', () => {
+      component.isBasicActive = false;
+      component.createTreeViewButtons();
 
       expect(component.isBasicActive).toBe(false);
       expect(component.buttons.find(b => b.label === 'Basic')?.isSelected).toBe(false);
@@ -220,7 +207,7 @@ describe('TreeViewComponent', () => {
     });
 
     it('should set activeSchedulePath and initialPathSegments - advancedPath', () => {
-      localStorage.setItem('isBasicTreeViewActive', 'false');
+      component.isBasicActive = false;
 
       const expectedInitialPath = MOCKED_SCHEDULE.schedulePath.replace('.\\', '').split('\\');
       const params = { showCategories: true, mode: SearchViewModes.TreeView };
@@ -234,7 +221,7 @@ describe('TreeViewComponent', () => {
     });
 
     it('should set activeSchedulePath and initialPathSegments - basicPath', () => {
-      localStorage.setItem('isBasicTreeViewActive', 'true');
+      component.isBasicActive = true;
 
       const expectedInitialPath = MOCKED_SCHEDULE.schedulePath.replace('.\\', '').split('\\').slice(2, 4);
       const params = { showCategories: true, mode: SearchViewModes.TreeView };
@@ -379,7 +366,7 @@ describe('TreeViewComponent', () => {
 
       expect(component.isBasicActive).toBe(true);
       expect(component.isLoading).toBe(true);
-      expect(JSON.parse(localStorage.getItem('isBasicTreeViewActive')!)).toBe(true);
+      expect(searchFacade.toggleTreeViewBasicStructure).toHaveBeenCalledWith(true);
       expect(emitSpy).toHaveBeenCalled();
     });
 
@@ -388,11 +375,10 @@ describe('TreeViewComponent', () => {
       const event: ToggleButton = { label: 'Advanced', isSelected: true };
 
       component.toggle(event);
-
   
       expect(component.isBasicActive).toBe(false);
       expect(component.isLoading).toBe(true);
-      expect(JSON.parse(localStorage.getItem('isBasicTreeViewActive')!)).toBe(false);
+      expect(searchFacade.toggleTreeViewBasicStructure).toHaveBeenCalledWith(false);
       expect(emitSpy).toHaveBeenCalled();
     });
    });
