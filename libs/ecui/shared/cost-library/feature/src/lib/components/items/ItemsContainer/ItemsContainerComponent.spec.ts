@@ -1039,7 +1039,8 @@ describe(ItemsContainerComponent.name, () => {
     let itemRow = { item: { costItemsByCode: { Labor: costItems[0], Other: costItems[1]}}} as unknown as ItemRow;
     
     comp.costTypeIconUtil = utils;
-    icons = comp.costTypesIcons(itemRow);
+    comp.setupCostTypesIcons(itemRow);
+    icons = itemRow.costTypesIcons;
 
     expect(icons[0]).toBe(ct[0].iconName);
     expect(icons[1]).toBe("");
@@ -1047,9 +1048,9 @@ describe(ItemsContainerComponent.name, () => {
     expect(icons[3]).toBe("");
     expect(icons[4]).toBe(ct[4].iconName);
 
-    let names = comp.costTypesText(itemRow);
+    comp.setupCostTypesText(itemRow);
+    let names = itemRow.costTypesText;
     expect(names).toBe(ct[0].name + "," + ct[4].name );
-
   });
 
    it('should onBrowseByWbsChanged', () => {
@@ -1096,15 +1097,34 @@ describe(ItemsContainerComponent.name, () => {
     expect(comp.wbsHierarchiesAndNone.length).toBe(wbsHierarchies.length + 1);
   });  
 
-  it('should itemRowClicked', () => {
-    let item = new Item();
-    item.id = "1";
-    let itemRow = { } as ItemRow;
-    itemRow.item = item;
+  it('should onItemRowClicked', () => {
+    
+    const items: Item[] = [];
+    const itemRows: ItemRow[] = [];
+    for (let i = 1; i < 4; i++) {
+      const item = new Item();
+      item.id = 'id-' + i;
+      item.code = '00' + i;
+      item.libraryId = 'L-' + i;
+      items.push(item);
+      const itemRow = new ItemRow(item, {} as ItemRowCollections, [])
+      itemRow.focused = false;
+      itemRows.push(itemRow);
+    }
+
+    const spy = spyOn(comp.itemClicked, 'emit');
+    
+    itemRows[0].focused = true;
+    comp.itemRows = itemRows;
+
     comp.expanded = new Expanded();
     comp.expanded.itemRow = undefined;
-    comp.onItemRowClicked(itemRow);
-    expect(comp.expanded.itemRow).toBe(itemRow);
+    comp.onItemRowClicked(itemRows[1]);
+    expect(comp.expanded.itemRow).toBe(itemRows[1]);
+    expect(itemRows[0].focused).toBe(false);
+    expect(itemRows[1].focused).toBe(true);
+
+    expect(spy).toHaveBeenCalled();    
   });
 
   it('should onItemEditingDone', () => {
