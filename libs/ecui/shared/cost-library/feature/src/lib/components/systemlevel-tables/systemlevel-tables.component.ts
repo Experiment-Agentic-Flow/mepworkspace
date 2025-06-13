@@ -110,7 +110,7 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
         if ( ! this.featureLaborRateTablesAndCrews)
           this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.laborRatesAndCrews);
         
-        this.featureEquipmentRateTablesAndFleets = false;//data.Twine_EquipmentRate ?? false;
+        this.featureEquipmentRateTablesAndFleets = false;
         if ( ! this.featureEquipmentRateTablesAndFleets)
           this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.equipmentRatesAndFleets);
       }
