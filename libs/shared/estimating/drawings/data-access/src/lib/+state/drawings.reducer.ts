@@ -73,6 +73,7 @@ import {
   updateDrawingOverlaySuccess,
   resetDrawingsConverted,
   resetTotalDrawingsToConvert,
+  scaleChange,
   scaleChangeFailed,
 } from './drawings.actions';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
@@ -738,7 +739,22 @@ const reducer = createReducer(
     };
     return state;
   }),
-
+ on(scaleChange, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawing.id,
+        changes: [
+          { property: <keyof Drawing>'scale', value: action.newScale },
+          { property: <keyof Drawing>'scaleId', value: action.newScale.id },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+      previousScale: action.drawing.scale,
+    };
+  }),
   on(scaleChangeFailed, (state, action) => {
     const changes = [
       {
