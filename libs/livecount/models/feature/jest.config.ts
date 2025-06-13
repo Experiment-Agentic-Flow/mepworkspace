@@ -1,6 +1,6 @@
 import jestConfigBuilder from '../../../../jest.config-builder';
 
-export default jestConfigBuilder('livecount/models/feature', {
+const config = jestConfigBuilder('livecount/models/feature', {
   coverageThreshold: {
     global: {
       statements: 97,
@@ -10,3 +10,13 @@ export default jestConfigBuilder('livecount/models/feature', {
     },
   },
 });
+
+config.moduleNameMapper = {
+  ...config.moduleNameMapper,
+  // Mock the *worker.util module
+  '(.+)\\worker.util$': '$1worker.util.mock.ts',
+};
+
+// The "tsConfig" option is deprecated message can be ignored as it's handled by the jest.config-builder
+
+export default config;
