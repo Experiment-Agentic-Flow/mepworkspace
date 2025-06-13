@@ -1,36 +1,32 @@
 <div id="multiSelectDropdownContainer" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-    <modus-button class="dropdown-button" color="secondary" size="small" (buttonClick)="onDropdownClose()"
-        button-style="outline" show-caret="true">{{ t('models') }} ({{ title }})</modus-button>
-    <div class="dropdown-content" [class.dropdown-open]="dropdownOpen">
-        <div id="dropdown-items">
-            <dx-scroll-view>
-                <label class="dropdown-checkbox-label select-all">
-                    <input class="dropdown-checkbox" type="checkbox"
-                        [checked]="allSelected" (change)="onSelectAllChange($event)"/>
-                    {{ t('selectAll') }}
-                </label>
-                <div id="add-takeoff-quantity" *ngFor="let field of dataSource">
-                    <label class="dropdown-checkbox-label">
-                        <input class="dropdown-checkbox" type="checkbox"
-                        [checked]="field.selected" (change)="onChange(field, $event)"/>
-                        {{ field.name }}
-                    </label>
-                </div>
-            </dx-scroll-view>
+
+  <dx-button class="dropdown-button" [text]="t('models') + ' (' + title + ')'" stylingMode="outlined" icon="chevrondown"
+    rtlEnabled="true" (onClick)="onDropdownClose()">
+  </dx-button>
+  <div class="dropdown-content" [class.dropdown-open]="dropdownOpen">
+    <div id="dropdown-items">
+      <dx-scroll-view>
+        <label class="dropdown-checkbox-label select-all">
+          <input class="dropdown-checkbox" type="checkbox" [checked]="allSelected"
+            (change)="onSelectAllChange($event)" />
+          {{ t('selectAll') }}
+        </label>
+        <div id="add-takeoff-quantity" *ngFor="let field of dataSource">
+          <label class="dropdown-checkbox-label">
+            <input class="dropdown-checkbox" type="checkbox" [checked]="field.selected"
+              (change)="onChange(field, $event)" />
+            {{ field.name }}
+          </label>
         </div>
-        <div class="dropdown-buttons-section">
+      </dx-scroll-view>
+    </div>
+    <div class="dropdown-buttons-section">
       <modus-button color="secondary" button-style="outline" size="small" (buttonClick)="onDropdownClose()">
         Cancel
       </modus-button>
-      <modus-button
-        color="primary"
-        button-style="fill"
-        size="small"
-        [disabled]="disabled"
-        (buttonClick)="onApplyFields()"
-      >
-        Apply</modus-button
-      >
+      <modus-button color="primary" button-style="fill" size="small" [disabled]="!isAnyModelSelected"
+        (buttonClick)="onApplyFields()">
+        Apply</modus-button>
     </div>
-    </div>
+  </div>
 </div>

@@ -18,11 +18,16 @@ export class MultiSelectDropdownComponent {
 
   constructor(private translocoService: TranslocoService) {}
 
-  get title(): string | number {
-    if (this.dataSource.length && this.dataSource.every((m) => m.selected)) {
-      return this.translocoService.translate(`${featureScopeName}.manageProperty.all`);
+  get title(): string {
+    const selectedCount = this.dataSource?.filter((m) => m.selected).length;
+    if (selectedCount === this.dataSource?.length) {
+      return 'All';
     }
-    return this.dataSource.filter((m) => m.selected).length;
+    return ` ${selectedCount} `;
+  }
+
+  get isAnyModelSelected(): boolean {
+    return this.dataSource?.some((model) => model.selected);
   }
 
   onDropdownClose() {
@@ -54,5 +59,4 @@ export class MultiSelectDropdownComponent {
     this.modelsSelectionApplied.emit(filteredModels);
     this.toggleDropdown();
   }
-
 }
