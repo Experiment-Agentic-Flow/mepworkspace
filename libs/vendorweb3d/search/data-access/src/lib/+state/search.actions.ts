@@ -33,8 +33,8 @@ export const toggleTreeView = createAction(
   props<{ toggleTreeView: boolean }>()
 );
 
-export const toggleTreeViewStuctureButton = createAction(
-  '[TreeView] Toggle Tree View Structure Button',
+export const toggleTreeViewBasicStructure = createAction(
+  '[TreeView] Toggle Tree View Basic Structure',
   props<{ isBasicTreeStucture: boolean }>()
 );
 

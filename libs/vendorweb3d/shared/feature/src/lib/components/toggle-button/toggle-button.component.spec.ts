@@ -28,11 +28,16 @@ describe('ToggleButtonComponent', () => {
 
   describe('onSelectedChange', () => {
     it('should emit selectedChange with the new value when labels are different', () => {
-      const newValue = { label: 'newLabel', isSelected: false };
+      component.buttons = [
+        { label: 'currentLabel', isSelected: true },
+        { label: 'newLabel', isSelected: false },
+      ];
+      const newValue = component.buttons[1];
       const spy = jest.spyOn(component.selectedChange, 'emit');
 
       component.onSelectedChange(newValue);
 
+      expect(component.buttons[0].isSelected).toBe(false);
       expect(newValue.isSelected).toBe(true);
       expect(spy).toHaveBeenCalledWith(newValue);
     });

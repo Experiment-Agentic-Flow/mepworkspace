@@ -39,6 +39,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   @Input() selectedProducts: Product[];
   @Input() totalResultCount: number;
   @Input() isMaxSelectionReached: boolean;
+  @Input() isBasicActive: boolean;
   @Output() addedToDownloads = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject<void>();
@@ -57,7 +58,6 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   rfaSelectedCount: number;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   challengeUrl: string;
-  isBasicActive: boolean = false;
   isAltchaStatusVisible$: Observable<boolean>;
   altchaStatusConfig: AltchaStatusConfig = {
     top: '35px',
@@ -79,7 +79,6 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   ngOnInit(): void {
-    this.isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
     this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
       filter(

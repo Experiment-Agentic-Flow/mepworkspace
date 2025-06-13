@@ -55,6 +55,7 @@ describe('SearchComponent', () => {
   let downloadNotificationsService: DownloadNotificationsService;
   let selectionService: ProductSelectionService;
   let productDetailsSubject: Subject<any>;
+  let isBasicActive$: BehaviorSubject<boolean>;
 
   beforeAll(() => {
     globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -65,6 +66,7 @@ describe('SearchComponent', () => {
   });
 
   beforeEach(async () => {
+    isBasicActive$ = new BehaviorSubject<boolean>(false);
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
     productDetailsSubject = new Subject<any>();
     const downloadFilesFacadeStub = {
@@ -76,6 +78,7 @@ describe('SearchComponent', () => {
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
       selectProductsWithFiles$: of(PRODUCT_MOCK),
+      toggleTreeViewBasicStructure$: isBasicActive$.asObservable(),
       selectProductsWithFiles: jest.fn(),
       resetToggleTreeView: jest.fn(),
       toggleTreeView: jest.fn(),
@@ -234,6 +237,22 @@ describe('SearchComponent', () => {
     expect(subscribeToQueryParamsSpy).toHaveBeenCalled();
     expect(subscribeToProductsSpy).toHaveBeenCalled();
     expect(subscribeToFiltersSpy).toHaveBeenCalled();
+  });
+
+  describe('subscribeToToggleTreeViewBasicStructure - onInit', () => {
+    it('should set isBasicActive=true when observable emits true', () => {
+      isBasicActive$.next(true);
+      component.ngOnInit();
+
+      expect(component.isBasicActive).toBe(true);
+    });
+
+    it('should set isBasicActive=false when observable emits false', () => {
+      isBasicActive$.next(false);
+      component.ngOnInit();
+
+      expect(component.isBasicActive).toBe(false);
+    });
   });
 
   it('should set pageNumber and call search facade loadProducts', () => {

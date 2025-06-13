@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
@@ -23,14 +23,15 @@ import { SearchViewModes, ToggleButton } from '@hcworkspace/vendorweb3d/shared/m
 })
 export class TreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
+  @Input() isBasicActive: boolean;
   @Output() treeViewChanged = new EventEmitter<void>();
+
   private readonly unsubscribe$ = new Subject<void>();
   initialPathSegments: string[] = [];
   expandedNodes = new Set<string>();
   previousNodeSelected: HTMLElement;
   activeSchedulePath: string;
   itemClicked = false;
-  isBasicActive: boolean = false;
   treeData: TreeNode[] = [];
   isLoading: boolean = false;
   buttons: ToggleButton[] = [
@@ -53,13 +54,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.createTreeViewButtons()
+    this.createTreeViewButtons();
     this.loadTreeViewData();
   }
 
   createTreeViewButtons(): void{
-    this.isBasicActive = JSON.parse(localStorage.getItem('isBasicTreeViewActive')) ?? false;
-
     this.buttons.forEach(btn => {
       btn.isSelected = (btn.label === (this.isBasicActive ? 'Basic' : 'Advanced'));
     });
@@ -200,8 +199,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     this.isBasicActive = event.label === 'Basic';
     this.isLoading = true;
 
-    localStorage.setItem('isBasicTreeViewActive', JSON.stringify(this.isBasicActive));
-
+    this.searchFacade.toggleTreeViewBasicStructure(this.isBasicActive);
     this.treeViewChanged.emit();
   }
 
