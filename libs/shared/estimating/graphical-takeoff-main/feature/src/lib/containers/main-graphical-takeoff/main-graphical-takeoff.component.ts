@@ -87,6 +87,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
+  @Input() isContainInSplitWindow: boolean = false;
 
   @Output() activateDrawingCompareMode = new EventEmitter<void>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -476,7 +477,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.openScaleSelectMenu();
         }
 
-        this.scaleMultiplier = null;
+        //this.scaleMultiplier = null;
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
         this.isIsometric = !!this.activeDrawing.scaleId && this.activeDrawing.scale?.scaleType === ScaleType.NoScale;
 
@@ -639,12 +640,29 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
-  onScaleChanged = (scaleData) => {
+  onScaleChanged = (scaleData) => {    
     const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.scaleMultiplier = scaleMultiplier;
+      this.scaleMultiplier = scaleMultiplier;     
     }
-    this.drawingsApi.requestScaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
+
+    if(true && this.isContainInSplitWindow) //true = FF is true for the changeScale feature
+    {
+       this.scaleChanged.emit({
+            newScale: scaleData.newScale,
+            drawing: this.activeDrawing, 
+            scaleMultiplier: scaleMultiplier,
+            estimateId : this.selectedEstimateId,
+          });
+      return;
+    }
+
+    this.drawingsApi.scaleChange( 
+      scaleData.newScale,
+      this.activeDrawing,
+      scaleMultiplier
+    );
+
     this.isScaleSet = true;
   };
 

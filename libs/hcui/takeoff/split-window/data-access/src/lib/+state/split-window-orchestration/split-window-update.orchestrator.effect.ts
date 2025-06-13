@@ -82,18 +82,6 @@ export class SplitWindowUpdateOrchestratorEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateScale$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateScale),
-      map((action) => {
-        return TakeoffOrchestratorActions.updateScale({
-          drawingId: action.payload.drawingId,
-          scaleMultiplierRatio: action.payload.scaleMultiplier,
-        });
-      })
-    )
-  );
-
   updateTakeoffByScaleChangeSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -102,7 +90,9 @@ export class SplitWindowUpdateOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId: action.drawingId })
+            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({
+              drawingId: action.drawingId,
+            })
           );
         })
       ),

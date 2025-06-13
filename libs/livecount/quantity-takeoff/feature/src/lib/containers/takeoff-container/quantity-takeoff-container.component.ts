@@ -100,15 +100,6 @@ export class TakeoffContainerComponent implements OnInit {
         }
       });
 
-      this.drawingsApi.scaleChangeRequested$
-        .pipe(
-          filter((scaleChange) => !!scaleChange),
-          takeUntilDestroyed()
-        )
-        .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
-          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
-        });
-
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;
     });

@@ -15,6 +15,7 @@ import {
   inject,
   Signal,
   output,
+  signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -113,9 +114,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ScaleChange
-  );
+  private readonly isScaleChangeEnabled = signal(false);
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);

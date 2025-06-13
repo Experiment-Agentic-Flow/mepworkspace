@@ -67,15 +67,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((data) => {
         this.annotationsApi.persistGroups(data);
       });
-
-    this.drawingsApi.scaleChangeRequested$
-      .pipe(
-        filter((scaleChange) => !!scaleChange),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
-        this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
-      });
   }
 
   ngOnInit(): void {

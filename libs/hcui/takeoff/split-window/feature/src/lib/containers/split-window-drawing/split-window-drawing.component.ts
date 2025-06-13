@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener, Signal } from '@angular/core';
+import { AfterViewInit, Component, HostListener, signal, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
@@ -40,7 +40,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private activeDrawing: Drawing;
   private estimateLineItemId: string;
 
-  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+  isScaleChangeEnabled: Signal<boolean> = signal(false);
 
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -139,19 +139,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
           this.splitWindowDrawingFacade.commitTakeoff();
         } else {
           this.saveAnnotationGroups(data);
-        }
-      });
-
-    this.drawingsApi.scaleChangeRequested$
-      .pipe(
-        filter((scaleChange) => !!scaleChange),
-        takeUntilDestroyed()
-      )
-      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
-        if (this.isScaleChangeEnabled()) {
-          this.splitWindowDrawingFacade.updateTakeoffByScaleChange(drawing.estimateId, scale, drawing.id, scaleMultiplier);
-        } else {
-          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         }
       });
   }
@@ -325,8 +312,17 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   }
 
   onScaleChanged(scaleData) {
-    if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity) {
-      this.splitWindowDrawingFacade.updateScale(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
+    if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity && !this.isScaleChangeEnabled()) {
+      this.drawingsApi.scaleChange(scaleData.newScale, scaleData.drawing, scaleData.scaleMultiplier);
+    }
+
+    if (this.isScaleChangeEnabled()) {
+      this.splitWindowDrawingFacade.updateTakeoffByScaleChange(
+        scaleData.estimateId,
+        scaleData.newScale,
+        scaleData.drawing.id,
+        scaleData.scaleMultiplier
+      );
     }
   }
 

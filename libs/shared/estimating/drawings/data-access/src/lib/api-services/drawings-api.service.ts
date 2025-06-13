@@ -153,8 +153,7 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.selectPreviouslySelectedDrawing();
   }
 
-  requestScaleChange( scale: Scale, drawing: Drawing, scaleMultiplier: number) {
-    this.scaleChangeRequestedSubject.next({ changeScaleRequest: { scale, drawing, scaleMultiplier } });
-    this.drawingsFacade.requestScaleChange(scale, drawing, scaleMultiplier, drawing.scale);
+  scaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number) {
+    this.drawingsFacade.scaleChange(scale, drawing, scaleMultiplier);
   }
 }
