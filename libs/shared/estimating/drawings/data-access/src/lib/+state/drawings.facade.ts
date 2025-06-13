@@ -64,8 +64,7 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
-  scaleChange as scaleChange,
-  requestScaleChange
+  scaleChange,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -380,9 +379,5 @@ export class DrawingsFacade {
 
   drawingsPageDestroyed(estimateId: string ) {
     this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId  }));
-  }
-
-  requestScaleChange(newScale: Scale, drawing: Drawing, scaleMultiplier: number, previousScale: Scale) {
-    this.store.dispatch(requestScaleChange({ newScale, drawing, scaleMultiplier, previousScale }));
   }
 }
