@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, signal, Signal, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -32,13 +32,13 @@ import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/e
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -89,7 +89,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  isScaleChangeEnabled: Signal<boolean> = signal(false);
+  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
 
   constructor(
     private annotationsApi: AnnotationsApi,

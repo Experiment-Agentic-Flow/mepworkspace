@@ -94,7 +94,6 @@ export const SplitWindowActions = {
   setIsWindowDrawingDetached,
   linkLineItemAnnotation,
   linkLineItemAnnotationCompleted,
- // updateScale,
   startDeleteTakeoff,
   deleteTakeoffCompleted,
   setCurrentAnnotationGroup,
