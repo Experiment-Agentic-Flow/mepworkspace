@@ -133,6 +133,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         hideItem$: this.hideCopyEstimateButton$,
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimate',
+        dataProductId: 'duplicateEstimateButton',
         tooltipText$: this.copyTooltip(),
         templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
@@ -162,6 +163,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         hideItem$: this.hideCreateEstimateButton$,
         disableItem$: of(false),
         id: 'createEstimate',
+        dataProductId: 'createEstimateButton',
         text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
