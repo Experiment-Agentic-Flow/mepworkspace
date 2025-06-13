@@ -69,42 +69,45 @@ namespace liveCount_e2e.Helper
       // Selects the model file from the Document Manager
       _waitHelper.PowerNap("medium");
       _modelsPage.SelectRootFolderAddModelDialog();
+      _waitHelper.PowerNap("large");
       _modelsPage.SelectAModelFileFromAddModelDialog(1);
 
       // Clicks the Continue button after selecting the model file
       _waitHelper.PowerNap("medium");
       _modelsPage.ClickAddModelConfirmButtonInAddModelDialog();
 
+      // The below commented lines are temporary and will be removed after product confirms the beta release feature adjustments
+
       // Deselect all the selected item types
-      _modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
+      //_modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
 
       // Selects the Stair and Window item types
-      ItemType[] itemTypesToSelect = { ItemType.Stair, ItemType.Window };
-      _modelsPage.SelectOrDeselectItemTypesByTheirValues(itemTypesToSelect);
+      //ItemType[] itemTypesToSelect = { ItemType.Stair, ItemType.Window };
+      //_modelsPage.SelectOrDeselectItemTypesByTheirValues(itemTypesToSelect);
 
       // Clicks the Continue button after selecting the item types
-      _modelsPage.ClickAddModelContinueButton();
+      //_modelsPage.ClickAddModelContinueButton();
 
       // Selects the properties
-      _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.ModelProperties1);
-      _modelsPage.ClickAddModelContinueButton();
-      _waitHelper.PowerNap("xlarge");
+      //_modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.ModelProperties1);
+      //_modelsPage.ClickAddModelContinueButton();
+      //_waitHelper.PowerNap("xlarge");
 
       // Map Quantities
-      _modelsPage.SelectOrDeselectTakeoffQuantityByTheirValues(_takeoffQuantities.takeoffQuantities1);
+      //_modelsPage.SelectOrDeselectTakeoffQuantityByTheirValues(_takeoffQuantities.takeoffQuantities1);
 
-      string volume = _modelProperties.ModelProperties1[0]; // Assuming "Volume" is the first element in the JSON array
+      //string volume = _modelProperties.ModelProperties1[0]; // Assuming "Volume" is the first element in the JSON array
 
-      _modelsPage.MapPropertiesToTakeoffQuantities(new string[] { volume }, new int[] { 0 });
+      //_modelsPage.MapPropertiesToTakeoffQuantities(new string[] { volume }, new int[] { 0 });
 
-      _modelsPage.ClickAddModelContinueButton();
+      //_modelsPage.ClickAddModelContinueButton();
 
       // Select the TOI Builder
-      string layer = "Layer1.Material";
-      layer = _modelProperties.ModelProperties1[1];
-      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { layer });
+      //string layer = "Layer1.Material";
+      //layer = _modelProperties.ModelProperties1[1];
+      //_modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { layer });
 
-      _modelsPage.ClickAddModelConfirmButton();
+      //_modelsPage.ClickAddModelConfirmButton();
 
       //  _modelsPage.ClickApplyFieldsButton();
       _toastsPage.WaitForVisibilityOfToastMessage();

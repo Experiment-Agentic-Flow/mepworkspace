@@ -166,7 +166,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { StateService as EstimateTakeoffDataAccessStateServiceInterface } from '@hcworkspace/takeoff/estimate/data-access';
 import {
   StateService as EstimateTakeoffStateServiceInterface,
   HcuiTakeoffEstimateFeatureModule,
@@ -202,7 +201,6 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -220,7 +218,6 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
-import { EstimateTakeoffDataAccessStateService } from './module-services/estimate-takeoff-data-access-state.service';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
@@ -319,7 +316,6 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
     { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
     { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
-    { provide: EstimateTakeoffDataAccessStateServiceInterface, useExisting: EstimateTakeoffDataAccessStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
@@ -548,7 +544,7 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedContentProviderTopazAssembliesDataAccessModule,
-    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
+    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
     MultiWindowModule.forRoot({

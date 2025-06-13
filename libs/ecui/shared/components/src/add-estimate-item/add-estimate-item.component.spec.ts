@@ -796,7 +796,7 @@ describe('AddEstimateItemComponent', () => {
     component.takeoffList = [takeoffItem];
     component.onConfirmDialog();
 
-    takeoffItem.costs = { costDto };
+    takeoffItem.costItemsByCode = { costDto };
     takeoffItem.workBreakDownIds = { ['Master_Format']: '1_10' };
     component.takeoffList = [takeoffItem];
     const spy2 = spyOn(component.okClicked, 'emit');
@@ -1545,7 +1545,7 @@ describe('AddEstimateItemComponent', () => {
     const bli1 = BrowserListItem.createFromItemDto(itemDto1, '');
 
     const bli2 = new BrowserListItem();
-    bli2.costs = undefined;
+    bli2.costItemsByCode = undefined;
     bli2.code = "1234567890123";
     component.displayedItemsOrAssemblies = [bli, bli1, bli2];
     let iconNames = component.getIconInUseForSelectedItems();

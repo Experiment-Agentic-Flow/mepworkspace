@@ -71,8 +71,9 @@ import {
   sortDrawings,
   updateDrawingOverlaySuccess,
   resetDrawingsConverted,
-  resetTotalDrawingsToConvert,
+  resetTotalDrawingsToConvert
 } from './drawings.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -493,7 +494,7 @@ const reducer = createReducer(
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.oldRotation),
   })),
-  on(editDrawingScale, (state, action) => {
+  on(editDrawingScale, DrawingCommands.scaleChangeSuccess, (state, action) => {
     const changes = [
       {
         drawingId: action.drawingId,

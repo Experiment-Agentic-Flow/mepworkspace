@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ChipComponent, ChipItem, ChipWbsBoxComponent, InputLabelComponent, KeyboardEventKey, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
@@ -75,7 +74,6 @@ describe(CreateCostlibraryComponent.name, () => {
         TextInputComponent,
         TextInputErrorComponent,
         InputLabelComponent,
-        ErrorMessagesComponent,
         MockComponent(PrimaryButtonComponent),
       ],
       providers: [

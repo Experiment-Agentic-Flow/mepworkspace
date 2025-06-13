@@ -10,7 +10,6 @@ import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
-import { StateService } from '../application-services/state.service';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AuditTrailLoadService } from './audit-trail-load.service';
@@ -18,6 +17,7 @@ import { AssemblyCalculationService } from './assembly-calculation.service';
 import { Observable } from 'rxjs';
 import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
 @Injectable({
   providedIn: 'root',
 })
@@ -31,8 +31,8 @@ export class EstimateLineItemService {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
-    private stateService: StateService,
-    private assemblyCalculationService: AssemblyCalculationService
+    private assemblyCalculationService: AssemblyCalculationService,
+    private authenticateApi: AuthenticateApi
   ) {}
 
   createAssembly(assembly: EstimateLineItem) {
@@ -133,7 +133,7 @@ export class EstimateLineItemService {
       onBeforeSend: (method: any, options: any) => {
         options.cache = true;
         errorHandler = (error) => this.onErrorHandler(method, error);
-        return this.stateService.accessToken$
+        return this.authenticateApi.accessToken$
           .pipe(
             tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
             take(1)

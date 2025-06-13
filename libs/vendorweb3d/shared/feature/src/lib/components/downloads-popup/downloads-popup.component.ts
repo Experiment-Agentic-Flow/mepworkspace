@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -34,6 +34,7 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
   @ViewChild('altchaWidget') altchaWidget: ElementRef;
+  @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -67,6 +68,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
+  selectedFileType: string | undefined;
 
   tabs = [
     {
@@ -104,6 +106,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       ),
       map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
+
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
@@ -188,10 +191,16 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  initiateFileDownload(fileId: string | undefined = undefined): void {
-    this.selectedFileId = fileId;
+  initiateFileDownload(event: { fileId: string | undefined; fileType: string }): void {
+    if(event) {
+      this.selectedFileId = event.fileId;
+      this.selectedFileType = event.fileType;
+    } else {
+      this.selectedFileType = undefined;
+    }
+
     if (!this.hideRoutePopup) {
-      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
+      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup, this.selectedFileType);
     } else {
       this.fileDownloadService.downloadFilesInit.next({
         screenType: DownloadScreenType.DownloadPopup,
@@ -276,7 +285,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.DownloadPopup,
-            this.altchaWidget
+            this.altchaWidget,
+            this.isBasicTreeStucture
           );
         }
       });

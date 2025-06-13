@@ -1,5 +1,4 @@
 export * from './lib/shared-work-breakdown-structures-data-access.module';
-export * from './lib/services/systemwbses-resolve.service';
 export * from './lib/models/viewmodel/wbs-hierarchy-type-item';
 export * from './lib/models/viewmodel/browserlist-wbsitem';
 export * from './lib/config/work-breakdown-structures.config';
@@ -15,4 +14,3 @@ export * from './lib/models/dto/wbsitem';
 export * from './lib/models/dto/wbshierarchy';
 export * from './lib/models/dto/wbstype';
 export * from './lib/models/dto/wbs-estimate-intersect';
-export * from './lib/services/systemwbses-resolve.service';

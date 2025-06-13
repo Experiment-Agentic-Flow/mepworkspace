@@ -1482,20 +1482,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
 
       this.takeoffList.forEach((item) => {
-        if (item.costs) {
+        if (item.costItemsByCode) {
           const costObj = {};
-          for (const key in item.costs) {
-            if (item.costs[key].costCenterId && item.costCenterId) {
-              const cost = item.costs[key];
+          for (const key in item.costItemsByCode) {
+            if (item.costItemsByCode[key].costCenterId && item.costCenterId) {
+              const cost = item.costItemsByCode[key];
               if (cost.costCenterId === item.costCenterId) {
                 const ctCode = CostCenter.removeCostCenterFromCostKey(key);
                 costObj[ctCode] = cost;
               }
             } else {
-              costObj[key] = item.costs[key];
+              costObj[key] = item.costItemsByCode[key];
             }
           }
-          item.costs = costObj;
+          item.costItemsByCode = costObj;
         }
 
       });
@@ -1968,8 +1968,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     const costCodes: string[] = [];
 
     this.displayedItemsOrAssemblies.forEach((item) => {
-      if (item.costs !== undefined && item.costs !== null && !item.isWbsItemHeader) {
-        Object.keys(item.costs).forEach((costCode) => {
+      if (item.costItemsByCode !== undefined && item.costItemsByCode !== null && !item.isWbsItemHeader) {
+        Object.keys(item.costItemsByCode).forEach((costCode) => {
           const parts = CostType.decomposeCostKey(costCode);
 
           if (costCodes.indexOf(parts[0]) < 0)

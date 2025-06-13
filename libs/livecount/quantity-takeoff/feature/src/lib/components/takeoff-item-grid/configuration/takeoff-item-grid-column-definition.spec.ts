@@ -4,8 +4,7 @@ import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-defi
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
-import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
-import { InvisibleUnicode, invisibleUnicodeText, stripInvisibleUnicodeCharacters } from '../../../constants/constants';
+import { InvisibleUnicode, invisibleUnicodeText } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
@@ -44,7 +43,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
           alignment: 'left',
           allowEditing: true,
           allowFiltering: true,
-          allowFixing: true
+          allowFixing: true,
         },
       },
       {
@@ -124,15 +123,14 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
   describe('getPropertiesColumnConfigurations', () => {
     it('should return the column configurations for the specified Property column name', () => {
-      const columnName = 'Family Name, other';
+      const columnName = 'Length, Dimensions';
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName);
-
+      const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName, ' (ft)');
       expect(columnConfigurations.width).toEqual(85);
       expect(columnConfigurations.dataField).toEqual(columnName);
       expect(columnConfigurations.name).toEqual(columnName);
       expect(columnConfigurations.dataType).toEqual('string');
-      expect(columnConfigurations.caption).toEqual('Family Name');
+      expect(columnConfigurations.caption).toEqual('Length (ft)');
       expect(columnConfigurations.allowEditing).toBeTrue();
       expect(columnConfigurations.allowFiltering).toBeTrue();
       expect(columnConfigurations.allowSorting).toBeTrue();
@@ -144,19 +142,6 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.customEditCellTemplate.component).toEqual(CellValidationEditTemplateComponent);
     });
 
-    it('should extract only the property name for caption when comma-separated', () => {
-      const testCases = [
-        { input: 'Height, Dimensions', expected: 'Height' },
-        { input: 'Description with no comma', expected: 'Description with no comma' }
-      ];
-
-      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      
-      testCases.forEach(testCase => {
-        const columnConfigurations = definitions.getPropertiesColumnConfigurations(testCase.input);
-        expect(columnConfigurations.caption).toEqual(testCase.expected);
-      });
-    });
   });
 
   describe(TakeoffItemGridColumnDefinition.descriptionCustomValidation.name, () => {
@@ -193,9 +178,9 @@ describe('TakeoffItemGridColumnDefinition', () => {
     beforeEach(() => {
       stateService.getAllDocumentNames = () => [document1, document2, document3];
     });
-    
+
     // null, undefined and blank cases
-    [ null, undefined, ' ', '' ].forEach(x => {
+    [null, undefined, ' ', ''].forEach((x) => {
       it(`should return empty array when filter is ${x}`, () => {
         const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression(x);
 
@@ -205,7 +190,9 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
     // no match
     it('should return the expected filter expression when there are NO matching text', () => {
-      const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression('TextNotMatchingAnyDocumentName');
+      const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression(
+        'TextNotMatchingAnyDocumentName'
+      );
 
       expect(result).toEqual(['jobModelId', '=', '']);
     });
@@ -219,17 +206,17 @@ describe('TakeoffItemGridColumnDefinition', () => {
       // upper case
       { request: 'H', expectedFilter: [['jobModelId', '=', '3']] },
       // matching 1 and 2
-      { request: 'd', expectedFilter: [['jobModelId', '=', '1'], "or", ['jobModelId', '=', '2']] },
+      { request: 'd', expectedFilter: [['jobModelId', '=', '1'], 'or', ['jobModelId', '=', '2']] },
       // matching 1 and 3
-      { request: 'B', expectedFilter: [['jobModelId', '=', '1'], "or", ['jobModelId', '=', '3']] },
+      { request: 'B', expectedFilter: [['jobModelId', '=', '1'], 'or', ['jobModelId', '=', '3']] },
       // matching 2 and 3
-      { request: 'g', expectedFilter: [['jobModelId', '=', '2'], "or", ['jobModelId', '=', '3']] },
-    ].forEach(x => {
+      { request: 'g', expectedFilter: [['jobModelId', '=', '2'], 'or', ['jobModelId', '=', '3']] },
+    ].forEach((x) => {
       it(`should return the expected filter expression when the filter text is ${x.request}`, () => {
         const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression(x.request);
 
         expect(result).toEqual(x.expectedFilter);
       });
-    })
+    });
   });
 });

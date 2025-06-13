@@ -51,7 +51,7 @@ describe('ReportsEffects', () => {
 
   describe('getQuotationEmbedConfig$', () => {
     it('should dispatch getQuotationEmbedConfigSuccess when getQuotationEmbedConfig is successful', (done) => {
-      const action = ReportsActions.createQuotationReportSuccess({ quotationId: '123' });
+      const action = ReportsActions.getQuotationEmbedConfig();
       const output = ReportsActions.getQuotationEmbedConfigSuccess({
         reportConfiguration: { id: '456' } as ReportConfiguration,
       });
@@ -67,7 +67,7 @@ describe('ReportsEffects', () => {
     });
 
     it('should dispatch getQuotationEmbedConfigFailure when getQuotationEmbedConfig fails', (done) => {
-      const action = ReportsActions.createQuotationReportSuccess({ quotationId: '123' });
+      const action = ReportsActions.getQuotationEmbedConfig();
       const output = ReportsActions.getQuotationEmbedConfigFailure({ error: new Error('error') });
 
       actions$ = of(action);
@@ -77,50 +77,6 @@ describe('ReportsEffects', () => {
         expect(result).toEqual(output);
         done();
       });
-    });
-  });
-
-  describe('createQuotationReport$', () => {
-    it('should dispatch createQuotationReportSuccess when createReport is successful', () => {
-      const action = ReportsActions.createQuotationReport({
-        estimateId: '123',
-        userEstimateId: 'userEstimateId',
-        estimateName: 'test',
-        projectTotal: 100,
-        currency: '$',
-      });
-      const output = ReportsActions.createQuotationReportSuccess({ quotationId: 'quotationId' });
-      actions$ = of(action);
-      const createReportSpy = jest.spyOn(reportsService, 'createReport').mockReturnValue(of('quotationId'));
-      let resultValue;
-      effects.createQuotationReport$.subscribe((result) => {
-        resultValue = result;
-      });
-      expect(resultValue).toEqual(output);
-      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test', 100, '$');
-    });
-
-    it('should dispatch createQuotationReportFailure when createReport fails', () => {
-      const action = ReportsActions.createQuotationReport({
-        estimateId: '123',
-        userEstimateId: 'userEstimateId',
-        estimateName: 'test',
-        projectTotal: 100,
-        currency: '$',
-      });
-      const output = ReportsActions.createQuotationReportFailure({ error: new Error('error') });
-
-      actions$ = of(action);
-      const createReportSpy = jest
-        .spyOn(reportsService, 'createReport')
-        .mockReturnValue(throwError(() => new Error('error')));
-      let resultValue;
-      effects.createQuotationReport$.subscribe((result) => {
-        resultValue = result;
-      });
-      expect(resultValue).toEqual(output);
-      expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test', 100, '$');
-      expect(translocoService.translate).toHaveBeenCalledWith('quotation.createReportFailure');
     });
   });
 

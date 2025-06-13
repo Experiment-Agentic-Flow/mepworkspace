@@ -56,9 +56,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CanvasToolSource,
-  CanvasTooltipInfo,
   LeftCanvasPanelType,
-  Viewport,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
@@ -69,14 +67,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
-
-interface HoverInfo {
-  title: string;
-  linkData: {
-    drawingId: string;
-    viewport?: Viewport;
-  };
-}
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -263,7 +253,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
 
   displayHoverPanel = false;
-  hoverInfo: HoverInfo[] = null;
   hoverPanelPosition = {
     position: 'absolute',
     top: '100px',
@@ -376,11 +365,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    effect(() => {
-      const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
-      this.toggleHoverPanel(tooltipInfo);
-    });
-
     effect(
       () => {
         const annotationLayersNavId = 'annotationLayers';
@@ -489,8 +473,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         if (drawingChanged) {
           this.resetAnnotations(this.activeDrawing.id);
+          this.openScaleSelectMenu();
         }
 
+        this.scaleMultiplier = null;
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
         this.isIsometric = !!this.activeDrawing.scaleId && this.activeDrawing.scale?.scaleType === ScaleType.NoScale;
 
@@ -619,19 +605,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  /*Fires when the drawing is changed from the drawings tab.
-    1. When the selected drawing is 'No Drawing' then the canvas toolbar is disabled and HCUI should enable the takeoff toolbar but not expand it
-    2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
-  */
-  onSelectedDrawingChanged = (selectedDrawing) => {
+  onSelectedDrawingChanged(selectedDrawing) {
     this.drawingsApi.selectDrawing(selectedDrawing.id);
-    this.scaleMultiplier = null;
-
-    this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
-    this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType === ScaleType.NoScale;
-    //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
-    this.openScaleSelectMenu();
-  };
+  }
 
   private resetAnnotations(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
@@ -668,11 +644,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.scaleMultiplier = scaleMultiplier;
     }
-    this.drawingsApi.requestScaleChange(
-      scaleData.newScale,
-      this.activeDrawing,
-      scaleMultiplier
-    );
+    this.drawingsApi.requestScaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
     this.isScaleSet = true;
   };
 
@@ -693,7 +665,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private openScaleSelectMenu() {
     this.graphicalTakeoffToolsDisabled$
       .pipe(
-        filter((disabled) => !disabled && !this.isScaleSet),
+        filter((disabled) => {
+          console.log(disabled, this.isScaleSet);
+          return !disabled && !this.isScaleSet;
+        }),
         takeUntil(this.unsubscribe),
         take(1)
       )
@@ -733,111 +708,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (!this.linkedViewService.isLinkingInProgress()) {
       this.canvasManager.cancelRun(null);
     }
-  }
-
-  private toggleHoverPanel(info: CanvasTooltipInfo) {
-    this.displayHoverPanel = false;
-    this.hoverInfo = null;
-
-    if (info?.display) {
-      this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
-        if (info.groupType === AnnotationGroupType.linkedView) {
-          if (!info.linkedView?.linkedViewPartnerDrawingId) {
-            return;
-          }
-
-          const drawing = drawings.find((drawing) => drawing.id === info.linkedView.linkedViewPartnerDrawingId);
-          const hoverInfo: HoverInfo = {
-            title: drawing.name,
-            linkData: { drawingId: info.linkedView.linkedViewPartnerDrawingId, viewport: info.linkedView.viewport },
-          };
-
-          this.hoverInfo = [hoverInfo];
-        } else {
-          this.hoverInfo = this.getMultiDrawingLinkHoverInfo(info, drawings);
-        }
-        this.displayHoverPanel = true;
-        this.hoverPanelPosition.left = info.coords.x + 'px';
-        this.hoverPanelPosition.top = info.coords.y + 'px';
-      });
-    }
-  }
-
-  private getMultiDrawingLinkHoverInfo(info: CanvasTooltipInfo, drawings: Drawing[]): HoverInfo[] {
-    if (!info?.multiDrawingLink || !drawings?.length) {
-      return [];
-    }
-
-    const targetDrawing = drawings.find((drawing) => drawing.id === info.multiDrawingLink.linkRevisionId);
-
-    const hoverInfoArray: HoverInfo[] = [
-      {
-        title: targetDrawing?.name ?? '',
-        linkData: { drawingId: info.multiDrawingLink.linkRevisionId },
-      },
-    ];
-
-    const secondaryHoverInfo = this.getSecondaryMultiDrawingLinkHoverInfo(info, drawings);
-    if (secondaryHoverInfo) {
-      hoverInfoArray.push(secondaryHoverInfo);
-    }
-
-    return hoverInfoArray;
-  }
-
-  // see HON-29518 for details on how a point can be linked to multiple drawings
-  private getSecondaryMultiDrawingLinkHoverInfo(info: CanvasTooltipInfo, drawings: Drawing[]): HoverInfo {
-    const hoverPointIndex = info.multiDrawingLink.allCounts.findIndex(
-      (count) => count.revisionId === info.multiDrawingLink.thisRevisionId
-    );
-
-    const isIntermediateMultiDrawLink =
-      hoverPointIndex > 0 && hoverPointIndex < info.multiDrawingLink.allCounts.length - 1;
-    if (!isIntermediateMultiDrawLink) {
-      return;
-    }
-
-    const thisGroupId = info.multiDrawingLink.allCounts.find(
-      (count) => count.revisionId === info.multiDrawingLink.thisRevisionId
-    )?.groupId;
-    const currentAnnotationGroup = this.filteredAnnotationGroups().find((group) =>
-      group.annotations.some((annotation) => annotation.groupId === thisGroupId)
-    );
-    if (currentAnnotationGroup.annotations.length > 1) {
-      return;
-    }
-
-    const targetDrawing = drawings.find(
-      (drawing) => drawing.id === info.multiDrawingLink.allCounts[hoverPointIndex + 1].revisionId
-    );
-
-    return {
-      title: targetDrawing?.name ?? '',
-      linkData: { drawingId: targetDrawing.id },
-    };
-  }
-
-  onHoverPanelEvent(data: HoverInfo['linkData']) {
-    this.displayHoverPanel = false;
-    if (data.viewport) {
-      this.sharedGraphicalTakeoffFacade.setNextDrawingViewport({
-        drawingId: data.drawingId,
-        viewport: data.viewport,
-      });
-    } else {
-      this.changeDrawing(data.drawingId);
-    }
-  }
-
-  changeDrawing(drawingId) {
-    this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
-      const drawing = drawings.find((drawing) => drawing.id === drawingId);
-      if (drawing) {
-        this.displayHoverPanel = false;
-        this.hoverInfo = null;
-        this.onSelectedDrawingChanged(drawing);
-      }
-    });
   }
 
   onCreateStyleCanceled() {

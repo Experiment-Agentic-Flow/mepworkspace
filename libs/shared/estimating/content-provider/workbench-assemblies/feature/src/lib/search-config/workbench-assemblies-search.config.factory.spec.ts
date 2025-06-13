@@ -211,15 +211,5 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       expect(assemblyLibrarySearchAdapterFactory.createAdapter).toHaveBeenCalledWith('orderKey');
     });
-
-    it('should create search adapter without order key when user defined order feature is disabled', () => {
-      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
-      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter');
-      featureFlagsApi.getFlagStatus = () => signal(false);
-      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject.getSearchConfig().subscribe();
-
-      expect(assemblyLibrarySearchAdapterFactory.createAdapter).toHaveBeenCalledWith(null);
-    });
   });
 });

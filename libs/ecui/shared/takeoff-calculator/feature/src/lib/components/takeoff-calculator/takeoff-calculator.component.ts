@@ -860,7 +860,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
-      const unitTypeNameOfNumber = this.translation.translate("units.unitType.number");
+      const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+      const unitTypeNameOfNumber = unitNumber.unitTypeDisplayName;
       formula = FormulaTools.createAutoFormula(
         estimateItem.takeoffUnit,
         (code: string) => this.unitByCodeRepository.getByKey(code),
@@ -874,7 +875,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromFormulaId(formulaId: string): Formula {
     let formula: Formula = undefined;
     let unit = Formula.decomposeAutoFormulaId(formulaId);
-    const unitTypeNameOfNumber = this.translation.translate("units.unitType.number");
+    const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+    const unitTypeNameOfNumber = unitNumber?.unitTypeDisplayName;
     formula = FormulaTools.createAutoFormula(
       unit,
       (code: string) => this.unitByCodeRepository.getByKey(code),

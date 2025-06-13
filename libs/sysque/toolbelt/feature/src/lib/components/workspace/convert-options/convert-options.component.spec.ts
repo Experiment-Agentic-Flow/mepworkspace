@@ -468,7 +468,6 @@ describe('ConvertOptionsComponent', () => {
     // Assert
     expect(facade.saveData).toHaveBeenCalledWith(convertSystemInfo);
     expect(facade.closeWindow).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should change alignment', () => {

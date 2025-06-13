@@ -66,7 +66,7 @@ describe(FilterComponent.name, () => {
       fixture.detectChanges();
 
       const helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds(["fcb0"]);
+      expect(helper.mustHaveIds(["fcb0"])).toEqual([]);
 
       const elem = helper.getById("fcb0-text");
       expect(elem).toBeDefined();

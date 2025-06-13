@@ -203,7 +203,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
-import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -267,9 +266,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
 
-  featureEnableTakeoff2D: boolean = false;
-  featureEnableWbsQuantities: boolean = false;
-  featureEnableKeyQuantityTypes: boolean = false;
+  // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
+  readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
 
   includeWbsTableInViewManager: boolean = false;
@@ -446,7 +444,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
     private formulaEngineService: FormulaEngineService,
-    private estimateTotalsService: EstimateTotalsService,
     private commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
@@ -462,18 +459,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
-          this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
-          this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
-          this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
+          this.panelToolbarItemAlternate.visible = true;
           this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
-          this.includeWbsTableInViewManager = false; //this.featureEnableWbsQuantities;
-          this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
+          this.includeWbsTableInViewManager = false;
+          this.includeTotalsByWbsInViewManager = true;
 
           if (this.estimate) {
-            this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
-            this.estimate.enableKeyQuantityTypes =
-              this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+            this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
           }
         }
       });
@@ -1452,8 +1444,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       labEqAllData.rateTableMembers
     );
 
-    this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
-    this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+    this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
 
     this.estimateStatusBar.estimate = this.estimate;
