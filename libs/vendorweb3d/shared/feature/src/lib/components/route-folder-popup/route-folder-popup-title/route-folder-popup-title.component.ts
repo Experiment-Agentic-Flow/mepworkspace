@@ -1,7 +1,6 @@
-import { Component, EventEmitter, Output, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Output, Input, OnInit } from '@angular/core';
 import { folderPopupDescription, SkeletonImageLoaderTypesEnum } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
-import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-route-folder-popup-title',
@@ -9,7 +8,7 @@ import { Subject } from 'rxjs';
   styleUrl: './route-folder-popup-title.component.scss',
   standalone: false,
 })
-export class RouteFolderPopupTitleComponent implements OnInit, OnDestroy {
+export class RouteFolderPopupTitleComponent implements OnInit {
   @Input() screenType: string;
   @Input() fileType: string;
   @Input() isBasicActive: boolean;
@@ -20,7 +19,6 @@ export class RouteFolderPopupTitleComponent implements OnInit, OnDestroy {
   imageSource: string;
 
   protected readonly folderPopupDescription = folderPopupDescription;
-  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private downloadFilesService: DownloadFilesService
   ) {}
@@ -46,9 +44,5 @@ export class RouteFolderPopupTitleComponent implements OnInit, OnDestroy {
       initDownload: true,
     });
     this.closePopup.emit();
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }
