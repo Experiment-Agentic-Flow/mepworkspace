@@ -45,7 +45,6 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
-  requestScaleChange,
   resetDrawingsConverted,
   resetTotalDrawingsToConvert,
   restoreDrawing,
@@ -1173,55 +1172,6 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledTimes(1);
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         DrawingsEvents.drawingsPageDestroyed({ estimateId: testEstimateId })
-      );
-    });
-  });
-
-  describe('requestScaleChange', () => {
-    it('should dispatch requestScaleChange action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jest.fn().mockName('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-      const newScale: Scale = {
-        id: 'scale-1',
-        name: '1/4"=1\'',
-        drawingLength: 100,
-        screenLength: 25,
-        scaleType: ScaleType.Imperial,
-      };
-      const scaleMultiplier = 2;
-      const drawing: Drawing = {
-        id: 'drawing-123',
-        name: 'Drawing Name',
-        status: StatusType.InProgress,
-        createdDate: '2023-05-01T00:00:00',
-        estimateId: 'estimate-1',
-        scale: {
-          id: 'scale-2',
-          name: '1/10"=1\'',
-          drawingLength: 100,
-          screenLength: 25,
-          scaleType: ScaleType.Imperial,
-        },
-        scaleId: 'scale-1',
-        rotation: 0,
-        pageNumber: 1,
-        userId: 'user-1',
-      } as Drawing;
-
-      const previousScale: Scale = {
-        id: 'scale-2',
-        name: '1/10"=1\'',
-        drawingLength: 100,
-        screenLength: 25,
-        scaleType: ScaleType.Imperial,
-      };
-
-      subject.requestScaleChange(newScale, drawing, scaleMultiplier, previousScale);
-
-      expect(mockStore.dispatch).toHaveBeenCalledTimes(1);
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        requestScaleChange({ newScale, drawing, scaleMultiplier, previousScale })
       );
     });
   });

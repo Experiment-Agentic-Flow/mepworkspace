@@ -166,20 +166,6 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
-  it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const drawingId = 'id';
-    const scaleMultiplierRatio = 1;
-
-    subject.updateScale(drawingId, scaleMultiplierRatio);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.updateScale({ drawingId, scaleMultiplierRatio })
-    );
-  });
-
   it('updateScaleInformation$ should return the update scale success value from state', () => {
     const storeMock = TestBed.inject(Store);
 

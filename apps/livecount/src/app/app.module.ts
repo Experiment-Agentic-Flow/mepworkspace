@@ -69,7 +69,6 @@ import {
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
-  StateService as SharedDrawingsDataAccessStateServiceInterface,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
@@ -155,7 +154,6 @@ import { SharedAnnotationsDataAccessStateService } from './module-services/share
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
-import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -335,7 +333,6 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
     }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
-    { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnotationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },

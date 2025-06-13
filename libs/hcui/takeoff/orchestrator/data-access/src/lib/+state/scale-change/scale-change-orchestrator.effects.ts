@@ -19,7 +19,7 @@ export class ScaleChangeOrchestratorEffects {
 
   updateLineItemsForScaleChange$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.updateScale, EstimateActions.updateEstimateItemsScale),
+      ofType(EstimateActions.updateEstimateItemsScale),
       concatMap((action) => {
         const drawingId = action.drawingId;
         const scaleMultiplierRatio = action.scaleMultiplierRatio;

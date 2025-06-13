@@ -549,15 +549,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing?.isDigitalDrawing;
   }
 
-  onScaleChanged = (scaleData) =>
-    this.updateEstimateItemsForScaleChange(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
-
-  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.stateService.updateScale(drawingId, scaleMultiplier);
-    }
-  }
-
   onAnnotationLinkBtnClicked() {
     this.onToggleSpinner(true);
 
