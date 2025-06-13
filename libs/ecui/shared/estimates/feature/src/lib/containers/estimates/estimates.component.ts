@@ -151,7 +151,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimateDeletedIndexDisplayed: number;
   showTitleInTitleBar = true;
   public wbsHierarchiesRequiredOperation$ = new BehaviorSubject<WbsHierarchiesRequiredOperation>(null);
-  public projectsRequiredOperation$ = new BehaviorSubject<ProjectsRequiredOperation>(null);
+  public projectsRequiredOperation$ = new Subject<ProjectsRequiredOperation>();
   searchSettings: UserAppSettingsSearch = { matchCase: false, matchWholeWord: false, recentTexts: []};
   focusHelper = new FocusHelper();
   isProjectsPage = false; // does the route contain 'projects/'?
@@ -303,11 +303,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (this.projectId)
         this.setProjectBreadcrumbs();
 
-      this.projectService.getConfigAndProjects().pipe(combineLatestWith(this.projectsRequiredOperation$),takeUntil(this.ngUnSubscribe)).subscribe({
-        next: ([configAndProjects, operation ]) => {
-          if (operation) {
-            this.performProjectsRequiredOperation(operation, configAndProjects)
-          }
+      this.projectsRequiredOperation$.pipe(combineLatestWith(this.projectService.getConfigAndProjects()),takeUntil(this.ngUnSubscribe)).subscribe({
+        next: ([operation, configAndProjects ]) => {
+          this.performProjectsRequiredOperation(operation, configAndProjects)
         },
         error: (error: HttpErrorResponse) => {
           this.showSnackbar(
