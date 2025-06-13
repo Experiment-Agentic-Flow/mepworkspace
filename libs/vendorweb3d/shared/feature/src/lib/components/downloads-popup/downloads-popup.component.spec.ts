@@ -297,7 +297,7 @@ describe('DownloadsPopupComponent', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
       popupControlService.hideRoutePopup.next(true);
-      component.initiateFileDownload({ fileId: '1itm', fileType: 'itm' });
+      component.initiateFileDownload('1itm');
 
       expect(downloadFilesInitSpy).toHaveBeenCalledWith({
         initDownload: true,
@@ -309,10 +309,10 @@ describe('DownloadsPopupComponent', () => {
     it('should open the popup when hideRoutePopup is false', () => {
       const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
       popupControlService.hideRoutePopup.next(false);
-      component.initiateFileDownload({ fileId: 'test-file-id', fileType: 'itm' });
+      component.initiateFileDownload('test-file-id');
 
       expect(component.selectedFileId).toBe('test-file-id');
-      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup, 'itm');
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
     });
   });
 
@@ -333,7 +333,7 @@ describe('DownloadsPopupComponent', () => {
         },
       });
 
-      component.initiateFileDownload({ fileId: '1itm', fileType: 'itm' });
+      component.initiateFileDownload('1itm');
       component.onAltchaComplete(mockEvent);
 
       expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
