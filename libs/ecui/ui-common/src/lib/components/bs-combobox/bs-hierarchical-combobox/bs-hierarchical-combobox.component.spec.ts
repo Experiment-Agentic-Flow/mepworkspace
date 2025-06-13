@@ -10,7 +10,6 @@ import { InputLabelComponent } from '../../input-label/input-label.component';
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 import { TextInputComponent } from '../../textinput/textinput.component';
 import { BsHierarchicalComboBoxComponent } from './bs-hierarchical-combobox.component';
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { BsBaseItem, HierarchicalItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 
@@ -35,7 +34,6 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         InputLabelComponent,
         TextInputErrorComponent,
         TextInputComponent,
-        ErrorMessagesComponent
       ]
     })
       .compileComponents();

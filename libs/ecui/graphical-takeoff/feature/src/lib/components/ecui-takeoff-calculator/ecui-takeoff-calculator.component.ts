@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
-import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@ngneat/transloco';
@@ -64,9 +64,21 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   selectedAnnotationGroup: AnnotationGroup;
   keepAnnotationSelected: boolean;
 
-  public itemCalculatorHeaderPrefix = '';
-  public passesByNumber: { [passNumberAsString: string]: PassModel };
+  public noItemSelectedMessage = "";
+  public addItemOrAssemblyButtonLabel = "";
+  public itemCalculatorLabel = "";
+  public itemCalculatorPassPrefix = "";
+  public showingPassReview = false;
+  get itemCalculatorHeader(): string { 
+    if (this.showingPassReview)
+      return this.itemCalculatorPassPrefix + " - " + this.itemCalculatorLabel;
+    
+    return this.itemCalculatorLabel;
+  }
 
+  public passesByNumber: { [passNumberAsString: string]: PassModel };
+  private translationLanguageChanged: TranslationLanguageChanged;
+  
   @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
 
@@ -76,7 +88,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     public takeoffCalculatorService: TakeoffCalculatorService,
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private multiWindowService: MultiWindowService
-  ) {}
+  ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
+    this.languageChanged();    
+  }
 
   setSelectedEstimateItem(estimateItem : EstimateItemModel) {
     this.selectedEstimateItem = estimateItem;
@@ -126,8 +141,16 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
+  languageChanged() {
+    this.noItemSelectedMessage = this.translocoService.translate("canvasSidePanel.noItemSelectedMessage");
+    this.itemCalculatorLabel = this.translocoService.translate("canvasSidePanel.itemCalculator");
+    this.itemCalculatorPassPrefix = this.translocoService.translate("passes.passReviewPrefix");
+    this.addItemOrAssemblyButtonLabel = this.translocoService.translate("canvasSidePanel.addItemOrAssemblyButton");
+  }  
+
   ngOnDestroy(): void {
     this.stateService.clearSelectedAnnotationGroup();
+    this.translationLanguageChanged.destroy();
     this.unsubscribe$.next();
   }
 
@@ -162,11 +185,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   }
 
   onShowPassReview(pass: { passNumber: number; type: string }) {
-    this.itemCalculatorHeaderPrefix = '';
-    if (pass) {
-      const key = 'passes.passReviewPrefix';
-      this.itemCalculatorHeaderPrefix = this.translocoService.translate(key) + ' - ';
-    }
+    this.showingPassReview = pass != undefined;
   }
 
   public processTakeoffCalculatorServiceChange(key: string, value: any) {

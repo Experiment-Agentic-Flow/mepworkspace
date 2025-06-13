@@ -19,7 +19,7 @@ import { DataEntryInfo, DataEntryLogic } from './data-entry-logic';
 import { DataEntryComponent } from './data-entry.component';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { ErrorMessagesComponent, TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
+import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 
 describe(DataEntryComponent.name, () => {
   let component: DataEntryComponent;
@@ -49,7 +49,6 @@ describe(DataEntryComponent.name, () => {
         BsComboBoxComponent,
         CustomCheckBoxComponent,
         TextInputErrorComponent,
-        ErrorMessagesComponent
       ],
     }).compileComponents();
   });

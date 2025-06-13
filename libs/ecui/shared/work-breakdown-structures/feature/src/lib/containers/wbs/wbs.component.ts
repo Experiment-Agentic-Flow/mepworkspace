@@ -59,8 +59,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   units: UnitWithCode[] = [];
   showKeyQuantityTypes: boolean = true;
   showUnits: boolean = true;
-  featureKeyQtyTypes = false;
-  featureWbsQtyAndUnit = false;
   focusHelper: FocusHelper;
   addRowButtonTooltip: string;
   addLevel1RowButtonTooltip: string;
@@ -156,11 +154,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         if (flagLoaded && data != undefined) {
-          this.featureKeyQtyTypes = data.Twine_KeyQuantities;
-          this.featureWbsQtyAndUnit = data.Twine_WBSQuantities;
-
-          this.showUnits = this.featureWbsQtyAndUnit;
-          this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
+          this.showUnits = true;
+          this.showKeyQuantityTypes = this.keyQuantityTypes.length > 0;
         }
       });
     });
@@ -185,8 +180,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (result && result.length)
       this.keyQuantityTypes = result.filter(dto => ! dto.isDeleted).map(dto => KeyQuantityType.fromDto(dto));
 
-    //this.keyQuantityTypesAreLoaded = true;
-    this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
+    this.showKeyQuantityTypes = this.keyQuantityTypes.length > 0;
   }
 
   private initWbsItems() {

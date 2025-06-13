@@ -1,4 +1,3 @@
-// This file was TOO long!!!
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,7 +10,6 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { EMPTY, of, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
-// Long path
 import {
   Variable,
   Formula,
@@ -124,7 +122,6 @@ import { DatabaseServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databa
 import { LabEqTradeServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
-//import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -152,7 +149,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
     get featureFlagData$() {
-      return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true, Twine_LaborRate: true });
+      return of({ Twine_LaborRate: true });
     },
     get flagsLoaded$() {
       return of(true);
