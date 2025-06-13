@@ -25,7 +25,7 @@ describe(LibrariesComponent.name, () => {
   let fixture: ComponentFixture<LibrariesComponent>;
 
   const licenseFacadeStub = {
-    get featureFlagData$() { return of({ Twine_WIP: true }) },
+    get featureFlagData$() { return of() },
     get flagsLoaded$() { return of(true) }
   };
 
