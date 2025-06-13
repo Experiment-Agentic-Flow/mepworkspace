@@ -30,7 +30,7 @@ const getGraphicalTakeoffSettings = createSelector(
       });
 
       if (keyboardShortcuts['actualSize'].key === keyboardShortcuts['fitToWindow'].key) {
-        keyboardShortcuts['fitToWindow'].key = defaultKeyboardShortcuts['fitToWindow'].key;
+        keyboardShortcuts['fitToWindow'] = defaultKeyboardShortcuts['fitToWindow'];
       }
     }
 
