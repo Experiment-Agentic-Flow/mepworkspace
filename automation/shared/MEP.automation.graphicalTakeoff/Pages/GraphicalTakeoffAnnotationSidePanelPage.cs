@@ -3,7 +3,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
-using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -285,7 +284,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(_byWorkspaceNameField, "value");
 
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
-
+    
     #endregion Return Methods
 
     #region SendKeys Methods
@@ -367,6 +366,26 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitUntilSidePanelIsOpen()
     {
       WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
+    }
+
+    public void WaitUntilElementLayerDropdownIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
+    }
+
+    public void WaitElementLayerDropdownIsPresent(string layerText)
+    {
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layerText);
+    }
+
+    public void WaitUntilElementStyleDropdownIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byStyleDropdown);
+    }
+
+    public void WaitElementStyleDropdownIsPresent(string styleText)
+    {
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byStyleDropdown, styleText);
     }
 
     #endregion Wait Methods
