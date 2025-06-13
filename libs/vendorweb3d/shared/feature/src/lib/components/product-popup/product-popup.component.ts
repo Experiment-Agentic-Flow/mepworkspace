@@ -38,7 +38,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
   selectedFileId: string | undefined;
-  selectedFileType: string | undefined;
   showToastNotification: boolean = false;
   hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
@@ -104,13 +103,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
   }
 
-  initiateFileDownload(event: { selectedFileId: string; selectedFileType: string }): void {
-    if(event) {
-      this.selectedFileId = event.selectedFileId;
-      this.selectedFileType = event.selectedFileType;
-    } else {
-      this.selectedFileType = undefined;
-    }
+   initiateFileDownload(selectedFileId: string | undefined = undefined): void {
+    this.selectedFileId = selectedFileId;
   
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
       if (!acceptedGuestTerms && !this.hasExtendedAccess) {
@@ -218,7 +212,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private showRouteFolderPopup(): void {
-    this.popupService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup, this.selectedFileType);
+    this.popupService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup);
   }
 
   private startFileDownload(): void {

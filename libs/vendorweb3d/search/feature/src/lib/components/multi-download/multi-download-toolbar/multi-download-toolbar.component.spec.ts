@@ -205,7 +205,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should call switchPopup when showRouteFolderPopup is invoked', () => {
     component['showRouteFolderPopup']();
-    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductView, undefined);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductView);
   });
 
   it('should add files to download list', () => {

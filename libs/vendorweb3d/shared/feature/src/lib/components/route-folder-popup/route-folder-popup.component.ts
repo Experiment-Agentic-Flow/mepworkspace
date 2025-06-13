@@ -10,7 +10,6 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 })
 export class RouteFolderPopupComponent {
   @Input() screenType: string;
-  @Input() fileType: string;
   @Input() isBasicTreeStucture: boolean;
 
   popupConfig = {
