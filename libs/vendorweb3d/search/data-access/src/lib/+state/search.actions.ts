@@ -7,7 +7,7 @@ import { Vendorweb3dSearchState } from './search.reducer';
 
 export const loadTreeData = createAction(
   '[TreeView] Load Tree Data', 
-  props<{ isBasicActive: boolean }>()
+  props<{ isBasicTreeStucture: boolean }>()
 );
 
 export const loadTreeDataSuccess = createAction(

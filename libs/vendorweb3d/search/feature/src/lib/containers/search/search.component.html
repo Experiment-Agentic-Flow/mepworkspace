@@ -13,7 +13,10 @@
   <div class="search-view-container">
     <div class="tree-container-wrapper" #treeContainer>
       <div *ngIf="toggleTreeView" class="tree-container">
-        <mep-tree-view [isBasicActive]="isBasicActive" (treeViewChanged)="onTreeViewChanged()"></mep-tree-view>
+        <mep-tree-view 
+          [isBasicTreeStucture]="isBasicTreeStucture" 
+          (treeViewChanged)="onTreeViewChanged()"
+        ></mep-tree-view>
       </div>
     </div>
     <div
@@ -56,7 +59,7 @@
                 [selectedProducts]="selectedProducts"
                 [isMaxSelectionReached]="isMaxSelectionReached"
                 [totalResultCount]="totalResultCount"
-                [isBasicActive]="isBasicActive"
+                [isBasicTreeStucture]="isBasicTreeStucture"
               ></mep-multi-download-toolbar>
             </ng-container>
           </div>
@@ -176,14 +179,18 @@
     </div>
   </div>
 </div>
-<mep-product-popup *ngIf="isProductPopupVisible$ | async" [isBasicActive]="isBasicActive"></mep-product-popup>
-<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async" [isBasicActive]="isBasicActive"></mep-downloads-popup>
+<mep-product-popup *ngIf="isProductPopupVisible$ | async" 
+  [isBasicTreeStucture]="isBasicTreeStucture">
+</mep-product-popup>
+<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async" 
+  [isBasicTreeStucture]="isBasicTreeStucture"
+></mep-downloads-popup>
 <mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
 <mep-route-folder-popup
   *ngIf="routePopupData.visible"
   [screenType]="routePopupData.screenType"
   [fileType]="routePopupData.fileType"
-  [isBasicActive]="isBasicActive"
+  [isBasicTreeStucture]="isBasicTreeStucture"
 ></mep-route-folder-popup>
 <mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>
 <mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>

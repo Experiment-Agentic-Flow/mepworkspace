@@ -23,8 +23,8 @@ export class Vendorweb3dSearchFacade {
     protected actions$: Actions
   ) {}
 
-  loadTreeData(isBasicActive: boolean): void {
-    this.store.dispatch(SearchActions.loadTreeData({ isBasicActive }));
+  loadTreeData(isBasicTreeStucture: boolean): void {
+    this.store.dispatch(SearchActions.loadTreeData({ isBasicTreeStucture }));
   }
 
   toggleTreeView(toggleTreeView: boolean): void {

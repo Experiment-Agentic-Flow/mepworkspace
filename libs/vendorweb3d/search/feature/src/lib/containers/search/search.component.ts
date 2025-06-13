@@ -46,7 +46,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
 
   toggleTreeView: boolean;
-  isBasicActive: boolean = false;
+  isBasicTreeStucture: boolean = false;
   productsViewTypes = ProductsViewTypes;
   productsViewType: string = ProductsViewTypes.GridView;
   pageNumber = 1;
@@ -106,7 +106,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToFiltersData();
     this.searchControlService.setIgnoreToggle(false);
     this.subscribeToToggleTreeViewBasicStructure();
-    this.searchService.loadTreeData(this.isBasicActive);
+    this.searchService.loadTreeData(this.isBasicTreeStucture);
     this.setDefaultFilters();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
@@ -284,14 +284,18 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   subscribeToToggleTreeView(): void {
-    this.searchFacade.toggleTreeView$.pipe(takeUntil(this.unsubscribe)).subscribe((browseCategory) => {
+    this.searchFacade.toggleTreeView$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((browseCategory) => {
       this.toggleTreeView = browseCategory;
     });
   }
 
-  subscribeToToggleTreeViewBasicStructure(): void{
-    this.searchFacade.toggleTreeViewBasicStructure$.subscribe((isBasicTreeStucture) => {
-      this.isBasicActive = isBasicTreeStucture;
+  subscribeToToggleTreeViewBasicStructure(): void {
+    this.searchFacade.toggleTreeViewBasicStructure$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((isBasicTreeStucture) => {
+      this.isBasicTreeStucture = isBasicTreeStucture;
     });
   }
 
@@ -503,7 +507,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onTreeViewChanged() {
-    this.searchFacade.loadTreeData(this.isBasicActive);
+    this.searchFacade.loadTreeData(this.isBasicTreeStucture);
   }
 
   private checkUserAccess(): void {

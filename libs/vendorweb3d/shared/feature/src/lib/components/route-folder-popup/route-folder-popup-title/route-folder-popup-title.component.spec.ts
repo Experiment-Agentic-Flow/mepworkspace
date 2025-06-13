@@ -33,46 +33,30 @@ describe('RouteFolderPopupTitleComponent', () => {
   });
 
   describe('RouteFolderPopupTitleComponent', () => {
-    describe('with isBasicActive', () => {
-      let fixture: ComponentFixture<RouteFolderPopupTitleComponent>;
-      let component: RouteFolderPopupTitleComponent;
-
-      beforeEach(async () => {
-        await TestBed.resetTestingModule().configureTestingModule({
-          declarations: [RouteFolderPopupTitleComponent],
-          imports: [DxButtonModule],
-          providers: [
-            { provide: DownloadFilesService, useValue: { downloadFilesInit: { next: jest.fn() } } },
-          ],
-        }).compileComponents();
-
-        fixture = TestBed.createComponent(RouteFolderPopupTitleComponent);
-        component = fixture.componentInstance;
-      });
-
-      it('should set imageSource to advanced when isBasicActive=false and fileType is not rfa', () => {
-        component.isBasicActive = false;
+    describe('setImageSource - onInit', () => {
+      it('should set imageSource to advanced when isBasicTreeStucture=false and fileType is not rfa', () => {
+        component.isBasicTreeStucture = false;
         component.fileType = 'itm';
         fixture.detectChanges();
         expect(component.imageSource).toBe('/assets/images/structure-files-advanced.svg');
       });
 
-      it('should set imageSource to advanced-rfa when isBasicActive=false and fileType is rfa', () => {
-        component.isBasicActive = false;
+      it('should set imageSource to advanced-rfa when isBasicTreeStucture=false and fileType is rfa', () => {
+        component.isBasicTreeStucture = false;
         component.fileType = 'rfa';
         fixture.detectChanges();
         expect(component.imageSource).toBe('/assets/images/structure-files-advanced-rfa.svg');
       });
 
-      it('should set imageSource to basic when isBasicActive=true and fileType is not rfa', () => {
-        component.isBasicActive = true;
+      it('should set imageSource to basic when isBasicTreeStucture=true and fileType is not rfa', () => {
+        component.isBasicTreeStucture = true;
         component.fileType = 'itm';
         fixture.detectChanges();
         expect(component.imageSource).toBe('/assets/images/structure-files-basic.svg');
       });
 
-      it('should set imageSource to basic when isBasicActive=true and fileType is rfa', () => {
-        component.isBasicActive = true;
+      it('should set imageSource to basic when isBasicTreeStucture=true and fileType is rfa', () => {
+        component.isBasicTreeStucture = true;
         component.fileType = 'rfa';
         fixture.detectChanges();
         expect(component.imageSource).toBe('/assets/images/structure-files-basic-rfa.svg');

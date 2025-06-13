@@ -33,7 +33,7 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
   @ViewChild('altchaWidget') altchaWidget: ElementRef;
-  @Input() isBasicActive: boolean;
+  @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
@@ -264,7 +264,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
             this.altchaWidget,
-            this.isBasicActive
+            this.isBasicTreeStucture
           );
         }
       });

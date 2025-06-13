@@ -13,7 +13,7 @@ import {
 } from 'devextreme/ui/tree_view';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { ActivatedRoute } from '@angular/router';
-import { SearchViewModes, ToggleButton } from '@hcworkspace/vendorweb3d/shared/model';
+import { SearchViewModes, ToggleButton, TreeViewType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-tree-view',
@@ -23,7 +23,7 @@ import { SearchViewModes, ToggleButton } from '@hcworkspace/vendorweb3d/shared/m
 })
 export class TreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
-  @Input() isBasicActive: boolean;
+  @Input() isBasicTreeStucture: boolean;
   @Output() treeViewChanged = new EventEmitter<void>();
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -36,11 +36,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   isLoading: boolean = false;
   buttons: ToggleButton[] = [
     {
-      label: 'Basic',
+      label: TreeViewType.BASIC,
       isSelected: false
     },
     {
-      label: 'Advanced',
+      label: TreeViewType.ADVANCED,
       isSelected: true
     }
   ];
@@ -60,7 +60,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
   createTreeViewButtons(): void{
     this.buttons.forEach(btn => {
-      btn.isSelected = (btn.label === (this.isBasicActive ? 'Basic' : 'Advanced'));
+      btn.isSelected = (btn.label === (this.isBasicTreeStucture ? TreeViewType.BASIC : TreeViewType.ADVANCED));
     });
   }
 
@@ -103,7 +103,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
             const advancedPathSegments = selectedSchedule.schedulePath.replace('.\\', '').split('\\');
             const basicPathSegments = advancedPathSegments.slice(2, 4);
 
-            this.initialPathSegments = this.isBasicActive ? basicPathSegments : advancedPathSegments;
+            this.initialPathSegments = this.isBasicTreeStucture ? basicPathSegments : advancedPathSegments;
           }
         })
       )
@@ -196,10 +196,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   toggle(event: ToggleButton): void {
-    this.isBasicActive = event.label === 'Basic';
+    this.isBasicTreeStucture = event.label === TreeViewType.BASIC;
     this.isLoading = true;
 
-    this.searchFacade.toggleTreeViewBasicStructure(this.isBasicActive);
+    this.searchFacade.toggleTreeViewBasicStructure(this.isBasicTreeStucture);
     this.treeViewChanged.emit();
   }
 

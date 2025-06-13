@@ -15,7 +15,7 @@ describe('Search Actions', () => {
   });
 
   it('should create loadTreeData action', () => {
-    const action = SearchActions.loadTreeData({ isBasicActive: false });
+    const action = SearchActions.loadTreeData({ isBasicTreeStucture : false });
     expect(action.type).toBe('[TreeView] Load Tree Data');
   });
 

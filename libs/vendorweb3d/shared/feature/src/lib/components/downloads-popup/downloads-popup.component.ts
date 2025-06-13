@@ -34,7 +34,7 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
   @ViewChild('altchaWidget') altchaWidget: ElementRef;
-  @Input() isBasicActive: boolean;
+  @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -286,7 +286,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
             this.getFilesToDownload(),
             DownloadScreenType.DownloadPopup,
             this.altchaWidget,
-            this.isBasicActive
+            this.isBasicTreeStucture
           );
         }
       });

@@ -236,7 +236,7 @@ describe('ProductPopupComponent', () => {
     });
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
-      component.isBasicActive = false;
+      component.isBasicTreeStucture = false;
       component.productFilesList = [{ 
         fileType: 'itm', 
         fileName: 'file1', 

@@ -17,6 +17,7 @@ export * from './lib/enums/search/search-view-modes.enum';
 export * from './lib/enums/skeleton-image-loader/skeleton-image-loader.enum';
 export * from './lib/enums/download/altcha-state.enum';
 export * from './lib/enums/toast/toast.enum';
+export * from './lib/enums/tree-view/tree-view-type.enum';
 export * from './lib/mock-data/files';
 export * from './lib/mock-data/fitting-issues';
 export * from './lib/mock-data/guest-terms';

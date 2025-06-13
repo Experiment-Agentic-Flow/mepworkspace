@@ -11,7 +11,7 @@ import { DownloadFilesService } from '../../../services/download-files/download-
 export class RouteFolderPopupTitleComponent implements OnInit {
   @Input() screenType: string;
   @Input() fileType: string;
-  @Input() isBasicActive: boolean;
+  @Input() isBasicTreeStucture: boolean;
   @Output() closePopup = new EventEmitter<void>();
 
   isStructureImageLoaded = false;
@@ -28,7 +28,7 @@ export class RouteFolderPopupTitleComponent implements OnInit {
   }
 
   setImageSource() {
-    const mode = this.isBasicActive ? 'basic' : 'advanced';
+    const mode = this.isBasicTreeStucture ? 'basic' : 'advanced';
         
     let rfa = '';
     if(this.fileType && this.fileType.toLowerCase() === 'rfa') {

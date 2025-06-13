@@ -43,7 +43,7 @@ export class DownloadFilesService {
   ) {}
 
   async initDownloadFiles(productDetailsFile: ProductDetailsFile[], screenType: string, 
-    altchaWidget: ElementRef, isBasicActive: boolean) {
+    altchaWidget: ElementRef, isBasicTreeStucture: boolean) {
     try {
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
@@ -61,7 +61,7 @@ export class DownloadFilesService {
           )
         );
 
-        await this.handleFileDownloads(files, directoryHandle, isBasicActive);
+        await this.handleFileDownloads(files, directoryHandle, isBasicTreeStucture);
 
         this.downloadFilesSuccess.next({
           screenType,
@@ -126,10 +126,10 @@ export class DownloadFilesService {
   }
 
   private async handleFileDownloads(files: DownloadFile[], directoryHandle: FileSystemDirectoryHandle, 
-    isBasicActive: boolean): Promise<void> {
+    isBasicTreeStucture: boolean): Promise<void> {
     this.resetDownloadFlags();
 
-    const results = await this.getDownloads(files, isBasicActive);
+    const results = await this.getDownloads(files, isBasicTreeStucture);
     const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
     const existingFileResults = await this.checkExistingFiles(directoryHandle, fileChecks);
 
@@ -145,8 +145,8 @@ export class DownloadFilesService {
     this.confirmReplaceAll = false;
   }
 
-  private async getDownloads(files: DownloadFile[], isBasicActive: boolean): Promise<FileDownloadResult[]> {
-    const downloadObservables = this.createDownloadObservables(files, isBasicActive);
+  private async getDownloads(files: DownloadFile[], isBasicTreeStucture: boolean): Promise<FileDownloadResult[]> {
+    const downloadObservables = this.createDownloadObservables(files, isBasicTreeStucture);
     return await firstValueFrom(forkJoin(downloadObservables));
   }
 
@@ -201,7 +201,7 @@ export class DownloadFilesService {
     }
   }
 
-  private createDownloadObservables(files: DownloadFile[], isBasicActive: boolean): Observable<FileDownloadResult>[] {
+  private createDownloadObservables(files: DownloadFile[], isBasicTreeStucture: boolean): Observable<FileDownloadResult>[] {
     const observables: Observable<FileDownloadResult>[] = [];
 
     files.forEach((file) => {
@@ -214,7 +214,7 @@ export class DownloadFilesService {
             return {
               blob,
               imageBlob,
-              path: isBasicActive ? file.downloadPath.basic : file.downloadPath.advanced,
+              path: isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced,
               fileName: fileDownload.fileName,
               fileType: fileDownload.fileType,
               productId: file.productId,
