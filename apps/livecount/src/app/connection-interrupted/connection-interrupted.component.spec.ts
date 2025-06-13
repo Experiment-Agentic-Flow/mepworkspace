@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NetworkService } from '@hcworkspace/shared/utilities/network';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { NotificationsFacade } from '../+state/notifications/notifications.facade';
@@ -7,8 +8,13 @@ import { ConnectionInterruptedComponent } from './connection-interrupted.compone
 
 describe('ConnectionInterruptedComponent', () => {
   let notificationsFacade: NotificationsFacade;
+  let networkService: NetworkService;
 
   beforeEach(async () => {
+    networkService = MockService(NetworkService, {
+      disconnected: signal(false),
+    });
+
     notificationsFacade = MockService(NotificationsFacade, {
       disconnected: signal(false),
     });
@@ -25,7 +31,10 @@ describe('ConnectionInterruptedComponent', () => {
         }),
         ConnectionInterruptedComponent,
       ],
-      providers: [{ provide: NotificationsFacade, useValue: notificationsFacade }],
+      providers: [
+        { provide: NotificationsFacade, useValue: notificationsFacade },
+        { provide: NetworkService, useValue: networkService },
+      ],
     }).compileComponents();
   });
 
@@ -52,25 +61,48 @@ describe('ConnectionInterruptedComponent', () => {
     return component;
   }
 
-  describe('disconnected effect', () => {
-    it('should show modal when disconnected is true', async () => {
-      createComponent();
+  describe('effect', () => {
+    describe('network disconnected', () => {
+      it('should show modal when network disconnected is true', () => {
+        jest.spyOn(networkService, 'disconnected').mockImplementation(signal(true));
+        createComponent();
 
-      notificationsFacade.disconnected.set(true);
-      fixture.detectChanges();
+        expect(component.message()).toBe('connectionInterrupted.networkOfflineMessage');
+        expect(component.dialogElementRef.nativeElement.showModal).toHaveBeenCalled();
+      });
 
-      expect(component.dialogElementRef.nativeElement.showModal).toHaveBeenCalled();
+      it('should close modal when network disconnected is false', () => {
+        jest.spyOn(networkService, 'disconnected').mockImplementation(signal(false));
+
+        createComponent();
+
+        expect(component.message()).toBe('');
+        expect(component.dialogElementRef.nativeElement.close).toHaveBeenCalled();
+      });
     });
 
-    it('should close modal when disconnected is false', async () => {
-      notificationsFacade.disconnected.set(true);
+    describe('signalR disconnected', () => {
+      it('should show modal when disconnected is true', () => {
+        createComponent();
 
-      createComponent();
+        notificationsFacade.disconnected.set(true);
+        fixture.detectChanges();
 
-      notificationsFacade.disconnected.set(false);
-      fixture.detectChanges();
+        expect(component.message()).toBe('connectionInterrupted.message');
+        expect(component.dialogElementRef.nativeElement.showModal).toHaveBeenCalled();
+      });
 
-      expect(component.dialogElementRef.nativeElement.close).toHaveBeenCalled();
+      it('should close modal when disconnected is false', () => {
+        notificationsFacade.disconnected.set(true);
+
+        createComponent();
+
+        notificationsFacade.disconnected.set(false);
+        fixture.detectChanges();
+
+        expect(component.message()).toBe('');
+        expect(component.dialogElementRef.nativeElement.close).toHaveBeenCalled();
+      });
     });
   });
 

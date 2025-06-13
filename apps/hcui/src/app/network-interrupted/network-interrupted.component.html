@@ -1,0 +1,7 @@
+<dialog #dialog (keydown)="onInputKeydown($event)">
+  <div *transloco="let t; read: 'networkInterrupted'">
+    <i class="modus-icons">warning</i>
+    <h4>{{ t('title') }}</h4>
+    <p [innerHTML]="t('message')"></p>
+  </div>
+</dialog>

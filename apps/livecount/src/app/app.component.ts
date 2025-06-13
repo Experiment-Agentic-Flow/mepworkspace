@@ -84,6 +84,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
         // this dispatches SIGNALR_HUB_UNSTARTED, which is listened for in notifications.effects
         this.store.dispatch(createSignalRHub(hub));
+
+        // setTimeout(() => {
+        //   this.store.dispatch(signalrReconnecting(hub));
+        // }, 5000);
+
+        // setTimeout(() => {
+        //   this.store.dispatch(signalrConnected(hub));
+        // }, 30000);
       });
 
     let isSidebarExpanded = false;
