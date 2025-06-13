@@ -126,7 +126,7 @@ describe(ModelsEffects.name, () => {
         ...addModel, 
         fileDownloadUrl: 'https://example.com/model-download',
       };
-      const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(addModelResponse));
+      const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
       actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
       const expected = hot('-a-|', {
         a: ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }),
@@ -137,7 +137,7 @@ describe(ModelsEffects.name, () => {
 
     it('should dispatch addModelSuccess with isSuccess=false when response is null', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(null));
+      const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(null));
       actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
       const expected = hot('-a-|', {
         a: ModelsActions.addModelSuccess({ isSuccess: false, model: null }),
@@ -150,7 +150,7 @@ describe(ModelsEffects.name, () => {
       actions = hot('a', { a: ModelsActions.addModel({ model: addModel }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'addModel').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 

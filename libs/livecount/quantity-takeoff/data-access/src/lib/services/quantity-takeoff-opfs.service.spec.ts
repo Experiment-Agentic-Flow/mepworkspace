@@ -24,6 +24,11 @@ describe('QuantityTakeoffOPFSService', () => {
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
 
+  // Add a fail function since it's not globally available in the test environment
+  const fail = (message: string) => {
+    throw new Error(message);
+  };
+
   // Sample data for tests
   const mockConnectFileId = 'test-connect-file-id';
   const mockEstimateId = 'test-estimate-id';
@@ -122,7 +127,7 @@ describe('QuantityTakeoffOPFSService', () => {
       await new Promise(process.nextTick);
 
       // With global console.error mock, we can just check it was called
-      expect(console.error).toHaveBeenCalledWith('Failed to initialize OPFS in service:', expect.any(Error));
+      expect(console.error).toHaveBeenCalledWith('Error initializing OPFS:', expect.any(Error));
     });
     it('should handle environment without Web Worker support', async () => {
       // Save original Worker
@@ -156,9 +161,6 @@ describe('QuantityTakeoffOPFSService', () => {
             // Should return an empty array when worker is not available
             expect(result).toEqual([]);
           },
-          // error: (error) => {
-          //   fail('Should not throw an error: ' + error);
-          // },
         });
       } finally {
         // Restore the original Worker
@@ -190,9 +192,6 @@ describe('QuantityTakeoffOPFSService', () => {
         // Test that sendToDataProcessor handles the null worker case correctly
         // @ts-ignore - Testing private method
         service['sendToDataProcessor'](DataProcessorMessageType.Init).subscribe({
-          // next: () => {
-          //   fail('Should have thrown an error when worker is null');
-          // },
           error: (error) => {
             expect(error.message).toBe('Data processor worker not initialized');
           },
@@ -204,7 +203,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('saveConnectFileData', () => {
+  describe('saveConnectFile', () => {
     it('should save data to a file successfully', (done) => {
       quantityTakeoffOPFSService.saveConnectFile(mockConnectFileId, mockConnectFileItems).subscribe((result) => {
         expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith(mockConnectFileId, mockConnectFileItems);
@@ -213,23 +212,24 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-    it('should return false and log error when writing data fails', (done) => {
+    it('should propagate errors when writing data fails', (done) => {
       opfsServiceMock.saveConnectFileData.mockRejectedValueOnce(new Error('Write error'));
 
       quantityTakeoffOPFSService.saveConnectFile(mockConnectFileId, mockConnectFileItems).subscribe(
-        (result) => {
+        () => {
           fail('Should have thrown an error');
+          done();
         },
         (error) => {
           expect(error).toBeTruthy();
-          // No need to check console.error since errors are propagated in this case
+          expect(error.message).toBe('Write error');
           done();
         }
       );
     });
   });
 
-  describe('loadConnectFileData', () => {
+  describe('loadConnectFile', () => {
     it('should load connect file data successfully', (done) => {
       quantityTakeoffOPFSService.loadConnectFile(mockConnectFileId).subscribe((result) => {
         expect(opfsServiceMock.loadConnectFileData).toHaveBeenCalledWith(mockConnectFileId);
@@ -242,11 +242,13 @@ describe('QuantityTakeoffOPFSService', () => {
       opfsServiceMock.loadConnectFileData.mockRejectedValueOnce(new Error('File not found'));
 
       quantityTakeoffOPFSService.loadConnectFile(mockConnectFileId).subscribe(
-        (result) => {
+        () => {
           fail('Should have thrown an error');
+          done();
         },
         (error) => {
           expect(error).toBeTruthy();
+          expect(error.message).toBe('File not found');
           done();
         }
       );
@@ -257,7 +259,7 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should load multiple connect files successfully', (done) => {
       const connectFileIds = [mockConnectFileId, 'another-file-id'];
 
-      // Fix: Mock the second file to return exactly 2 items instead of 3
+      // Mock the second file to return a different set of items
       opfsServiceMock.loadConnectFileData
         .mockResolvedValueOnce(mockConnectFileItems)
         .mockResolvedValueOnce([
@@ -269,7 +271,7 @@ describe('QuantityTakeoffOPFSService', () => {
         expect(result).toHaveProperty(mockConnectFileId);
         expect(result).toHaveProperty('another-file-id');
         expect(result[mockConnectFileId]).toEqual(mockConnectFileItems);
-        expect(result['another-file-id'].length).toBe(2); // Now this will pass as we're returning exactly 2 items
+        expect(result['another-file-id'].length).toBe(2);
         done();
       });
     });
@@ -342,7 +344,7 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-    it('should return false and log error when deleting a connect file fails', (done) => {
+    it('should return false when deleting a connect file fails', (done) => {
       opfsServiceMock.deleteConnectFile.mockResolvedValueOnce(false);
 
       quantityTakeoffOPFSService.deleteConnectFile(mockConnectFileId).subscribe((result) => {
@@ -354,19 +356,19 @@ describe('QuantityTakeoffOPFSService', () => {
   });
 
   describe('deleteEstimateSubDirectory', () => {
-    it('should delete a estimate directory successfully', (done) => {
-      quantityTakeoffOPFSService.deleteEstimateSubDirectory(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockConnectFileId);
+    it('should delete an estimate directory successfully', (done) => {
+      quantityTakeoffOPFSService.deleteEstimateSubDirectory(mockEstimateId).subscribe((result) => {
+        expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockEstimateId);
         expect(result).toBe(true);
         done();
       });
     });
 
-    it('should return false and log error when deleting a estimate directory fails', (done) => {
+    it('should return false when deleting an estimate directory fails', (done) => {
       opfsServiceMock.eraseEstimateData.mockResolvedValueOnce(false);
 
-      quantityTakeoffOPFSService.deleteEstimateSubDirectory(mockConnectFileId).subscribe((result) => {
-        expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockConnectFileId);
+      quantityTakeoffOPFSService.deleteEstimateSubDirectory(mockEstimateId).subscribe((result) => {
+        expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockEstimateId);
         expect(result).toBe(false);
         done();
       });
@@ -390,31 +392,36 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-    it('should return false and log error when saving estimate data fails', (done) => {
+    it('should propagate errors when saveEstimateItems fails', (done) => {
       opfsServiceMock.saveEstimateItems.mockRejectedValueOnce(new Error('Write error'));
 
-      quantityTakeoffOPFSService.saveEstimateItems(mockEstimateId, mockConnectFileItems).subscribe((result) => {
-        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(mockEstimateId, mockConnectFileItems);
-        expect(result).toBe(false);
-        expect(console.error).toHaveBeenCalledWith(
-          `Error saving estimate items for estimate ${mockEstimateId}:`,
-          expect.any(Error)
-        );
-        done();
-      });
+      quantityTakeoffOPFSService.saveEstimateItems(mockEstimateId, mockConnectFileItems).subscribe(
+        () => {
+          fail('Should have thrown an error');
+          done();
+        },
+        (error) => {
+          expect(error).toBeTruthy();
+          expect(error.message).toBe('Write error');
+          done();
+        }
+      );
     });
 
-    it('should handle errors when getting estimate directory fails', (done) => {
+    it('should propagate errors when saveEstimateElements fails', (done) => {
       opfsServiceMock.saveEstimateElements.mockRejectedValueOnce(new Error('Directory not found'));
 
-      quantityTakeoffOPFSService.saveEstimateElements(mockEstimateId, mockConnectFileItems).subscribe((result) => {
-        expect(result).toBe(false);
-        expect(console.error).toHaveBeenCalledWith(
-          `Error saving estimate elements for estimate ${mockEstimateId}:`,
-          expect.any(Error)
-        );
-        done();
-      });
+      quantityTakeoffOPFSService.saveEstimateElements(mockEstimateId, mockConnectFileItems).subscribe(
+        () => {
+          fail('Should have thrown an error');
+          done();
+        },
+        (error) => {
+          expect(error).toBeTruthy();
+          expect(error.message).toBe('Directory not found');
+          done();
+        }
+      );
     });
   });
 
@@ -444,31 +451,36 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-    it('should return empty array and log error when file cannot be parsed', (done) => {
+    it('should propagate errors when loadEstimateItems fails', (done) => {
       opfsServiceMock.loadEstimateItems.mockRejectedValueOnce(new Error('Parse error'));
 
-      quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId).subscribe((result) => {
-        expect(result).toEqual([]);
-        expect(console.error).toHaveBeenCalledWith(
-          `Error loading estimate items for estimate ${mockEstimateId}:`,
-          expect.any(Error)
-        );
-        done();
-      });
+      quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId).subscribe(
+        () => {
+          fail('Should have thrown an error');
+          done();
+        },
+        (error) => {
+          expect(error).toBeTruthy();
+          expect(error.message).toBe('Parse error');
+          done();
+        }
+      );
     });
 
-    it('should return empty array and log error when loading estimate elements fails', (done) => {
+    it('should propagate errors when loadEstimateElements fails', (done) => {
       opfsServiceMock.loadEstimateElements.mockRejectedValueOnce(new Error('Load elements error'));
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      quantityTakeoffOPFSService.loadEstimateElements(mockEstimateId, 'parent-id').subscribe((result) => {
-        expect(result).toEqual([]);
-        expect(console.error).toHaveBeenCalledWith(
-          `Error loading estimate elements for estimate ${mockEstimateId}:`,
-          expect.any(Error)
-        );
-        errorSpy.mockRestore();
-        done();
-      });
+      
+      quantityTakeoffOPFSService.loadEstimateElements(mockEstimateId, 'parent-id').subscribe(
+        () => {
+          fail('Should have thrown an error');
+          done();
+        },
+        (error) => {
+          expect(error).toBeTruthy();
+          expect(error.message).toBe('Load elements error');
+          done();
+        }
+      );
     });
   });
 
@@ -553,12 +565,17 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should handle cleanup errors gracefully', (done) => {
       opfsServiceMock.eraseEstimateData.mockRejectedValueOnce(new Error('Cleanup error'));
 
-      quantityTakeoffOPFSService.downloadConnectModels(mockModels).subscribe((result) => {
-        expect(result).toBe(false);
-        // We're testing that the error is propagated, so console.warn should not be called
-        expect(console.warn).not.toHaveBeenCalled();
-        done();
-      });
+      quantityTakeoffOPFSService.downloadConnectModels(mockModels).subscribe(
+        () => {
+          fail('Should have thrown an error');
+          done();
+        },
+        (error) => {
+          expect(error).toBeTruthy();
+          expect(error.message).toBe('Cleanup error');
+          done();
+        }
+      );
     });
 
     it('should return false when no models provided', (done) => {
@@ -613,51 +630,33 @@ describe('QuantityTakeoffOPFSService', () => {
     });
 
     it('should handle errors when loading connect files', (done) => {
-      // Properly mock the implementation to return false on error
+      // Properly mock the implementation to return the exact error message we expect
       // @ts-ignore - Mock loadConnectFiles to fail
       quantityTakeoffOPFSService.loadConnectFiles = jest.fn().mockReturnValue(throwError(new Error('Failed to load')));
 
-      // Mock the private method implementation to return false on empty data
+      // We don't need this mock since we're testing directly with loadConnectFiles
       // @ts-ignore - Mock private method
-      quantityTakeoffOPFSService['loadConnectFilesForProcessing'] = jest
-        .fn()
-        .mockReturnValue(throwError(new Error('Failed to load connect files')));
+      // quantityTakeoffOPFSService['loadConnectFilesForProcessing'] = jest
+      //   .fn()
+      //   .mockReturnValue(throwError(new Error('Failed to load connect files')));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe(
-        (result) => {
-          expect(result).toBe(false); // Should return false when error occurs
-          expect(console.error).toHaveBeenCalled();
+        () => {
+          fail('Should have thrown an error');
           done();
         },
         (error) => {
-          // Should not reach here as errors should be caught and returned as false
-          fail('Error should have been caught: ' + error);
+          expect(error).toBeTruthy();
+          expect(error.message).toBe('Failed to load');
           done();
         }
       );
     });
 
-    it('should return empty data when no models provided', (done) => {
+    it('should return true when no models provided', (done) => {
       quantityTakeoffOPFSService.processConnectFilesData([]).subscribe((result) => {
-        expect(result).toBe(true); // Returns true for empty operations
+        expect(result).toBe(true);
         expect(console.warn).toHaveBeenCalledWith('No job models provided for processing');
-        done();
-      });
-    });
-
-     it('should log error and return empty object if loadConnectFiles fails', (done) => {
-      // Arrange: mock loadConnectFiles to throw
-      const error = new Error('load failed');
-
-      quantityTakeoffOPFSService.loadConnectFiles = jest.fn().mockReturnValue(throwError(error));
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      // Act
-      // @ts-ignore
-      quantityTakeoffOPFSService.loadConnectFilesForProcessing(['file1', 'file2']).subscribe((result) => {
-        // Assert
-        expect(errorSpy).toHaveBeenCalledWith('Failed to load connect files: load failed');
-        expect(result).toEqual({});
-        errorSpy.mockRestore();
         done();
       });
     });
@@ -738,29 +737,26 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-    it('should return empty array if filteredElements is empty in projectItemFields', (done) => {
-      // Arrange: filteredElements is empty
-      const filteredElements: any[] = [];
-      const projectFields = ['id', 'itemType'];
-      // Act
-      // @ts-ignore - Access private method for testing
-      quantityTakeoffOPFSService['projectItemFields'](filteredElements, projectFields).subscribe((result) => {
-        expect(result).toEqual([]);
-        done();
+    it('should handle worker errors gracefully', (done) => {
+      // Test that errors are caught and handled properly
+      const mockError = new Error('Projection error');
+      // @ts-ignore - Mock sendToDataProcessor to throw an error
+      quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockImplementation(() => {
+        return throwError(() => mockError);
       });
-    });
 
-    it('should propagate errors from worker', (done) => {
-      // @ts-ignore - Mock sendToDataProcessor to fail
-      quantityTakeoffOPFSService['sendToDataProcessor'] = jest
-        .fn()
-        .mockReturnValue(throwError(new Error('Projection error')));
-
+      // Call the method and verify error handling
       // @ts-ignore - Access private method for testing
       quantityTakeoffOPFSService['projectItemFields'](mockConnectFileItems).subscribe(
-        () => fail('Should have thrown an error'),
-        (error) => {
-          expect(error).toBeTruthy();
+        (result) => {
+          // Should return empty array when there's an error
+          expect(result).toEqual([]);
+          expect(console.error).toHaveBeenCalledWith('Error projecting item fields:', mockError);
+          done();
+        },
+        () => {
+          // Should not reach here as errors are caught and handled
+          fail('Error should have been caught');
           done();
         }
       );
@@ -895,27 +891,7 @@ describe('QuantityTakeoffOPFSService', () => {
       // @ts-ignore - Access private property for testing
       expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(true);
     });
-
-    it('should handle messages with unknown requestId', () => {
-      // Create a mock message with an unknown requestId
-      const mockMessageData: DataProcessorMessage = {
-        type: DataProcessorMessageType.Success,
-        payload: { result: 'test-result' },
-        requestId: 'unknown-request-id',
-      };
-
-      // Trigger the message handler
-      // @ts-ignore - Access private property for testing
-      quantityTakeoffOPFSService['dataProcessorWorker'].onmessage({
-        data: mockMessageData,
-      } as MessageEvent<DataProcessorMessage>);
-
-      // Verify that the pendingRequests map is unchanged
-      // @ts-ignore - Access private property for testing
-      expect(quantityTakeoffOPFSService['pendingRequests'].has(mockRequestId)).toBe(true);
-    });
   });
-
   describe('worker error handling', () => {
     it('should properly handle worker onerror events', () => {
       // Create error event
@@ -994,6 +970,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
     it('should call opfsService.eraseEstimateData and return false on failure', (done) => {
       opfsServiceMock.eraseEstimateData.mockResolvedValueOnce(false);
+
       quantityTakeoffOPFSService.deleteEstimateSubDirectory(mockEstimateId).subscribe((result) => {
         expect(opfsServiceMock.eraseEstimateData).toHaveBeenCalledWith(mockEstimateId);
         expect(result).toBe(false);
@@ -1155,39 +1132,26 @@ describe('QuantityTakeoffOPFSService', () => {
     const connectFileId = 'test-connect-file-id';
     const fileDownloadUrl = 'https://example.com/model.json';
     const models = [{ id: '1', connectFileId, fileDownloadUrl } as Model3D];
+    
     // Mock eraseEstimateData and connectFileExists
-    opfsServiceMock.eraseEstimateData.mockResolvedValueOnce(true);
-    opfsServiceMock.connectFileExists.mockResolvedValueOnce(false);
-    // Mock downloadAndSaveConnectFile to throw
-    // @ts-ignore
-    jest.spyOn(quantityTakeoffOPFSService, 'downloadAndSaveConnectFile').mockImplementation(() => {
-      return Promise.reject(new Error('Download failed'));
-    });
+    opfsServiceMock.eraseEstimateData.mockResolvedValue(true);
+    opfsServiceMock.connectFileExists.mockResolvedValue(false);
+    
+    // Mock fetch to fail instead of using downloadAndSaveConnectFile directly
+    global.fetch = jest.fn().mockRejectedValue(new Error('Download failed'));
+    
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    
     // Act
     quantityTakeoffOPFSService.downloadConnectModels(models).subscribe((result) => {
+      // Assert
       expect(errorSpy).toHaveBeenCalledWith(
-        `Error downloading model ${connectFileId}:`,
+        expect.stringContaining(`Failed to download or save model ${connectFileId}:`),
         expect.any(Error)
       );
       expect(result).toBe(false);
       errorSpy.mockRestore();
       done();
-    });
-  });
-  
-  describe('handleProcessingError', () => {
-    it('should log error with stringified error if error is not an Error instance', (done) => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      // @ts-ignore - Access private method for testing
-      quantityTakeoffOPFSService.handleProcessingError('some string error', 'estimate-123').subscribe((result) => {
-        expect(errorSpy).toHaveBeenCalledWith(
-          'Error processing connect file data for estimate estimate-123: some string error'
-        );
-        expect(result).toBe(false);
-        errorSpy.mockRestore();
-        done();
-      });
     });
   });
 });

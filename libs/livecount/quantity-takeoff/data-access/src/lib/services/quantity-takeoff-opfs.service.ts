@@ -59,7 +59,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     try {
       await this.opfsService.initialize();
     } catch (error) {
-      console.error('Failed to initialize OPFS in service:', error);
+      console.error('Error initializing OPFS:', error);
     }
   }
 
@@ -230,12 +230,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable of boolean indicating whether the save operation was successful
    */
   saveEstimateItems(estimateId: string, items: ConnectFileItem[]): Observable<boolean> {
-    return from(this.opfsService.saveEstimateItems(estimateId, items)).pipe(
-      catchError((error) => {
-        console.error(`Error saving estimate items for estimate ${estimateId}:`, error);
-        return of(false);
-      })
-    );
+    return from(this.opfsService.saveEstimateItems(estimateId, items));
   }
 
   /**
@@ -245,12 +240,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable of boolean indicating whether the save operation was successful
    */
   saveEstimateElements(estimateId: string, elements: ConnectFileItem[]): Observable<boolean> {
-    return from(this.opfsService.saveEstimateElements(estimateId, elements)).pipe(
-      catchError((error) => {
-        console.error(`Error saving estimate elements for estimate ${estimateId}:`, error);
-        return of(false);
-      })
-    );
+    return from(this.opfsService.saveEstimateElements(estimateId, elements));
   }
 
   /**
@@ -259,12 +249,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable of the loaded parent items
    */
   loadEstimateItems(estimateId: string): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadEstimateItems(estimateId)).pipe(
-      catchError((error) => {
-        console.error(`Error loading estimate items for estimate ${estimateId}:`, error);
-        return of([]);
-      })
-    );
+    return from(this.opfsService.loadEstimateItems(estimateId));
   }
 
   /**
@@ -290,10 +275,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         }
         // Project fields using the worker
         return this.projectItemFields(filteredElements, projectFields);
-      }),
-      catchError((error) => {
-        console.error(`Error loading estimate elements for estimate ${estimateId}:`, error);
-        return of([]);
       })
     );
   }
@@ -311,12 +292,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // Start the operation chain with directory cleanup
     return this.cleanupEstimateDirectory(estimateId).pipe(
       // After cleanup, validate and process the models
-      switchMap(() => this.processModelFileDownloads(jobModelsList)),
-      // Global error handler
-      catchError((error) => {
-        console.error('Download operation failed with error:', error);
-        return of(false);
-      })
+      switchMap(() => this.processModelFileDownloads(jobModelsList))
     );
   }
 
@@ -382,10 +358,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
         // Download and save the model
         return from(this.downloadAndSaveConnectFile(connectFileId, fileDownloadUrl));
-      }),
-      catchError((error) => {
-        console.error(`Error downloading model ${connectFileId}:`, error);
-        return of(false);
       })
     );
   }
@@ -440,8 +412,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // Main processing pipeline with smaller focused operations
     return this.loadConnectFilesForProcessing(connectFileIds).pipe(
       switchMap((connectFilesData) => this.processDataInWorker(connectFilesData, jobModelsList)),
-      switchMap((processedData) => this.saveProcessedData(estimateId, processedData)),
-      catchError((error) => this.handleProcessingError(error, estimateId))
+      switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
     );
   }
 
@@ -451,12 +422,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable of loaded connect files data
    */
   private loadConnectFilesForProcessing(connectFileIds: string[]): Observable<Record<string, ConnectFileItem[]>> {
-    return this.loadConnectFiles(connectFileIds).pipe(
-      catchError((error) => {
-        console.error(`Failed to load connect files: ${error.message || error}`);
-        return of({});
-      })
-    );
+    return this.loadConnectFiles(connectFileIds);
   }
 
   /**
@@ -476,7 +442,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         modelsList,
       }
     ).pipe(
-      catchError((error) => {
+      catchError(error => {
         console.error('Error processing data in worker:', error);
         return of({ parentItems: [], childItems: [] });
       })
@@ -516,21 +482,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * Handle errors in the processing pipeline
-   * @param error The error that occurred
-   * @param estimateId ID of the estimate being processed
-   * @returns Observable<false> to indicate failure
-   */
-  private handleProcessingError(error: unknown, estimateId: string): Observable<false> {
-    console.error(
-      `Error processing connect file data for estimate ${estimateId}: ${
-        error instanceof Error ? error.message : String(error)
-      }`
-    );
-    return of(false);
-  }
-
-  /**
    * Project specific fields from a set of ConnectFileItems
    * @param items The ConnectFileItem array to project fields from
    * @param projectFields Optional array of field names to include in the result (defaults to standard fields)
@@ -563,13 +514,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       }
     ).pipe(
       map((response) => response.items),
-      catchError((error) => {
-        console.error('Error projecting fields in worker:', error);
-        throw error; // Re-throw the error instead of falling back to in-memory projection
+      catchError(error => {
+        console.error('Error projecting item fields:', error);
+        return of([]);
       })
     );
   }
-
+  
   /**
    * Clean up when service is destroyed
    */
