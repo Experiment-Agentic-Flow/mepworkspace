@@ -6,6 +6,7 @@
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { SegregatedConnectFileItems } from '../models/data-processor';
+import { convertQuantityValue } from './quantity-conversion.util';
 
 @Injectable({
   providedIn: 'root',
@@ -152,4 +153,52 @@ export class ConnectFileProcessor {
     // For null, undefined, or any other type
     return 0;
   }
+
+  // List of explicit ConnectFileItem fields
+  EXPLICIT_FIELDS = [
+    'id',
+    'parentId',
+    'itemDescription',
+    'itemType',
+    'referenceId',
+    'jobModelId',
+    'origin',
+    'count',
+    'estimateId',
+    'model3DItemIdIndex',
+  ];
+
+  private convertDynamicQuantities(item: ConnectFileItem, isMetricJob: boolean): ConnectFileItem {
+    const converted: ConnectFileItem = { ...item };
+    Object.keys(item).forEach((key) => {
+      if (!this.EXPLICIT_FIELDS.includes(key)) {
+        const val = item[key];
+        if (val && typeof val === 'object' && typeof val.value === 'number' && val.measureType) {
+          let toUnit = '';
+          switch (val.measureType) {
+            case 'Length':
+              toUnit = isMetricJob ? 'm' : 'ft';
+              break;
+            case 'Area':
+              toUnit = isMetricJob ? 'm2' : 'ft2';
+              break;
+            case 'Volume':
+              toUnit = isMetricJob ? 'm3' : 'ft3';
+              break;
+          }
+          converted[key] = {
+            ...val,
+            value: convertQuantityValue({
+              value: val.value,
+              fromUnit: val.unit ?? (val.measureType === 'Length' ? 'mm' : val.measureType === 'Area' ? 'm2' : 'm3'),
+              toUnit,
+              measureType: val.measureType,
+            }),
+            unit: toUnit,
+          };
+        }
+      }
+    });
+    return converted;
+  };
 }
