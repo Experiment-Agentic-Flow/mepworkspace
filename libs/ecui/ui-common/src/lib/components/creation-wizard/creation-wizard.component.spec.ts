@@ -46,7 +46,7 @@ describe('CreationWizardComponent', () => {
     const helper = new TestHelper(fixture.debugElement);
 
     // Must have these
-    helper.mustHaveIds(["close-button", "esc-text"]);
+    expect(helper.mustHaveIds(["close-button", "esc-text"])).toEqual([]);
   });
 
   it("can check onKeyUp", () => {

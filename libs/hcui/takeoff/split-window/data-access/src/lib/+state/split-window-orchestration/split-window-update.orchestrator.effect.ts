@@ -93,4 +93,19 @@ export class SplitWindowUpdateOrchestratorEffects {
       })
     )
   );
+
+  updateTakeoffByScaleChangeSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId: action.drawingId })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
 }

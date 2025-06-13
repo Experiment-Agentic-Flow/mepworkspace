@@ -65,15 +65,15 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
         translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
       {
+        key: Catalog.ItemLibrary,
+        translation: this.translocoService.translate(`source.CustomLibrary`),
+      },
+      {
         key: Catalog.EstimateAssembly,
         translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
       { key: Catalog.Custom,
         translation: this.translocoService.translate(`source.EstimateItems`),
-      },
-      {
-        key: Catalog.ItemLibrary,
-        translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
         key: Catalog.TopazComponent,

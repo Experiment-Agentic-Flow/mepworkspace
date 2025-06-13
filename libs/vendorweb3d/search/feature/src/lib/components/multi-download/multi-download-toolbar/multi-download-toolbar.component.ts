@@ -39,6 +39,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   @Input() selectedProducts: Product[];
   @Input() totalResultCount: number;
   @Input() isMaxSelectionReached: boolean;
+  @Input() isBasicTreeStucture: boolean;
   @Output() addedToDownloads = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject<void>();
@@ -86,6 +87,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       ),
       map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
+
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToDownloading();
@@ -198,7 +200,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   private showRouteFolderPopup(): void {
-    this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductView);
+    this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductView, this.downloadOption);
   }
 
   private initializeDownloadProcess(): void {
@@ -216,7 +218,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
           this.fileDownloadService.initDownloadFiles(
             this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
             DownloadScreenType.ProductView,
-            this.altchaWidget
+            this.altchaWidget,
+            this.isBasicTreeStucture
           );
         }
       });

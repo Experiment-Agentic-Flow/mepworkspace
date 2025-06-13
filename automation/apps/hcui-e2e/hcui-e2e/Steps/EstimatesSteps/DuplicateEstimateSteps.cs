@@ -1,31 +1,74 @@
-using TechTalk.SpecFlow;
+using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.Closeout;
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Estimates;
+using hcui_e2e.Model;
+using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.Pages.NavigationMenu;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.project.Helper;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using Newtonsoft.Json;
-using hcui_e2e.Helpers.Estimates;
-using MEP.automation.project.Helper;
+using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Steps.EstimatesSteps;
 
 [Binding]
 public class DuplicateEstimateSteps
 {
+    private CommonHelper _commonHelper;
     private  EstimatesPage _estimatesPage;
     private EstimateHelper _estimateHelper;
+    private GeneralExpensesHelper _generalExpensesHelper;
+    private GeneralExpensesPage _generalExpensesPage;
+    private IndirectLaborHelper _indirectLaborHelper;
+    private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
+    private LaborPage _laborPage;
+    private RentalEquipmentHelper _rentalEquipmentHelper;
+    private RentalEquipmentPage _rentalEquipmentPage;
     private Spinners _spinners;
+    private SubContractorsHelper _subContractorsHelper;
+    private WaitHelper _waitHelper;
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
-    public DuplicateEstimateSteps(EstimatesPage estimatesPage, EstimateHelper estimateHelper, ProjectHelper projectHelper, Spinners spinners)
+    private List<CloseoutLineItemData> closeoutRentalEquipmentList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
+  private List<CloseoutLineItemData> closeoutGeneralExpensesList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
+  private List<CloseoutLineItemData> closeoutIndirectLaborList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
+  private List<CloseoutLineItemData> closeoutSubContractorsList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
+  private int index = 1;
+
+  public DuplicateEstimateSteps(CommonHelper commonHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
     {
+        _commonHelper = commonHelper;
         _estimatesPage = estimatesPage;
         _estimateHelper = estimateHelper;
+        _generalExpensesHelper = generalExpensesHelper;
+        _generalExpensesPage = generalExpensesPage;
+        _indirectLaborHelper = indirectLaborHelper;
+        _laborPage = laborPage;
+        _navigationMenuPage = navigationMenuPage;
         _projectHelper = projectHelper;
+        _rentalEquipmentHelper = rentalEquipmentHelper;
+        _rentalEquipmentPage = rentalEquipmentPage;
+        _subContractorsHelper = subContractorsHelper;
         _spinners = spinners;
-    }
+        _waitHelper = waitHelper;
+  }
 
-    [When(@"the estimator duplicates the estimate")]
+  [Given(@"the estimator adds subcontractor group")]
+  public void GivenTheEstimatorAddsSubcontractorGroup()
+  {
+    _commonHelper.CommonStepsToNavigateToCloseout();
+    _navigationMenuPage.ClickSubContractorsLink();
+    _subContractorsHelper.AddSubContractorsGroup(closeoutSubContractorsList[0]);
+    _subContractorsHelper.AddQuote(closeoutSubContractorsList[0]);
+    _subContractorsHelper.EnterAndUseQuoteValues(closeoutSubContractorsList[0]);
+  }
+
+  [When(@"the estimator duplicates the estimate")]
     public void WhenTheEstimatorDuplicatesTheEstimate()
     {
         _estimatesPage.ClickFirstEstimateDisplayed();
@@ -45,4 +88,47 @@ public class DuplicateEstimateSteps
        _estimateHelper.VerifyDuplicatedEstimateInEditEstimateDialog(_createEstimateData);
        _projectHelper.DeleteAllProjects();
     }
+
+  [Then(@"the data for Indirect Labor is displayed correctly in the duplicated estimate")]
+  public void ThenTheDataForIndirectLaborIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  {
+    _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _navigationMenuPage.ClickCloseoutLink();
+    _navigationMenuPage.ClickLabourLink();
+    _laborPage.ClickIndirectLabor();
+    _indirectLaborHelper.VerifyIndirectLaborValues(closeoutIndirectLaborList[2]);
+    _projectHelper.DeleteAllProjects();
+  }
+
+  [Then(@"the data for Rental Equipment is displayed correctly in the duplicated estimate")]
+  public void ThenTheDataForRentalEquipmentIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  {
+    _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _navigationMenuPage.ClickCloseoutLink();
+    _navigationMenuPage.ClickRentalEquipmentLink();
+    _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
+    _rentalEquipmentHelper.VerifyRentalEquipmentsValues(closeoutRentalEquipmentList[0]);
+    _projectHelper.DeleteAllProjects();
+  }
+
+  [Then(@"the data for Subcontractors is displayed correctly in the duplicated estimate")]
+  public void ThenTheDataForSubcontractorsIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  {
+    _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _navigationMenuPage.ClickCloseoutLink();
+    _navigationMenuPage.ClickSubContractorsLink();
+    _subContractorsHelper.VerifySubcontractorValues(closeoutSubContractorsList[1]);
+    _projectHelper.DeleteAllProjects();
+  }
+
+  [Then(@"the data for General Expenses is displayed correctly in the duplicated estimate")]
+  public void ThenTheDataForGeneralExpensesIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  {
+    _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _navigationMenuPage.ClickCloseoutLink();
+    _navigationMenuPage.ClickGeneralExpensesLink();
+    _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
+    _generalExpensesHelper.VerifyGeneralExpensesValues(closeoutGeneralExpensesList[0]);
+    _projectHelper.DeleteAllProjects();
+  }
 }

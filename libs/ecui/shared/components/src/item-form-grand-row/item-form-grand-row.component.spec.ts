@@ -7,11 +7,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { ItemFormGrandRowComponent } from './item-form-grand-row.component';
-//TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-
+import { TestHelper } from "@hcworkspace/ecui/ui-common";
 import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { GrandCostItem, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';

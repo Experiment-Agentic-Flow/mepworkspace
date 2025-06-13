@@ -71,6 +71,7 @@
     "rectangle": "[Rectangle]",
     "circle": "[Circle]",
     "note": "[Note]",
+    "arrow": "[Arrow]",
     "lineHighlighter": "Line Highlighter",
     "freehandHighlighter": "Freehand Highlighter",
     "search": "Neue automatische Zählsuche",
@@ -97,7 +98,10 @@
     "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
     "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten",
     "toggleAddersAndElevations": "Addierer oder Höhe umschalten",
-    "renameDrawing": "Aktuelle Zeichnung umbenennen"
+    "renameDrawing": "Aktuelle Zeichnung umbenennen",
+    "rectangularWorkspace": "[Rectangular Workspace]",
+    "polygonWorkspace": "[Polygon Workspace]",
+    "actualSize": "[Actual Size]"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Auswahl-Umriss",

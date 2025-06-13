@@ -63,8 +63,8 @@ describe(ViewPopupComponent.name, () => {
     component.init(ViewInfoOperations.Rename, view, views);
     fixture.detectChanges();
 
-    helper.cantHaveIds([`${component.id}-paras`]);
-    helper.mustHaveIds([`${component.id}-input`, `${component.id}-combo`]);
+    expect(helper.cantHaveIds([`${component.id}-paras`])).toEqual([]);
+    expect(helper.mustHaveIds([`${component.id}-input`, `${component.id}-combo`])).toEqual([]);
     expect(component.okDisabled).toBeTruthy();
     expect(component.name.errorCode).toBe('');
 
@@ -82,8 +82,8 @@ describe(ViewPopupComponent.name, () => {
     fixture.detectChanges();
     expect(component.okDisabled).toBeTruthy();
 
-    helper.mustHaveIds([`${component.id}-paras`]);
-    helper.cantHaveIds([`${component.id}-combo`]);
+    expect(helper.mustHaveIds([`${component.id}-paras`])).toEqual([]);
+    expect(helper.cantHaveIds([`${component.id}-combo`])).toEqual([]);
 
     component.deleteText = component.name.value = "delete";
     fixture.detectChanges();

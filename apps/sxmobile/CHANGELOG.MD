@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Ongoing work goes here - gives users an idea on upcoming changes
 - Ongoing work should be moved to a release when the work is ready for public consumption
 
+## [2025.23.1] [06/05/2025]
+- Default Industry Selection Breaks the Page [CONHI-58344](https://jira.trimble.tools/browse/CONHI-58344)
+- Double spinner issue after login [CONHI-58110](https://jira.trimble.tools/browse/CONHI-58110)
+
 ## [2025.22.1] [05/28/2025]
 - "No results matched criteria" message displays prematurely during filter loading on QuickList page [CONHI-58310](https://jira.trimble.tools/browse/CONHI-58310)
 - Fix SonarQube issues [CONHI-58333](https://jira.trimble.tools/browse/CONHI-58333)

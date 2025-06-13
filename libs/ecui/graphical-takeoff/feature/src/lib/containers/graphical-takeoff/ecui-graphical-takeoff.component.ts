@@ -22,7 +22,6 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
-  isSpinnerVisible: boolean;
   unlinkDetails: { itemId: string; annotationGroupId: string };
   selectedAnnotationGroup: AnnotationGroup;
 
@@ -142,10 +141,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     } else if (value.event === 'estimateItemAddedNotVisible') {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }
-  }
-
-  onToggleSpinner(value: boolean) {
-    this.isSpinnerVisible = value;
   }
 
   ngOnDestroy(): void {

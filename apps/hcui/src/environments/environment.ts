@@ -37,10 +37,6 @@ export const environment: IEnvironment = {
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
   },
-  get assembliesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/assemblyservices';
-    //return "https://localhost:55272/assemblyservices";
-  },
   get connectEcomURI() {
     return 'https://ecom.stage.connect.trimble.com/v1/';
   },

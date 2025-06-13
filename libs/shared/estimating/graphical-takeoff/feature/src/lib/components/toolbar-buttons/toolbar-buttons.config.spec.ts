@@ -249,6 +249,22 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.rectangularWorkspace.dataTestId).toBe('canvasRectangleWorkspace');
     });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        rectangularWorkspace: { key: 'R' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.rectangularWorkspace.keyboardShortcut.combo$)).toEqual(
+        keyboardShortcuts.rectangularWorkspace.key
+      );
+      expect(config.rectangularWorkspace.keyboardShortcut.description).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.rectangleWorkspace'
+      );
+    });
   });
 
   describe('polygonWorkspace', () => {
@@ -366,6 +382,22 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct dataTestId', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.polygonWorkspace.dataTestId).toBe('canvasPolygonWorkspace');
+    });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        polygonWorkspace: { key: 'P' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.polygonWorkspace.keyboardShortcut.combo$)).toEqual(
+        keyboardShortcuts.polygonWorkspace.key
+      );
+      expect(config.polygonWorkspace.keyboardShortcut.description).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.polygonWorkspace'
+      );
     });
   });
 
@@ -1436,6 +1468,18 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct dataTestId', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.arrow.dataTestId).toBe('canvasToolArrow');
+    });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        arrow: { key: 'alt+a' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.arrow.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.arrow.key);
+      expect(config.arrow.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.arrow');
     });
   });
 
