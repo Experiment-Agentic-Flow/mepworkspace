@@ -62,11 +62,13 @@ import {
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../graphical-takeoff-main-flags';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -93,6 +95,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
 
   readonly unsubscribe = new Subject<void>();
+
+  private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   private readonly isDigitalDrawingLoaded$ = combineLatest([
@@ -332,7 +336,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
     private translocoService: TranslocoService,
-    public snackbarService: DrawingCanvasSnackbarService
+    public snackbarService: DrawingCanvasSnackbarService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -477,7 +482,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.openScaleSelectMenu();
         }
 
-        //this.scaleMultiplier = null;
+        this.scaleMultiplier = null;
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
         this.isIsometric = !!this.activeDrawing.scaleId && this.activeDrawing.scale?.scaleType === ScaleType.NoScale;
 
@@ -494,20 +499,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((userName) => (this.userName = userName));
     this.authenticateApi.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
-
-    this.annotationsFacade.isAnnotationScaleUpdated$
-      .pipe(
-        takeUntil(this.unsubscribe),
-        filter((updateStatus) => !!updateStatus)
-      )
-      .subscribe(() => {
-        if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
-          this.scaleChanged.emit({
-            activeDrawing: this.activeDrawing,
-            scaleMultiplier: this.scaleMultiplier,
-          });
-        }
-      });
 
     this.handleSymbolPointToolCancelled();
 
@@ -640,28 +631,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
-  onScaleChanged = (scaleData) => {    
+  onScaleChanged = (scaleData) => {
     const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.scaleMultiplier = scaleMultiplier;     
+      this.scaleMultiplier = scaleMultiplier;
     }
 
-    if(true && this.isContainInSplitWindow) //true = FF is true for the changeScale feature
-    {
-       this.scaleChanged.emit({
-            newScale: scaleData.newScale,
-            drawing: this.activeDrawing, 
-            scaleMultiplier: scaleMultiplier,
-            estimateId : this.selectedEstimateId,
-          });
+    if (this.isScaleChangeEnabled() && this.isContainInSplitWindow) {
+      this.scaleChanged.emit({
+        newScale: scaleData.newScale,
+        drawing: this.activeDrawing,
+        scaleMultiplier: scaleMultiplier,
+        estimateId: this.selectedEstimateId,
+      });
       return;
     }
 
-    this.drawingsApi.scaleChange( 
-      scaleData.newScale,
-      this.activeDrawing,
-      scaleMultiplier
-    );
+    this.drawingsApi.scaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
 
     this.isScaleSet = true;
   };

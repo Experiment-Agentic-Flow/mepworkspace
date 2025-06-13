@@ -198,7 +198,6 @@ export const SplitWindowBroadcastActions = {
   broadcastLinkLineItemAnnotation,
   broadcastLinkLineItemAnnotationFailed,
   broadcastUnlinkAnnotationFailed,
-  //broadcastUpdateScale,
   broadcastSetActiveTakeoff,
   broadcastChangeMeasureType,
   broadcastStartDeleteTakeoff,
@@ -230,5 +229,5 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffByScaleChange,
   broadcastUpdateAnnotationGroupSuccess,
   broadcastUpdateTakeoffSuccess,
-  broadcastUpdateTakeoffByScaleChangeSuccess
+  broadcastUpdateTakeoffByScaleChangeSuccess,
 };
