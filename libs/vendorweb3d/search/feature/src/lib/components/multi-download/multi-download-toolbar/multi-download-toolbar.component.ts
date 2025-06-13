@@ -39,7 +39,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   @Input() selectedProducts: Product[];
   @Input() totalResultCount: number;
   @Input() isMaxSelectionReached: boolean;
-  @Input() isBasicActive: boolean;
+  @Input() isBasicTreeStucture: boolean;
   @Output() addedToDownloads = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject<void>();
@@ -219,7 +219,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
             this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
             DownloadScreenType.ProductView,
             this.altchaWidget,
-            this.isBasicActive
+            this.isBasicTreeStucture
           );
         }
       });

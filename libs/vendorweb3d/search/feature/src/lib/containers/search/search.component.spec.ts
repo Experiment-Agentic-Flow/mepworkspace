@@ -55,7 +55,7 @@ describe('SearchComponent', () => {
   let downloadNotificationsService: DownloadNotificationsService;
   let selectionService: ProductSelectionService;
   let productDetailsSubject: Subject<any>;
-  let isBasicActive$: BehaviorSubject<boolean>;
+  let isBasicTreeStucture$: BehaviorSubject<boolean>;
 
   beforeAll(() => {
     globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -66,7 +66,7 @@ describe('SearchComponent', () => {
   });
 
   beforeEach(async () => {
-    isBasicActive$ = new BehaviorSubject<boolean>(false);
+    isBasicTreeStucture$ = new BehaviorSubject<boolean>(false);
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
     productDetailsSubject = new Subject<any>();
     const downloadFilesFacadeStub = {
@@ -78,7 +78,7 @@ describe('SearchComponent', () => {
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
       selectProductsWithFiles$: of(PRODUCT_MOCK),
-      toggleTreeViewBasicStructure$: isBasicActive$.asObservable(),
+      toggleTreeViewBasicStructure$: isBasicTreeStucture$.asObservable(),
       selectProductsWithFiles: jest.fn(),
       resetToggleTreeView: jest.fn(),
       toggleTreeView: jest.fn(),
@@ -240,18 +240,18 @@ describe('SearchComponent', () => {
   });
 
   describe('subscribeToToggleTreeViewBasicStructure - onInit', () => {
-    it('should set isBasicActive=true when observable emits true', () => {
-      isBasicActive$.next(true);
+    it('should set isBasicTreeStucture=true when observable emits true', () => {
+      isBasicTreeStucture$.next(true);
       component.ngOnInit();
 
-      expect(component.isBasicActive).toBe(true);
+      expect(component.isBasicTreeStucture).toBe(true);
     });
 
-    it('should set isBasicActive=false when observable emits false', () => {
-      isBasicActive$.next(false);
+    it('should set isBasicTreeStucture=false when observable emits false', () => {
+      isBasicTreeStucture$.next(false);
       component.ngOnInit();
 
-      expect(component.isBasicActive).toBe(false);
+      expect(component.isBasicTreeStucture).toBe(false);
     });
   });
 

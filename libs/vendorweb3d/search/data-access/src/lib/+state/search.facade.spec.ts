@@ -42,14 +42,14 @@ describe('SearchFacade', () => {
   });
 
   describe('Tree Data', () => {
-    it('should dispatch loadTreeData with isBasicActive=true', () => {
+    it('should dispatch loadTreeData with isBasicTreeStucture=true', () => {
       searchFacade.loadTreeData(true);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicActive: true }));
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStucture: true }));
     });
 
-    it('should dispatch loadTreeData with isBasicActive=false', () => {
+    it('should dispatch loadTreeData with isBasicTreeStucture=false', () => {
       searchFacade.loadTreeData(false);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicActive: false }));
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStucture: false }));
     });
 
     it('should dispatch toggleTreeView action', () => {
