@@ -5,7 +5,6 @@
   display: none;
   position: absolute;
   background-color: white;
-  left: 0;
   box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
   z-index: 1;
   border: 1px solid #6a6e79;
@@ -14,25 +13,38 @@
 
 .dropdown-open {
   display: block;
-  max-width: 256px;
+  max-width: 265px;
   min-height: 144px;
-  padding: 8px 0px 0px 6px;
+  padding: 8px 8px 0px 6px;
   gap: 4px;
   box-sizing: border-box;
 }
 
 .dropdown-button {
-  min-width: 111px;
   height: 32px;
   margin-right: 12vw;
+  color: grey;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  border-radius: 4px;
 
   &:hover,
     &:focus,
     &:active {
-      border-color: #1976d2; // Blue border when active/hover/focus
-      color: #1976d2;        // Blue text when active/hover/focus
-      outline: none;
+      border-color: #1976d2;
     }
+  ::ng-deep {
+    .dx-icon.dx-icon-chevrondown {
+      color: grey;
+      font-size: medium;
+    }
+
+    .dx-button-content {
+      font-weight: 400;
+    }
+  }
 }
 
 .dropdown-checkbox-label {
@@ -64,9 +76,5 @@
   margin-top: $spacing-03;
   padding: 8px;
   border-top: 1px solid #e0e1e9;
-}
-modus-button {
-  --modus-button-border-color: red;
-  --modus-button-background: white;
 }
 }

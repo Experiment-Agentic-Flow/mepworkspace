@@ -1,6 +1,7 @@
 <div class="row col-12 column-option-row" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
   <p *ngIf="!isActiveList" class="filter-results-header">{{ t('filterResultsHeader') }}</p>
     <mep-multi-select-dropdown *ngIf="!isActiveList" [dataSource]="modelList" (modelsSelectionApplied)="applyModelSelection($event)"></mep-multi-select-dropdown>
+   
   <dx-list
     [ngClass]="{ allowItemReordering: allowItemReordering }"
     [dataSource]="dataSource"

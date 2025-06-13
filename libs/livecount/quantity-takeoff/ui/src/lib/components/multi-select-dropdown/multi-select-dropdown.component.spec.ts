@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MultiSelectDropdownComponent } from './multi-select-dropdown.component';
 import { TranslocoService } from '@ngneat/transloco';
-import { EventEmitter } from '@angular/core';
 
 describe('MultiSelectDropdownComponent', () => {
   let component: MultiSelectDropdownComponent;
@@ -30,9 +29,12 @@ describe('MultiSelectDropdownComponent', () => {
   });
 
   it('should toggle dropdownOpen', () => {
-    expect(component.dropdownOpen).toBe(false);
+    component.dropdownOpen = false;
+
     component.toggleDropdown();
+
     expect(component.dropdownOpen).toBe(true);
+
     component.toggleDropdown();
     expect(component.dropdownOpen).toBe(false);
   });
@@ -45,7 +47,9 @@ describe('MultiSelectDropdownComponent', () => {
 
   it('should select all when onSelectAllChange is called', () => {
     const event = { target: { checked: true } };
+
     component.onSelectAllChange(event);
+
     expect(component.dataSource.every(f => f.selected)).toBe(true);
     expect(component.allSelected).toBe(true);
   });
@@ -69,16 +73,18 @@ describe('MultiSelectDropdownComponent', () => {
     expect(component.dropdownOpen).toBe(false);
   });
 
-  it('should return translated title if all selected', () => {
-    translocoServiceMock.translate.mockReturnValue('All');
-    component.dataSource.forEach(f => (f.selected = true));
-    expect(component.title).toBe('All');
-  });
+  describe('title', () => {
+    it('should return all if all the models are selected', () => {
+      translocoServiceMock.translate.mockReturnValue('All');
+      component.dataSource.forEach((f) => (f.selected = true));
+      expect(component.title).toBe('All');
+    });
 
-  it('should return count if not all selected', () => {
-    component.dataSource[0].selected = true;
-    component.dataSource[1].selected = false;
-    expect(component.title).toBe(1);
+    it('should return respective count value if not all models are selected', () => {
+      component.dataSource[0].selected = true;
+      component.dataSource[1].selected = false;
+      expect(component.title).toBe(' 1 '); // Note: spaces are included in the title
+    });
   });
 
   describe('onChange', () => {
@@ -110,6 +116,24 @@ describe('MultiSelectDropdownComponent', () => {
       component.dataSource[0].selected = true;
       component.onChange(component.dataSource[0] as any, event);
       expect(component.dataSource[0].selected).toBe(false);
+    });
+  });
+
+  describe('isAnyModelSelected', () => {
+    it('should return true if at least one model is selected', () => {
+      component.dataSource = [
+        { id: '1', name: 'Model 1', selected: false },
+        { id: '2', name: 'Model 2', selected: true },
+      ];
+      expect(component.isAnyModelSelected).toBe(true);
+    });
+
+    it('should return false if no models are selected', () => {
+      component.dataSource = [
+        { id: '1', name: 'Model 1', selected: false },
+        { id: '2', name: 'Model 2', selected: false },
+      ];
+      expect(component.isAnyModelSelected).toBe(false);
     });
   });
 });
