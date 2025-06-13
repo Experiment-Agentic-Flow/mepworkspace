@@ -133,7 +133,7 @@ describe('ProductPopupComponent', () => {
     it('should create the component', () => {
       expect(component).toBeTruthy();
     });
-
+    
     it('should check user authentication on initialization', () => {
       component.ngOnInit();
       expect(authFacade.validAuthentication$).toBeDefined();
@@ -182,7 +182,14 @@ describe('ProductPopupComponent', () => {
   describe('File Download', () => {
     it('should add files to download list when user is authenticated', () => {
       component.hasExtendedAccess = true;
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.productFilesList = [{ 
+        fileType: 'itm', 
+        fileName: 'file1', 
+        id: '1itm', 
+        productId: 1, 
+        image: '',
+        applicationVersion: 0,
+      }];
       component.addFilesToDownloadList('1itm');
       expect(component.selectedFileId).toBe('1itm');
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
@@ -200,7 +207,14 @@ describe('ProductPopupComponent', () => {
 
     it('should add files to download list when no selected', () => {
       component.hasExtendedAccess = true;
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.productFilesList = [{ 
+        fileType: 'itm', 
+        fileName: 'file1', 
+        id: '1itm', 
+        productId: 1, 
+        image: '',
+        applicationVersion: 0,
+      }];
       component.addFilesToDownloadList();
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
         [component.productFilesList[0]],
@@ -222,7 +236,15 @@ describe('ProductPopupComponent', () => {
     });
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.isBasicTreeStucture = false;
+      component.productFilesList = [{ 
+        fileType: 'itm', 
+        fileName: 'file1', 
+        id: '1itm', 
+        productId: 1, 
+        image: '' ,
+        applicationVersion: 0,
+      }];
       const mockElement = {
         verify: jest.fn(),
         reset: jest.fn(),
@@ -241,7 +263,8 @@ describe('ProductPopupComponent', () => {
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup,
-        component.altchaWidget
+        component.altchaWidget,
+        false
       );
     });
 
@@ -249,7 +272,7 @@ describe('ProductPopupComponent', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
       component.hasExtendedAccess = false;
-      component.initiateFileDownload();
+      component.initiateFileDownload({ selectedFileId: '1itm', selectedFileType: 'itm' });
       acceptedGuestTerms$.next(false);
       expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
@@ -262,10 +285,19 @@ describe('ProductPopupComponent', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
-      component.initiateFileDownload();
+      component.initiateFileDownload({ selectedFileId: '1itm', selectedFileType: 'itm' });
       acceptedGuestTerms$.next(false);
 
       expect(spy).toHaveBeenCalled();
+    });
+
+    it('should set selectedFileType to undefined if event is falsy', () => {
+      const acceptedGuestTerms$ = new Subject<boolean>();
+      guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+
+      component.initiateFileDownload(undefined);
+
+      expect(component.selectedFileType).toBeUndefined();
     });
   });
 
@@ -346,7 +378,7 @@ describe('ProductPopupComponent', () => {
   it('should call switchPopup with true and RouteFolder when showRouteFolderPopup is called', () => {
     component['showRouteFolderPopup']();
 
-    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup, undefined);
   });
 
   it('should call showRouteFolderPopup when hidePopup is false', () => {
@@ -410,7 +442,7 @@ describe('ProductPopupComponent', () => {
       },
     });
 
-    component.initiateFileDownload();
+    component.initiateFileDownload({ selectedFileId: '1itm', selectedFileType: 'itm' });
     component.onAltchaComplete(mockEvent);
 
     expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
