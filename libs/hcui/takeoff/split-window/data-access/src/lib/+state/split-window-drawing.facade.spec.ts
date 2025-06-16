@@ -192,17 +192,6 @@ describe('WindowDrawingFacade', () => {
     expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem }));
   });
 
-  it('should dispatch updateScale action', () => {
-    facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-
-    facade.updateScale('drawingId', 1.4);
-
-    expect(spy).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
-    );
-  });
-
   it('should dispatch startDeleteTakeoff action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');

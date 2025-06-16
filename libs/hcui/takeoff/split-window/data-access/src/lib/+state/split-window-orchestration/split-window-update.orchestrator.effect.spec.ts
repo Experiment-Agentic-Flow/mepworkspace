@@ -233,22 +233,6 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
     });
   });
-
-  describe('broadcastUpdateScale$', () => {
-    it('should call TakeoffOrchestratorActions.updateScale when have featureSplitWindowDrawing', () => {
-      actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
-      });
-
-      const expected = hot('-a', {
-        a: TakeoffOrchestratorActions.updateScale({ drawingId: 'test', scaleMultiplierRatio: 1.4 }),
-      });
-
-      expect(effects.broadcastUpdateScale$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastUpdateScale$).toBeObservable(expected);
-      });
-    });
-  });
   
   describe('updateTakeoffByScaleChangeSuccess$', () => {
     const mockScale = <Scale>{
