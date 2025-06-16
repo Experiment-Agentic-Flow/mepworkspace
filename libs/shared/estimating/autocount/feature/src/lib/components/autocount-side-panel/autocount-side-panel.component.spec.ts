@@ -15,11 +15,12 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { featureScopeName } from '../../transloco.scope';
+import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
 
 describe('AutocountSidePanelComponent', () => {
@@ -168,7 +169,8 @@ describe('AutocountSidePanelComponent', () => {
         }),
       ],
       declarations: [
-        AutoCountSidePanelComponent,
+        MockComponent(AutoCountEditableNameComponent),
+        MockComponent(AutoCountSidePanelComponent),
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
@@ -279,6 +281,19 @@ describe('AutocountSidePanelComponent', () => {
 
     it('should not initialize lists when active drawing searches is Empty', async () => {
       autocountFacade.activeDrawingSearches = signal([]);
+      createComponent();
+
+      const generatePatternDataUrlSpy = jest.spyOn(autocountImageService, 'generatePatternDataUrl');
+
+      await fixture.whenStable();
+
+      expect(generatePatternDataUrlSpy).not.toHaveBeenCalled();
+      expect(component.automatedSearchResults()).toEqual([]);
+      expect(component.customSearchResults()).toEqual([]);
+    });
+
+    it('should not initialize lists when active drawing searches is undefined', async () => {
+      autocountFacade.activeDrawingSearches = signal(undefined);
       createComponent();
 
       const generatePatternDataUrlSpy = jest.spyOn(autocountImageService, 'generatePatternDataUrl');
@@ -637,6 +652,19 @@ describe('AutocountSidePanelComponent', () => {
       createComponent();
       component.onSuggestSymbolClicked();
       expect(autocountFacade.drawAISymbolRequest).toHaveBeenCalled();
+    });
+  });
+
+  describe('onToggleEditingSearchName', () => {
+    [
+      { isEditing: true, searchId: 'currently-editing-search-id', edited: 'editing' },
+      { isEditing: false, searchId: undefined, edited: 'not editing' },
+    ].forEach(({ isEditing, searchId, edited }) => {
+      it(`should set the currently editing search id with ${searchId} when the user is ${edited} the search name`, () => {
+        createComponent();
+        component.onToggleEditingSearchName(isEditing, searchId);
+        expect(component.currentlyEditingSearchId()).toBe(searchId);
+      });
     });
   });
 });
