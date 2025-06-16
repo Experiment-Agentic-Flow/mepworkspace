@@ -59,7 +59,7 @@ describe('DownloadFilesService', () => {
   describe('initDownloadFiles', () => {
     const mockFiles: ProductDetailsFile[] = [
       { productId: 1, fileType: 'itm', image: '', fileName: 'test', applicationVersion: null },
-      { productId: 2, fileType: 'rfa', image: '', fileName: 'test', applicationVersion: null },
+      { productId: 2, fileType: 'rfa', image: '', fileName: 'test', applicationVersion: 2025 },
     ];
 
     const mockElement = {
@@ -101,8 +101,8 @@ describe('DownloadFilesService', () => {
       expect(mockDownloadFilesFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith(
         [
-          { productId: 1, fileTypes: ['itm'] },
-          { productId: 2, fileTypes: ['rfa'] },
+          { productId: 1, items: [ { fileType: 'itm', applicationVersion: null }] },
+          { productId: 2, items: [ { fileType: 'rfa', applicationVersion: 2025 }] },
         ],
         challengeValue
       );
@@ -336,7 +336,8 @@ describe('DownloadFilesService', () => {
       const mockFiles: ProductDetailsFile[] = [
         { productId: 1, fileType: 'itm', image: '', fileName: 'file1', applicationVersion: null },
         { productId: 1, fileType: 'itm', image: '', fileName: 'file2', applicationVersion: null },
-        { productId: 2, fileType: 'rfa', image: '', fileName: 'file3', applicationVersion: null },
+        { productId: 2, fileType: 'rfa', image: '', fileName: 'file3', applicationVersion: 2025 },
+        { productId: 2, fileType: 'rfa', image: '', fileName: 'file3', applicationVersion: 2024 },
       ];
 
       const result = service['prepareFilesToDownload'](mockFiles);
@@ -344,10 +345,10 @@ describe('DownloadFilesService', () => {
       expect(result.length).toBe(2);
 
       expect(result[0].productId).toBe(1);
-      expect(result[0].fileTypes).toEqual(['itm', 'itm']);
+      expect(result[0].items).toEqual([{fileType: 'itm', applicationVersion: null}, {fileType: 'itm', applicationVersion: null}]);
 
       expect(result[1].productId).toBe(2);
-      expect(result[1].fileTypes).toEqual(['rfa']);
+      expect(result[1].items).toEqual([{fileType: 'rfa', applicationVersion: 2025}, {fileType: 'rfa', applicationVersion: 2024}]);
     });
   });
 

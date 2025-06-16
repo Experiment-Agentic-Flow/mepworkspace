@@ -1,0 +1,42 @@
+<div class="download-dropdown">
+  <!-- RFA Option (with toggle) -->
+  <ng-container *ngIf="onlyRFAOptionAvailable || isAllOptionAvailable">
+    <div class="toggle-switch-option">
+      <mep-toggle-button [buttons]="applicationVersionButtons" (selectedChange)="onApplicationVersionChanged($event)" />
+    </div>
+    <div class="dropdown-option fill" (click)="onActionClick(multiDownloadOptions.RFA, getSelectedYear())">
+      <img
+        [src]="isDownload ? '/assets/images/icons/download-white-16.svg' : '/assets/images/icons/list-white-16.svg'"
+        alt="Action icon"
+      />
+      <div>RFA</div>
+    </div>
+  </ng-container>
+
+  <!-- Divider for All Option -->
+  <hr *ngIf="isAllOptionAvailable" />
+
+  <!-- ITM Option -->
+  <div
+    *ngIf="onlyITMOptionAvailable || isAllOptionAvailable"
+    class="dropdown-option fill"
+    (click)="onActionClick(multiDownloadOptions.ITM)"
+  >
+    <img
+      [src]="isDownload ? '/assets/images/icons/download-white-16.svg' : '/assets/images/icons/list-white-16.svg'"
+      alt="Action icon"
+    />
+    <div>ITM</div>
+  </div>
+
+  <!-- All Option -->
+  <ng-container *ngIf="isAllOptionAvailable">
+    <hr />
+    <div
+      class="dropdown-option transparent download-all-dropdown-option"
+      (click)="onActionClick(multiDownloadOptions.ALL, getSelectedYear())"
+    >
+      <div>{{ allActionText ?? 'All' }}</div>
+    </div>
+  </ng-container>
+</div>

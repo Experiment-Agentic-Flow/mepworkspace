@@ -49,18 +49,88 @@
       background: $yellow-prog-yellow;
       color: $col_neutral_gray_10;
     }
+  }
 
-    &.outlined {
-      background: white;
-      border: 1px solid $col_neutral_gray_10;
-      border-radius: 4px;
-      color: $col_neutral_gray_10;
+  .add-downloads-dropdown-box {
+    width: 190px;
+    height: 40px;
+    border-radius: 4px;
+    border: 1px solid $buildable-content-primary;
+    padding: 0px 8px;
+
+    &.active,
+    &:hover {
+      background-color: $neutral-prog-grey11;
+      border: 1px solid $buildable-content-primary;
     }
   }
 
-  ::ng-deep {
-    .dx-button-has-text .dx-button-content {
-      padding: 8px;
+  .download-dropdown-box {
+    width: 150px;
+    height: 40px;
+    background-color: $buildable-content-primary;
+    border-radius: 4px;
+    border: none;
+    padding: 0px 8px;
+
+    &.active {
+      background-color: $primary-prog-grey7;
+      background-color: $buildable-content-primary;
+    }
+  }
+}
+
+::ng-deep {
+  .dx-button-has-text .dx-button-content {
+    padding: 8px;
+  }
+
+  .dx-dropdowneditor-overlay .dx-state-focused.dx-overlay-content {
+    border: 1px solid $primary-prog-grey6;
+  }
+}
+
+:host ::ng-deep {
+  .dx-dropdowneditor-field-template-wrapper,
+  .dx-texteditor-input-container {
+    align-items: center !important;
+  }
+
+  .download-dropdown-box .dx-texteditor-input-container input,
+  .add-downloads-dropdown-box .dx-texteditor-input-container input {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 22px;
+    letter-spacing: 0.15px;
+    padding: 0;
+    min-height: 16px;
+    height: 23px;
+  }
+
+  .download-dropdown-box {
+    .dx-texteditor-input-container input {
+      color: $primaty-prog-white;
+    }
+    .dx-dropdowneditor-button {
+      width: 16px;
+      min-width: 16px;
+
+      .dx-button-content {
+        img {
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+  }
+
+  .add-downloads-dropdown-box {
+    .dx-dropdowneditor-button {
+      width: 16px;
+      min-width: 16px;
+    }
+    .dx-texteditor-input-container input {
+      color: $buildable-content-primary;
     }
   }
 }

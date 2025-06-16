@@ -18,13 +18,8 @@
               fieldTemplate="field"
               labelMode="floating"
               class="connect-app-drop-box"
-              [ngClass]="{
-                active:
-                  (item.id === ConnectAppTypesEnum.Fabrication && isFabricationExpanded) ||
-                  (item.id === ConnectAppTypesEnum.Revit && isRevitExpanded),
-              }"
-              (onOpened)="onOpened(item.id)"
-              (onClosed)="onClosed(item.id)"
+              [ngClass]="{ active: appConnectors[item.id].isExpanded }"
+              [(opened)]="appConnectors[item.id].isExpanded"
             >
               <div *dxTemplate="let data of 'field'">
                 <div class="drop-down-custom-field">
@@ -49,8 +44,7 @@
               <div *dxTemplate="let data of 'dropDownButton'">
                 <img
                   [src]="
-                    (item.id === ConnectAppTypesEnum.Fabrication && isFabricationExpanded) ||
-                    (item.id === ConnectAppTypesEnum.Revit && isRevitExpanded)
+                    appConnectors[item.id].isExpanded
                       ? '/assets/images/icons/expand-less-white.svg'
                       : '/assets/images/icons/expand-more-white.svg'
                   "
