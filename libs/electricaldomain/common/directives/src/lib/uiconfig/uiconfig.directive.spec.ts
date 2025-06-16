@@ -19,6 +19,7 @@ export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<Prov
 }));
 
 @Component({
+  standalone: true, //Remove after Angular 20 update.
   selector: 'testcomphide',
   imports: [UiconfigDirective],
   template: `<div *uiconfig="value">content</div>`,
