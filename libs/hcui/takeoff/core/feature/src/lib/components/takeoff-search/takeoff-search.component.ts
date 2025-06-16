@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-takeoff-search',
@@ -17,6 +18,7 @@ export class TakeoffSearchComponent implements OnInit {
 
   constructor(
     private translocoService: TranslocoService,
+    private authenticateApi: AuthenticateApi
   ) {}
 
   ngOnInit(): void {
@@ -24,7 +26,7 @@ export class TakeoffSearchComponent implements OnInit {
     
     if(this.providerIdentifier) {
       this.contentSearchOptions.search.rememberLastUsedProvider = true;
-      this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = 'last-used-provider-takeoff-' + this.providerIdentifier;
+      this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-takeoff-${this.providerIdentifier}-${this.authenticateApi.userId()}`;
     }
 
     this.contentSearchOptions.actions.addSearchItem.text =
