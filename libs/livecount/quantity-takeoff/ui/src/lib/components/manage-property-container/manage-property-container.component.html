@@ -23,7 +23,7 @@
           <h4 id="inactiveSectionHeader">{{ t('inactiveSectionHeader') }}</h4>
           <mep-manage-property-row
             [id]="'inactiveColumnSection'"
-            [dataSource]="inactiveColumnsList"
+            [dataSource]="filteredInactiveColumnsList"
             [modelList]="modelIdNameList"
             [isActiveList]="false"
             (itemStateChanged)="activateColumn($event)"

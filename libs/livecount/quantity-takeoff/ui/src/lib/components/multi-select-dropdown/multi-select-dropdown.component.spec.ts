@@ -39,24 +39,24 @@ describe('MultiSelectDropdownComponent', () => {
     expect(component.dropdownOpen).toBe(false);
   });
 
-  it('should close dropdown onDropdownClose', () => {
+  it('should close dropdown onToggleDropdown', () => {
     component.dropdownOpen = true;
-    component.onDropdownClose();
+    component.onToggleDropdown();
     expect(component.dropdownOpen).toBe(false);
   });
 
-  it('should select all when onSelectAllChange is called', () => {
+  it('should select all when onSelectAllToggled is called', () => {
     const event = { target: { checked: true } };
 
-    component.onSelectAllChange(event);
+    component.onSelectAllToggled(event);
 
     expect(component.dataSource.every(f => f.selected)).toBe(true);
     expect(component.allSelected).toBe(true);
   });
 
-  it('should deselect all when onSelectAllChange is called with false', () => {
+  it('should deselect all when onSelectAllToggled is called with false', () => {
     const event = { target: { checked: false } };
-    component.onSelectAllChange(event);
+    component.onSelectAllToggled(event);
     expect(component.dataSource.every(f => !f.selected)).toBe(true);
     expect(component.allSelected).toBe(false);
   });
@@ -73,17 +73,17 @@ describe('MultiSelectDropdownComponent', () => {
     expect(component.dropdownOpen).toBe(false);
   });
 
-  describe('title', () => {
+  describe('selectedModelsCount', () => {
     it('should return all if all the models are selected', () => {
       translocoServiceMock.translate.mockReturnValue('All');
       component.dataSource.forEach((f) => (f.selected = true));
-      expect(component.title).toBe('All');
+      expect(component.selectedModelsCount).toBe('All');
     });
 
     it('should return respective count value if not all models are selected', () => {
       component.dataSource[0].selected = true;
       component.dataSource[1].selected = false;
-      expect(component.title).toBe(' 1 '); // Note: spaces are included in the title
+      expect(component.selectedModelsCount).toBe(' 1 '); // Note: spaces are included in the title
     });
   });
 

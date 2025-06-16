@@ -101,6 +101,14 @@ describe('ManagePropertyContainerComponent', () => {
     ]);
   });
 
+  it('should remove the column from filteredInactiveColumnsList when activating a column', () => {
+    component.inactiveColumnsList = [{ id: 'count', name: 'count' }];
+    component.filteredInactiveColumnsList = [{ id: 'count', name: 'count' }];
+
+    component.activateColumn('count');
+    expect(component.filteredInactiveColumnsList).toEqual([]);
+  });
+
   it('should add column to active list and fixed list when activating a fixed column', () => {
     component.inactiveColumnsList = [{ id: 'itemDescription', name: 'Item Description' }];
     component.activeColumnsList = [
@@ -205,8 +213,8 @@ describe('ManagePropertyContainerComponent', () => {
   });
 
   describe('filterInactiveColumnsBySelectedModels', () => {
-    it('should filter the inactive list from originalinactive list based on selected models', () => {
-      component.originalInactiveColumnsList = [
+    it('should filter the inactive list from inactiveColumnsList based on selected models', () => {
+      component.inactiveColumnsList = [
         { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
         { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
         { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
@@ -216,14 +224,14 @@ describe('ManagePropertyContainerComponent', () => {
         { id: '456', name: 'Model B' },
       ];
       component.filterInactiveColumnsBySelectedModels(models);
-      expect(component.inactiveColumnsList).toEqual([
+      expect(component.filteredInactiveColumnsList).toEqual([
         { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
         { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
       ]);
     });
 
     it('should set inactiveColumnsList to all if all models match', () => {
-      component.originalInactiveColumnsList = [
+      component.inactiveColumnsList = [
         { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
         { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
         { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
@@ -234,7 +242,7 @@ describe('ManagePropertyContainerComponent', () => {
         { id: '789', name: 'Model C' },
       ];
       component.filterInactiveColumnsBySelectedModels(models);
-      expect(component.inactiveColumnsList).toEqual([
+      expect(component.filteredInactiveColumnsList).toEqual([
         { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
         { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
         { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
@@ -242,12 +250,12 @@ describe('ManagePropertyContainerComponent', () => {
     });
 
     it('should not filter inactiveColumnsList if no models are provided', () => {
-      component.inactiveColumnsList = [
+      component.filteredInactiveColumnsList = [
         { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
         { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
       ];
       component.filterInactiveColumnsBySelectedModels([]);
-      expect(component.inactiveColumnsList).toEqual([]);
+      expect(component.filteredInactiveColumnsList).toEqual([]);
     });
   });
 });
