@@ -59,7 +59,7 @@ namespace liveCount_e2e.Steps.Models
       _spinners = spinner;
     }
 
-    [Given(@"Created a job within an existing project using (.*)")]
+    [Given(@"the estimator created a job within an existing project using (.*)")]
     [Given(@"Created a job within an existing project")]
     public void GivenCreatedAJobWithinAnExistingProject(string unitOfMeasure)
     {
@@ -79,9 +79,12 @@ namespace liveCount_e2e.Steps.Models
       Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
     }
 
-    [When(@"selects a model file, chooses the Item Types, Properties, Map Quantities, TOI Builder and clicks the Continue button in the Add Model dialog")]
+    [When(@"the estimator adds 3D model file from document manager to current job")]
     public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
+      _modelsSetupHelper.ClickModelsLink();
+      _modelsPage.ClickAddModelButton();
+      _waitHelper.PowerNap("xlarge");
       _modelsSetupHelper.AddAModelToJob();
     }
 

@@ -1,6 +1,6 @@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Component, Inject, Input, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,
@@ -30,8 +30,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -67,7 +65,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   private listNameItem: MEPToolbarItem;
   assembliesLoaded$: Observable<boolean>;
   translationScope: ProviderScope;
-  isReorderingEnabled: Signal<boolean>;
   private mepGridApi: MepGridApi;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -76,7 +73,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   constructor(
     private gridConfig: AssembliesGridConfig,
-    private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
@@ -84,7 +80,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
-    this.isReorderingEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder);
   }
 
   ngOnInit(): void {
@@ -128,12 +123,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         });
 
         this.assembliesFacade.assemblies$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblies) => {
-          if (this.isReorderingEnabled()) {
-            this.sortedAssemblies = assemblies;
-          } else {
-            // Sort by modified descending
-            this.sortedAssemblies = [...assemblies].sort((a, b) => (a.modified < b.modified ? 1 : -1));
-          }
+          this.sortedAssemblies = assemblies;
           this.hasAssemblies = assemblies.length > 0;
           this.gridOptions.dataSource = this.sortedAssemblies;
         });
@@ -164,9 +154,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.reloadGrid();
         });
 
-        if (this.isReorderingEnabled()) {
-          this.assembliesFacade.showOrderedContent();
-        }
+        this.assembliesFacade.showOrderedContent();
       });
   }
 
@@ -304,7 +292,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       onDragStart: this.onDragStart,
       container: '#assembliesGrid',
     };
-    this.gridOptions.toolbarOptions.reorderItems.isVisible = this.isReorderingEnabled;
+    this.gridOptions.toolbarOptions.reorderItems.isVisible = signal(true);
   }
 
   setToolbarItems() {

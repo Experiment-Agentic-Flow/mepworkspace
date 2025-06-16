@@ -162,11 +162,11 @@ describe(ViewManagerComponent.name, () => {
   it('Should show/hide edited for view', () => {
     expect(component.edited).toBeFalsy();
     const helper = new TestHelper(fixture.debugElement);
-    helper.cantHaveIds(['edited']);
+    expect(helper.cantHaveIds(['edited'])).toEqual([]);
 
     component.edited = true;
     fixture.detectChanges();
-    helper.mustHaveIds(['edited']);
+    expect(helper.mustHaveIds(['edited'])).toEqual([]);
   });
 
   it('Should show sub-items properly for TWINE view', () => {
@@ -258,8 +258,8 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleItems.length).toBe(3);
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['search-result']);
-    helper.cantHaveIds(['takeoff-list', 'TrimbleSupplied-view', 'User-view']);
+    expect(helper.mustHaveIds(['search-result'])).toEqual([]);
+    expect(helper.cantHaveIds(['takeoff-list', 'TrimbleSupplied-view', 'User-view'])).toEqual([]);
 
     component.onSearching('ab');
     fixture.detectChanges();

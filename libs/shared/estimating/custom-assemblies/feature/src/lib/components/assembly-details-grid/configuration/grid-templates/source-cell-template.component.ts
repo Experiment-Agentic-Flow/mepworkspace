@@ -1,16 +1,20 @@
-import { Component, Input } from '@angular/core';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { BaseCellTemplateComponent, MEPExtensionMethods, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CommonModule } from '@angular/common';
+import { Component, Input } from '@angular/core';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import {
+  BaseCellTemplateComponent,
+  MEPExtensionMethods,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxTemplateModule } from 'devextreme-angular';
-import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
-import { ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
   template: `
@@ -41,14 +45,14 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
-    private estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi
   ) {
     super();
 
     if (this.featureFlagsApi.isUkLicense()) {
       this.contentViewType = ContentViewType.UK;
     } else {
-      if (this.estimatesApi.selectedEstimateIndustry() === DiscriminatorIndustry.Electrical) {
+      if (this.estimatesApi.selectedEstimateIndustry() === Industry.Electrical) {
         this.contentViewType = ContentViewType.NAElectrical;
       } else {
         this.contentViewType = ContentViewType.NAMechanical;
@@ -67,8 +71,7 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
 
     if (item.source === ItemSourceType.ContentListManager) {
       return 'CustomLibrary';
-    }  
-    else {
+    } else {
       return item.source;
     }
   }

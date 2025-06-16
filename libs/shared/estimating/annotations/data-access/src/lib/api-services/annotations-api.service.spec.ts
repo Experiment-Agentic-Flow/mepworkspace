@@ -1,13 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionType, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -134,30 +134,6 @@ describe('AnnotationsApiService', () => {
       api.updateFilterTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
 
       expect(updateFilterTakeoffIdsSpy).toHaveBeenCalledWith(['takeoff-id-1', 'takeoff-id-2']);
-    });
-  });
-
-  describe('updateAnnotationBaseFilters', () => {
-    it('should update the annotation base filters', () => {
-      const api = TestBed.inject(AnnotationsApiService);
-      const updateAnnotationBaseFiltersSpy = jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
-      const baseFilters = {
-        users: {
-          userId1: { checked: true, isVisible: true },
-          userId2: { checked: false, isVisible: true },
-        } as Record<string, { checked: boolean; isVisible: boolean }>,
-        layers: {
-          layerId1: { checked: true, isVisible: true },
-          layerId2: { checked: false, isVisible: true },
-        } as Record<string, { checked: boolean; isVisible: boolean }>,
-        isNonTakeoffChecked: true,
-        isLinkedChecked: false,
-        isUnlinkedChecked: false,
-      } as AnnotationFilterState;
-
-      api.updateAnnotationBaseFilters(baseFilters);
-
-      expect(updateAnnotationBaseFiltersSpy).toHaveBeenCalledWith(baseFilters);
     });
   });
 

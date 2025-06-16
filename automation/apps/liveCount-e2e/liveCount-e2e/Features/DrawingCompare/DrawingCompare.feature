@@ -31,10 +31,6 @@ Scenario: Perform a drawing compare when both drawings contain annotations
   And the estimator validates the saved overlay is created
 
 @DrawingCompare @SavedOverlay
-# Save OVerlay > Verify no dupes allowed > Verify on Side Panel
-# Save new overlay > > Verify button disalbed > VEnter new name > verify notification text > Verify Side Panel >
-# OPen Overlay Settings > Set Transparency > Leave / Return > Verify Transparency
-# Export Overlay > Verify File downloaded > Delete Overlay > Verify Overlay Deleted by toaster
 Scenario: Create and overwite a saved overlay, then export and delete saved overlay
   Given the estimator for LcSelenium has logged in
   When the estimator creates then overwrites an existing saved overlay

@@ -89,6 +89,7 @@ export class ModelsFacade {
   updateTemplate(template: Template) {
     this.store.dispatch(ModelsActions.updateTemplate({ template }));
   }
+
   deleteTemplate(template: Template) {
     this.store.dispatch(ModelsActions.deleteTemplate({ template }));
   }

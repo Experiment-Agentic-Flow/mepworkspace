@@ -113,7 +113,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     const routeFinished$ = this.router.events.pipe(
       filter(
         (event) =>
-          event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError
+          event instanceof NavigationEnd || event instanceof NavigationError
       ),
       mapTo(false)
     );

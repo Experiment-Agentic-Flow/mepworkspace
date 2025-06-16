@@ -1,4 +1,4 @@
-import { IndustryType } from './industry-type';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LinePatternType } from './linePattern-type';
 
 export interface Style {
@@ -18,6 +18,6 @@ export interface Style {
   fillColor: string;
   opacity?: number;
   symbolPointId?: string;
-  industries?: IndustryType[];
+  industries?: Industry[];
   sourceId?: string;
 }

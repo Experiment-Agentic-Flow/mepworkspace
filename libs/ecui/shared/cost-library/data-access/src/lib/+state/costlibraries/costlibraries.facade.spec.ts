@@ -5,7 +5,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
-import { of } from 'rxjs';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
 import { CostLibrariesFacade } from './costlibraries.facade';
@@ -203,24 +202,3 @@ describe(CostLibrariesFacade.name, () => {
     });
   });
 });
-
-export class CostLibrariesFacadeStub {
-  static provide() {
-    return { provide: CostLibrariesFacade, useFactory: () => new CostLibrariesFacadeStub() };
-  }
-
-  // TODO: Finish
-  get allCostlibraries$() {
-    return of([]);
-  }
-  get costlibrariesWithCostCenters$() {
-    return of([]);
-  }
-  get loadError$() {
-    return of([]);
-  }
-  updateCostLibrary() {}
-  deleteCostLibrary() {}
-  loadAll() {}
-  costLibrariesWithCostCenters() {}
-}

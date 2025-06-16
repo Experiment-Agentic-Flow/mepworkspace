@@ -2,12 +2,14 @@
   *dxTemplate="let cell of 'autoRenameResultCellTemplateComponent'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.name"
-  [title]="cell.value"
+  [title]="cell.data.extractedDrawingName"
 >
   <div class="drawing-rename-cell-wrapper" *transloco="let t; read: 'sharedAutoRenameFeature.drawingsRenameReview'">
     <div class="view-mode">
-      <div class="text-truncate" *ngIf="!!cell.value">{{ cell.value }}</div>
-      <div *ngIf="!cell.value" class="name-not-detected">
+      <div class="text-truncate" *ngIf="!!cell.data">
+        {{ cell.data.extractedNumberText | drawingFullName: cell.data.extractedDrawingName }}
+      </div>
+      <div *ngIf="!cell.data.extractedDrawingName" class="name-not-detected">
         <img src="/assets/estimation/images/auto-rename-name-not-detected.svg" />&nbsp;
         {{ t('grid.nameNotDetected') }}
       </div>

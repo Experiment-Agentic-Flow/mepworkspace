@@ -73,7 +73,7 @@ describe('ModelGridComponent', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupProperties: [],
+          groupingDefinition: [],
           itemTypes: [],
           modelProperties: [],
           customerId: 'CustomerId',
@@ -160,6 +160,74 @@ describe('ModelGridComponent', () => {
         }),
       })
     );
+  });
+
+  describe('ngOnInit', () => {
+    it('should set selectedEstimateId from estimatesApi', () => {
+      const testEstimateId = 'test-estimate-id';
+      estimatesApi.selectedEstimateId$ = of(testEstimateId);
+      
+      createComponent();
+      
+      expect(component.selectedEstimateId).toBe(testEstimateId);
+    });
+
+    it('should handle null models array correctly', () => {
+      modelsFacade.models$ = of(null);
+      
+      createComponent();
+      
+      expect(component.models).toEqual([]);
+      expect(component.gridOptions.dataSource).toEqual([]);
+    });
+
+    it('should create immutable copies of models', () => {
+      const testModels = [
+        { 
+          id: 'test1', 
+          name: 'Test Model 1',
+          // Other required properties
+          estimateId: '',
+          connectFileId: '',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          groupingDefinition: [],
+          itemTypes: [],
+          modelProperties: [],
+          customerId: '',
+          projectId: '',
+          versionId: ''
+        }
+      ];
+      modelsFacade.models$ = of(testModels);
+      
+      createComponent();
+      
+      expect(component.models).not.toBe(testModels); // Different reference
+      expect(component.models[0]).not.toBe(testModels[0]); // Different object reference
+      expect(component.models).toEqual(testModels); // Same content
+    });
+  });
+  
+  describe('toast notifications', () => {
+    it('should show success toast when model takeoff items added successfully', () => {
+      modelsFacade.model3DTakeoffItemsAdded$ = of(true);
+      
+      createComponent();
+      
+      expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.addModelSuccessMessage');
+      expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
+    });
+
+    it('should show error toast when model takeoff items failed to add', () => {
+      modelsFacade.model3DTakeoffItemsAdded$ = of(false);
+      
+      createComponent();
+      
+      expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.addModelFailureMessage');
+      expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
+    });
   });
 
   describe('constructor', () => {
@@ -300,7 +368,7 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        groupProperties: [],
+        groupingDefinition: [],
         itemTypes: [],
         modelProperties: [],
         versionId: '1',
@@ -332,7 +400,7 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        groupProperties: [],
+        groupingDefinition: [],
         itemTypes: [],
         modelProperties: [],
         versionId: '1',
@@ -468,7 +536,7 @@ describe('ModelGridComponent', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateId',
         connectFileId: 'connectFileId',
-        groupProperties: [],
+        groupingDefinition: [],
         itemTypes: [],
         modelProperties: [],
         versionId: '1',

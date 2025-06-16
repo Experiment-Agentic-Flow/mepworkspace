@@ -45,6 +45,11 @@ export const createLineItemsAnnotations = createAction(
   props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup; inLinkingMode?: boolean }>()
 );
 
+export const createAssemblyLineItemAnnotation = createAction(
+  '[TakeoffOrchestrator] Create Assembly Line Item Annotation',
+  props<{ lineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>()
+);
+
 export const unlinkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Unlink Line Item Annotation',
   props<{ unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string } }>()
@@ -161,6 +166,7 @@ export const updateTakeoffByScaleChangeSuccess = createAction(
   props<{
     updateInformation: {
       drawingId: string;
+      newScale: Scale;
     };
   }>()
 );

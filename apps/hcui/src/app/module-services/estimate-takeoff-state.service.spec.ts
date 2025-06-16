@@ -1,10 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  Catalog,
-  ContentProvider,
-  DiscriminatorIndustry,
-  Region,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -18,9 +14,12 @@ import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -28,11 +27,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
-import { signal } from '@angular/core';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 
 describe('EstimateTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -113,21 +109,21 @@ describe('EstimateTakeoffStateService', () => {
       get allWbsReferenceData$() {
         return EMPTY;
       },
-      getWbsReferenceData() { },
-      loadNodes() { },
-      getTreeIdColors() { },
+      getWbsReferenceData() {},
+      loadNodes() {},
+      getTreeIdColors() {},
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
       get isUnlinkedSuccessfully$() {
         return EMPTY;
       },
-      createLineItemsAnnotations() { },
-      unlinkLineItemAnnotation() { },
+      createLineItemsAnnotations() {},
+      unlinkLineItemAnnotation() {},
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
-      startDeleteTakeoff() { },
+      startDeleteTakeoff() {},
       get linkSuccessResult$() {
         return EMPTY;
       },
@@ -137,11 +133,11 @@ describe('EstimateTakeoffStateService', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      showLinkLineItemSnackbar() { },
+      showLinkLineItemSnackbar() {},
       get updateScaleInformation$() {
         return EMPTY;
       },
-      deleteLineItem() { },
+      deleteLineItem() {},
     };
 
     const projectsFacadeStub = <any>{
@@ -209,7 +205,10 @@ describe('EstimateTakeoffStateService', () => {
           useFactory: () => applicationSettingsStub,
         },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
-        { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => MockService(LibraryTakeoffSearchConfigFactory) },
+        {
+          provide: LibraryTakeoffSearchConfigFactory,
+          useFactory: () => MockService(LibraryTakeoffSearchConfigFactory),
+        },
       ],
     });
   });
@@ -258,9 +257,11 @@ describe('EstimateTakeoffStateService', () => {
       );
       const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
       jest.spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').mockReturnValue(
-        of([{
-          providerName: 'TradeService',
-        } as ContentSearchProviderConfig])
+        of([
+          {
+            providerName: 'TradeService',
+          } as ContentSearchProviderConfig,
+        ])
       );
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -291,9 +292,11 @@ describe('EstimateTakeoffStateService', () => {
 
       const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
       jest.spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').mockReturnValue(
-        of([{
-          providerName: 'TradeService',
-        } as ContentSearchProviderConfig])
+        of([
+          {
+            providerName: 'TradeService',
+          } as ContentSearchProviderConfig,
+        ])
       );
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -309,15 +312,17 @@ describe('EstimateTakeoffStateService', () => {
     jest.spyOn(estimatesFacade, 'selectedEstimate$', 'get').mockReturnValue(of(<any>{ region: 'NA' as Region }));
     const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
 
-    jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
-      .mockImplementation((region: Region, catalogs) => {
-        if (region === 'NA' as Region && catalogs.every((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)) {
-          return of({
-            providerName: 'Favorites',
-          } as ContentSearchProviderConfig);
-        }
-        return of(null);
-      });
+    jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig').mockImplementation((region: Region, catalogs) => {
+      if (
+        region === ('NA' as Region) &&
+        catalogs.every((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
+      ) {
+        return of({
+          providerName: 'Favorites',
+        } as ContentSearchProviderConfig);
+      }
+      return of(null);
+    });
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -334,9 +339,9 @@ describe('EstimateTakeoffStateService', () => {
         contentSearchConfig: <any>{ providerName: 'library' },
       },
     ];
-    jest.spyOn(contentProviderFactory, 'libraryContentProviders$', 'get').mockReturnValue(
-      of(expectedLibraryContentProvider)
-    );
+    jest
+      .spyOn(contentProviderFactory, 'libraryContentProviders$', 'get')
+      .mockReturnValue(of(expectedLibraryContentProvider));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -485,7 +490,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should return selectedEstimate$ from HcuiEstimatesFacade', () => {
     const estimate: Estimate = <any>{
       id: 'id',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
       name: 'name',
       region: 'CA',
     };
@@ -673,7 +678,6 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(updateScaleInformation);
   });
-
 
   it('should set currentAnnotationLinkedQty$ with the currentAnnotationLinkedQty$ from AnnotationsFacade', () => {
     const quantities = {

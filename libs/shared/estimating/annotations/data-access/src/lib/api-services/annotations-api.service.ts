@@ -80,10 +80,6 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.updateFilterTakeoffIds(takeoffIds);
   }
 
-  updateAnnotationBaseFilters(baseFilters: AnnotationFilterState) {
-    this.annotationsFacade.updateAnnotationBaseFilters(baseFilters);
-  }
-
   deleteAnnotationGroupById(groupId: string): void {
     this.annotationsFacade.deleteAnnotationGroupById(groupId);
   }

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -87,7 +87,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private popupControlService: PopupControlService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -186,6 +187,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       .subscribe((navigateFromProductDetails: boolean) => {
         if (!navigateFromProductDetails) {
           this.loadProducts();
+          this.cdr.detectChanges();
         }
       });
   }
@@ -195,6 +197,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((industry: IndustryType) => {
         this.selectedIndustry = industry;
+        // Ensure currentIndustry defaults to selectedIndustry when first entering the page and clicking "Show Results" without changing the selection.
+        if (this.currentIndustry === null) {
+          this.currentIndustry = industry;
+        }
       });
 
     this.projectsFacade.presetListsIndustries$.pipe(takeUntil(this.unsubscribe$)).subscribe((industries: string[]) => {

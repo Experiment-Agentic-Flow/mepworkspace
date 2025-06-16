@@ -4,8 +4,6 @@ export * from './lib/models/catalog';
 
 export * from './lib/models/thumbnail-model';
 
-export * from './lib/models/discriminator.model';
-
 export * from './lib/models/regionLocale.model';
 
 export * from './lib/models/content/content-provider';

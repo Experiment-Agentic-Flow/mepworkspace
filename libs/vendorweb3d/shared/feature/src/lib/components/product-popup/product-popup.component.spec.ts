@@ -182,7 +182,14 @@ describe('ProductPopupComponent', () => {
   describe('File Download', () => {
     it('should add files to download list when user is authenticated', () => {
       component.hasExtendedAccess = true;
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.productFilesList = [{
+        fileType: 'itm',
+        fileName: 'file1',
+        id: '1itm',
+        productId: 1,
+        image: '',
+        applicationVersion: null,
+      }];
       component.addFilesToDownloadList('1itm');
       expect(component.selectedFileId).toBe('1itm');
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
@@ -200,7 +207,14 @@ describe('ProductPopupComponent', () => {
 
     it('should add files to download list when no selected', () => {
       component.hasExtendedAccess = true;
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.productFilesList = [{
+        fileType: 'itm',
+        fileName: 'file1',
+        id: '1itm',
+        productId: 1,
+        image: '',
+        applicationVersion: null,
+      }];
       component.addFilesToDownloadList();
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
         [component.productFilesList[0]],
@@ -222,7 +236,15 @@ describe('ProductPopupComponent', () => {
     });
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.isBasicTreeStucture = false;
+      component.productFilesList = [{
+        fileType: 'itm',
+        fileName: 'file1',
+        id: '1itm',
+        productId: 1,
+        image: '' ,
+        applicationVersion: null,
+      }];
       const mockElement = {
         verify: jest.fn(),
         reset: jest.fn(),
@@ -241,7 +263,8 @@ describe('ProductPopupComponent', () => {
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup,
-        component.altchaWidget
+        component.altchaWidget,
+        false
       );
     });
 
@@ -249,7 +272,7 @@ describe('ProductPopupComponent', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
       component.hasExtendedAccess = false;
-      component.initiateFileDownload();
+      component.initiateFileDownload('1itm');
       acceptedGuestTerms$.next(false);
       expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
@@ -262,7 +285,7 @@ describe('ProductPopupComponent', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
-      component.initiateFileDownload();
+      component.initiateFileDownload('1itm');
       acceptedGuestTerms$.next(false);
 
       expect(spy).toHaveBeenCalled();
@@ -410,7 +433,7 @@ describe('ProductPopupComponent', () => {
       },
     });
 
-    component.initiateFileDownload();
+    component.initiateFileDownload('1itm');
     component.onAltchaComplete(mockEvent);
 
     expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();

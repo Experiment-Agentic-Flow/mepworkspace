@@ -5,7 +5,9 @@ import { DxTemplateModule } from 'devextreme-angular/core';
 
 @Component({
   selector: 'mep-drawing-full-name-cell-template',
-  template: `<div *dxTemplate="let cell of 'drawingFullNameCellTemplate'">{{ cell?.data ? (cell.data | drawingFullName) : '' }}</div>`,
+  template: `<div *dxTemplate="let cell of 'drawingFullNameCellTemplate'">
+    {{ ((cell.data.numberText ?? cell.data.originalNumberText) | drawingFullName:(cell.data.name ?? cell.data.originalDrawingName)) }}
+  </div>`,
   standalone: true,
   imports: [DxTemplateModule, DrawingFullNamePipe]
 })

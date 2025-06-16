@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { PopupConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
@@ -7,21 +7,12 @@ import { PopupConfig } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './base-popup.component.scss',
   standalone: false
 })
-export class BasePopupComponent implements OnDestroy {
+export class BasePopupComponent {
   @Input() visible: boolean = false;
   @Input() popupConfig: PopupConfig;
   @Output() closePopup = new EventEmitter<void>();
 
-  onPopupShown(): void {
-    document.body.style.overflow = 'hidden';
-  }
-
   onPopupHidden(): void {
-    document.body.style.overflow = '';
     this.closePopup.emit();
-  }
-
-  ngOnDestroy(): void {
-    document.body.style.overflow = '';
   }
 }

@@ -12,6 +12,9 @@ const getTrackingAssemblyItems = createSelector(getAssembliesState, (state) => s
 const getSelectedList = createSelector(getAssembliesState, (state) => state.selectedList);
 
 const getSelectedAssembly = createSelector(getAssembliesState, (state) => state.selectedAssembly);
+const getUpdatedAssemblyName = createSelector(getAssembliesState, (state) => state.updatedAssemblyName);
+const getUpdatedAssemblyCategory = createSelector(getAssembliesState, (state) => state.updatedAssemblyCategory);
+const getUpdatedAssemblyType = createSelector(getAssembliesState, (state) => state.updatedAssemblyType);
 const getError = createSelector(getAssembliesState, (state) => state.error);
 const getSaveListStatus = createSelector(getAssembliesState, (state) => state.saveListStatus);
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
@@ -44,4 +47,7 @@ export const assembliesQuery = {
   getSplitterConfigurationForAssemblies,
   getSplitterConfigurationForAssemblyBuilder,
   getIsOrderedContentShown,
+  getUpdatedAssemblyName,
+  getUpdatedAssemblyCategory,
+  getUpdatedAssemblyType,
 };

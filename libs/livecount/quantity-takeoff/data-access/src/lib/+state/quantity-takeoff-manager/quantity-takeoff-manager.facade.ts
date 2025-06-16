@@ -9,6 +9,7 @@ import {
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { map, Observable, shareReplay, Subject, takeUntil } from 'rxjs';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -25,6 +26,8 @@ export class QuantityTakeoffManagerFacade {
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
+  connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
+  connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   activeProperties$: Observable<any>;
   private destroy$ = new Subject<void>();
   constructor(
@@ -89,6 +92,10 @@ export class QuantityTakeoffManagerFacade {
 
   loadActiveProperties(estimateId: string) {
     this.store.dispatch(quantityTakeoffManagerAction.loadActiveProperties({ estimateId }));
+  }
+
+  downloadConnectModelsData(jobModelsList: Model3D[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.downloadConnectModels({jobModelsList}));
   }
 
   ngOnDestroy() {

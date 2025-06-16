@@ -27,6 +27,7 @@ import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { SignalREffects } from '@hcworkspace/livecount/signalr/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -71,6 +72,7 @@ import {
   StateService as SharedDrawingsDataAccessStateServiceInterface,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
@@ -107,7 +109,6 @@ import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HotkeyModule } from 'angular2-hotkeys';
 import LogRocket from 'logrocket';
-import { SignalREffects } from 'ngrx-signalr';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import * as env from '../environments/environment';
@@ -168,6 +169,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -301,6 +303,18 @@ import { TranslocoHttpLoader } from './transloco.loader';
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideIndustriesConfig(() => {
+      return {
+        industries: [
+          Industry.Electrical,
+          Industry.Mechanical,
+          Industry.ICT,
+          Industry.SheetMetal,
+          Industry.SpecialtyConstruction,
+          Industry.GeneralConstruction,
+        ],
+      };
+    }),
     provideMeasurementsConfig(() => {
       const featureFlagsApi = inject(FeatureFlagsApi);
       const inAppSummaryFlag = featureFlagsApi.getFlagStatus('LC_InAppMeasurementSummary');

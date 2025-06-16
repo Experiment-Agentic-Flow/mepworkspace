@@ -54,7 +54,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     return this.estimatesFacade.isOnCopyEstimateWithTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
   });
 
-
   isInvalidMcaaSnackbarVisible = computed(() => {
     const invalid = this.estimatesFacade.isInvalidMcaaToken();
     if (invalid) {
@@ -124,7 +123,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
         }
       });
 
-
     this.invalidMcaaSnackbarConfig = {
       id: 'copyEstimateWithTakeoffInvalidMcaa',
       icon: 'ticons ticons-solid_alert',
@@ -163,7 +161,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.loadAndSelectEstimate(estimate.id);
   }
 
   // check that everything is in order for proceeding with the create-estimate request
@@ -205,7 +203,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.loadAndSelectEstimate(estimate.id);
     this.estimatesFacade.setIsOnManageEstimate(true);
   }
 
@@ -222,7 +220,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onCopyEstimateWithTakeoff(estimate: EstimateInfo) {
-    this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.loadAndSelectEstimate(estimate.id);
     this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(true);
   }
 

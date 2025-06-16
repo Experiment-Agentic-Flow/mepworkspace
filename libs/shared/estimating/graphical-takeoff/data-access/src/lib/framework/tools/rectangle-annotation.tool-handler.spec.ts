@@ -54,8 +54,9 @@ describe('RectangleTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    jest.spyOn(objectFactory, 'buildRectangle').mockImplementation(
-      (options: any, top: number, left: number, width: number, height: number) => {
+    jest
+      .spyOn(objectFactory, 'buildRectangle')
+      .mockImplementation((options: any, top: number, left: number, width: number, height: number) => {
         spyResult.ObjectFactory.buildRectangle.top = top;
         spyResult.ObjectFactory.buildRectangle.left = left;
         spyResult.ObjectFactory.buildRectangle.width = width;
@@ -63,8 +64,7 @@ describe('RectangleTool', () => {
         spyResult.ObjectFactory.buildRectangle.isValidSize = jest.fn().mockName('obj.isValidSize');
 
         return spyResult.ObjectFactory.buildRectangle;
-      }
-    );
+      });
 
     spyResult = {
       ObjectFactory: {
@@ -195,9 +195,26 @@ describe('RectangleTool', () => {
 
   describe('cancelRun', () => {
     it('should reset the tool state', () => {
+      // TODO: remove rectangle from canvas
       tool.cancelRun({ isExternal: false });
 
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+    });
+
+    it('should remove rectangle from canvas (cancelled between mouse down and mouse up)', () => {
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+      const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
+      rectangle.canvas = canvas; // simulate rectangle being added to canvas
+
+      tool.cancelRun({ isExternal: false });
+
+      expect(canvas.remove).toHaveBeenCalledWith(rectangle);
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should not throw if rectangle does not exist (cancelled before mouse down)', () => {
+      expect(() => tool.cancelRun({ isExternal: false })).not.toThrow();
     });
   });
 });
