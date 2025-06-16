@@ -7,6 +7,7 @@
     "activeSectionDescription": "Herschik eigenschapskolommen en verberg kolommen.",
     "cancel": "Annuleren",
     "applyChanges": "Wijzigingen toepassen",
+    "apply": "Toepassen",
     "questionMarkTooltipMessage": "Eigenschappen worden weergegeven als kolommen in de tabel. Het is raadzaam om alleen eigenschappen te activeren die nodig zijn om de serverbelasting te verminderen en de prestaties te verbeteren.",
     "hideColumn": "Kolom verbergen",
     "summationTooltip": "Hoeveelheidswaarde",

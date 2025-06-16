@@ -14,13 +14,14 @@
 .dropdown-open {
   display: block;
   max-width: 265px;
-  min-height: 144px;
+  min-width: 256px;
   padding: 8px 8px 0px 6px;
   gap: 4px;
   box-sizing: border-box;
 }
 
 .dropdown-button {
+  background-color: white;
   height: 32px;
   margin-right: 12vw;
   color: grey;
@@ -38,7 +39,8 @@
   ::ng-deep {
     .dx-icon.dx-icon-chevrondown {
       color: grey;
-      font-size: medium;
+      font-size: small;
+      padding-top: 2px;
     }
 
     .dx-button-content {
@@ -73,7 +75,6 @@
   display: flex;
   justify-content: flex-end;
   gap: $spacing-02;
-  margin-top: $spacing-03;
   padding: 8px;
   border-top: 1px solid #e0e1e9;
 }

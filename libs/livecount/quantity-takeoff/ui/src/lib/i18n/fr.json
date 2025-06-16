@@ -7,6 +7,7 @@
       "activeSectionDescription": "Réorganisez les colonnes de propriété et masquez toute colonne de la vue.",
       "cancel": "Annuler",
       "applyChanges": "Appliquer les modifications",
+      "apply": "Appliquer",
       "questionMarkTooltipMessage": "Les propriétés sont affichées sous forme de colonnes dans votre métré. Il est recommandé de n'activer que les propriétés nécessaires pour réduire la charge du serveur et améliorer les performances.",
       "hideColumn": "Masquer la colonne",
       "summationTooltip": "Basé sur la quantité",

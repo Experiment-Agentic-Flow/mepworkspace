@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../../transloco.scope';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-multi-select-dropdown',
@@ -10,27 +9,26 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
   standalone: false,
 })
 export class MultiSelectDropdownComponent {
-  @Input() dataSource: { id: string; name: string; selected: boolean }[] = [];
-  @Output() modelsSelectionApplied = new EventEmitter<{ id: string; name: string; selected: boolean }[]>();
+  @Input() dataSource: ModelPropertiesFilterType[] = [];
+  @Output() modelsSelectionApplied = new EventEmitter<ModelPropertiesFilterType[]>();
   dropdownOpen: boolean = false;
   allSelected: boolean = true;
-  originalInactiveColumnsList: PropertyInfo[];
 
   constructor(private translocoService: TranslocoService) {}
 
-  get title(): string {
-    const selectedCount = this.dataSource?.filter((m) => m.selected).length;
-    if (selectedCount === this.dataSource?.length) {
-      return 'All';
+  get selectedModelsCount(): string {
+    const selectedModelsCount = this.dataSource?.filter((m) => m.selected).length;
+    if (selectedModelsCount === this.dataSource?.length) {
+      return this.translocoService.translate('quantityTakeoffUi.manageProperty.all');
     }
-    return ` ${selectedCount} `;
+    return ` ${selectedModelsCount} `;
   }
 
   get isAnyModelSelected(): boolean {
     return this.dataSource?.some((model) => model.selected);
   }
 
-  onDropdownClose() {
+  onToggleDropdown() {
     this.toggleDropdown();
   }
 
@@ -38,14 +36,14 @@ export class MultiSelectDropdownComponent {
     this.dropdownOpen = !this.dropdownOpen;
   }
 
-  onSelectAllChange(e) {
+  onSelectAllToggled(e) {
     this.allSelected = e.target.checked;
     this.dataSource.forEach((field) => {
       field.selected = this.allSelected;
     });
   }
 
-  onChange(quantityField: { id: number; name: string; selected: boolean }, event: any) {
+  onChange(quantityField: ModelPropertiesFilterType, event: any) {
     if (event.target.checked) {
       quantityField.selected = true;
     } else {
