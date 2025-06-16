@@ -81,21 +81,32 @@
 }
 
 .common-nav-list-item {
-    display: flex;
-    align-items: flex-start;
-    align-self: stretch;
-    align-content: center;
-
-    --mdc-list-list-item-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
-    --mdc-list-list-item-hover-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
-    --mdc-list-list-item-focus-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
-    --mdc-list-list-item-label-text-font: Open Sans !important;
-    --mdc-list-list-item-label-text-size: 14px !important;
-    --mdc-list-list-item-label-text-weight: 700 !important;
-    --mdc-list-list-item-supporting-text-weight: 700 !important;
-    --mdc-list-list-item-trailing-supporting-text-weight: 700 !important;
-    --mdc-list-list-item-label-text-line-height: 24px !important;
-    --mdc-list-list-item-letter-spacing: 0.15px !important;
+  display: flex;
+  align-items: flex-start;
+  align-self: stretch;
+  align-content: center;
+  --mdc-list-list-item-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+  --mdc-list-list-item-hover-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+  --mdc-list-list-item-focus-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+  --mdc-list-list-item-label-text-font: Open Sans !important;
+  --mdc-list-list-item-label-text-size: 14px !important;
+  --mdc-list-list-item-label-text-weight: 700 !important;
+  --mdc-list-list-item-supporting-text-weight: 700 !important;
+  --mdc-list-list-item-trailing-supporting-text-weight: 700 !important;
+  --mdc-list-list-item-label-text-line-height: 24px !important;
+  --mdc-list-list-item-letter-spacing: 0.15px !important;
+  /* #region Angular 20 related variable changes*/
+  --mat-list-list-item-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+  --mat-list-list-item-hover-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+  --mat-list-list-item-focus-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+  --mat-list-list-item-label-text-font: Open Sans !important;
+  --mat-list-list-item-label-text-size: 14px !important;
+  --mat-list-list-item-label-text-weight: 700 !important;
+  --mat-list-list-item-supporting-text-weight: 700 !important;
+  --mat-list-list-item-trailing-supporting-text-weight: 700 !important;
+  --mat-list-list-item-label-text-line-height: 24px !important;
+  --mat-list-list-item-letter-spacing: 0.15px !important;
+  /* #endregion */
 }
 
 .common-border {
@@ -108,6 +119,11 @@
     --mdc-list-list-item-label-text-color: #0063A3 !important;
     --mdc-list-list-item-hover-label-text-color: #0063A3 !important;
     --mdc-list-list-item-focus-label-text-color: #0063A3 !important;
+/* #region Angular 20 related variable changes*/
+    --mat-list-list-item-label-text-color: #0063A3 !important;
+    --mat-list-list-item-hover-label-text-color: #0063A3 !important;
+    --mat-list-list-item-focus-label-text-color: #0063A3 !important;
+/* #endregion */
 }
 
 .common-nav-list-item-header {
