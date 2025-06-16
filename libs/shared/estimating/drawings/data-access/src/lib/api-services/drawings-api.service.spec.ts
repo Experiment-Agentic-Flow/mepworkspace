@@ -12,7 +12,6 @@ import { DrawingsApiService } from './drawings-api.service';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Actions } from '@ngrx/effects';
-import * as DrawingActions from '../+state/drawings.actions';
 
 describe('DrawingsApiService', () => {
   let drawingsService: DrawingsService;
@@ -420,17 +419,19 @@ describe('DrawingsApiService', () => {
   describe('requestScaleChange', () => {
     it('should emit a scale change request', () => {
       const subject = TestBed.inject(DrawingsApiService);
-      const scale = (<any>{ scale: 1, drawingId: 'testDrawingId' }) as Scale;
-      const drawing = (<any>{ id: 'testDrawingId', estimateId: 'testEstimateId', scale }) as Drawing;
+      const newScale = (<any>{ scale: 1, drawingId: 'testDrawingId' }) as Scale;
+      const previousScale = (<any>{ scale: 1, drawingId: 'testDrawingId' }) as Scale;
+      const drawing = (<any>{ id: 'testDrawingId', estimateId: 'testEstimateId', scale: previousScale }) as Drawing;
       const scaleMultiplier = 1;
 
       const scaleChangeRequestedSpy = jest.spyOn((subject as any).scaleChangeRequestedSubject, 'next');
 
-      subject.requestScaleChange(scale, drawing, scaleMultiplier);
+      subject.requestScaleChange(newScale, drawing, scaleMultiplier);
 
       expect(scaleChangeRequestedSpy).toHaveBeenCalledWith({
-        changeScaleRequest: { scale, drawing, scaleMultiplier },
+        changeScaleRequest: { scale: newScale, drawing, scaleMultiplier },
       });
+      expect(drawingsFacade.requestScaleChange).toHaveBeenCalledWith(newScale, drawing, scaleMultiplier, previousScale);
     });
   });
 });

@@ -68,19 +68,24 @@ export class ConvertOptionsComponent implements OnInit {
     { text: GlobalConstants.OptimizedCouplingButton, icon: 'assets/img/optimized-coupling.png' } 
   ];
   public selectedAlignment = '';
+  public shouldHideAcrylicSurface: boolean;
 
   //#endregion
 
   private alignmentOptionHeight = 678;
   private noAlignmentOptionHeight = 518; 
-  private noConduitOrFieldFabShapeHeight = this.noAlignmentOptionHeight - 35;
+  private noConduitOrFieldFabShapeHeight = this.noAlignmentOptionHeight - 35; 
 
   constructor(
     @Inject(CONVERT_OPTIONS_FACADE_TOKEN) public facade: IConvertOptionsFacade,
     private route: ActivatedRoute,
     private cd: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService
-  ) {}
+  ) {
+    let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    let releaseVersion = dockedState.releaseVersion;
+    this.shouldHideAcrylicSurface = this.isVersionLessThan121(releaseVersion);
+  }
 
   //#region Public methods
 
@@ -287,18 +292,21 @@ export class ConvertOptionsComponent implements OnInit {
     this.convertOptionState.selectedCategory = this.dockedState?.selectedCategory;
   }
 
-  //#endregion
-
-  //#region Private methods
-
   /**
    * Close the window
    */
-  private closeWindow(): void {    
+  public closeWindow(): void {    
+    if(this.shouldHideAcrylicSurface){
+      this.acrylicSurfaceService.hide();
+    }
     this.facade.closeWindow();
     this.ngOnDestroy();
     this.close.emit();
   }
+
+  //#endregion
+
+  //#region Private methods
 
   /**
    * Validate the selection
@@ -328,6 +336,34 @@ export class ConvertOptionsComponent implements OnInit {
       this.facade.changeHeight(this.noAlignmentOptionHeight);
     }
     this.cd.detectChanges();
+  }
+  
+  /**
+   * Checks if the given version is less than 12.1.0.
+   * Handles version strings with 2 or 3 segments (e.g., "12.1", "12.1.1").
+   * @param version The version string to check (e.g., "12.1", "12.1.1", "12.0.0").
+   * @param target The target version string to compare against (default: "12.1.0").
+   * @returns True if version < target, false otherwise.
+   */
+  private isVersionLessThan121(version: string, target: string = '12.1.0'): boolean {
+    const parse = (v: string) => v.split('.').map(Number);
+    const [major = 0, minor = 0, patch = 0] = parse(version).concat([0, 0]).slice(0, 3);
+    const [targetMajor, targetMinor, targetPatch] = parse(target).concat([0, 0]).slice(0, 3);
+
+    if (major < targetMajor) {
+      return true;
+    }
+    if (major > targetMajor) {
+      return false;
+    }
+    if (minor < targetMinor) {
+      return true;
+    }
+    if (minor > targetMinor) {
+      return false;
+    }
+
+    return patch < targetPatch;
   }
 
   //#endregion

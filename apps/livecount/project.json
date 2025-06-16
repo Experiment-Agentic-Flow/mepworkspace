@@ -68,7 +68,8 @@
         "buildOptimizer": false,
         "sourceMap": true,
         "optimization": false,
-        "namedChunks": true
+        "namedChunks": true,
+        "webWorkerTsConfig": "apps/livecount/tsconfig.worker.json"
       },
       "configurations": {
         "dev": {
@@ -240,7 +241,8 @@
         "stylePreprocessorOptions": {
           "includePaths": ["apps/livecount/src/styles"]
         },
-        "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
+        "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
+        "webWorkerTsConfig": "apps/livecount/tsconfig.worker.json"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount"]
     },
