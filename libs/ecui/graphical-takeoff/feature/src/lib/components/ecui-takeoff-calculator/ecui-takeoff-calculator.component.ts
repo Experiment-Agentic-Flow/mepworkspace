@@ -227,22 +227,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
-  hideModalBackdrop() {
-    const modalBackdrops = document.getElementsByClassName('modal-backdrop show');
-    if (modalBackdrops && modalBackdrops.length > 0) {
-      for (let i = 0; i < modalBackdrops.length; i++) {
-        if (modalBackdrops && modalBackdrops.item) {
-          modalBackdrops.item(i).remove();
-        }
-      }
-    }
-  }
-
   showAddItemPopup() {
     if (this.estimateAddItemPopup) {
       this.showAddItemScreen = true;
       this.estimateAddItemPopup.show();
-      this.hideModalBackdrop();
     }
   }
 
