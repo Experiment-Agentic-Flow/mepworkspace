@@ -43,24 +43,24 @@ describe('SearchService', () => {
     it('should get tree data successfully', () => {
       const mockTreeData: TreeNode[] = [{ folders: [], name: 'Test Tree' }];
 
-      searchService.getTree().subscribe((data) => {
+      searchService.getTree(false).subscribe((data) => {
         expect(data).toEqual(mockTreeData);
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview`);
+      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview?isBasic=false`);
       expect(req.request.method).toEqual('GET');
       req.flush({ folders: mockTreeData });
     });
 
     it('should handle errors when getting tree data', () => {
-      searchService.getTree().subscribe({
+      searchService.getTree(false).subscribe({
         next: () => fail('should have failed with a 500 error'),
         error: (error) => {
           expect(error.status).toEqual(500);
         },
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview`);
+      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview?isBasic=false`);
       req.flush('Failed to load tree data', { status: 500, statusText: 'Server Error' });
     });
   });

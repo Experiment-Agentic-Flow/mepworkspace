@@ -6,15 +6,16 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { userSettingsQuery } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { createSelector } from '@ngrx/store';
+import { cloneDeep } from 'lodash';
 
 const getGraphicalTakeoffSettings = createSelector(
   userSettingsQuery.getUserSettings,
   (userSettings): GraphicalTakeoffSettings => {
     if (!userSettings) {
-      return { ...defaultData, keyboardShortcuts: defaultKeyboardShortcuts };
+      return { ...defaultData, keyboardShortcuts: cloneDeep(defaultKeyboardShortcuts) };
     }
 
-    const keyboardShortcuts: KeyboardShortcuts = { ...defaultKeyboardShortcuts };
+    const keyboardShortcuts: KeyboardShortcuts = cloneDeep(defaultKeyboardShortcuts);
 
     if (userSettings.keyboardShortcuts) {
       Object.keys(keyboardShortcuts).forEach((keyboardShortcutKey) => {
@@ -29,11 +30,7 @@ const getGraphicalTakeoffSettings = createSelector(
       });
 
       if (keyboardShortcuts['actualSize'].key === keyboardShortcuts['fitToWindow'].key) {
-        // keyboardShortcuts['fitToWindow'].key = defaultKeyboardShortcuts['fitToWindow'].key;
-        keyboardShortcuts['fitToWindow'] = {
-          ...keyboardShortcuts['fitToWindow'],
-          key: defaultKeyboardShortcuts['fitToWindow'].key,
-        };
+        keyboardShortcuts['fitToWindow'] = defaultKeyboardShortcuts['fitToWindow'];
       }
     }
 
