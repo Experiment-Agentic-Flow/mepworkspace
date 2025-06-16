@@ -31,6 +31,5 @@ export abstract class EstimatesApi {
   abstract loadAllEstimatesInfo(userProjects: ProjectResponse[]): void;
   abstract selectEstimate(estimate: Estimate): void;
   abstract selectSubJob(subJob: SubJob): void;
-  abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number): void;
   abstract updateSelectedEstimate(estimate: Estimate): void;
 }
