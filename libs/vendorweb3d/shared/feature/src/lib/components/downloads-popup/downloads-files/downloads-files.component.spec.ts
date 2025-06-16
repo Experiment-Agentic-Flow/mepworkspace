@@ -80,7 +80,7 @@ describe('DownloadsFilesComponent', () => {
 
     const emitSpy = jest.spyOn(component.loadFile, 'emit');
     component.onLoad(rowClickEvent);
-    expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ fileId: 2 }));
+    expect(emitSpy).toHaveBeenCalledWith(2);
   });
 
   it('should set product file image loaded state', () => {

@@ -35,7 +35,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   @Input() hasExtendedAccess: boolean;
   @Input() isAltchaStatusVisible: boolean;
   // eslint-disable-next-line max-len
-  @Output() download: EventEmitter<{ selectedFileId: string; selectedFileType: string }> = new EventEmitter<{ selectedFileId: string; selectedFileType: string }>();
+  @Output() download: EventEmitter<string> = new EventEmitter<string>();
   @Output() add: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];
@@ -81,7 +81,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
 
   onLoad(event: RowClickEvent) {
     this.selectedFileId = event.data.id;
-    this.download.emit({ selectedFileId: event.data.id, selectedFileType: event.data.fileType });
+    this.download.emit(event.data.id);
   }
 
   onAdd(event: RowClickEvent) {
