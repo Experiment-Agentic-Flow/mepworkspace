@@ -9,7 +9,7 @@
     "build:prod": "nx build -c prod",
     "build-livecount:dev-local": "npx nx build livecount --configuration=dev-local --build-optimizer=false",
     "serve-dist-livecount": "npx lite-server -c apps/livecount/bs-config.json --baseDir=\"dist/apps/livecount\"",
-    "test": "nx affected --target=test --parallel=8 --progress=false --source-map=true --code-coverage --no-watch --output-style=static",
+    "test": "nx affected --target=test --parallel=2 --progress=false --source-map=true --code-coverage --no-watch --output-style=static",
     "test:chrome": "nx test --codeCoverage --browsers=Chrome --reporters=kjhtml",
     "lint": "./node_modules/.bin/nx lint && nx lint",
     "e2e": "nx e2e",

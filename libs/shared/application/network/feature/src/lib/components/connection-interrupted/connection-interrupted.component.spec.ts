@@ -1,14 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { signal } from '@angular/core';
-import { NetworkService } from '@hcworkspace/shared/utilities/network';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { NetworkInterruptedComponent } from './network-interrupted.component';
+import { NetworkService } from '../../services/network.service';
+import { ConnectionInterruptedComponent } from './connection-interrupted.component';
 
-describe('NetworkInterruptedComponent', () => {
-  let component: NetworkInterruptedComponent;
-  let fixture: ComponentFixture<NetworkInterruptedComponent>;
+describe('ConnectionInterruptedComponent', () => {
+  let component: ConnectionInterruptedComponent;
+  let fixture: ComponentFixture<ConnectionInterruptedComponent>;
   let networkService: NetworkService;
 
   beforeEach(async () => {
@@ -25,19 +24,13 @@ describe('NetworkInterruptedComponent', () => {
             defaultLang: 'en',
           },
         }),
-        NetworkInterruptedComponent,
       ],
       providers: [{ provide: NetworkService, useValue: networkService }],
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    component = undefined;
-    fixture = undefined;
-  });
-
   function createComponent() {
-    fixture = TestBed.createComponent(NetworkInterruptedComponent);
+    fixture = TestBed.createComponent(ConnectionInterruptedComponent);
     component = fixture.componentInstance;
 
     component.dialogElementRef = {
@@ -46,25 +39,47 @@ describe('NetworkInterruptedComponent', () => {
         close: jest.fn() as any,
       } as HTMLDialogElement,
     };
-    fixture.detectChanges();
 
+    fixture.detectChanges();
     return component;
   }
 
-  describe('disconnected effect', () => {
-    it('should show modal when disconnected is true', async () => {
+  it('should create', () => {
+    expect(createComponent()).toBeTruthy();
+  });
+
+  describe('effect', () => {
+    it('should show dialog when network is offline', () => {
       jest.spyOn(networkService, 'disconnected').mockImplementation(signal(true));
+
       createComponent();
 
-      expect(component.dialogElementRef.nativeElement.showModal).toHaveBeenCalled();
+      expect(component.dialogElementRef?.nativeElement.showModal).toHaveBeenCalled();
+      expect(component.message()).toBe('networkFeature.connectionInterrupted.networkOfflineMessage');
     });
 
-    it('should close modal when disconnected is false', async () => {
+    it('should show dialog when network is online but is set the additional message', () => {
       jest.spyOn(networkService, 'disconnected').mockImplementation(signal(false));
 
       createComponent();
+      fixture.componentRef.setInput('additionalMessage', 'Test message');
+      fixture.detectChanges();
 
-      expect(component.dialogElementRef.nativeElement.close).toHaveBeenCalled();
+      expect(component.dialogElementRef?.nativeElement.showModal).toHaveBeenCalled();
+      expect(component.message()).toBe('Test message');
+    });
+
+    it('should close dialog when network is online and additional message is not set', () => {
+      const networkDisconnectedSignal = signal(true);
+      jest.spyOn(networkService, 'disconnected').mockImplementation(networkDisconnectedSignal);
+
+      createComponent();
+
+      networkDisconnectedSignal.set(false);
+      fixture.detectChanges();
+
+      expect(component.dialogElementRef?.nativeElement.close).toHaveBeenCalled();
+      expect(component.message()).toBeNull();
     });
   });
 
