@@ -71,7 +71,7 @@ describe('ProductPopupFilesComponent', () => {
     };
 
     component.onLoad(rowClickEvent);
-    expect(downloadSpy).toHaveBeenCalledWith({ selectedFileId: 1 });
+    expect(downloadSpy).toHaveBeenCalledWith(1);
   });
 
   it('should emit add event on onAdd', () => {

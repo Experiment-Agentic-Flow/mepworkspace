@@ -68,7 +68,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
-  selectedFileType: string | undefined;
 
   tabs = [
     {
@@ -191,16 +190,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  initiateFileDownload(event: { fileId: string | undefined; fileType: string }): void {
-    if(event) {
-      this.selectedFileId = event.fileId;
-      this.selectedFileType = event.fileType;
-    } else {
-      this.selectedFileType = undefined;
-    }
+   initiateFileDownload(fileId: string | undefined = undefined): void {
+    this.selectedFileId = fileId;
 
     if (!this.hideRoutePopup) {
-      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup, this.selectedFileType);
+      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
     } else {
       this.fileDownloadService.downloadFilesInit.next({
         screenType: DownloadScreenType.DownloadPopup,
