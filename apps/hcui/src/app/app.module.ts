@@ -173,6 +173,7 @@ import {
 
 import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
@@ -265,7 +266,6 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { NetworkInterruptedComponent } from './network-interrupted/network-interrupted.component';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
@@ -576,7 +576,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     ReportsComponent,
     ManageTypicalsComponent,
     SharedEstimatingUserInterfaceDirectivesModule,
-    NetworkInterruptedComponent,
+    ConnectionInterruptedComponent,
   ],
   bootstrap: [AppComponent],
 })

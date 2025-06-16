@@ -9,6 +9,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 import { CompanySettings, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ApplicationSettingsConfig,
@@ -17,20 +18,18 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-
-import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { environment } from '../environments/environment';
 import { Storage } from './+state/app.reducer';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
-import { NetworkInterruptedComponent } from './network-interrupted/network-interrupted.component';
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
@@ -89,7 +88,7 @@ describe('AppComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [LayoutComponent, MockComponent(NetworkInterruptedComponent)],
+      declarations: [LayoutComponent, MockComponent(ConnectionInterruptedComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         {

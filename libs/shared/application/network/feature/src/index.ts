@@ -1,1 +1,1 @@
-export * from './lib/services/network.service';
+export * from './lib/components/connection-interrupted/connection-interrupted.component';
