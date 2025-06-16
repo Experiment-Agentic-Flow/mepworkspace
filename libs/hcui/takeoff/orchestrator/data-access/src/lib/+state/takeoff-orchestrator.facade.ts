@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',

@@ -51,7 +51,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -76,7 +75,6 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
   let featureFlagsApi: FeatureFlagsApi;
-  let drawingsApi: DrawingsApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -265,7 +263,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {

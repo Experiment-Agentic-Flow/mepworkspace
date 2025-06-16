@@ -46,53 +46,6 @@ describe('ScaleChangeOrchestratorEffects', () => {
   });
 
   describe('updateLineItemsForScaleChange$', () => {
-    it('should return the updateScaleSuccess action when the update scale request is successful', () => {
-      const drawingId = 'drawingId';
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.updateScale({
-          drawingId,
-          scaleMultiplierRatio: 1,
-        }),
-      });
-
-      jest.spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange').mockReturnValue(of({}));
-
-      expect(effects.updateLineItemsForScaleChange$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorActions.updateScaleSuccess({
-            drawingId,
-          }),
-        })
-      );
-      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1);
-      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledWith(drawingId, 1);
-    });
-
-    it('should return the updateScaleFailure action when the update scale request throws an error', () => {
-      const drawingId = 'drawingId';
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.updateScale({
-          drawingId,
-          scaleMultiplierRatio: 1,
-        }),
-      });
-
-      jest
-        .spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange')
-        .mockReturnValue(throwError(() => new Error('')));
-
-      expect(effects.updateLineItemsForScaleChange$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorActions.updateScaleFailure({
-            message: null,
-          }),
-        })
-      );
-      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1);
-    });
-
     it('should return the updateScaleSuccess action when triggered by EstimateActions.updateEstimateItemsScale and the update is successful', () => {
       const drawingId = 'drawingId';
       const scaleMultiplierRatio = 1;
