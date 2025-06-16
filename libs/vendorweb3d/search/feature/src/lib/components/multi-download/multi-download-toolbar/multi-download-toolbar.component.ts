@@ -200,7 +200,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   private showRouteFolderPopup(): void {
-    this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductView, this.downloadOption);
+    this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductView);
   }
 
   private initializeDownloadProcess(): void {
