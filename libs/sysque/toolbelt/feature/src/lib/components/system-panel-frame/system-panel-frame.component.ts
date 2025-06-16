@@ -251,7 +251,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public updateIsClearance(event: boolean): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isCableTrayClearanceNeeded = event;
-    this.facade.updateClearance(this.system, event);
+    this.facade.updateClearance(this.dockedState.selectedSystem, event);
     this.isClearanceNeed$ = this.facade.selectClearance();
     this.isClearanceNeed$.pipe(takeUntil(this.closed$)).subscribe((data) => {
       this.isClearanceNeed = data.value;
@@ -640,6 +640,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
           localStorage.getItem(GlobalConstants.DockableKey)) {
           this.systemOperationsService.createSystem(this.stateSystemInfo$, this.dockedState);
           this.selectedSystemIndex = this.dockedState.systemList.findIndex((x) => x.name === this.dockedState.selectedSystem);
+          this.system = this.dockedState.selectedSystem;
           this.cd.markForCheck();
         }
         break;

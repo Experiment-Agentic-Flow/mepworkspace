@@ -350,7 +350,7 @@ describe('SystemPanelFrameComponent', () => {
     component.updateIsClearance(event);
 
     expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    expect(updateClearanceSpy).toHaveBeenCalledWith(component.system, event);
+    expect(updateClearanceSpy).toHaveBeenCalledWith(state.selectedSystem, event);
     expect(selectClearanceSpy).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
@@ -983,6 +983,9 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should call createSystem when SYSTEM_CREATION_SUCCESS event occurs', () => {
+    component.system = 'oldSystem';
+    component.dockedState.selectedSystem = 'newSystem';
+
     jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
   
     const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
@@ -991,6 +994,7 @@ describe('SystemPanelFrameComponent', () => {
     component.storageEventListener(storageEvent);
   
     expect(systemOperationsService.createSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState);
+    expect(component.system).toBe(component.dockedState.selectedSystem);
   });
   
   // it('should call deleteSystem when SYSTEM_DELETED_SUCCESS event occurs', () => {
