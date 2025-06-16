@@ -387,7 +387,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       .subscribe((downloadHistory) => {
         const mappedHistory = downloadHistory.items.map((download) => ({
           ...download,
-          id: download.productId + download.fileType,
+          id: download.productId + download.fileType + (download.applicationVersion ?? ''),
         }));
         this.updatedHistoryFilesCount = downloadHistory.items.filter((item) => item.isUpdateAvailable).length;
         this.historyFiles.push(...mappedHistory);

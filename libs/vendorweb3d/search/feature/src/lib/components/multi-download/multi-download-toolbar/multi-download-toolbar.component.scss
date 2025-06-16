@@ -8,15 +8,16 @@
 }
 
 .download-dropdown-box {
-  width: 152px;
+  width: 165px;
   height: 32px;
   background-color: $buildable-content-primary;
   border-radius: 4px;
   border: none;
-  padding: 8px;
+  padding: 0px 8px;
 
   &.active {
     background-color: $primary-prog-grey7;
+    background-color: $buildable-content-primary;
   }
 }
 
@@ -25,14 +26,27 @@
   height: 32px;
   border-radius: 4px;
   border: 1px solid $buildable-content-primary;
-  padding: 8px;
+  padding: 0px 8px;
 
-  &.active, &:hover {
+  &.active,
+  &:hover {
     background-color: $neutral-prog-grey11;
+    border: 1px solid $buildable-content-primary;
+  }
+}
+
+::ng-deep {
+  .dx-dropdowneditor-overlay .dx-state-focused.dx-overlay-content {
+    border: 1px solid $primary-prog-grey6;
   }
 }
 
 :host ::ng-deep {
+  .dx-dropdowneditor-field-template-wrapper,
+  .dx-texteditor-input-container {
+    align-items: center !important;
+  }
+
   .download-dropdown-box .dx-texteditor-input-container input,
   .add-downloads-dropdown-box .dx-texteditor-input-container input {
     font-size: $font-size-12;
@@ -66,40 +80,6 @@
       min-width: 16px;
     }
     .dx-texteditor-input-container input {
-      color: $buildable-content-primary;
-    }
-  }
-}
-
-.dropdown-option {
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 12px 12px 8px 12px;
-  padding: 4px 0px;
-  border: none;
-  cursor: pointer;
-
-  div {
-    font-size: $font-size-12;
-    font-weight: $font-weight-semi-bold;
-    line-height: 16px;
-  }
-
-  &.fill {
-    background-color: $buildable-content-primary;
-    border-radius: 4px;
-
-    gap: 4px;
-
-    div {
-      color: $primaty-prog-white;
-    }
-  }
-
-  &.transparent {
-    div {
       color: $buildable-content-primary;
     }
   }

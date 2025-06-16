@@ -12,6 +12,8 @@ import {
 import {
   AltchaStatusConfig,
   DEFAULT_IMAGE,
+  DownloadOptions,
+  MultiDownloadOptions,
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -34,9 +36,8 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   }
   @Input() hasExtendedAccess: boolean;
   @Input() isAltchaStatusVisible: boolean;
-  // eslint-disable-next-line max-len
-  @Output() download: EventEmitter<string> = new EventEmitter<string>();
-  @Output() add: EventEmitter<number> = new EventEmitter<number>();
+  @Output() download = new EventEmitter<DownloadOptions>();
+  @Output() add = new EventEmitter<DownloadOptions>();
 
   dataSource: ProductDetailsFile[];
   icon: string;
@@ -47,11 +48,6 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
     left: '-75px',
     width: '110px',
     arrowPosition: 'top',
-  };
-
-  readonly fileTypeIconsMap = {
-    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
-    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
   };
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -81,14 +77,24 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
 
   onLoad(event: RowClickEvent) {
     this.selectedFileId = event.data.id;
-    this.download.emit(event.data.id);
+    this.download.emit(this.getDownloadOptions(event));
   }
 
   onAdd(event: RowClickEvent) {
-    this.add.emit(event.data.id);
+    this.add.emit(this.getDownloadOptions(event));
   }
 
   setFileImageLoadedState(id: string): void {
     this.productFilesImageLoadStateMap[id] = true;
+  }
+
+  private getDownloadOptions(event: RowClickEvent): DownloadOptions {
+    const file: ProductDetailsFile = event.data;
+    const downloadOptions: DownloadOptions = {
+      downloadOption: file.fileType === ProductFileTypeEnum.ITM ? MultiDownloadOptions.ITM : MultiDownloadOptions.RFA,
+      applicationVersion: file.fileType === ProductFileTypeEnum.ITM ? null : file.applicationVersion,
+    };
+
+    return downloadOptions;
   }
 }

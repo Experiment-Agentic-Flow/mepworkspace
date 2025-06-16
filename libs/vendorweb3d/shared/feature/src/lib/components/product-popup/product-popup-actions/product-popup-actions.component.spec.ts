@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupActionsComponent } from './product-popup-actions.component';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxDropDownBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('ProductPopupActionsComponent', () => {
   let component: ProductPopupActionsComponent;
@@ -9,7 +10,7 @@ describe('ProductPopupActionsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProductPopupActionsComponent],
-      imports: [DxButtonModule],
+      imports: [DxButtonModule, DxDropDownBoxModule, DxTextBoxModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupActionsComponent);
@@ -24,7 +25,7 @@ describe('ProductPopupActionsComponent', () => {
   it('should emit add event', () => {
     jest.spyOn(component.add, 'emit');
 
-    component.addToDownloadList();
+    component.addToDownloadList({} as DownloadOptions)
 
     expect(component.add.emit).toHaveBeenCalled();
   });
@@ -32,22 +33,8 @@ describe('ProductPopupActionsComponent', () => {
   it('should emit download event', () => {
     jest.spyOn(component.download, 'emit');
 
-    component.downloadFiles();
+    component.downloadFiles({} as DownloadOptions);
 
     expect(component.download.emit).toHaveBeenCalled();
-  });
-
-  it('should set the correct icon when hasExtendedAccess is true', () => {
-    component.hasExtendedAccess = true;
-    component.ngOnInit();
-
-    expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
-  });
-
-  it('should set the correct icon when hasExtendedAccess is false', () => {
-    component.hasExtendedAccess = false;
-    component.ngOnInit();
-
-    expect(component.icon).toBe('/assets/images/icons/icon-need-sing-in.svg');
   });
 });
