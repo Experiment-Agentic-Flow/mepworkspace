@@ -34,32 +34,16 @@ describe('RouteFolderPopupTitleComponent', () => {
 
   describe('RouteFolderPopupTitleComponent', () => {
     describe('setImageSource - onInit', () => {
-      it('should set imageSource to advanced when isBasicTreeStucture=false and fileType is not rfa', () => {
+      it('should set imageSource to advanced when isBasicTreeStucture=false', () => {
         component.isBasicTreeStucture = false;
-        component.fileType = 'itm';
         fixture.detectChanges();
         expect(component.imageSource).toBe('/assets/images/structure-files-advanced.svg');
       });
 
-      it('should set imageSource to advanced-rfa when isBasicTreeStucture=false and fileType is rfa', () => {
-        component.isBasicTreeStucture = false;
-        component.fileType = 'rfa';
-        fixture.detectChanges();
-        expect(component.imageSource).toBe('/assets/images/structure-files-advanced-rfa.svg');
-      });
-
-      it('should set imageSource to basic when isBasicTreeStucture=true and fileType is not rfa', () => {
+      it('should set imageSource to basic when isBasicTreeStucture=true', () => {
         component.isBasicTreeStucture = true;
-        component.fileType = 'itm';
         fixture.detectChanges();
         expect(component.imageSource).toBe('/assets/images/structure-files-basic.svg');
-      });
-
-      it('should set imageSource to basic when isBasicTreeStucture=true and fileType is rfa', () => {
-        component.isBasicTreeStucture = true;
-        component.fileType = 'rfa';
-        fixture.detectChanges();
-        expect(component.imageSource).toBe('/assets/images/structure-files-basic-rfa.svg');
       });
     });
   });

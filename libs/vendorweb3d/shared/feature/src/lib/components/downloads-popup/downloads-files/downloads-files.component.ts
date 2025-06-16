@@ -33,7 +33,7 @@ export class DownloadsFilesComponent implements OnChanges {
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
   // eslint-disable-next-line max-len
-  @Output() loadFile: EventEmitter<{ fileId: string; fileType: string }> = new EventEmitter<{ fileId: string; fileType: string }>();
+  @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];
   contentType = DownloadsPopupContentType;
@@ -68,7 +68,7 @@ export class DownloadsFilesComponent implements OnChanges {
 
   onLoad(event: RowClickEvent) {
     this.selectedFileId = event.data.id;
-    this.loadFile.emit({ fileId: event.data.id, fileType: event.data.fileType });
+    this.loadFile.emit(event.data.id);
   }
 
   onSelectionChanged(event: SelectionChangedEvent) {
