@@ -576,6 +576,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
+
+    this.cdr.markForCheck();
   }
 
   public casesEnableOrDisable(): void {
