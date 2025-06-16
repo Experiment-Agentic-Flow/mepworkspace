@@ -41,8 +41,6 @@ describe('EstimatesComponent', () => {
       allEstimatesInfo$: of(),
       loaded$: of(),
       isOnManageEstimate$: of(),
-      clearSelectedEstimate() {},
-      selectEstimate(id: string) {},
       isOnCopyEstimateWithTakeoff: signal(false),
     });
 
@@ -166,14 +164,14 @@ describe('EstimatesComponent', () => {
       estimateFacadeStub.allEstimatesInfo$ = of(estimates);
       estimateFacadeStub.loaded$ = of(true);
 
-      jest.spyOn(estimateFacadeStub, 'selectEstimate');
+      jest.spyOn(estimateFacadeStub, 'loadAndSelectEstimate');
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       const component = fixture.componentInstance as EstimatesComponent;
 
       fixture.detectChanges();
       expect(component.queryParamsEstimateId).toBe(testId);
-      expect(estimateFacadeStub.selectEstimate).not.toHaveBeenCalled();
+      expect(estimateFacadeStub.loadAndSelectEstimate).not.toHaveBeenCalled();
     });
 
     it('should load from queryParams with existing estimate', () => {
@@ -195,12 +193,12 @@ describe('EstimatesComponent', () => {
       estimateFacadeStub.allEstimatesInfo$ = of(estimates);
       estimateFacadeStub.loaded$ = of(true);
 
-      jest.spyOn(estimateFacadeStub, 'selectEstimate');
+      jest.spyOn(estimateFacadeStub, 'loadAndSelectEstimate');
 
       const fixture = TestBed.createComponent(EstimatesComponent);
 
       fixture.detectChanges();
-      expect(estimateFacadeStub.selectEstimate).toHaveBeenCalled();
+      expect(estimateFacadeStub.loadAndSelectEstimate).toHaveBeenCalled();
     });
 
     it('should get the projectId from state and NOT call setProjectId if the projectId is not in the route', () => {

@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
-import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -12,7 +13,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-takeoff-container',
   templateUrl: './takeoff-container.component.html',
   styleUrls: ['./takeoff-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffContainerComponent implements OnInit {
   @Input() activePanel: TakeoffBottomPanelType;
@@ -27,8 +28,8 @@ export class TakeoffContainerComponent implements OnInit {
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
-  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC); 
-  readonly designationsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations); 
+  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
+  readonly designationsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
   summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;
   featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
@@ -37,12 +38,14 @@ export class TakeoffContainerComponent implements OnInit {
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   showRecommendedTakeoff$: Observable<boolean>;
-  readonly recommendedTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_RecommendedProducts);
+  readonly recommendedTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_RecommendedProducts
+  );
 
   constructor(
-    private stateService: StateService, 
+    private stateService: StateService,
     coreTakeoffFacade: CoreTakeoffFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
       withLatestFrom(stateService.selectedEstimateId$),
@@ -65,12 +68,15 @@ export class TakeoffContainerComponent implements OnInit {
     this.setInitialActiveToolbarItem();
 
     this.showHvacTakeoff$ = this.stateService.selectedEstimate$.pipe(
-      map((selectedEstimate) => this.hvacIndustryEnabled() && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC)
+      map(
+        (selectedEstimate) =>
+          this.hvacIndustryEnabled() && selectedEstimate && selectedEstimate?.industry === Industry.HVAC
+      )
     );
 
     this.showAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(
       map((selectedEstimate) => {
-        return selectedEstimate?.industry !== DiscriminatorIndustry.HVAC;
+        return selectedEstimate?.industry !== Industry.HVAC;
       })
     );
 
@@ -81,12 +87,10 @@ export class TakeoffContainerComponent implements OnInit {
       })
     );
 
-    this.showRecommendedTakeoff$ = combineLatest([
-      this.stateService.selectedEstimate$,
-    ]).pipe(
+    this.showRecommendedTakeoff$ = combineLatest([this.stateService.selectedEstimate$]).pipe(
       filter((selectedEstimate) => Boolean(selectedEstimate)),
       map(([selectedEstimate]) => {
-        return selectedEstimate.industry === DiscriminatorIndustry.Electrical && this.recommendedTakeoffEnabled();
+        return selectedEstimate.industry === Industry.Electrical && this.recommendedTakeoffEnabled();
       })
     );
   }
@@ -96,7 +100,6 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   onActiveToolbarItemChange(toolbarItem: ToolbarOptions) {
-    
     switch (toolbarItem) {
       case ToolbarOptions.Favorites:
         this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Favorites);
@@ -131,7 +134,6 @@ export class TakeoffContainerComponent implements OnInit {
   onSelectItemId(id: string) {
     this.selectItemIdFromAuditTrail.emit(id);
   }
-
 
   get takeoffBottomPanelType() {
     return TakeoffBottomPanelType;

@@ -15,4 +15,6 @@ export interface IEnvironment {
   readonly productId: string;
   readonly redirectUrl: string;
   readonly tpaasUrl: string;
+
+  readonly aptrinsicKey: string;
 };

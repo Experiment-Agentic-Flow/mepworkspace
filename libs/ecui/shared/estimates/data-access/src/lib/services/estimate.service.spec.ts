@@ -1,19 +1,20 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimateService } from './estimate.service';
-import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
-import { of } from 'rxjs';
-import { Currency } from  '@hcworkspace/ecui/utils-common-model';
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { Currency } from '@hcworkspace/ecui/utils-common-model';
 import {
-  MeasurementSystem,
   EstimateStatus,
-  SubJob,
   LaborUnits,
+  MeasurementSystem,
   PhysicalDrawing,
+  SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { of } from 'rxjs';
+import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { EstimateService } from './estimate.service';
 
 const estimateURI = 'https://dev-estimateDataTest';
 
@@ -39,7 +40,7 @@ describe(EstimateService.name, () => {
     currency: Currency,
     mcaaLaborChosen: boolean,
     region: Region,
-    industry: DiscriminatorIndustry,
+    industry: Industry,
     status: EstimateStatus,
     contentLanguage: string,
     isModelBased: boolean,

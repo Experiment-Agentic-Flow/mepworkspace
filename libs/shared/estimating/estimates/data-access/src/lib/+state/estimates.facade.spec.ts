@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 import {
   Estimate,
   EstimateInfo,
-  EstimateWithCustomerId,
   MeasurementSystem,
   PhysicalDrawing,
   SubJob,
@@ -29,7 +29,6 @@ describe('EstimatesFacade', () => {
       selectedEstimate: null,
       loaded: false,
       selectedEstimateLoaded: false,
-      selectedPhysicalDrawingId: null,
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
       selectedSubJob: null,
@@ -182,7 +181,7 @@ describe('EstimatesFacade', () => {
     });
 
     it('selectedEstimateIndustry$ should return the industry of the selected Estimate', () => {
-      const industry = DiscriminatorIndustry.Electrical;
+      const industry = Industry.Electrical;
       store.overrideSelector(estimatesQuery.getIndustry, industry);
 
       const emits = [];
@@ -190,29 +189,6 @@ describe('EstimatesFacade', () => {
         emits.push(res);
       });
       expect(emits[0]).toEqual(industry);
-    });
-
-    it('selectedPhysicalDrawing$ should provide the selected estimate physical Drawings from state', () => {
-      const drawing = { id: 'drawing1' } as PhysicalDrawing;
-      store.overrideSelector(estimatesQuery.getSelectedPhysicalDrawing, drawing);
-
-      const emits = [];
-      facade.selectedPhysicalDrawing$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toEqual(drawing);
-    });
-
-    it('selectedPhysicalDrawingId$ should provide the selected physical drawing id from state', () => {
-      store.overrideSelector(estimatesQuery.getSelectedPhysicalDrawingId, 'drawing-id');
-
-      const emits = [];
-      facade.selectedPhysicalDrawingId$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toBe('drawing-id');
     });
 
     it('currency$ should return the currency', () => {
@@ -282,35 +258,6 @@ describe('EstimatesFacade', () => {
 
       expect(emits[0]).toEqual(subjob);
     });
-
-    it('pendingUpdate$ should provide pendingUpdate from state', () => {
-      const pendingUpdate = {
-        estimateId: 'id',
-      };
-      store.overrideSelector(estimatesQuery.getPendingUpdate, pendingUpdate);
-
-      const emits = [];
-      facade.pendingUpdate$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toEqual(pendingUpdate);
-    });
-
-    it('nextEstimate$ should provide the next estimate from state', () => {
-      const estimate = {
-        id: 'id',
-        customerId: 'customer-id',
-      } as EstimateWithCustomerId;
-      store.overrideSelector(estimatesQuery.getNextEstimate, estimate);
-
-      const emits = [];
-      facade.nextEstimate$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toEqual(estimate);
-    });
   });
 
   it('loadAllEstimatesInfo() should dispatch a EstimateActions.loadAllEstimatesInfo', () => {
@@ -338,34 +285,20 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.createEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
 
-  it('editEstimate should dispatch EditEstimate action', () => {
-    facade.editEstimate(<Estimate>{ id: '1' });
+  it('updateSelectedEstimate should dispatch EditEstimate action', () => {
+    facade.updateSelectedEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.mock.calls[0][0];
 
-    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' } }));
+    expect(action).toEqual(EstimateActions.updateSelectedEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
 
-  it('selectEstimate should dispatch a selectEstimate action', () => {
-    facade.selectEstimate('1');
+  it('loadAndSelectEstimate should dispatch a loadAndSelectEstimate action', () => {
+    facade.loadAndSelectEstimate('1');
 
     const action = dispatchSpy.mock.calls[0][0];
 
-    expect(action).toEqual(EstimateActions.selectEstimate({ id: '1' }));
-  });
-
-  it('selectNextEstimate should dispatch a selectNextEstimate action', () => {
-    facade.selectNextEstimate();
-
-    const action = dispatchSpy.mock.calls[0][0];
-    expect(action).toEqual(EstimateActions.selectNextEstimate());
-  });
-
-  it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
-    facade.selectPhysicalDrawing('estimate-id');
-    const action = dispatchSpy.mock.calls[0][0];
-
-    expect(action).toEqual(EstimateActions.selectPhysicalDrawing({ drawingId: 'estimate-id' }));
+    expect(action).toEqual(EstimateActions.loadAndSelectEstimate({ id: '1' }));
   });
 
   it('deleteEstimate should dispatch a EstimateDelete action', () => {
@@ -400,30 +333,11 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.selectSubJob({ subJob }));
   });
 
-  it('setNextSubJob should dispatch setNextSubJob action', () => {
-    facade.setNextSubJob('estimate-id', { id: 'sub-id', name: 'Sub Name' });
-
-    const action = dispatchSpy.mock.calls[0][0];
-    expect(action).toEqual(
-      EstimateActions.setNextSubJob({
-        estimateId: 'estimate-id',
-        subJob: { id: 'sub-id', name: 'Sub Name' },
-      })
-    );
-  });
-
   it('clearSelectedSubJob should dispatch a clearSelectedSubJob action', () => {
     facade.clearSelectedSubJob();
 
     const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.clearSelectedSubJob());
-  });
-
-  it('setNextEstimate should dispatch setNextEstimate action', () => {
-    facade.setNextEstimate(<EstimateWithCustomerId>{ id: '1' });
-
-    const action = dispatchSpy.mock.calls[0][0];
-    expect(action).toEqual(EstimateActions.setNextEstimate({ estimate: <EstimateWithCustomerId>{ id: '1' } }));
   });
 });

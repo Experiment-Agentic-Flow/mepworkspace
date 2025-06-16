@@ -6,7 +6,6 @@ import {
   MAX_SELECTION_LIMIT,
   MAX_SELECTION_LIMIT_MESSAGE,
   ProductDetailsFile,
-  ProductFileTypeEnum,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -33,6 +32,7 @@ export class DownloadsFilesComponent implements OnChanges {
   @Input() isAltchaStatusVisible: boolean;
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
+  // eslint-disable-next-line max-len
   @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];

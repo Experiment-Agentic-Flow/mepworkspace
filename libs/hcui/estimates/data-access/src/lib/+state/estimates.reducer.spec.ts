@@ -1,6 +1,9 @@
 import { PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { EstimatesState, EstimateActions as SharedEstimatesActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import {
+  EstimatesState,
+  EstimateActions as SharedEstimatesActions,
+} from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesState, reducer } from './estimates.reducer';
@@ -109,7 +112,6 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.selectedEstimate).toEqual(estimate);
       expect(result.isSpinnerVisible).toEqual(false);
       expect(result.allEstimatesInfo).toEqual(expectedAllEstimatesInfo);
-      expect(result.selectedPhysicalDrawingId).toBeNull();
       expect(result.isActionResultSuccessfull).toEqual(true);
     });
   });
@@ -316,17 +318,13 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-
-  describe('SharedEstimatesActions.selectEstimate', () => {
+  describe('SharedEstimatesActions.loadAndSelectEstimate', () => {
     it('should set isInvalidMcaaToken to false', () => {
       const state = {
         isInvalidMcaaToken: true,
       } as HcuiEstimatesState;
 
-      const result = reducer(
-        state,
-        SharedEstimatesActions.selectEstimate({ id: '12' } as Estimate)
-      );
+      const result = reducer(state, SharedEstimatesActions.loadAndSelectEstimate({ id: '12' } as Estimate));
 
       expect(result.isInvalidMcaaToken).toBe(false);
     });
@@ -340,28 +338,22 @@ describe('HcuiEstimatesReducer', () => {
       } as HcuiEstimatesState;
 
       const createEstimateInformation = { success: false, errorMessage: 'unknown' };
-      const result = reducer(
-        state,
-        HcuiEstimateActions.copyEstimateWithTakeoffFailure({ createEstimateInformation })
-      );
+      const result = reducer(state, HcuiEstimateActions.copyEstimateWithTakeoffFailure({ createEstimateInformation }));
 
       expect(result.isInvalidMcaaToken).toBe(false);
       expect(result.isOnCopyEstimateWithTakeoff).toBe(false);
     });
   });
 
-  describe('selectEstimateFailure', () => {
+  describe('loadAndSelectEstimateFailure', () => {
     it('should set isOnCopyEstimateWithTakeoff to false', () => {
       const state = {
         isOnCopyEstimateWithTakeoff: true,
       } as HcuiEstimatesState;
 
-      const result = reducer(
-        state,
-        SharedEstimatesActions.selectEstimateFailure({error: 'Error'})
-      );
+      const result = reducer(state, SharedEstimatesActions.loadAndSelectEstimateFailure({ error: 'Error' }));
 
       expect(result.isOnCopyEstimateWithTakeoff).toBe(false);
     });
-  })
+  });
 });

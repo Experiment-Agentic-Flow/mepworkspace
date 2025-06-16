@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -261,7 +261,7 @@ describe('WbsEffects', () => {
         {
           forestId: 'testForestId',
           id: 'testId',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: 'US',
           treeId: 'testTreeId',
           treeName: 'testTreeName',
@@ -381,7 +381,7 @@ describe('WbsEffects', () => {
 
       const wbsStateService = TestBed.inject(WbsStateService);
       const region = 'US';
-      const industry = DiscriminatorIndustry.Electrical;
+      const industry = Industry.Electrical;
       jest
         .spyOn(wbsStateService, 'companySettings$', 'get')
         .mockReturnValue(of(<any>{ industry: industry, region: region }));

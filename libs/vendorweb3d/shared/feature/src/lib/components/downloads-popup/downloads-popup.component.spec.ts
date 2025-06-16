@@ -18,14 +18,20 @@ import { BasePopupComponent } from '../base-popup/base-popup.component';
 import { DownloadsFilesComponent } from './downloads-files/downloads-files.component';
 import { DownloadsPopupActionsComponent } from './downloads-popup-actions/downloads-popup-actions.component';
 import { DownloadsPopupTitleComponent } from './downloads-popup-title/downloads-popup-title.component';
-import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxDataGridModule,
+  DxPopupModule,
+  DxTabsModule,
+  DxToastModule
+} from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import {
   DownloadService,
   Vendorweb3dDownloadFilesFacade,
-  Vendorweb3dFittingIssuesFacade,
+  Vendorweb3dFittingIssuesFacade
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -291,13 +297,13 @@ describe('DownloadsPopupComponent', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
       popupControlService.hideRoutePopup.next(true);
-      component.initiateFileDownload();
+      component.initiateFileDownload('1itm');
 
       expect(downloadFilesInitSpy).toHaveBeenCalledWith({
         initDownload: true,
         screenType: DownloadScreenType.DownloadPopup,
       });
-      expect(component.selectedFileId).toBeUndefined();
+      expect(component.selectedFileId).toBe('1itm');
     });
 
     it('should open the popup when hideRoutePopup is false', () => {
@@ -327,7 +333,7 @@ describe('DownloadsPopupComponent', () => {
         },
       });
 
-      component.initiateFileDownload();
+      component.initiateFileDownload('1itm');
       component.onAltchaComplete(mockEvent);
 
       expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();

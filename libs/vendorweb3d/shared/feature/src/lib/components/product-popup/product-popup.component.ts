@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -10,7 +10,6 @@ import {
   PopupType,
   ProductDetails,
   ProductDetailsFile,
-  ProductFileTypeEnum,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
@@ -33,6 +32,7 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
   @ViewChild('altchaWidget') altchaWidget: ElementRef;
+  @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
@@ -80,6 +80,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToDownloading();
     this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
+      // eslint-disable-next-line max-len
       filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType),
       map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
     );
@@ -101,8 +102,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
   }
 
-  initiateFileDownload(selectedFileId: string | undefined = undefined): void {
+   initiateFileDownload(selectedFileId: string | undefined = undefined): void {
     this.selectedFileId = selectedFileId;
+
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
       if (!acceptedGuestTerms && !this.hasExtendedAccess) {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
@@ -252,7 +254,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
-            this.altchaWidget
+            this.altchaWidget,
+            this.isBasicTreeStucture
           );
         }
       });

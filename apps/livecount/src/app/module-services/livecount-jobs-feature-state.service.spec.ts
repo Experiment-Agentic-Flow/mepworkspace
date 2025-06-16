@@ -97,12 +97,12 @@ describe('LivecountJobsFeatureStateService', () => {
   it('should select Estimate', () => {
     const selectedEstimateId: string = '123456';
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    jest.spyOn(estimatesFacade, 'selectEstimate');
+    jest.spyOn(estimatesFacade, 'loadAndSelectEstimate');
 
     const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
 
     service.selectEstimate(selectedEstimateId);
 
-    expect(estimatesFacade.selectEstimate).toHaveBeenCalledExactlyOnceWith(selectedEstimateId);
+    expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledExactlyOnceWith(selectedEstimateId);
   });
 });

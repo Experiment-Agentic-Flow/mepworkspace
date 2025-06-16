@@ -34,6 +34,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   }
   @Input() hasExtendedAccess: boolean;
   @Input() isAltchaStatusVisible: boolean;
+  // eslint-disable-next-line max-len
   @Output() download: EventEmitter<string> = new EventEmitter<string>();
   @Output() add: EventEmitter<number> = new EventEmitter<number>();
 

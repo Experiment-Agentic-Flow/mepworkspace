@@ -68,7 +68,10 @@
     "count": "Nombre",
     "length": "Longueur",
     "polygon": "Polygone",
+    "rectangle": "Rectangle",
+    "circle": "Cerclee",
     "note": "Note",
+    "arrow": "Flèche",
     "lineHighlighter": "Surligneur de ligne",
     "freehandHighlighter": "Surligneur à main levée",
     "search": "Nouvelle recherche de comptage automatique",
@@ -102,7 +105,10 @@
     "shortcutIsAlreadyAssigned": "Le raccourci est déjà attribué",
     "cancelChanges": "Annuler les modifications",
     "saveChanges": "Enregistrer les modifications",
-    "enterShortcutKey": "Entrer les touches de raccourci"
+    "enterShortcutKey": "Entrer les touches de raccourci",
+    "rectangularWorkspace": "Espace de travail rectangulaire",
+    "polygonWorkspace": "Espace de travail polygone",
+    "actualSize": "Taille actuelle"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Sélection de la bordure",

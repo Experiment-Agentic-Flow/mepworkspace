@@ -41,7 +41,7 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('addModelAndTakeoffItems', () => {
+  describe('addModel', () => {
     it('should add Model and takeoff items', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       let model: AddModelDetails = {
@@ -56,11 +56,9 @@ describe('ModelsService', () => {
         connectFileId: 'connectFileId',
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-        groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
-        isMetricJob: true,
+        groupingDefinition: ['Class,Tekla Common'],
       };
-      subject.addModelAndTakeoffItems(model).subscribe();
+      subject.addModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
@@ -79,8 +77,6 @@ describe('ModelsService', () => {
           id: 'id1',
           status: '1',
           connectFileId: 'connectFileId',
-          quantityMappings: [{ quantityName: 'Width', mappingFields: ['Frame Width,Construction'] }],
-          isMetricJob: true,
         })
       );
     });
@@ -129,7 +125,7 @@ describe('ModelsService', () => {
         thumbnailPath: '',
         createdDate: '',
         status: '',
-        groupProperties: [],
+        groupingDefinition: [],
         itemTypes: [],
         modelProperties: [],
         customerId: 'CustomerId',
@@ -162,11 +158,9 @@ describe('ModelsService', () => {
         connectFileId: 'connectFileId',
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-        groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
-        isMetricJob: true,
+        groupingDefinition: ['Class,Tekla Common'],
       };
-      subject.addModelAndTakeoffItems(model).subscribe();
+      subject.addModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);

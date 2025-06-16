@@ -170,6 +170,18 @@ describe('PurchaseListDetailsComponent', () => {
       expect(component.selectedIndustry).toBe(industry);
     });
 
+    it('should set currentIndustry to selectedIndustry when currentIndustry is null', () => {
+      const industry = IndustryType.E;
+      const selectedPresetListsIndustry$ = new Subject<IndustryType>();
+      projectsFacadeStub.selectedPresetListsIndustry$ = selectedPresetListsIndustry$.asObservable();
+
+      component.currentIndustry = null;
+      component.setIndustry();
+      selectedPresetListsIndustry$.next(industry);
+
+      expect(component.currentIndustry).toBe(industry);
+    });
+
     it('should set industrySwitcherVisible to true when more than one industry is available', () => {
       const industries = ['Mechanical', 'Plumbing', 'Electrical'];
       const presetListsIndustries$ = new Subject<string[]>();

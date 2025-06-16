@@ -12,3 +12,48 @@ Scenario: Duplicate Estimate Details
 	Examples:
     | regionIndustry |
     | USElec         |
+
+Scenario: Duplicate Estimate with Indirect Labor data
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator navigates to closeout indirect labor page
+  And the estimator adds indirect labor
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for Indirect Labor is displayed correctly in the duplicated estimate
+
+  Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with General Expenses data
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator adds general expenses
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for General Expenses is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with Rental Equipment data
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator adds rental equipment
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for Rental Equipment is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with Subcontractor data
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator adds subcontractor group
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for Subcontractors is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |

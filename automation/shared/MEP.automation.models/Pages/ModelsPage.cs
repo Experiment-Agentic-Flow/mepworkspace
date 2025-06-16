@@ -19,7 +19,7 @@ namespace liveCount_e2e.Pages.Models
     #region // By Locators
 
     private By _byAddModelButton = By.Id("add-models-button");
-    private By _byAddModelConfirmButtonInAddModelDialog = By.Id("continue-confirm");
+    private By _byAddModelConfirmButtonInAddModelDialog = By.Id("add-model-confirm");
     private By _byAddModelContinueButton = By.CssSelector("div[class='showPanel'] [id='continue-confirm']");
     private By _byAddModelConfirmButton = By.Id("add-model-confirm");
     private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");

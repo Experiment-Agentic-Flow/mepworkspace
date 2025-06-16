@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { handleScaleChangeRequested  } from './drawings.actions';
+import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { handleScaleChangeRequested } from './drawings.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class DrawingsEffects {
@@ -23,6 +24,15 @@ export class DrawingsEffects {
             action.scaleMultiplier
           );
         })
+      ),
+    { dispatch: false }
+  );
+
+  scaleChangeSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess),
+        map((action) => DrawingCommands.scaleChangeSuccess({ drawingId: action.drawingId, newScale: action.newScale }))
       ),
     { dispatch: false }
   );

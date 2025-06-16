@@ -29,8 +29,8 @@ describe('NameFormatterService', () => {
     ];
 
     const expectedResults: AutoRenameResult[] = [
-      { name: 'Sheet1 - DrawingA', imageUrl: 'img1.png' },
-      { name: '', imageUrl: 'img2.png' },
+      { name: 'DrawingA', sheetNumber: 'Sheet1', imageUrl: 'img1.png' },
+      { name: '', sheetNumber: '', imageUrl: 'img2.png' },
     ];
 
     const formattedResults = service.formatOCRDrawingsResults(extractedDrawings, drawings);
@@ -41,7 +41,7 @@ describe('NameFormatterService', () => {
     const service = TestBed.inject(NameFormatterService);
 
     const drawings = [
-      { name: 'Sheet1 - DrawingA', pngPath: 'img1.png', isDigitalDrawing: true },
+      { name: 'DrawingA', pngPath: 'img1.png', isDigitalDrawing: true },
       { name: 'DrawingB', pngPath: 'img2.png', isDigitalDrawing: true },
       { name: 'DrawingC', pngPath: 'img3.png', isDigitalDrawing: true },
     ] as Drawing[];
@@ -52,8 +52,8 @@ describe('NameFormatterService', () => {
     ];
 
     const expectedResults: AutoRenameResult[] = [
-      { name: 'Sheet1 - DrawingA (1)', imageUrl: 'img2.png' },
-      { name: '', imageUrl: 'img3.png' },
+      { name: 'DrawingA (1)', sheetNumber: 'Sheet1', imageUrl: 'img2.png' },
+      { name: '', sheetNumber: '', imageUrl: 'img3.png' },
     ];
 
     const formattedResults = service.formatOCRDrawingsResults(extractedDrawings, drawings);
@@ -76,9 +76,9 @@ describe('NameFormatterService', () => {
     ];
 
     const expectedResults: AutoRenameResult[] = [
-      { name: 'Sheet1 - Drawing (1)', imageUrl: 'img1.png' },
-      { name: 'Sheet1 - Drawing', imageUrl: 'img2.png' },
-      { name: '', imageUrl: 'img3.png' },
+      { name: 'Drawing (1)', sheetNumber: 'Sheet1', imageUrl: 'img1.png' },
+      { name: 'Drawing', sheetNumber: 'Sheet1', imageUrl: 'img2.png' },
+      { name: '', sheetNumber: '', imageUrl: 'img3.png' },
     ];
 
     const formattedResults = service.formatOCRDrawingsResults(extractedDrawings, drawings);
@@ -89,25 +89,25 @@ describe('NameFormatterService', () => {
     const service = TestBed.inject(NameFormatterService);
 
     const drawings = [
-      { name: 'Sheet1 - Drawing', pngPath: 'img1.png', isDigitalDrawing: true },
-      { name: 'Sheet1 - Drawing (1)', pngPath: 'img2.png', isDigitalDrawing: true },
-      { name: 'Sheet1 - Drawing (1) (2)', pngPath: 'img3.png', isDigitalDrawing: true },
-      { name: 'Sheet1 - DrawingC', pngPath: 'img4.png', isDigitalDrawing: true },
-      { name: 'Sheet1 - DrawingD', pngPath: 'img5.png', isDigitalDrawing: true },
+      { name: 'Drawing', pngPath: 'img1.png', isDigitalDrawing: true },
+      { name: 'Drawing (1)', pngPath: 'img2.png', isDigitalDrawing: true },
+      { name: 'Drawing (1) (2)', pngPath: 'img3.png', isDigitalDrawing: true },
+      { name: 'DrawingC', pngPath: 'img4.png', isDigitalDrawing: true },
+      { name: 'DrawingD', pngPath: 'img5.png', isDigitalDrawing: true },
     ] as Drawing[];
 
     const extractedDrawings: ExtractedImageText[] = [
       { extractedTexts: ['Drawing', 'Sheet1'], imageUrl: 'img1.png' },
-      { extractedTexts: ['Drawing (1)', 'Sheet1'], imageUrl: 'img2.png' },
-      { extractedTexts: ['Drawing (1)', 'Sheet1'], imageUrl: 'img3.png' },
-      { extractedTexts: ['Drawing', 'Sheet1'], imageUrl: 'img4.png' },
+      { extractedTexts: ['Drawing (1)', ''], imageUrl: 'img2.png' },
+      { extractedTexts: ['Drawing (1)', 'Sheet3'], imageUrl: 'img3.png' },
+      { extractedTexts: ['Drawing', ''], imageUrl: 'img4.png' },
     ];
 
     const expectedResults: AutoRenameResult[] = [
-      { name: 'Sheet1 - Drawing (2)', imageUrl: 'img1.png' },
-      { name: 'Sheet1 - Drawing (1) (1)', imageUrl: 'img2.png' },
-      { name: 'Sheet1 - Drawing (1)', imageUrl: 'img3.png' },
-      { name: 'Sheet1 - Drawing', imageUrl: 'img4.png' },
+      { name: 'Drawing (2)', sheetNumber: 'Sheet1', imageUrl: 'img1.png' },
+      { name: 'Drawing (1) (1)', sheetNumber: '', imageUrl: 'img2.png' },
+      { name: 'Drawing (1)', sheetNumber: 'Sheet3', imageUrl: 'img3.png' },
+      { name: 'Drawing', sheetNumber: '', imageUrl: 'img4.png' },
     ];
 
     const formattedResults = service.formatOCRDrawingsResults(extractedDrawings, drawings);
@@ -128,8 +128,8 @@ describe('NameFormatterService', () => {
     ];
 
     const expectedResults: AutoRenameResult[] = [
-      { name: '', imageUrl: 'img1.png' },
-      { name: '', imageUrl: 'img2.png' },
+      { name: '', sheetNumber: '', imageUrl: 'img1.png' },
+      { name: '', sheetNumber: '', imageUrl: 'img2.png' },
     ];
 
     const formattedResults = service.formatOCRDrawingsResults(extractedDrawings, drawings);
@@ -148,12 +148,12 @@ describe('NameFormatterService', () => {
 
     const extractedDrawings: ExtractedImageText[] = [
       { extractedTexts: ['DrawingA', 'Sheet1'], imageUrl: 'img3.png' },
-      { extractedTexts: ['DrawingB', 'Sheet2'], imageUrl: 'img4.png' },
+      { extractedTexts: ['DrawingB', ''], imageUrl: 'img4.png' },
     ];
 
     const expectedResults: AutoRenameResult[] = [
-      { name: 'Sheet1 - DrawingA', imageUrl: 'img3.png' },
-      { name: 'Sheet2 - DrawingB', imageUrl: 'img4.png' },
+      { name: 'DrawingA', sheetNumber: 'Sheet1', imageUrl: 'img3.png' },
+      { name: 'DrawingB', sheetNumber: '', imageUrl: 'img4.png' },
     ];
 
     const formattedResults = service.formatOCRDrawingsResults(extractedDrawings, drawings);

@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { Router } from '@angular/router';
+import { ISignalRHub, createSignalRHub } from '@hcworkspace/livecount/signalr/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -15,7 +16,6 @@ import { Store } from '@ngrx/store';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { locale } from 'devextreme/localization';
 import jwt_decode from 'jwt-decode';
-import { ISignalRHub, createSignalRHub } from 'ngrx-signalr';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';

@@ -143,11 +143,6 @@ export abstract class AnnotationsApi {
   abstract updateFilterTakeoffIds(takeoffIds: string[]): void;
 
   /**
-   * Updates the base filters to filter the annotations groups when user does not filter via desktop application.
-   */
-  abstract updateAnnotationBaseFilters(baseFilters: AnnotationFilterState): void;
-
-  /**
    * Deletes an annotation group by its id.
    */
   abstract deleteAnnotationGroupById(groupId: string): void;
@@ -164,9 +159,9 @@ export abstract class AnnotationsApi {
   abstract clearSelectedAnnotations(): void;
 
   abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
-  
+
   abstract updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void;
-  
+
   abstract toggleAnnotationDetailsPanel(): void;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
