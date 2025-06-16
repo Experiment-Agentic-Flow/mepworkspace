@@ -370,6 +370,7 @@ describe('CalibrateDrawingPaneComponent', () => {
                 name: '3.56cm = 12.34m',
               })
             );
+            expect(drawingsApi.scaleChange).toHaveBeenCalled();
           });
 
           it('should saveCalibratedDrawingScale and requestScaleChange with imperial scale', () => {
@@ -392,7 +393,8 @@ describe('CalibrateDrawingPaneComponent', () => {
               expect.objectContaining({
                 name: '1" = 12.34\'',
               })
-            );
+            );            
+            expect(drawingsApi.scaleChange).toHaveBeenCalled();
           });
         });
       });
