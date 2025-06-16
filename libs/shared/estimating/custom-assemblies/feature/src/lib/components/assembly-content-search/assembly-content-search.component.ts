@@ -20,6 +20,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { featureScopeFactory } from '../../transloco.scope';
 import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 
 @Component({
@@ -65,7 +66,8 @@ export class AssemblyContentSearchComponent implements OnInit {
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi,
     private assembliesSearchConfigFactoryService: AssembliesSearchConfigFactoryService,
-    private assembliesContentSearchConfigFactoryService: AssembliesContentSearchConfigFactoryService
+    private assembliesContentSearchConfigFactoryService: AssembliesContentSearchConfigFactoryService,
+    private authenticateApi: AuthenticateApi
   ) {
     this.libraryContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -78,7 +80,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       'assemblies.assembliesContentSearch.addButtonTooltip'
     );
     this.libraryContentSearchOptions.search.rememberLastUsedProvider = true;
-    this.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey = 'last-used-provider-assembly-library';
+    this.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assembly-library-${this.authenticateApi.userId()}`;
 
     this.assembliesContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -91,7 +93,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       'assemblies.assembliesContentSearch.addButtonTooltip'
     );
     this.assembliesContentSearchOptions.search.rememberLastUsedProvider = true;
-    this.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey = 'last-used-provider-assemblies';
+    this.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assembly-assemblies-${this.authenticateApi.userId()}`;
   }
 
   ngOnInit() {
