@@ -35,6 +35,7 @@ import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from '../../components/drawings-list-panel/drawings-list-panel.component';
+import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
 import {
   KeyboardShortcutData,
@@ -143,6 +144,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(DrawingsListPanelComponent),
         MockComponent(ViewsPanelComponent),
+        MockComponent(HoverPanelComponent),
       ],
       providers: [
         { provide: ActivatedRoute, useValue: activatedRoute },
