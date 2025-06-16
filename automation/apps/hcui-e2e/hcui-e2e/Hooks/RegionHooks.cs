@@ -312,6 +312,34 @@ namespace hcui_e2e.Hooks
             Console.WriteLine($"[ForceKill][Error] Failed to kill chromedriver process: PID={proc.Id}, Error={ex.Message}");
           }
         }
+
+        // Wait a moment for processes to exit
+        System.Threading.Thread.Sleep(1000);
+
+        // Check and log remaining processes after kill attempts
+        var chromeProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chrome");
+        var chromeDriverProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chromedriver");
+        Console.WriteLine($"[ForceKill] Chrome processes after cleanup: {chromeProcessesAfter.Length}");
+        Console.WriteLine($"[ForceKill] ChromeDriver processes after cleanup: {chromeDriverProcessesAfter.Length}");
+
+        if (chromeProcessesAfter.Length > 0 || chromeDriverProcessesAfter.Length > 0)
+        {
+          Console.WriteLine($"[ForceKill][Warning] Some Chrome or ChromeDriver processes are still running after cleanup!");
+          if (chromeProcessesAfter.Length > 0)
+          {
+            var pids = chromeProcessesAfter.Select(p => p.Id).ToArray();
+            Console.WriteLine($"[ForceKill][Warning] Remaining Chrome process PIDs: {string.Join(", ", pids)}");
+          }
+          if (chromeDriverProcessesAfter.Length > 0)
+          {
+            var pids = chromeDriverProcessesAfter.Select(p => p.Id).ToArray();
+            Console.WriteLine($"[ForceKill][Warning] Remaining ChromeDriver process PIDs: {string.Join(", ", pids)}");
+          }
+        }
+        else
+        {
+          Console.WriteLine($"[ForceKill] All Chrome and ChromeDriver processes have been successfully terminated.");
+        }
       }
       catch (Exception ex)
       {
