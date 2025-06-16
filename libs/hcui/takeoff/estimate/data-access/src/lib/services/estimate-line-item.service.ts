@@ -43,13 +43,9 @@ export class EstimateLineItemService {
     return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replace`, assembly);
   }
 
-  createEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    if (this.isNewCustomItem(estimateLineItem)) {
-      return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/customlineitem`, estimateLineItem);
-    }
-
+  createComponentLineItem(estimateLineItem: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem`,
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/createcomponentlineitem`,
       estimateLineItem
     );
   }
