@@ -56,9 +56,9 @@ export class AppliedResultFilterPanelComponent
         this.appliedFilters(selectedFilterCategories, component);
       });
 
-    this.searchFacade.searchResults$
+    this.searchFacade.totalResultsCount$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((results) => (component.resultsTotalCount = results.length));
+      .subscribe((totalResultsCount) => (component.resultsTotalCount = totalResultsCount));
   };
 
   bindComponentOutputs(component: IAppliedResultFilterPanelComponent) {

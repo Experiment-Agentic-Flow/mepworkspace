@@ -41,7 +41,7 @@ describe('AppliedResultFilterPanelComponent', () => {
     });
 
     const searchFacadeStub = MockService(SearchFacade, {
-      searchResults$: EMPTY,
+      totalResultsCount$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -122,7 +122,7 @@ describe('AppliedResultFilterPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(appliedResultFilterComponentMock);
 
       const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([  { id: '1' }, { id: '2' }]);
+      searchFacade.totalResultsCount$ = of(2);
 
       const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
       fixture.detectChanges();
