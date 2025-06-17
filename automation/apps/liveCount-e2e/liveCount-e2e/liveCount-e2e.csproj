@@ -146,6 +146,9 @@
     <Compile Update="TestData\AutoCount\ValuesSliderAutoCount.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\TakeoffManager\ManagePropertiesAndColumn\ManagePropertiesAndColumn.cs">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\WorkspaceData\WorkspaceData.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
@@ -298,6 +301,9 @@
     <None Update="TestData\TakeoffManager\AddTakeoff\ManualTakeoffWithLinkedQuantities\QuantitySpecificCanvasCoordinates.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\TakeoffManager\ManagePropertiesAndColumn\ManagePropertiesAndColumn.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\TakeoffManager\SelectAnnotation\AnnotationSelectionCoordinates.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -338,6 +344,7 @@
     <Folder Include="Features\Models\" />
     <Folder Include="Features\CanvasNonTakeoff\" />
     <Folder Include="Features\DrawingLegend\" />
+    <Folder Include="Features\ManagePropertiesAndColumns\" />
     <Folder Include="Features\TakeoffManager\Views\" />
     <Folder Include="TestData\ComparisonImages\ActualImage\" />
     <Folder Include="TestData\ComparisonImages\ActualCroppedImage\" />
