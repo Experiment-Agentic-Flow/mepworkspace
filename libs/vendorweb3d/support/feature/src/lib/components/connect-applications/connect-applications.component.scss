@@ -70,7 +70,6 @@
       background-color: $buildable-content-primary;
       border-radius: 4px;
       border: none;
-      padding: 0px 8px;
 
       &.active {
         background-color: $primary-prog-grey7;
@@ -134,12 +133,12 @@
     align-items: center !important;
   }
 
+  .dx-dropdowneditor-input-wrapper {
+    padding: 0px 8px;
+  }
+
   .dx-dropdowneditor-overlay .dx-overlay-content {
     width: max-content !important;
-    // uncomment the following if you want popup aligned to right and 5 px below button
-    // right: 0;
-    // left: auto !important;
-    // transform: translate(0px, 45px) !important;
   }
 
   .dx-dropdowneditor-overlay .dx-state-focused.dx-overlay-content {

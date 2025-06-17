@@ -18,6 +18,14 @@
               fieldTemplate="field"
               labelMode="floating"
               class="connect-app-drop-box"
+              [dropDownOptions]="{
+                position: {
+                  my: 'left top',
+                  at: 'left bottom',
+                  of: '.connect-app-drop-box',
+                  offset: '0 1',
+                },
+              }"
               [ngClass]="{ active: appConnectors[item.id].isExpanded }"
               [(opened)]="appConnectors[item.id].isExpanded"
             >
