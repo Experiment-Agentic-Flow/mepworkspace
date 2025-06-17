@@ -2,9 +2,8 @@ import { Component, Input } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { StateService } from '../../../application-services/state.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { take } from 'rxjs';
+import { ContentViewTypeService } from '../../../services/content-view-type.service';
 
 @Component({
   template: `
@@ -25,11 +24,13 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() isGroupingApplied: boolean;
   private contentViewType: ContentViewType;
 
-  constructor(private stateService: StateService) {
+  constructor(
+    private contentViewTypeService: ContentViewTypeService
+  ) {
     super();
-    this.stateService.contentViewType$.subscribe((contentViewType) => (this.contentViewType = contentViewType));
+    this.contentViewTypeService.viewType$.subscribe((viewType) => (this.contentViewType = viewType));
   }
-
+  
   getSourceText(lineItem: EstimateLineItem) {
     if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
       return Catalog.EstimateAssembly;

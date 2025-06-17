@@ -6,6 +6,7 @@ import { TakeoffOrchestratorPartialState } from '../+state/takeoff-orchestrator.
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selectors';
 
 /**
  * `TakeoffOrchestratorApiService`
@@ -24,7 +25,12 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {}
 
-  createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string) {
+  linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
+  isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
+  deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
+  unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
+  updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
+  isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);  createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string) {
     const hub = {
       url: `${this.takeoffSagaHub.url}?estimateId=${estimateId}&userId=${userId}&transactionId=${transactionId}`,
       hubName: this.takeoffSagaHub.hubName,
@@ -54,5 +60,13 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
       drawingId,
       scaleMultiplierRatio,
     });
+  }
+
+  startDeleteTakeoff(deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) {
+    this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItems);
+  }
+
+  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
+    this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 }
