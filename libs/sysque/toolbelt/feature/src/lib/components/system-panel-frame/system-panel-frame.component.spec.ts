@@ -578,7 +578,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle DownloadFamiliesReturnCodes.Download', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
-    component.system = 'testSystem';
+    component.dockedState.selectedSystem = 'testSystem';
 
     await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(true);
@@ -591,7 +591,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle DownloadFamiliesReturnCodes.NotDownload', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NotDownload));
-    component.system = 'testSystem';
+    component.dockedState.selectedSystem = 'testSystem';
 
     await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(false);
@@ -600,7 +600,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle DownloadFamiliesReturnCodes.Error', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Error));
-    component.system = 'testSystem';
+    component.dockedState.selectedSystem = 'testSystem';
 
     await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(false);
@@ -636,8 +636,8 @@ describe('SystemPanelFrameComponent', () => {
     component.dockedState = mockDockedState;
   
     await component.onValueChanged(event);
-  
-    expect(component.system).toBe('validSystem');
+
+    expect(component.dockedState.selectedSystem).toBe('validSystem');
     expect(component.showApplyBtn).toBe(true);
     expect(component.checkedCircuit).toEqual([]);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SELECTED_SYSTEM_NAME, 'validSystem');
@@ -983,9 +983,6 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should call createSystem when SYSTEM_CREATION_SUCCESS event occurs', () => {
-    component.system = 'oldSystem';
-    component.dockedState.selectedSystem = 'newSystem';
-
     jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
   
     const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
@@ -994,7 +991,6 @@ describe('SystemPanelFrameComponent', () => {
     component.storageEventListener(storageEvent);
   
     expect(systemOperationsService.createSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState);
-    expect(component.system).toBe(component.dockedState.selectedSystem);
   });
   
   // it('should call deleteSystem when SYSTEM_DELETED_SUCCESS event occurs', () => {
