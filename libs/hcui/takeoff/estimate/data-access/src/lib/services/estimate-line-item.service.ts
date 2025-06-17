@@ -213,14 +213,6 @@ export class EstimateLineItemService {
     return this.httpClient.delete(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, httpOptions);
   }
 
-  private isNewCustomItem(estimateLineItem: EstimateLineItem) {
-    return (
-      estimateLineItem.catalog.toLowerCase() === 'custom' &&
-      !estimateLineItem.isAssembly &&
-      (estimateLineItem.itemId == null || estimateLineItem.itemId === '')
-    );
-  }
-
   private onErrorHandler(method, error: Error) {
     if (method === 'update') {
       this.toastService.error(`${this.translocoService.translate('estimateTakeoffFeature.changeNotSavedMessage')}`);
