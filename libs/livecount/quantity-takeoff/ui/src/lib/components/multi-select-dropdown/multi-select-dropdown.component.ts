@@ -13,13 +13,14 @@ export class MultiSelectDropdownComponent {
   @Output() modelsSelectionApplied = new EventEmitter<ModelPropertiesFilterType[]>();
   dropdownOpen: boolean = false;
   allSelected: boolean = true;
+  previousSelectedStates: { id: string; selected: boolean }[] = [];
 
   constructor(private translocoService: TranslocoService) {}
 
   get selectedModelsCount(): string {
     const selectedModelsCount = this.dataSource?.filter((m) => m.selected).length;
     if (selectedModelsCount === this.dataSource?.length) {
-      return this.translocoService.translate('quantityTakeoffUi.manageProperty.all');
+      return this.translocoService.translate('quantityTakeoffUi.filterDropdown.all');
     }
     return ` ${selectedModelsCount} `;
   }
@@ -29,6 +30,10 @@ export class MultiSelectDropdownComponent {
   }
 
   onToggleDropdown() {
+    if (!this.dropdownOpen) {
+      // Store id and selected state for each field
+      this.previousSelectedStates = this.dataSource.map((field) => ({ id: field.id, selected: field.selected }));
+    }
     this.toggleDropdown();
   }
 
@@ -55,6 +60,17 @@ export class MultiSelectDropdownComponent {
   onApplyFields() {
     const filteredModels = this.dataSource.filter((field) => field.selected);
     this.modelsSelectionApplied.emit(filteredModels);
+    this.toggleDropdown();
+  }
+
+  onCancelSelection() {
+    this.dataSource.forEach((field) => {
+      const prev = this.previousSelectedStates.find((item) => item.id === field.id);
+      if (prev) {
+        field.selected = prev.selected;
+      }
+    });
+    this.allSelected = this.dataSource.every((field) => field.selected);
     this.toggleDropdown();
   }
 }

@@ -1,4 +1,4 @@
-<div id="multiSelectDropdownContainer" *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
+<div id="multiSelectDropdownContainer" *transloco="let t; read: 'quantityTakeoffUi.filterDropdown'">
 
   <dx-button class="dropdown-button" [text]="t('models') + ' (' + selectedModelsCount + ')'" stylingMode="outlined" icon="chevrondown"
     rtlEnabled="true" (onClick)="onToggleDropdown()">
@@ -21,7 +21,7 @@
       </dx-scroll-view>
     </div>
     <div class="dropdown-buttons-section">
-      <modus-button color="secondary" button-style="outline" size="small" (buttonClick)="onToggleDropdown()">
+      <modus-button color="secondary" button-style="outline" size="small" (buttonClick)="onCancelSelection()">
         {{ t('cancel') }}
       </modus-button>
       <modus-button color="primary" button-style="fill" size="small" [disabled]="!isAnyModelSelected"
