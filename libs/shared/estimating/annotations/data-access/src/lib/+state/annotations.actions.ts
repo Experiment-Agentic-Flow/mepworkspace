@@ -445,6 +445,9 @@ export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
+export const commitAllPendingAnnotationGroups = createAction(
+  '[Annotations] Commit All Pending Annotation Groups');
+
 const allAnnotationActions = union({
   setCurrentAnnotationGroup,
   resetCurrentAnnotationGroup,
@@ -532,6 +535,7 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsFromTypicalError,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
+  commitAllPendingAnnotationGroups
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

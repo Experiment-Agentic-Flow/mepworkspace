@@ -64,6 +64,10 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.handleGroupPersistence(data);
   }
 
+  commitAllPendingAnnotationGroups() {
+    this.annotationsFacade.commitAllPendingAnnotationGroups();
+  }
+
   persistGroups(data: AnnotationGroupPersistenceData) {
     this.annotationsFacade.persistGroups(data);
   }
@@ -122,10 +126,6 @@ export class AnnotationsApiService implements AnnotationsApi {
     groups.forEach(group => {
       this.annotationsFacade.setPendingAnnotationGroup(group);
     });
-  }
-
-  commitAllPendingAnnotationGroups(): void {
-    this.annotationsFacade.commitAllPendingAnnotationGroups();
   }
 
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {

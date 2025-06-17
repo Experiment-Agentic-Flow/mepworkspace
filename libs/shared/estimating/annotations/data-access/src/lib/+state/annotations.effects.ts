@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEvents, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationFilterState,
@@ -744,6 +744,37 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           }));
 
         return of(AnnotationActions.saveAnnotationGroups(saveAnnotationGroups));
+      })
+    )
+  );
+
+  commitAllPendingAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.commitAllPendingAnnotationGroups),
+      withLatestFrom(this.annotationsFacade.pendingAnnotationGroupsById$),
+      switchMap(([_, pendingGroupsById]) => {
+        const pendingGroups = Object.values(pendingGroupsById);
+
+        if (pendingGroups.some((group) => group.estimateLineItemId)) {
+          const payload: AnnotationGroupPersistenceData = {
+            groupsToCreate: pendingGroups,
+            actionType: ActionType.createGroup,
+            groupsToUpdate: [],
+            groupIdsToDelete: [],
+            takeoffIdsToDelete: [],
+          };
+          return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
+        } else {
+          const payload: AnnotationGroupSaveObject[] = [];
+          pendingGroups.forEach((group) => {
+            payload.push({
+              annotationGroup: group,
+              actionType: ActionType.createGroup,
+              crudOperation: CrudOperation.save,
+            });
+          });
+          return of(AnnotationActions.saveNonPendingAnnotationGroups(payload));
+        }
       })
     )
   );
