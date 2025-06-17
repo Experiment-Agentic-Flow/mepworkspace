@@ -68,7 +68,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../graphical-takeoff-main-flags';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -89,14 +88,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
-  @Input() isContainInSplitWindow: boolean = false;
 
   @Output() activateDrawingCompareMode = new EventEmitter<void>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
 
   readonly unsubscribe = new Subject<void>();
-
-  private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   private readonly isDigitalDrawingLoaded$ = combineLatest([
@@ -636,17 +632,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.scaleMultiplier = scaleMultiplier;
     }
-
-    if (this.isScaleChangeEnabled() && this.isContainInSplitWindow) {
-      this.scaleChanged.emit({
-        newScale: scaleData.newScale,
-        drawing: this.activeDrawing,
-        scaleMultiplier: scaleMultiplier,
-        estimateId: this.selectedEstimateId,
-      });
-    } else {
-      this.drawingsApi.scaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
-    }
+    
+    this.drawingsApi.scaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
+    
 
     this.isScaleSet = true;
   };

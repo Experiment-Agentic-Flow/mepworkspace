@@ -304,15 +304,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.splitWindowDrawingFacade.cancelLinkAnnotation();
   }
 
-  onScaleChanged(scaleData) {
-    this.splitWindowDrawingFacade.updateTakeoffByScaleChange(
-      scaleData.estimateId,
-      scaleData.newScale,
-      scaleData.drawing.id,
-      scaleData.scaleMultiplier
-    );
-  }
-
   private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete, actionType }) {
     const annotationDetails = {
       annotationGroup: annotationGroup,

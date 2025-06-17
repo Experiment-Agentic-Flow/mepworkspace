@@ -6,7 +6,6 @@
 >
   @if (!isDrawingCompareAlignmentInProgress()) {
     <mep-main-graphical-takeoff
-      [isContainInSplitWindow]="true"
       [class.disabled]="isPrimaryDrawingDisabled"
       (scaleChanged)="onScaleChanged($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
