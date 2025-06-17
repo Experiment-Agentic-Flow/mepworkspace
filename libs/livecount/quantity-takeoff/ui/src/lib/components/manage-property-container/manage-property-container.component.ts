@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -10,7 +10,7 @@ import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeo
   styleUrls: ['./manage-property-container.component.scss'],
   standalone: false,
 })
-export class ManagePropertyContainerComponent implements OnInit {
+export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   @Input() activeColumnsList: PropertyInfo[] = [];
   @Input() inactiveColumnsList: PropertyInfo[] = [];
 
@@ -54,10 +54,10 @@ export class ManagePropertyContainerComponent implements OnInit {
 
   activateColumn(columnName: string) {
     const inactiveColumnIndex = this.inactiveColumnsList?.findIndex((col) => col.id === columnName);
-    let activeItem = this.inactiveColumnsList.splice(inactiveColumnIndex, 1);
     let indexOfFilteredInactiveColumn = this.filteredInactiveColumnsList?.findIndex((col) => col.id === columnName);
+    let activatedColumn = this.inactiveColumnsList.splice(inactiveColumnIndex, 1);
     this.filteredInactiveColumnsList.splice(indexOfFilteredInactiveColumn, 1); 
-    this.activeColumnsList.push(activeItem[0]);
+    this.activeColumnsList.push(activatedColumn[0]);
     this.categorizeActiveColumn(columnName);
   }
 

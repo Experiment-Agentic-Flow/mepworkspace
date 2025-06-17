@@ -7,15 +7,18 @@
     "activeSectionDescription": "Herschik eigenschapskolommen en verberg kolommen.",
     "cancel": "Annuleren",
     "applyChanges": "Wijzigingen toepassen",
-    "apply": "Toepassen",
     "questionMarkTooltipMessage": "Eigenschappen worden weergegeven als kolommen in de tabel. Het is raadzaam om alleen eigenschappen te activeren die nodig zijn om de serverbelasting te verminderen en de prestaties te verbeteren.",
     "hideColumn": "Kolom verbergen",
     "summationTooltip": "Hoeveelheidswaarde",
     "filterResultsHeader": "Resultaten filteren",
     "searchPlaceholder": "Zoeken",
-    "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters.",
+    "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters."
+  },
+  "filterDropdown": {
+    "selectAll": "Alles selecteren",
+    "apply": "Toepassen",
+    "cancel": "Annuleren",
     "models": "Modellen",
-    "all": "Alle",
-    "selectAll": "Alles selecteren"
+    "all": "Alle"
   }
 }

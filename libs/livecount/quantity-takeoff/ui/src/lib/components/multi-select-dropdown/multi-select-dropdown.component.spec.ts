@@ -136,4 +136,43 @@ describe('MultiSelectDropdownComponent', () => {
       expect(component.isAnyModelSelected).toBe(false);
     });
   });
+
+  it('should restore selected state from previousSelectedStates by id', () => {
+    // Arrange: change selection and set up previousSelectedStates
+    component.dataSource = [
+      { id: 'a', name: 'A', selected: false } as any,
+      { id: 'b', name: 'B', selected: true } as any,
+      { id: 'c', name: 'C', selected: false } as any,
+    ];
+    (component as any).previousSelectedStates = [
+      { id: 'a', selected: true },
+      { id: 'b', selected: false },
+      { id: 'c', selected: true },
+    ];
+
+    component.onCancelSelection();
+
+    // Assert
+    expect(component.dataSource[0].selected).toBe(true);
+    expect(component.dataSource[1].selected).toBe(false);
+    expect(component.dataSource[2].selected).toBe(true);
+  });
+
+  it('should store id and selected in previousSelectedStates when dropdown opens', () => {
+    component.dataSource = [
+      { id: 'a', name: 'A', selected: true } as any,
+      { id: 'b', name: 'B', selected: false } as any,
+      { id: 'c', name: 'C', selected: true } as any,
+    ];
+    component.dropdownOpen = false;
+    (component as any).previousSelectedStates = [];
+
+    component.onToggleDropdown();
+
+    expect((component as any).previousSelectedStates).toEqual([
+      { id: 'a', selected: true },
+      { id: 'b', selected: false },
+      { id: 'c', selected: true },
+    ]);
+  });
 });
