@@ -53,7 +53,9 @@
       "labelMetric": "Distance In Metres",
       "placeholder": "Enter Distance",
       "setScale": "Set Scale",
-      "clear": "Clear"
+      "clear": "Clear",
+      "numberLabel": "Number",
+      "nameLabel": "Name"
     }
   },
   "linkedView": {
