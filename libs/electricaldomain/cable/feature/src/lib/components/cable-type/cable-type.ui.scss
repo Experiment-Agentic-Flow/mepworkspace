@@ -119,12 +119,17 @@
   padding: 0;
 }
 
-::ng-deep .cdk-overlay-pane .mat-mdc-select-panel.cable-type-panel .cable-type-header-wrapper {
-  position: sticky ;
-  top: 0 ;
-  z-index: 2 ;
+.cable-type-header-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   background: white ;
-  box-shadow: 0 2px 2px -2px rgba(0,0,0,0.2) ;
-  padding: 8px 0 0 0;
-  margin-left: 5px;
+  padding: 5px 10px 0 0;
 }
+
+.cable-type-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+
