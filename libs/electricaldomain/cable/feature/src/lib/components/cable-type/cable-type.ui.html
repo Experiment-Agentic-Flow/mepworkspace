@@ -14,11 +14,13 @@
                         <mat-select id="cableType" class="cable-type-text-input-content mat-select-type dropdown-icon-24"
                             [(ngModel)]="cblType.typeId" (selectionChange)="onUpdateCableType($event)"
                             (openedChange)="onSelectOpened($event)" panelClass="cable-type-panel">
+                            <!-- Search for the select dropdown -->
                             <mat-select-header>
                                 <div class="cable-type-header-wrapper">
-                                    <input matInput class="cable-type-search-input" type="text" aria-label="Search"
-                                        [placeholder]="t('cable.details.search')" [(ngModel)]="searchText" autocomplete="off"
-                                        (keydown.space)="$event.stopPropagation()" />
+                                <modus-text-input class="cable-type-search-input" type="text" aria-label="Search"
+                                    [placeholder]="t('cable.details.search')" [value]="searchText" (valueChange)="searchText = $event.detail"
+                                    autocomplete="off" (keydown.space)="$event.stopPropagation()">
+                                </modus-text-input>
                                 </div>
                             </mat-select-header>
                             <mat-select-trigger class="cable-type-text-input-content mat-select-trigger-type">
