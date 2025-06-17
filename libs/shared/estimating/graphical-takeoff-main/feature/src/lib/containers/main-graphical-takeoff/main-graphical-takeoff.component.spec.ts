@@ -1084,87 +1084,36 @@ describe('MainGraphicalTakeoffComponent', () => {
           drawingUoM: { isMetric: false },
         } as Scale;
         const mockDrawing = { id: 'drawing-1' } as Drawing;
-        const mockEstimateId = 'estimate-123';
 
-        it('should emit scaleChanged event when TruEst_DEV_ScaleChange is enabled and in split window', () => {
-          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-            return flag === 'TruEst_DEV_ScaleChange' ? signal(true) : signal(false);
-          });
+        it('should call drawingsApi.scaleChange and update component properties', () => {
           const component = createComponent();
-          component.isContainInSplitWindow = true;
           component.activeDrawing = mockDrawing;
-          component.selectedEstimateId = mockEstimateId;
-          const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit');
           const scaleData = { newScale: mockScale2, previousScale: mockScale1 };
           const expectedMultiplier = 2;
 
           component.onScaleChanged(scaleData);
 
-          expect(drawingsApi.scaleChange).not.toHaveBeenCalled();
-          expect(scaleChangedSpy).toHaveBeenCalledWith({
-            newScale: mockScale2,
-            drawing: mockDrawing,
-            scaleMultiplier: expectedMultiplier,
-            estimateId: mockEstimateId,
-          });
-          expect(component.scaleMultiplier).toBe(expectedMultiplier);
-          expect(component.isScaleSet).toBe(true);
-        });
-
-        it('should call drawingsApi.scaleChange when TruEst_DEV_ScaleChange feature is disabled', () => {
-          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-            return flag === 'TruEst_DEV_ScaleChange' ? signal(false) : signal(true);
-          });
-          const component = createComponent();
-          component.isContainInSplitWindow = true;
-          component.activeDrawing = mockDrawing;
-          const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit');
-          const scaleData = { newScale: mockScale2, previousScale: mockScale1 };
-          const expectedMultiplier = 2;
-
-          component.onScaleChanged(scaleData);
-
-          expect(scaleChangedSpy).not.toHaveBeenCalled();
           expect(drawingsApi.scaleChange).toHaveBeenCalledWith(mockScale2, mockDrawing, expectedMultiplier);
           expect(component.scaleMultiplier).toBe(expectedMultiplier);
           expect(component.isScaleSet).toBe(true);
         });
 
-        it('should call drawingsApi.scaleChange when not in split window', () => {
-          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-            return flag === 'TruEst_DEV_ScaleChange' ? signal(true) : signal(false);
-          });
+        it('should not update scaleMultiplier if it calculates to 1, but still call drawingsApi.scaleChange', () => {
           const component = createComponent();
-          component.isContainInSplitWindow = false;
           component.activeDrawing = mockDrawing;
-          const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit');
-          const scaleData = { newScale: mockScale2, previousScale: mockScale1 };
-          const expectedMultiplier = 2;
-
-          component.onScaleChanged(scaleData);
-
-          expect(scaleChangedSpy).not.toHaveBeenCalled();
-          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(mockScale2, mockDrawing, expectedMultiplier);
-          expect(component.scaleMultiplier).toBe(expectedMultiplier);
-          expect(component.isScaleSet).toBe(true);
-        });
-
-        it('should not update scaleMultiplier if it calculates to 1', () => {
-          const component = createComponent();
           component.scaleMultiplier = 5;
           const scaleData = { newScale: mockScale1, previousScale: mockScale1 };
 
           component.onScaleChanged(scaleData);
 
           expect(component.scaleMultiplier).toBe(5);
+          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(mockScale1, mockDrawing, 1);
           expect(component.isScaleSet).toBe(true);
         });
 
-        it('should not update scaleMultiplier if it calculates to Infinity', () => {
+        it('should not update scaleMultiplier if it calculates to Infinity, but still call drawingsApi.scaleChange', () => {
           const component = createComponent();
+          component.activeDrawing = mockDrawing;
           component.scaleMultiplier = 5;
           const infiniteScale = { ...mockScale1, screenLength: 0 };
           const scaleData = { newScale: infiniteScale, previousScale: mockScale1 };
@@ -1172,6 +1121,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onScaleChanged(scaleData);
 
           expect(component.scaleMultiplier).toBe(5);
+          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(infiniteScale, mockDrawing, Infinity);
           expect(component.isScaleSet).toBe(true);
         });
       });
