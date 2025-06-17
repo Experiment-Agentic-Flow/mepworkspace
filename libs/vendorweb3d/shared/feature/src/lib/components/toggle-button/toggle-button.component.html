@@ -1,0 +1,11 @@
+<div class="toggle-button">
+  <ng-container *ngFor="let button of buttons; let i = index">
+    <div
+      [class.active]="button.isSelected"
+      (click)="onSelectedChange(button)"
+      class="toggle-switch-option"
+    >
+      {{ button.label }}
+    </div>
+  </ng-container>
+</div>
