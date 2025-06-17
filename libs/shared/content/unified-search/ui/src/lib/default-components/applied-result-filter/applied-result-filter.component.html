@@ -1,15 +1,19 @@
 <div class="applied-result-filter" *transloco="let t; read: 'contentSearch.defaultComponents.appliedResultFilterPanel'">
-  <div class="title">{{ t('filtersApplied') }}:</div>
-  <div class="content">
-    <mep-chip
-      *ngFor="let appliedResultFilter of appliedResultFilters"
-      [id]="appliedResultFilter.id"
-      [text]="appliedResultFilter.filterText"
-      [showClearButton]="appliedResultFilterConfig.showChipClearButton"
-      [backgroundColor]="appliedResultFilterConfig.chipBackgroundColor"
-      [color]="appliedResultFilterConfig.chipTextColor"
-      (clearButtonClicked)="clearSelectedFilter($event)"
-    ></mep-chip>
-    <a [routerLink]="" (click)="clearFilters()" class="clearAll">{{ t('clear') }}</a>
+  <div class="title">{{ resultsTotalCount }} {{ t('results') }}</div>
+  <div class="filters-applied" *ngIf="appliedResultFilters.length > 0">
+    <div class="title">|</div>
+    <div class="title">{{ t('filtersApplied') }}</div>
+    <div class="content">
+      <mep-chip
+        *ngFor="let filter of appliedResultFilters"
+        [id]="filter.id"
+        [text]="filter.filterText"
+        [showClearButton]="appliedResultFilterConfig.showChipClearButton"
+        [backgroundColor]="appliedResultFilterConfig.chipBackgroundColor"
+        [color]="appliedResultFilterConfig.chipTextColor"
+        (clearButtonClicked)="clearSelectedFilter($event)"
+      ></mep-chip>
+      <a [routerLink]="" (click)="clearFilters()" class="clearAll">{{ t('clear') }}</a>
+    </div>
   </div>
 </div>

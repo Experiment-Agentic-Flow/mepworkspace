@@ -28,7 +28,7 @@
       "selectedItemHasNoResults": {
         "title": "[No Items Found]",
         "message": "[The selected search category has no results]"
-      }          
+      }
     },
     "resultFilterPanel": {
       "applyFilters": "Filter anwenden",
@@ -40,7 +40,8 @@
     },
     "appliedResultFilterPanel": {
       "filtersApplied": "Angewandte Filter",
-      "clear": "Alle löschen"
+      "clear": "Alle löschen",
+      "results": "result(s)"
     }
   }
 }
