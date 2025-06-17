@@ -18,4 +18,5 @@ export * from './lib/+state/projects.selectors';
 export * from './lib/models/dto/project-details';
 export * from './lib/models/dto/project-item-types';
 export * from './lib/models/dto/folder-items';
+export * from './lib/models/dto/project-config-and-projects';
 export * from './lib/config/project.config';
