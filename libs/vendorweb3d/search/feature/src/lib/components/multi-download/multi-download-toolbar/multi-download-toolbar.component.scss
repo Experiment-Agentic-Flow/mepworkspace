@@ -15,7 +15,6 @@
   border: none;
 
   &.active {
-    background-color: $primary-prog-grey7;
     background-color: $buildable-content-primary;
   }
 }
@@ -37,16 +36,15 @@
   .dx-dropdowneditor-overlay .dx-state-focused.dx-overlay-content {
     border: 1px solid $primary-prog-grey6;
   }
-
-  .dx-dropdowneditor-input-wrapper {
-    padding: 0px 8px;
-  }
 }
 
 :host ::ng-deep {
   .dx-dropdowneditor-field-template-wrapper,
   .dx-texteditor-input-container {
     align-items: center !important;
+  }
+  .dx-dropdowneditor-input-wrapper {
+    padding: 0px 8px;
   }
 
   .download-dropdown-box .dx-texteditor-input-container input,
