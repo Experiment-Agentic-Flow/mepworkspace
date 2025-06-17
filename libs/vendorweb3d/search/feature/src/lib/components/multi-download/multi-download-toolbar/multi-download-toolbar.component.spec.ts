@@ -36,7 +36,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
-      routePopupDoNotShow$: of(true),
+      routePopupDoNotShow$: of(false),
     };
 
     const mockSearchFacade = {
