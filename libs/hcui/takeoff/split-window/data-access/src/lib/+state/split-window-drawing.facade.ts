@@ -169,10 +169,4 @@ export class SplitWindowDrawingFacade {
       })
     );
   }
-
-  updateTakeoffByScaleChange(estimateId: string, scale: Scale, drawingId: string, scaleMultiplier: number) {
-    this.store.dispatch(
-      SplitWindowActions.updateTakeoffByScaleChange({ estimateId, scale, drawingId, scaleMultiplier })
-    );
-  }
 }
