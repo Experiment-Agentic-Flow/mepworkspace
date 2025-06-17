@@ -9,6 +9,7 @@ import {
   EventEmitter,
   AfterViewChecked,
   AfterViewInit,
+  signal
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
@@ -229,6 +230,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private _selectedItemChangedSubscription: Subscription;
   private _itemFieldChangedSubscription: Subscription;
   private changeSubject: Subscription;
+  private sidePanelHeight = signal(800);
 
   public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
 
@@ -309,6 +311,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("chooseWbsItemDialog") chooseWbsItemDialog: BsComponentModalComponent;
   @ViewChild("chooseWbsItemComponent") chooseWbsItemComponent: ChooseWbsItemComponent;
   @ViewChild("sidePanel") sidePanel: SidePanelComponent;
+  @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
   @ViewChild("viewModal") viewModal: BsComponentModalComponent;
   @ViewChild("viewPopup") viewPopup: ViewPopupComponent;
   @ViewChild("gridDiv") gridDiv: ElementRef;
@@ -334,7 +337,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("tablePopup") tablePopup: TablePopupComponent;
   @ViewChild("takeoffCalculator") takeoffCalculator: TakeoffCalculatorComponent;
   @ViewChild("simpleModal", { static: true }) simpleModal: BsSimpleModalComponent;
-
+  
   private destroying = false;
   attributeWbsTypeIds: string[] = [];
 
@@ -1776,7 +1779,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   ngAfterViewChecked() {
     this.calculateHeight();
-    this.changeDetectionRef.detectChanges();
+    this.changeDetectionRef.detectChanges(); //Is this needed? This should not be called here. It can lead to issues, primarily the "ExpressionChangedAfterItHasBeenCheckedError." This error occurs because ngAfterViewChecked is triggered after Angular has already completed a change detection cycle and verified that the view is stable
+    
+    this.sidePanelHeight.set(this.sidePanelContainer?.nativeElement?.offsetHeight ?? 100);
   }
 
   calculateHeight() {

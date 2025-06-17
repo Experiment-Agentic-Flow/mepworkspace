@@ -1,4 +1,4 @@
-<div class="row h-100" style="flex-wrap: nowrap; padding-top: 16px" *transloco="let tl">
+<div id="edit-assemblies-div" class="row edit-assemblies-container" *transloco="let tl">
   <!-- Left panels -->
   <div class="col-auto left-panel scroll-panel">
     <div class="inner-ne-resize scroll-box pr-2">
@@ -174,8 +174,8 @@
     </div>
   </div>
   <!-- Side panel -->
-  <div class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 270px)">
-    <div class="card h-100 mw-100 sidePanelScroll">
+  <div #sidePanelContainer class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 280px);">
+    <div class="card h-100 mw-100 sidePanelScroll hidescrollbar">
       <div *ngIf="showEditMemberPanel && toggle.assemblyMember">
         <edit-assembly-member
           [id]="assemblyMemberLabel"
@@ -215,6 +215,9 @@
           [showPassControls]="false"
           [unitByCodeRepository]="unitByCodeRepository"
           [formula]="formulaForCalculator"
+          [containerHeight]="sidePanelHeight()"
+          [heightWithoutVariables]="160"
+          [titleHeight]="0"
         ></twineworkspace-takeoff-calculator>
       </div>      
 
