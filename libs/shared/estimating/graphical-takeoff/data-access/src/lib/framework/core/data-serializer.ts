@@ -106,53 +106,52 @@ export default class DataSerializer {
       return;
     }
 
-    // Check for Multi-Page Run
-    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
-    // If we are in an MPR and NOT at the end of the run (not runEnded)
-    // and it's not a commit action, then store as pending
-    if (multiPageRunInfo && !options.runEnded && options.actionType !== ActionType.commit) {
-      const { groupsToCreate } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
-      if (groupsToCreate.length > 0) {
-        // Add annotations as "pending" instead of saving them directly
-        this.annotationsApi.setPendingAnnotationGroups(groupsToCreate);
-        return;
-      }
-    }
-
     const { groupsToCreate, groupsToUpdate, groupIdsToDelete } = this.parseAnnotationGroupSaveData(
       annotationGroupSaveData,
       options
     );
 
-    if (
-      annotationGroupSaveData.length === 1 &&
-      annotationGroupSaveData[0].group?.length === 1 &&
-      annotationGroupSaveData[0].group[0].groupType === AnnotationGroupType.linkedView &&
-      options.action === FabricAction.drag
-    ) {
-      // update the viewport when moving a linked view annotation
-      const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
-      const linkedViewViewport = {
-        a: viewport.zoomValue,
-        b: 0,
-        c: 0,
-        d: viewport.zoomValue,
-        tx: viewport.absolutePanX,
-        ty: viewport.absolutePanY,
-      };
+    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+    if (multiPageRunInfo) {
+      if (groupsToCreate.length > 0) {
+        this.annotationsApi.setPendingAnnotationGroups(groupsToCreate);
+      }
+    }
 
-      this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
-    } else {
-      this.annotationsApi.handleGroupPersistence({
-        groupsToCreate,
-        groupsToUpdate,
-        groupIdsToDelete,
-        takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
-          // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
-          (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
-        ),
-        actionType: options.actionType,
-      });
+    if (options.actionType === ActionType.createGroup) {
+      if (multiPageRunInfo) {
+        this.annotationsApi.commitAllPendingAnnotationGroups();
+        this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
+      } else if (
+        annotationGroupSaveData.length === 1 &&
+        annotationGroupSaveData[0].group?.length === 1 &&
+        annotationGroupSaveData[0].group[0].groupType === AnnotationGroupType.linkedView &&
+        options.action === FabricAction.drag
+      ) {
+        // update the viewport when moving a linked view annotation
+        const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+        const linkedViewViewport = {
+          a: viewport.zoomValue,
+          b: 0,
+          c: 0,
+          d: viewport.zoomValue,
+          tx: viewport.absolutePanX,
+          ty: viewport.absolutePanY,
+        };
+
+        this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
+      } else {
+        this.annotationsApi.handleGroupPersistence({
+          groupsToCreate,
+          groupsToUpdate,
+          groupIdsToDelete,
+          takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
+            // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
+            (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
+          ),
+          actionType: options.actionType,
+        });
+      }
     }
   }
 

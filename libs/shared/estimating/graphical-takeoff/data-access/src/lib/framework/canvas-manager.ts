@@ -1280,48 +1280,14 @@ export class CanvasManager {
   clearSelection() {
     this.utilities.clearSelection();
   }
+  
   endRun(continueRun: boolean) {
-    // For Multi-Page Run, annotations are already stored as "pending"
-    // If we're not continuing the run (i.e. committing), then signal that
-    // the pending annotations are ready to be committed by the consumer
-    if (!continueRun) {
-      // Rather than immediately committing the annotations,
-      // let the system know they are ready to be processed
-      this.signalPendingAnnotationsReadyForCommit();
-    }
 
     this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
-  }
-
-  /**
-   * Signals that pending annotations associated with an MPR are ready to be committed
-   * This allows the consumer to retrieve the pending annotations
-   * and process them through their own workflow before committing
-   */
-  private signalPendingAnnotationsReadyForCommit() {
-    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
-    if (multiPageRunInfo) {
-      // Signal that annotations are ready to be committed but don't commit them yet
-      // Consuming applications can use getPendingAnnotationGroups() to retrieve them
-      // and commitAllPendingAnnotationGroups() to commit them when appropriate
-      this.sharedGraphicalTakeoffFacade.setPendingAnnotationsReady(true);
-    }
-  }
-
-  /**
-   * Legacy method - kept for backward compatibility
-   * Use signalPendingAnnotationsReadyForCommit instead for new code
-   */
-  private commitPendingAnnotationsIfExists() {
-    const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
-    if (multiPageRunInfo) {
-      // Use the commit action to save pending annotations
-      this.annotationsApi.commitAllPendingAnnotationGroups();
-    }
-  }
+  }   
 
   undoInRun() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);

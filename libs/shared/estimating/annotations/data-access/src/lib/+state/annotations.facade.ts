@@ -273,21 +273,6 @@ export class AnnotationsFacade {
     });
   }
 
-  commitAllPendingAnnotationGroups() {
-    this.pendingAnnotationGroupsById$.pipe(take(1)).subscribe((pendingGroupsById) => {
-      const pendingGroups = Object.values(pendingGroupsById);
-      if (pendingGroups.length > 0) {
-        const payload: AnnotationGroupSaveObject[] = pendingGroups.map((group) => ({
-          annotationGroup: group,
-          actionType: ActionType.commit,
-          crudOperation: CrudOperation.save,
-        }));
-
-        this.saveAnnotationGroupsByAction(payload);
-      }
-    });
-  }
-
   discardPendingAnnotationGroup(groupId: string) {
     this.store.dispatch(AnnotationActions.discardPendingAnnotationGroup(groupId));
   }
@@ -460,6 +445,10 @@ export class AnnotationsFacade {
 
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection) {
     this.store.dispatch(AnnotationActions.setOrderAndSaveAnnotationGroups(groupIds, orderDirection));
+  }
+
+  commitAllPendingAnnotationGroups() {
+    this.store.dispatch(AnnotationActions.commitAllPendingAnnotationGroups());
   }
 
   handleGroupPersistence(data: AnnotationGroupPersistenceData) {
