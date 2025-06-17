@@ -49,6 +49,9 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
     width: '110px',
     arrowPosition: 'top',
   };
+  isDownloadExpanded = false;
+  isAddDownloadExpanded = false;
+  productFileType = ProductFileTypeEnum;
 
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
@@ -75,13 +78,24 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
     this.unsubscribe$.next();
   }
 
-  onLoad(event: RowClickEvent) {
+  onAddDownload(event: RowClickEvent) {
+    this.add.emit(this.getDownloadOptions(event));
+  }
+
+  onDownload(event: RowClickEvent) {
     this.selectedFileId = event.data.id;
     this.download.emit(this.getDownloadOptions(event));
   }
 
-  onAdd(event: RowClickEvent) {
-    this.add.emit(this.getDownloadOptions(event));
+  onAddDownloadOption(event: DownloadOptions) {
+    this.isAddDownloadExpanded = false;
+    this.add.emit(event);
+  }
+
+  onDownloadOption(event: DownloadOptions, fileId) {
+    this.selectedFileId = fileId;
+    this.isDownloadExpanded = false;
+    this.download.emit(event);
   }
 
   setFileImageLoadedState(id: string): void {

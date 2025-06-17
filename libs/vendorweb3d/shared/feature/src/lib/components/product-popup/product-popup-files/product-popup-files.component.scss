@@ -12,7 +12,6 @@
   }
 
   .grid-table {
-
     ::ng-deep .dx-scrollable-wrapper {
       min-height: 40vh;
     }
@@ -46,7 +45,7 @@
         color: $buildable-content-primary;
         margin: 0 3px;
         font-size: $font-size-10;
-        font-weight: 600;;
+        font-weight: 600;
       }
       height: 24px;
       display: flex;
@@ -81,4 +80,34 @@
 
 .hide-product-file-image {
   display: none;
+}
+
+.file-add-download-drop-box,
+.file-download-drop-box {
+  width: 24px;
+  height: 24px;
+}
+
+:host ::ng-deep {
+  .dx-dropdowneditor-field-template-wrapper,
+  .dx-texteditor-input-container {
+    align-items: center !important;
+  }
+
+  .dx-dropdowneditor-field-template-wrapper,
+  .dx-texteditor-input-container {
+    align-items: center !important;
+  }
+
+  .dx-dropdowneditor-input-wrapper {
+    padding: 0px 0px;
+  }
+
+  .dx-texteditor.dx-editor-outlined {
+    border: none !important;
+  }
+
+  .dx-dropdowneditor-button {
+    display: none !important;
+  }
 }
