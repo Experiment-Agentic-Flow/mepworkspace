@@ -2,6 +2,7 @@ using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Estimates;
+using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.Estimates;
@@ -19,43 +20,45 @@ namespace hcui_e2e.Steps.EstimatesSteps;
 [Binding]
 public class DuplicateEstimateSteps
 {
-    private CommonHelper _commonHelper;
-    private  EstimatesPage _estimatesPage;
-    private EstimateHelper _estimateHelper;
-    private GeneralExpensesHelper _generalExpensesHelper;
-    private GeneralExpensesPage _generalExpensesPage;
-    private IndirectLaborHelper _indirectLaborHelper;
-    private NavigationMenuPage _navigationMenuPage;
-    private ProjectHelper _projectHelper;
-    private LaborPage _laborPage;
-    private RentalEquipmentHelper _rentalEquipmentHelper;
-    private RentalEquipmentPage _rentalEquipmentPage;
-    private Spinners _spinners;
-    private SubContractorsHelper _subContractorsHelper;
-    private WaitHelper _waitHelper;
-    private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
-    private List<CloseoutLineItemData> closeoutRentalEquipmentList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
+  private CommonHelper _commonHelper;
+  private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
+  private EstimateHelper _estimateHelper;
+  private EstimatesPage _estimatesPage;
+  private EstimateWBSHelper _estimateWbsHelper;
+  private GeneralExpensesHelper _generalExpensesHelper;
+  private GeneralExpensesPage _generalExpensesPage;
+  private IndirectLaborHelper _indirectLaborHelper;
+  private LaborPage _laborPage;
+  private NavigationMenuPage _navigationMenuPage;
+  private ProjectHelper _projectHelper;
+  private RentalEquipmentHelper _rentalEquipmentHelper;
+  private RentalEquipmentPage _rentalEquipmentPage;
+  private Spinners _spinners;
+  private SubContractorsHelper _subContractorsHelper;
+  private WaitHelper _waitHelper;
   private List<CloseoutLineItemData> closeoutGeneralExpensesList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
   private List<CloseoutLineItemData> closeoutIndirectLaborList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
+  private List<CloseoutLineItemData> closeoutRentalEquipmentList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
   private List<CloseoutLineItemData> closeoutSubContractorsList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
   private int index = 1;
 
-  public DuplicateEstimateSteps(CommonHelper commonHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
-    {
-        _commonHelper = commonHelper;
-        _estimatesPage = estimatesPage;
-        _estimateHelper = estimateHelper;
-        _generalExpensesHelper = generalExpensesHelper;
-        _generalExpensesPage = generalExpensesPage;
-        _indirectLaborHelper = indirectLaborHelper;
-        _laborPage = laborPage;
-        _navigationMenuPage = navigationMenuPage;
-        _projectHelper = projectHelper;
-        _rentalEquipmentHelper = rentalEquipmentHelper;
-        _rentalEquipmentPage = rentalEquipmentPage;
-        _subContractorsHelper = subContractorsHelper;
-        _spinners = spinners;
-        _waitHelper = waitHelper;
+  public DuplicateEstimateSteps(CommonHelper commonHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
+  {
+    _commonHelper = commonHelper;
+    _estimatesPage = estimatesPage;
+    _estimateHelper = estimateHelper;
+    _estimateWbsHelper = estimateWbsHelper;
+    _generalExpensesHelper = generalExpensesHelper;
+    _generalExpensesPage = generalExpensesPage;
+    _indirectLaborHelper = indirectLaborHelper;
+    _laborPage = laborPage;
+    _navigationMenuPage = navigationMenuPage;
+    _projectHelper = projectHelper;
+    _rentalEquipmentHelper = rentalEquipmentHelper;
+    _rentalEquipmentPage = rentalEquipmentPage;
+    _subContractorsHelper = subContractorsHelper;
+    _spinners = spinners;
+    _waitHelper = waitHelper;
   }
 
   [Given(@"the estimator adds subcontractor group")]
@@ -68,26 +71,57 @@ public class DuplicateEstimateSteps
     _subContractorsHelper.EnterAndUseQuoteValues(closeoutSubContractorsList[0]);
   }
 
+  [Given(@"the estimator navigates to estimate level wbs and selects area category")]
+  [When(@"the estimator navigates to estimate level wbs and selects area category")]
+  public void GivenTheEstimatorNavigatesToEstimateLevelWbsAndSelectsAreaCategory()
+  {
+    _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+    _estimateWbsHelper.NavigateToCategory(0);
+  }
+
+  [Given(@"the estimator adds new estimate level wbs tag in area category")]
+  public void GivenTheEstimatorAddsNewEstimateLevelWbsTagInAreaCategory()
+  {
+    _estimateWbsHelper.AddWBSTag("Area 2", 0);
+  }
+
   [When(@"the estimator duplicates the estimate")]
-    public void WhenTheEstimatorDuplicatesTheEstimate()
-    {
-        _estimatesPage.ClickFirstEstimateDisplayed();
-        _estimatesPage.ClickDuplicateEstimateButton();
-        _spinners.WaitForBigBlueSpinnerToBeInvisible();
-    }
+  public void WhenTheEstimatorDuplicatesTheEstimate()
+  {
+    _estimatesPage.ClickFirstEstimateDisplayed();
+    _estimatesPage.ClickDuplicateEstimateButton();
+    _spinners.WaitForBigBlueSpinnerToBeInvisible();
+  }
 
-    [Then(@"the details for the duplicated estimate are displayed in all estimates page")]
-    public void ThenTheDetailsForTheDuplicatedEstimateAreDisplayedInAllEstimatesPage()
-    {
-      _estimateHelper.VerifyCreateEstimateRowInAllEstimatesPage(_createEstimateData, 0);
-    }
+  [When(@"the estimator double click on the duplicated estimate in the grid")]
+  public void WhenTheEstimatorDoubleClickOnTheDuplicatedEstimateInTheGrid()
+  {
+    _estimateHelper.OpenEstimate();
+  }
 
-    [Then(@"the details for the duplicated estimate are displayed in edit dialog")]
-    public void ThenTheDetailsForTheDuplicatedEstimatAreDisplayedInEditDialog()
-    {
-       _estimateHelper.VerifyDuplicatedEstimateInEditEstimateDialog(_createEstimateData);
-       _projectHelper.DeleteAllProjects();
-    }
+  [Then(@"the details for the duplicated estimate are displayed in edit dialog")]
+  public void ThenTheDetailsForTheDuplicatedEstimatAreDisplayedInEditDialog()
+  {
+    _estimateHelper.VerifyDuplicatedEstimateInEditEstimateDialog(_createEstimateData);
+    _projectHelper.DeleteAllProjects();
+  }
+
+  [Then(@"the details for the duplicated estimate are displayed in all estimates page")]
+  public void ThenTheDetailsForTheDuplicatedEstimateAreDisplayedInAllEstimatesPage()
+  {
+    _estimateHelper.VerifyCreateEstimateRowInAllEstimatesPage(_createEstimateData, 0);
+  }
+
+  [Then(@"the data for General Expenses is displayed correctly in the duplicated estimate")]
+  public void ThenTheDataForGeneralExpensesIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  {
+    _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _navigationMenuPage.ClickCloseoutLink();
+    _navigationMenuPage.ClickGeneralExpensesLink();
+    _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
+    _generalExpensesHelper.VerifyGeneralExpensesValues(closeoutGeneralExpensesList[0]);
+    _projectHelper.DeleteAllProjects();
+  }
 
   [Then(@"the data for Indirect Labor is displayed correctly in the duplicated estimate")]
   public void ThenTheDataForIndirectLaborIsDisplayedCorrectlyInTheDuplicatedEstimate()
@@ -121,14 +155,17 @@ public class DuplicateEstimateSteps
     _projectHelper.DeleteAllProjects();
   }
 
-  [Then(@"the data for General Expenses is displayed correctly in the duplicated estimate")]
-  public void ThenTheDataForGeneralExpensesIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  [Then(@"estimate level wbs tag should be added in the area category grid for the duplicated estimate")]
+  public void ThenEstimateLevelWbsTagShouldBeAddedInTheAreaCategoryGridForTheDuplicatedEstimate()
   {
-    _estimatesPage.DoubleClickFirstEstimateDisplayed();
-    _navigationMenuPage.ClickCloseoutLink();
-    _navigationMenuPage.ClickGeneralExpensesLink();
-    _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
-    _generalExpensesHelper.VerifyGeneralExpensesValues(closeoutGeneralExpensesList[0]);
+    _estimateWbsHelper.AssertTagDisplayedInCategory("Area 2");
+    _projectHelper.DeleteAllProjects();
+  }
+
+  [Then(@"company level wbs tag should be added in the area category grid for the duplicated estimate")]
+  public void ThenCompanyLevelWbsTagShouldBeAddedInTheAreaCategoryGridForTheDuplicatedEstimate()
+  {
+    _estimateWbsHelper.AssertTagDisplayedInCategory("Area 1");
     _projectHelper.DeleteAllProjects();
   }
 }
