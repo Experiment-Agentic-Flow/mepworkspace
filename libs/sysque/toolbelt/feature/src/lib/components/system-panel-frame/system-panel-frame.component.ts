@@ -833,7 +833,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (system) {
       this.onValueChanged({ value: systemSelected, event: 'System Manager operations' });
     } else {
-      this.dockedState.selectedSystem = '';
       this.selectedCategory = '';
       this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
       this.dockedState.selectedSystem = '';
