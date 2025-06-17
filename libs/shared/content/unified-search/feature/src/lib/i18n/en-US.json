@@ -28,8 +28,8 @@
       "selectedItemHasNoResults": {
         "title": "No Items Found",
         "message": "The selected search category has no results"
-      }    
-    },      
+      }
+    },
     "resultFilterPanel": {
       "applyFilters": "Apply Filters",
       "apply": "Apply",
@@ -40,7 +40,8 @@
     },
     "appliedResultFilterPanel": {
       "filtersApplied": "Filters Applied",
-      "clear": "Clear All"
+      "clear": "Clear All",
+      "results": "result(s)"
     }
   }
 }

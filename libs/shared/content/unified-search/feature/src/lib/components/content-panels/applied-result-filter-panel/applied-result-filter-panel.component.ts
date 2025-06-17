@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/
 import {
   ResultFilterCategory,
   ResultFilterFacade,
+  SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { AppliedResultFilter, IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
@@ -16,7 +17,7 @@ import { ContentPanelComponentKey } from '../content-panel-component-keys';
   templateUrl: './applied-result-filter-panel.component.html',
   styleUrls: ['./applied-result-filter-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class AppliedResultFilterPanelComponent
   extends ContentPanelBase<IAppliedResultFilterPanelComponent>
@@ -27,6 +28,7 @@ export class AppliedResultFilterPanelComponent
   constructor(
     private searchProviderFacade: SearchProviderFacade,
     private resultFilterFacade: ResultFilterFacade,
+    private searchFacade: SearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -53,6 +55,10 @@ export class AppliedResultFilterPanelComponent
       .subscribe((selectedFilterCategories) => {
         this.appliedFilters(selectedFilterCategories, component);
       });
+
+    this.searchFacade.searchResults$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((results) => (component.resultsTotalCount = results.length));
   };
 
   bindComponentOutputs(component: IAppliedResultFilterPanelComponent) {
@@ -88,7 +94,7 @@ export class AppliedResultFilterPanelComponent
             id: `${++index}`,
             filterKey: selectedFilterCategory.filterKey,
             filterText: filterItem,
-          } as AppliedResultFilter)
+          }) as AppliedResultFilter
       );
       appliedResultFilters.push(...filters);
     });

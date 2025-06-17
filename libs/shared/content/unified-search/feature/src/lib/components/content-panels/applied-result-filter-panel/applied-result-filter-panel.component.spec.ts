@@ -3,6 +3,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import {
   ResultFilterCategory,
   ResultFilterFacade,
+  SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
@@ -22,6 +23,7 @@ describe('AppliedResultFilterPanelComponent', () => {
       appliedResultFilters: [],
       filterSelected: new EventEmitter<string>(),
       clearAllFilters: new EventEmitter<void>(),
+      resultsTotalCount: 0,
     };
 
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
@@ -38,12 +40,17 @@ describe('AppliedResultFilterPanelComponent', () => {
       selectedFilterCategories$: EMPTY,
     });
 
+    const searchFacadeStub = MockService(SearchFacade, {
+      searchResults$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       declarations: [AppliedResultFilterPanelComponent, ContentHostDirective],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
+        { provide: SearchFacade, useFactory: () => searchFacadeStub },
       ],
     }).compileComponents();
   }));
@@ -105,6 +112,22 @@ describe('AppliedResultFilterPanelComponent', () => {
           filterText: 'manufacturer1',
         },
       ]);
+    });
+
+    it('should show results total count', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(appliedResultFilterComponentMock);
+
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.searchResults$ = of([  { id: '1' }, { id: '2' }]);
+
+      const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
+      fixture.detectChanges();
+
+      expect(appliedResultFilterComponentMock.resultsTotalCount).toEqual(2);
     });
   });
 

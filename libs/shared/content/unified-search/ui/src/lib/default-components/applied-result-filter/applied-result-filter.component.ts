@@ -14,6 +14,7 @@ import {
 })
 export class AppliedResultFilterComponent implements IAppliedResultFilterPanelComponent, OnInit {
   @Input() appliedResultFilters: Array<AppliedResultFilter> = [];
+  @Input() resultsTotalCount: number = 0;
   @Input() config: AppliedResultFilterComponentConfig;
   filterSelected: EventEmitter<string> = new EventEmitter();
   clearAllFilters: EventEmitter<void> = new EventEmitter();

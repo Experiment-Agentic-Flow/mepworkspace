@@ -5,4 +5,5 @@ export interface IAppliedResultFilterPanelComponent {
   appliedResultFilters: Array<AppliedResultFilter>;
   filterSelected: EventEmitter<string>;
   clearAllFilters: EventEmitter<void>;
+  resultsTotalCount: number;
 }

@@ -61,6 +61,7 @@ describe('ContentSearchComponent', () => {
 
     const searchFacadeStub = MockService(SearchFacade, {
       selectedSearchResults$: of([]),
+      searchResults$: of([]),
     });
 
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
@@ -129,15 +130,15 @@ describe('ContentSearchComponent', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_DEV_FilterTopazResults') {
         return signal(true);
-      }   
-      return signal(false);   
+      }
+      return signal(false);
     });
     const configuredOptions = new ContentSearchOptions();
     configuredOptions.actions.resultsFilterIcon.isVisible = true;
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
     component.options = configuredOptions;
-   
+
     testFixture.detectChanges();
 
     expect(component.options.actions.resultsFilterIcon.isVisible).toBe(false);
@@ -313,17 +314,11 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('Applied Result Filter Panel', () => {
-    it('should display the applied result filter panel when result filter categories are selected', () => {
+    it('should display the applied result filter panel when results list is not empty', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
-      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultsFilterFacade.selectedFilterCategories$ = of([
-        {
-          filterKey: 'manufacturerName',
-          filterTitle: 'Manufacturer',
-          filterItems: ['manufacturer1', 'manufacturer2'],
-        },
-      ]);
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.searchResults$ = of([{ id: '1' }, { id: '2' }]);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -335,11 +330,11 @@ describe('ContentSearchComponent', () => {
       expect(appliedResultsFilterPanelComponent).not.toBeNull();
     });
 
-    it('should not display the applied result filter panel when filter categories are not selected', () => {
+    it('should not display the applied result filter panel when when results list is empty', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
-      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultsFilterFacade.selectedFilterCategories$ = of();
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.searchResults$ = of();
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
