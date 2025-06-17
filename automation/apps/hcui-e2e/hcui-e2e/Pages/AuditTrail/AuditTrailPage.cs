@@ -265,8 +265,10 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void SelectWbs(string wbs)
     {
+      WaitHelper.PowerNap("small");
       // Selects the Work Breakdown cell
       ClickWbsCell();
+      WaitHelper.PowerNap("small");
       // Opens the wbs dropdown
       ClickWbsDropdown();
 
