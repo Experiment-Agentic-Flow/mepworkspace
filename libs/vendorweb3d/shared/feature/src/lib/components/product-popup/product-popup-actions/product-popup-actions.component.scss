@@ -51,31 +51,63 @@
     }
   }
 
+  .drop-down-custom-field {
+    display: flex;
+    gap: 4px;
+    align-items: center !important;
+
+    img {
+      width: 24px;
+      height: 24px;
+    }
+
+    div {
+      font-size: $font-size-14;
+      font-weight: $font-weight-semi-bold;
+      letter-spacing: 0.15px;
+      line-height: 24px;
+      padding: 0 8px;
+      height: 24px;
+      min-height: 24px;
+      width: max-content;
+    }
+  }
+
   .add-downloads-dropdown-box {
-    width: 190px;
+    width: 230px;
     height: 40px;
     border-radius: 4px;
     border: 1px solid $buildable-content-primary;
-    padding: 0px 8px;
 
     &.active,
     &:hover {
       background-color: $neutral-prog-grey11;
       border: 1px solid $buildable-content-primary;
     }
+
+    .drop-down-custom-field {
+      div {
+        color: $primary-prog-grey9;
+      }
+    }
   }
 
   .download-dropdown-box {
-    width: 150px;
+    width: 180px;
     height: 40px;
     background-color: $buildable-content-primary;
     border-radius: 4px;
     border: none;
-    padding: 0px 8px;
 
     &.active {
       background-color: $primary-prog-grey7;
       background-color: $buildable-content-primary;
+    }
+
+    .drop-down-custom-field {
+      div {
+        color: $primaty-prog-white;
+      }
     }
   }
 }
@@ -88,6 +120,15 @@
   .dx-dropdowneditor-overlay .dx-state-focused.dx-overlay-content {
     border: 1px solid $primary-prog-grey6;
   }
+
+  .dx-dropdowneditor-input-wrapper {
+    padding: 0px 8px;
+  }
+
+  // uncomment this if you want to set a fixed width for the dropdown
+  // .dx-dropdowneditor-overlay .dx-overlay-content {
+  //   width: 165px !important;
+  // }
 }
 
 :host ::ng-deep {
@@ -111,6 +152,7 @@
     .dx-texteditor-input-container input {
       color: $primaty-prog-white;
     }
+
     .dx-dropdowneditor-button {
       width: 16px;
       min-width: 16px;
@@ -129,6 +171,7 @@
       width: 16px;
       min-width: 16px;
     }
+
     .dx-texteditor-input-container input {
       color: $buildable-content-primary;
     }

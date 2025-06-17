@@ -13,9 +13,9 @@ import {
   standalone: false,
 })
 export class DownloadDropdownComponent {
-  @Input() onlyITMOptionAvailable: boolean;
-  @Input() onlyRFAOptionAvailable: boolean;
-  @Input() isAllOptionAvailable: boolean;
+  @Input() onlyITMOptionAvailable: boolean = false;
+  @Input() onlyRFAOptionAvailable: boolean = false;
+  @Input() isAllOptionAvailable: boolean = true;
   @Input() isDownload: boolean;
   @Input() allActionText: string;
   @Output() actionClick = new EventEmitter<DownloadOptions>();
