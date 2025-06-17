@@ -64,7 +64,6 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   StateService as DistributorManagementFeatureStateServiceInterface,
   SharedContentDistributorManagementFeatureModule,
@@ -205,7 +204,6 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -242,7 +240,6 @@ import { ProjectsFeatureStateService } from './module-services/projects-state.se
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
-import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
@@ -368,10 +365,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     {
       provide: ProjectsHcuiFeatureStateServiceInterface,
       useExisting: ProjectsFeatureStateService,
-    },
-    {
-      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
-      useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
@@ -542,7 +535,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedContentProviderTopazAssembliesDataAccessModule,
-    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
+    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
     MultiWindowModule.forRoot({

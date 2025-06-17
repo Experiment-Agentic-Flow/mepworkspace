@@ -54,9 +54,10 @@ export class ModelsEffects {
       ofType(ModelsActions.addModel),
       concatMap((_action) => {
         const model = _action.model;
-        return this.modelsService.addModelAndTakeoffItems(model).pipe(
-          map((isSuccess) => {
-            return ModelsActions.addModelSuccess({ isSuccess, model: model });
+        return this.modelsService.addModel(model).pipe(
+          map((addModelResponse) => {
+            const isSuccess = addModelResponse != null;
+            return ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
           }),
           catchError((error) => {
             return of(ModelsActions.addModelError(error));
@@ -107,7 +108,7 @@ export class ModelsEffects {
               id: `${prop.name},${pset.name}`,
               name: prop.name,
               setName: pset.name,
-              type: prop.type
+              type: prop.type,
             };
             properties.set(property.id, property);
           });
@@ -161,13 +162,15 @@ export class ModelsEffects {
       withLatestFrom(this.templateGroupKey$),
       concatMap(([action, groupKey]) => {
         const templateValue = mapTemplateToSettingsGroup(action.template).value;
-        
+
         return this.applicationSettingsGroupService
           .updateApplicationSettingById(groupKey, action.template.id, 'Value', templateValue)
           .pipe(
-            map((response) => ModelsActions.updateTemplateSuccess({ 
-              template: mapSettingsGroupToTemplate(response) 
-            })),
+            map((response) =>
+              ModelsActions.updateTemplateSuccess({
+                template: mapSettingsGroupToTemplate(response),
+              })
+            ),
             catchError(() => of(ModelsActions.updateTemplateFailure({ template: action.template })))
           );
       })
