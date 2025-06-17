@@ -195,28 +195,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onToggleSpinner()', () => {
-    it('should show the spinner', () => {
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.isSpinnerVisible = false;
-
-      component.onToggleSpinner(true);
-
-      expect(component.isSpinnerVisible).toBe(true);
-    });
-
-    it('should hide the spinner', () => {
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
-
-      component.onToggleSpinner(false);
-
-      expect(component.isSpinnerVisible).toBe(false);
-    });
-  });
-
   describe('annotationsLoaded$', () => {
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
       const stateService = TestBed.inject(StateService);

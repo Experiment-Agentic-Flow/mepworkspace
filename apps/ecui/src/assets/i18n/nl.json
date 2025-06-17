@@ -490,6 +490,7 @@
     }
   },
   "errorMessages": {
+    "errorFormulaService": "nl - Error when communicating with Formula service",
     "fieldMustBeMoreChars": "Dit veld moet uit minimaal {{minLength}} tekens bestaan",
     "fieldMustBeFewerChars": "Dit veld mag niet meer dan {{maxLength}} tekens lang zijn",
     "blankFieldNotAllowed": "Dit veld mag niet leeg zijn",
@@ -1288,7 +1289,7 @@
     "title": "nl - Estimates",
     "createButton": "nl - + Create Estimate",
     "addEstimate": {
-      "text": "nl - ADD ESTIMATE",
+      "text": "nl - Add Estimate",
       "menuItemCreateNew": "nl - Create New",
       "menuItemImportFrom": "nl - Import from Project"
     },
@@ -1306,7 +1307,7 @@
       "nameLabel": "nl - Name this New Estimate",
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
-      "projectMovePlaceholder": "nl - Choose the project you wish to move to",
+      "projectMovePlaceholder": "nl - Choose the project you wish to move into",
       "noProjects": "nl - No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "nl - Cancel"
@@ -1338,6 +1339,10 @@
       "projectSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
     },
+    "cannotMoveEstimate": {
+      "title": "nl - Cannot move this Estimate",
+      "noProjects": "nl - There are no Projects available to move into."
+    },        
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "nl - Enter a description for Item",
       "enterAssemblyNamePlaceholder": "nl - Enter a description for Assembly Header",
@@ -1653,7 +1658,9 @@
       "lastModifiedBy": "nl - Last Modified By",
       "modifiedDate": "nl - Modified Date",
       "breadcrumbTitle": "nl - Projects",
-      "breadcrumbTableName": "nl - PROJECT INVENTORY",
+      "breadcrumbTableName": "nl - Project Inventory",
+      "loadingProjectName": "nl - Loading Project Name...", 
+      "notInvitedToProject": "nl - Not invited to Project",           
       "unableToGetProject": "nl - Unable to get project"
     },
     "searchPerson": {
@@ -1710,6 +1717,52 @@
   },
   "takeoff": {
     "title": "nl - Takeoff",
+    "footer": {
+      "rectangle": "nl - Rectangle",
+      "circle": "nl - Circle",
+      "note": "nl - Note",
+      "pan": "nl - Pan",
+      "select": "nl - Select",
+      "zoomIn": "nl - Zoom In",
+      "zoomOut": "nl - Zoom Out",
+      "actualSize": "nl - Actual Size",
+      "fitToWindow": "nl - Fit to Window",
+      "polygon": "nl - Polygon",
+      "area": "nl - Area",
+      "dimension": "nl - Dimension",
+      "arrow": "nl - Arrow",
+      "rectangleWorkspace": "nl - Rectangular Workspace",
+      "polygonWorkspace": "nl - Polygon Workspace",
+      "highlighter": "nl - Highlighter",
+      "freeHandHighlighter": "nl - Freehand Highlighter",
+      "pen": "Pen",
+      "linkedView": "nl - Linked View",
+      "count": "nl - Count",
+      "length": "nl - Length",
+      "autoCount": "nl - Auto Count",
+      "activatePolarMode": "nl - Activate Polar Mode",
+      "deactivatePolarMode": "nl - Deactivate Polar Mode",
+      "searchResults": "nl - Search Results",
+      "activateCrosshair": "nl - Show Crosshairs",
+      "deactivateCrosshair": "nl - Hide Crosshairs",
+      "hideAnnotations": "Anmerkungen ausblenden",
+      "showAnnotations": "Anmerkungen anzeigen",
+      "keyboardShortcuts": "nl - Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "nl - Show / hide this help menu",
+      "autoCountSearch": "nl - New Auto Count Search",
+      "disconnect": "nl - Disconnected Length Measurement",
+      "uncount": "nl - Uncounted Points",
+      "undo": "nl - Undo",
+      "copy": "nl - Copy",
+      "paste": "nl - Paste",
+      "addToRun": "nl - Add to Run",
+      "previousDrawing": "nl - Previous Drawing",
+      "nextDrawing": "nl - Next Drawing",
+      "previouslySelectedDrawing": "nl - Previously Viewed Drawing",
+      "nextSelectedDrawing": "nl - Subsequently Viewed Drawing",
+      "setActiveStyle": "nl - Set Active Style",
+      "setActiveLayer": "nl - Set Active Layer"
+    },
     "drawingScale": {
       "noScale": "nl - No Scale"
     }
@@ -1908,6 +1961,7 @@
     "restoringItem": "nl - Failed to restore item",
     "manipulateData": "nl - Failed to manipulate assembly data",
     "fileNameMax": " nl- Filename must be no more than 165 characters long",
+    "projects": "nl - Failed to get the list of projects",
     "projectDetatils": "nl - Failed to get the project details"
   },
   "customer": {
@@ -1957,5 +2011,208 @@
       "successDeleteGeneric": "nl - Successfully deleted",
       "failureDelete": "nl - Failed to delete from Estimate"
     }
+  },
+
+  "labeq": {
+    "databases": {
+      "title": "nl - Databases",
+      "labor": {
+        "emptyStateNoRowsTitle": "nl - No Labor Databases to display",
+        "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
+
+        "title": "nl - Labor Databases",
+        "titleForCreate": "nl - Create new Labor Database",
+        "titleForEdit": "nl - Edit Labor Database"
+      },
+      "equipment": {
+        "emptyStateNoRowsTitle": "nl - No Equipment Databases to display",
+        "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Equipment Database.",
+
+        "title": "nl - Equipment Databases",
+        "titleForCreate": "nl - Create new Equipment Database",
+        "titleForEdit": "nl - Edit Equipment Database"
+      }
+    },
+    "rateTables": {
+      "emptyStateNoRowsTitle": "nl - No Rate Tables to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Rate Table.",
+
+      "title": "nl - Rate Tables",
+      "titleForCreate": "nl - Create New Rate Table",
+      "titleForEdit": "nl - Edit Rate Table",
+      "untitled": "nl - Rate Table"
+    },
+    "blends": {
+      "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Blended Rate Table.",
+
+      "title": "nl - Blends",
+      "titleForCreate": "nl - Create New Blend",
+      "titleForEdit": "nl - Edit Blend"
+    },
+    "crews": {
+      "emptyStateNoRowsTitle": "nl - No Crews to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
+
+      "title": "nl - Crews",
+      "titleForCreate": "nl - Create New Crew",
+      "titleForEdit": "nl - Edit Crew",
+      "crewCode": "nl - Crew Code"
+    },
+    "trades": {
+      "emptyStateNoRowsTitle": "nl - No Trades to display",
+      "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
+
+      "title": "nl - Trades",
+      "titleForCreate": "nl - Create New Trade",
+      "titleForEdit": "nl - Edit Trade"
+    }
+  },
+  "labeqdbs": {
+    "title": "nl - Labor Databases",
+    "nameLabel": "nl - Database Name",
+    "createSuccessMessage": "nl - Labor Database successfully created",
+    "nameRequiredMessage": "nl - Labor Database name must be entered before other changes are allowed.",
+    "laborDatabase": "nl - Labor Database",
+    "modalPopup": {
+      "deleteConfirmationTitle": "nl - Confirm Delete Labor DataBase",
+      "deleteConfirmationDescription": "nl - Deleting the selected database will delete Database and all its associated data. This operation cannot be undone.",
+      "deleteText": "nl - Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "nl - delete"
+    }
+  },
+  "labeqdbtables": {
+    "title": "nl - Labor Database Tables",
+    "nameLabel": "nl - Name",
+    "enterNamePlaceholder": "nl - Enter a Database name",
+    "toggleCards": "nl - Show Tables"
+  },
+  "labEqCrewFleet": {
+    "code": "nl - Code",
+    "name": "nl - Name",
+    "showRatesBasedOn": "nl - Show Rates Based On",
+    "baseRateColumn": "nl - Base Rate Column",
+    "labor": {
+      "title": "nl - Crew",
+      "checkboxListLabel": "nl - Trades",
+      "membersLabel": "nl - Crew Members",
+      "emptyStateNoRowsTitle": "nl - No Crew Members to display",
+      "emptyStateNoRowsText": "nl - Click one or more Trades in the right panel to add or remove Crew Members.",
+      "fieldNames": {
+        "code": "nl - Trade Code",
+        "name": "nl - Trade Name",
+        "quantity": "nl - Quantity",
+        "memberRate": "nl - Member Rate",
+        "totalMembersRate": "nl - Total Members Rate"
+      }
+    },
+    "equipment": {
+      "title": "nl - Fleet",
+      "checkboxListLabel": "nl - Pieces",
+      "membersLabel": "nl - Fleet Members",
+      "emptyStateNoRowsTitle": "nl - No Fleet Members to display",
+      "emptyStateNoRowsText": "nl - Click one or more Pieces in the right panel to add or remove Fleet Members.",
+      "fieldNames": {
+        "code": "nl - Piece Code",
+        "name": "nl - Piece Name",
+        "quantity": "nl - Quantity"
+      }
+    }
+  },
+
+  "labEqRateTable": {
+    "loadFailed": "nl - Unable to load a Rate Table with this ID",
+    "defaultUserRateColumnName": "nl - Custom Rate",
+    "defaultLaborBaseRateColumnName": "nl - Regular Time",
+    "defaultEquipmentBaseRateColumnName": "nl - Daily Rate",
+    "panelToolbar": {
+      "info": {
+        "itemCaption": "nl - Rate Table Info",
+        "panelTitle": "nl - Rate Table  Info"
+      },
+      "tradeList": {
+        "itemCaption": "nl - Trades",
+        "panelTitle": "nl - Trades",
+        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew.",
+        "selectTradePieceListPlaceholder": "nl - Select the trades you would like to be included in this rate table.",
+        "emptyStateTradeText": "nl - This database does not contain any trades. Return to the database page to create new trades.",
+        "emptyStateTradeTitle": "nl - No Trades Created"
+      },
+      "pieceList": {
+        "itemCaption": "nl - Equipment",
+        "panelTitle": "nl - Equipment"
+      },
+      "userRates": {
+        "itemCaption": "nl - Custom Rates",
+        "panelTitle": "nl - Custom Rate Column Settings"
+      },
+      "baseRates": {
+        "itemCaption": "nl - Base Rates",
+        "panelTitle": "nl - Base Rates"
+      }
+    },
+    "fieldNames": {
+      "tradeCode": "nl - Trade Code",
+      "tradeName": "nl - Trade Name",
+      "pieceCode": "nl - Equipment Code",
+      "pieceName": "nl - Equipment Name",
+      "totalHourly": "nl - Total Hourly",
+      "totalWeekly": "nl - Total Weekly",
+      "totalMonthly": "nl - Total Monthly"
+    },
+    "customRateSidePanelLabels": {
+      "sumTo": "nl - Sum to",
+      "allBaseRateColumns": "nl - All Base Rate columns",
+      "type": "nl - Type",
+      "percentRate": "nl - % Rate",
+      "applyTo": "nl - Apply to",
+      "name": "nl - Name",
+      "chooseRateColumns": "nl - Choose rate columns"
+    },
+    "addBaseRateColumnButton": "nl - Add Base Rate",
+    "addUserRateColumnButton": "nl - Add Custom Rate",
+    "enterNamePlaceholder": "nl - Enter a Rate Table name",
+    "rateTableNameLabel": "nl -Name",
+    "multiplierLabel": "nl - Multiplier",
+    "notes": "nl - Notes",
+    "currency": "nl - Currency",
+    "multiplierMessage": "nl - This will multiply ALL values in the Rate Table.",
+    "baseRateNameLabel": "nl - Base Rate Name",
+    "allTrades": "nl - All Trades",
+    "allEquipment": "nl - All Equipment",
+    "title": "nl - Labor Rate Table"
+  },
+  "titleBar": {
+    "estimate": {
+      "numberOfItems": "nl - Number of estimates in project:",
+      "returnToParent": "nl - Return To Project Estimates Page",
+      "changeItem": "nl - Switch Estimate"
+    },
+    "labEqRateTable": {
+      "numberOfItems": "nl - Number of Rate Tables in Database:",
+      "returnToParent": "nl - Return To Database Page",
+      "changeItem": "nl - Switch Rate Table"
+    }
+  },
+
+  "canvasSidePanel": {
+    "itemCalculator": "nl - Item Takeoff Calculator",
+    "noItemSelectedMessage": "nl - No Estimate Item is selected in the Estimate spreadsheet",
+    "noAddedItemIsInViewTitle": "nl - Cannot show any of the Estimate Items just added",
+    "noAddedItemIsInViewDescription": "nl - None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
+    "addItemOrAssemblyButton": "nl - + Add an Item or Assembly",
+    "cantLinkAnnotationTitle": "nl - Cannot link an annotation",
+    "cantLinkAnnotationDescription": "nl - The selected annotation cannot be linked to the selected variable.",
+    "cantLinkAnnotationDescriptionUnitMismatch": "nl - The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
+  },
+
+  "httpStatus": {
+    "400": "nl - Bad Request",
+    "401": "nl - Unauthorized",
+    "403": "nl - Forbidden",
+    "404": "nl - Not Found",
+    "408": "nl - Request Timeout",
+    "500": "nl - Internal Server Error",
+    "503": "nl - Service Unavailable"
   }
 }

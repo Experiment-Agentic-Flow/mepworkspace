@@ -458,7 +458,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     if (items) {
       items.forEach((item) => {
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-
+        this.setupCostTypesText (itemRow);
+        this.setupCostTypesIcons (itemRow);
         this.itemRows.push(itemRow);
       });
     }
@@ -594,11 +595,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   public onItemRowClicked(itemRow: ItemRow) {
-    const id = ItemsContainerComponent.generateElementId(itemRow);     
-    const element = document.getElementById(id);
-    if (element)
-      element.focus();
-
     this.itemRows.forEach((ir) => ir.focused = false);
     itemRow.focused = true;
 
@@ -606,29 +602,23 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.itemClicked.emit(this.expanded);
   }
 
-  public costTypesText (itemRow: ItemRow): string {
-    if (itemRow.costTypesText == undefined) {
-      let costTypesTexts = [];
+  public setupCostTypesText (itemRow: ItemRow) {
+    let costTypesTexts = [];
 
+    if (itemRow.item.costItemsByCode) {
       Object.keys(itemRow.item.costItemsByCode).forEach(key => {
         const ct = itemRow.item.costItemsByCode[key].costType;
         if (ct) {
           costTypesTexts.push (ct.name);
         }
       });
+    }
 
     itemRow.costTypesText = costTypesTexts.join(",");
-    }
-
-    return itemRow.costTypesText;
   }
 
-  public costTypesIcons (itemRow: ItemRow): string[] {
-    if (itemRow.costTypesIcons == undefined) {
-      itemRow.costTypesIcons = this.costTypeIconUtil.iconsFromCostItemsByCode(itemRow.item.costItemsByCode);
-    }
-
-    return itemRow.costTypesIcons;
+  public setupCostTypesIcons (itemRow: ItemRow) {
+    itemRow.costTypesIcons = itemRow.item.costItemsByCode ? this.costTypeIconUtil.iconsFromCostItemsByCode(itemRow.item.costItemsByCode) : [];
   }
 
   private onItemRowDeleted(itemRow: ItemRow) {
@@ -695,6 +685,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   public onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number;  }) {
+
+    if (done.itemRow) {
+      this.setupCostTypesText (done.itemRow);
+      this.setupCostTypesIcons (done.itemRow);
+    }
 
     this.expanded.itemRow = undefined;
     this.itemEditingDone.emit(done);

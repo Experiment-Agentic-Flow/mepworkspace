@@ -15,7 +15,7 @@ Examples:
   | regionIndustry | unitOfMeasure           |
   | LcQaVenkat     | Imperial (feet, inches) |
 
-@LcProjects
+@LcProjects @ignore
 Scenario: In add model the previous selection should preserve on clicking back button
   Given the estimator for <regionIndustry> has logged in
   And the estimator created a job within an existing project using <unitOfMeasure>

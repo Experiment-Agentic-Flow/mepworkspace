@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { DrawingsEffects } from './drawings.effects';
 import { handleScaleChangeRequested } from './drawings.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('HcuiAppDrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -78,6 +79,38 @@ describe('HcuiAppDrawingsEffects', () => {
           scaleMultiplier
         );
         subscription.unsubscribe();
+      });
+    });
+  });
+
+  describe('scaleChangeSuccess$', () => {
+    it('should map updateTakeoffByScaleChangeSuccess to scaleChangeSuccess action', () => {
+      scheduler.run(({ hot, expectObservable }) => {
+        const mockDrawingId = 'drawing-123';
+        const mockScale: Scale = {
+          id: 'scale-1',
+          name: '1/4"=1\'',
+          drawingLength: 100,
+          screenLength: 25,
+          scaleType: ScaleType.Imperial,
+        };
+
+        const inputAction = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
+          drawingId: mockDrawingId,
+          newScale: mockScale,
+        });
+
+        const expectedOutput = DrawingCommands.scaleChangeSuccess({
+          drawingId: mockDrawingId,
+          newScale: mockScale,
+        });
+
+        actions$ = hot('-a', { a: inputAction });
+        effects = TestBed.inject(DrawingsEffects);
+
+        expectObservable(effects.scaleChangeSuccess$).toBe('-a', {
+          a: expectedOutput,
+        });
       });
     });
   });
