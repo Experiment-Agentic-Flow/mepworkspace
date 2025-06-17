@@ -346,6 +346,7 @@
     <Folder Include="Features\DrawingLegend\" />
     <Folder Include="Features\ManagePropertiesAndColumns\" />
     <Folder Include="Features\TakeoffManager\Views\" />
+    <Folder Include="Steps\CanvasFilters\" />
     <Folder Include="TestData\ComparisonImages\ActualImage\" />
     <Folder Include="TestData\ComparisonImages\ActualCroppedImage\" />
     <Folder Include="TestData\ComparisonImages\DiffImage\" />

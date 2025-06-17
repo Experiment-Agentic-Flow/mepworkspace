@@ -1,0 +1,8 @@
+{
+  "name": "livecount-models-api",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/livecount/models/api/src",
+  "prefix": "mep",
+  "tags": ["scope:livecount", "type:api"],
+  "projectType": "library"
+}

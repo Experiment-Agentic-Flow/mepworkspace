@@ -161,6 +161,17 @@
       "itemCount": "Count",
       "itemLength": "Length"
     },
-    "toggleAddersAndElevations": "Toggle Adders or Elevations"
+    "toggleAddersAndElevations": "Toggle Adders or Elevations",
+    "showPointText": "Show Point Text",
+    "hidePointText": "Hide Point Text",
+    "toast": {
+      "warning": {
+        "mustBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",
+        "cannotBothBeLinked": "Merge cannot be completed. Please select an unlinked annotation of the same type to complete the merge.",
+        "cannotBeSelf": "Annotation cannot be merged with itself. Please select a different annotation to complete the merge.",
+        "splitCannotBeOtherAnnotation": "Please select a section of the annotation you are trying to split",
+        "splitSelectADifferentPoint": "To complete the split operation, please select a different point than the one that was used to initiate the split operation"
+      }
+    }
   }
 }

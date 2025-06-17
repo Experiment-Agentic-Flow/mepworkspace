@@ -15,7 +15,7 @@
       </ng-container>
 
       <ng-container>
-        <img src="/assets/images/structure-files.svg"
+        <img [src]="imageSource"
              alt="Files Structure"
              [ngClass]="{ 'hide-image': !isStructureImageLoaded }"
              (load)="isStructureImageLoaded = true" />
