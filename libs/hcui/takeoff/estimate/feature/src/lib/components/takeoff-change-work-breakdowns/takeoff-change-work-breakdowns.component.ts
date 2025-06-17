@@ -66,15 +66,13 @@ export class TakeoffChangeWorkBreakdownsComponent {
       { allowSignalWrites: true }
     );
   }
-
   private trackFormWbsChanges(): void {
-    if (this.wbsSelectComponent?.form()) {
-      this.wbsSelectComponent
-        .form()
-        .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.hasWbsChanges.set(this.wbsSelectComponent.form().dirty);
-        });
+    const wbsSelectionForm = this.wbsSelectComponent?.form();
+
+    if (wbsSelectionForm) {
+      wbsSelectionForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.hasWbsChanges.set(wbsSelectionForm.dirty);
+      });
     }
   }
 
