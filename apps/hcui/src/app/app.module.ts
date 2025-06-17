@@ -171,6 +171,7 @@ import {
 
 import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
@@ -566,6 +567,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     ReportsComponent,
     ManageTypicalsComponent,
     SharedEstimatingUserInterfaceDirectivesModule,
+    ConnectionInterruptedComponent,
   ],
   bootstrap: [AppComponent],
 })
