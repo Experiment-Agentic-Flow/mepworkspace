@@ -88,6 +88,7 @@ describe('DownloadsPopupComponent', () => {
       loadDownloadHistory: jest.fn(),
       clearDownloadCSV: jest.fn(),
       clearDownloadsHistory: jest.fn(),
+      routePopupDoNotShow$: of(true),
     };
 
     const fittingIssuesFacadeStub = {

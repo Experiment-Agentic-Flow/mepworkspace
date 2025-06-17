@@ -15,7 +15,6 @@ describe('RouteFolderPopupFooterComponent', () => {
   let component: RouteFolderPopupFooterComponent;
   let fixture: ComponentFixture<RouteFolderPopupFooterComponent>;
   let downloadFilesService: DownloadFilesService;
-  let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
 
   beforeEach(async () => {
     const popupControlServiceStub = MockService(PopupControlService, {
@@ -25,6 +24,10 @@ describe('RouteFolderPopupFooterComponent', () => {
     const mockFileDownloadService = {
       downloadFilesInit: new Subject<boolean>(),
     };
+
+    const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
+      routePopupDoNotShow: jest.fn(),
+    });
 
     await TestBed.configureTestingModule({
       declarations: [RouteFolderPopupFooterComponent],

@@ -67,6 +67,7 @@ describe('ProductPopupComponent', () => {
     };
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
+      routePopupDoNotShow$: of(true),
     };
     const mockAuthFacade = {
       validAuthentication$: of(true),

@@ -36,6 +36,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
+      routePopupDoNotShow$: of(true),
     };
 
     const mockSearchFacade = {
@@ -56,7 +57,7 @@ describe('MultiDownloadToolbarComponent', () => {
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
-      challenge: new Subject<string>(),
+      challenge: new Subject<string>()
     };
 
     await TestBed.configureTestingModule({
