@@ -9,9 +9,18 @@
       "
       class="drawing-name-row"
     >
-      <div class="drawing-name-label">{{ drawingCompareConfig().originalDrawing.numberText | drawingFullName : drawingCompareConfig().originalDrawing.name }}</div>
+      <div class="drawing-name-label">
+        {{
+          drawingCompareConfig().originalDrawing.numberText
+            | drawingFullName: drawingCompareConfig().originalDrawing.name
+        }}
+      </div>
       <div class="versus-name-label">{{ t('versusAbbreviation') }}</div>
-      <div class="drawing-name-label">{{ drawingCompareConfig().revisedDrawing.numberText | drawingFullName : drawingCompareConfig().revisedDrawing.name }}</div>
+      <div class="drawing-name-label">
+        {{
+          drawingCompareConfig().revisedDrawing.numberText | drawingFullName: drawingCompareConfig().revisedDrawing.name
+        }}
+      </div>
     </div>
 
     <div
@@ -19,6 +28,9 @@
       class="drawing-name-row"
       *ngIf="drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1"
     >
+      <div *ngIf="drawingCompareConfig().originalDrawing.numberText" class="drawing-name">
+        {{ drawingCompareConfig().originalDrawing.numberText }} -&nbsp;
+      </div>
       <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.name }}</div>
     </div>
     <div
