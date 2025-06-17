@@ -45,7 +45,6 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   SharedLayersDataAccessModule,
   LayersStateService as layersStateServiceInterface,
@@ -72,13 +71,14 @@ import {
   StateService as SharedDrawingsDataAccessStateServiceInterface,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideMeasurementsConfig } from '@hcworkspace/shared/estimating/measurements/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
@@ -154,7 +154,6 @@ import { QuantityTakeoffFeatureStateService } from './module-services/quantity-t
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
-import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
@@ -169,7 +168,6 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -339,10 +337,6 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnotationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    {
-      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
-      useExisting: SharedCanvasFrameworkFeatureStateService,
-    },
     {
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
