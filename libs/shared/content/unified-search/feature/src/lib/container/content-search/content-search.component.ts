@@ -78,8 +78,8 @@ export class ContentSearchComponent implements OnInit {
       map((provider) => provider.searchAdapter.filterCategoriesSupported)
     );
 
-    this.showAppliedFilterPanel$ = this.searchFacade.searchResults$.pipe(
-      map((results) => results?.length > 0)
+    this.showAppliedFilterPanel$ = this.searchFacade.totalResultsCount$.pipe(
+      map((totalResultsCount) => totalResultsCount > 0)
     );
   }
 

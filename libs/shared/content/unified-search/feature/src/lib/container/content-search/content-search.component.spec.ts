@@ -61,7 +61,7 @@ describe('ContentSearchComponent', () => {
 
     const searchFacadeStub = MockService(SearchFacade, {
       selectedSearchResults$: of([]),
-      searchResults$: of([]),
+      totalResultsCount$: of(),
     });
 
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
@@ -318,7 +318,7 @@ describe('ContentSearchComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
       const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of([{ id: '1' }, { id: '2' }]);
+      searchFacade.totalResultsCount$ = of(2);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -334,7 +334,7 @@ describe('ContentSearchComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
       const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchResults$ = of();
+      searchFacade.totalResultsCount$ = of();
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
