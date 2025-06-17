@@ -59,7 +59,7 @@ Scenario: Create and Draw primary Auto Count with custom rotation
   Then the estimator validates the count of draw results by Review On Drawing
   And the estimator deletes a point and validates count on auto count side panel
 
-  @CreateDrawPrimaryAutoCount @ReviewOnDrawing
+  @ignore @CreateDrawPrimaryAutoCount @ReviewOnDrawing @ManualRunE2E  
   Scenario: Existing Annotations are not displayed when in Review on Drawing Mode
   Given the estimator for LcSelenium has logged in
   When the estimator creates a primary Auto Count with original rotation

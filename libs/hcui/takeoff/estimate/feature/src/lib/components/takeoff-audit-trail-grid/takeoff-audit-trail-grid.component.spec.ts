@@ -1,4 +1,4 @@
-import { Directive, Input, signal } from '@angular/core';
+import { Directive, Input, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -94,6 +94,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let hcuiWbsApi: HcuiWbsApi;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
+  let createNodeSuccessSignal: WritableSignal<boolean>;
+  let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -185,6 +187,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       pricePerUnit: {},
       priceUnit: {},
       workBreakdownExtendedColumns: [],
+      updateWbsFilterDataSource: jest.fn(),
     };
     const router: Router = {
       navigate: () => {},
@@ -217,8 +220,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
+    createNodeSuccessSignal = signal(false);
+    lastCreatedNodeSignal = signal(null);
+
     hcuiWbsApi = MockService(HcuiWbsApi, {
       setSelectedTags: jest.fn(),
+      createNodeSuccess: createNodeSuccessSignal,
+      lastCreatedNode: lastCreatedNodeSignal,
     });
 
     takeoffWbsBuilderService = MockService(TakeoffWbsBuilderService, {
@@ -4209,7 +4217,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
     });
   });
-  
+
   describe('updateTakeoffByScaleChangeSuccess$', () => {
     it('should call reloadGrid when updateTakeoffByScaleChangeSuccess$ emits and isScaleChangeEnabled is true', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
@@ -4251,6 +4259,128 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.reloadGrid).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateWbsFilterDataSource', () => {
+    it('should call updateWbsFilterDataSource when a new WBS node is created successfully', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const updateWbsFilterDataSourceSpy = jest
+        .spyOn(component as any, 'updateWbsFilterDataSource')
+        .mockImplementation();
+
+      fixture.detectChanges();
+      expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+
+      const mockNode: WbsNode = {
+        id: 'nodeId123',
+        treeId: 'testTreeId',
+        forestId: 'testForestId',
+        nodeName: 'Test WBS Node',
+      };
+
+      lastCreatedNodeSignal.set(mockNode);
+      createNodeSuccessSignal.set(true);
+
+      fixture.detectChanges();
+
+      expect(updateWbsFilterDataSourceSpy).toHaveBeenCalledWith(mockNode.treeId);
+    });
+
+    it('should not call updateWbsFilterDataSource when createNodeSuccess is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const updateWbsFilterDataSourceSpy = jest
+        .spyOn(component as any, 'updateWbsFilterDataSource')
+        .mockImplementation();
+
+      const mockNode: WbsNode = {
+        id: 'nodeId123',
+        treeId: 'testTreeId',
+        forestId: 'testForestId',
+        nodeName: 'Test WBS Node',
+      };
+
+      fixture.detectChanges();
+      expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+
+      lastCreatedNodeSignal.set(mockNode);
+
+      createNodeSuccessSignal.set(false);
+
+      fixture.detectChanges();
+
+      expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+    });
+    it('should not call updateWbsFilterDataSource when lastCreatedNode returns null', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+
+      jest.spyOn(hcuiWbsApi, 'lastCreatedNode').mockReturnValue(null);
+      jest.spyOn(hcuiWbsApi, 'createNodeSuccess').mockReturnValue(true);
+
+      const updateWbsFilterDataSourceSpy = jest
+        .spyOn(component as any, 'updateWbsFilterDataSource')
+        .mockImplementation();
+
+      fixture.detectChanges();
+
+      expect(updateWbsFilterDataSourceSpy).not.toHaveBeenCalled();
+    });
+
+    it('should update column options when updateWbsFilterDataSource is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const columnDefinition = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      const mockFilter = {
+        dataField: 'workBreakdown2',
+        dataSource: [{ nodeKey: 'tag1', nodeValue: 'Tag 1' }],
+      };
+
+      jest.spyOn(columnDefinition, 'updateWbsFilterDataSource').mockReturnValue(mockFilter);
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            columnOption: jest.fn(),
+          },
+        },
+      } as any;
+
+      (component as any).updateWbsFilterDataSource('testTreeId');
+
+      expect(columnDefinition.updateWbsFilterDataSource).toHaveBeenCalledWith('testTreeId');
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+        'workBreakdown2',
+        'lookup',
+        expect.objectContaining({
+          dataSource: mockFilter.dataSource,
+        })
+      );
+    });
+
+    it('should not call columnOption when updateWbsFilterDataSource returns null', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const columnDefinition = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      jest.spyOn(columnDefinition, 'updateWbsFilterDataSource').mockReturnValue(null);
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            columnOption: jest.fn(),
+          },
+        },
+      } as any;
+
+      (component as any).updateWbsFilterDataSource('testTreeId');
+
+      expect(columnDefinition.updateWbsFilterDataSource).toHaveBeenCalledWith('testTreeId');
+      expect(component.mepGrid.dxGrid.instance.columnOption).not.toHaveBeenCalled();
     });
   });
 });

@@ -1289,7 +1289,7 @@
     "title": "nl - Estimates",
     "createButton": "nl - + Create Estimate",
     "addEstimate": {
-      "text": "nl - ADD ESTIMATE",
+      "text": "nl - Add Estimate",
       "menuItemCreateNew": "nl - Create New",
       "menuItemImportFrom": "nl - Import from Project"
     },
@@ -1307,7 +1307,7 @@
       "nameLabel": "nl - Name this New Estimate",
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
-      "projectMovePlaceholder": "nl - Choose the project you wish to move to",
+      "projectMovePlaceholder": "nl - Choose the project you wish to move into",
       "noProjects": "nl - No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "nl - Cancel"
@@ -1339,6 +1339,10 @@
       "projectSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
     },
+    "cannotMoveEstimate": {
+      "title": "nl - Cannot move this Estimate",
+      "noProjects": "nl - There are no Projects available to move into."
+    },        
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "nl - Enter a description for Item",
       "enterAssemblyNamePlaceholder": "nl - Enter a description for Assembly Header",
@@ -1654,7 +1658,9 @@
       "lastModifiedBy": "nl - Last Modified By",
       "modifiedDate": "nl - Modified Date",
       "breadcrumbTitle": "nl - Projects",
-      "breadcrumbTableName": "nl - PROJECT INVENTORY",
+      "breadcrumbTableName": "nl - Project Inventory",
+      "loadingProjectName": "nl - Loading Project Name...", 
+      "notInvitedToProject": "nl - Not invited to Project",           
       "unableToGetProject": "nl - Unable to get project"
     },
     "searchPerson": {
@@ -1955,6 +1961,7 @@
     "restoringItem": "nl - Failed to restore item",
     "manipulateData": "nl - Failed to manipulate assembly data",
     "fileNameMax": " nl- Filename must be no more than 165 characters long",
+    "projects": "nl - Failed to get the list of projects",
     "projectDetatils": "nl - Failed to get the project details"
   },
   "customer": {
