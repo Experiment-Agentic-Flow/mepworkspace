@@ -8,5 +8,5 @@ export abstract class SplitWindowDrawingApi  {
   /**
    * Observable that indicates whether the window drawing is detached
    */
-  abstract readonly isPrimaryDrawingDetached$: Observable<boolean>;
+  abstract isPrimaryDrawingDetached$: Observable<boolean>;
 }

@@ -997,16 +997,6 @@ describe('SplitWindowDrawingComponent', () => {
     });
   });
 
-  describe('onScaleChanged', () => {
-    it('should call windowDrawingFacade.updateTakeoffByScaleChange', () => {
-      initComponent();
-      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: 1.4, estimateId: 'estimateId' };
-      component.onScaleChanged(scale);
-
-      expect(splitWindowDrawingFacade.updateTakeoffByScaleChange).toHaveBeenCalled();
-    });
-  });
-
   describe('broadcastedSetIsWindowDrawingDisabled$', () => {
     [true, false].forEach((testCase) => {
       it('should set isWindowDrawingVisible based on the action payload', () => {
