@@ -1280,9 +1280,8 @@ export class CanvasManager {
   clearSelection() {
     this.utilities.clearSelection();
   }
-  
-  endRun(continueRun: boolean) {
 
+  endRun(continueRun: boolean) {
     this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });

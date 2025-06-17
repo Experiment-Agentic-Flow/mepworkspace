@@ -305,7 +305,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       notify: true,
       context: null,
       runEnded: !args.continueRun,  // Set runEnded=true only when we're not continuing on another drawing
-      actionType: args.continueRun || tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
+      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
     });
     this.resetToolState();
   }
