@@ -31,8 +31,6 @@ export class RouteFolderPopupFooterComponent {
   }
 
   onValueChanged(event: ValueChangedEvent) {
-    if (event.value) {
-      this.downloadsFacade.routePopupDoNotShow(event.value);
-    }
+    this.downloadsFacade.routePopupDoNotShow(event.value);
   }
 }
