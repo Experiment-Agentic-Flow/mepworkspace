@@ -120,19 +120,6 @@ export class TakeoffCalculatorState {
             TwineException.logException(error);
         }
     }
-/*
-    canConvertUnits(fromUnit: string, toUnit: string): boolean {
-      let convertible = true;
-      if (fromUnit != toUnit) {
-        let unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
-        let unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
-
-        convertible = UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo);
-      }
-
-      return convertible;
-    }
-*/
 
     translate(key: string): string {
       let value = key;
