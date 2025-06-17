@@ -7,6 +7,9 @@ import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { convertQuantityValue } from './quantity-conversion.util';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
+import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 @Injectable({
   providedIn: 'root',
@@ -133,6 +136,21 @@ export class ConnectFileProcessor {
     return { parentItems, childItems };
   }
 
+  convertItemsPropertyValues(items: ConnectFileItem[], isMetricJob: boolean, psetDefinitions: PsetDefinition[]): ConnectFileItem[] {
+    psetDefinitions.map((pset) => {
+      return { id: `${pset.propertyName},${pset.pSetName}`, propType: pset.propertyType, pSetName: pset.pSetName, propertyName: pset.propertyName };
+    });
+
+    if (!items || items.length === 0) {
+      return [];
+    }
+
+    items.forEach((item, index) => {
+      // Convert item properties based on pset definitions
+      items[index] = this.convertItemPropertyValues(item, isMetricJob, psetDefinitions);
+    });
+    return items;
+  }
   /**
    * Safely parse a count value that might be a number or string
    * @param countValue The value to parse
@@ -154,43 +172,32 @@ export class ConnectFileProcessor {
     return 0;
   }
 
-  // List of explicit ConnectFileItem fields
-  EXPLICIT_FIELDS = [
-    'id',
-    'parentId',
-    'itemDescription',
-    'itemType',
-    'referenceId',
-    'jobModelId',
-    'origin',
-    'count',
-    'estimateId',
-    'model3DItemIdIndex',
-  ];
-
-  private convertDynamicQuantities(item: ConnectFileItem, isMetricJob: boolean): ConnectFileItem {
+  private convertItemPropertyValues(item: ConnectFileItem, isMetricJob: boolean, psetDefinitions: PsetDefinition[]): ConnectFileItem {
     const converted: ConnectFileItem = { ...item };
     Object.keys(item).forEach((key) => {
-      if (!this.EXPLICIT_FIELDS.includes(key)) {
+      if (!DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) {
         const val = item[key];
-        if (val && typeof val === 'object' && typeof val.value === 'number' && val.measureType) {
+        const propertyType = psetDefinitions.find((pset) => pset.id === key)?.propertyType;
+        if (val && typeof val === 'object' && typeof val.value === 'number' && propertyType) {
           let toUnit = '';
-          switch (val.measureType) {
-            case 'Length':
+          switch (propertyType) {
+            case PropertyType.LengthMeasure:
               toUnit = isMetricJob ? 'm' : 'ft';
               break;
-            case 'Area':
+            case PropertyType.AreaMeasure:
               toUnit = isMetricJob ? 'm2' : 'ft2';
               break;
-            case 'Volume':
+            case PropertyType.VolumeMeasure:
               toUnit = isMetricJob ? 'm3' : 'ft3';
+              break;
+            default:
               break;
           }
           converted[key] = {
             ...val,
             value: convertQuantityValue({
               value: val.value,
-              fromUnit: val.unit ?? (val.measureType === 'Length' ? 'mm' : val.measureType === 'Area' ? 'm2' : 'm3'),
+              fromUnit: val.unit ?? (propertyType === PropertyType.LengthMeasure ? 'mm' : propertyType === PropertyType.AreaMeasure ? 'm2' : 'm3'),
               toUnit,
               measureType: val.measureType,
             }),
