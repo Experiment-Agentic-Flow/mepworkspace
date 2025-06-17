@@ -262,6 +262,7 @@
       "@hcworkspace/livecount/mep-grid-views/data-access": ["libs/livecount/mep-grid-views/data-access/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/feature": ["libs/livecount/mep-grid-views/feature/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/model": ["libs/livecount/mep-grid-views/model/src/index.ts"],
+      "@hcworkspace/livecount/models/api": ["libs/livecount/models/api/src/index.ts"],
       "@hcworkspace/livecount/models/data-access": ["libs/livecount/models/data-access/src/index.ts"],
       "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
       "@hcworkspace/livecount/models/model": ["libs/livecount/models/model/src/index.ts"],

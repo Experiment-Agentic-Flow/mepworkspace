@@ -236,6 +236,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
       drawResults$: EMPTY,
       activeContextRequiresCanvas$: of(false),
+      selectedSearchId: signal(null),
+      selectedSearch: signal({ searchId: 'searchId', isAutomated: false } as SearchResult),
     });
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);

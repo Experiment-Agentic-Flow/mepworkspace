@@ -16,7 +16,6 @@ import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-type
 import { EstimatesConfig, SharedEstimatesDataAccessModule } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 // Ensure the file exists or update the path to the correct location
-import { mepEmailConfig } from './module-configs/mep-email.config'; // Verify this file exists
 import {
   StateService as EcuiSharedEstimatesStateServiceInterface,
   SharedEstimatesFeatureModule,
@@ -61,10 +60,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  SharedCanvasFrameworkFeatureModule,
-  StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
-} from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   SharedLayersDataAccessModule,
   LayersStateService as layersStateServiceInterface,
@@ -104,8 +100,10 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
-import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import {
+  ProjectsConfig,
+  SharedPlatformProjectsDataAccessModule,
+} from '@hcworkspace/shared/platform/projects/data-access';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -145,6 +143,7 @@ import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { mepEmailConfig } from './module-configs/mep-email.config'; // Verify this file exists
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
@@ -167,7 +166,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
-import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -256,10 +254,6 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    {
-      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
-      useExisting: SharedCanvasFrameworkFeatureStateService,
-    },
     {
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,

@@ -5,6 +5,7 @@ import {
   effect,
   ElementRef,
   input,
+  output,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -19,7 +20,11 @@ import { SearchResultService } from '../../application-services/search-result.se
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span [class.editing]="isEditing()" [class.h5text]="textStyle() === 'h5text'">
+    <span
+      [class.editing]="isEditing()"
+      [class.h5text]="textStyle() === 'h5text'"
+      [class.h6text]="textStyle() === 'h6text'"
+    >
       @if (isEditing()) {
         <input
           data-test-id="editAutoCountNameInput"
@@ -28,11 +33,12 @@ import { SearchResultService } from '../../application-services/search-result.se
           [(ngModel)]="inputValue"
           (blur)="onInputBlur()"
           (keydown)="onInputKeydown($event)"
+          (click)="$event.stopPropagation()"
         />
       } @else {
-        {{ previewValue() }}
+        <div>{{ previewValue() }}</div>
       }
-      <button data-test-id="editAutoCountNameButton" (click)="onEditButtonClick()">
+      <button data-test-id="editAutoCountNameButton" (click)="$event.stopPropagation(); onEditButtonClick()">
         <i class="modus-icons">pencil</i>
       </button>
     </span>
@@ -44,13 +50,14 @@ export class AutoCountEditableNameComponent {
   readonly search = input.required<SearchResult>();
   readonly primarySearchId = input.required<string>();
 
-  readonly textStyle = input<'h3text' | 'h5text'>('h3text');
+  readonly textStyle = input<'h3text' | 'h5text' | 'h6text'>('h3text');
 
   @ViewChild('input', { static: false }) inputElementRef: ElementRef<HTMLInputElement>;
 
   readonly searchName = computed(() => this.search()?.name);
 
   readonly isEditing = signal(false);
+  readonly toggleEditing = output<boolean>();
 
   inputValue = signal('');
 
@@ -116,6 +123,8 @@ export class AutoCountEditableNameComponent {
 
   private startEditing() {
     this.isEditing.set(true);
+    this.toggleEditing.emit(true);
+
     setTimeout(() => {
       this.inputElementRef.nativeElement.select();
     });
@@ -123,5 +132,6 @@ export class AutoCountEditableNameComponent {
 
   private stopEditing() {
     this.isEditing.set(false);
+    this.toggleEditing.emit(false);
   }
 }

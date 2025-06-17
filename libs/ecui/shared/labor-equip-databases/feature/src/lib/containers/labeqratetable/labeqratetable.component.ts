@@ -332,7 +332,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.featureEnableRateTables = data.Twine_LaborRate ?? false;
+          this.featureEnableRateTables = data.Twine_LaborRateTables ?? false;
         }
       });
     });
