@@ -3,6 +3,20 @@
     <label id="title-label">{{ t('renameCurrentDrawing') }}</label>
 
     <div>
+      <label *ngIf="duplicateName">
+        {{ t('numberLabel') }}
+      </label>
+      <input
+        #numberText
+        id="numberText"
+        type="text"
+        class="theme-input input-with-clear"
+        [class.invalid]="renameDrawingForm.get('numberText').errors"
+        formControlName="numberText"
+      />
+      <label *ngIf="duplicateName">
+        {{ t('nameLabel') }}
+      </label>
       <input
         #drawingName
         id="drawingName"
