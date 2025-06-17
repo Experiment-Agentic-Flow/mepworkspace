@@ -4,13 +4,12 @@ import { Observable, of, throwError } from 'rxjs';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ScaleChangeOrchestratorEffects } from './scale-change-orchestrator.effects';
-
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import * as TakeoffOrchestratorActions from '../takeoff-orchestrator.actions';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('ScaleChangeOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -46,11 +45,11 @@ describe('ScaleChangeOrchestratorEffects', () => {
   });
 
   describe('updateLineItemsForScaleChange$', () => {
-    it('should return the updateScaleSuccess action when triggered by EstimateActions.updateEstimateItemsScale and the update is successful', () => {
+    it('should return the updateScaleSuccess action when triggered by DrawingsEvents.updateEstimateItemsScale and the update is successful', () => {
       const drawingId = 'drawingId';
       const scaleMultiplierRatio = 1;
       actions$ = hot('a', {
-        a: EstimateActions.updateEstimateItemsScale({
+        a: DrawingsEvents.updateEstimateItemsScale({
           drawingId,
           scaleMultiplierRatio,
         }),
@@ -74,7 +73,7 @@ describe('ScaleChangeOrchestratorEffects', () => {
       const drawingId = 'drawingId';
       const scaleMultiplierRatio = 1;
       actions$ = hot('a', {
-        a: EstimateActions.updateEstimateItemsScale({
+        a: DrawingsEvents.updateEstimateItemsScale({
           drawingId,
           scaleMultiplierRatio,
         }),
