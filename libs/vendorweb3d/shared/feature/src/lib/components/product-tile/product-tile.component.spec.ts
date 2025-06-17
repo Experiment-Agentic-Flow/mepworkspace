@@ -42,6 +42,10 @@ describe('ProductTileComponent', () => {
     expect(component.item).toEqual(MOCK_ITEM);
   });
 
+  it('should have element ref', () => {
+    expect(component.elementRef).toBeTruthy();
+  });
+
   describe('handleProductClick', () => {
     test.each([
       { isDisabled: true, hasExtendedAccess: true, shiftKey: true, ctrKey: true },

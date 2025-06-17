@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
@@ -22,6 +22,8 @@ export class ProductTileComponent implements OnChanges {
   isChecked = false;
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
+
+  constructor(public elementRef: ElementRef) {}
 
   ngOnChanges({ isMaxSelectionReached }: SimpleChanges): void {
     this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;
