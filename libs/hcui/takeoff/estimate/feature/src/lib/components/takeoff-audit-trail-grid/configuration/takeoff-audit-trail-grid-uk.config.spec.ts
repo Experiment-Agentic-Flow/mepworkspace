@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('TakeoffAuditTrailGridUkConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -16,10 +16,8 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
-    const stateServiceStub = <any>{
+    const hcuiEstimatesApiStub = <any> {
       currencySymbol$: currencySymbolSubject.asObservable(),
-      userId$: userIdSubject.asObservable(),
-      estimateWbsTrees$: of(<any>[]),
     };
 
     const columnDefinitionsStub = {
@@ -55,7 +53,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
         TakeoffAuditTrailGridUkConfig,
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub }
       ],
     });
   });

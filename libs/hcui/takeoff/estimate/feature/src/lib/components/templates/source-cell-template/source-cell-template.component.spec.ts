@@ -1,28 +1,35 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { SourceCellTemplateComponent } from './source-cell-template.component';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ContentViewTypeService } from '../../../services/content-view-type.service';
 
 describe('SourceCellTemplateComponent', () => {
-  const stateServiceStub = MockService(StateService, {
-    contentViewType$: EMPTY,
+
+  const contentViewTypeServiceStub = MockService(ContentViewTypeService, {
+    viewType$: of(ContentViewType.UK),
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SourceCellTemplateComponent],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      providers: [
+        { provide: ContentViewTypeService, useValue: contentViewTypeServiceStub },
+      ],
     }).compileComponents();
   });
 
   describe('getSourceText', () => {
-    it("should return catalog as EstimateAssembly if line item's catalog is custom and line item is assembly", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
+    it("should return catalog as EstimateAssembly if line item's catalog is custom and line item is assembly", () => {      
+      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
+      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -34,8 +41,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as EstimateItems if line item's catalog is custom and line item is not an assembly", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
+      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -47,8 +54,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as same as line item's catalog if line item is not assembly", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
+      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -60,8 +67,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as same as line item's catalog if line item's catalog is not custom", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
+      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -73,8 +80,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as Luckins if line item's catalog is Topaz Component and region is UK", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
+      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -85,8 +92,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as same as line item's catalog if line item's catalog is not Topaz Component", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
+      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
+      contentViewTypeServiceStub.viewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -97,8 +104,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return catalog as same as line item's catalog if region is not UK", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
+      contentViewTypeServiceStub.viewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -109,8 +116,8 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it("should return CustomLibrary when catalog is ItemLibrary", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      const contentViewTypeServiceStub = TestBed.inject(ContentViewTypeService);
+      contentViewTypeServiceStub.viewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
