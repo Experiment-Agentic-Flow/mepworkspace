@@ -109,6 +109,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.initializeDownloadFiles();
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
+    this.subscribeToRoutePopupDoNotShow();
     this.subscribeToDownloading();
     this.subscribeToFittingIssueRequest();
     this.fileDownloadService.openHistoryTab
@@ -297,6 +298,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   private subscribeToHideRoutePopup(): void {
     this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
       this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
+  private subscribeToRoutePopupDoNotShow(): void {
+    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
+      this.hideRoutePopup = routePopupDoNotShow;
     });
   }
 
