@@ -5,6 +5,12 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import {
+  CanvasSettings,
+  GraphicalTakeoffSettings,
+  verticalLength,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   SharedGraphicalTakeoffFeatures,
   TakeoffInProgress,
@@ -19,28 +25,19 @@ import {
   ContextInfo,
   ContextProcessor,
   KeyboardEventsHandler,
+  PendingSelectionManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import {
-  DxContextMenuDoubleComponent,
-  DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import {
-  CanvasSettings,
-  GraphicalTakeoffSettings,
-  verticalLength,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
@@ -66,6 +63,7 @@ describe('CanvasContextMenuComponent', () => {
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let stateService: StateService;
+  let pendingSelectionManager: PendingSelectionManager;
 
   beforeEach(() => {
     stateService = {
@@ -101,6 +99,7 @@ describe('CanvasContextMenuComponent', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffInProgress: signal(undefined),
       verticalLengthEnabled: signal(false),
+      splitMode: signal(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -148,13 +147,12 @@ describe('CanvasContextMenuComponent', () => {
       inAppSummary: signal(true),
     });
 
+    pendingSelectionManager = MockService(PendingSelectionManager, {
+      anyPendingSelection: jest.fn().mockReturnValue(false),
+    });
+
     TestBed.configureTestingModule({
-      declarations: [
-        CanvasContextMenuComponent,
-        DxTemplateTestDoubleDirective,
-        DxContextMenuDoubleComponent,
-        DxPopupTestDoubleComponent,
-      ],
+      declarations: [CanvasContextMenuComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -163,6 +161,7 @@ describe('CanvasContextMenuComponent', () => {
             defaultLang: 'en',
           },
         }),
+        DevextremeTestDoublesModule,
       ],
       providers: [
         { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
@@ -179,6 +178,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: MeasurementsApi, useValue: measurementsApi },
         { provide: MeasurementsFeatures, useValue: measurementsFeatures },
+        { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
@@ -236,6 +236,24 @@ describe('CanvasContextMenuComponent', () => {
         beforeEach(() => {
           contextInfo = { objects: [{ id: 'test' }] } as ContextInfo;
           (contextEventsProcessor.onContextMenu as jest.Mock).mockReturnValue(contextInfo);
+        });
+
+        it('should not show context menu if the merge annotations process is started', () => {
+          jest.spyOn(pendingSelectionManager, 'anyPendingSelection').mockReturnValue(true);
+
+          createComponent().onShowing(e);
+
+          expect(component.items.length).toBe(0);
+          expect(contextEventsProcessor.onContextMenu).not.toHaveBeenCalled();
+        });
+
+        it('should not show context menu if the split annotations process is started', () => {
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'splitMode').mockImplementation(signal(true));
+
+          createComponent().onShowing(e);
+
+          expect(component.items.length).toBe(0);
+          expect(contextEventsProcessor.onContextMenu).not.toHaveBeenCalled();
         });
 
         describe('undoInRunMenuItem', () => {
