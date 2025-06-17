@@ -120,17 +120,6 @@ export class SharedGraphicalTakeoffFacade {
   multiPageRunInfo$ = this.store.select(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo);
   multiPageRunInfo = toSignal(this.multiPageRunInfo$);
 
-  // Signal indicating that pending annotations from a Multi-Page Run are ready to be committed
-  pendingAnnotationsReady = signal<boolean>(false);
-
-  isMultiPageRunMode = computed(() => {
-    const multiPageRunInfo = this.multiPageRunInfo();
-    const isMultiPageRunInProgress = this.isMultiPageRunInProgress();
-    const isNewMultiPageRun = multiPageRunInfo?.isNew;
-
-    return isMultiPageRunInProgress || (isNewMultiPageRun && !this.takeoffInProgress());
-  });
-
   isMultiPageRunInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress);
   isMultiPageRunInProgress = toSignal(this.isMultiPageRunInProgress$);
 
@@ -419,16 +408,6 @@ export class SharedGraphicalTakeoffFacade {
 
   clearMultiPageRunInfo() {
     this.store.dispatch(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
-    this.setPendingAnnotationsReady(false);
-  }
-
-  /**
-   * Sets the pendingAnnotationsReady signal to indicate if there are pending annotations
-   * from a Multi-Page Run that are ready to be committed
-   * @param ready Whether pending annotations are ready to be committed
-   */
-  setPendingAnnotationsReady(ready: boolean) {
-    this.pendingAnnotationsReady.set(ready);
   }
 
   setPendingCalibrationScale(pendingCalibrationScale: PendingCalibrationScale) {

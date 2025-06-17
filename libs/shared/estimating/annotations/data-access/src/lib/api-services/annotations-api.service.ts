@@ -116,12 +116,6 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
 
-  getPendingAnnotationGroups(): Observable<AnnotationGroup[]> {
-    return this.annotationsFacade.pendingAnnotationGroupsById$.pipe(
-      map((pendingGroupsById) => Object.values(pendingGroupsById))
-    );
-  }
-
   setPendingAnnotationGroups(groups: AnnotationGroup[]): void {
     groups.forEach(group => {
       this.annotationsFacade.setPendingAnnotationGroup(group);

@@ -166,21 +166,7 @@ export abstract class AnnotationsApi {
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
 
-  /**
-   * Returns all pending annotation groups without committing them.
-   * This allows consuming applications to access pending annotations before they are committed.
-   */
-  abstract getPendingAnnotationGroups(): Observable<AnnotationGroup[]>;
-
-  /**
-   * Stores annotation groups as pending (temporary) without committing to server.
-   * Used during Multi-Page Runs to accumulate annotations across multiple pages.
-   */
   abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
 
-  /**
-   * Commits all pending annotation groups that were previously stored via setPendingAnnotationGroups.
-   * Used to finalize Multi-Page Run annotations after all pages have been processed.
-   */
   abstract commitAllPendingAnnotationGroups(): void;
 }
