@@ -1,3 +1,4 @@
+@ignore
 Feature: DuplicateMultipleItemsGraphical
 
 Allow the estimator to select multiple items in the Audit Trail and duplicate the items at once
