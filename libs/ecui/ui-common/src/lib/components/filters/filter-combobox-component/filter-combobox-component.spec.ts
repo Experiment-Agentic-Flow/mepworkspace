@@ -58,11 +58,11 @@ describe(FilterComboBoxComponent.name, () => {
 
     it("should have required UI", () => {
       const helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds([component.id, `${component.id}-text`, "ok-button", "cancel-button", "byvalue", "select-all", "clear", `${component.id}-value-input`]);
-      helper.cantHaveIds(["bycondition"]);
+      expect(helper.mustHaveIds([component.id, `${component.id}-text`, "ok-button", "cancel-button", "byvalue", "select-all", "clear", `${component.id}-value-input`])).toEqual([]);
+      expect(helper.cantHaveIds(["bycondition"])).toEqual([]);
 
       for (let i = 0; i < component.filterSource.source.length; i++){
-        helper.mustHaveIds([`${component.id}-filter${i}-ccb`]);
+        expect(helper.mustHaveIds([`${component.id}-filter${i}-ccb`])).toEqual([]);
 
         const elem = helper.getById(`${component.id}-filter${i}-text`);
         expect(elem).toBeDefined();

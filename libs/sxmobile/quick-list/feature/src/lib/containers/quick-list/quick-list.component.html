@@ -1,119 +1,160 @@
-<div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
+<div [mepSpinner]="showSpinner" mepSpinnerSize="large">
+  <ng-container *ngIf="!showSpinner && !isSecondFormPart">
+    <mep-subheader [displaySearchInput]="true"
+                   [displaySearchCancelButton]="true"
+                   [displayInfoButton]="false"
+                   [displayBackArrowButton]="false"
+                   [searchString]="searchString"
+                   [resetSearchField]="resetSearchField"
+                   [subheaderTitle]="'Quick List'"
+                   [placeholderText]="'Add products & materials'"
+                   (searchValueChanged)="onSearchClick($event)"
+                   (cancelBtnClick)="onCancelClick()"
+    ></mep-subheader>
+  </ng-container>
+
+  <ng-container *ngIf="!showSpinner && isSecondFormPart">
+    <div class="quick-list-subheader-container"> 
+      <div class="info">
+        <span><i class="icon icon-chevron-left" (click)="navigateFormBack()"></i></span>
+        <div class="info-name">{{ quickListName }}</div>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
 <div class="quick-list-page-container" [ngClass]="{'h-100': !quickList.length}" [formGroup]="form" *ngIf="!showSpinner">
-  <div class="d-flex justify-content-between quick-list-header">
-    <h1 class="page-title">Quick List</h1>
-    <a class="close-btn d-flex align-self-baseline" (mousedown)="navigateBack()">
-      <i class="d-inline-block icon icon-close"></i>
-    </a>
-  </div>
   <ng-container *ngIf="quickList?.length > 0; else noData">
     <div class="quick-list-wrapper overflow-auto">
-      <div class="requisition-name-container">
-        <h5 class="requisition-name-title d-flex justify-content-between w-100 align-items-center">Requisition name
-        </h5>
-        <div class="d-flex flex-row justify-content-between align-items-center">
-          <div class="w-100 mr-3">
-            <input
-              *ngIf="isNameEditing; else nameTpml"
-              formControlName="name"
-              maxlength="{{maxRequisitionNameLength}}"
-              class="theme-input input-with-clear width-100"
-              (blur)="onNameChangeFocusOut()"
-              #editNameInput
-              placeholder="Enter a name..."
-            />
-            <ng-template #nameTpml>
-              <div role="button"
-                   (mousedown)="startEditName()">
-                <span class="requisition-name-title">{{ quickListName }}</span>
-              </div>
-            </ng-template>
+      <ng-container *ngIf="!isSecondFormPart">
+        <div class="requisition-name-container d-flex flex-row justify-content-between align-items-center">
+          <div class="d-flex flex-column">
+            <h5 class="requisition-name-title d-flex justify-content-between w-100 align-items-center">Requisition name</h5>
+  
+            <div class="w-100 mr-3">
+              <input
+                *ngIf="isNameEditing; else nameTpml"
+                formControlName="name"
+                maxlength="{{maxRequisitionNameLength}}"
+                class="theme-input input-with-clear width-100"
+                (blur)="onNameChangeFocusOut()"
+                #editNameInput
+                placeholder="Enter a name..."
+              />
+                <ng-template #nameTpml>
+                  <div role="button"
+                        (mousedown)="startEditName()">
+                    <span class="requisition-name-title">{{ quickListName }}</span>
+                  </div>
+                </ng-template>
+            </div>
           </div>
+    
           <i class="d-inline-block icon icon-pencil-outline" (mousedown)="startEditName()" *ngIf="!isNameEditing"
-             role="button"></i>
+                  role="button"></i>
         </div>
-      </div>
-      <ng-container *ngFor="let item of quickList">
-        <mep-quick-list-item [productItem]="item" [selectedProject]="selectedProject"></mep-quick-list-item>
+    
+        <ng-container *ngFor="let item of quickList; trackBy: trackByProductId">
+          <mep-quick-list-item [productItem]="item" [selectedProject]="selectedProject"></mep-quick-list-item>
+        </ng-container>
+    
+        <div class="add-custom-item-container d-flex justify-content-start">
+          <button id='addCustomItemFromQuickList'
+                  class='theme-button-ghost align-items-center d-flex'
+                  role="button"
+                  (mousedown)="addCustomItemToQuickList()"
+                  type='submit'>
+            <span class="dx-icon-plus mr-2"></span> Add custom item
+          </button>
+        </div>
       </ng-container>
-      <div class="add-custom-item-container d-flex justify-content-start">
-        <button id='addCustomItemFromQuickList'
-                class='theme-button-ghost align-items-center d-flex'
-                role="button"
-                (mousedown)="addCustomItemToQuickList()"
-                type='submit'>
-          <span class="dx-icon-plus mr-2"></span> Add custom item
-        </button>
-      </div>
-    </div>
-    <div class="quick-list-comment mt-2">
-      <div class="form-group m-0">
-        <div class="fx-layout-align-space-between-center no-padding">
-          <label class="theme-input-label font-weight-bold">
-            Comment (optional)
-          </label>
 
-          <label class="theme-input-label font-weight-normal"> {{ form.get('comment').value?.length || 0 }} /
-            150 </label>
+      <ng-container *ngIf="isSecondFormPart">
+        <div class="quick-list-wrapper">
+          <div class="form-group quick-list-comment">
+            <div class="fx-layout-align-space-between-center no-padding">
+              <label class="theme-input-label font-weight-bold">
+                Comment (optional)
+              </label>
+    
+              <label class="theme-input-label font-weight-normal"> {{ form.get('comment').value?.length || 0 }} /
+                150 </label>
+            </div>
+            <textarea
+              id="comment"
+              class="theme-input"
+              maxlength="150"
+              formControlName="comment"
+              placeholder="Please add your comment"
+            ></textarea>
+          </div>
+    
+          <div class="form-group delivery-details-container">
+            <div class="fx-layout-align-space-between-center no-padding">
+              <label class="theme-input-label font-weight-bold" for="deliverTo">
+                Deliver to
+              </label>
+            </div>
+            <ng-select
+              id='deliverTo'
+              [searchable]='false'
+              [clearable]='false'
+              bindLabel='formattedString'
+              bindValue='id'
+              labelForId="deliverTo"
+              formControlName="deliverTo"
+              [items]="deliveryAddresses"
+            >
+            </ng-select>
+          </div>
+    
+          <div class="form-group delivery-date-container" *transloco="let t; read: 'orders'">
+            <div class="fx-layout-align-space-between-center no-padding">
+              <label class="theme-input-label font-weight-bold">
+                Need by Date
+              </label>
+            </div>
+            <dx-date-box
+              id="needByDate"
+              [inputAttr]="{id: 'inputRequiredByDate'}"
+              type="date"
+              name="needByDate"
+              formControlName="needByDate"
+              displayFormat="MM/dd/yyyy"
+              [pickerType]="isMobile || isTablet ? 'native' : 'calendar'"
+              [min]="today"
+              [useMaskBehavior]="false"
+              [acceptCustomValue]="false"
+              [showClearButton]="false"
+            >
+            </dx-date-box>
+          </div>
         </div>
-        <textarea
-          id="comment"
-          class="theme-input"
-          maxlength="150"
-          formControlName="comment"
-          placeholder="Please add your comment"
-        ></textarea>
-      </div>
+      </ng-container>
     </div>
+  
     <div class="quick-list-footer">
-      <div class="form-group m-0 delivery-details-container">
-        <div class="fx-layout-align-space-between-center no-padding">
-          <label class="theme-input-label font-weight-bold" for="deliverTo">
-            Deliver to
-          </label>
+      <ng-container *ngIf="!isSecondFormPart">
+        <div class="form-group submit-container">
+          <button id='nextButton' class='theme-button-primary w-100' type='submit'
+                  [disabled]="false"
+                  role="button"
+                  (mousedown)='onNextClick()'>
+            Next
+          </button>
         </div>
-        <ng-select
-          id='deliverTo'
-          [searchable]='false'
-          [clearable]='false'
-          bindLabel='formattedString'
-          bindValue='id'
-          labelForId="deliverTo"
-          formControlName="deliverTo"
-          [items]="deliveryAddresses"
-        >
+      </ng-container>
 
-        </ng-select>
-      </div>
-      <div class="form-group delivery-date-container" *transloco="let t; read: 'orders'">
-        <div class="fx-layout-align-space-between-center no-padding">
-          <label class="theme-input-label font-weight-bold">
-            Need by Date
-          </label>
+      <ng-container *ngIf="isSecondFormPart">
+        <div class="form-group submit-container">
+          <button id='submitRequestButton' class='theme-button-primary w-100' type='submit'
+                  [disabled]="isSubmitDisabled"
+                  role="button"
+                  (mousedown)='onFormSubmit()'>
+            Submit request
+          </button>
         </div>
-        <dx-date-box
-          id="needByDate"
-          [inputAttr]="{id: 'inputRequiredByDate'}"
-          type="date"
-          name="needByDate"
-          formControlName="needByDate"
-          displayFormat="MM/dd/yyyy"
-          [pickerType]="isMobile || isTablet ? 'native' : 'calendar'"
-          [min]="today"
-          [useMaskBehavior]="false"
-          [acceptCustomValue]="false"
-          [showClearButton]="false"
-        >
-        </dx-date-box>
-      </div>
-      <div class="form-group submit-container">
-        <button id='submitRequestButton' class='theme-button-primary w-100' type='submit'
-                [disabled]="isSubmitDisabled"
-                role="button"
-                (mousedown)='onFormSubmit()'>
-          Submit request
-        </button>
-      </div>
+      </ng-container>
     </div>
   </ng-container>
 </div>
@@ -121,23 +162,43 @@
 <ng-template #noData>
   <div class="quick-list-empty-container d-flex flex-column">
     <i class="icon icon-large icon-quick-list"></i>
-    <h4 class="quick-list-empty-container-title">Your Quick List is empty. Go to Project to add items</h4>
-    <button id='goToProjectBtn'
-            role="button"
-            class='theme-button-primary justify-content-center align-items-center d-flex mt-sm-2 mt-3'
-            type='submit'
-            (mousedown)='goToProject()'>
-      <i class="icon icon-folder-outline-white d-inline-block mr-2"></i>
-      Go to Project
-    </button>
-    <p class="or-divider">or</p>
+    <h4 class="quick-list-empty-container-title">Your Quick List is empty.</h4>
+    
+    <div class="quick-list-empty-container-info">
+      <span>Search products & materials to add items</span>
+      <span>or</span>
+    </div>
 
     <button id='addCustomItem'
             role="button"
-            (mousedown)="addCustomItemToQuickList()"
+            (mousedown)='addCustomItemToQuickList()'
+            class='theme-button-primary justify-content-center align-items-center d-flex mt-sm-2 mt-3'
+            type='submit'>
+        <i class="icon dx-icon-plus d-inline-block mr-2"></i>
+        Add Custom Item
+    </button>
+
+    <button id='goToProjectBtn'
+            role="button"
+            (mousedown)="goToProjects()"
             class='theme-button-ghost justify-content-center align-items-center d-flex'
             type='submit'>
-      <span class="dx-icon-plus mr-2"></span> Add custom item
+            Back to Project Lists
     </button>
   </div>
 </ng-template>
+
+<ng-container *ngIf="quickSearchPopupVisible$ | async">
+  <mep-default-popup
+    [type]="PopupTypes.QuickSearch"
+    [fullScreen]="true"
+    [hideResizeIcon]="true"
+    [showTitleContainer]="false"
+    [noPadding]="true"
+  >
+    <div popup-body>
+      <mep-quick-search-popup [searchString]="searchString"
+                              (closePopupHandler)="onQuickSearchClose()"></mep-quick-search-popup>
+    </div>
+  </mep-default-popup>
+</ng-container>

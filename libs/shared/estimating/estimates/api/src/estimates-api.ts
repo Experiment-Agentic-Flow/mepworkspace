@@ -1,6 +1,6 @@
 import { Signal } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 
@@ -21,7 +21,7 @@ export abstract class EstimatesApi {
   selectedEstimateProjectId$: Observable<string>;
   isMetric$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
+  selectedEstimateIndustry: Signal<Industry>;
   currency: Signal<string>;
   currency$: Observable<string>;
   abstract readonly loaded: Signal<boolean>;
@@ -31,6 +31,5 @@ export abstract class EstimatesApi {
   abstract loadAllEstimatesInfo(userProjects: ProjectResponse[]): void;
   abstract selectEstimate(estimate: Estimate): void;
   abstract selectSubJob(subJob: SubJob): void;
-  abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number): void;
   abstract updateSelectedEstimate(estimate: Estimate): void;
 }

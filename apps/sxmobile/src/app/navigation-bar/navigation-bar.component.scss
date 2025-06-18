@@ -1,0 +1,62 @@
+@import 'trimbleThemes/theme.scss';
+
+.navigation-bar-wrapper {
+  position: fixed;
+  height: 64px;
+  bottom: 0;
+  width: 100%;
+  background-color: $col_white;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid $col_gray_neutral_light;
+
+  @media screen and (min-width: 540px) {
+    justify-content: center;
+    .navigation-bar-item {
+      margin: 0 5%;
+    }
+  }
+
+  .navigation-bar-item {
+    display: flex;
+    justify-content: center;
+    align-self: center;
+    &-inner {
+      .icon {
+        margin: auto;
+        width: 20px !important;
+        height: 20px !important;
+      }
+
+      &-text {
+        font-size: $font-size-10;
+        font-weight: $font-weight-semi-bold;
+        line-height: 14px;
+        letter-spacing: 0.05px;
+        color: $col_gray_8;
+
+        .active-route-text {
+          color: $col_trimble_blue;
+          font-weight: $font-weight-bold;
+        }
+      }
+
+      .quick-list-badge {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        background-color: $col_blue;
+        position: absolute;
+        margin-top: -28px;
+        margin-left: 24px;
+        color: white;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: $font-weight-bold;
+        line-height: 14px;
+        text-align: center;
+        border: 2px solid $col_white;
+      }
+    }
+  }
+}

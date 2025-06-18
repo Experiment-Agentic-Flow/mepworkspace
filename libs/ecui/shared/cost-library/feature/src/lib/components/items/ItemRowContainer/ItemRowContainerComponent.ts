@@ -14,7 +14,7 @@ import { HashMap, TranslocoService } from '@ngneat/transloco';
 
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FileHelper } from '@hcworkspace/ecui/utils-common';
+import { FileHelper, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import {
   TabsComponent,
   SnackbarEntryActionType,
@@ -22,7 +22,7 @@ import {
   SnackbarService,
   BsComponentModalComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { RowHelperColors, RowHelper, FieldUtils, nameof, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, nameof, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -37,7 +37,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   //private itemUpdateSub: any;
 
   // Mainly for test
-  @ViewChild(TabsComponent) tabsComp: TabsComponent;
+  @ViewChild('tabsComponent') tabsComp: TabsComponent;
   @ViewChild('myFileInput') myFileInput: ElementRef;
   @ViewChild('chooseCrewDialog') chooseCrewDialog: BsComponentModalComponent;
   @ViewChild('chooseCrewComponent') chooseCrewComponent: ChooseCrewComponent;
@@ -54,13 +54,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() selectedChipCostCenter: CostCenter[];
   @Input() imgSrc: string | ArrayBuffer;
   @Input() labEqData: LabEqAllData;
-
-  @Input("highlightRow") set setHighlightRow(item: Item) {
-    if (item) {
-      this.onHighlightRow(item);
-    }
-  }
-
   @Output() fieldChanged = new EventEmitter<{
     itemRow: ItemRow;
     item: Item | CostItem | GrandCostItem;
@@ -69,11 +62,14 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Output() itemAdded = new EventEmitter<ItemRow>();
   @Output() itemDeleted = new EventEmitter<ItemRow>();
   @Output() itemDuplicated = new EventEmitter<ItemRow>();
-  @Output() itemExpandedOrCollapsed = new EventEmitter<{ itemRow: ItemRow; isExpanded: boolean }>();
+  @Output() itemEditingDone = new EventEmitter<{ itemRow: ItemRow; lastTabIndex: number }>();
   @Output() imageTabClick = new EventEmitter<{ itemRow: ItemRow; isExpanded: boolean }>();
   @Output() itemsLoaded = new EventEmitter<{ showLoader: boolean; isImageUploaded: boolean }>();
   @Output() reloadItem = new EventEmitter<ItemRow>();
   
+  get imageBusy(): boolean {return this.itemRow?.item?.imageId && this.tabsComp?.tabs[2]?.active && !this.imgSrc;}
+  public focusHelper = new FocusHelper();
+
   collapseChildWbsLists: Subject<any> = new Subject();
   backgroundColor = '#FFFFFF';
   fileNameMax = 165;
@@ -115,7 +111,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   }
 
   constructor(
-    private rowHelper: RowHelper,
     private readonly translation: TranslocoService,
     public itemService: CostLibraryItemService,
     private readonly _snackbarService: SnackbarService
@@ -137,12 +132,17 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     this.collapseChildWbsLists.next(1);
   }
 
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
     //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
     this.initFromInputs();
 
-    if (changes[nameof<ItemRowContainerComponent>('updated$')]) this.initFromUpdated();
+    if (changes[nameof<ItemRowContainerComponent>('updated$')]) 
+      this.initFromUpdated();
 
     if (changes['itemRow'] && changes['itemRow'].currentValue) {
       if (this.isExpanded) {
@@ -219,61 +219,35 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     return this.expanded && this.expanded.itemRow === this.itemRow;
   }
 
-  onExpandCollapseClick() {
-    if (this.itemRow.isNewRow || this.itemRow.errorIds.length) {
+  onEditingDone() {
+    if (this.itemRow && (this.itemRow.isNewRow || this.itemRow.errorIds.length)) {
       return;
     }
 
-    //this.isExpanded = !this.isExpanded;
-    //this.selected.item = this.isExpanded ? this.item : null;
-    const expanding = !this.expanded.itemRow;
     const fileInput = document.querySelector('#file') as HTMLInputElement;
     if (this.file || this.imgSrc) {
       this.file = null;
+      
       // Remove file from input and state
-      if (fileInput) fileInput.value = '';
+      if (fileInput) 
+        fileInput.value = '';
+      
       this.imgSrc = '';
     }
    
-    if (expanding) {
-      //let div = document.getElementById("items-list");
-      //let scrollTop = div.scrollTop;
-      //this.selected.scrollY = scrollTop;
-
-      //this copy of the itemRow is so we don't expand the itemRow of the item in the list.
-      //we only want to expand the item in the form
-      //const itemRow = new ItemRow(this.item, this.itemRow.collections, this.itemRow.jobCostCategoryWbsItems);
-      //itemRow.isExpanded = true;
-
-      this.expanded.itemRow = this.itemRow;
-      //this.expanded.itemRow.isExpanded = true;
-      this.rowHelper.hilitingRow = this.item;
-      //this.itemRowService.expandedItemRow = this.itemRow;
-      this.itemRow.showTheseCostCenters(this.selectedChipCostCenter);
-    } else {
-      this.rowHelper.hilitingRow = undefined;
-      //this.itemRowService.collapsedRow = this.expanded.itemRow;
-      //this.expanded.itemRow.isExpanded = false;
-      this.expanded.itemRow = null;
-      // Remember active tab index
-      if (this.tabsComp) {
-        for (let i = 0; i < this.tabsComp.tabs.length; i++) {
-          if (this.tabsComp.tabs[i].active) {
-            this.expanded.lastTabIndex = i;
-            break;
-          }
+    this.expanded.itemRow = null;
+    // Remember active tab index
+    if (this.tabsComp) {
+      for (let i = 0; i < this.tabsComp.tabs.length; i++) {
+        if (this.tabsComp.tabs[i].active) {
+          this.expanded.lastTabIndex = i;
+          break;
         }
       }
-      this.itemExpandedOrCollapsed.emit({ itemRow: this.itemRow, isExpanded: false });
+      this.itemEditingDone.emit({ itemRow: this.itemRow, lastTabIndex: this.expanded.lastTabIndex });
     }
-
-    setTimeout(() => {
-      const button = document.getElementById(this.id + ':expand-collapse');
-      if (button) {
-        button.focus();
-      }
-    }, 0);
   }
+
   // For UI to store safe URL formatted from thumbnail's Blob
 
   // downloadFile(imgSrc: string) {
@@ -490,10 +464,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         }
     */
 
-  focusChanged(itemRow: ItemRow, focused: boolean) {
-    this.rowHelper.rowHilited(focused ? itemRow : undefined);
-  }
-
   // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
   // For now, we are passing it up
 
@@ -598,30 +568,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   //     this.fieldChanged.emit({ itemRow: itemRow, item: itemRow.item, values: values });
   // }
 
-  onMouseEnter() {
-    if (!this.isExpanded) this.rowHelper.hoveringRow = this.item;
-  }
-
-  onMouseLeave() {
-    if (!this.isExpanded) this.rowHelper.hoveringRow = undefined;
-  }
-
-  onHighlightRow(row: Item) {
-    if(row) {
-      this.rowHelper.hoveringRow = row;
-    } else {
-      this.rowHelper.hoveringRow = undefined;
-    }
-  }
-
-  get bgColor() {
-    if (this.isExpanded) return RowHelperColors.default;
-    if (this.rowHelper.isHiliting(this.item)) return RowHelperColors.hilite;
-    if (this.rowHelper.isHovering(this.item)) return RowHelperColors.hover;
-
-    return RowHelperColors.default;
-  }
-
   setImageFile(event) {
     const files = event.target.files;
     if (!files || files.length < 1) {
@@ -630,7 +576,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     const file = files[0];
-    if (FileHelper.isImageFile(file.name)) this.file = file;
+    if (FileHelper.isImageFile(file.name)) 
+      this.file = file;
   }
 
   // File upload
@@ -738,7 +685,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
   }
 
-  loadImage() {
+  imageTabSelected() {
     if (this.imageTabClick) {
       this.imageTabClick.emit({ itemRow: this.itemRow, isExpanded: true });
     }

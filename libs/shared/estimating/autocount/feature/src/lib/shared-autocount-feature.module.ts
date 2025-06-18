@@ -32,6 +32,7 @@ import { AutoCountSearchPopupComponent } from './components/autocount-search-pop
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @NgModule({
   imports: [
@@ -58,6 +59,7 @@ import { featureScopeFactory } from './transloco.scope';
     TranslocoModule,
     AiSymbolRequestComponent,
     AutoCountEditableNameComponent,
+    DrawingFullNamePipe
   ],
   declarations: [
     AutoCountContainerComponent,

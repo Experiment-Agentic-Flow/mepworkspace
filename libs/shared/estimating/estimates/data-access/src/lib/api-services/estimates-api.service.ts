@@ -1,9 +1,9 @@
 import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
@@ -33,7 +33,7 @@ export class EstimatesApiService implements EstimatesApi {
   readonly currency: Signal<string>;
   isMetric$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  readonly selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
+  readonly selectedEstimateIndustry: Signal<Industry>;
 
   constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
@@ -79,10 +79,6 @@ export class EstimatesApiService implements EstimatesApi {
 
   selectSubJob(subJob: SubJob) {
     this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
-  }
-
-  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(EstimateActions.updateEstimateItemsScale({ drawingId, scaleMultiplierRatio }));
   }
 
   updateSelectedEstimate(estimate: Estimate) {

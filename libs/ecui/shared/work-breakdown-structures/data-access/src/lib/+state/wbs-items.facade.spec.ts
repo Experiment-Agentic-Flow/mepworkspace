@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
 
 import { EffectsModule } from '@ngrx/effects';
@@ -93,8 +93,8 @@ describe('WbsItemsFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     xit('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allWbsItems$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allWbsItems$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       if (list) {
         expect(list.length).toBe(0);
@@ -103,8 +103,8 @@ describe('WbsItemsFacade', () => {
 
       facade.loadAll();
 
-      list = await readFirst(facade.allWbsItems$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allWbsItems$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       if (list) {
         expect(list.length).toBe(0);
@@ -115,8 +115,8 @@ describe('WbsItemsFacade', () => {
      * Use `WbsItemsLoaded` to manually submit list for state management
      */
     xit('allWbsItems$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allWbsItems$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allWbsItems$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       if (list) {
         expect(list.length).toBe(0);
@@ -125,8 +125,8 @@ describe('WbsItemsFacade', () => {
 
       store.dispatch(new WbsItemsLoaded([createWbsItems('AAA'), createWbsItems('BBB')]));
 
-      list = await readFirst(facade.allWbsItems$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allWbsItems$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       if (list) {
         expect(list.length).toBe(2);

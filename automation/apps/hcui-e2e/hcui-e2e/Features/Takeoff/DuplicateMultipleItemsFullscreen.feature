@@ -2,7 +2,6 @@ Feature: DuplicateMultipleItemsFullscreen
 
 Duplicate multiple items in fullscreen
 
-
 Scenario: Multi Duplicate a set of Item Library and Trimble Assembly (count and length) with existing values (WBS)
 	Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a count based Item Library item in Fullscreen Takeoff
@@ -33,5 +32,16 @@ Scenario:Multi Duplicate a set of Item Library and Trimble Assembly (length and 
 	 Then the selected items are duplicated in audit trail with the new WBS
 
 Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario:Multi Duplicate by filtering the WBS
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff with new WBS
+  And the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff with WBS
+  When the estimator duplicates by selecting another wbs during filtering
+  Then the selected items are duplicated in audit trail with the new WBS filtered
+
+  Examples:
   | regionIndustry |
   | USElec         |

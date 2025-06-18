@@ -2,9 +2,9 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { MiscFabricType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { AnnotationOutline } from 'fabric/fabric-impl';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -19,8 +19,8 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
   };
   readonly unsubscribe$ = new Subject<void>();
 
-  constructor(stateService: StateService) {
-    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
+  constructor(private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi) {
+    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
       this.outlineConfig.stroke = setting.outlineColor;
       this.outlineConfig.strokeWidth = setting.strokeWidth;
     });

@@ -15,6 +15,7 @@ export interface Vendorweb3dDownloadFilesState {
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
   downloadCSV: string;
+  routePopupDoNotShow: boolean
 }
 
 export interface DownloadFilesPartialState {
@@ -39,6 +40,7 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
   },
   downloadFiles: [],
   downloadCSV: null,
+  routePopupDoNotShow: false
 };
 
 const emptyStateCopy: Vendorweb3dDownloadFilesState = {
@@ -59,6 +61,7 @@ const emptyStateCopy: Vendorweb3dDownloadFilesState = {
   },
   downloadFiles: [],
   downloadCSV: null,
+  routePopupDoNotShow: false
 };
 
 export const downloadFilesReducer = createReducer(
@@ -142,5 +145,9 @@ export const downloadFilesReducer = createReducer(
   }),
   on(downloadFilesActions.resetState, () => {
     return emptyStateCopy;
-  })
+  }),
+  on(downloadFilesActions.routePopupDoNotShow, (state, { routePopupDoNotShow }) => ({
+    ...state,
+    routePopupDoNotShow,
+  })),
 );

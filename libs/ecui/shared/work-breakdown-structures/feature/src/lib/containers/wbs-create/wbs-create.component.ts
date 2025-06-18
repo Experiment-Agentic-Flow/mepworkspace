@@ -12,10 +12,10 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { WbsCreateHierarchyLevel, WbsCreationComponentConsts, WbsLoadSaveService, WbsTypeClients, WbsTypeDto  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsLoadSaveService, WbsTypeClients, WbsTypeDto  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsCreateHierarchyLevel, WbsCreationComponentConsts } from '../../wbs-model';
 import { KeyboardEventKey, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { WbsHierarchy, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { HttpErrorResponse } from '@angular/common/http';
 import { Guid } from 'guid-typescript';

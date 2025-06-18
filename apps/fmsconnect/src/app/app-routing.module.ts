@@ -1,12 +1,11 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
 import { ProjectIdGuard } from './guards/project-id.guard';
+import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 
 const routes: Routes = [
   {
@@ -25,37 +24,18 @@ const routes: Routes = [
   },
   {
     path: 'login',
-    component: LoginComponent,
-    data: {
-      breadcrumb: { skip: true },
-      topBarElements: <TopBarElements>{
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: true,
-      },
-      isSidebarShown: false,
-    },
-    canActivate: [ProjectIdGuard, DesktopAccessTokenGuard],
+    component: DesktopAccessTokenLoginGuard,
+    canActivate: [ProjectIdGuard, DesktopAccessTokenLoginGuard]
   },
   {
     path: 'login/:code',
-    component: LoginComponent,
-    data: {
-      breadcrumb: { skip: true },
-      topBarElements: <TopBarElements>{
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: true,
-      },
-      isSidebarShown: false,
-    },
+    component: DesktopAccessTokenLoginGuard,
+    canActivate: [DesktopAccessTokenLoginGuard]
   },
   {
     path: '',
     loadChildren: () => import('@hcworkspace/fmsconnect/feature').then((m) => m.FmsConnectFeatureModule),
-    canActivate: [ProjectIdGuard, canActivateWithValidAuthentication],
+    canActivate: [ProjectIdGuard, DesktopAccessTokenGuard],
     data: {},
   },
 ];

@@ -37,6 +37,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
 import ActiveCanvas from './active-canvas';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let actions$: Observable<Action>;
@@ -50,6 +51,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let exportService: ExportService;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let stateService: StateService;
   let toastService: MepToastService;
   let translocoService: TranslocoService;
@@ -114,10 +116,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
-    stateService = MockService(StateService, {
-      canvasSettings$: EMPTY,
-    });
-
     annotationSerializer = MockService(AnnotationSerializer);
 
     exportService = MockService(ExportService);
@@ -127,6 +125,20 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
+
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get graphicalTakeoffSettings$() {
+        return of();
+      },
+      get canvasSettings$() {
+        return of();
+      },
+      get graphicalTakeoffSettings() {
+        return signal({});
+      },
+    });
+
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     TestBed.configureTestingModule({
       providers: [
@@ -143,6 +155,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: MepToastService, useValue: toastService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
       ],
@@ -151,9 +164,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   });
 
   beforeEach(() => {
-    DisconnectUtils.isDisconnectIsActive = false;
+    DisconnectUtils.override = false;
     PolarUtils.override = false;
-    UncountUtils.isUncountedIsActive = false;
+    UncountUtils.override = false;
   });
 
   describe('constructor', () => {
@@ -431,36 +444,65 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
-  describe('uncountAnnotation$', () => {
-    it('should set is uncounted active to true', () => {
-      UncountUtils.isUncountedIsActive = false;
+  describe('overrideDisconnect$', () => {
+    it('should set disconnect override to true', () => {
+      DisconnectUtils.override = false;
 
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.uncountAnnotation(),
+        a: SharedGraphicalTakeoffActions.overrideDisconnect(),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.uncountAnnotation$).toSatisfyOnFlush(() => {
-        expect(UncountUtils.isUncountedIsActive).toBeTrue();
+      expect(effects.overrideDisconnect$).toSatisfyOnFlush(() => {
+        expect(DisconnectUtils.override).toBeTrue();
       });
     });
   });
 
-  describe('disconnect$', () => {
-    it('should set DisconnectUtils.isDisconnectIsActive to true', () => {
-      expect(DisconnectUtils.isDisconnectIsActive).toBeFalse();
+  describe('overrideUncountAnnotation$', () => {
+    it('should set uncount override to true', () => {
+      UncountUtils.override = false;
 
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.disconnect(),
+        a: SharedGraphicalTakeoffActions.overrideUncountAnnotation(),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.disconnect$).toSatisfyOnFlush(() => {
-        expect(DisconnectUtils.isDisconnectIsActive).toBeTrue();
+      expect(effects.overrideUncountAnnotation$).toSatisfyOnFlush(() => {
+        expect(UncountUtils.override).toBeTrue();
       });
     });
   });
 
+  describe('toggleDisconnect$', () => {
+    it('should set disconnect toggle to true', () => {
+      DisconnectUtils.toggle = false;
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.toggleDisconnect(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.toggleDisconnect$).toSatisfyOnFlush(() => {
+        expect(DisconnectUtils.toggle).toBeTrue();
+      });
+    });
+  });
+
+  describe('toggleUncountAnnotation$', () => {
+    it('should set uncount toggle to true', () => {
+      UncountUtils.toggle = false;
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.toggleUncountAnnotation(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.toggleUncountAnnotation$).toSatisfyOnFlush(() => {
+        expect(UncountUtils.toggle).toBeTrue();
+      });
+    });
+  });
   describe('togglePolarOverride$', () => {
     it('should set polar override to true', () => {
       expect(PolarUtils.override).toBeFalse();
@@ -482,8 +524,10 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       actions$ = hot('-a', {
         a: AnnotationsActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue),
       });
-      stateService.canvasSettings$ = of({ verticalLength: verticalLength.elevation } as CanvasSettings);
       jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(true));
+      jest
+        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get')
+        .mockReturnValue(of({ verticalLength: verticalLength.elevation } as CanvasSettings));
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 
@@ -497,7 +541,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       actions$ = hot('-a', {
         a: AnnotationsActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue),
       });
-      stateService.canvasSettings$ = of({ verticalLength: verticalLength.elevation } as CanvasSettings);
       jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(false));
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);

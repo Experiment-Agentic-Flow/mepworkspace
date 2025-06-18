@@ -111,40 +111,35 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical', () => {
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
-        key: Catalog.Assemblies,
-        translation: 'source.Assemblies'
-      },
-      {
-        key: Catalog.Custom,
-        translation: 'source.EstimateItems',
+        key: Catalog.AssemblyLibrary,
+        translation: 'source.AssemblyLibrary',
       },
       {
         key: Catalog.ItemLibrary,
-        translation: 'source.ItemLibrary',
+        translation: 'source.CustomLibrary',
       },
       {
-        key: Catalog.TopazNaElectrical,
-        translation: 'source.TopazNaElectrical',
-      },
-      {
-        key: Catalog.CustomAssembly,
+        key: Catalog.EstimateAssembly,
         translation: 'source.EstimateAssembly',
       },
-      {
-        key: Catalog.AssemblyLibrary,
-        translation: 'source.AssemblyLibrary',
+      { key: Catalog.Custom,
+        translation: 'source.EstimateItems',
       },
       {
         key: Catalog.UpcCode,
         translation: 'source.UPCCODE',
       },
       {
-        key: Catalog.EstimateAssembly,
-        translation: 'source.EstimateAssembly',
-      },
-      {
         key: Catalog.TopazComponent,
         translation: 'source.TopazComponent',
+      },
+      {
+        key: Catalog.Assemblies,
+        translation: 'source.Assemblies',
+      },
+      {
+        key: Catalog.Typical,
+        translation: 'source.Typical',
       },
     ];
 

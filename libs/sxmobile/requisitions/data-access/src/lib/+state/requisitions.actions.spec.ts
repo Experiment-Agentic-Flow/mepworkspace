@@ -37,4 +37,8 @@ describe('Requisitions Actions', () => {
       '[Requisitions] Load Requisitions Failure'
     );
   });
+
+  it('should return resetRequisitionSummary action', () => {
+    expect(RequisitionsActions.resetRequisitionSummary().type).toBe('[Requisitions] Reset Requisition Summary');
+  })
 });

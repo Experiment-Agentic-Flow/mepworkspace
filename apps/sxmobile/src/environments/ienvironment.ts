@@ -21,6 +21,7 @@ export interface IEnvironment {
   readonly tpaasUrl: string;
   readonly tsoGetAccountUrl: string;
   readonly tsoSyncAccountUrl: string;
+  readonly hideFailureToast: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -45,6 +46,7 @@ export class IEnvironmentTest implements IEnvironment {
   tpaasUrl = null;
   tsoGetAccountUrl = null;
   tsoSyncAccountUrl = null;
+  hideFailureToast = null;
 }
 
 interface IEnvironmentFeatures {

@@ -14,6 +14,7 @@ import {
   DxDateBoxModule,
   DxScrollViewModule,
   DxSelectBoxModule,
+  DxTextBoxModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
@@ -23,16 +24,24 @@ import { ProjectsComponent } from './containers/projects/projects.component';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { ProjectItemComponent } from './components/project-item/project-item.component';
 import { PurchaseListsComponent } from './components/purchase-lists/purchase-lists.component';
-import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { ProjectListsResolverService } from './services/project-lists-resolver.service';
 import { PurchaseListDetailsComponent } from './components/purchase-list-details/purchase-list-details.component';
-import { ProductDetailsComponent } from './components/product-details/product-details.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
+import { ProjectDetailsPopupContentComponent } from './components/project-popup/project-details-popup-content/project-details-popup-content.component';
+import { ProductDetailsPopupContentComponent } from './components/product-popup/product-details-popup-content/product-details-popup-content.component';
+import { ProductDetailsPopupFooterComponent } from './components/product-popup/product-details-popup-footer/product-details-popup-footer.component';
+import { FiltersPopupContentComponent } from './components/filters-popup/filters-popup-content/filters-popup-content.component';
+import { FiltersPopupFooterComponent } from './components/filters-popup/filters-popup-footer/filters-popup-footer.component';
+import { QuickSearchPopupComponent } from './components/quick-search-popup/quick-search-popup.component';
+import { PurchaseListPopupContentComponent } from './components/purchase-list-popup/purchase-list-popup-content/purchase-list-popup-content.component';
+import { SelectPurchaseListPopupContentComponent } from './components/select-purchase-list-popup/select-purchase-list-popup-content/select-purchase-list-popup-content.component';
+import { IndustrySwitcherPopupContentComponent } from './components/industry-switcher-popup/industry-switcher-popup-content/industry-switcher-popup-content.component';
+import { IndustrySwitcherPopupFooterComponent } from './components/industry-switcher-popup/industry-switcher-popup-footer/industry-switcher-popup-footer.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -47,7 +56,7 @@ export const projectRoutes: Route[] = [
     resolve: { data: ProjectListsResolverService },
     data: {
       headerDropdown: true,
-      quickList: true,
+      navigationBar: true,
     },
   },
   {
@@ -58,17 +67,7 @@ export const projectRoutes: Route[] = [
       headerDropdown: true,
       search: true,
       keepSearchValue: true,
-      quickList: true,
-    },
-  },
-  {
-    path: ':projectId/purchaselist/:listId/:productId',
-    pathMatch: 'full',
-    component: ProductDetailsComponent,
-    data: {
-      headerDropdown: true,
-      keepSearchValue: true,
-      quickList: true,
+      navigationBar: true,
     },
   },
 ];
@@ -97,18 +96,27 @@ export const projectRoutes: Route[] = [
     DxDateBoxModule,
     SxmobileSharedFeatureModule,
     SxmobileSharedDataAccessModule,
+    DxTextBoxModule,
   ],
   declarations: [
     ProjectsComponent,
     ProjectItemComponent,
     PurchaseListsComponent,
-    ProjectDetailsComponent,
     PurchaseListItemComponent,
     PurchaseListDetailsComponent,
-    ProductDetailsComponent,
     ProductTileComponent,
+    ProjectDetailsPopupContentComponent,
+    ProductDetailsPopupContentComponent,
+    ProductDetailsPopupFooterComponent,
+    QuickSearchPopupComponent,
+    FiltersPopupContentComponent,
+    FiltersPopupFooterComponent,
+    PurchaseListPopupContentComponent,
+    SelectPurchaseListPopupContentComponent,
+    IndustrySwitcherPopupContentComponent,
+    IndustrySwitcherPopupFooterComponent
   ],
-  exports: [ProjectsComponent, PurchaseListsComponent],
+  exports: [ProjectsComponent, PurchaseListsComponent, QuickSearchPopupComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

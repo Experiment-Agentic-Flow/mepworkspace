@@ -1,15 +1,16 @@
-import { estimatesQuery } from './estimates.selectors';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { Currency } from '@hcworkspace/ecui/utils-common-model';
+import {
+  EstimateStatus,
+  LaborUnits,
+  MeasurementSystem,
+  PhysicalDrawing,
+  SubJob,
+} from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { EstimateError } from '../models/model';
-import { Currency } from  '@hcworkspace/ecui/utils-common-model';
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  MeasurementSystem,
-  EstimateStatus,
-  SubJob,
-  LaborUnits,
-  PhysicalDrawing,
-} from '@hcworkspace/shared/estimating/estimates/model';
+import { estimatesQuery } from './estimates.selectors';
 
 describe('Estimates Selectors', () => {
   let storeState;
@@ -35,7 +36,7 @@ describe('Estimates Selectors', () => {
     currency: Currency,
     mcaaLaborChosen: boolean,
     region: Region,
-    industry: DiscriminatorIndustry,
+    industry: Industry,
     status: EstimateStatus,
     contentLanguage: string,
     isModelBased: boolean,

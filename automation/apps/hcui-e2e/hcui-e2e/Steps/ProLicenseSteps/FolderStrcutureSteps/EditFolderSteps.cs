@@ -1,12 +1,14 @@
 using hcui_e2e.Helpers.Assemblies;
 using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Pages.Assemblies;
 using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using Newtonsoft.Json;
 using System.Collections.Generic;
-using TechTalk.SpecFlow;
 using System.IO;
+using TechTalk.SpecFlow;
+using Newtonsoft.Json;
+using hcui_e2e.Helpers.Common;
 
 namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
 {
@@ -15,31 +17,34 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
   {    
     private AssembliesHelper _assembliesHelper;
     private AssemblyAssertHelper _assemblyAssertHelper;
+    private AssembliesPage _assembliesPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
 
-    public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper)
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+
+    public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper, AssembliesPage assembliesPage)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
       _assemblyAssertHelper = assemblyAssertHelper;
+      _assembliesPage = assembliesPage;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     [Given(@"the estimator adds a folder")]
     public void GivenTheEstimatorAddsAFolder()
     {
-      _assembliesHelper.AddFolder(_assemblyData[0].folderName);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderName, toastMessageDataList[16]);
     }
 
     [Given(@"the estimator selects a folder")]
     public void GivenTheEstimatorSelectsAFolder()
     {
-      _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Navigate().Refresh();
+      _assembliesPage.WaitForNoSelectedListCardToBeVisible();
       _assembliesHelper.SelectFolder(0);
     }
 

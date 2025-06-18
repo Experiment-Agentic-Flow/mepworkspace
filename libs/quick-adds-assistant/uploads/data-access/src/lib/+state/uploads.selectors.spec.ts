@@ -23,6 +23,8 @@ describe('Uploads Selectors', () => {
           pageSize: null,
           loading: false,
         },
+        failedToLoadUploads: false,
+        failedToUploadCSVFile: false,
       },
     };
   });
@@ -44,6 +46,8 @@ describe('Uploads Selectors', () => {
           pageSize: null,
           loading: false,
         },
+        failedToLoadUploads: false,
+        failedToUploadCSVFile: false,
       };
       const state = {
         [UPLOADS_FEATURE_KEY]: mockUploadsState,
@@ -101,6 +105,20 @@ describe('Uploads Selectors', () => {
   describe('getReloadUploads', () => {
     it('should return the reloadUploads state', () => {
       const result = uploadsQuery.getReloadUploads(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getFailedToLoadUploads', () => {
+    it('should return the failedToLoadUploads state', () => {
+      const result = uploadsQuery.getFailedToLoadUploads(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getFailedToUploadCSVFile', () => {
+    it('should return the failedToUploadCSVFile state', () => {
+      const result = uploadsQuery.getFailedToUploadCSVFile(storeState);
       expect(result).toEqual(false);
     });
   });

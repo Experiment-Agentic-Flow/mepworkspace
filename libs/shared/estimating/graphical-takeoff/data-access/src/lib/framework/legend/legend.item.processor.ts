@@ -225,11 +225,15 @@ export class LegendItemProcessor {
       switch (legendItem.type.key) {
         case 'pointGroup':
         default: {
-          legendItem.type.value = this.translocoService.translate(`canvas.legend.itemCount`);
+          legendItem.type.value = this.translocoService.translate(
+            `sharedGraphicalTakeoffFeature.canvas.legend.itemCount`
+          );
           break;
         }
         case AnnotationGroupType.lengthTakeoff: {
-          legendItem.type.value = this.translocoService.translate(`canvas.legend.itemLength`);
+          legendItem.type.value = this.translocoService.translate(
+            `sharedGraphicalTakeoffFeature.canvas.legend.itemLength`
+          );
           break;
         }
       }

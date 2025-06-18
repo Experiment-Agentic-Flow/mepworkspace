@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   DRAFT,
   Estimate,
@@ -24,7 +24,7 @@ describe('Estimates Selectors', () => {
         id,
         name: name || `name-${id}`,
         status: DRAFT,
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
       }) as EstimateInfo;
 
     storeState = {

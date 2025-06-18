@@ -17,11 +17,13 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -226,22 +228,24 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
     const assemblyCategory = AssemblyCategory.Designation;
+    const assemblyType = AssemblyType.LengthAndCount;
 
-    subject.saveAssembly(description, assemblyItems, assemblyCategory);
+    subject.saveAssembly(description, assemblyItems, assemblyCategory, assemblyType);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyCategory: AssemblyCategory.Designation })
+      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyType: assemblyType, assemblyCategory: AssemblyCategory.Designation })
     );
   });
 
   it('saveNewAssembly should dispatch saveNewAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
+    const assemblyType = AssemblyType.LengthAndCount;
 
-    subject.saveNewAssembly(description, AssemblyCategory.Assembly, assemblyItems);
+    subject.saveNewAssembly(description, AssemblyCategory.Assembly, assemblyItems, assemblyType);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: AssemblyCategory.Assembly, assemblyItems: assemblyItems })
+      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: AssemblyCategory.Assembly, assemblyItems: assemblyItems, assemblyType: assemblyType })
     );
   });
 
@@ -361,7 +365,25 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  describe('updateAssemblyItem', () => {
+  describe('updateAssembly', () => {
+    it(`should dispatch an action to start the orchestration of updating the assembly`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const name = 'Test Assembly';
+      const assemblyItems: AssemblyItemUi[] = [
+        <any>{ id: '12345'}
+      ];
+      const assemblyCategory = AssemblyCategory.Designation;
+      const assemblyType = AssemblyType.LengthAndCount;
+
+      subject.updateAssembly(name, assemblyItems, assemblyCategory, assemblyType);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesOrchestratorActions.startUpdateAssembly({name, assemblyItems, assemblyCategory, assemblyType })
+      );
+    });
+  });
+
+   describe('updateAssemblyItem', () => {
     it(`should dispatch an action to update item quantity `, () => {
       const subject = TestBed.inject(AssembliesFacade);
       const assemblyUpdate: AssemblyItemUpdate = {
@@ -390,6 +412,50 @@ describe('AssembliesFacade', () => {
 
     const emits = [];
     subject.isSpinnerVisible$.subscribe((isSpinnerVisible) => emits.push(isSpinnerVisible));
+    expect(emits[0]).toEqual(expected);
+  });
+
+   it('updatedAssemblyCategory$ should return the updated assemblyCategory', () => {
+    const expected = AssemblyCategory.Designation;
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === assembliesQuery.getUpdatedAssemblyCategory) {
+        return of(expected);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.updatedAssemblyCategory$.subscribe((category) => emits.push(category));
+    expect(emits[0]).toEqual(expected);
+  });
+
+  it('updatedAssemblyName$ should return the updated assembly name', () => {
+    const expected = 'Test Assembly';
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === assembliesQuery.getUpdatedAssemblyName) {
+        return of(expected);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.updatedAssemblyName$.subscribe((name) => emits.push(name));
+
+    expect(emits[0]).toEqual(expected);
+  });
+
+   it('updatedAssemblyType$ should return the updated assembly type', () => {
+    const expected = AssemblyType.LengthAndCount;
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === assembliesQuery.getUpdatedAssemblyType) {
+        return of(expected);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.updatedAssemblyType$.subscribe((type) => emits.push(type));
+    
     expect(emits[0]).toEqual(expected);
   });
 

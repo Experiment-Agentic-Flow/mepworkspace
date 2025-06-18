@@ -169,7 +169,7 @@ describe('ContactsPanelComponent', () => {
     expect(emailValidator).toEqual({ email: true });
   });
 
-  it('should have whitespace validator on last name form control', () => {
+  it('should have whitespace validator on company form control', () => {
     const contact = {
       id: '1',
       firstName: '',
@@ -187,10 +187,10 @@ describe('ContactsPanelComponent', () => {
 
     component.contactForm.patchValue(contact);
 
-    const control = component.contactForm.controls['lastName'];
-    const lastNameValidator = control.validator(control);
+    const control = component.contactForm.controls['company'];
+    const companyValidator = control.validator(control);
 
-    expect(lastNameValidator).toEqual({ whitespace: true });
+    expect(companyValidator).toEqual({ whitespace: true });
   });
 
   it('reset() should clear form', () => {
@@ -475,31 +475,31 @@ describe('ContactsPanelComponent', () => {
     });
   });
 
-  ['', ' ', null, undefined].forEach((lastName) => {
-    it('get() lastName should show warning when last name is empty, empty with space, null or undefined and create button is pressed', () => {
-      component.lastName.setValue(lastName);
+  ['', ' ', null, undefined].forEach((company) => {
+    it('get() company should show warning when company is empty, empty with space, null or undefined and create button is pressed', () => {
+      component.company.setValue(company);
       component.isOnSubmit = true;
 
-      expect(component.lastName.errors).toBeDefined();
-      expect(component.showWarningForInvalidLastName).toBe(true);
+      expect(component.company.errors).toBeDefined();
+      expect(component.showWarningForInvalidCompany).toBe(true);
     });
   });
 
-  ['', ' ', null, undefined].forEach((lastName) => {
-    it('get() lastName should not show warning when last name is empty, empty with space, null or undefined and create button is not pressed', () => {
-      component.lastName.setValue(lastName);
+  ['', ' ', null, undefined].forEach((company) => {
+    it('get() company should not show warning when company is empty, empty with space, null or undefined and create button is not pressed', () => {
+      component.company.setValue(company);
 
-      expect(component.lastName.errors).toBeDefined();
-      expect(component.showWarningForInvalidLastName).toBeFalsy();
+      expect(component.company.errors).toBeDefined();
+      expect(component.showWarningForInvalidCompany).toBeFalsy();
     });
   });
 
-  it('get() lastName should not show warning when last name is valid and button create is pressed', () => {
-    component.lastName.setValue('lastName');
+  it('get() company should not show warning when company is valid and button create is pressed', () => {
+    component.company.setValue('company');
     component.isOnSubmit = true;
 
-    expect(component.lastName.errors).toBeNull();
-    expect(component.showWarningForInvalidLastName).toBe(false);
+    expect(component.company.errors).toBeNull();
+    expect(component.showWarningForInvalidCompany).toBe(false);
   });
 
   it('get() email should show warning when email is not valid and create button is pressed', () => {

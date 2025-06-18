@@ -1,4 +1,4 @@
-<div  class="projects-container">
+<div  class="page-container">
   <h4 class="page-title">Projects</h4>
   <ng-container *ngIf="(allUserProjectsItems$ | async)?.length; else noData">
     <ng-container *ngFor="let project of allUserProjectsItems$ | async ">
@@ -9,9 +9,9 @@
 
   <ng-template #noData>
     <div class="no-data-text text-center d-flex align-items-center flex-column">
-      <i class="icon icon-large icon-folder-outline d-flex"></i>
-      You don't have any projects yet,
-      ask your admin to provide you an access.
+      <i class="icon icon-large icon-folder-outline d-flex no-data-icon"></i>
+      <div>You don't have any projects yet,</div>
+      <div>ask your admin to provide you an access.</div>
     </div>
   </ng-template>
 </div>

@@ -78,7 +78,9 @@ describe('ClipboardRulesService', () => {
 
           expect(JSON.stringify(clipboardRulesService.groupTypeAllowsCopy(annotation))).toEqual(
             JSON.stringify(
-              ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
+              ruleResultFactory.failed(
+                'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations'
+              )
             )
           );
 
@@ -127,7 +129,11 @@ describe('ClipboardRulesService', () => {
           spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
           expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
-            JSON.stringify(ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints'))
+            JSON.stringify(
+              ruleResultFactory.failed(
+                'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints'
+              )
+            )
           );
 
           expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
@@ -149,7 +155,11 @@ describe('ClipboardRulesService', () => {
           spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
           expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
-            JSON.stringify(ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints'))
+            JSON.stringify(
+              ruleResultFactory.failed(
+                'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints'
+              )
+            )
           );
 
           expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
@@ -190,7 +200,7 @@ describe('ClipboardRulesService', () => {
               isValidScale
                 ? ruleResultFactory.success()
                 : ruleResultFactory.failed(
-                    'canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale'
+                    'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale'
                   )
             )
           );
@@ -209,7 +219,7 @@ describe('ClipboardRulesService', () => {
         expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
           JSON.stringify(
             ruleResultFactory.failed(
-              'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
+              'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
             )
           )
         );

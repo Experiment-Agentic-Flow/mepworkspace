@@ -9,7 +9,7 @@ import { EventEmitter, SimpleChange } from '@angular/core';
 import { Subject, of, throwError } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -325,12 +325,12 @@ describe(WbsRowComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     fixture.detectChanges();
     // Must have these
-    helper.mustHaveIds([`wbs${comp.wbsItems[1].wbsType.id}`]);
+    expect(helper.mustHaveIds([`wbs${comp.wbsItems[1].wbsType.id}`])).toEqual([]);
   });
 
   it('should display choices in a dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.cantHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`]);
+    expect(helper.cantHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`])).toEqual([]);
     const selectEmitterspy = spyOn(comp.select, 'emit');
     comp.initDropDown(null, '5');
     expect(selectEmitterspy).toHaveBeenCalled();
@@ -339,20 +339,20 @@ describe(WbsRowComponent.name, () => {
     comp.focusIsInList=false;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${comp.wbsItems[0].wbsType.id}`]);
+    expect(helper.mustHaveIds([`droplist${comp.wbsItems[0].wbsType.id}`])).toEqual([]);
     expect(comp.focusIsInList).toEqual(true);
 
     comp.focusIsInList=false;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '3');
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`]);
+    expect(helper.mustHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`])).toEqual([]);
     expect(comp.focusIsInList).toEqual(true);
 
     comp.focusIsInList=false;
     comp.isItemExplorer = true;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`]);
+    expect(helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`])).toEqual([]);
     expect(comp.focusIsInList).toEqual(true);
   });
 
@@ -442,10 +442,10 @@ describe(WbsRowComponent.name, () => {
     const id = '2';
     comp.initDropDown(null, id);
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${id}`]);
+    expect(helper.mustHaveIds([`droplist${id}`])).toEqual([]);
 
     //should have 3 items in the list: unassigned, Div 1, Div 2
-    helper.mustHaveIds([`droplistitem${id}_0`, `droplistitem${id}_1`, `droplistitem${id}_2`]);
+    expect(helper.mustHaveIds([`droplistitem${id}_0`, `droplistitem${id}_1`, `droplistitem${id}_2`])).toEqual([]);
 
     //enter some text
     const wbsinput = document.getElementById(`wbs${id}`);
@@ -458,8 +458,8 @@ describe(WbsRowComponent.name, () => {
     comp.filterWbs('5');
 
     //should only have 2 items in the list: 'unassigned' and 'Div 1'
-    helper.mustHaveIds([`droplistitem${id}_0`, `droplistitem${id}_1`]);
-    helper.cantHaveIds([`droplistitem${id}_2`]);
+    expect(helper.mustHaveIds([`droplistitem${id}_0`, `droplistitem${id}_1`])).toEqual([]);
+    expect(helper.cantHaveIds([`droplistitem${id}_2`])).toEqual([]);
   });
 
   it('Should move along the list on key up and down', () => {
@@ -490,7 +490,7 @@ describe(WbsRowComponent.name, () => {
     fixture.detectChanges();
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbsItems[2].wbsType.id);
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`]);
+    expect(helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`])).toEqual([]);
 
     const event = { key: KeyboardEventKey.Escape, target:document.getElementById(`wbs2`) as EventTarget, preventDefault: () => {} } as KeyboardEvent;    
     comp.isItemExplorer = true;

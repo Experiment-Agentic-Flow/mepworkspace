@@ -100,6 +100,10 @@ export class ContextProcessor {
   }
 
   canToggleAddersAndElevations(contextInfo: ContextInfo) {
+    if (window['stateOptions']?.isDetached) {
+      return false;
+    }
+
     if (!contextInfo.activeRun) {
       return false;
     }
@@ -114,6 +118,10 @@ export class ContextProcessor {
   }
 
   canMultiPageRun(contextInfo: ContextInfo) {
+    if (window['stateOptions']?.isDetached) {
+      return false;
+    }
+
     if (!contextInfo.activeRun) {
       return false;
     }

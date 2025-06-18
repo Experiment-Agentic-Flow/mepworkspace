@@ -121,3 +121,25 @@ Scenario: Retakeoff a Trade Service item after adding company labor
     Examples:
   | regionIndustry | MyContent                  | TypeOfItem      |
   | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Retakeoff a Trade Service item after editing net price in Summary
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate and takeoff a Trade Service item
+  And the estimator edits net price in Summary
+  When the estimator retakeoff the same Trade Service item
+  Then the edited net price values are used in Audit Trail for the retakeoff item 
+
+    Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Retakeoff a Trade Service item after editing labor in Summary
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate and takeoff a Trade Service item
+  And the estimator edits labor in Summary
+  When the estimator retakeoff the same Trade Service item
+  Then the edited labor values are used in Audit Trail for the retakeoff item 
+
+    Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trade Service |

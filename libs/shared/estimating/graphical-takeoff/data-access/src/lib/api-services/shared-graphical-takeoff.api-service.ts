@@ -72,7 +72,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private exportService: ExportService,
+    private exportService: ExportService
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
