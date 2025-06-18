@@ -6,7 +6,7 @@ import { of, throwError } from 'rxjs';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class ScaleChangeOrchestratorEffects {
@@ -19,7 +19,7 @@ export class ScaleChangeOrchestratorEffects {
 
   updateLineItemsForScaleChange$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.updateScale, EstimateActions.updateEstimateItemsScale),
+      ofType(DrawingsEvents.scaleChanged),
       concatMap((action) => {
         const drawingId = action.drawingId;
         const scaleMultiplierRatio = action.scaleMultiplierRatio;

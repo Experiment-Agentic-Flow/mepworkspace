@@ -16,20 +16,29 @@ import { EMPTY, of } from 'rxjs';
 import { AssemblyItemSearchComponent } from './assembly-item-search.component';
 import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { signal } from '@angular/core';
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
   let libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
   let favoriteListsSearchConfigFactoryServiceStub = MockService(FavoriteListsSearchConfigFactoryService);
+  let authenticateApi: AuthenticateApi;
+  
   beforeEach(async () => {
     const toastServiceStub = MockService(MepToastService);
     const itemsFacadeStub = MockService(AssemblyItemsFacade);
 
-   libraryTakeoffSearchConfigFactoryServiceStub.librarySearchProviderConfigs$ = of(
-    <any>[{ provideName: 'library' }]
-  );
-   favoriteListsSearchConfigFactoryServiceStub.favoritesSearchProviderConfigs$ = of(
-    <any>[{ provideName: 'library' }, { provideName: 'topaz' }]
-  );
+    libraryTakeoffSearchConfigFactoryServiceStub.librarySearchProviderConfigs$ = of(
+      <any>[{ provideName: 'library' }]
+    );
+    favoriteListsSearchConfigFactoryServiceStub.favoritesSearchProviderConfigs$ = of(
+      <any>[{ provideName: 'library' }, { provideName: 'topaz' }]
+    );
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal('test-user-id');
+      }
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -53,6 +62,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         {provide: FavoriteListsSearchConfigFactoryService, useFactory: () => favoriteListsSearchConfigFactoryServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
+        { provide: AuthenticateApi, useValue: authenticateApi },
       ],
     })
       .overrideComponent(AssemblyItemSearchComponent, {
@@ -87,13 +97,17 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       );
     });
 
-    it('should set the providers for libraryContentSearchOptions', () => {
+    it('should set the providers and search config for libraryContentSearchOptions', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
       expect(component.libraryContentSearchOptions.providers).toEqual(<any>[{ provideName: 'library' }]);
+      expect(component.libraryContentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
+      expect(component.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual(
+        'last-used-provider-assemblyitems-library-test-user-id'
+      );
     });
 
     it('should set the providers for libraryContentSearchOptions', () => {
