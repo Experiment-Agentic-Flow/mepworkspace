@@ -28,6 +28,7 @@ describe('Download Files Selectors', () => {
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
         downloadFiles: MOCK_DOWNLOAD_FILES,
         downloadCSV: '',
+        routePopupDoNotShow: false,
       },
     };
   });
@@ -39,6 +40,7 @@ describe('Download Files Selectors', () => {
         downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
         downloadFiles: MOCK_DOWNLOAD_FILES,
         downloadCSV: '',
+        routePopupDoNotShow: false,
       };
       const state = {
         [DOWNLOAD_FILES_FEATURE_KEY]: mockDownloadFilesState,
@@ -114,6 +116,24 @@ describe('Download Files Selectors', () => {
     it('should return the loading state', () => {
       const result = downloadFilesQuery.getDownloadHistoryLoading(storeState);
       expect(result).toEqual(false);
+    });
+  });
+
+  describe('getRoutePopupDoNotShow', () => {
+    it('should return the current route popup do not show', () => {
+      const result = downloadFilesQuery.getRoutePopupDoNotShow(storeState);
+      expect(result).toEqual(false);
+    });
+
+    it('should handle undefined routePopupDoNotShow', () => {
+      storeState = {
+        downloadFiles: {
+          ...storeState.downloadFiles,
+          routePopupDoNotShow: undefined,
+        },
+      };
+      const result = downloadFilesQuery.getRoutePopupDoNotShow(storeState);
+      expect(result).toEqual(undefined);
     });
   });
 });

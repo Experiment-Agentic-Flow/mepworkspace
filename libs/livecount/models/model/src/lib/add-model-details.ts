@@ -23,6 +23,7 @@ export interface PropertyInfo {
   type?: PropertyType;
   isHidden?: boolean;
   modelName?: string;
+  modelId?: string;
 }
 
 export interface ActivePropertiesInfo {

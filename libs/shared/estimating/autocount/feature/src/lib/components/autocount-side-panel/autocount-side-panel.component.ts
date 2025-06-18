@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, Output } from '@angular/core';
+import { Component, computed, effect, EventEmitter, Output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountAICategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
@@ -21,6 +21,8 @@ export class AutoCountSidePanelComponent {
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+
+  readonly currentlyEditingSearchId = signal<string>(undefined);
 
   patternDataUrls = [];
 
@@ -157,6 +159,10 @@ export class AutoCountSidePanelComponent {
 
   onSuggestSymbolClicked() {
     this.autocountFacade.drawAISymbolRequest();
+  }
+
+  onToggleEditingSearchName(isEditing: boolean, searchId: string) {
+    this.currentlyEditingSearchId.set(isEditing ? searchId : undefined);
   }
 
   private translateAutoDetectionCategory(category: AutocountAICategory): string {
