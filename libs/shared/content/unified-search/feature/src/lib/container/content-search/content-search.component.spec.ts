@@ -18,7 +18,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
-import { AppliedResultFilterPanelComponent } from '../../components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
 import { ResultFilterPanelComponent } from '../../components/content-panels/result-filter-panel/result-filter-panel.component';
@@ -31,6 +30,7 @@ import { ContentSearchComponent } from './content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { SearchToobarComponent } from '../../components/content-panels/search-toolbar/search-toolbar.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -95,7 +95,7 @@ describe('ContentSearchComponent', () => {
         MockComponent(ActionPanelComponent),
         MockComponent(BreadcrumbPanelComponent),
         MockComponent(SearchInfographicComponent),
-        MockComponent(AppliedResultFilterPanelComponent),
+        MockComponent(SearchToobarComponent),
         MockDirective(SpinnerDirective),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -313,10 +313,8 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-  describe('Applied Result Filter Panel', () => {
-    it('should display the applied result filter panel when results list is not empty', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
+  describe('Search Toolbar', () => {
+    it('should display the search toolbar when results list is not empty', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.totalResultsCount$ = of(2);
 
@@ -324,15 +322,13 @@ describe('ContentSearchComponent', () => {
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
-        By.directive(AppliedResultFilterPanelComponent)
+      const searchToobarComponent = testFixture.debugElement.query(
+        By.directive(SearchToobarComponent)
       );
-      expect(appliedResultsFilterPanelComponent).not.toBeNull();
+      expect(searchToobarComponent).not.toBeNull();
     });
 
-    it('should not display the applied result filter panel when when results list is empty', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
+    it('should not display the search toolbar when when results list is empty', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.totalResultsCount$ = of();
 
@@ -340,10 +336,10 @@ describe('ContentSearchComponent', () => {
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
-        By.directive(AppliedResultFilterPanelComponent)
+      const searchToobarComponent = testFixture.debugElement.query(
+        By.directive(SearchToobarComponent)
       );
-      expect(appliedResultsFilterPanelComponent).toBeNull();
+      expect(searchToobarComponent).toBeNull();
     });
   });
 

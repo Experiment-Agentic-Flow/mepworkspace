@@ -38,9 +38,11 @@
       "seeMore": "See More",
       "seeLess": "See Less"
     },
-    "appliedResultFilterPanel": {
+    "appliedResultFilter": {
       "filtersApplied": "Filters Applied",
-      "clear": "Clear All",
+      "clear": "Clear All"
+    },
+    "searchResultsTotalCount":{
       "results": "result(s)"
     }
   }
