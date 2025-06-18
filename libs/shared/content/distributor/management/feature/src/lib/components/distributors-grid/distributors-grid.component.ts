@@ -83,7 +83,7 @@ export class DistributorsGridComponent implements OnInit {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translateObject('distributorManagement.addDistributor'),
         id: 'addDistributor',
-        dataProductId: 'addSupplier',
+        dataProductId: 'addSupplierButton',
         itemClicked: (e) => {
           this.router.navigate(['mydistributors/add']);
         },
