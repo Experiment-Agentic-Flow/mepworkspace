@@ -3,9 +3,9 @@
     <label id="title-label">{{ t('renameCurrentDrawing') }}</label>
 
     <div>
-      <label *ngIf="duplicateName">
+      <div>
         {{ t('numberLabel') }}
-      </label>
+      </div>
       <input
         #numberText
         id="numberText"
@@ -14,9 +14,9 @@
         [class.invalid]="renameDrawingForm.get('numberText').errors"
         formControlName="numberText"
       />
-      <label *ngIf="duplicateName">
+      <div>
         {{ t('nameLabel') }}
-      </label>
+      </div>
       <input
         #drawingName
         id="drawingName"

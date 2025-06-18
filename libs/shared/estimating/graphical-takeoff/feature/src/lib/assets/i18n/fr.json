@@ -53,10 +53,10 @@
       "labelMetric": "Distance en mètres",
       "placeholder": "Entrer la distance",
       "setScale": "Configurer l'échelle",
-      "clear": "Supprimer",
-      "numberLabel": "Nombre",
-      "nameLabel": "Nom"
-    }
+      "clear": "Supprimer"
+    },
+    "numberLabel": "Nombre",
+    "nameLabel": "Nom"
   },
   "linkedView": {
     "secondStepInstructions": {

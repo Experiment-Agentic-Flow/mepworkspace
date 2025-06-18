@@ -53,10 +53,10 @@
       "labelMetric": "Afstand in meters",
       "placeholder": "Afstand invoeren",
       "setScale": "Schaal instellen ",
-      "clear": "Wissen",
-      "numberLabel": "Nummer",
-      "nameLabel": "Naam"
-    }
+      "clear": "Wissen"
+    },
+    "numberLabel": "Nummer",
+    "nameLabel": "Naam"
   },
   "linkedView": {
     "secondStepInstructions": {

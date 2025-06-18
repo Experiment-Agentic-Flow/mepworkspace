@@ -31,7 +31,6 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
       drawingName: ['', [Validators.required, this.emptyNameValidator]],
     });
     // Populating the input value with the selected drawing's name
-    this.renameDrawingForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => this.cd.markForCheck());
 
     this.drawingsFacade.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawing) => {
       this.selectedDrawing = drawing;
