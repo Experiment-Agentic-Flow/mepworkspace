@@ -4,6 +4,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { AutocountAICategory, Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   DxAccordionTestDoubleComponent,
@@ -32,6 +33,7 @@ describe('AutocountSidePanelComponent', () => {
   let drawingsApi: DrawingsApi;
   let searchResultService: SearchResultService;
   let featureFlagsApi: FeatureFlagsApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   let searchResult: SearchResult;
 
@@ -158,6 +160,10 @@ describe('AutocountSidePanelComponent', () => {
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiSymbolSuggestion: signal(false),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -184,6 +190,7 @@ describe('AutocountSidePanelComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: SearchResultService, useValue: searchResultService },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
       ],
     }).compileComponents();
   });
@@ -307,6 +314,20 @@ describe('AutocountSidePanelComponent', () => {
   });
 
   describe('init', () => {
+    it('should render the suggest symbol UI when enableAISymbolSuggestion is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolSuggestion').mockImplementation(signal(true));
+      createComponent();
+
+      const suggestSymbol = fixture.nativeElement.querySelector('.suggest-symbol-container');
+      expect(component.enableAISymbolSuggestion).toBe(true);
+    });
+
+    it('should NOT render the suggest symbol UI when enableAISymbolSuggestion is false', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolSuggestion').mockImplementation(signal(false));
+      createComponent();
+
+      expect(component.enableAISymbolSuggestion).toBe(false);
+    });
     it('should not generate image paths if are no loaded active searches', fakeAsync(() => {
       autocountFacade.activeDrawingSearches = signal(null);
 

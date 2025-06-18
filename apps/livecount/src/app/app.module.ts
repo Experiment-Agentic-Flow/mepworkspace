@@ -72,13 +72,14 @@ import {
   StateService as SharedDrawingsDataAccessStateServiceInterface,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideMeasurementsConfig } from '@hcworkspace/shared/estimating/measurements/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
@@ -87,6 +88,7 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/s
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
@@ -169,7 +171,6 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -325,12 +326,34 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
     }),
     provideSharedGraphicalTakeoffConfig(() => {
       const featureFlagsApi = inject(FeatureFlagsApi);
+      const licenseApi = inject(LicenseApi);
+
+      const disableAiFeatures = computed(() =>
+        [
+          'SUB-ACEEST-D',
+          'SUB-TC1ACEEST-D',
+          'SUB-ACEEST-MIG-D',
+          'SUB-ACEST-EDU',
+          'BN-TRM-TC1EST-ACE',
+          'SUB-EST-ALL-D-NFR',
+        ].includes(licenseApi.productSku())
+      );
+
       return {
         feature_addersElevation: signal(true),
         feature_areaTool: signal(true),
         feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
+        feature_ai_takeoff: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')()
+        ),
+        feature_ai_scales: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
+        ),
+        feature_ai_symbol_suggestion: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
+        ),
       };
     }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
