@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApiService } from './hcui-wbs-api.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
@@ -42,6 +42,8 @@ describe('HcuiWbsApiService', () => {
       allWbsNodes$: of(mockNodes),
       customerForestId$: of('test-forest'),
       estimateWbsReferenceTrees$: of([]),
+      createNodeSuccess$: EMPTY,
+      lastCreatedNode$: EMPTY,
       
       wbsNodes: jest.fn().mockReturnValue(mockNodes),
       selectedTags: jest.fn().mockReturnValue(mockTags),
@@ -160,6 +162,46 @@ describe('HcuiWbsApiService', () => {
       expect(service.alive).toBe(true);
       service.ngOnDestroy();
       expect(service.alive).toBe(false);
+    });
+  });
+  describe('createNodeSuccess', () => {
+    it('should initialize signal with false and emit true when createNodeSuccess$ emits', async () => {
+      (wbsFacade.createNodeSuccess$ as any) = of({});
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      expect(subject.createNodeSuccess()).toBe(true);
+    });
+
+    it('should initialize with false when createNodeSuccess$ has not emitted', () => {
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      expect(subject.createNodeSuccess()).toBe(false);
+    });
+  });
+
+  describe('lastCreatedNode', () => {
+    it('should provide the last created node', () => {
+
+      const expectedNode: WbsNode = {
+        id: 'testId',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'lastCreatedNode',
+      };
+      wbsFacade.lastCreatedNode$ = of(expectedNode);
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+
+      expect(subject.lastCreatedNode()).toEqual(expectedNode);
+    });
+
+    it('should be undefined when lastCreatedNode$ has not emitted', () => {
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      expect(subject.lastCreatedNode()).toBeUndefined();
     });
   });
 });

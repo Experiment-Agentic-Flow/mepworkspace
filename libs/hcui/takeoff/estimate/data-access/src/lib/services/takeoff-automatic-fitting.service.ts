@@ -7,9 +7,10 @@ import {
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { BehaviorSubject, combineLatest, filter, map, pairwise, take } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../takeoff-flags';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/api';
 
 @Injectable()
 export class TakeoffAutomaticFittingService {
@@ -19,10 +20,11 @@ export class TakeoffAutomaticFittingService {
   readonly isAutomaticFittingsFeature: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
 
   constructor(
-    private stateService: StateService,
     private featureFlagsApi: FeatureFlagsApi,
+    private annotationsApi: AnnotationsApi,
+    private automaticFittingsApi: AutomaticFittingsApi
   ) {
-    combineLatest([this.stateService.isFittingGenerationEnabled$, this.shouldGenerateFittings$])
+    combineLatest([this.automaticFittingsApi.isFittingGenerationEnabled$, this.shouldGenerateFittings$])
       .pipe(
         filter(([isFittingGenerationEnabled, _]) => isFittingGenerationEnabled != null),
         map(([isFittingGenerationEnabled, shouldGenerateFittings]) => {
@@ -35,7 +37,7 @@ export class TakeoffAutomaticFittingService {
         this.automaticFittingsProcessEnabled = enableAutomaticFittings;
       });
 
-    this.stateService.currentAnnotation$
+    this.annotationsApi.currentAnnotation$
       .pipe(
         pairwise(),
         filter(([_, currentAnnotation]) => this.automaticFittingsProcessEnabled && currentAnnotation != null),
@@ -64,13 +66,13 @@ export class TakeoffAutomaticFittingService {
   public finalizeFittingGeneration() {
     if (this.automaticFittingsProcessEnabled) {
       this.shouldGenerateFittings$.next(false);
-      this.stateService.clearSolutionsFromState();
+      this.automaticFittingsApi.clearSolutionsFromState();
     }
   }
 
   public clearSolutions() {
     if (this.automaticFittingsProcessEnabled) {
-      this.stateService.clearSolutionsFromState();
+      this.automaticFittingsApi.clearSolutionsFromState();
     }
   }
 
@@ -85,7 +87,7 @@ export class TakeoffAutomaticFittingService {
       const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
       if (connector.counted && line.counted) {
-        this.stateService.addConnector(currentAnnotation.id, currentAnnotation.description, connector, line);
+        this.automaticFittingsApi.addConnector(connector, line, {id: currentAnnotation.id, description: currentAnnotation.description});
       }
     }
   }
@@ -98,7 +100,7 @@ export class TakeoffAutomaticFittingService {
       const line = previousAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
       if (connector?.counted && line?.counted) {
-        this.stateService.removeLastConnector();
+        this.automaticFittingsApi.removeLastConnector();
       }
     }
   }

@@ -8,6 +8,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   LinkedViewService,
@@ -23,7 +24,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsConfig } from './toolbar-buttons.config';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 describe('ToolbarButtonsConfig', () => {
   let autocountApi: AutocountApi;
@@ -249,6 +249,22 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.rectangularWorkspace.dataTestId).toBe('canvasRectangleWorkspace');
     });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        rectangularWorkspace: { key: 'R' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.rectangularWorkspace.keyboardShortcut.combo$)).toEqual(
+        keyboardShortcuts.rectangularWorkspace.key
+      );
+      expect(config.rectangularWorkspace.keyboardShortcut.description).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.rectangleWorkspace'
+      );
+    });
   });
 
   describe('polygonWorkspace', () => {
@@ -366,6 +382,22 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct dataTestId', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.polygonWorkspace.dataTestId).toBe('canvasPolygonWorkspace');
+    });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        polygonWorkspace: { key: 'P' },
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.polygonWorkspace.keyboardShortcut.combo$)).toEqual(
+        keyboardShortcuts.polygonWorkspace.key
+      );
+      expect(config.polygonWorkspace.keyboardShortcut.description).toEqual(
+        'sharedGraphicalTakeoffFeature.takeoff.polygonWorkspace'
+      );
     });
   });
 
@@ -2510,8 +2542,8 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { enabled: true, tooltip: 'canvas.hidePointText' },
-      { enabled: false, tooltip: 'canvas.showPointText' },
+      { enabled: true, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
+      { enabled: false, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showPointText' },
     ].forEach((pointText) => {
       it('should have the correct tooltip', async () => {
         sharedGraphicalTakeoffFacade.pointText$ = of(pointText.enabled);

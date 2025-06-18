@@ -586,5 +586,19 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         );
       });
     });
+
+    describe('broadcastUpdateTakeoffByScaleChangeSuccess$', () => {
+      it('should call reloadAnnotationGroups from AnnotationCommands', () => {
+        actions$ = hot('-a', {
+          a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId: 'drawingId' }),
+        });
+
+        const expected = hot('-a', {
+          a: AnnotationCommands.reloadAnnotationGroups(),
+        });
+
+        expect(effects.broadcastUpdateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
+      });
+    });
   });
 });

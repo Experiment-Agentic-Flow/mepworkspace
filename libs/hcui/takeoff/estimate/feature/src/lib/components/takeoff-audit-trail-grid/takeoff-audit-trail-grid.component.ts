@@ -15,6 +15,7 @@ import {
   inject,
   Signal,
   output,
+  effect
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -113,6 +114,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
+  private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ScaleChange
+  );
+
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
@@ -157,6 +162,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
+
+    effect(() => {
+      const node = this.hcuiWbsApi.lastCreatedNode();
+      if (this.hcuiWbsApi.createNodeSuccess() && node) {
+        this.updateWbsFilterDataSource(node.treeId);
+      }
+    });
+
+
   }
 
   @HostListener('window:resize', ['$event'])
@@ -708,6 +722,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
+    
+    this.graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(() => this.isScaleChangeEnabled())
+      )
+      .subscribe(() => {
+        this.reloadGrid();
+      });
   }
 
   private addNoDataText(event: any) {
@@ -979,6 +1002,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
+  }
+
+  private updateWbsFilterDataSource(treeId: string) {
+    const updatedFilter = this.auditTrailGridColumnDefinition.updateWbsFilterDataSource(treeId);
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+
+    if (updatedFilter) {
+      dxGridInstance.columnOption(updatedFilter.dataField, 'lookup', {
+        ...dxGridInstance.columnOption(updatedFilter.dataField, 'lookup'),
+        dataSource: updatedFilter.dataSource,
+      });
+    }
   }
 
   onCtrlAShortcut() {

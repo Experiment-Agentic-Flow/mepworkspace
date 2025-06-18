@@ -5,7 +5,7 @@ export const environment = {
   region: 'NA',
   applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
-  production: true,
+  production: false,
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_dev_v4:all+openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-ecui.trimbleplatform.ninja/login',
@@ -39,7 +39,6 @@ export const environment = {
   // To enable logrocket in dev, uncomment the below line
   // logRocketProjectId: 'nrtgow/estimationconstructdev',
   useWijmo: true,
-  storeInLocal: true,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],

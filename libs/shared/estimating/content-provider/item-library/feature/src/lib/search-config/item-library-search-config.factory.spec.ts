@@ -118,7 +118,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
         ['Estimating:ItemLibrary'],
         [],
         ['column-a'],
-        null
+        'orderKey'
       );
     });
   });
@@ -329,21 +329,6 @@ describe('ItemLibrarySearchConfigFactory', () => {
         expect.anything(),
         expect.anything(),
         'orderKey'
-      );
-    });
-
-    it('should create search adapter without order key when user defined order feature is disabled', () => {
-      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
-      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
-      featureFlagsApi.getFlagStatus = () => signal(false);
-      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-      subject.getSearchConfig().subscribe();
-
-      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        null
       );
     });
   });
