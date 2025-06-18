@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsActions } from '@hcworkspace/sxmobile/projects/data-access';
-import { Paginated, PresetList } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 describe('ProjectListsResolverService', () => {
   let actions$: Subject<any>;
@@ -82,4 +82,17 @@ describe('ProjectListsResolverService', () => {
 
     expect(emits[0]).toEqual(false);
   });
+
+  it('should provide true on action loadPurchaseListsSuccess', () => {
+  const service = TestBed.inject(ProjectListsResolverService);
+
+  const emits = [];
+  service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
+
+  actions$.next(
+    SxmobileProjectsActions.loadPurchaseListsSuccess({ purchaseLists: { items: [] } as Paginated<PurchaseList> })
+  );
+
+  expect(emits[0]).toEqual(true);
+});
 });

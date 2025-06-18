@@ -52,7 +52,7 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "port": 4300
+        "port": 4301
       },
       "configurations": {
         "production": {

@@ -111,7 +111,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.loadAndSelectEstimate(estimate.id);
     this.estimatesFacade.setIsOnManageEstimate(true);
   }
 
@@ -123,11 +123,11 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.loadAndSelectEstimate(estimate.id);
   }
 
   onCopyEstimateWithTakeoff(estimate: EstimateInfo) {
-    this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.loadAndSelectEstimate(estimate.id);
     this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(true);
   }
 

@@ -9,8 +9,7 @@ import { QuickAddsAssistantUploadsDataAccessModule } from '../../quick-adds-assi
 describe('UploadsService', () => {
   let uploadsService: UploadsService;
   let httpTestingController: HttpTestingController;
-  // const baseUri = 'https://cloud.dev.api.trimblecloud.com'; Temporary one
-  const baseUri = 'https://dev-content.mepdevelopment.net/quick-adds-assistant/v1';
+  const baseUri = 'https://cloud.dev.api.trimblecloud.com';
 
   const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({

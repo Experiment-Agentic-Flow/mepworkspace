@@ -1,4 +1,5 @@
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { Currency } from '@hcworkspace/ecui/utils-common-model';
 import {
@@ -23,7 +24,7 @@ export class SharedEstimate {
   currency: Currency;
   mcaaLaborChosen: boolean;
   region: Region;
-  industry: DiscriminatorIndustry;
+  industry: Industry;
   status: EstimateStatus;
   contentLanguage: string;
   version?: number;
@@ -58,7 +59,10 @@ export class MEPEstimateCustomPayload {
   alternateWbsTypeIds: string[];
   alternateBaseEstimateName: string = '';
 
-  constructor(public projectSize: number = 0, public projectUnit: string = '') {}
+  constructor(
+    public projectSize: number = 0,
+    public projectUnit: string = ''
+  ) {}
 
   static fromString(payloadString: string): MEPEstimateCustomPayload {
     const json = JSON.parse(payloadString);
@@ -100,7 +104,11 @@ export class MEPEstimateCustomPayload {
 export class CreateMEPEstimateDto {
   customPayload: string;
 
-  constructor(public estimatorName: string, public name: string, public projectId?: string) {}
+  constructor(
+    public estimatorName: string,
+    public name: string,
+    public projectId?: string
+  ) {}
 
   // It's DTO's unit
   initPayload(size: number, unit: string) {

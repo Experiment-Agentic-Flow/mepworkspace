@@ -33,10 +33,10 @@ export class LivecountJobsFeatureStateService extends StateService {
   }
 
   loadAllEstimates() {
-    this.estimatesFacade.loadAllEstimatesInfo(null); 
+    this.estimatesFacade.loadAllEstimatesInfo(null);
   }
 
   selectEstimate(estimateId) {
-    this.estimatesFacade.selectEstimate(estimateId);
+    this.estimatesFacade.loadAndSelectEstimate(estimateId);
   }
 }

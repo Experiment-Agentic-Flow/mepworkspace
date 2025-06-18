@@ -32,6 +32,7 @@ import { AssembliesContentSearchProviders } from '../services/assemblies-content
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { assembliesQuery } from './assemblies.selectors';
+import { assemblyTypeStringToEnum } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class AssembliesEffects {
@@ -212,6 +213,7 @@ export class AssembliesEffects {
                 description: assemblyResponse.description,
                 created: new Date(assemblyResponse.created),
                 modified: new Date(assemblyResponse.modified),
+                assemblyType: assemblyTypeStringToEnum(assemblyResponse.assemblyType),
               };
               return assembly;
             });
@@ -251,11 +253,12 @@ export class AssembliesEffects {
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
         let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests };
+        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests, assemblyCategory: action.assemblyCategory };
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           description: action.name,
           listId: selectedList.id,
+          assemblyType: action.assemblyType
         };
 
         //No item changes -> edit only assembly
@@ -320,6 +323,7 @@ export class AssembliesEffects {
               description: replaceAssemblyRequest.description,
               created: new Date(editAssemblyResponse.created),
               modified: new Date(editAssemblyResponse.modified),
+              assemblyType: action.assemblyType,
             };
 
             return of(
@@ -345,6 +349,7 @@ export class AssembliesEffects {
           assemblyCategory: action.assemblyCategory,
           listId: selectedList.id,
           assemblyId: null,
+          assemblyType: action.assemblyType,
         };
         return this.assembliesService.createAssembly(createAssemblyRequest).pipe(
           switchMap((createAssemblyResponse) => {
@@ -354,10 +359,11 @@ export class AssembliesEffects {
               created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified),
               category: createAssemblyRequest.assemblyCategory,
+              assemblyType: createAssemblyRequest.assemblyType,
             };
 
             let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests };
+            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests, assemblyCategory: action.assemblyCategory };
 
             return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
               switchMap((saveItemsResponse) => {

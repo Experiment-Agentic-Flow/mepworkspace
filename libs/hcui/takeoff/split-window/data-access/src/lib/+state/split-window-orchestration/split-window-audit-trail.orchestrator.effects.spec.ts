@@ -9,6 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowAuditTrailOrchestratorEffects } from './split-window-audit-trail.orchestrator.effects';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   let actions$;
@@ -65,5 +66,32 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
         expect(broadcastService.publish).not.toHaveBeenCalled();
       });
     });
+
+    it('should publish EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid via broadcastService on updateScaleCompleted action and when isWindowDrawingDetached is true', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorAction.updateScaleCompleted(),
+      });
+
+      effects.broadcastRefreshAudiTrailGrid$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
+        );
+      });
+    });
+
+    it('should NOT publish EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid via broadcastService on updateScaleCompleted action and when isWindowDrawingDetached is false', () => {
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorAction.updateScaleCompleted(),
+      });
+
+      effects.broadcastRefreshAudiTrailGrid$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
   });
 });

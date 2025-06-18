@@ -4,6 +4,7 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
+  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
@@ -14,20 +15,31 @@ import {
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { cold, hot } from 'jest-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwError, toArray } from 'rxjs';
+import {
+  BehaviorSubject,
+  EMPTY,
+  firstValueFrom,
+  Observable,
+  of,
+  ReplaySubject,
+  Subject,
+  throwError,
+  toArray,
+} from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import * as AnnotationsActions from './annotations.actions';
-import { updateAnnotationFilterCategories } from './annotations.actions';
+import { updateAnnotationBaseFilters, updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
@@ -40,12 +52,14 @@ describe('AnnotationsEffects', () => {
   let annotationsService: AnnotationsService;
   let drawingCompareService: DrawingCompareService;
   let drawingFacade: DrawingsFacade;
+  let estimatesApi: EstimatesApi;
   let stateService: StateService;
   let stylesFacade: StylesFacade;
   let toastService: MepToastService;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
+      filterableAnnotationGroups$: EMPTY,
       currentAnnotation$: of(<AnnotationGroup>{}),
       selectedAnnotationGroup$: of(),
       pendingAnnotationGroupsById$: of({}),
@@ -58,8 +72,15 @@ describe('AnnotationsEffects', () => {
     drawingFacade = MockService(DrawingsFacade, {
       selectedDrawing$: EMPTY,
     });
+
     drawingCompareService = MockService(DrawingCompareService);
     spyOnAllFunctions(drawingCompareService);
+
+    estimatesApi = MockService(EstimatesApi, {
+      get selectedEstimateId$() {
+        return EMPTY;
+      },
+    });
 
     stateService = MockService(StateService);
     stateService.userId$ = of('');
@@ -107,6 +128,7 @@ describe('AnnotationsEffects', () => {
         { provide: AnnotationsService, useValue: annotationsService },
         { provide: DrawingCompareService, useValue: drawingCompareService },
         { provide: DrawingsFacade, useValue: drawingFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MepToastService, useValue: toastService },
         { provide: StateService, useValue: stateService },
         { provide: StylesFacade, useValue: stylesFacade },
@@ -2288,10 +2310,12 @@ describe('AnnotationsEffects', () => {
         .mockReturnValue(of(undefined));
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      const results = await firstValueFrom(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray()));
+      const results = await firstValueFrom(
+        annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray())
+      );
       expect(results).toEqual([
         AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
-        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId'])
+        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
       ]);
       expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
     });
@@ -2305,10 +2329,12 @@ describe('AnnotationsEffects', () => {
         .mockReturnValue(throwError(() => 'Delete annotations error'));
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      const results = await firstValueFrom(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray()));
+      const results = await firstValueFrom(
+        annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray())
+      );
       expect(results).toEqual([
         AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
+        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
       ]);
       expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
     });
@@ -2492,6 +2518,26 @@ describe('AnnotationsEffects', () => {
       annotationEffects.ngrxOnInitEffects();
 
       expect(store.dispatch).toHaveBeenCalledWith(updateAnnotationFilterCategories(annotationGroups));
+    });
+
+    it('should reset base filters on estimate change', () => {
+      const selectedEstimateId$ = new BehaviorSubject<string>(null);
+      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(selectedEstimateId$);
+
+      annotationEffects = TestBed.inject(AnnotationsEffects);
+      annotationEffects.ngrxOnInitEffects();
+
+      expect(store.dispatch).toHaveBeenCalledWith(updateAnnotationBaseFilters(new AnnotationFilterState()));
+      expect(store.dispatch).toHaveBeenCalledTimes(1);
+
+      selectedEstimateId$.next('estimate-id1');
+      expect(store.dispatch).toHaveBeenCalledTimes(2);
+
+      selectedEstimateId$.next('estimate-id1');
+      expect(store.dispatch).toHaveBeenCalledTimes(2); // same estimate id, no need to reset
+
+      selectedEstimateId$.next('estimate-id2');
+      expect(store.dispatch).toHaveBeenCalledTimes(3);
     });
   });
 });

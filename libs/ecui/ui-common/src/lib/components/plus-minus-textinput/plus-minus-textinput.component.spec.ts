@@ -6,7 +6,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { EventEmitter } from "@angular/core";
 import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
 import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
@@ -27,7 +26,7 @@ describe(PlusMinusTextInputComponent.name, () => {
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [PlusMinusTextInputComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      declarations: [PlusMinusTextInputComponent, TextInputErrorComponent],
       providers: [
       ]
     }).compileComponents();

@@ -68,6 +68,12 @@
     "count": "Nombre",
     "length": "Longueur",
     "polygon": "Polygone",
+    "rectangle": "Rectangle",
+    "circle": "Cerclee",
+    "note": "Note",
+    "arrow": "Flèche",
+    "lineHighlighter": "Surligneur de ligne",
+    "freehandHighlighter": "Surligneur à main levée",
     "search": "Nouvelle recherche de comptage automatique",
     "disconnect": "Mesure de longueur déconnectée",
     "uncount": "Points non comptés",
@@ -91,16 +97,18 @@
     "reservedKeyValidationMessage": "Suppr, Entrée, et Barre d'espace sont des touches réservées",
     "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation",
     "renameDrawing": "Renommer le dessin courant",
-    "newAnnotations":"Nouvelles annotations",
-    "tools":"Outils",
-    "drawings":"Dessins",
-    "duringActiveTakeoff":"Pendant une course active",
-    "enterShorcutKeys":"Entrer les touches de raccourci",
-    "shortcutIsAlreadyAssigned":"Le raccourci est déjà attribué",
-    "cancelChanges":"Annuler les modifications",
-    "saveChanges":"Enregistrer les modifications",
-    "enterShortcutKey":"Entrer les touches de raccourci"
-
+    "newAnnotations": "Nouvelles annotations",
+    "tools": "Outils",
+    "drawings": "Dessins",
+    "duringActiveTakeoff": "Pendant une course active",
+    "enterShorcutKeys": "Entrer les touches de raccourci",
+    "shortcutIsAlreadyAssigned": "Le raccourci est déjà attribué",
+    "cancelChanges": "Annuler les modifications",
+    "saveChanges": "Enregistrer les modifications",
+    "enterShortcutKey": "Entrer les touches de raccourci",
+    "rectangularWorkspace": "Espace de travail rectangulaire",
+    "polygonWorkspace": "Espace de travail polygone",
+    "actualSize": "Taille actuelle"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Sélection de la bordure",
@@ -110,6 +118,10 @@
     "strokeWidthPlaceholderText": "Entrer la largeur de trait",
     "strokeWidthRequired": "Une largeur de trait est requise",
     "strokeWidthValidation": "La largeur de trait doit être comprise entre 1 et 50"
+  },
+  "keyboardOptions": {
+    "holdKeys": "Maintenir les touches",
+    "pressKeys": "Appuyez sur les touches"
   },
   "takeoff": "Métré 2D"
 }

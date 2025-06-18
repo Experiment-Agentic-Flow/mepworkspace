@@ -1,0 +1,52 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FacetsItem, FilterConfig } from '@hcworkspace/sxmobile/projects/model';
+
+@Component({
+  selector: 'mep-checkbox-accordion',
+  templateUrl: './checkbox-accordion.component.html',
+  styleUrl: './checkbox-accordion.component.scss',
+})
+export class CheckboxAccordionComponent {
+  allSelected: boolean = true;
+  @Input() config: FilterConfig;
+  @Output() selectionChange: EventEmitter<FacetsItem[]> = new EventEmitter<FacetsItem[]>();
+  @Output() selectAll: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() changeOpen: EventEmitter<boolean> = new EventEmitter<boolean>();
+
+  get chevronIcon() {
+    return (
+      this.config?.id +
+      ' chevron-icon ' +
+      'icon-chevron-down-black' +
+      (this.config.listOpen ? ' chevron-icon-up' : '')
+    );
+  }
+
+  get allItemsActive() {
+    return this.config?.items?.every((item) => item.active);
+  }
+
+  get allItemsNotActive() {
+    return this.config?.items?.every((item) => !item.active);
+  }
+
+  get activeItems() {
+    return this.config?.items?.filter((item) => item.active);
+  }
+
+  handleItemClick(item) {
+    this.config.items = this.config.items.map((listItem) => {
+      return listItem.id === item.id ? { ...listItem, active: !listItem.active } : listItem;
+    });
+    this.selectionChange.emit(this.config.items);
+  }
+
+  handleSelectAll(): void {
+    this.allSelected = !this.allItemsActive;
+    this.selectAll.emit(this.allSelected);
+  }
+
+  listBtnClick() {
+    this.changeOpen.emit(!this.config.listOpen);
+  }
+}

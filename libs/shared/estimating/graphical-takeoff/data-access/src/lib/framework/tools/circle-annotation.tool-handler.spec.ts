@@ -107,9 +107,9 @@ describe('CircleAnnotationToolHandler', () => {
     });
 
     it('should return true if tool name is circle and mode is not pan', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: AnnotationGroupType.circle })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.circle }));
 
       const result = tool.isActive();
 
@@ -211,6 +211,22 @@ describe('CircleAnnotationToolHandler', () => {
       tool.cancelRun({ isExternal: false });
 
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+    });
+
+    it('should remove circle from canvas (cancelled between mouse down and mouse up)', () => {
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+      const circle = jest.spyOn(canvas, 'add').mock.lastCall[0];
+      circle.canvas = canvas; // simulate circle being added to canvas
+
+      tool.cancelRun({ isExternal: false });
+
+      expect(canvas.remove).toHaveBeenCalledWith(circle);
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should not throw if circle does not exist (cancelled before mouse down)', () => {
+      expect(() => tool.cancelRun({ isExternal: false })).not.toThrow();
     });
   });
 });

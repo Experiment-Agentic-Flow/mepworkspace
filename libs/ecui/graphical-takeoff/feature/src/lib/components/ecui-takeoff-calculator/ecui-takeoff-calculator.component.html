@@ -1,10 +1,10 @@
-<div class="ecuiAnnotationPropertiesContainer" *transloco="let tl; read:'canvasSidePanel'">
+<div class="ecuiAnnotationPropertiesContainer">
   <div>
     <div id="item-calculator-header">
-      <h3 id="item-calculator-title">{{ itemCalculatorHeaderPrefix + tl('itemCalculator') }}</h3>
+      <h3 id="item-calculator-title">{{itemCalculatorHeader}}</h3>
     </div>
     <div *ngIf="!selectedEstimateItem" class="mt-2" style="margin-bottom: 6px; padding-left: 15px">
-      <span class="use-this-feature-to">{{tl('noItemSelectedMessage')}}</span>
+      <span class="use-this-feature-to">{{noItemSelectedMessage}}</span>
     </div>
     <div *ngIf="selectedEstimateItem">
       <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="true"
@@ -14,6 +14,9 @@
         [estimateItem]="selectedEstimateItem" 
         [passes]="passesByNumber" 
         [itemTitleVisible]="true"
+        [containerHeight]="0"
+        [heightWithoutVariables]="0"
+        [titleHeight]="0"
         (selectAnnotationGroup)="onSelectAnnotationGroup($event)"
         (addToQuantity)="onAddToQuantity($event)" 
         (subtractFromQuantity)="onSubtractFromQuantity($event)"
@@ -29,9 +32,8 @@
       <div *ngIf="showItemPicker" class="col-10" style="margin-bottom: 6px; padding-left: 15px">
         <secondary-button
         id="add-item-button"
-        text="{{tl('addItemOrAssemblyButton')}}"
-        title="{{tl('addItemOrAssemblyButton')}}"              
-        [rightIcon]="false"
+        [text]="addItemOrAssemblyButtonLabel"
+        [title]="addItemOrAssemblyButtonLabel"
         height="2.5em"
         [isButtonMedium]="true"
         [darkGreyBgColor]="true"                
@@ -44,9 +46,9 @@
 
 </div>
 <twineworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
-  [class]="['h-100', 'p-4']" [style]="{ width: '1000px', left: 'calc(50% - 500px)' }" #estimateAddItemPopup>
+  [class]="['h-100', 'p-4']" [style]="{ width: '1000px', left: 'calc(50% - 500px)' }" #estimateAddItemPopup
+  [modalDialog]="false" [closeClickOutside]="true" [closeOnEsc]="true">
   <twineworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [hideTakeoffSection]="true"
     (okClicked)="hideAddItemPopup($event, true)" (cancelClicked)="hideAddItemPopup($event, false)" #estimateAddItem>
   </twineworkspace-add-estimate-item>
 </twineworkspace-bs-component-modal>
-<twineworkspace-spinner [loading]="estimateItemAddInProgress"></twineworkspace-spinner>

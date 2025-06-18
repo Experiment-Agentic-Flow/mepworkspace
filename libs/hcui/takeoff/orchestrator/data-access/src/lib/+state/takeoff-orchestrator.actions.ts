@@ -14,8 +14,6 @@ export const editLineItem = createAction(
   props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
-export const takeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
-
 export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Disconnected');
 
 export const takeoffCreated = createAction(
@@ -45,6 +43,11 @@ export const takeoffError = createAction(
 export const createLineItemsAnnotations = createAction(
   '[TakeoffOrchestrator] Create Line Items Annotations',
   props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup; inLinkingMode?: boolean }>()
+);
+
+export const createAssemblyLineItemAnnotation = createAction(
+  '[TakeoffOrchestrator] Create Assembly Line Item Annotation',
+  props<{ lineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>()
 );
 
 export const unlinkLineItemAnnotation = createAction(
@@ -136,11 +139,6 @@ export const linkLineItemAnnotationFailed = createAction(
 );
 export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
 
-export const updateScale = createAction(
-  '[TakeoffOrchestrator] Update Estimate Line Items Scale',
-  props<{ drawingId: string; scaleMultiplierRatio: number }>()
-);
-
 export const updateScaleSuccess = createAction(
   '[TakeoffOrchestrator] Update Estimate Line Items Scale Success',
   props<{ drawingId: string }>()
@@ -153,7 +151,9 @@ export const updateScaleFailure = createAction(
 
 export const updateTakeoffByScaleChange = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change',
-  props<{ updateByScaleChange: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number } }>()
+  props<{
+    updateByScaleChange: { estimateId: string; newScale: Scale; drawingId: string; scaleMultiplierRatio: number };
+  }>()
 );
 
 export const updateTakeoffByScaleChangeSuccess = createAction(
@@ -161,6 +161,7 @@ export const updateTakeoffByScaleChangeSuccess = createAction(
   props<{
     updateInformation: {
       drawingId: string;
+      newScale: Scale;
     };
   }>()
 );
@@ -208,7 +209,6 @@ export const excludeAnnotationFailed = createAction(
 );
 
 const takeoffOrchestratorActions = union({
-  takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffThroughSagaWithAutomaticFittingsSuccess,
@@ -224,7 +224,6 @@ const takeoffOrchestratorActions = union({
   deleteTakeoffSuccess,
   deleteTakeoffFailed,
   deleteTakeoffCompleted,
-  updateScale,
   updateScaleSuccess,
   updateScaleFailure,
   updateScaleCompleted,

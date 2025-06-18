@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 import { DbDataAccessConfig } from '../config/db.config';
 import { DistributionBoardEffects } from './distributionboard.effects';
 import { DistributionBoardFacade } from './distributionboard.facade';
@@ -61,9 +61,9 @@ describe('DistributionboardFacade', () => {
     });
 
     it('loaded == true when facade is initialized', async () => {
-      let isLoaded = await readFirst(facade.isLoaded$);
+      let isLoaded = await firstValueFrom(facade.isLoaded$);
 
-      isLoaded = await readFirst(facade.isLoaded$);
+      isLoaded = await firstValueFrom(facade.isLoaded$);
 
       expect(isLoaded).toBe(false);
     });

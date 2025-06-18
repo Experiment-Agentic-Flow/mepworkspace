@@ -2,17 +2,21 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { SharedGraphicalTakeoffApi, WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  PendingWorkspaceCalibration,
+  ScaleCalibrationTool,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   DevextremeTestDoublesModule,
   DxPopupTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxSelectBoxModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { DxPopupComponent } from 'devextreme-angular';
+import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -44,6 +48,7 @@ describe('CreateWorkspacePopupComponent', () => {
       get workspaceToCreate() {
         return signal(undefined);
       },
+      setCanvasTool: jest.fn(),
       resetWorkspaceToCreate: jest.fn(),
     });
 
@@ -63,6 +68,7 @@ describe('CreateWorkspacePopupComponent', () => {
         DevextremeTestDoublesModule,
         FormsModule,
         ReactiveFormsModule,
+        NgSelectModule,
       ],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
@@ -107,11 +113,7 @@ describe('CreateWorkspacePopupComponent', () => {
         expect(component.workspaceToCreate()).toEqual(data);
         expect(component.label.value).toBe('workspace-label');
         expect(component.detailScale.value).toEqual(scale1);
-        expect(component.scalesData()).toEqual([
-          scale1,
-          scale2,
-          { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
-        ]);
+        expect(component.scalesData()).toEqual([scale1, scale2]);
       });
 
       it('should NOT display the create workspace popup', () => {
@@ -131,10 +133,7 @@ describe('CreateWorkspacePopupComponent', () => {
   });
 
   it('should include all state scales + calibrated scale', () => {
-    expect(createComponent().scalesData()).toEqual(<Scale[]>[
-      { id: 'test' },
-      { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
-    ]);
+    expect(createComponent().scalesData()).toEqual(<Scale[]>[{ id: 'test' }]);
   });
 
   it('should not be visible initially', () => {
@@ -535,6 +534,82 @@ describe('CreateWorkspacePopupComponent', () => {
 
       popup.onShown.emit();
       expect(createWorkspaceNameInput.select).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCalibrate()', () => {
+    it('should add calibrated scale to scalesData when calibration is completed', () => {
+      const scale1 = { id: 'scale-1', name: 'Scale 1', scaleType: ScaleType.Metric } as Scale;
+      const scale2 = { id: 'scale-2', name: 'Scale 2', scaleType: ScaleType.Metric } as Scale;
+      scalesServiceStub.scales$ = of([scale1, scale2]);
+
+      const data = {
+        workspace: {
+          label: 'Test Workspace',
+          detailScale: scale1,
+          set: (args) => {
+            Object.assign(data.workspace, args);
+          },
+        },
+        saveCallback: jest.fn(),
+        cancelCallback: jest.fn(),
+      } as unknown as WorkspaceToCreate;
+
+      const customScale = {
+        id: 'custom-scale-id',
+        name: 'Custom Calibrated Scale',
+        scaleType: ScaleType.Metric,
+      } as Scale;
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'workspaceToCreate').mockReturnValue(data);
+
+      createComponent();
+
+      expect(component.scalesData()).toEqual([scale1, scale2]);
+
+      component.onCalibrate();
+
+      const canvasTool = jest.spyOn(sharedGraphicalTakeoffApi, 'setCanvasTool').mock.calls[0][0];
+      const pendingCalibration = (canvasTool as ScaleCalibrationTool).pendingCalibration as PendingWorkspaceCalibration;
+      pendingCalibration.saveCallback(customScale);
+
+      expect(component.scalesData()).toEqual([scale1, scale2, customScale]);
+      expect(component.detailScale.value).toEqual(customScale);
+      expect(component.isCustomScaleSelected).toBeFalsy();
+    });
+
+    it('should not add any scale to scale to scalesData when calibration is canceled', () => {
+      const scale1 = { id: 'scale-1', name: 'Scale 1', scaleType: ScaleType.Metric } as Scale;
+      const scale2 = { id: 'scale-2', name: 'Scale 2', scaleType: ScaleType.Metric } as Scale;
+      scalesServiceStub.scales$ = of([scale1, scale2]);
+
+      const data = {
+        workspace: {
+          label: 'Test Workspace',
+          detailScale: scale1,
+          set: (args) => {
+            Object.assign(data.workspace, args);
+          },
+        },
+        saveCallback: jest.fn(),
+        cancelCallback: jest.fn(),
+      } as unknown as WorkspaceToCreate;
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'workspaceToCreate').mockReturnValue(data);
+
+      createComponent();
+
+      expect(component.scalesData()).toEqual([scale1, scale2]);
+
+      component.onCalibrate();
+
+      const canvasTool = jest.spyOn(sharedGraphicalTakeoffApi, 'setCanvasTool').mock.calls[0][0];
+      const pendingCalibration = (canvasTool as ScaleCalibrationTool).pendingCalibration as PendingWorkspaceCalibration;
+      pendingCalibration.cancelCallback();
+
+      expect(component.scalesData()).toEqual([scale1, scale2]);
+      expect(component.detailScale.value).toEqual(scale1);
+      expect(component.isCustomScaleSelected).toBeFalsy();
     });
   });
 });

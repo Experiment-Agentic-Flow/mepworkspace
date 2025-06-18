@@ -1,22 +1,23 @@
+import { signal } from '@angular/core';
 import { inject, TestBed } from '@angular/core/testing';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { WbsFacade, WbsStateService, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
-import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -45,7 +46,13 @@ describe('MenuEstimatesConfig', () => {
       return <any>{ id: 'menuMycontent', link: '/mycontent' };
     },
     contacts() {
-      return <any>{ id: 'menuContacts', link: '/contacts' };
+      return { id: 'menuContacts', link: '/contacts' } as Menu;
+    },
+    myDistributors() {
+      return { id: 'menuMyDistributors', link: '/my-distributors' } as Menu;
+    },
+    settings() {
+      return { id: 'menuSettings', link: '/settings' } as Menu;
     },
     prelims() {
       return <any>{ id: 'menuGeneralExpenses' };
@@ -97,7 +104,7 @@ describe('MenuEstimatesConfig', () => {
     selectedEstimate$: of(<Estimate>{ physicalDrawings: [], version: undefined }),
   };
 
-  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
 
@@ -120,7 +127,7 @@ describe('MenuEstimatesConfig', () => {
       forestId: 'forestId',
       id: 'treeId1',
       name: 'WorkBreakdown1',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
       region: region,
     },
   ];
@@ -135,7 +142,9 @@ describe('MenuEstimatesConfig', () => {
   };
 
   const wbsFacadeStub: WbsFacade = <any>{
-    getCompanyCategoriesWithoutTier() { return of(companyCategories); },
+    getCompanyCategoriesWithoutTier() {
+      return of(companyCategories);
+    },
   };
 
   beforeEach(() => {
@@ -159,6 +168,10 @@ describe('MenuEstimatesConfig', () => {
         },
       ],
     });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should create', inject([MenuEstimatesConfig], (service: MenuEstimatesConfig) => {
@@ -359,7 +372,7 @@ describe('MenuEstimatesConfig', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
     const projectsFacade = TestBed.inject(ProjectsFacade);
-    projectsFacade.selectedProjectId$ = of("projectId");
+    projectsFacade.selectedProjectId$ = of('projectId');
 
     const subject = TestBed.inject(MenuEstimatesConfig);
 
@@ -494,14 +507,14 @@ describe('MenuEstimatesConfig', () => {
           forestId: 'forestId',
           id: 'treeId1',
           name: 'WorkBreakdown1',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: region,
         },
         <WbsTreeResponse>{
           forestId: 'forestId',
           id: 'treeId3',
           name: 'WorkBreakdown3',
-          industry: DiscriminatorIndustry.HVAC,
+          industry: Industry.HVAC,
           region: region,
         },
       ];
@@ -510,7 +523,7 @@ describe('MenuEstimatesConfig', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'companySettings$',"get").mockReturnValue(of(companySettings));
+      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
 
       const wbsFacade = TestBed.inject(WbsFacade);
 
@@ -564,21 +577,21 @@ describe('MenuEstimatesConfig', () => {
           forestId: 'forestId',
           id: 'treeId1',
           name: 'WorkBreakdown1',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: region,
         },
         <WbsTreeResponse>{
           forestId: 'forestId',
           id: 'treeId2',
           name: 'WorkBreakdown2',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: region,
         },
         <WbsTreeResponse>{
           forestId: 'forestId',
           id: 'treeId3',
           name: 'WorkBreakdown3',
-          industry: DiscriminatorIndustry.HVAC,
+          industry: Industry.HVAC,
           region: region,
         },
       ];
@@ -588,7 +601,7 @@ describe('MenuEstimatesConfig', () => {
 
       const wbsStateService = TestBed.inject(WbsStateService);
 
-      jest.spyOn(wbsStateService, 'companySettings$',"get").mockReturnValue(of(companySettings));
+      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
 
       const wbsFacade = TestBed.inject(WbsFacade);
 
@@ -641,7 +654,7 @@ describe('MenuEstimatesConfig', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_Designations') {
         return signal(flagEnabled);
-      }      
+      }
     });
 
     const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -665,6 +678,22 @@ describe('MenuEstimatesConfig', () => {
       expect(emissions[0].menuTop[11].id).toEqual('menuCloseout');
       flagEnabled = false;
     });
-   
+  });
+
+  it('should set the four menuBottomItems correctly', () => {
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    const emissions: MenuOptions[] = [];
+    subject.menuOptions$.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+
+    expect(emissions.length).toBeGreaterThan(0);
+
+    expect(emissions[0].menuBottom.length).toEqual(4);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuMycontent');
+    expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
+    expect(emissions[0].menuBottom[2].id).toEqual('menuContacts');
+    expect(emissions[0].menuBottom[3].id).toEqual('menuSettings');
   });
 });

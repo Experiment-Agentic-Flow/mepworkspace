@@ -1,0 +1,31 @@
+@import 'trimbleThemes/theme.scss';
+
+.footer-actions {
+  display: flex;
+  flex-direction:column;
+  gap: 8px;
+
+  @media only screen and (orientation: landscape) {
+    flex-direction: row;
+  }
+
+  .popup-btn-outlined {
+    height: 48px;
+    border: none;
+    border-radius: 4px;
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    color: $col_blue;
+
+    &.primary {
+      background: $col_blue;
+      color: $col_neutral_white;
+    }
+
+    &.disabled {
+      opacity: 30%;
+    }
+  }
+}

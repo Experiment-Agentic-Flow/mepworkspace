@@ -1,20 +1,25 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host {
-  .requisitions-page-container {
-    padding: 24px 32px;
-    position: relative;
-    height: calc(100dvh - 57px);
 
-    .page-title {
-      font-weight: $font-weight-regular;
-    }
+  .requisition-summary-container{
+    height: calc(100vh - 64px);
+  }
+
+  .page-container {
+    position: relative;
   }
 
   .tab-content {
-    margin-top: 24px;
     overflow-y: auto;
-    height: calc(100dvh - 258px);
+    height: calc(100dvh - 242px);
+
+    .custom-card {
+      + .custom-card {
+        margin-top: 12px;
+        display: block;
+      }
+    }
   }
 
   .nav-tabs {
@@ -44,8 +49,6 @@
   mep-card {
     ::ng-deep {
       .mep-card {
-        box-shadow: none !important;
-        border: 1px solid $col_neutral_gray_0;
 
         .custom-card-body {
           overflow-x: hidden;
@@ -87,8 +90,6 @@
         .item-name {
           margin-top: 8px;
           color: $col_trimble_brand_neutral_gray;
-          font-size: $font-size-16;
-          font-weight: $font-weight-semi-bold;
 
           @media screen and (max-width: 767px) {
             flex-direction: column;
@@ -167,4 +168,120 @@
       }
     }
   }
+}
+
+.skeleton-loader-wrapper:not(:first-child) {
+  margin-left: 8px;
+}
+
+.hide-product-img {
+  display: none;
+}
+
+.no-data-text {
+  text-align: center;
+  padding: 0 40px;
+}
+
+.header-container {
+  background: $col_neutral_white;
+
+  .left-align-title {
+    padding-left: 16px;
+    padding-top: 16px;
+    padding-bottom: 0px;
+  }
+  
+  .middle-align-title{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 16px;
+  }
+  .project-dropdown {
+    padding-left: 16px;
+  }
+
+  .modus-tab-container {
+    padding: 0 16px;
+  }
+
+  .dropdown-body-container {
+    background-color: white;
+    position: absolute;
+    z-index: 1000;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 90%;
+    overflow-y: auto;
+    max-height: 200px;
+    margin: 0 auto;
+
+    .dropdown-list-text{
+        display: block;
+        font-family: "Open Sans", sans-serif;
+        padding: 8px;
+
+        &.selected {
+            background-color: $col_blue_pale;
+            font-weight: 700;
+        }
+    }
+
+}
+}
+
+.items-header {
+  position: relative;
+  padding-bottom: 10px;
+  line-height: 16px;
+}
+
+
+.modus-tab-container .disabled {
+  pointer-events: none;
+}
+
+.spinner-container{
+  position: relative;
+  top: 7%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  margin-top: 40px;
+}
+
+.bold-empty-list-text {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.empty-list-text {
+  font-weight: 400;
+}
+
+
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-top:150px;
+
+  .error-message{
+    font-size: 12px;
+    font-weight: 700;
+    color: #6A6E79;
+    line-height: 18px;
+    margin-bottom: 16px;
+  }
+
+  .reload-button{
+    font-weight: 700;
+    font-size: 12px;
+    width: 131px;
+    height: 40px;
+    border-radius: 4px;
+  }
+
 }

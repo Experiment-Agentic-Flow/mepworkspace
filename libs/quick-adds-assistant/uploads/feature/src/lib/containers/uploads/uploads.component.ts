@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import {
+  getFailedToLoadUploads,
+  getFailedToUploadCSVFile,
   getIsCsvUploaded,
   getIsCsvUploading,
   getLastLoadedAt,
@@ -40,6 +42,8 @@ export class UploadsComponent implements OnInit {
     this.subscribeToUploadedFileName();
     this.subscribeToCSVUploading();
     this.subscribeToCSVUploaded();
+    this.subscribeToFailedToLoadUploads();
+    this.subscribeToFailedToUploadCSVFile();
   }
 
   private subscribeToLastLoaded(): void {
@@ -59,7 +63,10 @@ export class UploadsComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isCsvUploading) => {
         if (isCsvUploading) {
-          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadedFileName);
+          this.toastConfig = this.toastControlService.getInfoToastConfig(
+            ActionType.Uploading,
+            this.uploadedFileName
+          );
           this.showToastNotification = true;
         }
         this.isCsvUploading = isCsvUploading;
@@ -86,6 +93,34 @@ export class UploadsComponent implements OnInit {
           this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Uploaded, this.uploadedFileName);
           this.showToastNotification = true;
           this.uploadsFacade.clearCSVUploaded();
+        }
+      });
+  }
+
+  private subscribeToFailedToLoadUploads(): void {
+    this.store
+      .select(getFailedToLoadUploads)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isFailedToLoadUploads) => {
+        if (isFailedToLoadUploads) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(ActionType.Loading);
+          this.showToastNotification = true;
+          this.loading = false;
+        }
+      });
+  }
+
+  private subscribeToFailedToUploadCSVFile(): void {
+    this.store
+      .select(getFailedToUploadCSVFile)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isFailedToUploadCSVFile) => {
+        if (isFailedToUploadCSVFile) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.UploadingFailed,
+            this.uploadedFileName
+          );
+          this.showToastNotification = true;
         }
       });
   }

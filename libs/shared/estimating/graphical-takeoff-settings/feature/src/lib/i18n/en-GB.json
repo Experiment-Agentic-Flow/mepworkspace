@@ -68,6 +68,12 @@
     "count": "Count",
     "length": "Length",
     "polygon": "Polygon",
+    "rectangle": "Rectangle",
+    "circle": "Circle",
+    "note": "Note",
+    "arrow": "Arrow",
+    "lineHighlighter": "Line Highlighter",
+    "freehandHighlighter": "Freehand Highlighter",
     "search": "New Auto Count Search",
     "disconnect": "Disconnected Length Measurement",
     "uncount": "Uncounted Points",
@@ -91,15 +97,18 @@
     "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys",
     "toggleAddersAndElevations": "Toggle Adders or Elevations",
     "renameDrawing": "Rename Current Drawing",
-    "newAnnotations":"New Annotations",
-    "tools":"Tools",
-    "drawings":"Drawings",
-    "duringActiveTakeoff":"During An Active Takeoff",
-    "enterShorcutKeys":"Enter shortcut key(s)",
-    "shortcutIsAlreadyAssigned":"Shortcut is already assigned",
-    "cancelChanges":"Cancel changes",
-    "saveChanges":"Save changes",
-    "enterShortcutKey":"Enter shortcut key(s)"
+    "newAnnotations": "New Annotations",
+    "tools": "Tools",
+    "drawings": "Drawings",
+    "duringActiveTakeoff": "During An Active Takeoff",
+    "enterShorcutKeys": "Enter shortcut key(s)",
+    "shortcutIsAlreadyAssigned": "Shortcut is already assigned",
+    "cancelChanges": "Cancel changes",
+    "saveChanges": "Save changes",
+    "enterShortcutKey": "Enter shortcut key(s)",
+    "rectangularWorkspace": "Rectangular Workspace",
+    "polygonWorkspace": "Polygon Workspace",
+    "actualSize": "Actual Size"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Selection Outline",
@@ -109,6 +118,10 @@
     "strokeWidthPlaceholderText": "Enter Stroke Width",
     "strokeWidthRequired": "Stroke Width is required",
     "strokeWidthValidation": "Stroke Width must be a number between 1 and 50"
+  },
+  "keyboardOptions": {
+    "holdKeys": "Hold Keys",
+    "pressKeys": "Press Keys"
   },
   "takeoff": "2D Takeoff"
 }

@@ -9,132 +9,15 @@
 
     //adjusting spacing according to the  new design
     #mainContent {
-      max-width: 1024px;
+      //for the iPad Pro this line breaks the style
+      //max-width: 1024px;
       margin: 0 auto;
     }
 
     //adjusting styling according to the new design
     #centralContainer {
-      background: #f1f1f6;
+      background: $col_neutral_gray_light;
       min-height: calc(100vh - 56px) !important;
-    }
-  }
-
-  .logo-hidden {
-    .app-logo {
-      display: none;
-    }
-
-    dx-select-box {
-      left: 66px;
-      width: 130px;
-    }
-
-    .search-input {
-      left: 66px;
-      width: calc(100% - 175px);
-    }
-  }
-
-  .tablet-view {
-    dx-select-box {
-      left: 300px;
-      width: 200px;
-    }
-
-    .search-input {
-      left: 340px;
-      width: calc(100% - 445px);
-    }
-  }
-
-  #projectsDropdown {
-    position: absolute !important;
-    top: 5px !important;
-    border-color: transparent !important;
-
-    .dx-dropdowneditor-icon {
-      background-color: transparent !important;
-    }
-
-    &.dropdown-aligned-left {
-      left: 340px;
-    }
-
-    .dx-texteditor-input-container {
-      input {
-        font-size: $font-size-16;
-        color: $col_trimble_brand_neutral_gray;
-        padding: 12px 9px;
-      }
-    }
-  }
-
-  .search-input {
-    position: absolute !important;
-    top: 4px !important;
-    margin: 0 !important;
-    height: 48px !important;
-  }
-
-  .search-icon-close-wrapper {
-    position: absolute;
-    top: 15px;
-    right: 130px;
-
-    &.icon-aligned-left {
-      right: 110px;
-    }
-  }
-
-  .dx-dropdowneditor-active {
-    background: $col_blue_pale !important;
-
-    .dx-dropdowneditor-icon::before {
-      transform: rotate(180deg) !important;
-    }
-  }
-
-  .dx-selectbox-popup-wrapper {
-    transform: none !important;
-  }
-
-  #headerDropdownOverlay {
-    width: 100% !important;
-    height: 0 !important;
-    z-index: 9999 !important;
-
-    .dx-popup-normal {
-      padding: 0 !important;
-    }
-
-    .dx-overlay-content {
-      width: 100% !important;
-      transform: none !important;
-      top: 56px !important;
-
-      .dx-list-item {
-        height: 48px;
-      }
-
-      .header-dropdown-item {
-        font-size: $font-size-14;
-        color: $col_trimble_brand_neutral_gray;
-        line-height: 24px;
-      }
-
-      .dx-list-item-content {
-        padding: 12px 24px;
-      }
-
-      .dx-list-item-selected {
-        background-color: $col_blue_pale !important;
-
-        .header-dropdown-item {
-          color: $col_trimble_brand_blue;
-          font-weight: 700;
-        }
-      }
     }
   }
 
@@ -145,23 +28,6 @@
       display: none !important;
     }
   }
-}
-
-.quick-list-badge {
-  min-width: 16px;
-  max-height: 16px;
-  border-radius: 4px;
-  background-color: $col_blue;
-  position: absolute;
-  top: 4px;
-  right: 3px;
-  color: white;
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 16px;
-  text-align: center;
-  padding: 0 2px;
 }
 
 .header-icons-wrapper {

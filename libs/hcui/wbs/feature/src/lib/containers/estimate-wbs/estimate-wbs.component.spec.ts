@@ -9,7 +9,7 @@ import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngne
 import { BehaviorSubject, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { By } from '@angular/platform-browser';
@@ -207,7 +207,7 @@ describe('EstimateWbsComponent', () => {
         name: 'Area',
         treeName: 'wbs3',
         forestId: 'f1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       };
       component.openSelectedCategory(selectedCategory);
 
@@ -227,7 +227,7 @@ describe('EstimateWbsComponent', () => {
         name: 'Area',
         treeName: 'wbs3',
         forestId: 'f1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       };
       component.openSelectedCategory(selectedCategory);
 
@@ -237,57 +237,57 @@ describe('EstimateWbsComponent', () => {
     it('should sort wbs list by name and industry', () => {
       const component = TestBed.createComponent(EstimateWbsComponent).componentInstance;
 
-      const list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
+      const list: { id: string; name: string; treeName: string; industry: Industry }[] = [
         {
           id: '1',
           name: 'WorkBreakdown1',
           treeName: 'wbs3',
-          industry: DiscriminatorIndustry.Mechanical,
+          industry: Industry.Mechanical,
         },
         {
           id: '2',
           name: 'WorkBreakdown1',
           treeName: 'wbs1',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         },
         {
           id: '3',
           name: 'WorkBreakdown2',
           treeName: 'wbs2',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         },
         {
           id: '4',
           name: 'WorkBreakdown1',
           treeName: 'wbs4',
-          industry: DiscriminatorIndustry.HVAC,
+          industry: Industry.HVAC,
         },
       ];
 
-      const sortedList: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
+      const sortedList: { id: string; name: string; treeName: string; industry: Industry }[] = [
         {
           id: '2',
           name: 'WorkBreakdown1',
           treeName: 'wbs1',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         },
         {
           id: '4',
           name: 'WorkBreakdown1',
           treeName: 'wbs4',
-          industry: DiscriminatorIndustry.HVAC,
+          industry: Industry.HVAC,
         },
         {
           id: '1',
           name: 'WorkBreakdown1',
           treeName: 'wbs3',
-          industry: DiscriminatorIndustry.Mechanical,
+          industry: Industry.Mechanical,
         },
         {
           id: '3',
           name: 'WorkBreakdown2',
           treeName: 'wbs2',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
         },
       ];
 

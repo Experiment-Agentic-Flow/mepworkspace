@@ -16,7 +16,6 @@ import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from './split-window-drawing.facade';
 import { WindowDrawingPartialState, initialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('WindowDrawingFacade', () => {
   let facade: SplitWindowDrawingFacade;
@@ -190,17 +189,6 @@ describe('WindowDrawingFacade', () => {
     facade.linkLineItemAnnotation(linkItem);
 
     expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem }));
-  });
-
-  it('should dispatch updateScale action', () => {
-    facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-
-    facade.updateScale('drawingId', 1.4);
-
-    expect(spy).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
-    );
   });
 
   it('should dispatch startDeleteTakeoff action', () => {
@@ -480,26 +468,5 @@ describe('WindowDrawingFacade', () => {
         isWindowDrawingLoaded: testCase,
       });
     });
-  });
-
-  it('updateTakeoffByScaleChange should dispatch SplitWindowActions.updateTakeoffByScaleChange', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(SplitWindowDrawingFacade);
-    const scaleInfo = {
-      scale: { id: 'scaleId' } as Scale,
-      drawingId: 'drawingId',
-      scaleMultiplier: 1.4,
-    };
-
-    subject.updateTakeoffByScaleChange(scaleInfo.scale, scaleInfo.drawingId, scaleInfo.scaleMultiplier);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateTakeoffByScaleChange({
-        scale: scaleInfo.scale,
-        drawingId: scaleInfo.drawingId,
-        scaleMultiplier: scaleInfo.scaleMultiplier,
-      })
-    );
   });
 });

@@ -15,6 +15,10 @@ export class ToastControlService {
         return ToastMessage.Downloaded;
       case ActionType.Uploaded:
         return ToastMessage.Uploaded;
+      case ActionType.Loading:
+        return ToastMessage.FailedToLoad;
+      case ActionType.UploadingFailed:
+        return ToastMessage.FailedToUpload;
     }
   }
 
@@ -36,11 +40,11 @@ export class ToastControlService {
     };
   }
 
-  getFailedToastConfig(fileName: string): ToastConfig {
+  getFailedToastConfig(actionType: ActionType, fileName?: string): ToastConfig {
     return {
       mode: ToastMode.Error,
       fileName,
-      message: ToastMessage.FailedToUpload,
+      message: this.getToastMessage(actionType),
       icon: '/assets/images/icons/error-filled-icon.svg',
     };
   }

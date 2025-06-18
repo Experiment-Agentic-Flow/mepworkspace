@@ -1,6 +1,6 @@
 <div class="assembly-details-container fx-layout-column" *transloco="let t; read: 'assemblies.assemblyDetails'">
   <div class="assembly-title-container">
-    <form class="form-group" [formGroup]="assemblyNameForm">
+    <form class="form-group" [formGroup]="assemblyDetailsForm">
       @if (assemblyCategory === 'designation') {
         <label class="theme-input-label theme-input-required-asterisk">{{ t('designationNameLabel') }}</label>
       } 
@@ -17,6 +17,50 @@
         [maxlength]="maxDescriptionLenght"
         (clearButtonClicked)="onChangeAssemblyName('')"
       />
+      @if (assemblyCategory === 'designation') {
+        <div class="form-group">
+          <label class="theme-input-label theme-input-required-asterisk" id="takeoffTypeLabel">{{ t('takeoffTypeLabel') }}</label>
+
+          @if (assemblyCategory === 'designation' && hasItems === false) {
+            <div class="takeoff-types theme-checkbox-input">
+              <div>
+                <input
+                  id="takeoffTypeCount"
+                  formControlName="takeoffTypeCount"
+                  type="checkbox"
+                />
+                <label class="theme-checkbox-label" data-test-label="takeoffTypeCount">
+                  {{ t('countLabel') }}
+                </label>
+              </div>
+              <div>
+                <input
+                  id="takeoffTypeLength"
+                  formControlName="takeoffTypeLength"
+                  type="checkbox"
+              />
+              <label class="theme-checkbox-label" data-test-label="takeoffTypeLength">
+                {{ t('lengthLabel') }}
+              </label>
+              </div>
+            </div>
+          }
+          @if (assemblyCategory === 'designation' && hasItems === true) {
+            <div>
+              <label class="takeoff-type-text" id="takeoffTypeText">{{ t("takeoffType_" + takeoffType) }}</label>
+            </div>
+          }
+
+        </div>
+        <div
+          class="theme-input-error-message"
+          data-test-error="takeoffTypeInvalid"
+          *ngIf="assemblyDetailsForm.errors?.['takeoffTypeInvalid'] && (assemblyDetailsForm.touched || assemblyDetailsForm.dirty)"
+        >
+          {{ t('takeoffTypeIsRequiredMessage') }}
+        </div>
+      }
+     
     </form>
   </div>
 

@@ -62,5 +62,9 @@
   // 15 Green Toast Message after including/excluding annotation
   {
     "Message": "Takeoff successfully updated"
+  },
+  // 16 Green Toast Message after successfully creating a folder in Assembly Library
+  {
+    "Message": "New list was successfully created"
   }
 ]

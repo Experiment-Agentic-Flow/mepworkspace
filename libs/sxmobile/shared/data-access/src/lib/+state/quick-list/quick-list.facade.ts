@@ -4,8 +4,7 @@ import * as fromProjects from './quick-list.reducer';
 import { Actions, ofType } from '@ngrx/effects';
 import { quickListQuery } from './quick-list.selectors';
 import * as QuickListActions from './quick-list.actions';
-import { ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
+import { ProductItem, CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
 
 @Injectable()
 export class SxmobileQuickListFacade {
@@ -18,6 +17,7 @@ export class SxmobileQuickListFacade {
     protected store: Store<fromProjects.QuickListPartialState>,
     protected actions$: Actions
   ) {}
+  
   setActiveQuickList(activeQuickList: string): void {
     this.store.dispatch(QuickListActions.setActiveQuickList({ activeQuickList }));
   }
@@ -25,6 +25,7 @@ export class SxmobileQuickListFacade {
   resetActiveQuickList(): void {
     this.store.dispatch(QuickListActions.resetActiveQuickList());
   }
+
   addToQuickList(projectId: string, productItem: ProductItem) {
     this.store.dispatch(QuickListActions.addToQuickList({ projectId, productItem }));
   }
@@ -43,6 +44,10 @@ export class SxmobileQuickListFacade {
 
   updateQuickListComment(projectId: string, comment: string) {
     this.store.dispatch(QuickListActions.updateQuickListComment({ projectId, comment }));
+  }
+
+  removeQuickListItemComment(projectId: string, productItem: ProductItem) {
+    this.store.dispatch(QuickListActions.removeQuickListItemComment({ projectId, productItem }));
   }
 
   updateQuickListDate(projectId: string, date: number) {

@@ -109,7 +109,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
       _waitHelper.WaitUntilUrlContains("all-estimates");
       _commonHelper.SelectMenuFromMyContent("Assembly Library");
       _waitHelper.WaitUntilUrlContains("assemblies");
-      _assembliesHelper.AddFolder(_assemblyData[0].folderName);
+      _assembliesHelper.AddFolder(_assemblyData[0].folderName, toastMessageDataList[16]);
       _assembliesHelper.AddAssembly(0);
       _assemblyBuilderHelper.AddAssemblyName(_assemblyData[0].assemblyName);
       _assemblyBuilderHelper.AddItem(_assemblyData[1].itemName);

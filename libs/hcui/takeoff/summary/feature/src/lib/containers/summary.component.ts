@@ -1,7 +1,5 @@
 import { Component, computed, Signal, signal, ViewChild } from '@angular/core';
-import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   BomTransferService,
   CreateBomRequest,
@@ -12,30 +10,33 @@ import {
   StateService,
   SummaryFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import {
-  MEPToolbarItem,
-  createToolbarItem,
-  defaultCustomButtonToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DialogRef, DialogService } from '@ngneat/dialog';
-import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
-import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { DxFileUploaderComponent } from 'devextreme-angular';
-import { Guid } from 'guid-typescript';
+import { Discriminator } from '@hcworkspace/shared/application-settings/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import {
+  createToolbarItem,
+  defaultCustomButtonToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { DialogRef, DialogService } from '@ngneat/dialog';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxFileUploaderComponent } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
+import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
 import { FeatureFlags } from '../../../../summary-flags';
+import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
 
 @Component({
   selector: 'mep-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden = signal(false);
@@ -51,8 +52,12 @@ export class SummaryComponent implements CanComponentDeactivate {
   progressDialogRef: DialogRef;
 
   private unsubscribe$ = new Subject<void>();
-  readonly featureTruEstDevTopazPriceUpdateMock: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TopazPriceUpdate_Mock);
-  readonly featureCalculationsStateMachine: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Calculations_State_Machine);
+  readonly featureTruEstDevTopazPriceUpdateMock: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_TopazPriceUpdate_Mock
+  );
+  readonly featureCalculationsStateMachine: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Calculations_State_Machine
+  );
   private manufacturerPriceUpdateId: string;
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
@@ -131,11 +136,8 @@ export class SummaryComponent implements CanComponentDeactivate {
     }
   }
 
-  private setUpdatePricesButtonState(selectedEstimateIndustry: DiscriminatorIndustry) {
-    if (
-      selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-      selectedEstimateIndustry === DiscriminatorIndustry.Mechanical
-    ) {
+  private setUpdatePricesButtonState(selectedEstimateIndustry: Industry) {
+    if (selectedEstimateIndustry === Industry.Electrical || selectedEstimateIndustry === Industry.Mechanical) {
       this.updatePricesHidden.set(false);
     } else {
       this.updatePricesHidden.set(true);
@@ -190,7 +192,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         isVisible: computed(() => !this.updatePricesHidden() && this.featureTruEstDevTopazPriceUpdateMock()),
         tooltip: signal('Upload Manufacturer Updated prices file'),
         templateClass: signal('ticons ticons-file_upload'),
-        isDisabled:signal(false),
+        isDisabled: signal(false),
         iconOnly: true,
         useSignals: true,
       }),

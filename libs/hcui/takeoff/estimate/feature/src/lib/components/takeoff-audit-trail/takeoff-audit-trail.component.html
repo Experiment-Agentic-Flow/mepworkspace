@@ -6,6 +6,7 @@
     (editSelectedRowClicked)="onAuditTrailGridEditRowClicked($event)"
     (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
     (isMultipleDuplicateItemsPopUpVisible)="onMultipleDuplicateItemsPopUpVisible($event)"
+    (isChangeWorkBreakdownsPopUpVisible)="onChangeWorkBreakdownsPopUpVisible($event)"
   >
   </mep-takeoff-audit-trail-grid>
 
@@ -15,6 +16,11 @@
     (isPopUpOpen)="onMultipleDuplicateItemsPopUpVisible($event)"
     (duplicationSuccess)="onDuplicationSuccess()"
   ></mep-takeoff-duplicate-multiple-items>
+
+  <mep-takeoff-change-work-breakdowns
+    [visible]="isChangeWorkBreakdownsPopUpVisible"
+    (isPopUpOpen)="onChangeWorkBreakdownsPopUpVisible($event)"
+    ></mep-takeoff-change-work-breakdowns>
 
   <mep-takeoff-replace-item
     *ngIf="isReplaceTakeoffPanelOpen"

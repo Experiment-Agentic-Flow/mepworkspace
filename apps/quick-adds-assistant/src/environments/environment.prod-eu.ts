@@ -1,5 +1,5 @@
 import { IEnvironment } from './ienvironment';
-import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',

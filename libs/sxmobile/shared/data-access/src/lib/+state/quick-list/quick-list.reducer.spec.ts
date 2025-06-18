@@ -19,6 +19,47 @@ describe('Quick List Reducer', () => {
     expect(result).toStrictEqual(initialState);
   });
 
+  describe('updateQuickListState', () => {
+    const mockRestoredState = {
+      ...initialState,
+      activeQuickList: 'test',
+    };
+    it('should update the state with the restored state', () => {
+      const action = QuickListActions.updateQuickListState({
+        restoredState: mockRestoredState,
+      });
+      const newState = quickListReducer(initialState, action);
+      expect(newState).toEqual({
+        ...initialState,
+        ...mockRestoredState,
+      });
+    });
+
+    it('should correctly override only the parts of state provided in the restored state', () => {
+      const mockedQuickLists = {
+        name: 'QuickList',
+      };
+      const action = QuickListActions.updateQuickListState({
+        restoredState: {
+          ...initialState,
+          quickLists: mockedQuickLists,
+        },
+      });
+      const newState = quickListReducer(initialState, action);
+      expect(newState.quickLists).toEqual(mockedQuickLists);
+    });
+
+    it('should not modify state if restoredState is empty', () => {
+      const action = QuickListActions.updateQuickListState({
+        restoredState: {
+          ...initialState,
+        },
+      });
+      const newState = quickListReducer(initialState, action);
+      expect(newState).toEqual(initialState);
+    });
+  });
+
   describe('Projects Reducer - QuickList Actions', () => {
     const mockProjectId = '1';
     const mockActiveQuickList = '1';
@@ -367,6 +408,59 @@ describe('Quick List Reducer', () => {
       });
     });
 
+    describe('removeQuickListItemComment', () => {
+      it('should remove a comment of the product', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem, comment: 'comment' }]
+            }
+          }
+        };
+
+        const action = QuickListActions.removeQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem
+        });
+
+        const result = quickListReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem}]
+          }
+        };
+
+        expect(result.quickLists[mockProjectId].comment).toBeUndefined();
+      });
+
+      it('should remove a comment of the product, empty existingList ', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [],
+            },
+          },
+        };
+
+        const action = QuickListActions.removeQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem
+        });
+
+        const result = quickListReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [],
+          },
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+        expect(result.quickLists[mockProjectId].comment).toBeUndefined();
+      });
+    });
+
     describe('updateQuickListDate', () => {
       it('should handle case where quickLists is undefined and add a new date entry', () => {
         const timestamp = new Date().getTime();
@@ -570,7 +664,7 @@ describe('Quick List Reducer', () => {
     });
   });
 
-  describe('updateCustomQuickListItemName', () => {
+  describe('updateCustomQuickListItemDescription', () => {
     const mockProjectId = '1';
 
     it('should add a comment of the product', () => {
@@ -586,13 +680,13 @@ describe('Quick List Reducer', () => {
       const action = QuickListActions.updateCustomQuickListItemDescription({
         projectId: mockProjectId,
         productItem: CUSTOM_ITEM,
-        description: 'name',
+        description: 'description',
       });
 
       const result = quickListReducer(initialStateWithProduct, action);
       const expectedQuickList = {
         [mockProjectId]: {
-          items: [{ ...CUSTOM_ITEM, description: 'name' }],
+          items: [{ ...CUSTOM_ITEM, description: 'description' }],
         },
       };
 
@@ -612,7 +706,7 @@ describe('Quick List Reducer', () => {
       const action = QuickListActions.updateCustomQuickListItemDescription({
         projectId: mockProjectId,
         productItem: CUSTOM_ITEM,
-        description: 'name',
+        description: 'description',
       });
 
       const result = quickListReducer(initialStateWithProduct, action);

@@ -1,11 +1,8 @@
 import { Injectable } from '@angular/core';
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Observable } from 'rxjs';
-import {
-  CompanySettings,
-  DiscriminatorIndustry,
-  Region,
-} from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -17,14 +14,14 @@ export class WbsStateApiService extends WbsStateService {
   accessToken$: Observable<string>;
   companySettings$: Observable<CompanySettings>;
   estimateRegion$: Observable<Region>;
-  estimateIndustry$: Observable<DiscriminatorIndustry>;
+  estimateIndustry$: Observable<Industry>;
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private hcuiEstimatesFacade: HcuiEstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;

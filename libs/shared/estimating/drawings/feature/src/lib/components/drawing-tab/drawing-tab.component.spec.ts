@@ -1,6 +1,5 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { Pipe, PipeTransform } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -18,6 +17,7 @@ import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawin
 import { DrawingTabComponent } from './drawing-tab.component';
 import { DropdownUtilitiesService } from './dropdown-utilities.service';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
@@ -30,7 +30,7 @@ describe('DrawingTabComponent', () => {
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
-      currentActiveDrawings$: of([]),
+      currentActiveDrawings$: of([] as Drawing[]),
       drawingsListFilterText$: of(''),
     });
     spyOnAllFunctions(drawingsFacade);
@@ -48,23 +48,6 @@ describe('DrawingTabComponent', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
-    @Pipe({
-      name: 'drawingFullName',
-      standalone: true
-    })
-    class MockDrawingFullNamePipe implements PipeTransform {
-      transform(drawing: Drawing): string {
-        if (!drawing) {
-          return '';
-        }
-        if (drawing.numberText) {
-          return `${drawing.numberText} - ${drawing.name}`;
-        } else {
-          return drawing.name;
-        }
-      }
-    }
-
     await TestBed.configureTestingModule({
       imports: [
         MockModule(ScrollingModule),
@@ -79,7 +62,7 @@ describe('DrawingTabComponent', () => {
         NgSelectModule,
         DevextremeTestDoublesModule,
         FormsModule,
-        MockDrawingFullNamePipe,
+        DrawingFullNamePipe,
       ],
       declarations: [DrawingTabComponent, MockComponent(DrawingFolderOptionsComponent)],
       providers: [
@@ -95,7 +78,6 @@ describe('DrawingTabComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(DrawingTabComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   }
   it('should create', () => {
     createComponent();
@@ -103,14 +85,17 @@ describe('DrawingTabComponent', () => {
   });
 
   describe('currentFilteredDrawingsWithScale$', () => {
-    it('should return unfiltered list with drawings', (done) => {
+  it('should return unfiltered list with drawings', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
-        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
-        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
+        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: '' },
+        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('');
+      
       createComponent();
+      component.selectedDrawing = {} as Drawing;
+      fixture.detectChanges();
 
       component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
         expect(drawings.length).toBe(3);
@@ -119,17 +104,20 @@ describe('DrawingTabComponent', () => {
         expect(drawings[2].name).toBe('Drawing3');
         done();
       });
-    });
-
+    });    
+    
     it('should return filtered list with drawings', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
-        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
-        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
+        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: '' },
+        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
         { name: 'Drawing4', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: '123' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('2');
+      
       createComponent();
+      component.selectedDrawing = {} as Drawing;
+      fixture.detectChanges();
 
       component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
         expect(drawings.length).toBe(2);
@@ -141,17 +129,110 @@ describe('DrawingTabComponent', () => {
 
     it('should return filtered list with drawings when search key are found on number text', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
-        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
-        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
-        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
+        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: '' },
+        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: '' },
         { name: 'Drawing4', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: '123' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('23');
+      
       createComponent();
+      component.selectedDrawing = {} as Drawing;
+      fixture.detectChanges();
 
       component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
         expect(drawings.length).toBe(1);
         expect(drawings[0].name).toBe('Drawing4');
+        done();
+      });
+    });
+
+    it('should find drawings when searching with number-name pattern (E1.1 - Floor)', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
+        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
+        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('E1.1 - Floor');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('drawing-id-2');
+        expect(drawings[0].name).toBe('Floor Plan');
+        expect(drawings[0].numberText).toBe('E1.1');
+        done();
+      });
+    });
+
+    it('should find drawings when searching with partial number-name pattern (E1 - Plan)', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
+        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
+        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('E1 - Plan');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(2);
+        expect(drawings[0].id).toBe('drawing-id-2');
+        expect(drawings[1].id).toBe('drawing-id-3');
+        done();
+      });
+    });
+
+    it('should handle searches with multiple hyphens in the search text', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'First-Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
+        { name: 'Second-Floor Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
+        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('E1.1 - First-Floor');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('drawing-id-2');
+        expect(drawings[0].name).toBe('First-Floor Plan');
+        expect(drawings[0].numberText).toBe('E1.1');
+        done();
+      });
+    });
+
+    it('should not find drawings when pattern matches but drawing has no numberText', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'First Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } }, // No numberText
+        { name: 'Second Floor Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } }, // No numberText
+        { name: 'Plumbing Plan', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: 'P1.1' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('ANY - First Floor');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(0);
+        done();
+      });
+    });
+
+    it('should handle search with extra spaces around the hyphen separator', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Floor Plan', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' }, numberText: 'E1.1' },
+        { name: 'Ceiling Plan', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' }, numberText: 'E1.2' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('E1.1    -    Floor');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('drawing-id-2');
+        expect(drawings[0].name).toBe('Floor Plan');
+        expect(drawings[0].numberText).toBe('E1.1');
         done();
       });
     });
@@ -216,8 +297,12 @@ describe('DrawingTabComponent', () => {
     });
 
     it('should scroll to selected drawing if it exists among filtered drawings', fakeAsync(() => {
-      const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
-      drawingsFacade.currentActiveDrawings$ = of([{ id: 'another-drawing-id' }, selectedDrawing] as Drawing[]);
+      const selectedDrawing = { id: 'test-drawing-id', numberText: '' } as Drawing;
+      drawingsFacade.currentActiveDrawings$ = of([
+        { id: 'another-drawing-id', numberText: '' },
+        selectedDrawing,
+      ] as Drawing[]);
+      
       createComponent();
       component.selectedDrawing = selectedDrawing;
 
@@ -233,8 +318,10 @@ describe('DrawingTabComponent', () => {
     }));
 
     it('should scroll to selected drawing again if current drawings change while menu is open', fakeAsync(() => {
-      const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
-      const currentActiveDrawings$ = new BehaviorSubject<Drawing[]>([{ id: 'some-drawing-id' }] as Drawing[]);
+      const selectedDrawing = { id: 'test-drawing-id', numberText: '' } as Drawing;
+      const currentActiveDrawings$ = new BehaviorSubject<Drawing[]>([
+        { id: 'some-drawing-id', numberText: '' },
+      ] as Drawing[]);
       drawingsFacade.currentActiveDrawings$ = currentActiveDrawings$;
       createComponent();
       component.selectedDrawing = selectedDrawing;
@@ -250,8 +337,8 @@ describe('DrawingTabComponent', () => {
       (cdkVirtualScrollViewport.scrollToIndex as jest.Mock).mockClear();
 
       currentActiveDrawings$.next([
-        { id: 'another-drawing-id1' },
-        { id: 'another-drawing-id-2' },
+        { id: 'another-drawing-id1', numberText: '' },
+        { id: 'another-drawing-id-2', numberText: '' },
         selectedDrawing,
       ] as Drawing[]);
       tick();
@@ -259,8 +346,8 @@ describe('DrawingTabComponent', () => {
     }));
 
     it('should not scroll if selected drawing is not among filtered drawings', fakeAsync(() => {
-      const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
-      drawingsFacade.currentActiveDrawings$ = of([{ id: 'another-drawing-id' }] as Drawing[]);
+      const selectedDrawing = { id: 'test-drawing-id', numberText: '' } as Drawing;
+      drawingsFacade.currentActiveDrawings$ = of([{ id: 'another-drawing-id', numberText: '' }] as Drawing[]);
       createComponent();
       component.selectedDrawing = selectedDrawing;
 
@@ -281,7 +368,7 @@ describe('DrawingTabComponent', () => {
       createComponent();
       const selectedDrawingChangedSpy = jest.spyOn(component.selectedDrawingChanged, 'emit');
       jest.spyOn(component, 'toggleMenu');
-      const expected = { id: 'id2', name: 'abc' } as Drawing;
+      const expected = { id: 'id2', name: 'abc', numberText: '' } as Drawing;
       component.onSelectedDrawingChanged(expected);
 
       expect(selectedDrawingChangedSpy).toHaveBeenCalledWith(expected);
@@ -299,6 +386,7 @@ describe('DrawingTabComponent', () => {
           id: '10',
           scaleType: ScaleType.NoScale,
         },
+        numberText: '',
       };
       jest.spyOn(component, 'showIsometricWarningToast');
 
@@ -316,6 +404,7 @@ describe('DrawingTabComponent', () => {
           id: '10',
           scaleType: ScaleType.NoScale,
         },
+        numberText: '',
       };
       jest.spyOn(component, 'showIsometricWarningToast');
 
@@ -363,6 +452,7 @@ describe('DrawingTabComponent', () => {
       drawingsFacade.drawingsListFilterText$ = of('testText');
       drawingsFacade.activeDrawingsFilesAndFolders$ = of([{ id: 'drawing1' } as ConnectFileOrFolderItem]);
       createComponent();
+      component.selectedDrawing = {} as Drawing;
       component.isDropdownOpen = true;
       fixture.detectChanges();
       tick(100);
