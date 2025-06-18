@@ -144,11 +144,11 @@ export class CostLibraryItemService extends CrudService {
   // Retrive metadata about total items and pages
   return this.getItemsWithPaging(libraryId, 1, 10).pipe(
     mergeMap((firstPage) => {
-      if (!firstPage || firstPage.totalItems === 0) {
+      if (!firstPage || firstPage.totalElements === 0) {
         return of([]);
       }
 
-      const totalItems = firstPage.totalItems;
+      const totalItems = firstPage.totalElements;
       const pageSize = 500;
       const totalPages = Math.ceil(totalItems / pageSize);
       
@@ -187,7 +187,7 @@ export class CostLibraryItemService extends CrudService {
 }
 
   private getItemsWithPaging(libraryId: string, pageNumber: number = 1, pageSize: number = 25): Observable<PageResponse<ItemDto>> {
-    return this.getRequest<PageResponse<ItemDto>>(`${libraryId}/paging?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.getRequest<PageResponse<ItemDto>>(`library/${libraryId}/?pageSize=${pageSize}&pageNumber=${pageNumber}`);
   }
 }
 
