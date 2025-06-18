@@ -98,7 +98,10 @@
     "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
     "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten",
     "toggleAddersAndElevations": "Addierer oder Höhe umschalten",
-    "renameDrawing": "Aktuelle Zeichnung umbenennen"
+    "renameDrawing": "Aktuelle Zeichnung umbenennen",
+    "rectangularWorkspace": "[Rectangular Workspace]",
+    "polygonWorkspace": "[Polygon Workspace]",
+    "actualSize": "[Actual Size]"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Auswahl-Umriss",

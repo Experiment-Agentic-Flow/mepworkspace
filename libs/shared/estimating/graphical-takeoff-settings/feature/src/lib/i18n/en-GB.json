@@ -105,7 +105,10 @@
     "shortcutIsAlreadyAssigned": "Shortcut is already assigned",
     "cancelChanges": "Cancel changes",
     "saveChanges": "Save changes",
-    "enterShortcutKey": "Enter shortcut key(s)"
+    "enterShortcutKey": "Enter shortcut key(s)",
+    "rectangularWorkspace": "Rectangular Workspace",
+    "polygonWorkspace": "Polygon Workspace",
+    "actualSize": "Actual Size"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Selection Outline",

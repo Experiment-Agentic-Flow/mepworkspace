@@ -6,6 +6,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -17,7 +18,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 @Injectable({
   providedIn: 'root',
@@ -70,6 +70,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('rectangular-workspace.svg') }),
     dataTestId: 'canvasRectangleWorkspace',
     dataProductId: 'rectangularWorkspaceToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.rectangularWorkspace.key)),
+      description: this.translocoService.translate(this.translatePath('rectangleWorkspace')),
+    },
   };
 
   readonly polygonWorkspace: ToolbarButtonData = {
@@ -86,6 +90,10 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('polygon-workspace.svg') }),
     dataTestId: 'canvasPolygonWorkspace',
     dataProductId: 'polygonWorkspaceToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.polygonWorkspace.key)),
+      description: this.translocoService.translate(this.translatePath('polygonWorkspace')),
+    },
   };
 
   readonly areaTakeoff: ToolbarButtonData = {
@@ -432,7 +440,11 @@ export class ToolbarButtonsConfig {
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(
       map((isPointTextActive) => {
-        return this.translocoService.translate(isPointTextActive ? 'canvas.hidePointText' : 'canvas.showPointText');
+        return this.translocoService.translate(
+          isPointTextActive
+            ? 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
+            : 'sharedGraphicalTakeoffFeature.canvas.showPointText'
+        );
       })
     ),
     icon$: of({ svgSrc: this.assetPath('pointText.svg') }),

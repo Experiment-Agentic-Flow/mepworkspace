@@ -1,6 +1,8 @@
 export enum KEY_BINDING_ACTION {
   pan = 'pan',
   select = 'select',
+  rectangularWorkspace = 'rectangularWorkspace',
+  polygonWorkspace = 'polygonWorkspace',
   count = 'count',
   length = 'length',
   polygon = 'polygon',
@@ -29,6 +31,7 @@ export enum KEY_BINDING_ACTION {
   rectangle = 'rectangle',
   circle = 'circle',
   arrow = 'arrow',
+  actualSize = 'actualSize',
 }
 
 export type KeyboardShortcuts = {

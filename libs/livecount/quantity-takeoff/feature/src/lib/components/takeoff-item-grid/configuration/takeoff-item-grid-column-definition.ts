@@ -123,14 +123,14 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
-  getPropertiesColumnConfigurations(columnName: string) {
+ getPropertiesColumnConfigurations(columnName: string, unitSuffix: string) {
     return createColumnOptions({
       width: 85,
       dataField: columnName,
       name: columnName,
       dataType: 'string',
       visible: true,
-      caption: columnName.split(',')[0], // to show only propertyName
+      caption: columnName.split(',')[0] + unitSuffix,
       allowEditing: true,
       allowSorting: true,
       allowSearch: true,

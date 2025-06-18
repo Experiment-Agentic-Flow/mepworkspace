@@ -20,7 +20,7 @@ namespace hcui_e2e.Pages.Estimates
     private By _byCreateEstimateFromProjectsPage = By.Id("createEstimateFromProjectsPage");
     private By _byCreateFromEstimateDropDown = By.Id("copyEstimate");
     private By _byDeleteEstimate = By.Id("deleteEstimate");
-    private By _byDuplicateEstimate = By.Id("copyEstimateTakeoff");
+    private By _byDuplicateEstimate = By.Id("copyEstimateWithTakeoff");
     private By _byEditButton = By.Id("editEstimate");
     private By _byEstimateId = By.CssSelector("[data-test-field='estimateid']");
     private By _byEstimateName = By.CssSelector("[data-test-field='name']");

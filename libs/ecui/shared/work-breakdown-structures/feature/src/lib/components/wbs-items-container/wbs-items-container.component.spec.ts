@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
 import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -18,9 +17,7 @@ import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
 import { WbsItemsContainerComponent } from './wbs-items-container.component';
-import { WbsHierarchy, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-
-const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
+import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
@@ -63,8 +60,7 @@ describe('WbsItemsContainerComponent', () => {
         { provide: Store },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
-        { provide: EstimatesConfig, useFactory: () => config }
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       ]
     }).compileComponents();
   });

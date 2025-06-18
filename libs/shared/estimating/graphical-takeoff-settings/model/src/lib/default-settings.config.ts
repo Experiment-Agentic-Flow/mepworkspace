@@ -37,6 +37,14 @@ export const defaultData: GraphicalTakeoffSettings = {
 export const defaultKeyboardShortcuts = {
   [KEY_BINDING_ACTION.pan]: { key: 'p', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.select]: { key: 's', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.rectangularWorkspace]: {
+    key: 'alt+shift+w',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.polygonWorkspace]: {
+    key: 'alt+shift+p',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
   [KEY_BINDING_ACTION.count]: { key: 'c', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.polygon]: { key: 'a', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -48,7 +56,7 @@ export const defaultKeyboardShortcuts = {
   [KEY_BINDING_ACTION.cancelRun]: { key: 'esc', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.copy]: { key: 'ctrl+c', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.paste]: { key: 'ctrl+v', triggerOption: KeyboardShortcutTriggerOption.press },
-  [KEY_BINDING_ACTION.fitToWindow]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.fitToWindow]: { key: 'shift+1', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.crosshairs]: { key: 'h', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.addToRun]: { key: 'ctrl+a', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.nextDrawing]: { key: 'pagedown', triggerOption: KeyboardShortcutTriggerOption.press },
@@ -83,4 +91,5 @@ export const defaultKeyboardShortcuts = {
   [KEY_BINDING_ACTION.rectangle]: { key: 'alt+r', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.circle]: { key: 'alt+c', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.arrow]: { key: 'alt+a', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
 };

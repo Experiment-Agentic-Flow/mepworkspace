@@ -130,3 +130,13 @@
 .sidePanelScroll {
   overflow: auto;
 }
+
+.hidescrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.edit-assemblies-container {
+  flex-wrap: nowrap; 
+  padding-top: 16px; 
+  height: calc(100vh - 150px);
+}

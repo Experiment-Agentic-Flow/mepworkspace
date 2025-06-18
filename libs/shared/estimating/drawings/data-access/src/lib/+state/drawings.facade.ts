@@ -17,7 +17,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../drawings-flags';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -65,6 +65,7 @@ import {
   sortDrawings,
   updateDrawingOverlay,
   scaleChange as scaleChange,
+  requestScaleChange
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -83,7 +84,7 @@ export class DrawingsFacade {
     private trimbleConversionService: TrimbleConversionService,
     private estimatesApi: EstimatesApi
   ) {}
-
+  
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
@@ -379,5 +380,9 @@ export class DrawingsFacade {
 
   drawingsPageDestroyed(estimateId: string ) {
     this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId  }));
+  }
+
+  requestScaleChange(newScale: Scale, drawing: Drawing, scaleMultiplier: number, previousScale: Scale) {
+    this.store.dispatch(requestScaleChange({ newScale, drawing, scaleMultiplier, previousScale }));
   }
 }

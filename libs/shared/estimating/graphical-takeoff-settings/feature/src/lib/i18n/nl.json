@@ -105,7 +105,10 @@
     "shortcutIsAlreadyAssigned": "Sneltoets is al toegewezen",
     "cancelChanges": "Wijzigingen annuleren",
     "saveChanges": "Wijzigingen opslaan",
-    "enterShortcutKey": "Voer sneltoets(en) in"
+    "enterShortcutKey": "Voer sneltoets(en) in",
+    "rectangularWorkspace": "Rechthoekige werkruimte",
+    "polygonWorkspace": "Veelhoekige werkruimte",
+    "actualSize": "Daadwerkelijke grootte"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Select omlijning",
