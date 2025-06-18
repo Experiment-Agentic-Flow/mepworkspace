@@ -63,37 +63,36 @@ export class AssembliesOrchestratorEffects {
     this.actionsHub$.pipe(
       ofType(signalrConnected),
       filter((action) => action.hubName == this.assembliesSagaHub.hubName),
-      withLatestFrom(this.assembliesFacade.selectedAssembly$),
-      map(([_, selectedAssembly]) => orchestrateUpdateAssembly({assembly: selectedAssembly}))
+      withLatestFrom(this.assembliesFacade.assemblyOrchestrationRequest$),
+      map(([_, assemblyRequest]) => orchestrateUpdateAssembly({assemblyRequest: assemblyRequest}))
     )
   );
 
   orchestrateUpdateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(orchestrateUpdateAssembly),
-      withLatestFrom(this.assembliesFacade.selectedList$, this.assembliesFacade.assemblyItems$, 
-        this.assembliesFacade.assemblyOrchestrationRequest$, 
+      withLatestFrom(this.assembliesFacade.selectedList$,         
         this.assembliesFacade.trackingAssemblyItems$),
-      switchMap(([action, selectedList, assemblyItems, assemblyOrchestrationRequest, trackingAssemblyItems,]) => {
-        let itemRequests = AssembliesHelper.computeItemRequests(assemblyItems, trackingAssemblyItems);
+      switchMap(([action, selectedList, trackingAssemblyItems,]) => {
+        let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyRequest.assemblyItems, trackingAssemblyItems);
 
         const updateAssemblyRequest: UpdateAssemblyRequest = {
-          description: assemblyOrchestrationRequest.name,
+          description: action.assemblyRequest.name,
           listId: selectedList.id,
-          assemblyCategory: assemblyOrchestrationRequest.assemblyCategory,
+          assemblyCategory: action.assemblyRequest.assemblyCategory,
           items: itemRequests,
-          assemblyId: action.assembly.id,
+          assemblyId: action.assemblyRequest.assemblyId,
           correlationId: Guid.create().toString(),
-          assemblyType: assemblyOrchestrationRequest.assemblyType,
+          assemblyType: action.assemblyRequest.assemblyType,
         };
 
-        return this.assembliesService.orchestrateUpdateAssembly(action.assembly.id, updateAssemblyRequest)
+        return this.assembliesService.orchestrateUpdateAssembly(action.assemblyRequest.assemblyId, updateAssemblyRequest)
           .pipe(
             map(_ => {
               return updateAssemblyStarted();
             }),
             catchError((error) => {
-              return of(updateAssemblyFailed({ errorMessage: error.message || 'Failed to update assembly',  transactionId: assemblyOrchestrationRequest.assemblyId }));
+              return of(updateAssemblyFailed({ errorMessage: error.message || 'Failed to update assembly',  transactionId: action.assemblyRequest.assemblyId }));
             })
           );
       })

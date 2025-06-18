@@ -15,7 +15,7 @@ import { createAction, props } from '@ngrx/store';
 
 export const orchestrateUpdateAssembly = createAction(
   '[Assemblies Orchestrator] Update Assembly',
-  props<{ assembly: Assembly }>()
+  props<{ assemblyRequest: AssemblyOrchestrationRequest }>()
 );
 
 export const startUpdateAssembly = createAction(
