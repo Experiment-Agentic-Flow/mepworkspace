@@ -906,7 +906,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               if (index < items.length) {
                 const item = items[index];
                 if (item) {
-                  (element).attr('data-product-id', item.productId);
+                  const itemContent = element.querySelector('.dx-list-item-content')?.textContent?.replace(/\s+/g, '');
+                  (element).setAttribute('data-product-id', `wbsFilterOption${itemContent}`);
                 }
               }
             });
