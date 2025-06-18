@@ -1,4 +1,5 @@
 <div class="uploads-container">
+  <div [mepSpinner]="loading" mepSpinnerSize="large"></div>
   <div class="header-wrapper">
     <mep-header></mep-header>
   </div>
@@ -6,7 +7,7 @@
   <div class="uploads-toolbar">
     <h2>Uploads</h2>
 
-    <div *ngIf="totalResultCount" class="uploads-actions">
+    <div *ngIf="totalResultCount && !loading" class="uploads-actions">
       <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
       <mep-upload-csv-file [isCsvUploading]="isCsvUploading"></mep-upload-csv-file>
     </div>
@@ -15,7 +16,7 @@
   <div class="uploads-view-container">
     <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
 
-    <ng-container *ngIf="!totalResultCount">
+    <ng-container *ngIf="!totalResultCount && !loading">
       <mep-empty-page [isCsvUploading]="isCsvUploading"></mep-empty-page>
     </ng-container>
   </div>

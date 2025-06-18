@@ -31,13 +31,11 @@ export class CheckboxDropdownComponent {
     );
   }
 
-  get selectedItemsText() {
-    return this.allItemsActive || this.allItemsNotActive
-      ? 'All'
-      : this.activeItems?.length === 1
-        ? this.activeItems[0]?.name
-        : this.activeItems?.length;
-  }
+get selectedItemsText() {
+  if (this.allItemsActive || this.allItemsNotActive) return 'All';
+  if (this.activeItems?.length === 1) return this.activeItems[0]?.name;
+  return this.activeItems?.length || 0;
+}
 
   get allItemsActive() {
     return this.config?.items?.every((item) => item.active);

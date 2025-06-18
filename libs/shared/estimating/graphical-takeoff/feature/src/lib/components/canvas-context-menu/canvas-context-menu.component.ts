@@ -4,6 +4,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -16,6 +17,7 @@ import {
   ContextInfo,
   ContextProcessor,
   KeyboardEventsHandler,
+  PendingSelectionManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -51,15 +53,17 @@ export class CanvasContextMenuComponent {
     private contextProcessor: ContextProcessor,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
-    private measurementsFeatures: MeasurementsFeatures,
+    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private measurementsApi: MeasurementsApi,
+    private measurementsFeatures: MeasurementsFeatures,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private pendingSelectionManager: PendingSelectionManager
   ) {
-    this.stateService.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
+    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
       this.canvasSettings = canvasSettings;
     });
 
@@ -77,6 +81,12 @@ export class CanvasContextMenuComponent {
     }
 
     this.items.length = 0;
+
+    // if is started a merge or split annotations operation
+    if (this.pendingSelectionManager.anyPendingSelection() || this.sharedGraphicalTakeoffFacade.splitMode()) {
+      return;
+    }
+
     const contextInfo = this.contextEventsProcessor.onContextMenu(mouseEvent);
     if (!contextInfo) {
       return;

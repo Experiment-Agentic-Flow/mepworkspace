@@ -12,7 +12,8 @@ namespace MEP.automation.drawingUpload.Pages
   public enum FileExtension
   {
     Pdf,
-    Png
+    Png,
+    Tif
   }
 
   public class DrawingsPage : BasePageModel

@@ -5,6 +5,7 @@ import { Annotation, DrawingCompareMode } from '@hcworkspace/shared/estimating/a
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
+  Drawing,
   DrawingOverlay,
   TransformMatrix,
   VersionDrawingRequestStatus,
@@ -302,13 +303,19 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       input:
-        this.drawingCompareConfig().originalDrawing.name +
-        ' ' +
-        this.versus +
-        ' ' +
-        this.drawingCompareConfig().revisedDrawing.name,
+        this.getOverlayName(),
       existingOverlays$: this.drawingsApi.drawingOverlays$,
     };
+  }
+
+  private getOverlayName() {
+    const getFullname = (drawing: Drawing) => {
+      if (!drawing) return '';
+      return drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
+    };
+
+    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig();
+    return `${getFullname(originalDrawing)} ${this.versus} ${getFullname(revisedDrawing)}`;
   }
 
   onRealignDrawingOverlay() {

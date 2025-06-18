@@ -8,13 +8,7 @@
         </h3>
       </div>
       <div class="polar-heading">
-        <input
-          type="checkbox"
-          class="polar-count-enabled"
-          [checked]="!polarCountEnabled"
-          formControlName="polarCountEnabled"
-          (change)="onCheckboxChange($event)"
-        />
+        <input type="checkbox" class="polar-count-enabled" formControlName="polarCountEnabled" />
         <span class="label-text">{{ t('polarSettings.polarCountEnabled') }} </span>
       </div>
       <div>

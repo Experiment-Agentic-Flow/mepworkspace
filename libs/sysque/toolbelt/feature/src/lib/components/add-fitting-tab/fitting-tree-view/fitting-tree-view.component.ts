@@ -93,25 +93,38 @@ export class FittingTreeViewComponent implements OnInit {
     localStorage.setItem('selectorForResult', 'treeView');
     if (this.treeView && this.treeView.instance) {
       setTimeout(() => {
-          this.treeView.instance.scrollToItem(item);
+        this.treeView.instance.scrollToItem(item);
       }, 0);
     }
   }
 
   public async expandItem(item: FittingTreeView): Promise<FittingTreeView> {
+    // Only expand items that have a scheduleID
     if (item.scheduleID !== null) {
-      let result = await this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(item);
-      var currentItem = item as FittingTreeView;
+      // Fetch the updated node data
+      const result = await this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(item);
+      const currentItem = item;
 
+      // Ensure we are updating the correct node
       if (currentItem.id === result.id) {
-        currentItem.items = new Array<FittingTreeView>();
-        for (let index = 0; index < result.items.length; index++) {
-          result.items[index].expanded = true;
-          currentItem.items.push(result.items[index]);
+        const uniqueItems: FittingTreeView[] = [];
+        const seenIds = new Set<string>();
+
+        // Iterate through the returned child items
+        for (const child of result.items) {
+          // Only add children with unique IDs to avoid duplicates in the tree
+          if (!seenIds.has(child.id)) {
+            child.expanded = true;
+            uniqueItems.push(child);
+            seenIds.add(child.id);
+          }
         }
+
+        currentItem.items = uniqueItems;
       }
     }
 
+    // Assign the filtered, unique children to the current item's items property
     return item;
   }
 

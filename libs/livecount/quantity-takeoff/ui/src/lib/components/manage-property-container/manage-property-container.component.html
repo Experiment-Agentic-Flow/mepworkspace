@@ -21,16 +21,16 @@
       <as-split-area id="inactivePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">
         <div class="h-100">
           <h4 id="inactiveSectionHeader">{{ t('inactiveSectionHeader') }}</h4>
-          <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-            <mep-manage-property-row
-              [id]="'inactiveColumnSection'"
-              [dataSource]="inactiveColumnsList"
-              [isActiveList]="false"
-              (itemStateChanged)="activateColumn($event)"
-              [allowItemReordering]="false"
-              [showHideColumnCheckbox]="false"
-            ></mep-manage-property-row>
-          </dx-scroll-view>
+          <mep-manage-property-row
+            [id]="'inactiveColumnSection'"
+            [dataSource]="filteredInactiveColumnsList"
+            [modelList]="modelIdNameList"
+            [isActiveList]="false"
+            (itemStateChanged)="activateColumn($event)"
+            (modelsSelectionApplied) = "filterInactiveColumnsBySelectedModels($event)"
+            [allowItemReordering]="false"
+            [showHideColumnCheckbox]="false"
+          ></mep-manage-property-row>
         </div>
       </as-split-area>
       <as-split-area id="activePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">

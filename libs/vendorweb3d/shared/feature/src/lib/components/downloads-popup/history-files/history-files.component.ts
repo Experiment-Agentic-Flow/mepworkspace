@@ -25,10 +25,6 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
 
-  readonly fileTypeIconsMap = {
-    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
-    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
-  };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
   private readonly unsubscribe$ = new Subject<void>();
 

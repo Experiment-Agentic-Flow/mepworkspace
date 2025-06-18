@@ -14,6 +14,7 @@ export class SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects {
       map((action) => {
         return TakeoffOrchestratorActions.updateTakeoffByScaleChange({
           updateByScaleChange: {
+            estimateId: action.estimateId,
             newScale: action.scale,
             drawingId: action.drawingId,
             scaleMultiplierRatio: action.scaleMultiplier,

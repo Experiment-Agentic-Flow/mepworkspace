@@ -33,6 +33,8 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareSetupContainerComponent } from './containers/drawing-compare-setup/drawing-compare-setup-container.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @NgModule({
   imports: [
@@ -66,7 +68,9 @@ import { ScaleChangeNotificationPopUpComponent } from './components/scale-change
     SharedPlatformProjectFilesFeatureModule,
     SharedLegacyUiModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
-    SharedEstimatingDrawingCompareDataAccessModule
+    SharedEstimatingDrawingCompareDataAccessModule,
+    DrawingFullNamePipe,
+    DrawingFullNameCellTemplateComponent,
   ],
   declarations: [
     ExportOverlayPopupComponent,

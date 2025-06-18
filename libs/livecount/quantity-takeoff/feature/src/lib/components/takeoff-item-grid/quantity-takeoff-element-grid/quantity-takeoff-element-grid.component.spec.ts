@@ -1,10 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import {
-  QuantityTakeoffManagerFacade,
-  QuantityTakeoffService,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -16,13 +11,14 @@ import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { TakeoffItemGridColumnDefinition } from './../configuration/takeoff-item-grid-column-definition';
+import { TakeoffItemGridConfig } from './../configuration/takeoff-item-grid-config';
 import { TakeoffElementGridComponent } from './quantity-takeoff-element-grid.component';
 import { StateService } from '../../../application-services/state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
-import { Scrollable } from 'devextreme/common';
 import { clearSelectedAnnotation } from '../../../constants/constants';
+import { QuantityTakeoffManagerFacade, QuantityTakeoffOPFSService, QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
@@ -64,6 +60,62 @@ describe('TakeoffElementGridComponent', () => {
     getItemTypes: () => <any>{},
   });
 
+  const quantityTakeoffOPFSServiceMock = MockService(QuantityTakeoffOPFSService, {
+    initializeOPFS: jest.fn().mockResolvedValue(true),
+    initializeWorker: jest.fn().mockResolvedValue(true),
+    loadEstimateItems: jest.fn().mockResolvedValue([]),
+    loadEstimateElements: jest.fn().mockResolvedValue([])
+  });
+
+  const takeoffItemGridConfigMock = MockService(TakeoffItemGridConfig, {
+    getDataSourceConfiguration: jest.fn().mockReturnValue(new DataSource({
+      key: 'id',
+      load: () => Promise.resolve({ data: [], totalCount: 0 }),
+      onChanged: () => {}  // Mock the onChanged handler
+    })),
+    getGridColumns: jest.fn().mockReturnValue([
+      { 
+        dataField: 'itemDescription', 
+        caption: 'Item Description', 
+        allowFiltering: true,
+        allowEditing: true,
+        allowSorting: true,
+        cssClass: 'item-description-class',
+        width: '30%'
+      },
+      { 
+        dataField: 'itemType', 
+        caption: 'Item Type', 
+        allowFiltering: true,
+        allowSorting: true,
+        cssClass: 'item-type-class',
+        width: '30%'
+      },
+      { 
+        dataField: 'origin', 
+        caption: 'Origin', 
+        allowFiltering: true,
+        allowSorting: true,
+        width: '30%'
+      },
+      {
+        dataField: 'jobModelId',
+        name: 'documentName',
+        dataType: 'string',
+        filterOperations: ['contains'],
+        allowFiltering: true
+      },
+      {
+        dataField: 'count',
+        name: 'count',
+        caption: 'Count',
+        allowSorting: true,
+        allowFiltering: true,
+        allowSearch: true,
+      }
+    ])
+  });
+
   const estimatesApiStub = MockService(EstimatesApi);
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: 'US customary units (feet, inches)',
@@ -90,6 +142,8 @@ describe('TakeoffElementGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: QuantityTakeoffOPFSService, useFactory: () => quantityTakeoffOPFSServiceMock },
+        { provide: TakeoffItemGridConfig, useFactory: () => takeoffItemGridConfigMock },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -171,10 +225,9 @@ describe('TakeoffElementGridComponent', () => {
         endUpdate: jest.fn(),
       },
       dataSource: new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: [],
-        }),
+        key: 'id',
+        load: () => Promise.resolve({ data: [], totalCount: 0 }),
+        onChanged: () => {} // Mock the onChanged handler to match the implementation
       }),
     };
   }

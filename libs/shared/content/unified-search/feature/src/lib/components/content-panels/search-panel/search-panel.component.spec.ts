@@ -156,6 +156,50 @@ describe('SearchPanelComponent', () => {
       expect(searchProviderFacade.selectSearchProvider).toHaveBeenCalledWith('2');
     });
 
+    it('should remember the last used provider when searchProviderChange if rememberLastUsedProvider option is true', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
+      searchProviderFacade.searchProviders$ = of(<any>[{ id: '1', key: 'provider1' }, { id: '2', key: 'provider2' }]);
+      jest.spyOn(searchProviderFacade, 'selectSearchProvider');
+      const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.options.rememberLastUsedProvider = true;
+
+      component.ngOnInit();
+      component.options.lastUsedProviderLocalStorageKey = 'testKey';
+
+      mockComponent.searchProviderChanged.emit('2');
+
+      expect(searchProviderFacade.selectSearchProvider).toHaveBeenCalledWith('2');
+      expect(setItemSpy).toHaveBeenCalledWith('testKey', 'provider2');
+    });
+
+    it('should set localstorage key to empty string if the last used provider is not found', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
+      searchProviderFacade.searchProviders$ = of(<any>[{ id: '1', key: 'provider1' }, { id: '2', key: 'provider2' }]);
+      jest.spyOn(searchProviderFacade, 'selectSearchProvider');
+      const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.options.rememberLastUsedProvider = true;
+
+      component.ngOnInit();
+      component.options.lastUsedProviderLocalStorageKey = 'testKey';
+
+      mockComponent.searchProviderChanged.emit('3');
+
+      expect(searchProviderFacade.selectSearchProvider).toHaveBeenCalledWith('3');
+      expect(setItemSpy).toHaveBeenCalledWith('testKey', '');
+    });
+
     it('should clear the search term when the user clicks clear', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });

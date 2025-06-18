@@ -2,13 +2,16 @@ import { ProductDetailsFile } from './product.model';
 
 export interface FileDownload {
   fileType: string;
+  applicationVersion: number | null;
   downloadUrl: string;
   fileName: string;
   image: string;
 }
+
 export interface DownloadFile {
   productId: number;
   path: string;
+  downloadPath: DownloadPath;
   fileDownloads: FileDownload[];
 }
 
@@ -47,4 +50,9 @@ export interface ScreenDownloads {
   screenType: string;
   addedItemsCount: number;
   testField?: string;
+}
+
+export interface DownloadPath {
+  basic: string;
+  advanced: string;
 }

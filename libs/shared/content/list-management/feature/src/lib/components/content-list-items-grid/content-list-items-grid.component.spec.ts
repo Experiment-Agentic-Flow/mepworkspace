@@ -140,7 +140,7 @@ describe('ContentListItemsGridComponent', () => {
       isAddItemEnabled: signal(false),
       isCreateItemEnabled: signal(false),
       isImportLegacyItemsEnabled: signal(false),
-      isReorderingEnabled: signal(false),
+      isReorderingEnabled: signal(true),
       ...overrideItemOptions,
     } as ListItemOptions;
     if (withDetectChanges) fixture.detectChanges();
@@ -159,7 +159,7 @@ describe('ContentListItemsGridComponent', () => {
         deleteRow: jest.fn(),
         getRowIndexByKey: jest.fn(),
         getVisibleRows: jest.fn(),
-        selectRows: jest.fn()
+        selectRows: jest.fn(),
       }),
     } as DxDataGridComponent;
   }
@@ -209,9 +209,7 @@ describe('ContentListItemsGridComponent', () => {
           return new CustomStore();
         });
 
-      initializeComponent(true, {
-        isReorderingEnabled: signal(false),
-      });
+      initializeComponent(true);
 
       expect(customStoreProviderService.createCustomStore).toHaveBeenCalledWith(expect.any(Function));
       expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
@@ -1253,9 +1251,7 @@ describe('ContentListItemsGridComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
-      initializeComponent(false, {
-        isReorderingEnabled: signal(true),
-      });
+      initializeComponent(false);
 
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
@@ -1273,9 +1269,7 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     it('should select the moved row', () => {
-      initializeComponent(true, {
-        isReorderingEnabled: signal(true),
-      });
+      initializeComponent(true);
 
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
@@ -1355,9 +1349,7 @@ describe('ContentListItemsGridComponent', () => {
     it('should set the reorder button disabled when sanitize content is shown', () => {
       const contextFacade = TestBed.inject(ContextFacade);
       contextFacade.isSanitizedContentShown = signal(true);
-      initializeComponent(false, {
-        isReorderingEnabled: signal(true),
-      });
+      initializeComponent(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeTruthy();
@@ -1368,9 +1360,7 @@ describe('ContentListItemsGridComponent', () => {
       contextFacade.isSanitizedContentShown = signal(true);
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
-      initializeComponent(false, {
-        isReorderingEnabled: signal(true),
-      });
+      initializeComponent(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeTruthy();
@@ -1379,9 +1369,7 @@ describe('ContentListItemsGridComponent', () => {
     it('should set the reorder button enabled when sanitize content is not shown', () => {
       const contextFacade = TestBed.inject(ContextFacade);
       contextFacade.isSanitizedContentShown = signal(false);
-      initializeComponent(false, {
-        isReorderingEnabled: signal(true),
-      });
+      initializeComponent(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeFalsy();
@@ -1390,9 +1378,7 @@ describe('ContentListItemsGridComponent', () => {
     it('should set the reorder button tooltip', () => {
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate');
-      initializeComponent(false, {
-        isReorderingEnabled: signal(true),
-      });
+      initializeComponent(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual(
@@ -1405,9 +1391,7 @@ describe('ContentListItemsGridComponent', () => {
       contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate');
-      initializeComponent(false, {
-        isReorderingEnabled: signal(true),
-      });
+      initializeComponent(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual(

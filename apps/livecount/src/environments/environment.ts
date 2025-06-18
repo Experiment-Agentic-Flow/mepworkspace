@@ -32,7 +32,10 @@ export const environment: IEnvironment = {
     //return "http://localhost:35663/extendedprojects/project";
   },
   notificationsSettings: {
-    notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
+    get notificationsURI() {
+      return 'https://dev-portal.mepdevelopment.com/notifications';
+      //return 'http://localhost:4972';
+    },
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
@@ -41,7 +44,6 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
-    <Feature>{ coreFeature: 'FEA-MEPGC-AIM-SUB', licenseType: LicenseType.EmsNamed },
   ],
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';

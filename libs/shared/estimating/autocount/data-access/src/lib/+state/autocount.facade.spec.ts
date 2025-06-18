@@ -10,10 +10,10 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
-  SearchPatchOption,
+  SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
-  UpdateSubSearchModel,
+  SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
@@ -288,31 +288,28 @@ describe('AutocountFacade', () => {
     it('should dispatch patch search action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       const searchId = 'searchId';
-      const searchPatchOptions: SearchPatchOption[] = [
-        {
-          op: 'replace',
-          path: '/prop-name',
-          value: 'something',
-        },
-      ];
+      const patch: SearchPatch = {
+        layerId: 'layerId',
+        styleId: 'styleId',
+      };
 
-      autocountFacade.patchSearch(searchId, searchPatchOptions);
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchSearch(searchId, searchPatchOptions));
+      autocountFacade.patchSearch(searchId, patch);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchSearch({ searchId, patch }));
     });
   });
 
-  describe('updateSubSearch()', () => {
-    it('should dispatch update sub-Search action', () => {
+  describe('patchSubSearch()', () => {
+    it('should dispatch patchSubSearch', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
-      const subSearchModel: UpdateSubSearchModel = {
+      const searchId = 'searchId';
+      const subSearchId = 'sub-SearchId';
+      const patch: SubSearchPatch = {
         layerId: 'layerId',
-        searchId: 'searchId',
         styleId: 'styleId',
-        subSearchId: 'sub-SearchId',
       };
 
-      autocountFacade.updateSubSearch(subSearchModel);
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.updateSubSearch({ subSearchModel }));
+      autocountFacade.patchSubSearch(searchId, subSearchId, patch);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchSubSearch({ searchId, subSearchId, patch }));
     });
   });
 

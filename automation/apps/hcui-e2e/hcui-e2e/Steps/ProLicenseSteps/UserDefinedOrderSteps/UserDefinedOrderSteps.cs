@@ -2,11 +2,11 @@ using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
-using hcui_e2e.Pages.Assemblies;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -20,7 +20,6 @@ namespace hcui_e2e.Steps.ProLicenseSteps.UserDefinedOrderSteps
   [Binding]
   public class UserDefinedOrderSteps
   {
-    private AssembliesPage _assembliesPage;
     private AssemblyAssertHelper _assemblyAssertHelper;
     private CommonHelper _commonHelper;
     private FavoritesHelper _favoritesHelper;
@@ -33,6 +32,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.UserDefinedOrderSteps
     private readonly AssertHelper _assertHelper;
     private readonly int _firstItemIndex = 0;
     private Spinners _spinner;
+    private WaitHelper _waitHelper;
 
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
     (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
@@ -44,12 +44,11 @@ namespace hcui_e2e.Steps.ProLicenseSteps.UserDefinedOrderSteps
         AssemblyAssertHelper assemblyAssertHelper, CommonHelper commonHelper, FavoritesHelper favoritesHelper,
       AssertHelper assertHelper, ItemLibraryHelper itemLibraryHelper,
       FavoritesListsPage favoritesListsPage, ItemsPage itemsPage,
-      Helpers.Takeoff.Assemblies.AssembliesHelper assembliesHelper, AssembliesPage assembliesPage,
-      ProjectHelper projectHelper, Spinners spinner
+      Helpers.Takeoff.Assemblies.AssembliesHelper assembliesHelper,
+      ProjectHelper projectHelper, Spinners spinner, WaitHelper waitHelper
       )
     {
       _assembliesHelper = assembliesHelper;
-      _assembliesPage = assembliesPage;
       _assemblyAssertHelper = assemblyAssertHelper;
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
@@ -59,6 +58,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.UserDefinedOrderSteps
       _itemsPage = itemsPage;
       _projectHelper = projectHelper;
       _spinner = spinner;
+      _waitHelper = waitHelper;
     }
 
     [When(@"the estimator re-orders the items in the grid to a user defined order")]
@@ -69,6 +69,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.UserDefinedOrderSteps
       _itemsPage.DragAndDropItem();
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
 
       //_itemsPage.VerifyGreenToastMessage("Item successfully added");
 
@@ -84,6 +85,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.UserDefinedOrderSteps
       _itemsPage.DragAndDropItem();
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
 
       _itemsPage.VerifyGreenToastMessage("Assembly was successfully moved");
 

@@ -1,7 +1,6 @@
 import { Directive, Input, signal } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { ManageAnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -25,7 +24,6 @@ import {
   AnnotationGroupType,
   CountTakeoffAnnotation,
   DetachedMessage,
-  MultiDrawingLink,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -37,10 +35,9 @@ import {
   AutocountContext,
   AutocountContextType,
   PatternSearchArea,
-  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareSetupContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
-import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { ViewsPanelComponent } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -87,6 +84,7 @@ import {
   MultiPageRunInfo,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { MeasurementSummaryComponent } from '@hcworkspace/shared/estimating/measurements/feature';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
@@ -116,7 +114,6 @@ import { Store } from '@ngrx/store';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
@@ -238,8 +235,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
       drawResults$: EMPTY,
       activeContextRequiresCanvas$: of(false),
-      selectedSearchId$: EMPTY,
-      selectedSearch$: of({ searchId: 'searchId', isAutomated: false } as SearchResult),
+      selectedSearchId: signal(null),
+      selectedSearch: signal({ searchId: 'searchId', isAutomated: false } as SearchResult),
     });
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
@@ -314,7 +311,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationGroups$: of([]),
       currentAnnotation$: EMPTY,
-      isAnnotationScaleUpdated$: EMPTY,
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationGroups$: of([]),
       selectedAnnotationsAdderElevation$: EMPTY,
@@ -364,7 +360,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       setScaleOnDrawing: jest.fn(),
       saveCalibratedDrawingScale: jest.fn(),
       setRenameDrawingContext: jest.fn(),
-      requestScaleChange: jest.fn(),
+      scaleChange: jest.fn(),
     });
 
     toastService = MockService(MepToastService);
@@ -699,16 +695,27 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('1234');
     });
 
-    it('should reset annotations if drawing id changed', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
+    it('should reset annotations and open scale select menu if drawing id changed', fakeAsync(() => {
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({
+        id: 'drawingId-1',
+        isDigitalDrawing: true,
+      } as Drawing);
       drawingsApi.selectedDrawing$ = selectedDrawingSubject;
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('drawingId-2'));
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.None });
 
       createComponent();
       jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
+      jest.spyOn(component.mainToolbar, 'openScaleSelector').mockImplementation();
+      component.isScaleSet = true;
 
-      selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
+      selectedDrawingSubject.next({ id: 'drawingId-2', isDigitalDrawing: true } as Drawing);
+      tick(10);
+
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
-    });
+      expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
+    }));
 
     it('should not reset annotations if legend changed but drawing id or scale did not change', () => {
       const scale = { id: 'scale-1' };
@@ -1062,27 +1069,57 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('canvas toolbar', () => {
       describe('onScaleChanged', () => {
-        it('should call requestScaleChange from drawingApi', () => {
-          createComponent();
-          component.activeDrawing = <any>{ id: 'drawing1' };
-          jest.spyOn(drawingsApi, 'requestScaleChange').mockClear();
+        const mockScale1 = {
+          drawingLength: 1,
+          screenLength: 1,
+          drawingUoM: { isMetric: false },
+        } as Scale;
+        const mockScale2 = {
+          drawingLength: 2,
+          screenLength: 1,
+          drawingUoM: { isMetric: false },
+        } as Scale;
+        const mockDrawing = { id: 'drawing-1' } as Drawing;
 
-          component.onScaleChanged(<any>{ id: 'test-scale' });
+        it('should call drawingsApi.scaleChange and update component properties', () => {
+          const component = createComponent();
+          component.activeDrawing = mockDrawing;
+          const scaleData = { newScale: mockScale2, previousScale: mockScale1 };
+          const expectedMultiplier = 2;
 
-          expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
+          component.onScaleChanged(scaleData);
+
+          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(mockScale2, mockDrawing, expectedMultiplier);
+          expect(component.scaleMultiplier).toBe(expectedMultiplier);
+          expect(component.isScaleSet).toBe(true);
         });
-      });
 
-      it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
-        createComponent();
-        const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit').mockImplementation();
-        component.scaleMultiplier = 2;
+        it('should not update scaleMultiplier if it calculates to 1, but still call drawingsApi.scaleChange', () => {
+          const component = createComponent();
+          component.activeDrawing = mockDrawing;
+          component.scaleMultiplier = 5;
+          const scaleData = { newScale: mockScale1, previousScale: mockScale1 };
 
-        annotationsFacade.isAnnotationScaleUpdated$ = of(true);
-        component.ngOnInit();
-        fixture.detectChanges();
+          component.onScaleChanged(scaleData);
 
-        expect(scaleChangedSpy).toHaveBeenCalled();
+          expect(component.scaleMultiplier).toBe(5);
+          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(mockScale1, mockDrawing, 1);
+          expect(component.isScaleSet).toBe(true);
+        });
+
+        it('should not update scaleMultiplier if it calculates to Infinity, but still call drawingsApi.scaleChange', () => {
+          const component = createComponent();
+          component.activeDrawing = mockDrawing;
+          component.scaleMultiplier = 5;
+          const infiniteScale = { ...mockScale1, screenLength: 0 };
+          const scaleData = { newScale: infiniteScale, previousScale: mockScale1 };
+
+          component.onScaleChanged(scaleData);
+
+          expect(component.scaleMultiplier).toBe(5);
+          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(infiniteScale, mockDrawing, Infinity);
+          expect(component.isScaleSet).toBe(true);
+        });
       });
     });
 
@@ -1105,7 +1142,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const estimate: Estimate = {
         id: 'id',
         name: 'estimateName',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       } as Estimate;
       estimatesApi.selectedEstimate$ = of(estimate);
       estimatesApi.selectedEstimateId$ = of(estimate.id);
@@ -1127,7 +1164,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const estimate: Estimate = {
         id: 'id',
         name: 'estimateName',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       } as Estimate;
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimate$ = of(estimate);
@@ -1324,20 +1361,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       flush();
 
       expect(drawingsApi.selectDrawing).toHaveBeenCalled();
-    }));
-
-    it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
-      const selectedDrawing = {
-        id: 'mockDrawingId1',
-        name: 'MockSVGDrawing',
-        scale: {
-          id: '1222',
-        },
-        scaleId: '1222',
-      };
-      createComponent().onSelectedDrawingChanged(selectedDrawing);
-      flush();
-      expect(component.isScaleSet).toBeTruthy();
     }));
 
     it('should not cancel run if a linkedView run is in progress', () => {
@@ -1553,232 +1576,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
-    describe('toggleHoverPanel', () => {
-      it('should display hover panel and set hoverInfo when display=true and groupType is not linkedView', fakeAsync(() => {
-        drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
-
-        const canvasTooltip = signal<CanvasTooltipInfo>(null);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
-
-        createComponent();
-
-        const multiDrawingLink: MultiDrawingLink = {
-          linkRevisionId: 'drawingId',
-          allCounts: [],
-          linkDrawingName: 'drawing name',
-          linkGroupId: 'groupId',
-          linkPointId: 'pointId',
-          thisDrawingName: 'this drawing name',
-          thisRevisionId: 'thisRevisionId',
-        };
-
-        const canvasTooltipInfo: CanvasTooltipInfo = {
-          coords: new fabric.Point(1, 1),
-          display: true,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          multiDrawingLink,
-        };
-
-        canvasTooltip.set(canvasTooltipInfo);
-        fixture.detectChanges();
-
-        expect(component.hoverInfo).toEqual([{ linkData: { drawingId: 'drawingId' }, title: 'drawing name' }]);
-        expect(component.displayHoverPanel).toBeTruthy();
-      }));
-
-      it('should display hover panel and set hoverInfo when display=true and groupType is linkedView', fakeAsync(() => {
-        drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
-
-        const canvasTooltip = signal<CanvasTooltipInfo>(null);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
-
-        createComponent();
-
-        const canvasTooltipInfo: CanvasTooltipInfo = {
-          coords: new fabric.Point(1, 1),
-          display: true,
-          groupType: AnnotationGroupType.linkedView,
-          linkedView: {
-            linkedViewPartnerDrawingId: 'drawingId',
-            linkedViewPartnerGroupId: 'groupId',
-            viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-            linkedViewUseRadius: false,
-          },
-        };
-
-        canvasTooltip.set(canvasTooltipInfo);
-        fixture.detectChanges();
-
-        expect(component.hoverInfo).toEqual(
-          expect.objectContaining([
-            {
-              linkData: { drawingId: 'drawingId', viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
-              title: 'drawing name',
-            },
-          ])
-        );
-        expect(component.displayHoverPanel).toBeTruthy();
-      }));
-
-      it('should hide hover panel and clear hoverInfo when canvas tooltip is null', fakeAsync(() => {
-        const canvasTooltip = signal<CanvasTooltipInfo>(null);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
-        createComponent();
-
-        expect(component.hoverInfo).toBe(null);
-        expect(component.displayHoverPanel).toBeFalsy();
-      }));
-
-      it('should not set hoverInfo when multiDrawingLink is not set', () => {
-        const canvasTooltip = signal<CanvasTooltipInfo>(null);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
-        createComponent();
-
-        const canvasTooltipInfo: CanvasTooltipInfo = {
-          coords: new fabric.Point(1, 1),
-          display: true,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          multiDrawingLink: null,
-        };
-
-        canvasTooltip.set(canvasTooltipInfo);
-        fixture.detectChanges();
-
-        expect(component.hoverInfo).toBeArrayOfSize(0);
-      });
-
-      it('should not set hoverInfo when drawing list is empty', () => {
-        drawingsApi.allActiveDrawings$ = of([]);
-        const canvasTooltip = signal<CanvasTooltipInfo>(null);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
-        createComponent();
-
-        const canvasTooltipInfo: CanvasTooltipInfo = {
-          coords: new fabric.Point(1, 1),
-          display: true,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          multiDrawingLink: {
-            linkRevisionId: 'drawingId',
-            allCounts: [],
-            linkDrawingName: 'drawing name',
-            linkGroupId: 'groupId',
-            linkPointId: 'pointId',
-            thisDrawingName: 'this drawing name',
-            thisRevisionId: 'thisRevisionId',
-          },
-        };
-
-        canvasTooltip.set(canvasTooltipInfo);
-        fixture.detectChanges();
-
-        expect(component.hoverInfo).toBeArrayOfSize(0);
-      });
-
-      it('should set secondary multidrawing link hover info when intermediary point exists', () => {
-        drawingsApi.allActiveDrawings$ = <any>of([
-          { id: 'drawingId1', name: 'drawing name 1' },
-          { id: 'drawingId2', name: 'drawing name 2' },
-          { id: 'drawingId3', name: 'drawing name 3' },
-        ]);
-
-        const canvasTooltip = signal<CanvasTooltipInfo>(null);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
-
-        jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
-          of([
-            {
-              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId1' }],
-            } as AnnotationGroup,
-            {
-              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId1' }],
-            },
-            {
-              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId2' }],
-            } as AnnotationGroup,
-            {
-              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId3' }],
-            } as AnnotationGroup,
-            {
-              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId3' }],
-            } as AnnotationGroup,
-          ] as AnnotationGroup[])
-        );
-
-        createComponent();
-
-        const multiDrawingLink: MultiDrawingLink = {
-          linkRevisionId: 'drawingId1',
-          allCounts: [
-            {
-              revisionId: 'drawingId1',
-              groupId: 'groupId1',
-              count: 1,
-              linkPointId: 'pointId1',
-              drawingName: 'drawing name 1',
-              length: 1,
-              segment: 1,
-            },
-            {
-              revisionId: 'drawingId2',
-              groupId: 'groupId2',
-              count: 1,
-              linkPointId: 'pointId2',
-              drawingName: 'drawing name 2',
-              length: 1,
-              segment: 1,
-            },
-            {
-              revisionId: 'drawingId3',
-              groupId: 'groupId3',
-              count: 1,
-              linkPointId: 'pointId3',
-              drawingName: 'drawing name 3',
-              length: 1,
-              segment: 1,
-            },
-          ],
-          linkDrawingName: 'drawing name',
-          linkGroupId: 'groupId',
-          linkPointId: 'pointId',
-          thisDrawingName: 'drawing name 2',
-          thisRevisionId: 'drawingId2',
-        };
-
-        const canvasTooltipInfo: CanvasTooltipInfo = {
-          coords: new fabric.Point(1, 1),
-          display: true,
-          groupType: AnnotationGroupType.lengthTakeoff,
-          multiDrawingLink,
-        };
-
-        canvasTooltip.set(canvasTooltipInfo);
-        fixture.detectChanges();
-
-        expect(component.hoverInfo).toEqual([
-          { linkData: { drawingId: 'drawingId1' }, title: 'drawing name 1' },
-          { linkData: { drawingId: 'drawingId3' }, title: 'drawing name 3' },
-        ]);
-      });
-    });
-
-    it('should handle change drawing', () => {
-      createComponent();
-      jest.spyOn(component, 'onSelectedDrawingChanged');
-
-      component.changeDrawing('mockDrawingId1');
-
-      expect(component.onSelectedDrawingChanged).toHaveBeenCalled();
-    });
-
-    it('should handle change drawing invalid drawing id', () => {
-      createComponent();
-      jest.spyOn(component, 'onSelectedDrawingChanged');
-
-      component.changeDrawing('invalid-id');
-
-      expect(component.onSelectedDrawingChanged).not.toHaveBeenCalled();
-    });
-
     it('should toggle the drawing tab when multi-page run and drawing panel is not open', () => {
       const multiPageRunInfo$ = new Subject<MultiPageRunInfo>();
       jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunInfo$);
@@ -1805,33 +1602,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       multiPageRunInfo$.next({} as MultiPageRunInfo);
 
       expect(component.drawingTab.toggleMenu).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('onHoverPanelEvent', () => {
-    it('should call changeDrawing with the drawingId', () => {
-      createComponent();
-      const data = { drawingId: '1' };
-      const changeSpy = jest.spyOn(component, 'changeDrawing');
-
-      component.onHoverPanelEvent(data);
-
-      expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
-    });
-
-    it('should call sharedGraphicalTakeoffFacade.setNextDrawingViewport with next drawing viewport', () => {
-      createComponent();
-      const data = {
-        drawingId: '1',
-        viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-      };
-
-      component.onHoverPanelEvent(data);
-
-      expect(sharedGraphicalTakeoffFacade.setNextDrawingViewport).toHaveBeenCalledExactlyOnceWith({
-        drawingId: data.drawingId,
-        viewport: data.viewport,
-      });
     });
   });
 

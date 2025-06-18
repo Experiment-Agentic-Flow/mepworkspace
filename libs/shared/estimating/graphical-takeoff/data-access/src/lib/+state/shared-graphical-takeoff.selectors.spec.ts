@@ -135,11 +135,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toEqual(false);
   });
 
-  it('getPolarMode() should return polarMode value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getPolarMode(state);
-    expect(result).toEqual(false);
-  });
-
   it('getIsInitializedCanvasManager() should return isInitializedCanvasManager value', () => {
     const result = SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager(state);
     expect(result).toEqual(false);
@@ -147,11 +142,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getIsCanvasViewportSet() should return isCanvasViewportSet value', () => {
     const result = SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet(state);
-    expect(result).toEqual(false);
-  });
-
-  it('getIsCrossHairEnabled() should return isCrossHairEnabled value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled(state);
     expect(result).toEqual(false);
   });
 

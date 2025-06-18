@@ -13,11 +13,11 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
   WbsItem, 
   WbsType,  
-  EditingWbsRow,
   WbsTypeClients,
   WbsItemDto,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { EditingWbsRow } from '../../wbs-model';
 import { takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';

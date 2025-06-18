@@ -30,16 +30,12 @@ describe('PolarSettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [PolarSettingsComponent],
-      providers: [
-        FormBuilder,
-        { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TranslocoService },
-      ],
+      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }, { provide: TranslocoService }],
     }).compileComponents();
   });
 
@@ -88,18 +84,6 @@ describe('PolarSettingsComponent', () => {
       component.polarSettingsForm.controls['polarCountEnabled'].setValue(true);
       component.polarSettingsForm.controls['angleInterval'].setValue('45');
       expect(component.polarFormValuesChanges).toHaveBeenCalled();
-    });
-
-    it('should call onCheckboxChange when checkbox checked', () => {
-      const event = { target: { checked: true } };
-      component.onCheckboxChange(event);
-      expect(component.isPolarCountEnabled).toBe(false);
-    });
-
-    it('should call onCheckboxChange when checkbox unchecked', () => {
-      const event = { target: { checked: false } };
-      component.onCheckboxChange(event);
-      expect(component.isPolarCountEnabled).toBe(true);
     });
   });
 });

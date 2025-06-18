@@ -17,7 +17,6 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract activeDrawingScale$: Observable<Scale>;
   abstract currentDrawingScale$: Observable<any>;
-  abstract canvasSettings$: Observable<CanvasSettings>;
   abstract canvasSettings: Signal<CanvasSettings>;
   abstract isMetric$: Observable<boolean>;
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;

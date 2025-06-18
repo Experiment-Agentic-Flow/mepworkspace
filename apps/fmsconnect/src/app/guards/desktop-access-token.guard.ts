@@ -1,36 +1,35 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-
+import { Router, UrlTree } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({
   providedIn: 'root',
 })
-/**
- * The purpose of this class is not to block the access to any route, but to
- * store the accessToken passed in as an argument to the load url (when the app is called from the desktop app browser)
- */
+// This guard is used to prevent the user from accessing the home page without an accessToken (common use case when manually testing)
 export class DesktopAccessTokenGuard  {
-  public window = window;
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private router: Router) {}
 
-  constructor(private readonly mepAuthenticateFacade: MepAuthenticateFacade) {}
+  buildTree(): Observable<UrlTree> {
+    const url = 'login';
+    const tree: UrlTree = this.router.parseUrl(url);
+    return of(tree);
+  }
 
-  canActivate(route: ActivatedRouteSnapshot): boolean {
-    const { accesstoken: accesstoken } = route.queryParams;
-
-    if (!accesstoken) {
-      return true;
-    }
-
-    
-    this.mepAuthenticateFacade.sessionToken$.subscribe((token) => {
-      token.accessToken = accesstoken;
-      this.mepAuthenticateFacade.setToken(token);
-
-      // required to cause a fresh navigation using the new token
-      this.window.location = this.window.location;
-    });
-
-    return true;
+  canActivate(): Observable<boolean | UrlTree> {
+    return this.mepAuthenticateFacade.sessionToken$.pipe(
+      switchMap((sessionToken: SessionToken) => {
+        if (sessionToken) {
+          // If the session token is already set, it means the home page can be accessed. The token will be used directly in any API calls.
+          // A new token can be set from /login url or from the desktop clien through the event calls. If the token is expired, it is not the
+          // responsibility of this app to refresh it.
+          return of(true);
+        } else {
+          // No token is available, the user will be redirected to the login page for a manual login
+          return this.buildTree();
+        }
+      })
+    );
   }
 }

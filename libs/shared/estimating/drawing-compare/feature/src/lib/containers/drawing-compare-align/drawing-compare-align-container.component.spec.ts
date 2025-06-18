@@ -37,6 +37,7 @@ import { CompareDrawingsToolbarComponent } from '../../components/compare-drawin
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { DrawingCompareAlignContainerComponent } from './drawing-compare-align-container.component';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -1363,6 +1364,119 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   });
 
   describe('Save Overlay Popup Dialog', () => {
+    describe('getOverlayName', () => {
+      beforeEach(() => {
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+          if (key === 'sharedAnnotations.drawingCompare.versusAbbreviation') {
+            return 'vs';
+          }
+          return key;
+        });
+      });
+
+      it('should format drawing overlay name correctly', () => {
+        createComponent();
+
+        const originalDrawing: Drawing = {
+          id: 'original-id',
+          name: 'Original Drawing',
+          numberText: 'A-101'
+        } as Drawing;
+
+        const revisedDrawing: Drawing = {
+          id: 'revised-id',
+          name: 'Revised Drawing',
+          numberText: 'A-102'
+        } as Drawing;
+
+        component.drawingCompareConfig = signal({
+          originalDrawing,
+          revisedDrawing
+        });
+
+        component.versus = 'vs';
+
+        const getFullnameSpy = jest.spyOn<any, any>(component, 'getOverlayName');
+
+        component.onSaveOverlay();
+
+        expect(component.modalParameters.input).toContain('A-101 - Original Drawing');
+        expect(component.modalParameters.input).toContain('vs');
+        expect(component.modalParameters.input).toContain('A-102 - Revised Drawing');
+      });
+
+      it('should handle drawings with no numberText', () => {
+        createComponent();
+
+        const originalDrawing: Drawing = {
+          id: 'original-id',
+          name: 'Original Drawing'
+        } as Drawing;
+
+        const revisedDrawing: Drawing = {
+          id: 'revised-id',
+          name: 'Revised Drawing'
+        } as Drawing;
+
+        component.drawingCompareConfig = signal({
+          originalDrawing,
+          revisedDrawing
+        });
+
+        component.versus = 'vs';
+
+        component.onSaveOverlay();
+
+        expect(component.modalParameters.input).toContain('Original Drawing');
+        expect(component.modalParameters.input).toContain('vs');
+        expect(component.modalParameters.input).toContain('Revised Drawing');
+      });
+
+      it('should handle mixed drawings (one with numberText, one without)', () => {
+        createComponent();
+
+        const originalDrawing: Drawing = {
+          id: 'original-id',
+          name: 'Original Drawing',
+          numberText: 'A-101'
+        } as Drawing;
+
+        const revisedDrawing: Drawing = {
+          id: 'revised-id',
+          name: 'Revised Drawing'
+        } as Drawing;
+
+        component.drawingCompareConfig = signal({
+          originalDrawing,
+          revisedDrawing
+        });
+
+        component.versus = 'vs';
+
+        component.onSaveOverlay();
+
+        expect(component.modalParameters.input).toContain('A-101 - Original Drawing');
+        expect(component.modalParameters.input).toContain('vs');
+        expect(component.modalParameters.input).toContain('Revised Drawing');
+      });
+
+      it('should handle null or undefined drawings', () => {
+        createComponent();
+
+        component.drawingCompareConfig = signal({
+          originalDrawing: null,
+          revisedDrawing: null
+        });
+
+        component.versus = 'vs';
+
+        component.onSaveOverlay();
+
+        expect(component.modalParameters.input).toBe(' vs ');
+      });
+    });
+
     describe('onSaveOverlay', () => {
       it('should set the modal parameters', () => {
         createComponent();

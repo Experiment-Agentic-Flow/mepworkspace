@@ -13,6 +13,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { signal } from '@angular/core';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -24,6 +26,8 @@ describe('SharedAnnotationStateService', () => {
     selectedEstimateId$: of('id'),
     isMetric$: of(),
   };
+
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
 
   const drawingFacadeStub = {
     loaded$: of(),
@@ -75,6 +79,16 @@ describe('SharedAnnotationStateService', () => {
     graphicalTakeoffSettings$: of(),
   };
 
+  sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    get graphicalTakeoffSettings$() {
+      return of();
+    },
+    get graphicalTakeoffSettings() {
+      return signal({});
+    },
+  });
+  spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
   beforeEach(() => {
     viewsFacade = MockService(ViewsFacade);
 
@@ -98,6 +112,10 @@ describe('SharedAnnotationStateService', () => {
         {
           provide: SharedGraphicalTakeoffSettingsFacade,
           useFactory: () => sharedGraphicalTakeoffSettingsFacade,
+        },
+        {
+          provide: SharedGraphicalTakeoffSettingsApi,
+          useValue: sharedGraphicalTakeoffSettingsApi,
         },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },

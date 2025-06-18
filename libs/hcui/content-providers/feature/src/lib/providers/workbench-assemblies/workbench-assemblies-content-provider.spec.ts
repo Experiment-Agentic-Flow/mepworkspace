@@ -428,6 +428,35 @@ describe('WorkbenchAssembliesContentProvider', () => {
           done();
         });
       });
+
+      it('should have no size for an assembly component if component name is "Not Specified"', (done) => {
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails: any = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: <any>[
+            {
+              componentName: 'Not Specified',
+            },
+          ],
+        };
+
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+          .withArgs('42336')
+          .and.returnValue(of(assemblyDetails));
+
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => {
+          expect(assemblyDetail.children).toEqual(
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                size: 'No Size',
+              }),
+            ])
+          );
+          done();
+        });
+      });
     });
 
     describe('Assembly components price and labor information mapping', () => {
@@ -586,7 +615,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           spyOn(discoveryItemMapper, 'laborHoursFromLaborValue')
             .withArgs(jasmine.anything(), jasmine.anything(), subject.laborUnits)
             .and.returnValue(testCase.expectedLaborHours);
-          
+
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
           spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
             .withArgs('42336')

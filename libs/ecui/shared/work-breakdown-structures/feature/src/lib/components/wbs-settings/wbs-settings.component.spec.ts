@@ -19,16 +19,18 @@ import {
   WbsHierarchy, 
   WbsItem, 
   WbsType,
-  HierarchyLevel,
-  WbsSettingsVM,
   WbsTypeClients,
   WorkBreakdownStructuresConfig,
   WbsLoadSaveService,
   WbsTypeDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { 
+  HierarchyLevel,
+  WbsHierarchySettings,
+} from '../../wbs-model';
 import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('WbsSettingsComponent', () => {
@@ -157,7 +159,7 @@ describe('WbsSettingsComponent', () => {
     component.beginEdit();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['edit-btn', `${component.wbsHierarchy.id}-attribute-list`, 'toggleOnlineSwitch']);
+    expect(helper.mustHaveIds(['edit-btn', `${component.wbsHierarchy.id}-attribute-list`, 'toggleOnlineSwitch'])).toEqual([]);
 
     expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
 
@@ -314,7 +316,7 @@ describe('WbsSettingsComponent', () => {
     // wbsType.id = '1';
     // wbsType.wbsTypeClient = WbsTypeClients.estimate;
 
-    const wbsSettingsVM: WbsSettingsVM = new WbsSettingsVM();
+    const wbsSettingsVM: WbsHierarchySettings = new WbsHierarchySettings();
     wbsSettingsVM.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("1", 2);
     component.setWbsSettingsData = wbsSettingsVM;
 

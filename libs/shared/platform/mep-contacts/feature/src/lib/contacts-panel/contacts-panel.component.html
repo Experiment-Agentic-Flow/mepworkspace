@@ -28,6 +28,22 @@
     >
       <input type="hidden" name="id" formControlName="id" />
       <div class="form-group">
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('company') }}</label>
+        <input
+          class="theme-input input-with-clear"
+          [class.invalid]="showWarningForInvalidCompany"
+          name="company"
+          formControlName="company"
+          [placeholder]="t('companyPlaceholder')"
+          mepClearButton
+        />
+        <div>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidCompany">
+            {{ t('companyRequired') }}
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
         <label class="theme-input-label">{{ t('firstName') }}</label>
         <input
           class="theme-input input-with-clear"
@@ -38,20 +54,14 @@
         />
       </div>
       <div class="form-group">
-        <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
+        <label class="theme-input-label">{{ t('lastName') }}</label>
         <input
           class="theme-input input-with-clear"
-          [class.invalid]="showWarningForInvalidLastName"
           name="lastName"
           formControlName="lastName"
           [placeholder]="t('lastNamePlaceholder')"
           mepClearButton
         />
-        <div>
-          <label class="theme-input-error-message" *ngIf="showWarningForInvalidLastName">
-            {{ t('lastNameRequired') }}
-          </label>
-        </div>
       </div>
       <div class="form-group">
         <label class="theme-input-label">{{ t('email') }}</label>
@@ -77,17 +87,6 @@
           name="phoneNumber"
           formControlName="phoneNumber"
           [placeholder]="t('phoneNumberPlaceholder')"
-          mepClearButton
-        />
-      </div>
-
-      <div class="form-group">
-        <label class="theme-input-label">{{ t('company') }}</label>
-        <input
-          class="theme-input input-with-clear"
-          name="company"
-          formControlName="company"
-          [placeholder]="t('companyPlaceholder')"
           mepClearButton
         />
       </div>

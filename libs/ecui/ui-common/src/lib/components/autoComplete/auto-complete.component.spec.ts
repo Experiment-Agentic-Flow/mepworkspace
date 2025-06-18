@@ -11,7 +11,6 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
 import { TextInputComponent } from "../textinput/textinput.component";
 import { AutoCompleteComponent } from "./auto-complete.component";
 import { ISearchType, UnitSearchProvider } from "./search-providers";
-import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
 import { TestHelper } from '../../test-helper';
 
 class UnitDto {
@@ -27,7 +26,7 @@ describe(AutoCompleteComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent],
       imports: [FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -91,8 +90,8 @@ describe(AutoCompleteComponent.name, () => {
     expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`]);
-    helper.cantHaveIds([`${component.id}Error`]);
+    expect(helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`])).toEqual([]);
+    expect(helper.cantHaveIds([`${component.id}Error`])).toEqual([]);
 
     const input = helper.getById<HTMLInputElement>(`${component.id}Input`);
     expect(input.placeholder).toBe(component.placeHolder);
@@ -241,7 +240,7 @@ describe(AutoCompleteComponent.name, () => {
     component.textInput.value = 'ab';
     component.searchProvider.suggestions.push('abc');
 
-    component.onFocusOut();
+    component.onFocusOut({} as FocusEvent);
     expect(component.textInput.focused).toBeFalsy();
     // expect(suggestionEnteredSpy).toHaveBeenCalled();
     expect(component.textInput.errorCode).toBe("noMatchesFound");
@@ -252,7 +251,7 @@ describe(AutoCompleteComponent.name, () => {
     component.usedByFlexGrid= false;
     component.turnOffError = true;
     
-    component.onFocusOut();
+    component.onFocusOut({} as FocusEvent);
     expect(component.textInput.focused).toBeFalsy();
     expect(component.textInput.errorCode).toBe("");
 
@@ -272,7 +271,7 @@ describe(AutoCompleteComponent.name, () => {
     component.dropdownFocused = true;
     component.usedByFlexGrid= true;
     component.onBlurDropdown();
-    component.onFocusOut();
+    component.onFocusOut({} as FocusEvent);
 
     component.textInput.focused = true;
     component.dropdownFocused = true;
@@ -286,6 +285,15 @@ describe(AutoCompleteComponent.name, () => {
     component.onBlurDropdown();
     expect(component.textInput.errorCode).toBe("noMatchesFound");
 
+  })
+
+  it('should not close when dropdown is focused', () => {
+    const spy = jest.spyOn(component.suggestionEntered,'emit')
+    component.usedByFlexGrid = true;
+    component.onKeyDown({ key: KeyboardEventKey.ArrowDown, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent);
+    //component.dropdownFocused = false; // overriding this with false causes suggestionEntered to be called in onMouseDownList
+    component.onMouseDownList({} as MouseEvent);
+    expect(spy).not.toHaveBeenCalled();
   })
 
   it('should get correct background color', () => {
@@ -476,7 +484,7 @@ describe(AutoCompleteComponent.name, () => {
   it('onFocusOut',()=>{
       component.usedByFlexGrid= false;
       component.dropdownFocused = false;
-      component.onFocusOut();
+      component.onFocusOut({} as FocusEvent);
       expect(component.textInput.errorCode).toEqual('')
   });
 

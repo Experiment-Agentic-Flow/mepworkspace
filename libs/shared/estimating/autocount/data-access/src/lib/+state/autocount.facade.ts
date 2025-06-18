@@ -10,10 +10,10 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
-  SearchPatchOption,
+  SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
-  UpdateSubSearchModel,
+  SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -43,8 +43,8 @@ export class AutocountFacade {
   pendingMissedSymbolsData$ = this.store.select(AutocountSelectors.getPendingMissedSymbolsData);
   remainingSelectionCount$ = this.store.select(AutocountSelectors.getRemainingSelectionCount);
   resultsToReviewOnDrawing$ = this.store.select(AutocountSelectors.getResultsToReviewOnDrawing);
-  selectedSearch$ = this.store.select(AutocountSelectors.getSelectedSearch);
-  selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
+  selectedSearch = this.store.selectSignal(AutocountSelectors.getSelectedSearch);
+  selectedSearchId = this.store.selectSignal(AutocountSelectors.getSelectedSearchId);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
@@ -136,12 +136,12 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options));
   }
 
-  patchSearch(searchId: string, searchPatchOptions: SearchPatchOption[]) {
-    this.store.dispatch(AutocountActions.patchSearch(searchId, searchPatchOptions));
+  patchSearch(searchId: string, patch: SearchPatch) {
+    this.store.dispatch(AutocountActions.patchSearch({ searchId, patch }));
   }
 
-  updateSubSearch(subSearchModel: UpdateSubSearchModel) {
-    this.store.dispatch(AutocountActions.updateSubSearch({ subSearchModel }));
+  patchSubSearch(searchId: string, subSearchId: string, patch: SubSearchPatch) {
+    this.store.dispatch(AutocountActions.patchSubSearch({ searchId, subSearchId, patch }));
   }
 
   reviewOnDrawing() {

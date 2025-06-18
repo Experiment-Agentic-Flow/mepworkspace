@@ -6,6 +6,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @Injectable({
   providedIn: 'root',
@@ -36,6 +37,10 @@ export class VersionDrawingsColumnDefinition {
       allowEditing: false,
       allowSearch: true,
       width: '40%',
+      customCellTemplate: {
+        templateName: 'drawingFullNameCellTemplate',
+        component: DrawingFullNameCellTemplateComponent,
+      },
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }

@@ -20,9 +20,9 @@ LabEqType,
 BaseRateColumn,
 UserRateColumn,
 MockLabEqDbDto,
-LabEqDbsFacadeStub,
 MemberBaseRate,
 MemberUserRate} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -98,7 +98,7 @@ describe(LabEqRateTableComponent.name, () => {
     };
 
     const featureFlagsApiStub = {
-      get featureFlagData$() { return of({ Twine_LaborRate: true }) },
+      get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
       get flagsLoaded$() { return of(true) }
     };
 

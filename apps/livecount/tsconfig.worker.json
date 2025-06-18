@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../..//out-tsc/worker",
+    "lib": ["es2018", "webworker", "dom"],
+    "types": []
+  },
+  "include": ["../../libs/livecount/quantity-takeoff/data-access/src/lib/workers/data-processor.worker.ts"]
+}

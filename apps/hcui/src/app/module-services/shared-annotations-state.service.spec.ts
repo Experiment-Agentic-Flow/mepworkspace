@@ -15,9 +15,13 @@ import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { signal } from '@angular/core';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   const featureFlagsApiStub = <any>{
     featureFlagData$: of(),
   };
@@ -67,6 +71,16 @@ describe('SharedAnnotationStateService', () => {
     scales$: of({}),
   };
 
+  sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    get graphicalTakeoffSettings$() {
+      return of();
+    },
+    get graphicalTakeoffSettings() {
+      return signal({});
+    },
+  });
+  spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
   const layersFacadeStub = {
     activeLayer$: of({}),
     activeLayerId$: of({}),
@@ -109,6 +123,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: ViewsFacade, useFactory: () => viewsFacade },
         { provide: AnnotationsFacade, useFactory: () => MockService(AnnotationsFacade) },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
       ],
     });
   });

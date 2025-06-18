@@ -34,6 +34,7 @@ export class UploadsGridComponent {
 
   ngOnInit(): void {
     this.subscribeToReloadUploads();
+    this.uploadsFacade.clearUploads();
     this.dataSource = new CustomStore({
       key: 'id',
       load: (loadOptions) => {
@@ -48,6 +49,9 @@ export class UploadsGridComponent {
             map((state) => {
               this.totalResultCount = state.totalItems;
               this.totalResultCountChange.emit(state.totalItems);
+              setTimeout(() => {
+                this.dataGrid.instance?.updateDimensions();
+              });
               return {
                 data: state.items,
                 totalCount: state.totalItems,

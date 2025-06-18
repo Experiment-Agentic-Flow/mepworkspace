@@ -23,6 +23,7 @@ import {
 } from 'devextreme-angular';
 import { AiSymbolRequestComponent } from './components/ai-symbol-request/ai-symbol-request.component';
 import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
+import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
@@ -31,6 +32,7 @@ import { AutoCountSearchPopupComponent } from './components/autocount-search-pop
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
 @NgModule({
   imports: [
@@ -56,6 +58,8 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceToggleButtonModule,
     TranslocoModule,
     AiSymbolRequestComponent,
+    AutoCountEditableNameComponent,
+    DrawingFullNamePipe
   ],
   declarations: [
     AutoCountContainerComponent,

@@ -4,7 +4,7 @@
       <div class="col-auto">
         <!-- <twine-header></twine-header> -->
         <div
-          *ngIf="(featureFlagLoaded$ | async) && (isSidebarShown$ | async)"
+          *ngIf="(isSidebarShown$ | async)"
           class="hamburger float-left"
           (click)="clickMenuExpandCollapse()"
           [title]="isMenuExpanded ? tl('collapseNav') : tl('expandNav')"
@@ -57,16 +57,17 @@
             <button class="dropdown-toggle user-icon-button" type="button" id="userDropDownButton" data-toggle="dropdown"
               aria-haspopup="true" aria-expanded="false">
               <i class="ticons ticons-account_circle" style="display: inherit;" title="{{ tl('signOutButton') }}"></i>
-            </button>
+            </button>            
             <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
-              <div style="font-size: 16px; font-weight: 600; width: 100%; text-align: center;">{{ userName }}</div>
-              <div style="padding-top: 16px; font-size: 12px; width: 100%;">
-                <ui-version-banner></ui-version-banner>
+              <div class="user-info-container">
+                <div class="user-name">{{ userName }}</div>
+                <div class="company-name">{{ companyName }}</div>
+                <div class="user-email">{{ userEmail }}</div>
+                <div style="padding-top: 16px; font-size: 12px; width: 100%;">
+                  <ui-version-banner></ui-version-banner>
+                </div>
               </div>
-              <div *ngIf="showRightNavMenu" style="margin-top: 46px; position: absolute; left: 70px;">
-                <primary-button id="sign-out" width="160px" height="40px" text="{{ tl('signOutButton') }}"
-                  title="{{ tl('signOutButton') }}" [rightIcon]="false" (onButton)="signOut()"></primary-button>
-              </div>
+              
               <div class="row" style="margin-top: 15px;">
                 <div class="col text-center lang-picker" (click)="setLanguage('en-US')">
                   English
@@ -76,18 +77,25 @@
                   Dutch
                 </div>
               </div>
+              <div class="settings-logout">
+                <primary-button *ngIf="showRightNavMenu" id="sign-out" width="160px" height="40px" text="{{ tl('signOutButton') }}"
+                  title="{{ tl('signOutButton') }}" [rightIcon]="false" (onButton)="signOut()"></primary-button>
+              </div>
+	            <div class="privacy-terms">
+                  <a id="termsMenuLink" [routerLink]="['/eula/download']">{{ tl('termsOfService') }}</a>
+              </div>
             </div>
           </div>
     </div>
     <div class="row flex-grow-1 flex-nowrap overflow-hidden">
-      <div
+      <div      
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagLoaded$ | async) && (isSidebarShown$ | async) && !(this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1 || this.location.path().indexOf(this.settingsURL) > -1)"
+        *ngIf="!isModal && (isSidebarShown$ | async) && !isSharedPage"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
-        <feature-toggle-provider [features]="featureFlagData$ | async">
+        <feature-toggle-provider [features]="features">
           <div *ngFor="let item of featureMenuItems">
             <div
               *featureToggle="item.featureName"
@@ -108,14 +116,14 @@
         </feature-toggle-provider>
       </div>
 
-      <div
+      <div      
       id="menu"
       class="col-auto disableSelection"
-      *ngIf="!isModal && (isSidebarShown$ | async) && (this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1 || this.location.path().indexOf(this.settingsURL) > -1)"
+      *ngIf="!isModal && (isSidebarShown$ | async) && isSharedPage"
       style="background-color: #0E416C"
       [style.width]="menuWidth"
     >
-      <feature-toggle-provider [features]="featureFlagData$ | async">
+      <feature-toggle-provider [features]="features">
         <div *ngFor="let item of graphicalTakeoffMenuItems">
           <div
             *featureToggle="item.featureName"
@@ -148,8 +156,7 @@
 <twineworkspace-spinner
   [loading]="
     !isSignOut &&
-    (!(customerLoaded$ | async)) &&
-    !(authSessionAcquired$ | async) &&
-    !(featureFlagLoaded$ | async)
+    ((customerLoaded$ | async) === false) &&
+    ((authSessionAcquired$ | async) === false)
   "
 ></twineworkspace-spinner>

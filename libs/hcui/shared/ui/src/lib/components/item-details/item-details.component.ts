@@ -1,16 +1,16 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { sizeType } from '../../models/size-type';
 
 @Component({
   selector: 'mep-item-details',
   templateUrl: './item-details.component.html',
   styleUrls: ['./item-details.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ItemDetailsComponent implements OnInit {
-  @Input() industry: DiscriminatorIndustry;
+  @Input() industry: Industry;
   @Input() isEUContent: boolean;
   @Input() materialsList: string[];
   @Input() itemTypesList: string[];

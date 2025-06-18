@@ -1,0 +1,10 @@
+<div class="select-purchase-list-container">
+    <ng-container *ngFor="let purchaseList of purchaseLists">
+        <mep-checkmark-list-item
+            [item]="purchaseList"
+            [selectedItem]="selectedList"
+            [displayText]="purchaseList.name"
+            (itemSelected)="selectItem($event)">
+        </mep-checkmark-list-item>
+    </ng-container>
+</div>

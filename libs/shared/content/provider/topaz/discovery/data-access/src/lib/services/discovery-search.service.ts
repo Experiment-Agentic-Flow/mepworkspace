@@ -58,7 +58,7 @@ export class DiscoverySearchService {
 
   // We have seen some items returned from Topaz with componentName all caps string "NULL"
   determineSize(componentName: string): string {
-    return componentName && componentName !== 'NULL' ? componentName : 'No Size';
+    return componentName && componentName !== 'NULL' && componentName !== 'Not Specified' ? componentName : 'No Size';
   }
 
   // TODO: Seems to be relic from Topaz V1/V2, can likely go away but need to confirm

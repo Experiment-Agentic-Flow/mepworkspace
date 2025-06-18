@@ -9,7 +9,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-
 @Component({
   selector: 'mep-keyboard-shortcuts-management',
   templateUrl: './keyboard-shortcuts-management.component.html',
@@ -19,38 +18,52 @@ import { takeUntil } from 'rxjs/operators';
 export class KeyboardShortcutsManagementComponent {
   invalidKeys = new Map();
 
+  options = [
+    { label: this.translocoService.translate('settings.keyboardOptions.pressKeys'), value: 'PressKeys' },
+    { label: this.translocoService.translate('settings.keyboardOptions.holdKeys'), value: 'HoldKeys' },
+  ];
+
   clientKeyboardShortcutsByCategory = {
     newAnnotations: {
-      length: '',
-      count: '',
-      search: '',
-      polygon: '',
+      rectangularWorkspace: { key: '', triggerOption: '' },
+      polygonWorkspace: { key: '', triggerOption: '' },
+      length: { key: '', triggerOption: '' },
+      count: { key: '', triggerOption: '' },
+      search: { key: '', triggerOption: '' },
+      polygon: { key: '', triggerOption: '' },
+      rectangle: { key: '', triggerOption: '' },
+      circle: { key: '', triggerOption: '' },
+      note: { key: '', triggerOption: '' },
+      arrow: { key: '', triggerOption: '' },
+      lineHighlighter: { key: '', triggerOption: '' },
+      freehandHighlighter: { key: '', triggerOption: '' },
     },
     duringActiveTakeoff: {
-      polar: '',
-      uncount: '',
-      disconnect: '',
-      toggleAddersAndElevations: '',
-      undo: '',
-      cancelRun: '',
+      polar: { key: '', triggerOption: '' },
+      uncount: { key: '', triggerOption: '' },
+      disconnect: { key: '', triggerOption: '' },
+      toggleAddersAndElevations: { key: '', triggerOption: '' },
+      undo: { key: '', triggerOption: '' },
+      cancelRun: { key: '', triggerOption: '' },
     },
     drawings: {
-      nextDrawing: '',
-      previousDrawing: '',
-      previouslySelectedDrawing: '',
-      nextSelectedDrawing: '',
-      renameDrawing: '',
-      fitToWindow: '',
+      nextDrawing: { key: '', triggerOption: '' },
+      previousDrawing: { key: '', triggerOption: '' },
+      previouslySelectedDrawing: { key: '', triggerOption: '' },
+      nextSelectedDrawing: { key: '', triggerOption: '' },
+      renameDrawing: { key: '', triggerOption: '' },
+      actualSize: { key: '', triggerOption: '' },
+      fitToWindow: { key: '', triggerOption: '' },
     },
     tools: {
-      pan: '',
-      select: '',
-      copy: '',
-      paste: '',
-      addToRun: '',
-      setActiveLayer: '',
-      setActiveStyle: '',
-      crosshairs: '',
+      pan: { key: '', triggerOption: '' },
+      select: { key: '', triggerOption: '' },
+      copy: { key: '', triggerOption: '' },
+      paste: { key: '', triggerOption: '' },
+      addToRun: { key: '', triggerOption: '' },
+      setActiveLayer: { key: '', triggerOption: '' },
+      setActiveStyle: { key: '', triggerOption: '' },
+      crosshairs: { key: '', triggerOption: '' },
     },
   };
 
@@ -59,13 +72,13 @@ export class KeyboardShortcutsManagementComponent {
 
   private readonly newAutoCountSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
 
-  @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<KeyboardShortcuts>();
+  @Output() saveKeyboardShortcuts = new EventEmitter<{ keyboardShortcuts: KeyboardShortcuts }>();
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
-    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private translocoService: TranslocoService,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade
   ) {
     if (!this.sharedGraphicalTakeoffFeatures.addersElevation()) {
       delete this.clientKeyboardShortcutsByCategory.duringActiveTakeoff.toggleAddersAndElevations;
@@ -87,7 +100,10 @@ export class KeyboardShortcutsManagementComponent {
       Object.values(this.clientKeyboardShortcutsByCategory).forEach((category) => {
         Object.keys(category).forEach((key) => {
           if (key === keybinding) {
-            category[key] = this.mapServerShortcutToClientShortcut(serverKeyboardShortcuts[keybinding]);
+            category[key].key = this.mapServerShortcutToClientShortcut(serverKeyboardShortcuts[keybinding].key);
+            category[key].triggerOption = this.mapServerShortcutToClientShortcut(
+              serverKeyboardShortcuts[keybinding].triggerOption
+            );
           }
         });
       });
@@ -101,8 +117,7 @@ export class KeyboardShortcutsManagementComponent {
     const capitalizedInputKeys = arrayInputKeys.map((key) => key.charAt(0).toUpperCase() + key.slice(1));
 
     const serverShortcut = capitalizedInputKeys.join('+');
-
-    this.clientKeyboardShortcutsByCategory[category][keybindingLabel] =
+    this.clientKeyboardShortcutsByCategory[category][keybindingLabel].key =
       this.mapServerShortcutToClientShortcut(serverShortcut);
   }
 
@@ -210,7 +225,7 @@ export class KeyboardShortcutsManagementComponent {
 
     Object.values(this.clientKeyboardShortcutsByCategory).forEach((category) => {
       Object.values(category).forEach((keybinding) => {
-        if (keybinding === keybindingValue) {
+        if (keybinding.key === keybindingValue) {
           numberAppearances++;
         }
       });
@@ -232,13 +247,48 @@ export class KeyboardShortcutsManagementComponent {
       return;
     }
 
-    const serverShortcuts: KeyboardShortcuts = {};
+    const serverShortcuts: KeyboardShortcuts = {
+      rectangularWorkspace: { key: '' },
+      polygonWorkspace: { key: '' },
+      length: { key: '' },
+      count: { key: '' },
+      search: { key: '' },
+      polygon: { key: '' },
+      polar: { key: '' },
+      uncount: { key: '' },
+      disconnect: { key: '' },
+      toggleAddersAndElevations: { key: '' },
+      undo: { key: '' },
+      cancelRun: { key: '' },
+      nextDrawing: { key: '' },
+      previousDrawing: { key: '' },
+      previouslySelectedDrawing: { key: '' },
+      nextSelectedDrawing: { key: '' },
+      renameDrawing: { key: '' },
+      actualSize: { key: '' },
+      fitToWindow: { key: '' },
+      pan: { key: '' },
+      select: { key: '' },
+      copy: { key: '' },
+      paste: { key: '' },
+      addToRun: { key: '' },
+      setActiveLayer: { key: '' },
+      setActiveStyle: { key: '' },
+      crosshairs: { key: '' },
+      rectangle: { key: '' },
+      circle: { key: '' },
+      note: { key: '' },
+      arrow: { key: '' },
+      lineHighlighter: { key: '' },
+      freehandHighlighter: { key: '' },
+    };
+
     Object.values(this.clientKeyboardShortcutsByCategory).forEach((category) => {
       Object.keys(category).forEach((key) => {
-        serverShortcuts[key] = this.mapClientShortcutToServerShortcut(category[key]);
+        serverShortcuts[key].key = this.mapClientShortcutToServerShortcut(category[key].key);
+        serverShortcuts[key].triggerOption = this.mapClientShortcutToServerShortcut(category[key].triggerOption);
       });
     });
-
     this.saveKeyboardShortcuts.emit({ keyboardShortcuts: serverShortcuts });
   }
 
@@ -280,7 +330,7 @@ export class KeyboardShortcutsManagementComponent {
 
   showPlaceholder(event: FocusEvent, category: string, keybindingLabel: string) {
     const inputElement = event.target as HTMLInputElement;
-    if (inputElement.value === this.clientKeyboardShortcutsByCategory[category][keybindingLabel]) {
+    if (inputElement.value === this.clientKeyboardShortcutsByCategory[category][keybindingLabel].key) {
       inputElement.value = '';
     }
   }
@@ -288,8 +338,16 @@ export class KeyboardShortcutsManagementComponent {
   hidePlaceholder(event: FocusEvent, category: string, keybindingLabel: string) {
     const inputElement = event.target as HTMLInputElement;
     if (inputElement.value === '') {
-      inputElement.value = this.clientKeyboardShortcutsByCategory[category][keybindingLabel];
+      inputElement.value = this.clientKeyboardShortcutsByCategory[category][keybindingLabel].key;
     }
+  }
+
+  isCustomizingShortcutEnabled(event: string): boolean {
+    return event === 'uncount' || event === 'disconnect';
+  }
+
+  onTriggerOptionChange(event: any, categoryKey: string, keybindingKey: string): void {
+    this.clientKeyboardShortcutsByCategory[categoryKey][keybindingKey].triggerOption = event.value;
   }
 
   ngOnDestroy(): void {

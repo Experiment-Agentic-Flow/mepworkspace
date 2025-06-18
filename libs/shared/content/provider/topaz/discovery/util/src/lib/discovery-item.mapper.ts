@@ -38,11 +38,11 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse, laborUnits: LaborUn
 };
 
 const componentSize = (response: DiscoveryItemResponse): string => {
-  return response.componentName && response.componentName !== 'NULL' ? response.componentName : 'No Size';
+  return response.componentName && response.componentName !== 'NULL' && response.componentName !== 'Not Specified' ? response.componentName : 'No Size';
 };
 
 const revertComponentSize = (size: string): string => {
-  return size === 'No Size' ? 'NULL' : size;
+  return size === 'No Size' ? 'Not Specified' : size;
 };
 
 const determinePriceLaborDetail = (

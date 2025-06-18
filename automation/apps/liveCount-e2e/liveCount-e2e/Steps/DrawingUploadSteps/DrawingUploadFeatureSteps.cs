@@ -1,6 +1,8 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.documentManager.Helper;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
@@ -22,6 +24,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private Spinners _spinner;
+    private WaitHelper _waitHelper;
 
     public DrawingUploadFeatureSteps
       (
@@ -32,7 +35,8 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      Spinners spinner
+      Spinners spinner,
+      WaitHelper waitHelper
       )
     {
       _canvasSetupHelper = canvasSetupHelper;
@@ -43,6 +47,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _drawingsHelper = drawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _spinner = spinner;
+      _waitHelper = waitHelper;
     }
 
     [Given(@"the estimator creates a new (.*) job")]
@@ -62,10 +67,16 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       Assert.Equal(ExpectedDrawingNames, _drawingsHelper.ReturnTextActualDrawingNames());
     }
 
-    [Then(@"the single page drawing populates the drawings list")]
-    public void ThenTheSinglePageDrawingPopulatesTheDrawingsList()
+    [Then(@"the single page pdf drawing populates the drawings list")]
+    public void ThenTheSinglePagePdfDrawingPopulatesTheDrawingsList()
     {
       Assert.Equal("SinglePage", _drawingsPage.ReturnTextDrawingName(0));
+    }
+
+    [Then(@"the single tif drawing populates the drawings list")]
+    public void ThenTheSingleTifDrawingPopulatesTheDrawingsList()
+    {
+      Assert.Equal("SingleTifPage", _drawingsPage.ReturnTextDrawingName(0));
     }
 
     [Then(@"the uploaded date is defined")]
@@ -85,6 +96,12 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       Assert.Equal(ExpectedUploadedDate, _drawingsHelper.ReturnTextActualUploadedDate());
     }
 
+    [When(@"the estimator uploads multiple page drawing")]
+    public void WhenTheEstimatorUploadsMultiplePageDrawing()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+    }
+
     [When(@"the estimator uploads single page drawing from document manager")]
     public void WhenTheEstimatorUploadsSinglePageDrawingFromDocumentManager()
     {
@@ -92,6 +109,22 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _documentManagerHelper.UploadDrawingToDocumentManager("SinglePage");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadFromDocumentManagerToJob("SinglePage");
+    }
+
+    [When(@"the estimator uploads single page pdf drawing")]
+    public void WhenTheEstimatorUploadsSinglePagePdfDrawing()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+    }
+
+    [When(@"the estimator uploads single tif drawing")]
+    public void WhenTheEstimatorUploadsSingleTifDrawing()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("SingleTifPage", FileExtension.Tif);
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
     }
   }
 }

@@ -66,15 +66,16 @@ describe('ToastControlService', () => {
 
   describe('getFailedToastConfig', () => {
     it('should return failed toast config', () => {
+      const actionType = ActionType.Loading;
       const fileName = 'test.csv';
       const expectedConfig: ToastConfig = {
         mode: ToastMode.Error,
         fileName,
-        message: ToastMessage.FailedToUpload,
+        message: ToastMessage.FailedToLoad,
         icon: '/assets/images/icons/error-filled-icon.svg',
       };
 
-      const result = service.getFailedToastConfig(fileName);
+      const result = service.getFailedToastConfig(actionType, fileName);
       expect(result).toEqual(expectedConfig);
     });
   });

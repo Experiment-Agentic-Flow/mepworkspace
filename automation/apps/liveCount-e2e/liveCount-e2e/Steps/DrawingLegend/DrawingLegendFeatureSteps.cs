@@ -231,8 +231,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
       //adders
       PointCoords[] addersDrawCoords1 = { new(200, 400), new(275, 400) };
       PointCoords[] addersDrawCoords2 = { new(350, 400), new(425, 400) };
-      PointCoords[] addersDrawCoords3 = { new(500, 400), new(575, 400) };
-      _lengthHelper.DrawUnlinkedLengthWithAdders(addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
+      PointCoords[] addersDrawCoords3 = { new(500, 400) };
+      PointCoords[] addersDrawCoords4 = { new(575, 400) };
+      _lengthHelper.DrawUnlinkedLengthWithAdders(addersDrawCoords1, addersDrawCoords2, addersDrawCoords3, addersDrawCoords4);
 
       //add to run
       PointCoords[] xyPointCoordsAddToRun = { new(650, 400) };

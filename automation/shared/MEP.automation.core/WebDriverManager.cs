@@ -4,6 +4,7 @@ using OpenQA.Selenium.Chrome;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using TechTalk.SpecFlow.Infrastructure;
 
 namespace MEP.automation.core
@@ -54,61 +55,114 @@ namespace MEP.automation.core
 
       if (!WebDriversCache.ContainsKey(featureDriverKey))
       {
-        bool cicd;
-        bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
-        ChromeDriver webDriver;
-        // if cicd variable is true set the chrome options for running inside a docker container
-        if (cicd)
+        ChromeDriver webDriver = null;
+        try
         {
-          ChromeOptions options = new ChromeOptions();
+          bool cicd;
+          bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
 
-          options.AddArguments(
-            "--headless=new",
-             "--lang=en-US",// to set the region to US for ci-cd
-            "--no-sandbox",
-            "--whitelisted-ips",
-            "--disable-extensions",
-            "--disable-infobars",
-            "--disable-dev-shm-usage",
-            "--disable-browser-side-navigation",
-            "--disable-gpu",
-            "--disable-setuid-sandbox",
-            "--ignore-certificate-errors",
-            "--remote-debugging-port=9222",
-            "--disable-crash-reporter",
-            "--disable-background-networking",
-            "--disable-software-rasterizer",
-            "--enable-logging",
-            "--v=1",
-            "--log-level=0"
+          // Only log process counts in CI/CD
+          if (cicd)
+          {
+            try
+            {
+              var chromeProcessesBefore = System.Diagnostics.Process.GetProcessesByName("chrome").Length;
+              var chromeDriverProcessesBefore = System.Diagnostics.Process.GetProcessesByName("chromedriver").Length;
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver] Chrome processes before instantiation: {chromeProcessesBefore}");
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver] ChromeDriver processes before instantiation: {chromeDriverProcessesBefore}");
+            }
+            catch (Exception ex)
+            {
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver][Error] Unable to count Chrome/ChromeDriver processes before instantiation: {ex.Message}");
+            }
+          }
+
+          if (cicd)
+          {
+            ChromeOptions options = new ChromeOptions();
+            options.AddArguments(
+                "--headless=new",
+                "--lang=en-US",
+                "--no-sandbox",
+                "--whitelisted-ips",
+                "--disable-extensions",
+                "--disable-infobars",
+                "--disable-dev-shm-usage",
+                "--disable-browser-side-navigation",
+                "--disable-gpu",
+                "--disable-setuid-sandbox",
+                "--ignore-certificate-errors",
+                "--remote-debugging-port=9222",
+                "--disable-crash-reporter",
+                "--disable-background-networking",
+                "--disable-software-rasterizer",
+                "--enable-logging",
+                "--v=3",
+                "--log-level=0"
             );
+            options.BinaryLocation = "/opt/chrome/chrome";
+            string driverPath = "/opt/selenium";
+            string driverExecutableFileName = "chromedriver";
+            ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
-          options.BinaryLocation = "/opt/chrome/chrome";
+            webDriver = new ChromeDriver(service, options);
+          }
+          else
+          {
+            ChromeOptions co = new ChromeOptions();
+            co.AddArguments("--lang=en-US");
+            webDriver = new ChromeDriver(co);
+          }
 
-          string driverPath = "/opt/selenium";
-          string driverExecutableFileName = "chromedriver";
-          ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
+          // Only log process counts in CI/CD
+          if (cicd)
+          {
+            try
+            {
+              var chromeProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chrome").Length;
+              var chromeDriverProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chromedriver").Length;
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver] Chrome processes after instantiation: {chromeProcessesAfter}");
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver] ChromeDriver processes after instantiation: {chromeDriverProcessesAfter}");
+            }
+            catch (Exception ex)
+            {
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver][Error] Unable to count Chrome/ChromeDriver processes after instantiation: {ex.Message}");
+            }
+          }
 
-          webDriver = new ChromeDriver(service, options);
+          chromeDriver = webDriver;
+          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
+
+          // Set a page load timeout to avoid indefinite hangs
+          webDriver.Manage().Timeouts().PageLoad = TimeSpan.FromSeconds(60);
+
+          WebDriversCache.TryAdd(featureDriverKey, webDriver);
+
+          webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
         }
-        else
+        catch (Exception ex)
         {
-          ChromeOptions co = new ChromeOptions();
-
-          co.AddArguments(
-            "--lang=en-US" // to set the region to US region for dev/stg run
-          );
-          webDriver = new ChromeDriver(co);
+          _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Failed to start WebDriver for key '{featureDriverKey}': {ex}");
+          try
+          {
+            webDriver?.Quit();
+            _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Called Quit() for key '{featureDriverKey}' after failure.");
+          }
+          catch (Exception quitEx)
+          {
+            _specFlowOutputHelper?.WriteLine($"[WebDriverManager][Error] Exception during Quit() after failure: {quitEx}");
+          }
+          try
+          {
+            webDriver?.Dispose();
+            _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Called Dispose() for key '{featureDriverKey}' after failure.");
+          }
+          catch (Exception disposeEx)
+          {
+            _specFlowOutputHelper?.WriteLine($"[WebDriverManager][Error] Exception during Dispose() after failure: {disposeEx}");
+          }
+          throw;
         }
-
-        // setting this to a private gloabl variable to be used outside this method to log API calls
-        chromeDriver = webDriver;
-
-        webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
-
-        WebDriversCache.TryAdd(featureDriverKey, webDriver);
-
-        webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
       }
 
       ActiveDriverKey = featureDriverKey;
@@ -143,20 +197,95 @@ namespace MEP.automation.core
 
     public void ReleaseWebDrivers()
     {
-      foreach (var key in WebDriversCache.Keys)
+      // Only log process counts in CI/CD
+      bool cicd;
+      bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
+
+      if (cicd)
       {
-        if (WebDriversCache.Remove(key, out IWebDriver webDriver))
+        try
         {
-          webDriver.Quit();
-          webDriver.Dispose();
+          var chromeProcesses = System.Diagnostics.Process.GetProcessesByName("chrome");
+          var chromeDriverProcesses = System.Diagnostics.Process.GetProcessesByName("chromedriver");
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Chrome processes before cleanup: {chromeProcesses.Length}");
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] ChromeDriver processes before cleanup: {chromeDriverProcesses.Length}");
+        }
+        catch (Exception ex)
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Unable to count Chrome/ChromeDriver processes before cleanup: {ex.Message}");
         }
       }
 
-      foreach (var key in WebDriverLoginStatus.Keys)
+      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Starting cleanup. Drivers in cache: {WebDriversCache.Count}");
+
+      var driverKeys = WebDriversCache.Keys.ToList();
+      foreach (var key in driverKeys)
+      {
+        IWebDriver webDriver = null;
+        try
+        {
+          if (WebDriversCache.Remove(key, out webDriver))
+          {
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Releasing WebDriver for key: '{key}'");
+          }
+          else
+          {
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Warning] WebDriver for key '{key}' was not found in cache during removal.");
+            continue;
+          }
+        }
+        catch (Exception ex)
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during cache removal for key '{key}': {ex.Message}");
+          continue;
+        }
+
+        if (webDriver != null)
+        {
+          try
+          {
+            webDriver.Quit();
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Successfully called Quit() for key: '{key}'");
+          }
+          catch (Exception ex)
+          {
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Quit() for key '{key}': {ex.Message}");
+          }
+          finally
+          {
+            try
+            {
+              webDriver.Dispose();
+              _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Successfully called Dispose() for key: '{key}'");
+            }
+            catch (Exception ex)
+            {
+              _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Dispose() for key '{key}': {ex.Message}");
+            }
+          }
+        }
+      }
+
+      // Log the number of login statuses before cleanup
+      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Cleaning up login status. Entries: {WebDriverLoginStatus.Count}");
+
+      // Snapshot keys for login status as well
+      var loginKeys = WebDriverLoginStatus.Keys.ToList();
+      foreach (var key in loginKeys)
       {
         bool isLoggedIn;
-        WebDriverLoginStatus.Remove(key, out isLoggedIn);
+        if (WebDriverLoginStatus.Remove(key, out isLoggedIn))
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Removed login status for key: '{key}' (wasLoggedIn: {isLoggedIn})");
+        }
+        else
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Warning] Login status for key '{key}' was not found during removal.");
+        }
       }
+
+      // Log the number of drivers after cleanup
+      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Cleanup complete. Drivers in cache: {WebDriversCache.Count}, Login statuses: {WebDriverLoginStatus.Count}");
     }
   }
 }

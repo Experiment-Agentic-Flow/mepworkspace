@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-
-import { DrawingsSelectionGridColumnDefinition } from './drawings-selection-grid-column-definition';
 import { featureScopeName } from '../../../../transloco.scope';
+import { DrawingsSelectionGridColumnDefinition } from './drawings-selection-grid-column-definition';
 
 describe('DrawingsSelectionGridColumnDefinition', () => {
   beforeEach(() => {
@@ -25,7 +25,14 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
     const cases = [
       {
         propertyName: 'name',
-        expected: { dataField: 'name', width: '75%' },
+        expected: {
+          dataField: 'name',
+          width: '75%',
+          customCellTemplate: {
+            templateName: 'drawingFullNameCellTemplate',
+            component: DrawingFullNameCellTemplateComponent,
+          },
+        },
       },
       {
         propertyName: 'isCurrentDrawing',
@@ -45,8 +52,26 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(DrawingsSelectionGridColumnDefinition);
         Object.keys(testData.expected).forEach((key) => {
-          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          if (key === 'customCellTemplate') {
+            expect(definitions[testData.propertyName][key]).toEqual(
+              expect.objectContaining({
+                templateName: testData.expected.customCellTemplate.templateName,
+                component: DrawingFullNameCellTemplateComponent,
+              })
+            );
+          } else {
+            expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          }
         });
+      });
+
+      it('should set customCellTemplate for name column with DrawingFullNameCellTemplateComponent', () => {
+        const definitions = TestBed.inject(DrawingsSelectionGridColumnDefinition);
+        const nameColumn = definitions.name;
+        expect(nameColumn.customCellTemplate).toBeDefined();
+        expect(nameColumn.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
+
+        expect(nameColumn.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
       });
     });
   });

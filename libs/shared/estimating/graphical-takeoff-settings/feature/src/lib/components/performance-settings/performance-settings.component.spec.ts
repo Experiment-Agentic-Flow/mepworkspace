@@ -30,15 +30,15 @@ describe('PerformanceSettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule, ReactiveFormsModule, DxTabPanelModule
+        FormsModule,
+        ReactiveFormsModule,
+        DxTabPanelModule,
       ],
       declarations: [PerformanceSettingsComponent],
-      providers: [
-        { provide: FormBuilder, useFactory: () => formBuilder },
-      ],
+      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }],
     }).compileComponents();
   });
 

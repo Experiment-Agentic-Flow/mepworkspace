@@ -1,3 +1,5 @@
+import { DownloadPath } from './download-file.model';
+
 export interface Product {
   id: number;
   manufacturer: string;
@@ -5,6 +7,7 @@ export interface Product {
   description: string;
   image: string;
   path: string;
+  downloadPath: DownloadPath;
   isFergusonApproved: boolean;
   fileTypes: string[];
 }
@@ -18,6 +21,7 @@ export interface ProductDetails {
   material: string;
   manufacturer: string;
   path: string;
+  downloadPath: DownloadPath;
   productLine: string;
 }
 
@@ -27,5 +31,6 @@ export interface ProductDetailsFile {
   fileName: string;
   image: string;
   fileType: string;
+  applicationVersion: number | null;
   sizeInBytes?: number;
 }

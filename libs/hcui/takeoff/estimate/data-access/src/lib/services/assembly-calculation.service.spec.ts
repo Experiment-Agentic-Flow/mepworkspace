@@ -1,17 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../application-services/state.service';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyCalculationService', () => {
-  let stateService: StateService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [{ provide: StateService, useValue: stateService }],
-    });
-  });
 
   it('should be created', () => {
     const service = TestBed.inject(AssemblyCalculationService);

@@ -432,3 +432,13 @@ export const deleteDrawingOverlayError = createAction(
   '[Drawings] Delete Drawing Overlay Error',
   props<{ error: any }>()
 );
+
+export const scaleChange = createAction(
+  '[Drawings] Scale Change',
+  props<{ newScale: Scale; drawing: Drawing; scaleMultiplier: number }>()
+);
+
+export const scaleChangeFailed = createAction(
+  '[Drawings] Scale Change Failed',
+  props<{ drawingId: any }>()
+);

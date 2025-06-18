@@ -1,4 +1,4 @@
-import { Inject, Injectable, Signal } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -9,21 +9,17 @@ import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { FAVORITE_LISTS_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { Region } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../favorite-lists-flags';
 
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsSearchConfigFactory {
   private translationScope: ProviderScope | undefined;
   private readonly FAVORITES_CATEGORY = 'Estimating:Favorites';
-  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder);
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -42,7 +38,7 @@ export class FavoriteListsSearchConfigFactory {
             listCategories,
             sourceFilters,
             undefined,
-            this.featureUserDefinedOrder() ? 'orderKey' : null
+            'orderKey',
           ),
           providerName,
           providerKey: FAVORITE_LISTS_PROVIDER_KEY,

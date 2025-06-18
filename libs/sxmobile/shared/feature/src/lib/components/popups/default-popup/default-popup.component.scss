@@ -1,0 +1,143 @@
+@import 'trimbleThemes/theme.scss';
+
+$contentPortraitPaddings: 104px;
+$contentLandscapePadding: 64px;
+$contentLandscapeTabletPadding: 72px;
+$contentWithFooterHeight: 144px;
+$contentWithFooterHeightTwoRow: 198px;
+$contentLandscapeWithFooterHeight: 128px;
+$contentLandscapeWithFooterHeightTwoRow: 182px;
+$maxMobileLandscapeHeight: 500px;
+$maxMobileWidthResolution: 767px;
+
+@mixin landscape-padding {
+  @media only screen and (orientation: landscape) {
+    padding: 32px 24px;
+  }
+
+  @media only screen and (orientation: landscape) and (max-height: $maxMobileLandscapeHeight) {
+    padding: 24px 24px 32px;
+  }
+}
+
+@mixin landscape-content-padding {
+  @media only screen and (orientation: landscape) and (max-height: $maxMobileLandscapeHeight) {
+    max-height: calc(100dvh - var(--titleHeight) - $contentLandscapePadding);
+  }
+
+  @media only screen and (orientation: landscape) {
+    max-height: calc(100dvh - var(--titleHeight) - $contentLandscapeTabletPadding);
+  }
+}
+
+@mixin landscape-small {
+  @media only screen and (orientation: landscape),only screen and (max-width: $maxMobileWidthResolution) {
+    @content;
+  }
+}
+
+//it ensures that landscape mode is properly applied on tablet devices during browser testing. We plan to test on an actual device to determine its necessity
+@mixin landscape-tablet {
+  @media (orientation: landscape) and (min-height: $maxMobileWidthResolution) {
+    @content;
+  }
+}
+
+.default-popup-content {
+  padding-right: 8px;
+  max-height: calc(70dvh - var(--titleHeight) - $contentPortraitPaddings);
+  @include landscape-content-padding;
+
+  &.full-screen {
+    max-height: calc(100dvh - var(--titleHeight) - $contentPortraitPaddings);
+    @include landscape-content-padding;
+  }
+
+  &.show-footer {
+    max-height: calc(70dvh - var(--titleHeight) - $contentWithFooterHeight);
+    @media only screen and (orientation: landscape) {
+      max-height: calc(100dvh - var(--titleHeight) - $contentLandscapeWithFooterHeight);
+    }
+  }
+
+  &.extend-footer {
+    @include landscape-small {
+      max-height: calc(70dvh - var(--titleHeight) - $contentWithFooterHeightTwoRow);
+    }
+
+    @media only screen and (orientation: landscape) and (max-height: $maxMobileLandscapeHeight) {
+      max-height: calc(100dvh - var(--titleHeight) - $contentLandscapeWithFooterHeightTwoRow);
+    }
+
+    @media only screen and (orientation: landscape) {
+      max-height: calc(100dvh - var(--titleHeight) - $contentLandscapeWithFooterHeightTwoRow - 8px);
+    }
+  }
+}
+
+.default-popup-footer-container {
+  border-top: 1px solid $col_neutral_gray_1;
+  height: 104px;
+  width: 100%;
+  margin-left: -24px;
+  background: white;
+  position: absolute;
+  bottom: 0;
+
+  &.extend-footer {
+    @include landscape-small {
+      height: 160px;
+    }
+    @include landscape-tablet {
+      height: 104px;
+    }
+  }
+
+  .default-popup-footer {
+    padding: 24px 24px 32px 24px;
+  }
+}
+
+::ng-deep {
+  .default-popup {
+    .dx-overlay-content {
+      padding: 24px 24px 64px;
+      @include landscape-padding;
+    }
+
+    &.no-padding {
+      .dx-overlay-content {
+        padding: 0 !important;
+      }
+
+      .default-popup-content {
+        padding: 0 !important;
+      }
+
+      .dx-popup-content-scrollable {
+        overflow: hidden !important;
+      }
+    }
+
+    &.with-footer {
+      .dx-overlay-content {
+        padding: 24px 24px 104px;
+      }
+
+      .dx-popup-fullscreen .dx-popup-content {
+        @media only screen and (orientation: landscape) {
+          height: auto !important;
+        }
+      }
+    }
+
+    &.extend-footer {
+      .dx-overlay-content {
+        @include landscape-small {
+          padding: 24px 24px 160px;
+          @include landscape-padding;
+        }
+      }
+    }
+  }
+}

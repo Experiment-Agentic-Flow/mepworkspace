@@ -4,5 +4,5 @@ import { Observable } from 'rxjs';
 
 export interface DrawingsRenameReviewGridExtensionMethods extends MEPExtensionMethods {
   checkIfNameIsUnique?: (control: AbstractControl) =>  Observable<ValidationErrors | null>;
-  saveNewDrawingName?: (cell: any, newValue: string) => void;
+  saveNewDrawingNameAndNumber?: (cell: any, newDrawingName: string, newNumberText: string) => void;
 }

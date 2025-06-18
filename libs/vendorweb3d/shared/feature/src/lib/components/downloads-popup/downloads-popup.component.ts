@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -34,6 +34,7 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
   @ViewChild('altchaWidget') altchaWidget: ElementRef;
+  @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -48,7 +49,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   contentType = DownloadsPopupContentType;
   popupConfig = {
     class: 'popup',
-    width: '700px',
+    width: '720px',
     height: '',
     popupPosition: {
       my: 'right top',
@@ -104,11 +105,13 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       ),
       map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
+
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
+    this.subscribeToRoutePopupDoNotShow();
     this.subscribeToDownloading();
     this.subscribeToFittingIssueRequest();
     this.fileDownloadService.openHistoryTab
@@ -188,8 +191,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  initiateFileDownload(fileId: string | undefined = undefined): void {
+   initiateFileDownload(fileId: string | undefined = undefined): void {
     this.selectedFileId = fileId;
+
     if (!this.hideRoutePopup) {
       this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
     } else {
@@ -276,7 +280,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.DownloadPopup,
-            this.altchaWidget
+            this.altchaWidget,
+            this.isBasicTreeStucture
           );
         }
       });
@@ -297,6 +302,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   private subscribeToHideRoutePopup(): void {
     this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
       this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
+  private subscribeToRoutePopupDoNotShow(): void {
+    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
+      this.hideRoutePopup = routePopupDoNotShow;
     });
   }
 
@@ -400,7 +411,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         this.downloading = downloadState.isDownloading;
       });
   }
-  
+
   private subscribeToFittingIssueRequest(): void {
     this.store.select(getIsReportIssueSuccess).subscribe((isSuccess) => {
       if (isSuccess) {
@@ -415,7 +426,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       }
     });
   }
-  
+
   private switchPopups(): void {
     this.popupControlService.switchPopup(false, PopupType.Downloads);
     this.popupControlService.switchPopup(true, PopupType.RequestStatus);

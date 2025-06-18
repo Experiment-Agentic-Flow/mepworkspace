@@ -6,7 +6,6 @@ import {
   MAX_SELECTION_LIMIT,
   MAX_SELECTION_LIMIT_MESSAGE,
   ProductDetailsFile,
-  ProductFileTypeEnum,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -33,6 +32,7 @@ export class DownloadsFilesComponent implements OnChanges {
   @Input() isAltchaStatusVisible: boolean;
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
+  // eslint-disable-next-line max-len
   @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];
@@ -52,10 +52,6 @@ export class DownloadsFilesComponent implements OnChanges {
     arrowPosition: 'top',
   };
 
-  readonly fileTypeIconsMap = {
-    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
-    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
-  };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor(private toastControlService: ToastControlService) {}

@@ -64,6 +64,7 @@
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
+    "termsOfService": "Terms of Service",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel",
     "alertMessage": "The Parent Tab has been closed or refreshed. Please close and reopen from estimate to use drawings again!"
@@ -565,7 +566,7 @@
     "title": "Cost Libraries",
     "addButton": "Add Item",
     "editItemBreadCrumb": "Edit Item",
-    "createItemBreadCrumb": "Create Item",    
+    "createItemBreadCrumb": "Create Item",
     "noMatchesFound": "No Matches Found",
     "noWbsFound": "No more Work Breakdown Structures available",
     "panelTitleWbs": "Work Breakdown Structures",
@@ -709,7 +710,7 @@
     },
     "assembliesContainer": {
       "emptyStateNoRowsTitle": "No Assemblies to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Assembly.",      
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Assembly.",
       "deleteSuccess": "Assembly successfully deleted",
       "duplicateSuccess": "Assembly successfully duplicated",
       "duplicateFailure": "Assembly duplication Failed"
@@ -947,7 +948,7 @@
     "replacePassButton": "Replace",
     "removePassButton": "Remove",
     "replacePassButtonTooltip": "Replace Pass",
-    "removePassButtonTooltip": "Remove Pass",    
+    "removePassButtonTooltip": "Remove Pass",
     "takeoff2DButton": "2D Takeoff",
     "clickToLink": "Click to link",
     "clickToUnlink": "Click to unlink",
@@ -990,7 +991,7 @@
   },
   "filteringPanel": {
     "chipPanelTitle": "Filtering:",
-    "disabledText": "Adding Filters to this View is disabled",    
+    "disabledText": "Adding Filters to this View is disabled",
     "disabledTakeoffViewGuide": "A Takeoff View cannot be filtered.  Select a different View that you can filter.",
     "disabledTotalsPageViewGuide": "A Totals Page View cannot be filtered.  Select a different View that you can filter.",
     "addFilter": "Add Filter",
@@ -1056,8 +1057,8 @@
     "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "assembliesRadioButton": "Assemblies",
     "itemsRadioButton": "Items",
-    "chooseItemToUpdateForAssembly": "Choose Item for Assembly Member",    
-    "chooseItemToAddForAssembly": "Choose Item to add as an Assembly Member",    
+    "chooseItemToUpdateForAssembly": "Choose Item for Assembly Member",
+    "chooseItemToAddForAssembly": "Choose Item to add as an Assembly Member",
     "browseForLabel": "Browse For:",
     "costLibraryLabel": "Cost Library:",
     "searchLabel": "Search:"
@@ -1079,23 +1080,23 @@
     "noItemsMatchSearchGuide": "To find some Items by Code, Description, or Part Number, change your search text and click the Start Search button.",
     "noAssembliesMatchSearch": "No Assemblies match the search text",
     "noAssembliesMatchSearchGuide": "To find some Assemblies by Code, Name, or Part Number, change your search text and click the Start Search button.",
-    "wbsItemHasNoAttachedItems": "No Items have the selected WBS Item attached.",    
-    "wbsItemNoneNoItems": "All Items are attached to some WBS Item in this WBS Hierarchy.",    
+    "wbsItemHasNoAttachedItems": "No Items have the selected WBS Item attached.",
+    "wbsItemNoneNoItems": "All Items are attached to some WBS Item in this WBS Hierarchy.",
     "wbsItemHasNoAttachedItemsGuide": "Navigate through the Work Breakdown Structure to locate the desired Items",
     "wbsItemHasNoAttachedAssemblies": "No Assemblies have the selected WBS Item attached",
-    "wbsItemNoneNoAssemblies": "All Assemblies are attached to some WBS Item in this WBS Hierarchy.",  
+    "wbsItemNoneNoAssemblies": "All Assemblies are attached to some WBS Item in this WBS Hierarchy.",
     "wbsItemHasNoAttachedAssembliesGuide": "Navigate through the Work Breakdown Structure to locate the desired Assemblies",
     "noWbsItemsMatchSearch": "No WBS Items match the search text",
     "noWbsItemsMatchSearchGuide": "To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
     "noWbsItemsAvailable": "No WBS Items",
 
-    "searchResultsLabel": "Search Results",    
+    "searchResultsLabel": "Search Results",
     "itemCountLabel": "Item count: {{count}}",
     "itemCountOfLabel": "Item count: {{count}} of {{ofCount}}",
     "itemCountAllOfLabel": "Item count: All of {{ofCount}}",
     "assemblyCountLabel": "Assembly count: {{count}}",
     "assemblyCountOfLabel": "Assembly count: {{count}} of {{ofCount}}",
-    "assemblyCountAllOfLabel": "Assembly count: All of {{ofCount}}",    
+    "assemblyCountAllOfLabel": "Assembly count: All of {{ofCount}}",
     "browseByWbsLabel": "Browse By WBS:",
     "noneWbsItem": "(None)",
     "noneWbsHierarchy": "(No WBS)"
@@ -1295,7 +1296,7 @@
     "title": "Estimates",
     "createButton": "+ Create Estimate",
     "addEstimate": {
-      "text": "ADD ESTIMATE",
+      "text": "Add Estimate",
       "menuItemCreateNew": "Create New",
       "menuItemImportFrom": "Import from Project"
     },
@@ -1313,7 +1314,7 @@
       "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
-      "projectMovePlaceholder": "Choose the project you wish to move to",
+      "projectMovePlaceholder": "Choose the project you wish to move into",
       "noProjects": "No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "Cancel"
@@ -1344,6 +1345,10 @@
       "projectSizePlaceholder": "Optional",
       "untitled": "Estimate"
     },
+    "cannotMoveEstimate": {
+      "title": "Cannot move this Estimate",
+      "noProjects": "There are no Projects available to move into."
+    },    
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
       "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
@@ -1383,7 +1388,10 @@
       "estimateItemDeletedSuccess": "{{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "{{value}} Item(s) successfully added",
       "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",
-      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"
+      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated",
+      "costLibraryItemsBatchUpdateFirstRequestPartialFailure": "Failed to update {{failedCount}} cost library items out of {{totalCount}}",
+      "costLibraryItemsBatchUpdateSecondRequestFailure": "Failed to completely update {{failedCount}} cost library items out of {{totalCount}}",
+      "costLibraryItemsBatchUpdateCompleteFailure": "Failed to update any cost library items. Error message {{errorMessage}}"
     }
   },
 
@@ -1712,7 +1720,9 @@
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
       "breadcrumbTitle": "Projects",
-      "breadcrumbTableName": "PROJECT INVENTORY",
+      "breadcrumbTableName": "Project Inventory",
+      "loadingProjectName": "Loading Project Name...",
+      "notInvitedToProject": "Not invited to Project",
       "unableToGetProject": "Unable to get project"
     },
     "searchPerson": {
@@ -1876,11 +1886,11 @@
       "find.MatchWholeWord": "Match Whole Word"
     },
 
-   "tooltips": {
+    "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
       "estimate.AddEstimateItems": "Add Items or Assemblies from Cost Library to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
-      },
+    },
 
     "placeholders": {
       "find.FindTextInput": "Find"
@@ -1992,6 +2002,7 @@
   },
 
   "errorMessageForServiceFailures": {
+    "errorFormulaService": "Error when communicating with Formula service",
     "loadingData": "Failed to load data",
     "gettingData": "Error getting data",
     "delete": "Failed to delete",
@@ -2020,6 +2031,7 @@
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",
+    "projects": "Failed to get the list of projects",
     "projectDetatils": "Failed to get the project details"
   },
   "customer": {
@@ -2070,81 +2082,6 @@
       "failureDelete": "Failed to delete from Estimate"
     }
   },
-  "canvas": {
-    "endRun": "End Run",
-    "cancelRun": "Cancel Run",
-    "perimeter": "Perimeter",
-    "area": "Area",
-    "rectangleWorkspaceLabel": "Workspace",
-    "polygonWorkspaceLabel": "Polygon Workspace",
-    "calibratedScaleName": "Calibrated",
-    "stickyNoteText": "Enter your note",
-    "drawingCompare": "Drawing Compare",
-    "renameDrawing": "Rename Drawing",
-    "selection": {
-      "onlyPoints": "Only points can be selected",
-      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
-    },
-    "copy-paste": {
-      "rulesWarningMessages": {
-        "selectMinimumTwoPoints": "You should select minimum 2 points.",
-        "notSelectMultiPagePoints": "You should not include in selection the multi-page run points.",
-        "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
-        "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
-        "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
-      }
-    },
-    "legend": {
-      "show": "Activate Drawing Legend",
-      "hide": "Deactivate Drawing Legend",
-      "header": {
-        "style": "Style",
-        "quantity": "Quantity",
-        "description": "Description",
-        "type": "Type",
-        "estimator": "Estimator"
-      },
-      "itemCount": "Count",
-      "itemLength": "Length"
-    }
-  },
-  "leftNavigation": {
-    "drawings": "Drawings",
-    "takeoff": "Takeoff",
-    "settings": "Settings"
-  },
-  "settingsMenu": {
-    "termsOfService": "Terms of Service",
-    "signOut": "Sign Out",
-    "signOutConfirm": "Are you sure you want to sign out?",
-    "signOutCancel": "Cancel",
-    "manageAccount": "Manage Account",
-    "tooltip": {
-      "mainMenu": "Main menu",
-      "home": "Home",
-      "help": "Help",
-      "profile": "Profile",
-      "mcaaTokenExpired": "MCAA token expired"
-    },
-    "companySettings": "Company Settings"
-  },
-  "sharedAnnotationsDataAccess": {
-    "split": {
-      "success": "Annotation was successfully split",
-      "failure": "Annotation was not successfully split"
-    },
-    "merge": {
-      "success": "Annotations were successfully merged",
-      "failure": "Annotations were not successfully merged"
-    },
-    "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
-    "failedToSaveAnnotations": "Failed to save the annotations",
-    "drawingCompare": {
-      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
-    }
-  },
-  "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
   "labeq": {
     "databases": {
       "title": "Databases",
@@ -2344,17 +2281,12 @@
   },
 
   "httpStatus": {
-    "message": {
-      "errorFormulaService": "Error when communicating with Formula service"
-    },
-    "code": {
-      "400": "Bad Request",
-      "401": "Unauthorized",
-      "403": "Forbidden",
-      "404": "Not Found",
-      "408": "Request Timeout",
-      "500": "Internal Server Error",
-      "503": "Service Unavailable"
-    }
+    "400": "Bad Request",
+    "401": "Unauthorized",
+    "403": "Forbidden",
+    "404": "Not Found",
+    "408": "Request Timeout",
+    "500": "Internal Server Error",
+    "503": "Service Unavailable"
   }
 }

@@ -16,4 +16,5 @@ export const environment: IEnvironment = {
   productId: '2cc96e21-77f5-4667-bd78-8fdfae7497d9',
   redirectUrl: 'http://localhost:4200/login',
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
+  aptrinsicKey: 'AP-OMRLF5PGKHOF-2-3'
 };

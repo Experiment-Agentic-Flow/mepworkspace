@@ -98,12 +98,15 @@ namespace liveCount_e2e.Helper
       if (elevationType == "adders")
       {
         _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "adders");
+        _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
+        _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(elevationValue);
       }
       else
       {
         _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "elevation");
+        SendKeysToVerticalLengthField(elevationValue);
       }
-      SendKeysToVerticalLengthField(elevationValue);
+
     }
 
     public void DrawBasicUnlinkedLength(PointCoords[] DrawCoords)
@@ -127,23 +130,45 @@ namespace liveCount_e2e.Helper
       }
     }
 
-    public void DrawUnlinkedLengthWithAdders(PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, PointCoords[] DrawCoords3)
+    public void DrawUnlinkedLengthWithAdders(PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, PointCoords[] DrawCoords3, PointCoords[] DrawCoords4)
     {
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "adders");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
-      SendKeysToVerticalLengthField("25");
+      ActivateElevationTakeoffModeSetValue("adders", "25");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      ActivateElevationTakeoffModeSetValue("adders", "25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords4);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    public void DrawUnlinkedLengthWithVerticalTakeoff(string elevationType, PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, PointCoords[] DrawCoords3)
+    public void DrawUnlinkedLengthWithElevationChange(string elevationType, PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, PointCoords[] DrawCoords3)
     {
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
       ActivateElevationTakeoffModeSetValue(elevationType, "10");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
       SendKeysToVerticalLengthField("25");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void DrawUnlinkedLengthWithMultipleAdders
+      (
+      PointCoords[] DrawCoords1,
+      PointCoords[] DrawCoords2,
+      PointCoords[] DrawCoords3,
+      PointCoords[] DrawCoords4,
+      PointCoords[] DrawCoords5
+      )
+    {
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
+      ActivateElevationTakeoffModeSetValue("adders", "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);
+      ActivateElevationTakeoffModeSetValue("adders", "10");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords3);
+      ActivateElevationTakeoffModeSetValue("adders", "25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords4);
+      ActivateElevationTakeoffModeSetValue("adders", "25");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords5);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 

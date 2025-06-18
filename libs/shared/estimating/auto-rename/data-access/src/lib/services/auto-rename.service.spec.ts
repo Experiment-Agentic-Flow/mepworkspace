@@ -76,11 +76,13 @@ describe('AutoRenameService', () => {
             id: 'id-1',
             originalDrawingName: 'original-drawing-name-1',
             extractedDrawingName: 'extracted-drawing-name-1',
+            extractedNumberText: '',
           },
           {
             id: 'id-2',
             originalDrawingName: 'original-drawing-name-2',
             extractedDrawingName: 'extracted-drawing-name-2',
+            extractedNumberText: 'sheet-number-2',
           },
         ])
         .subscribe((response) => emits.push(response));
@@ -93,10 +95,12 @@ describe('AutoRenameService', () => {
           {
             id: 'id-1',
             name: 'extracted-drawing-name-1',
+            numberText: '',
           },
           {
             id: 'id-2',
             name: 'extracted-drawing-name-2',
+            numberText: 'sheet-number-2',
           },
         ],
       });

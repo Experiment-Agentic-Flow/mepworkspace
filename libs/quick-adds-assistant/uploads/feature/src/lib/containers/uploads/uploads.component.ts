@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import {
+  getFailedToLoadUploads,
+  getFailedToUploadCSVFile,
   getIsCsvUploaded,
   getIsCsvUploading,
   getLastLoadedAt,
@@ -26,6 +28,7 @@ export class UploadsComponent implements OnInit {
   toastConfig: ToastConfig;
   uploadedFileName: string;
   totalResultCount: number;
+  loading: boolean;
 
   constructor(
     private store: Store,
@@ -34,10 +37,13 @@ export class UploadsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loading = true;
     this.subscribeToLastLoaded();
     this.subscribeToUploadedFileName();
     this.subscribeToCSVUploading();
     this.subscribeToCSVUploaded();
+    this.subscribeToFailedToLoadUploads();
+    this.subscribeToFailedToUploadCSVFile();
   }
 
   private subscribeToLastLoaded(): void {
@@ -57,7 +63,10 @@ export class UploadsComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isCsvUploading) => {
         if (isCsvUploading) {
-          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadedFileName);
+          this.toastConfig = this.toastControlService.getInfoToastConfig(
+            ActionType.Uploading,
+            this.uploadedFileName
+          );
           this.showToastNotification = true;
         }
         this.isCsvUploading = isCsvUploading;
@@ -88,6 +97,34 @@ export class UploadsComponent implements OnInit {
       });
   }
 
+  private subscribeToFailedToLoadUploads(): void {
+    this.store
+      .select(getFailedToLoadUploads)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isFailedToLoadUploads) => {
+        if (isFailedToLoadUploads) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(ActionType.Loading);
+          this.showToastNotification = true;
+          this.loading = false;
+        }
+      });
+  }
+
+  private subscribeToFailedToUploadCSVFile(): void {
+    this.store
+      .select(getFailedToUploadCSVFile)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isFailedToUploadCSVFile) => {
+        if (isFailedToUploadCSVFile) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.UploadingFailed,
+            this.uploadedFileName
+          );
+          this.showToastNotification = true;
+        }
+      });
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
@@ -102,5 +139,6 @@ export class UploadsComponent implements OnInit {
 
   setTotalResultCount(totalResultCount: number): void {
     this.totalResultCount = totalResultCount;
+    this.loading = false;
   }
 }

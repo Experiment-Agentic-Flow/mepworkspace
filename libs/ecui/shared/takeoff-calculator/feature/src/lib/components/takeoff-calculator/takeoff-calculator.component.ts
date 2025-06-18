@@ -3,13 +3,13 @@ import {
   Input,
   Output,
   EventEmitter,
-  ChangeDetectorRef,
   ElementRef,
   ViewChild,
   AfterViewChecked,
   OnDestroy,
   SimpleChanges,
   OnInit,
+  signal,
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
@@ -76,6 +76,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input() canLinkVariables: boolean = false;
   @Input() showAddSubButtons: boolean = true;
   @Input() showPassControls = true;
+
+  @Input() containerHeight = 0;
+  @Input() heightWithoutVariables = 0;
+  @Input() titleHeight = 0;
+
   public showTakeoff2DButton = false;
 
   @Input("isActive") set isActive(newActiveState: boolean) {
@@ -126,6 +131,33 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.setVariablesList(this.takeoffCalculatorState.variablesList);
   }
 
+  get componentHeight() {
+    if (!this.heightWithoutVariables) {
+      return "auto";
+    }
+
+    let height = "800px"; // default height
+
+    if (this.containerHeight) {
+      height = this.containerHeight - this.titleHeight + "px";
+    }
+
+    return height;
+  }
+
+  calcHeightOfVariablesList() {
+    if (!this.heightWithoutVariables) {
+      return "auto";
+    }
+
+    var height = "300px"; // default height
+
+    if (this.containerHeight) {
+      height = Math.max(100, this.containerHeight - this.titleHeight - this.heightWithoutVariables) + "px";
+    }
+
+    return height;
+  }
 
   setVariablesList(variables: Variable[]) {
     this.calculationResultLogic.value = "";
@@ -164,11 +196,18 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   @Input("estimateItem") set set_estimateItem(estimateItem: EstimateItem) {
-    const newItem = (estimateItem == undefined && this.takeoffCalculatorEstimateItem != undefined || estimateItem != undefined && this.takeoffCalculatorEstimateItem == undefined || this.takeoffCalculatorEstimateItem?.id != estimateItem?.id);
+    const newOrChangedItem = (estimateItem == undefined && this.takeoffCalculatorEstimateItem != undefined 
+                     || estimateItem != undefined && this.takeoffCalculatorEstimateItem == undefined 
+                     || this.takeoffCalculatorEstimateItem?.id != estimateItem?.id
+                     || this.takeoffCalculatorEstimateItem?.formulaId != estimateItem?.formulaId
+                     || this.takeoffCalculatorEstimateItem?.formulaName != estimateItem?.formulaName
+                     || this.takeoffCalculatorEstimateItem?.description != estimateItem?.description
+                     || this.takeoffCalculatorEstimateItem?.takeoffUnit != estimateItem?.takeoffUnit);
+                     
     if (this.showInputConsoleMessages)
-      console.log("Recieved item.  New: " + newItem);
+      console.log("Recieved item.  New: " + newOrChangedItem);
 
-    if (newItem) {
+    if (newOrChangedItem) {
       this.formulaSelectLogic.errorCode = "";
       this.useSelectedFormula = false;      
       this.takeoffCalculatorState.clear();
@@ -270,6 +309,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input() isAnEmptyRow = false;
   @Input() enableTakeoff2D: boolean;
   @Input() itemTitleVisible = false;
+
   @Output() addToQuantity = new EventEmitter<TakeoffCalculatorResult>();
   @Output() subtractFromQuantity = new EventEmitter<TakeoffCalculatorResult>();
   @Output() updateQuantity = new EventEmitter<TakeoffCalculatorResult>();
@@ -317,6 +357,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   private translationLanguageChanged: TranslationLanguageChanged;
   private unsubscribe = new Subject<void>();
   private formulaCalculationCompleteSubscription: Subscription;
+  
+  heightOfVariablesList = signal('300px');
 
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
@@ -350,14 +392,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   constructor(
     private translation: TranslocoService,
-    private changeDetectionRef: ChangeDetectorRef,
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService,
     //public takeoffCalculatorService: TakeoffCalculatorService,
     public snackbarService: SnackbarService,
     public stateService: StateService,
-    public readonly unitRepository: UnitRepository,
+    public readonly unitRepository: UnitRepository
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
@@ -406,6 +447,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.languageChanged();
   }
 
+  
   isNearlyEqual(value1: number, value2: number): boolean {
     const value1Trimmed = Number(value1.toFixed(3));
     const value2Trimmed = Number(value2.toFixed(3));
@@ -513,6 +555,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     const propName = "errorMessage";
     if (changes[propName] && changes[propName].currentValue) {
       this.takeoffCalculatorState.setErrorMessage(changes[propName].currentValue);
+    }
+
+    if (changes["containerHeight"]) {
+      this.containerHeight = changes["containerHeight"].currentValue;
+      this.heightOfVariablesList.set(this.calcHeightOfVariablesList());
     }
   }
 
@@ -794,17 +841,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngAfterViewChecked() {
-    this.calculateHeight();
-    this.changeDetectionRef.detectChanges();
     this.focusHelper.setFocus();
-  }
-
-  calculateHeight() {
-    if (this.addSubtract) {
-      this.variableField.nativeElement.style.maxHeight = `calc(100vh - ${
-        this.addSubtract.nativeElement.offsetHeight + 120
-      }px)`;
-    }
   }
 
   onFocusVariable(variable: TakeoffVariable) {
@@ -853,7 +890,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
-      const unitTypeNameOfNumber = this.translation.translate("units.unitType.number");
+      const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+      const unitTypeNameOfNumber = unitNumber.unitTypeDisplayName;
       formula = FormulaTools.createAutoFormula(
         estimateItem.takeoffUnit,
         (code: string) => this.unitByCodeRepository.getByKey(code),
@@ -867,7 +905,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   createAutoFormulaFromFormulaId(formulaId: string): Formula {
     let formula: Formula = undefined;
     let unit = Formula.decomposeAutoFormulaId(formulaId);
-    const unitTypeNameOfNumber = this.translation.translate("units.unitType.number");
+    const unitNumber = this.allUnits.firstOrDefault((unitWithCode) => unitWithCode.code === "");
+    const unitTypeNameOfNumber = unitNumber?.unitTypeDisplayName;
     formula = FormulaTools.createAutoFormula(
       unit,
       (code: string) => this.unitByCodeRepository.getByKey(code),

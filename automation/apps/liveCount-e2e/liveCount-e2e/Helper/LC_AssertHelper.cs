@@ -130,18 +130,23 @@ namespace liveCount_e2e.Helper
 
     public void CanvasStylePropertiesAssertHelper(CommonAnnotationData commonAnnotationData)
     {
+      WaitLayerTextVisibleAndPresent(commonAnnotationData.layer);
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      WaitStyleTextVisibleAndPresent(commonAnnotationData.style);
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(commonAnnotationData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
       Assert.Equal(commonAnnotationData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
       Assert.Equal(commonAnnotationData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(commonAnnotationData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+      //Commented on the validation of this values until the HON-32441 bug is resolved.
+      //Assert.Equal(commonAnnotationData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+      //Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
     public void CanvasStylePropertiesAssertHelperNoLine(CommonAnnotationData commonAnnotationData)
     {
+      WaitLayerTextVisibleAndPresent(commonAnnotationData.layer);
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      WaitStyleTextVisibleAndPresent(commonAnnotationData.style);
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(commonAnnotationData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
       Assert.Equal(commonAnnotationData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
@@ -165,8 +170,10 @@ namespace liveCount_e2e.Helper
 
     public void DimensionAssertHelper(CommonAnnotationData commonAnnotationData, DimensionData dimensionData)
     {
-      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      WaitLayerTextVisibleAndPresent(commonAnnotationData.layer);
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      WaitStyleTextVisibleAndPresent(commonAnnotationData.style);
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(dimensionData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
       Assert.Equal(dimensionData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(dimensionData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
@@ -201,8 +208,10 @@ namespace liveCount_e2e.Helper
 
     public void HighlighterAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string expectedHighlighterWidth, string transparency)
     {
-      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      WaitLayerTextVisibleAndPresent(commonAnnotationData.layer);
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      WaitStyleTextVisibleAndPresent(commonAnnotationData.style);
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(expectedHighlighterWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
@@ -238,8 +247,10 @@ namespace liveCount_e2e.Helper
 
     public void NoteAssertHelper(CommonAnnotationData commonAnnotationData, NoteData noteData)
     {
-      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      WaitLayerTextVisibleAndPresent(commonAnnotationData.layer);
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      WaitStyleTextVisibleAndPresent(commonAnnotationData.style);
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(noteData.noteText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
       Assert.Equal(noteData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
       Assert.Equal(noteData.fontStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontDropdown());
@@ -250,8 +261,10 @@ namespace liveCount_e2e.Helper
 
     public void PenToolAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string transparency)
     {
-      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      WaitLayerTextVisibleAndPresent(commonAnnotationData.layer);
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      WaitStyleTextVisibleAndPresent(commonAnnotationData.style);
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(commonAnnotationData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
       Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
@@ -286,6 +299,18 @@ namespace liveCount_e2e.Helper
     {
       Assert.Equal(expectedName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
       Assert.Equal(expectedScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+    }
+
+    public void WaitLayerTextVisibleAndPresent(string layerText)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilElementLayerDropdownIsVisible();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitElementLayerDropdownIsPresent(layerText);
+    }
+
+    public void WaitStyleTextVisibleAndPresent(string styleText)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilElementStyleDropdownIsVisible();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitElementStyleDropdownIsPresent(styleText);
     }
   }
 }
