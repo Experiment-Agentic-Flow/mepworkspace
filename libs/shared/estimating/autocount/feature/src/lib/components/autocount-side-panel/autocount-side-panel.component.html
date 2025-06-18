@@ -73,7 +73,6 @@
           <mep-autocount-editable-name
             id="searchItemNameContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
             class="nameContainer"
-            [title]="searchResult.name"
             [search]="searchResult"
             [primarySearchId]="searchResult.searchId"
             textStyle="h6text"
@@ -125,7 +124,6 @@
             <mep-autocount-editable-name
               id="subSearchItemNameContainer_{{ subIndex }}"
               class="nameContainer"
-              [title]="subSearchResult.name"
               [search]="subSearchResult"
               [primarySearchId]="searchResult.searchId"
               textStyle="h6text"
