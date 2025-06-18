@@ -181,10 +181,10 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('createEstimateLineItem$', () => {
-    it('should call createEstimateLineItem() method and dispatch createLineItemSuccess() action when service result is valid', () => {
+    it('should dispatch createLineItemSuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = mockLineItem;
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(of(estimateItem));
+      const serviceSpy = jest.spyOn(estimateItemService, 'createComponentLineItem').mockReturnValue(of(estimateItem));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'success');
@@ -200,12 +200,12 @@ describe('EstimateTakeoffEffects', () => {
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', () => {
+    it('should dispatch estimateTakeoffError action when there is an error thrown', () => {
       actions$.next(EstimateTakeoffActions.createLineItem({ item: mockLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 500 };
-      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'createComponentLineItem').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');
@@ -218,12 +218,12 @@ describe('EstimateTakeoffEffects', () => {
       });
     });
 
-    it('should dispatch setLineItemDescriptionAlreadyExists action when there is an error thrown by estimateItemService.createEstimateLineItem()', () => {
+    it('should dispatch setLineItemDescriptionAlreadyExists action when there is an error with status code 409 thrown', () => {
       actions$.next(EstimateTakeoffActions.createLineItem({ item: mockLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 409 };
-      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'createComponentLineItem').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');
@@ -233,24 +233,6 @@ describe('EstimateTakeoffEffects', () => {
       effect.createEstimateLineItem$.subscribe((result) => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
-      });
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem() and is an asssembly', () => {
-      actions$.next(EstimateTakeoffActions.createLineItem({ item: { ...mockLineItem, isAssembly: true } }));
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error', status: 500 };
-      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      effect.createEstimateLineItem$.subscribe((result) => {
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
     });
   });

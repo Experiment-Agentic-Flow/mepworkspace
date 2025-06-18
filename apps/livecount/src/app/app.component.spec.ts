@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -6,6 +7,7 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platfor
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -20,8 +22,8 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../environments/environment';
+import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { AppComponent } from './app.component';
-import { ConnectionInterruptedComponent } from './connection-interrupted/connection-interrupted.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 
@@ -36,6 +38,7 @@ describe('AppComponent', () => {
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let router: Router;
   let applicationSettingsFacade: ApplicationSettingsFacade;
+  let notificationsFacade: NotificationsFacade;
 
   beforeEach(() => {
     applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
@@ -74,6 +77,10 @@ describe('AppComponent', () => {
     });
     spyOnAllFunctions(navigationFacade);
 
+    notificationsFacade = MockService(NotificationsFacade, {
+      disconnected: signal(false),
+    });
+
     router = MockService(Router);
     spyOnAllFunctions(router);
 
@@ -93,16 +100,14 @@ describe('AppComponent', () => {
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicService },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        {
-          provide: LogRocketService,
-          useFactory: () => MockService(LogRocketService),
-        },
+        { provide: LogRocketService, useFactory: () => MockService(LogRocketService) },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: Router, useValue: router },
         { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade },
+        { provide: NotificationsFacade, useValue: notificationsFacade },
         provideMockStore(),
         provideTranslocoLocale(),
       ],
@@ -448,6 +453,20 @@ describe('AppComponent', () => {
       fixture.detectChanges();
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
+    });
+  });
+
+  describe('signalRHubDisconnectedMessage()', () => {
+    it('should return the correct message when disconnected', () => {
+      notificationsFacade.disconnected.set(true);
+      const component = createComponent();
+      expect(component.signalRHubDisconnectedMessage()).toBe('connectionInterrupted.message');
+    });
+
+    it('should return null when not disconnected', () => {
+      notificationsFacade.disconnected.set(false);
+      const component = createComponent();
+      expect(component.signalRHubDisconnectedMessage()).toBe(null);
     });
   });
 });

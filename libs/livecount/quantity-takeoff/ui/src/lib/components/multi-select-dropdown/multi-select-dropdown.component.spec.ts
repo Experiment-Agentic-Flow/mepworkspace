@@ -1,0 +1,178 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MultiSelectDropdownComponent } from './multi-select-dropdown.component';
+import { TranslocoService } from '@ngneat/transloco';
+
+describe('MultiSelectDropdownComponent', () => {
+  let component: MultiSelectDropdownComponent;
+  let fixture: ComponentFixture<MultiSelectDropdownComponent>;
+  let translocoServiceMock: { translate: jest.Mock };
+
+  beforeEach(async () => {
+    translocoServiceMock = { translate: jest.fn() };
+    await TestBed.configureTestingModule({
+      declarations: [MultiSelectDropdownComponent],
+      providers: [
+        { provide: TranslocoService, useValue: translocoServiceMock },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(MultiSelectDropdownComponent);
+    component = fixture.componentInstance;
+    component.dataSource = [
+      { id: '1', name: 'A', selected: true },
+      { id: '2', name: 'B', selected: true },
+    ];
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should toggle dropdownOpen', () => {
+    component.dropdownOpen = false;
+
+    component.toggleDropdown();
+
+    expect(component.dropdownOpen).toBe(true);
+
+    component.toggleDropdown();
+    expect(component.dropdownOpen).toBe(false);
+  });
+
+  it('should close dropdown onToggleDropdown', () => {
+    component.dropdownOpen = true;
+    component.onToggleDropdown();
+    expect(component.dropdownOpen).toBe(false);
+  });
+
+  it('should select all when onSelectAllToggled is called', () => {
+    const event = { target: { checked: true } };
+
+    component.onSelectAllToggled(event);
+
+    expect(component.dataSource.every(f => f.selected)).toBe(true);
+    expect(component.allSelected).toBe(true);
+  });
+
+  it('should deselect all when onSelectAllToggled is called with false', () => {
+    const event = { target: { checked: false } };
+    component.onSelectAllToggled(event);
+    expect(component.dataSource.every(f => !f.selected)).toBe(true);
+    expect(component.allSelected).toBe(false);
+  });
+
+  it('should emit selected fields on onApplyFields', () => {
+    const emitSpy = jest.spyOn(component.modelsSelectionApplied, 'emit');
+    component.dataSource[0].selected = true;
+    component.dataSource[1].selected = false;
+    component.dropdownOpen = true;
+    component.onApplyFields();
+    expect(emitSpy).toHaveBeenCalledWith([
+      component.dataSource[0],
+    ]);
+    expect(component.dropdownOpen).toBe(false);
+  });
+
+  describe('selectedModelsCount', () => {
+    it('should return all if all the models are selected', () => {
+      translocoServiceMock.translate.mockReturnValue('All');
+      component.dataSource.forEach((f) => (f.selected = true));
+      expect(component.selectedModelsCount).toBe('All');
+    });
+
+    it('should return respective count value if not all models are selected', () => {
+      component.dataSource[0].selected = true;
+      component.dataSource[1].selected = false;
+      expect(component.selectedModelsCount).toBe(' 1 '); // Note: spaces are included in the title
+    });
+  });
+
+  describe('onChange', () => {
+    it('should set allSelected to true if all fields are selected after onChange', () => {
+      const event = { target: { checked: true } };
+      component.dataSource[0].selected = true;
+      component.dataSource[1].selected = true;
+      component.onChange(component.dataSource[0] as any, event);
+      expect(component.allSelected).toBe(true);
+    });
+
+    it('should set allSelected to false if not all fields are selected after onChange', () => {
+      const event = { target: { checked: false } };
+      component.dataSource[0].selected = true;
+      component.dataSource[1].selected = true;
+      component.onChange(component.dataSource[0] as any, event);
+      expect(component.allSelected).toBe(false);
+    });
+
+    it('should set selected to true when checkbox is checked', () => {
+      const event = { target: { checked: true } };
+      component.dataSource[0].selected = false;
+      component.onChange(component.dataSource[0] as any, event);
+      expect(component.dataSource[0].selected).toBe(true);
+    });
+
+    it('should set selected to false when checkbox is unchecked', () => {
+      const event = { target: { checked: false } };
+      component.dataSource[0].selected = true;
+      component.onChange(component.dataSource[0] as any, event);
+      expect(component.dataSource[0].selected).toBe(false);
+    });
+  });
+
+  describe('isAnyModelSelected', () => {
+    it('should return true if at least one model is selected', () => {
+      component.dataSource = [
+        { id: '1', name: 'Model 1', selected: false },
+        { id: '2', name: 'Model 2', selected: true },
+      ];
+      expect(component.isAnyModelSelected).toBe(true);
+    });
+
+    it('should return false if no models are selected', () => {
+      component.dataSource = [
+        { id: '1', name: 'Model 1', selected: false },
+        { id: '2', name: 'Model 2', selected: false },
+      ];
+      expect(component.isAnyModelSelected).toBe(false);
+    });
+  });
+
+  it('should restore selected state from previousSelectedStates by id', () => {
+    // Arrange: change selection and set up previousSelectedStates
+    component.dataSource = [
+      { id: 'a', name: 'A', selected: false } as any,
+      { id: 'b', name: 'B', selected: true } as any,
+      { id: 'c', name: 'C', selected: false } as any,
+    ];
+    (component as any).previousSelectedStates = [
+      { id: 'a', selected: true },
+      { id: 'b', selected: false },
+      { id: 'c', selected: true },
+    ];
+
+    component.onCancelSelection();
+
+    // Assert
+    expect(component.dataSource[0].selected).toBe(true);
+    expect(component.dataSource[1].selected).toBe(false);
+    expect(component.dataSource[2].selected).toBe(true);
+  });
+
+  it('should store id and selected in previousSelectedStates when dropdown opens', () => {
+    component.dataSource = [
+      { id: 'a', name: 'A', selected: true } as any,
+      { id: 'b', name: 'B', selected: false } as any,
+      { id: 'c', name: 'C', selected: true } as any,
+    ];
+    component.dropdownOpen = false;
+    (component as any).previousSelectedStates = [];
+
+    component.onToggleDropdown();
+
+    expect((component as any).previousSelectedStates).toEqual([
+      { id: 'a', selected: true },
+      { id: 'b', selected: false },
+      { id: 'c', selected: true },
+    ]);
+  });
+});
