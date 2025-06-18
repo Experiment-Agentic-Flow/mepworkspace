@@ -106,7 +106,7 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
     // do this first
     this.featureFlagsApi.featureFlagData$.pipe(take(1)).subscribe(data => {          
       if (data != undefined) {
-        this.featureLaborRateTablesAndCrews = data.Twine_LaborRate ?? false;
+        this.featureLaborRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
         if ( ! this.featureLaborRateTablesAndCrews)
           this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.laborRatesAndCrews);
         

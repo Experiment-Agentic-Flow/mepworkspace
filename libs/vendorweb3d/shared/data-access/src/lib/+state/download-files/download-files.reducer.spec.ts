@@ -20,6 +20,7 @@ describe('Download Files Reducer', () => {
         downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
         downloadFiles: [],
         downloadCSV: null,
+        routePopupDoNotShow: false,
       },
       action
     );
@@ -307,6 +308,22 @@ describe('Download Files Reducer', () => {
       const result = downloadFilesReducer(downloadFilesInitialState, action);
 
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('Route Popup Do Not Show', () => {
+    it('should update the state with the new routePopupDoNotShow value', () => {
+      const action = DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow: true });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState.routePopupDoNotShow).toEqual(true);
+    });
+
+    it('should handle routePopupDoNotShow being set to its initial value', () => {
+      const action = DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow: false });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState.routePopupDoNotShow).toEqual(false);
     });
   });
 });

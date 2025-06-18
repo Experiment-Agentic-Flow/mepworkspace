@@ -62,7 +62,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
   public isPanelSystem = false;
-  public system: string = '';
   public tooltipItems: TooltipItem[] = [];
   public selectedCategory: string;
   public dockedState = new SysqueElectricalState();
@@ -148,7 +147,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.facade.getConfigurationLocation();
-    this.system = '';
     this.previousSystem = '';
     this.showApplyBtn = false;
     this.isPanelSystem = false;
@@ -220,9 +218,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (e.value) {
       await this.initializeSystem(e.value);
     }
-    this.system = e.value;
+    this.dockedState.selectedSystem = e.value;
     this.showApplyBtn = true;
-    this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
+    this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.dockedState.selectedSystem);
 
     await this.retrieveCategories(e.value as string);
     this.checkIfUnreferencedFamilies();
@@ -238,7 +236,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public async onHangerValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isHangerNeeded = event.detail;
-    await this.facade.updateHangerNeeded(this.system, event.detail as boolean);
+    await this.facade.updateHangerNeeded(this.dockedState.selectedSystem, event.detail as boolean);
     this.dockedState.systemList.forEach((system) => {
       if (system.name === this.dockedState.selectedSystem) {
         system.isHangerEnabled = event.detail;
@@ -251,7 +249,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public updateIsClearance(event: boolean): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isCableTrayClearanceNeeded = event;
-    this.facade.updateClearance(this.system, event);
+    this.facade.updateClearance(this.dockedState.selectedSystem, event);
     this.isClearanceNeed$ = this.facade.selectClearance();
     this.isClearanceNeed$.pipe(takeUntil(this.closed$)).subscribe((data) => {
       this.isClearanceNeed = data.value;
@@ -289,7 +287,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public checkIfUnreferencedFamilies(): void {
-    from(this.facade.checkIfUnreferencedFamilies(this.system))
+    from(this.facade.checkIfUnreferencedFamilies(this.dockedState.selectedSystem))
       .pipe(take(1))
       .subscribe((result) => {
         switch (result) {
@@ -358,12 +356,12 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (this.buttonOkOrYes === GlobalConstants.Yes) {
       this.isLoading = true;
       this.progressBarTitle = GlobalConstants.Downloading;
-      this.progressBarBody = GlobalConstants.UnreferencedFamilies + this.system;
+      this.progressBarBody = GlobalConstants.UnreferencedFamilies + this.dockedState.selectedSystem;
       this.cd.detectChanges();
 
       setTimeout(() => {
         this.facade
-          .downloadUnreferencedFamilies(this.system)
+          .downloadUnreferencedFamilies(this.dockedState.selectedSystem)
           .pipe(takeUntil(this.closed$))
           .subscribe((response) => {
             this.isError = !response;
@@ -835,7 +833,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (system) {
       this.onValueChanged({ value: systemSelected, event: 'System Manager operations' });
     } else {
-      this.system = '';
       this.selectedCategory = '';
       this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
       this.dockedState.selectedSystem = '';
