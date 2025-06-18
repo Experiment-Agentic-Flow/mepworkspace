@@ -140,7 +140,7 @@ export class CostLibraryItemService extends CrudService {
     );
   }
 
-  getAllItems(libraryId: string): Observable<ItemDto[]> {
+  getItemsByLibraryId(libraryId: string): Observable<ItemDto[]> {
   // First, get metadata about total items with a small page size for quick response
   return this.getItemsWithPaging(libraryId, 1, 10).pipe(
     mergeMap((firstPage) => {
@@ -149,7 +149,7 @@ export class CostLibraryItemService extends CrudService {
       }
 
       const totalItems = firstPage.totalItems;
-      const pageSize = 1500;
+      const pageSize = 500;
       const totalPages = Math.ceil(totalItems / pageSize);
       
       // If all items fit in one page, fetch that single page
@@ -160,7 +160,7 @@ export class CostLibraryItemService extends CrudService {
       }
       
       // Create an array of page numbers (starting at 1)
-      const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 2);
+      const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
       
       // Create observables for each page request
       const pageRequestObservables = pageNumbers.map(pageNumber => 

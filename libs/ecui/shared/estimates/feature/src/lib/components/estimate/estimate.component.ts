@@ -1131,13 +1131,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnInit() {
-    console.time("GetAllItems");
-    this.itemService.getAllItems('13bf7348-099c-4879-8ac4-2eb968574902').subscribe((items) =>
-      {
-        console.log("getAllItems", items);
-        console.timeEnd("GetAllItems");
-      });
-
     this.estimateWbsItemsChange = new EstimateWbsItemsChange(this.estimateDataAccess, this.changeHelper);
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {

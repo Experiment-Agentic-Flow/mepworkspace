@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
+  CostLibraryItemService,
   ItemFieldNames,
   CostCenterDto,
   CostLibraryAssemblyService,
@@ -281,6 +282,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     private route: ActivatedRoute,
     private router: Router,
     private costLibraryService: CostLibraryService,
+    private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService,
     private costTypeService: CosttypeService,
     private keyQuantityTypeService: KeyQuantityTypeService,
@@ -373,7 +375,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     //var instance = this;
     forkJoin({
       library: this.costLibraryService.getById<LibraryDataDto>(this.costLibraryId),
-      items: this.costLibraryService.getCostLibraryItems(this.costLibraryId),
+      items: this.costLibraryItemService.getItemsByLibraryId(this.costLibraryId),
       wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
       costTypeDtos: this.costTypeService.getAllCostTypes(),
       keyQuantityTypeDtos: this.keyQuantityTypeService.getAllKeyQuantityTypes(),
@@ -1453,7 +1455,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     }
   }
 
-  assemblyBreadcrumbClicked(eventUnused: string) {
+  assemblyBreadcrumbClicked(event: string) {
     this.addAssembly = false;
     this.assemblyData = undefined;
     this.assemblyNameHasError = false;
