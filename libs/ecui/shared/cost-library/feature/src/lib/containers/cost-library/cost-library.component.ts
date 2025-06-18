@@ -1455,7 +1455,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     }
   }
 
-  assemblyBreadcrumbClicked(event: string) {
+  assemblyBreadcrumbClicked(eventUnused: string) {
     this.addAssembly = false;
     this.assemblyData = undefined;
     this.assemblyNameHasError = false;

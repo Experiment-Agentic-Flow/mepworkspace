@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CrudService, JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { catchError, concatMap, forkJoin, from, map, mergeMap, Observable, of, toArray } from 'rxjs';
+import { catchError, from, map, mergeMap, Observable, of, toArray } from 'rxjs';
 import { Item } from '../models/viewmodel/item';
 import { ItemDto } from '../models/dto/costlibraries/item';
 import { DuplicateImage } from '../models/viewmodel/duplicateImage';
@@ -141,7 +141,7 @@ export class CostLibraryItemService extends CrudService {
   }
 
   getItemsByLibraryId(libraryId: string): Observable<ItemDto[]> {
-  // First, get metadata about total items with a small page size for quick response
+  // Retrive metadata about total items and pages
   return this.getItemsWithPaging(libraryId, 1, 10).pipe(
     mergeMap((firstPage) => {
       if (!firstPage || firstPage.totalItems === 0) {
@@ -186,22 +186,9 @@ export class CostLibraryItemService extends CrudService {
   );
 }
 
-  private getItemsWithPaging(libraryId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ItemDto>> {
+  private getItemsWithPaging(libraryId: string, pageNumber: number = 1, pageSize: number = 25): Observable<PageResponse<ItemDto>> {
     return this.getRequest<PageResponse<ItemDto>>(`${libraryId}/paging?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
-
-  private extractItemsFromPages(pageResponses: PageResponse<ItemDto>[]): ItemDto[] {
-    let itemsList: ItemDto[] = [];
-    pageResponses.forEach((itemsPage: PageResponse<ItemDto>) => {
-      if (itemsPage.items && itemsPage.itemCount > 0) {
-        itemsPage.items.forEach((currentItem: ItemDto) => {
-                itemsList.push(currentItem);
-        })
-      }
-    });
-    return itemsList;
-  }
-
 }
 
 
