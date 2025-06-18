@@ -19,3 +19,8 @@ export const drawingsPageDestroyed = createAction(
   '[Drawings] Drawings Page Destroyed',
   props<{ estimateId: string; }>()
 );
+
+export const scaleChanged = createAction(
+  '[Drawings] Scale Changed',
+  props<{ drawingId: string; scaleMultiplierRatio: number }>()
+);
