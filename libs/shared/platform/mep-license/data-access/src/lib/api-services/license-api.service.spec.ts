@@ -37,5 +37,13 @@ describe('LicenseApiService', () => {
       const service = TestBed.inject(LicenseApiService);
       expect(service.productSku()).toEqual('sku1');
     });
+
+    it('should return null if the license is not available', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(null);
+
+      const service = TestBed.inject(LicenseApiService);
+      expect(service.productSku()).toBeNull();
+    });
   });
 });
