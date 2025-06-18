@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
@@ -24,6 +24,7 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({
@@ -38,6 +39,7 @@ describe('TakeoffReplaceItemComponent', () => {
   let component: TakeoffReplaceItemComponent;
   let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
@@ -95,6 +97,12 @@ describe('TakeoffReplaceItemComponent', () => {
 
     const mepToastServiceStub = MockService(MepToastService);
 
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal('test-user-id');
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -124,6 +132,7 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
         { provide: MepToastService, useFactory: () => mepToastServiceStub },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
+        { provide: AuthenticateApi, useValue: authenticateApi },
       ],
     });
   });
@@ -361,12 +370,16 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(replaceItem.disabled).toEqual(true);
   });
 
-  it('should set addSearchItem.isVisible on false in constructor', () => {
+  it('should set addSearchItem.isVisible on false and set search config in constructor', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component.contentSearchOptions.actions.addSearchItem.isVisible).toEqual(false);
+    expect(component.contentSearchOptions.search.rememberLastUsedProvider).toEqual(true);
+    expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual(
+      'last-used-provider-replace-item-test-user-id'
+    );
   });
 
   it('should not add assemblies in content search options providers', () => {

@@ -4,20 +4,43 @@ import { DeviceComponent } from 'electricaldomain/common/components/device';
 import { UiconfigDirective } from './uiconfig.directive';
 import { UiConfigReaderService } from '../services/uiconfigreader.services';
 import { of } from 'rxjs';
-import { TemplateRef, ViewContainerRef } from '@angular/core';
+import { Component, TemplateRef, ViewContainerRef } from '@angular/core';
+import { supportedClientCfgs } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { ProviderUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { MockBuilder, MockRender, ngMocks } from 'ng-mocks';
+
+export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<ProviderUiConfig>(s => ({
+  client: s,
+  loader: import(`./../../assets/i18n/uiConfig/${s}.json`)
+    .then(x => x.default ? x.default : x)
+    .catch((error) => console.log(`Loading client config for ${s} => Failed. Error:`, error)),
+  alias: "",
+}));
+
+@Component({
+  standalone: true, //Remove after Angular 20 update.
+  selector: 'testcomphide',
+  imports: [UiconfigDirective],
+  template: `<div *uiconfig="value">content</div>`,
+})
+class TestComponentHide {
+  value: string = 'cable.navigation.protection';
+  public constructor() { }
+}
 
 describe('UiconfigDirective', () => {
-  let activatedRoute : ActivatedRoute = {
+  let activatedRoute: ActivatedRoute = {
     snapshot: {
       queryParamMap: {
         has: function (name: string): boolean {
           return true;
         },
         get: function (name: string): string | null {
-          return "";
+          return "nova";
         },
         getAll: function (name: string): string[] {
-          return ["cfg1","cfg2"];
+          return ["nova"];
         },
         keys: []
       },
@@ -66,18 +89,21 @@ describe('UiconfigDirective', () => {
     queryParamMap: of()
   };
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [DeviceComponent,
-        RouterModule.forRoot([]),
-      ],
-      providers: [UiConfigReaderService, 
-        { provide: ActivatedRoute, useValue: activatedRoute, },
-         TemplateRef, ViewContainerRef]
-    }).compileComponents();
-})
-  it('should create an instance', () => {
-    const directive = new UiconfigDirective(TestBed.inject(ActivatedRoute), TestBed.inject(UiConfigReaderService),
-  TestBed.inject(TemplateRef), TestBed.inject(ViewContainerRef), []);
-    expect(directive).toBeTruthy();
+    MockBuilder(UiconfigDirective),
+      await TestBed.configureTestingModule({
+        imports: [DeviceComponent,
+          RouterModule.forRoot([]),
+          TestComponentHide
+        ],
+        providers: [UiConfigReaderService,
+          { provide: ActivatedRoute, useValue: activatedRoute },
+          provideUiConfig(...providerUiConfig)
+        ]
+      }).compileComponents();
+  })
+  it('should hide item', () => {
+    const fixture = MockRender(TestComponentHide);
+    expect(fixture.nativeElement.innerHTML).not.toContain('content');
   });
+  
 });

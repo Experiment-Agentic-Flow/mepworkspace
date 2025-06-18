@@ -1,5 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
@@ -14,18 +15,18 @@ import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/con
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
-import { signal } from '@angular/core';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
   let trimbleLibraryContentProvider: TrimbleLibraryContentProvider;
   let trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider;
   let trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider;
-  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
 
@@ -89,7 +90,7 @@ describe('ContentProviderFactory ', () => {
       trimbleLibraryAssembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
       trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      estimatesFacade.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
       const subject = TestBed.inject(ContentProviderFactory);
       let assembliesProviders;
@@ -103,7 +104,7 @@ describe('ContentProviderFactory ', () => {
   it(`should return single workbench assemblies provider for supported region: TrimbleLibraryWorkbenchAssembliesContentProvider type`, () => {
     trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+    estimatesFacade.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
     const subject = TestBed.inject(ContentProviderFactory);
     let assembliesProviders;
@@ -152,7 +153,7 @@ describe('ContentProviderFactory ', () => {
   describe('libraryTakeoffProviders', () => {
     it('should return TrimbleLibraryContentProvider and Item Library Provider', (done) => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      estimateFacade.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -172,7 +173,7 @@ describe('ContentProviderFactory ', () => {
       itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      estimateFacade.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -188,7 +189,7 @@ describe('ContentProviderFactory ', () => {
   describe('libraryContentProviders$', () => {
     it('should return TrimbleLibraryContentProvider and ItemLibraryProvider', (done) => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      estimateFacade.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
       const subject = TestBed.inject(ContentProviderFactory);
 

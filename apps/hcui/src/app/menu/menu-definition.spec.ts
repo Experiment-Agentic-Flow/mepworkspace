@@ -14,7 +14,7 @@ describe('Service: MenuDefinition', () => {
     });
     TestBed.configureTestingModule({
       providers: [
-        MenuDefinition, 
+        MenuDefinition,
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
@@ -222,6 +222,20 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuContacts');
   });
 
+  it(`should provide the settings menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.settings();
+    expect(data.link).toEqual('/settings');
+    expect(data.icon).toEqual('icon-settings.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuSettings');
+  });
+
   it(`should provide the labour menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -312,7 +326,7 @@ describe('Service: MenuDefinition', () => {
       transloco.translate = <T>() => {
         return <any>'caption';
       };
-  
+
       const definitions = TestBed.inject(MenuDefinition);
       const data = definitions.closeout();
       expect(data.link).toEqual('/estimate-closeout');
@@ -332,7 +346,7 @@ describe('Service: MenuDefinition', () => {
           return signal(true);
         }
       });
-  
+
       const definitions = TestBed.inject(MenuDefinition);
       const data = definitions.closeout();
       expect(data.link).toEqual('/estimate-closeout');

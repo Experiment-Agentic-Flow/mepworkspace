@@ -40,8 +40,8 @@ export class TabsComponent {
             tab.active = false;
             tab.hilite = false;
         });
+        
         tab.active = true;
-        tab.hilite = true;
     }
 
     addTab(tab: TabComponent) {

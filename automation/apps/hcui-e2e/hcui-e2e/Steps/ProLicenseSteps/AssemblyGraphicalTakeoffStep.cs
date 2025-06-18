@@ -53,6 +53,8 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private List<EstimateLineItemData> proLicenseSummaryGridData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseSummaryGridData.json"));
 
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+
     private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
     private string absolute = "Absolute";
     private string assemblyFavoriteListName = "AssemblyFavoriteListName";
@@ -208,7 +210,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private void CreateAssemblyFromCustomLibrary()
     {
       _commonHelper.SelectMenuFromMyContent(assemblyLibrary);
-      _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName);
+      _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName, toastMessageDataList[16]);
       _assemblyLibraryHelper.AddAssembly(0);
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
       _assemblyBuilderPage.ClickDropdownArrow(0);

@@ -3,6 +3,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
+  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
@@ -13,6 +14,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
@@ -20,7 +22,16 @@ import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { EMPTY, Subject, of } from 'rxjs';
-import { catchError, concatMap, map, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import {
+  catchError,
+  concatMap,
+  distinctUntilChanged,
+  map,
+  mergeMap,
+  switchMap,
+  takeUntil,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -34,13 +45,14 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
-    private annotationsService: AnnotationsService,
     private annotationsFacade: AnnotationsFacade,
-    private translocoService: TranslocoService,
-    private stateService: StateService,
-    private stylesFacade: StylesFacade,
+    private annotationsService: AnnotationsService,
     private drawingCompareService: DrawingCompareService,
     private drawingsFacade: DrawingsFacade,
+    private estimatesApi: EstimatesApi,
+    private stateService: StateService,
+    private stylesFacade: StylesFacade,
+    private translocoService: TranslocoService,
     private store: Store<AnnotationsPartialState>,
     private toastService: MepToastService
   ) {}
@@ -646,8 +658,8 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
           mergeMap(() => [
-              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
-              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
           ]),
           catchError((_) => {
             return of(
@@ -738,6 +750,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
   ngrxOnInitEffects() {
     this.updateAnnotationFilterCategories();
+    this.resetBaseFiltersOnEstimateChange();
 
     return AnnotationActions.initAnnotations();
   }
@@ -751,6 +764,12 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       .subscribe((annotationGroups) => {
         this.store.dispatch(AnnotationActions.updateAnnotationFilterCategories(annotationGroups));
       });
+  }
+
+  private resetBaseFiltersOnEstimateChange() {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged()).subscribe(() => {
+      this.store.dispatch(AnnotationActions.updateAnnotationBaseFilters(new AnnotationFilterState()));
+    });
   }
 
   ngOnDestroy(): void {

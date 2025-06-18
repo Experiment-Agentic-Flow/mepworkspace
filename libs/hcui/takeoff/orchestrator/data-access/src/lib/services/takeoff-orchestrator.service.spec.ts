@@ -23,7 +23,7 @@ describe('TakeoffOrchestratorService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should createLineItemsAnotations to save the EstimateLineItem with annotations', () => {
+  it('should createLineItemsAnnotations to save the EstimateLineItem with annotations', () => {
     const lineItems: EstimateLineItem[] = [
       <EstimateLineItem>{
         id: '100',
@@ -53,6 +53,33 @@ describe('TakeoffOrchestratorService', () => {
 
     expect(requestResult.request.body.correlationId).toBeDefined();
     expect(requestResult.request.body.estimateLineItemViews).toEqual(lineItems);
+    expect(requestResult.request.body.annotationDomain).toEqual(annotation);
+  });
+
+  it('should createAssemblyLineItemsAnnotations to save the EstimateLineItem with annotations', () => {
+    const lineItem = {
+      id: '100',
+      estimateId: '1888',
+    } as EstimateLineItem;
+
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+    subject.createAssemblyLineItemAnnotation(lineItem, annotation, 'transactionId').subscribe();
+
+    const requestResult = httpTestingController.expectOne(config + '/assembly-line-item');
+    expect(requestResult.request.method).toEqual('POST');
+
+    expect(requestResult.request.body.correlationId).toBeDefined();
+    expect(requestResult.request.body.assemblyLineItemView).toEqual(lineItem);
     expect(requestResult.request.body.annotationDomain).toEqual(annotation);
   });
 
@@ -250,6 +277,7 @@ describe('TakeoffOrchestratorService', () => {
   describe('updateTakeoffByScaleChange', () => {
     it('should update takeoff when scale is changed', () => {
       const updateByScaleChange = {
+        estimateId: 'estimateId',
         newScale: <Scale>{
           id: 'scaleId',
         },

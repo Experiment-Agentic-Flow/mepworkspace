@@ -45,12 +45,14 @@ describe('CableTemperatureUi', () => {
       available: true,
       notAvailableReason: '',
     },
-    isInGround: false
+    isInGround: false,
+    defaultTemperature: 30
   }
 
   let cableFacade: Partial<CableFacade> = {
     thermalSettings$ : of(thermalSettings),
     fetchedCableThermalSettingsOptions$ : of(opts),
+    fetchedDefaultTemperature$:of(opts.defaultTemperature),
     fetchedCalculatedCa$: of(1.5),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     temperatureWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),

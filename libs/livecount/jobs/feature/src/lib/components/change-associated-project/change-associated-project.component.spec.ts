@@ -105,7 +105,7 @@ describe('ChangeAssociatedProjectComponent', () => {
       component.onCloseCreateProjectModal(event);
 
       expect(component.creatingNewProject).toBeFalse();
-      expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+      expect(estimatesFacade.updateSelectedEstimate).not.toHaveBeenCalled();
       expect(component.onClose).toHaveBeenCalled();
     });
 
@@ -119,7 +119,7 @@ describe('ChangeAssociatedProjectComponent', () => {
       component.onCloseCreateProjectModal(event);
 
       expect(component.creatingNewProject).toBeFalse();
-      expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+      expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
         id: 'selected-estimate-id',
         projectId: 'created-project-id',
       } as Estimate);
@@ -148,7 +148,7 @@ describe('ChangeAssociatedProjectComponent', () => {
 
       component.onSave();
 
-      expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+      expect(estimatesFacade.updateSelectedEstimate).toHaveBeenCalledWith({
         id: 'selected-estimate-id',
         projectId: 'selected-project-id',
       } as Estimate);

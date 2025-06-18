@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { signal, SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -12,7 +12,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
 
@@ -25,7 +25,7 @@ describe('AutocountResultMatchesComponent', () => {
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade, {
-      selectedSearch$: EMPTY,
+      selectedSearch: signal(undefined),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -71,7 +71,7 @@ describe('AutocountResultMatchesComponent', () => {
         matches: new SimpleChange('old value', 'new value', false),
       };
       component.drawingRotation = 180;
-      autocountFacade.selectedSearch$ = of({ url: 'expectedUrl' } as SearchResult);
+      autocountFacade.selectedSearch = signal({ url: 'expectedUrl' } as SearchResult);
       component.matches = [{ imgDataURL: 'img1', height: 1, width: 2, centerX: 3, centerY: 4 }] as MatchExtended[];
       jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['new value']));
 
@@ -94,7 +94,7 @@ describe('AutocountResultMatchesComponent', () => {
         matches: new SimpleChange('old value', 'new value', false),
       };
       component.drawingRotation = 180;
-      autocountFacade.selectedSearch$ = of(undefined);
+      autocountFacade.selectedSearch = signal(undefined);
       component.matches = [{ imgDataURL: 'img1', height: 1, width: 2, centerX: 3, centerY: 4 }] as MatchExtended[];
       jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['new value']));
 

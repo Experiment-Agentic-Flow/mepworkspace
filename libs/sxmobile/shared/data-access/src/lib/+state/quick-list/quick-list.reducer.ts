@@ -155,6 +155,30 @@ export const quickListReducer = createReducer(
     };
   }),
 
+  on(quickListActions.removeQuickListItemComment, (state, { projectId, productItem }) => {
+    const updatedQuickLists = state.quickLists;
+    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
+    const index = existingList.findIndex((item) => item.id === productItem.id);
+
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        comment: ''
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: {
+          ...updatedQuickLists[projectId],
+          items: existingList,
+        },
+      },
+    };
+  }),
+
   on(quickListActions.updateQuickListDate, (state, { projectId, date }) => {
     const updatedQuickLists = state.quickLists || {};
     let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];

@@ -260,6 +260,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedLayer("Default");
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 

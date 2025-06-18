@@ -1,6 +1,6 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Region } from '@hcworkspace/shared/application-settings/model';
-import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum StylesActionTypes {
@@ -81,19 +81,19 @@ export const loadCompanyStylesError = createAction(StylesActionTypes.loadCompany
 
 export const loadJobStyles = createAction(
   StylesActionTypes.loadJobStyles,
-  props<{ jobId: string; industry: DiscriminatorIndustry }>()
+  props<{ jobId: string; industry: Industry }>()
 );
 
 export const loadJobStylesSuccess = createAction(
   StylesActionTypes.loadJobStylesSuccess,
-  props<{ payload: Style[]; jobId: string; industry: DiscriminatorIndustry }>()
+  props<{ payload: Style[]; jobId: string; industry: Industry }>()
 );
 
 export const loadJobStylesError = createAction(StylesActionTypes.loadJobStylesError);
 
 export const copyCompanyStylesToJob = createAction(
   StylesActionTypes.copyCompanyStylesToJob,
-  props<{ jobId: string; industry: IndustryType }>()
+  props<{ jobId: string; industry: Industry }>()
 );
 
 export const copyCompanyStylesToJobSuccess = createAction(

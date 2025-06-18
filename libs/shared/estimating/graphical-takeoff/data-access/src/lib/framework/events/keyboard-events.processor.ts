@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { distinctUntilChanged } from 'rxjs';
@@ -38,6 +38,14 @@ export class KeyboardEventsProcessor {
       .subscribe((isEstimateLinkedToProject) => {
         this.isEstimateLinkedToProject = isEstimateLinkedToProject;
       });
+
+    effect(() => {
+      const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
+      if (!canvasTool) {
+        UncountUtils.toggle = false;
+        DisconnectUtils.toggle = false;
+      }
+    });
   }
 
   onKeyDown(e) {
@@ -63,8 +71,8 @@ export class KeyboardEventsProcessor {
     this.turnOffHotkeys();
 
     PolarUtils.override = false;
-    DisconnectUtils.isDisconnectIsActive = false;
-    UncountUtils.isUncountedIsActive = false;
+    UncountUtils.override = false;
+    DisconnectUtils.override = false;
   }
 
   private turnOffHotkeys() {

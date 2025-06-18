@@ -68,6 +68,12 @@
     "count": "Anzahl",
     "length": "Länge",
     "polygon": "Polygon",
+    "rectangle": "[Rectangle]",
+    "circle": "[Circle]",
+    "note": "[Note]",
+    "arrow": "[Arrow]",
+    "lineHighlighter": "Line Highlighter",
+    "freehandHighlighter": "Freehand Highlighter",
     "search": "Neue automatische Zählsuche",
     "disconnect": "Getrennte Längenmessung",
     "uncount": "Ungezählte Punkte",
@@ -92,7 +98,10 @@
     "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
     "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten",
     "toggleAddersAndElevations": "Addierer oder Höhe umschalten",
-    "renameDrawing": "Aktuelle Zeichnung umbenennen"
+    "renameDrawing": "Aktuelle Zeichnung umbenennen",
+    "rectangularWorkspace": "[Rectangular Workspace]",
+    "polygonWorkspace": "[Polygon Workspace]",
+    "actualSize": "[Actual Size]"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Auswahl-Umriss",
@@ -102,6 +111,10 @@
     "strokeWidthPlaceholderText": "Strichstärke eingeben",
     "strokeWidthRequired": "Strichstärke ist erforderlich",
     "strokeWidthValidation": "Strichstärke muss eine Zahl zwischen 1 und 50 sein"
+  },
+  "keyboardOptions": {
+    "holdKeys": "Hold Keys",
+    "pressKeys": "Press Keys"
   },
   "takeoff": "2D-Mengenermittlung"
 }

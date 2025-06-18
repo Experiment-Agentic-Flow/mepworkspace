@@ -1,0 +1,24 @@
+<div class="default-title" #titleText>
+  <div class="default-title-text" [ngClass]="{'image-center': showTitleImage}">
+    <ng-container *ngIf="title">{{ title }}</ng-container>
+    <ng-container *ngIf="showTitleImage">
+      <mep-skeleton-image-loader width="88px" height="88px" *ngIf="!isProductImageLoaded"></mep-skeleton-image-loader>
+
+      <img [src]="image || '/assets/images/placeholder-image.svg'"
+           alt="Title image"
+           [ngClass]="{ 'hide-product-img': !isProductImageLoaded }"
+           (load)="isProductImageLoaded = true" />
+    </ng-container>
+  </div>
+  <div class="default-title-actions">
+    <div class="default-title-actions-size" [ngClass]="{'hidden': hideResizeIcon}">
+      <ng-container *ngIf="fullScreen; else collapsed">
+        <i class="icon icon-collapse" (click)="expandPopup(false)"></i>
+      </ng-container>
+      <ng-template #collapsed>
+        <i class="icon icon-expand" (click)="expandPopup(true)"></i>
+      </ng-template>
+    </div>
+    <i class="icon icon-close" (click)="closePopup()"></i>
+  </div>
+</div>

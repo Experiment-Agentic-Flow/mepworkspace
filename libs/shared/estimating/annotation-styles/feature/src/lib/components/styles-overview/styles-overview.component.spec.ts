@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LinePatternType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -17,8 +17,9 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 import { StylesOverviewComponent } from './styles-overview.component';
 
 @Component({
-  selector: 'modus-tabs', template: '',
-  standalone: false
+  selector: 'modus-tabs',
+  template: '',
+  standalone: false,
 })
 export class ModusTabsComponentStub {
   @Input() tabs: any[];
@@ -588,7 +589,7 @@ describe('StylesOverviewComponent', () => {
     it('should load job styles for selected estimate if it are not loaded', async () => {
       jest.useFakeTimers();
 
-      const estimate = { id: 'estimateId', industry: DiscriminatorIndustry.Electrical } as Estimate;
+      const estimate = { id: 'estimateId', industry: Industry.Electrical } as Estimate;
 
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimate$ = of(estimate);
@@ -607,7 +608,7 @@ describe('StylesOverviewComponent', () => {
 
     it('should load job styles for selected estimate if loaded styles for different estimate', async () => {
       jest.useFakeTimers();
-      const estimate = { id: 'estimateId', industry: DiscriminatorIndustry.Electrical } as Estimate;
+      const estimate = { id: 'estimateId', industry: Industry.Electrical } as Estimate;
 
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimate$ = of(estimate);
@@ -627,7 +628,7 @@ describe('StylesOverviewComponent', () => {
 
     it('should not load job styles for selected estimate if styles are already loaded', async () => {
       jest.useFakeTimers();
-      const estimate = { id: 'job-id', industry: DiscriminatorIndustry.Electrical } as Estimate;
+      const estimate = { id: 'job-id', industry: Industry.Electrical } as Estimate;
 
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimate$ = of(estimate);

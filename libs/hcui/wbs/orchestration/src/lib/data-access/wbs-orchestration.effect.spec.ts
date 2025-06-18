@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -48,7 +48,7 @@ describe('WbsOrchestration effects', () => {
           color: 'red',
           forestId: 'forestId',
           id: 'id',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: 'UK',
           tier: Tier.Pro,
           treeId: 'treeId',
@@ -72,7 +72,7 @@ describe('WbsOrchestration effects', () => {
         estimateid: estimate.estimateid,
       };
 
-      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate }) });
+      actions$ = hot('a', { a: EstimateActions.loadAndSelectEstimateSuccess({ estimate }) });
 
       const wbsFacade = TestBed.inject(WbsFacade);
       const getRegionalWbsReferenceSpy = jest
@@ -92,7 +92,7 @@ describe('WbsOrchestration effects', () => {
           color: 'red',
           forestId: 'forestId',
           id: 'id',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: 'UK',
           tier: Tier.Pro,
           treeId: 'treeId',
@@ -111,7 +111,7 @@ describe('WbsOrchestration effects', () => {
         estimateid: 'estimateId',
       };
 
-      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate }) });
+      actions$ = hot('a', { a: EstimateActions.loadAndSelectEstimateSuccess({ estimate }) });
 
       const wbsFacade = TestBed.inject(WbsFacade);
       const getRegionalWbsReferenceSpy = jest.spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry');

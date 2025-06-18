@@ -57,6 +57,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
+    private By _byPermanentDeleteButton = By.Id("modalSubmit");
 
     #endregion By Locators
 
@@ -232,6 +233,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
     }
 
+    public void ClickPermanentlyDeleteButton()
+    {
+      ActionsHelper.Click(_byPermanentDeleteButton);
+      WaitHelper.PowerNap("large");
+    }
     #endregion Methods
   }
 }

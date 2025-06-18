@@ -2,20 +2,23 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateEditLayerTemplateComponent } from './create-edit-layer-template.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('CreateEditLayerTemplateComponent', () => {
   let component: CreateEditLayerTemplateComponent;
   let fixture: ComponentFixture<CreateEditLayerTemplateComponent>;
   let layersFacade: LayersFacade;
   let stateService: StateService;
+  let industriesApi: IndustriesApi;
 
   beforeEach(async () => {
     layersFacade = MockService(LayersFacade, {
@@ -28,6 +31,13 @@ describe('CreateEditLayerTemplateComponent', () => {
       jobStyles$: EMPTY,
       companyStyles$: EMPTY,
     });
+
+    industriesApi = {
+      getIndustries: () => [
+        { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
+        { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
+      ],
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -47,6 +57,7 @@ describe('CreateEditLayerTemplateComponent', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: TranslocoService },
         { provide: StateService, useValue: stateService },
+        { provide: IndustriesApi, useValue: industriesApi },
       ],
     }).compileComponents();
   });
@@ -73,10 +84,8 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       expect(component.industriesDataSource.store().key()).toEqual('key');
       expect(industries).toEqual([
-        { key: 'Electrical', value: 'layersFeature.layerTemplates.electrical' },
-        { key: 'Mechanical', value: 'layersFeature.layerTemplates.mechanical' },
-        { key: 'HVAC', value: 'layersFeature.layerTemplates.hvac' },
-        { key: 'ICT', value: 'layersFeature.layerTemplates.ict' },
+        { key: 'Mechanical', value: 'sharedIndustries.industry.mechanical' },
+        { key: 'Electrical', value: 'sharedIndustries.industry.electrical' },
       ]);
     });
 

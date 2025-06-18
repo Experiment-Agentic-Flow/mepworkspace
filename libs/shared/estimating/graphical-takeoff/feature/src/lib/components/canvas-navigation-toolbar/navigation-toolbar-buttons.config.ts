@@ -50,13 +50,13 @@ export class NavigationToolbarButtonsConfig {
     },
     isActive$: toObservable(computed(() => this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select)),
     isDisabled$: this.canvasBackgroundNotReady$,
-    tooltipText$: of(this.translocoService.translate('takeoff.footer.select')),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('select'))),
     icon$: of({ svgSrc: this.assetPath('select.svg') }),
     dataTestId: 'canvasToolSelect',
     dataProductId: 'selectToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.select)),
-      description: this.translocoService.translate('takeoff.footer.select'),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.select.key)),
+      description: this.translocoService.translate(this.translatePath('select')),
     },
   };
 
@@ -66,13 +66,13 @@ export class NavigationToolbarButtonsConfig {
     },
     isActive$: toObservable(computed(() => this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan)),
     isDisabled$: this.canvasBackgroundNotReady$,
-    tooltipText$: of(this.translocoService.translate('takeoff.footer.pan')),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     dataTestId: 'canvasToolPan',
     dataProductId: 'panToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.pan)),
-      description: this.translocoService.translate('takeoff.footer.pan'),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.pan.key)),
+      description: this.translocoService.translate(this.translatePath('pan')),
     },
   };
 
@@ -82,7 +82,7 @@ export class NavigationToolbarButtonsConfig {
     },
     isActive$: of(false),
     isDisabled$: this.canvasBackgroundNotReady$,
-    tooltipText$: of(this.translocoService.translate('takeoff.footer.zoomIn')),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('zoomIn'))),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
     dataTestId: 'canvasToolZoomIn',
     dataProductId: 'zoomInToolbarButton',
@@ -94,7 +94,7 @@ export class NavigationToolbarButtonsConfig {
     },
     isActive$: of(false),
     isDisabled$: this.canvasBackgroundNotReady$,
-    tooltipText$: of(this.translocoService.translate('takeoff.footer.zoomOut')),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     dataTestId: 'canvasToolZoomOut',
     dataProductId: 'zoomOutToolbarButton',
@@ -106,10 +106,14 @@ export class NavigationToolbarButtonsConfig {
     },
     isActive$: of(false),
     isDisabled$: this.canvasBackgroundNotReady$,
-    tooltipText$: of(this.translocoService.translate('takeoff.footer.actualSize')),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('actualSize'))),
     icon$: of({ svgSrc: this.assetPath('actual-size.svg') }),
     dataTestId: 'canvasToolZoomActualSize',
     dataProductId: 'actualSizeToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.actualSize.key)),
+      description: this.translocoService.translate(this.translatePath('actualSize')),
+    },
   };
 
   readonly fitToWindow: ToolbarButtonData = {
@@ -118,13 +122,13 @@ export class NavigationToolbarButtonsConfig {
     },
     isActive$: of(false),
     isDisabled$: this.canvasBackgroundNotReady$,
-    tooltipText$: of(this.translocoService.translate('takeoff.footer.fitToWindow')),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('fitToWindow'))),
     icon$: of({ svgSrc: this.assetPath('fitToWindow.svg') }),
     dataTestId: 'canvasToolFitToWindow',
     dataProductId: 'fitToWindowToolbarButton',
     keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.fitToWindow)),
-      description: this.translocoService.translate('takeoff.footer.fitToWindow'),
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.fitToWindow.key)),
+      description: this.translocoService.translate(this.translatePath('fitToWindow')),
     },
   };
 
@@ -230,5 +234,9 @@ export class NavigationToolbarButtonsConfig {
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;
+  }
+
+  private translatePath(translationName: string) {
+    return `sharedGraphicalTakeoffFeature.takeoff.${translationName}`;
   }
 }

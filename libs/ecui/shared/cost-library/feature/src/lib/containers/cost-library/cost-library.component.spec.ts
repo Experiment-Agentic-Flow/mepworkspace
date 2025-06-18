@@ -20,6 +20,7 @@ import {
   CostCenterService,
   CostLibrariesFacade,
   AssemblyDto,
+  CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
@@ -64,13 +65,13 @@ import {
   ImportOptions,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ElementRef } from '@angular/core';
@@ -78,11 +79,11 @@ import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
-import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
-import { LabEqTradeServiceStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
-import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
+import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";
+import { DatabaseServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { LabEqTradeServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
@@ -215,12 +216,8 @@ describe(CostLibraryComponent.name, () => {
   unit.id = '1';
   unit.name = 'Labor';
   units.push(unit);
-
   beforeEach(async() => {
     const costLibrariesServiceStub = <any>{
-      getCostLibraryItems(id: string) {
-        return of([]);
-      },
       getCostLibraryAssemblies(id: string) {
         return of({});
       },
@@ -244,6 +241,12 @@ describe(CostLibraryComponent.name, () => {
       },
 
       mergeCostLibrary(sourceId: string, destinationId: string) {
+        return of([]);
+      },
+    };
+
+    const costLibraryItemServiceStub = <any>{
+      getItemsByLibraryId(id: string) {
         return of([]);
       },
     };
@@ -364,8 +367,9 @@ describe(CostLibraryComponent.name, () => {
           useValue: {
             wbsURI: 'http://localhost:60888/workbreakdowns',
           },
-        },
+        },        
         { provide: CostLibraryService, useFactory: () => costLibrariesServiceStub },
+        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: CostCenterService, useFactory: () => costCenterServiceStub },
         WbsLoadSaveServiceStub.provide(),
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
@@ -439,10 +443,11 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
 
     libraryDto.items = [];
-    libraryDto.items.push(itemDto);
-
-    const spy = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
+    libraryDto.items.push(itemDto);    const spy = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
       of(libraryDto) as any
+    );
+    const itemsSpy = spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId').and.returnValue(
+      of([]) as any
     );
     const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
       of(systemCostTypes) as any
@@ -454,13 +459,13 @@ describe(CostLibraryComponent.name, () => {
     const spyOnFormulasReset = spyOn(component.formulaRepository, 'reset');
 
     component.ngOnInit();
-
     expect(spyOnUnitsReset).toHaveBeenCalled();
     expect(spyOnFormulasReset).toHaveBeenCalled();
     expect(frSpy).toHaveBeenCalled();
     expect(urSpy).toHaveBeenCalled();
     expect(asmSpy).toHaveBeenCalled();
     expect(ctSvcSpy).toHaveBeenCalled();
+    expect(itemsSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
     expect(component.selectedChipWbsHierarchies).toBeDefined();
     // This will cause: Statements   : Unknown% ( 0/0 )
@@ -495,14 +500,14 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
     // Must have buttons
-    helper.mustHaveIds([
+    expect(helper.mustHaveIds([
       'add-item',
       'import',
       'panelWbsTypes',
-    ]);
+    ])).toEqual([]);
 
     // Can't have cost center panel for library w/o pricing
-    helper.cantHaveIds([ccpId]);
+    expect(helper.cantHaveIds([ccpId])).toEqual([]);
   });
 
   it('should have panel with cost centers', () => {
@@ -513,7 +518,7 @@ describe(CostLibraryComponent.name, () => {
     ccpId = 'panelCostCenters';
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([ccpId, `${ccpId}Error`]);
+    expect(helper.mustHaveIds([ccpId, `${ccpId}Error`])).toEqual([]);
 
     // TODO: FIX! onAddingCostCenter seems to have changed.
     // component.onAddingCostCenter();
@@ -1424,7 +1429,7 @@ describe(CostLibraryComponent.name, () => {
   it('should onItemExpandCollapseChanged', () => {
     let ex = new Expanded();
     component.expandedRow  = undefined;
-    component.onItemExpandCollapseChanged(ex);
+    component.onItemClicked(ex);
     expect(component.expandedRow).toBe(ex);
   });
 

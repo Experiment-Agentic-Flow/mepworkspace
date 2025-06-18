@@ -34,7 +34,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Observable, of, throwError } from 'rxjs';
 import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem as WbsItemEst } from '@hcworkspace/ecui/shared/estimates/feature';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, RepositoryByKey, TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';

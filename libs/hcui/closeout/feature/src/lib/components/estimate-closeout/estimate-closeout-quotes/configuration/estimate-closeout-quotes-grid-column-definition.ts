@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -13,7 +13,13 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.description'),
     allowSorting: false,    
     allowFiltering: false,
+    allowEditing: true,
     width: '30%',
+    validationRules: [
+      createRequiredRule({
+        message: this.translocoService.translate(`closeoutFeature.quotesGrid.validation.descriptionRequired`),
+      }),
+    ],
   });
 
   supplier = createColumnOptions({
@@ -22,6 +28,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     allowSorting: false,
     allowFiltering: false,
     width: '15%',
+    cssClass: 'read-only-cell',
   });
 
   cost = createColumnOptions({    
@@ -30,6 +37,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
+    cssClass: 'read-only-cell',
   });
 
 
@@ -38,6 +46,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.costAdjPercent'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
+    cssClass: 'read-only-cell',
   });
 
   costAdjAmount = createColumnOptions({
@@ -46,6 +55,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
+    cssClass: 'read-only-cell',
   });
 
   netCost = createColumnOptions({
@@ -54,27 +64,55 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
+    cssClass: 'read-only-cell',
   });
 
   tax = createColumnOptions({
     dataField: 'tax',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.tax'),
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false,  
+    allowSorting: false,
+    allowEditing: true,
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(
+          'closeoutFeature.quotesGrid.validation.taxInvalid'
+        ),
+      }),
+    ],
   });
 
   overhead = createColumnOptions({
     dataField: 'overhead',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.overhead'),
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false,  
+    allowSorting: false,
+    allowEditing: true, 
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(
+          'closeoutFeature.quotesGrid.validation.overheadInvalid'
+        ),
+      }),
+    ],
   });
 
   markup = createColumnOptions({
     dataField: 'markup',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.markup'),
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false,    
+    allowSorting: false,
+    allowEditing: true,   
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(
+          'closeoutFeature.quotesGrid.validation.markupInvalid'
+        ),
+      }),
+    ], 
   });
 
 
@@ -85,6 +123,7 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false, 
+    cssClass: 'read-only-cell',
   });
 
   

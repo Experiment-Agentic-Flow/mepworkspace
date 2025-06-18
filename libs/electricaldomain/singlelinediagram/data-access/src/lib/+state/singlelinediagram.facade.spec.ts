@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import * as SinglelinediagramActions from './singlelinediagram.actions';
 import { SinglelinediagramEffects } from './singlelinediagram.effects';
@@ -53,16 +53,16 @@ describe('SinglelinediagramFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allSinglelinediagram$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allSinglelinediagram$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
 
       facade.init();
 
-      list = await readFirst(facade.allSinglelinediagram$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allSinglelinediagram$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(true);
@@ -72,8 +72,8 @@ describe('SinglelinediagramFacade', () => {
      * Use `loadSinglelinediagramSuccess` to manually update list
      */
     it('allSinglelinediagram$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allSinglelinediagram$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allSinglelinediagram$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
@@ -84,8 +84,8 @@ describe('SinglelinediagramFacade', () => {
         })
       );
 
-      list = await readFirst(facade.allSinglelinediagram$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allSinglelinediagram$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);

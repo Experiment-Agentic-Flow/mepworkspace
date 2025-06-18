@@ -2,12 +2,22 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffSearchComponent } from './takeoff-search.component';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { signal } from '@angular/core';
 
 describe('TakeoffSearchComponent', () => {
+  let authenticateApi: AuthenticateApi;
+
   beforeEach(async () => {
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal('test-user-id');
+      }
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -19,6 +29,9 @@ describe('TakeoffSearchComponent', () => {
         }),
       ],
       declarations: [TakeoffSearchComponent, MockComponent(ContentSearchComponent)],
+      providers: [
+        { provide: AuthenticateApi, useValue: authenticateApi },
+      ],
     }).compileComponents();
   });
 
@@ -26,6 +39,18 @@ describe('TakeoffSearchComponent', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  it('should set search options', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    component.providerConfigs = [{ providerKey: 'provider1' }] as any[];
+    component.providerIdentifier = 'provider1';
+    fixture.detectChanges();
+
+    expect(component.contentSearchOptions.providers[0].providerKey).toEqual('provider1');
+    expect(component.contentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
+    expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-takeoff-provider1-test-user-id');
   });
 
   describe('Search configuration', () => {

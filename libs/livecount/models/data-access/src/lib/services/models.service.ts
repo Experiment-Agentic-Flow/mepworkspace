@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { AddModelDetails, AdditionalPsets, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
@@ -30,8 +30,8 @@ export class ModelsService {
     );
   }
 
-  addModelAndTakeoffItems(model3D: AddModelDetails): Observable<boolean> {
-    return this.httpClient.post<boolean>(
+  addModel(model3D: AddModelDetails): Observable<Model3D> {
+    return this.httpClient.post<Model3D>(
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
       this.add3DModelTakeoffItemsInput(model3D)
     );
@@ -70,13 +70,11 @@ export class ModelsService {
       modelVersionId: model3D.versionId,
       estimateId: model3D.estimateId,
       name: model3D.name,
-      groupProperties: model3D.groupProperties,
+      groupProperties: model3D.groupingDefinition,
       itemTypes: model3D.itemTypes,
       modelProperties: model3D.modelProperties,
-      quantityMappings: model3D.quantityMappings,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
-      isMetricJob: model3D.isMetricJob,
     };
     return model3DInput;
   }

@@ -11,6 +11,7 @@ import { CableService } from '../services/cable.services';
 import { CableFacade } from './cable.facade';
 import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CiCalculationRequest, CsCalculationRequest } from './cable.models';
 import { convertRegulationToRegAuth } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 
 @Injectable()
 export class CableEffects {
@@ -18,6 +19,7 @@ export class CableEffects {
   private cableService$ = inject(CableService);
   private cableFacade$ = inject(CableFacade);
   private webViewService = inject(WebViewService);
+  private aptrinsicService = inject(AptrinsicService);
 
 getCableOptions$ = createEffect(() =>
 this.actions$.pipe(
@@ -63,7 +65,10 @@ this.actions$.pipe(
     action => {
       return this.cableService$.applyCableChanges(action.projectId, action.cableId, action.cable).pipe(
         map(
-          (response: ApplyResponse) => CableActions.applyCableChangesSuccess({applyResponse: response})
+          (response: ApplyResponse) => {
+            this.aptrinsicService.aptrinsicTrack("ED_Cable_Changes_Applied", { "Activity": "Cable", "Level": "Item", "Id": action.cableId } );
+            return CableActions.applyCableChangesSuccess({applyResponse: response});
+          }  
         ),
         catchError((error) => {
           console.log(error);

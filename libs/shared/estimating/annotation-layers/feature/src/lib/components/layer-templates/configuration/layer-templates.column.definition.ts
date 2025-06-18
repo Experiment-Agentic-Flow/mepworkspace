@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -28,6 +29,13 @@ export class LayerTemplatesGridColumnDefinition {
       allowSearch: true,
       width: '200px',
       caption: this.translocoService.translate('layersFeature.layerTemplates.industry'),
+      calculateCellValue: (rowData) =>
+        rowData.industries
+          ?.map(
+            (industryKey) =>
+              this.industriesApi.getIndustries().find((industry) => industry.type === industryKey)?.name || industryKey
+          )
+          .join(', '),
     });
   }
 
@@ -43,7 +51,10 @@ export class LayerTemplatesGridColumnDefinition {
     });
   }
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private industriesApi: IndustriesApi
+  ) {}
 
   private sortingMethod(value1, value2) {
     if (!value1 && value2) return -1;

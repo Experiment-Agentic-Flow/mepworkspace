@@ -28,7 +28,7 @@ import {
   TabsComponent,
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { RowHelperColors, UtilsCommonModule, TrackableChangeUpdate, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
@@ -381,64 +381,47 @@ describe(ItemRowContainerComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should have right background colors', () => {
-    expect(comp.bgColor).toBe(RowHelperColors.default);
-
-    comp.item.code = 'ABC';
-    expect(comp.bgColor).toBe(RowHelperColors.default);
-
-    comp.onMouseEnter();
-    expect(comp.bgColor).toBe(RowHelperColors.hover);
-
-    expect(comp.itemRow.isNewRow).toBeFalsy();
-    comp.expanded = new Expanded();
-    comp.expanded.itemRow = undefined;
-    comp.onExpandCollapseClick();
-    expect(comp.bgColor).toBe(RowHelperColors.default);
-  });
-
   it('onExpandCollapseClick coverage', () => {
     expect(comp.itemRow.isNewRow).toBeFalsy();
 
     const oldCode = comp.item.code;
     // else path
     comp.item.code = undefined;
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
 
     comp.itemRow.errorIds = ['1'];
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
 
     // Reset
     comp.item.code = oldCode;
     comp.itemRow.errorIds.clear();
 
     // Expand
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeDefined();
-    expect(comp.bgColor).toBe(RowHelperColors.default);
 
     // Collapse
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeNull();
 
     document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
     comp.file = new File(new Array('hi'), 'NewFile.doc');
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeDefined();
 
     comp.tabsComp = new TabsComponent();
     let tab = new TabComponent(new TabsComponent);
     comp.tabsComp.tabs = [tab, new TabComponent(new TabsComponent)];
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeNull();
 
     comp.file = undefined;
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeDefined();
 
     comp.tabsComp.tabs[0].active = true;
     comp.tabsComp.tabs = [tab, new TabComponent(new TabsComponent)];
-    comp.onExpandCollapseClick();
+    comp.onEditingDone();
     expect(comp.expanded.itemRow).toBeNull();
   });
 
@@ -624,14 +607,6 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.expanded.itemRow).toBe(null);
   });
 
-  it('should change focus', () => {
-    comp.focusChanged(comp.itemRow, true);
-
-    comp.focusChanged(comp.itemRow, false);
-
-    // TODO: Expectation
-  });
-
   it('should on change cost item field', () => {
     const cost = new CostItem();
     cost.rate = 100;
@@ -675,23 +650,6 @@ describe(ItemRowContainerComponent.name, () => {
     comp.itemFieldChanged(fieldItem);
     expect(comp.fieldChanged.emit).toHaveBeenCalled();
 
-  });
-
-  it('should expand on mouse enter', () => {
-    comp.expanded.itemRow = comp.itemRow;
-    comp.onMouseEnter();
-
-    expect(comp.expanded.itemRow).toBe(comp.itemRow);
-  });
-
-  it('should expand on mouse leave', () => {
-    comp.onMouseLeave();
-    expect(comp.expanded.itemRow).not.toBe(comp.itemRow);
-
-    // Else part
-    comp.expanded.itemRow = comp.itemRow;
-    comp.onMouseLeave();
-    expect(comp.expanded.itemRow).toBe(comp.itemRow);
   });
 
   it('should focus or focus out item row ', () => {
@@ -1007,11 +965,11 @@ describe(ItemRowContainerComponent.name, () => {
 
   it('load Image', () => {
     comp.imageTabClick = undefined;
-    comp.loadImage();
+    comp.imageTabSelected();
 
     comp.imageTabClick = new EventEmitter();
     spyOn(comp.imageTabClick, 'emit');
-    comp.loadImage();
+    comp.imageTabSelected();
 
     expect(comp.imageTabClick.emit).toHaveBeenCalled();
   });

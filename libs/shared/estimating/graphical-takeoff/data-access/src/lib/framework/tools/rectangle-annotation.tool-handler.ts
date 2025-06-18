@@ -20,11 +20,9 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class RectangleAnnotationToolHandler extends CanvasToolHandler {
-  private mouseState: 'up' | 'down';
   private rectangle: FabricRectangleAnnotation;
   private mouseStartCoord: { x: number; y: number };
   private checkedDetailScale = false;
-  private runStarted = false;
 
   constructor(
     private calculate: Calculate,
@@ -41,9 +39,7 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
   }
 
   onMouseDown(event): void {
-    if (!this.runStarted) {
-      this.mouseState = 'down';
-
+    if (!this.rectangle) {
       this.options.groupId = ObjectUtils.generateGuid();
 
       this.mouseStartCoord = this.canvas.getPointer(event.e);
@@ -68,15 +64,11 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
         this.options.workspaceId = detailScale.workspaceId;
         this.checkedDetailScale = true;
       }
-
-      this.runStarted = true;
     }
   }
 
   onMouseUp(): void {
-    if (this.runStarted) {
-      this.mouseState = 'up';
-
+    if (this.rectangle) {
       if (!this.rectangle.isValidSize()) {
         this.canvas.remove(this.rectangle);
         this.canvas.requestRenderAll();
@@ -93,7 +85,7 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
   }
 
   onMouseMove(event): void {
-    if (this.mouseState === 'down') {
+    if (this.rectangle) {
       const coords = this.canvas.getPointer(event.e);
 
       let width = coords.x - this.mouseStartCoord.x;
@@ -126,20 +118,21 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
       groupId: this.options.groupId,
     };
 
+    this.rectangle?.canvas?.remove(this.rectangle);
     this.resetToolState();
+    this.canvas.requestRenderAll();
 
     return data;
   }
 
   private resetRun() {
-    this.canvas.remove(ActiveCanvas.rectangleAreaText);
-    this.canvas.remove(ActiveCanvas.rectangleLengthText);
+    ActiveCanvas.rectangleAreaText.canvas?.remove(ActiveCanvas.rectangleAreaText);
+    ActiveCanvas.rectangleLengthText.canvas?.remove(ActiveCanvas.rectangleLengthText);
 
     this.rectangle = null;
     this.options.detailScaleMultiplier = 0;
     this.options.workspaceId = '';
     this.checkedDetailScale = false;
-    this.runStarted = false;
   }
 
   protected resetToolState(): void {
