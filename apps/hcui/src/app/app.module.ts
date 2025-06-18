@@ -351,14 +351,9 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       const licenseApi = inject(LicenseApi);
 
       const disableAiFeatures = computed(() =>
-        [
-          'SUB-ACEEST-D',
-          'SUB-TC1ACEEST-D',
-          'SUB-ACEEST-MIG-D',
-          'SUB-ACEST-EDU',
-          'BN-TRM-TC1EST-ACE',
-          'SUB-EST-ALL-D-NFR',
-        ].includes(licenseApi.productSku())
+        ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
+          licenseApi.productSku()
+        )
       );
 
       return {
