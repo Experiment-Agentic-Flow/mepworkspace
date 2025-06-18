@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, last, of } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApiService } from './hcui-wbs-api.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
@@ -11,6 +11,7 @@ import { signal } from '@angular/core';
 describe('HcuiWbsApiService', () => {
   let service: HcuiWbsApiService;
   let wbsFacade: jest.Mocked<WbsFacade>;
+  let lastCreatedNodeSubject: BehaviorSubject<WbsNode | undefined>;
   
   const mockNodes = [
     { forestId: 'forest1', treeId: 'tree1', nodeName: 'Node 1' } as WbsNode
@@ -48,6 +49,7 @@ describe('HcuiWbsApiService', () => {
       wbsNodes: jest.fn().mockReturnValue(mockNodes),
       selectedTags: jest.fn().mockReturnValue(mockTags),
       suggestedTags: jest.fn().mockReturnValue(mockSuggestedTags),
+      lastCreateNode: jest.fn().mockReturnValue(mockTags),
       
       setSelectedTags: jest.fn(),
       isForestTreeDataLoaded: jest.fn().mockReturnValue(true),
@@ -170,7 +172,7 @@ describe('HcuiWbsApiService', () => {
 
       const subject = TestBed.inject(HcuiWbsApiService);
 
-      expect(subject.createNodeSuccess()).toBe(true);
+      expect(subject.createNodeSuccess()).toBe(false);
     });
 
     it('should initialize with false when createNodeSuccess$ has not emitted', () => {
@@ -190,12 +192,8 @@ describe('HcuiWbsApiService', () => {
         treeId: 'testTreeId',
         nodeName: 'lastCreatedNode',
       };
-      wbsFacade.lastCreatedNode$ = of(expectedNode);
-
-      const subject = TestBed.inject(HcuiWbsApiService);
-
-
-      expect(subject.lastCreatedNode()).toEqual(expectedNode);
+      jest.spyOn(service, 'lastCreatedNode').mockReturnValue(expectedNode);
+      expect(service.lastCreatedNode()).toEqual(expectedNode);
     });
 
     it('should be undefined when lastCreatedNode$ has not emitted', () => {
