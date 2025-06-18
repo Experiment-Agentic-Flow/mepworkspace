@@ -1059,18 +1059,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
 
     return psetDefinitionsForModel.pSetDefinitions.map((definition) =>
-      this.createPropertyInfoFromDefinition(definition, model.name)
+      this.createPropertyInfoFromDefinition(definition, model)
     );
   }
 
-  createPropertyInfoFromDefinition(definition: PsetDefinition, modelName?: string): PropertyInfo {
+  createPropertyInfoFromDefinition(definition: PsetDefinition, model?: Model3D): PropertyInfo {
     const id = `${definition.propertyName},${definition.pSetName}`;
     return {
       id: id,
       name: definition.propertyName,
       setName: definition.pSetName,
       type: definition.propertyType,
-      modelName: modelName ?? undefined,
+      modelName: model?.name ?? undefined,
+      modelId: model?.id ?? undefined,
     };
   }
 

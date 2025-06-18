@@ -311,6 +311,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'Dimensions',
               type: 'number',
               modelName: 'Model 1',
+              modelId: 'model1',
             },
             {
               id: 'Material,Properties',
@@ -318,6 +319,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'Properties',
               type: 'string',
               modelName: 'Model 2',
+              modelId: 'model2',
             },
             {
               id: 'Length,Dimensions',
@@ -325,6 +327,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'Dimensions',
               type: 'number',
               modelName: 'Model 3',
+              modelId: 'model3',
             },
           ];
           const modelsSubject = new Subject<any>();
@@ -369,6 +372,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcRectangleProfile',
               type: 5,
               modelName: 'Model 1',
+              modelId: 'model1'
             },
             {
               id: 'XDim,IfcRectangleProfile',
@@ -376,6 +380,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcRectangleProfile',
               type: 0,
               modelName: 'Model 1',
+              modelId: 'model1'
             },
           ];
           const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, {
@@ -432,6 +437,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ]);
         });
@@ -463,6 +469,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ]);
         });
@@ -496,6 +503,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
             {
               id: 'Width,IfcDimensions',
@@ -503,6 +511,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcDimensions',
               type: PropertyType.IntValue,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ]);
         });
@@ -535,6 +544,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcRectangleProfile',
               type: 5,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
             {
               id: 'XDim,IfcRectangleProfile',
@@ -542,6 +552,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcRectangleProfile',
               type: 0,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ];
           const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
