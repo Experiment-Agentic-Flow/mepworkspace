@@ -21,6 +21,9 @@ import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state
 import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-orchestration/split-window-audit-trail.orchestrator.effects';
 import { SplitWindowDrawingDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-delete.orchestrator.effects';
 import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-update-by-scale-change.orchestrator.effects';
+import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
+import { SplitWindowDrawingApiService } from './api-services/split-window-drawing-api.services';
+import { SplitWindowDrawingCommandsEffects } from './+state/consumers/consume-split-window-drawing-commands.effects';
 @NgModule({
   imports: [
     CommonModule,
@@ -39,7 +42,8 @@ import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './+sta
       SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
       SplitWindowAuditTrailOrchestratorEffects,
       SplitWindowDrawingDeleteOrchestratorEffects,
-      SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects
+      SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects,
+      SplitWindowDrawingCommandsEffects
     ]),
   ],
   providers: [
@@ -47,7 +51,8 @@ import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './+sta
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    },
+    },    
+    { provide: SplitWindowDrawingApi, useExisting: SplitWindowDrawingApiService },
   ],
 })
 export class HcuiTakeoffSplitWindowDataAccessModule {}

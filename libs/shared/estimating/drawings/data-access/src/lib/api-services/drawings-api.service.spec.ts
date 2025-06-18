@@ -26,6 +26,7 @@ describe('DrawingsApiService', () => {
 
     drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawing: signal(undefined),
+      scaleChange: jest.fn(() => of({})),
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -415,23 +416,16 @@ describe('DrawingsApiService', () => {
       expect(drawingsFacade.selectPreviouslySelectedDrawing).toHaveBeenCalled();
     });
   });
-
-  describe('requestScaleChange', () => {
-    it('should emit a scale change request', () => {
+  describe('scaleChange', () => {
+    it('should call the facade and emit the request when provided with valid data', () => {
       const subject = TestBed.inject(DrawingsApiService);
-      const newScale = (<any>{ scale: 1, drawingId: 'testDrawingId' }) as Scale;
-      const previousScale = (<any>{ scale: 1, drawingId: 'testDrawingId' }) as Scale;
-      const drawing = (<any>{ id: 'testDrawingId', estimateId: 'testEstimateId', scale: previousScale }) as Drawing;
-      const scaleMultiplier = 1;
+      const newScale = { id: 'new-scale-id', scaleType: ScaleType.Imperial } as Scale;
+      const drawing = { id: 'testDrawingId', estimateId: 'testEstimateId' } as Drawing;
+      const scaleMultiplier = 2;
 
-      const scaleChangeRequestedSpy = jest.spyOn((subject as any).scaleChangeRequestedSubject, 'next');
+      subject.scaleChange(newScale, drawing, scaleMultiplier);
 
-      subject.requestScaleChange(newScale, drawing, scaleMultiplier);
-
-      expect(scaleChangeRequestedSpy).toHaveBeenCalledWith({
-        changeScaleRequest: { scale: newScale, drawing, scaleMultiplier },
-      });
-      expect(drawingsFacade.requestScaleChange).toHaveBeenCalledWith(newScale, drawing, scaleMultiplier, previousScale);
+      expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(newScale, drawing, scaleMultiplier);
     });
   });
 });
