@@ -56,9 +56,7 @@ describe('AssembliesOrchestratorEffects', () => {
       selectedAssembly$: EMPTY,
       trackingAssemblyItems$: EMPTY,
       assemblyItems$: EMPTY,
-      updatedAssemblyName$: EMPTY,
-      updatedAssemblyCategory$: EMPTY,
-      updatedAssemblyType$: EMPTY,
+      assemblyOrchestrationRequest$: EMPTY,
     });
 
     toastService = MockService(MepToastService);
@@ -107,9 +105,7 @@ describe('AssembliesOrchestratorEffects', () => {
   describe('createAssemblyHub$', () => {
     it('should create the assembly hub', () => {
       const userId = 'userId';
-      const assemblyId = '1234567';
-      const selectedAssembly = { id: '1234567', description: 'Assembly' } as Assembly;
-      assembliesFacade.selectedAssembly$ = of(selectedAssembly);
+      const assemblyId = '1234567';      
       authenticateApi.userId$ = of(userId);
 
       jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
@@ -127,7 +123,12 @@ describe('AssembliesOrchestratorEffects', () => {
       };
 
       actions$ = hot('a|', { a: AssembliesOrchestratorActions.startUpdateAssembly(
-        { name: "Test_assembly", assemblyItems: [], assemblyType: AssemblyType.LengthAndCount, assemblyCategory: null }) }) as any;
+        { 
+          assemblyRequest: <any> {
+            assemblyId: assemblyId,
+          }
+        }) 
+      }) as any;
 
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
 
@@ -169,7 +170,9 @@ describe('AssembliesOrchestratorEffects', () => {
       }) as any);
 
       const action = AssembliesOrchestratorActions.startUpdateAssembly({ 
-        name: "Test_assembly", assemblyItems: [], assemblyType: AssemblyType.LengthAndCount, assemblyCategory: null 
+          assemblyRequest: <any> {
+            assemblyId: assemblyId,
+          }
       });
 
       actions$ = of(action);
@@ -216,14 +219,19 @@ describe('AssembliesOrchestratorEffects', () => {
     const assemblyItemUi = { id: '789', itemDescription: 'Item 456', quantity: 5, sourceId: "" } as AssemblyItemUi;
     const trackingItemUi = { id: '789', itemDescription: 'Item 456', quantity: 1 } as AssemblyItemUi;
 
-
     beforeEach(() => {
+       assembliesFacade.assemblyItems$ = of(<any>[assemblyItemUi]);
       assembliesFacade.selectedList$ = of(selectedList);
-      assembliesFacade.assemblyItems$ = of(<any>[assemblyItemUi]);    
-      assembliesFacade.updatedAssemblyName$ = of("Test 1234");
-      assembliesFacade.updatedAssemblyCategory$ = of(AssemblyCategory.Designation);
+      assembliesFacade.assemblyOrchestrationRequest$ = of(
+        {
+          transactionId: '1234567',
+          assemblyId: '1234567',         
+          name: "Test 1234",
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+        });
+      
       assembliesFacade.trackingAssemblyItems$ = of([trackingItemUi]);
-      assembliesFacade.updatedAssemblyType$ = of(AssemblyType.LengthAndCount);      
     });
 
     it('should call the orchestrator service with the values to update', async() => {
@@ -276,7 +284,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const emits = []; 
       subject.orchestrateUpdateAssembly$.subscribe((result) => emits.push(result));
       
-      expect(emits).toEqual([AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Failed to update assembly'})]);
+      expect(emits).toEqual([AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Failed to update assembly', transactionId: '1234567'})]);
       expect(serviceSpy).toHaveBeenCalledWith("1234567",  {
         description: "Test 1234",
         listId: '123',
@@ -507,7 +515,7 @@ describe('AssembliesOrchestratorEffects', () => {
 
           expect(subject.listenToUpdateAssemblyEvents$).toBeObservable(
             hot('(ab|)', {
-              a: AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Failed to update assembly'}),          
+              a: AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Failed to update assembly', transactionId: undefined}),          
               b: expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
             })
           );
@@ -532,7 +540,7 @@ describe('AssembliesOrchestratorEffects', () => {
       };
 
       actions$ = hot('a|', { 
-        a: AssembliesOrchestratorActions.updateAssemblySuccess() 
+        a: AssembliesOrchestratorActions.updateAssemblySuccess({assembly: selectedAssembly, itemsResponse: { createdItems: [] } }) 
       });
 
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
@@ -561,7 +569,7 @@ describe('AssembliesOrchestratorEffects', () => {
         automaticReconnect: true,
       };
 
-      const action = AssembliesOrchestratorActions.updateAssemblyFailed({ errorMessage: 'Assembly invalid' }) 
+      const action = AssembliesOrchestratorActions.updateAssemblyFailed({ errorMessage: 'Assembly invalid', transactionId: '1234567' }); 
       actions$ = of(action);
       
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
