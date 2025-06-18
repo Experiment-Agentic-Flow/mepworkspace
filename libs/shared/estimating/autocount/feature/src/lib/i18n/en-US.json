@@ -144,5 +144,8 @@
     "Furniture": "Furniture",
     "symbolSubmissionSuccess": "Your symbol has been submitted for review. Thank you!",
     "symbolSubmissionFailed": "Your symbol request could not be submitted. Please try again."
+  },
+  "editableSearchName": {
+    "editButtonTooltip": "Edit Name"
   }
 }
