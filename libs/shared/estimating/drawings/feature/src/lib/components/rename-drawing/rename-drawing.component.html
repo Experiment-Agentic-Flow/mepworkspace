@@ -31,10 +31,10 @@
           formControlName="drawingName"
           tabindex="2"
         />
+        <label *ngIf="duplicateName" class="theme-input-error-message">
+          {{ t('duplicateDrawingName') }}
+        </label>
       </div>
-      <label *ngIf="duplicateName" class="theme-input-error-message">
-        {{ t('duplicateDrawingName') }}
-      </label>
     </div>
 
     <div id="buttons-section">
