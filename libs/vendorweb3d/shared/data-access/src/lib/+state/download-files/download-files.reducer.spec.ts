@@ -21,6 +21,7 @@ describe('Download Files Reducer', () => {
         downloadFiles: [],
         downloadCSV: null,
         routePopupDoNotShow: false,
+        applicationVersion: 2025,
       },
       action
     );
@@ -47,6 +48,8 @@ describe('Download Files Reducer', () => {
         },
         downloadFiles: null,
         downloadCSV: 'test.csv',
+        routePopupDoNotShow: false,
+        applicationVersion: 2025,
       };
 
       const action = DownloadFilesActions.updateDownloadsState({ restoredState });
@@ -324,6 +327,22 @@ describe('Download Files Reducer', () => {
 
       const newState = downloadFilesReducer(downloadFilesInitialState, action);
       expect(newState.routePopupDoNotShow).toEqual(false);
+    });
+  });
+
+  describe('Application Version', () => {
+    it('should update the state with the new applicationVersion value', () => {
+      const action = DownloadFilesActions.applicationVersion({ applicationVersion: 2024 });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState.applicationVersion).toEqual(2024);
+    });
+
+    it('should handle applicationVersion being set to its initial value', () => {
+      const action = DownloadFilesActions.applicationVersion({ applicationVersion: 2025 });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState.applicationVersion).toEqual(2025);
     });
   });
 });

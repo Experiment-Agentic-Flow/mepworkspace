@@ -4,6 +4,7 @@ export * from './lib/constants/route-folder-popup.constant';
 export * from './lib/constants/search.constant';
 export * from './lib/constants/selection-limit.constant';
 export * from './lib/constants/fitting-issue-types-list.constant';
+export * from './lib/constants/download.constant';
 export * from './lib/enums/fitting-issue/fitting-issue-statuses.enum';
 export * from './lib/enums/download/download-screen.enum';
 export * from './lib/enums/form/form-valid-types';

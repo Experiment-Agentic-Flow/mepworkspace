@@ -4,7 +4,7 @@
     <div class="toggle-switch-option">
       <mep-toggle-button [buttons]="applicationVersionButtons" (selectedChange)="onApplicationVersionChanged($event)" />
     </div>
-    <div class="dropdown-option fill" (click)="onActionClick(multiDownloadOptions.RFA, getSelectedYear())">
+    <div class="dropdown-option fill" (click)="onActionClick(multiDownloadOptions.RFA, getApplicationVersion())">
       <img
         [src]="isDownload ? '/assets/images/icons/download-white-16.svg' : '/assets/images/icons/list-white-16.svg'"
         alt="Action icon"
@@ -34,7 +34,7 @@
     <hr />
     <div
       class="dropdown-option transparent download-all-dropdown-option"
-      (click)="onActionClick(multiDownloadOptions.ALL, getSelectedYear())"
+      (click)="onActionClick(multiDownloadOptions.ALL, getApplicationVersion())"
     >
       <div>{{ allActionText ?? 'All' }}</div>
     </div>

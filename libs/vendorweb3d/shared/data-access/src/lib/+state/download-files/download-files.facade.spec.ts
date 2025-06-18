@@ -105,5 +105,11 @@ describe('DownloadFilesFacade', () => {
       downloadFilesFacade.routePopupDoNotShow(routePopupDoNotShow);
       expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow }));
     });
+
+    it('should dispatch applicationVersion action', () => {
+      const applicationVersion = 2025;
+      downloadFilesFacade.applicationVersion(applicationVersion);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.applicationVersion({ applicationVersion }));
+    });
   });
 });

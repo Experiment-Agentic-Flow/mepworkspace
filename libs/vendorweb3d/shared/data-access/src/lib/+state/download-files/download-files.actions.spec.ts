@@ -103,4 +103,10 @@ describe('DownloadFilesActions Actions', () => {
     const action = DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow });
     expect(action.type).toBe('[Route Popup] Route Popup Do Not Show Again');
   });
+
+  it('should create applicationVersion action', () => {
+    const applicationVersion = 2025;
+    const action = DownloadFilesActions.applicationVersion({ applicationVersion });
+    expect(action.type).toBe('[ApplicationVersion] Set Application Version');
+  });
 });
