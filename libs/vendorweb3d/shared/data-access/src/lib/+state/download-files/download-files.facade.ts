@@ -12,6 +12,7 @@ export class Vendorweb3dDownloadFilesFacade {
   downloadHistoryList$ = this.store.select(downloadFilesQuery.getDownloadHistoryList);
   downloadFiles$ = this.store.select(downloadFilesQuery.getDownloadFiles);
   downloadCSV$ = this.store.select(downloadFilesQuery.getDownloadCSV);
+  routePopupDoNotShow$ = this.store.select(downloadFilesQuery.getRoutePopupDoNotShow);
 
   constructor(
     protected store: Store<fromDownloadFiles.DownloadFilesPartialState>,
@@ -54,5 +55,9 @@ export class Vendorweb3dDownloadFilesFacade {
 
   clearDownloadCSV(): void {
     this.store.dispatch(DownloadFilesActions.clearDownloadCSV());
+  }
+
+  routePopupDoNotShow(routePopupDoNotShow: boolean): void {
+    this.store.dispatch(DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow }));
   }
 }
