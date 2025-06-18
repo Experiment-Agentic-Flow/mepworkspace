@@ -7,9 +7,10 @@ import {
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
-  SearchPatchOption,
+  SearchPatch,
   SearchResult,
   SearchTemplate,
+  SubSearchPatch,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
@@ -115,24 +116,18 @@ export class AutocountService {
     return this.httpClient.post(`${this.patternBaseUri}/pattern/repeat`, requestData);
   }
 
-  patchSearch(searchId: string, searchPatchOptions: SearchPatchOption[]) {
-    const patchRequest = {
-      searchPatch: searchPatchOptions,
-    };
-
-    return this.httpClient.patch(`${this.patternBaseUri}/pattern/${searchId}`, patchRequest);
+  /**
+   * @returns updated search
+   */
+  patchSearch(searchId: string, patch: SearchPatch) {
+    return this.httpClient.patch<SearchResult>(`${this.patternBaseUri}/pattern/${searchId}`, patch);
   }
 
-  updateSubSearch(subSearchModel: UpdateSubSearchModel) {
-    const requestData = {
-      layerId: subSearchModel.layerId,
-      styleId: subSearchModel.styleId,
-    };
-
-    return this.httpClient.post(
-      `${this.patternBaseUri}/pattern/${subSearchModel.searchId}/sub/${subSearchModel.subSearchId}`,
-      requestData
-    );
+  /**
+   * @returns updated sub-search
+   */
+  patchSubSearch(searchId: string, subSearchId: string, patch: SubSearchPatch) {
+    return this.httpClient.patch<SearchResult>(`${this.patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`, patch);
   }
 
   runAIForSelectedDrawings(

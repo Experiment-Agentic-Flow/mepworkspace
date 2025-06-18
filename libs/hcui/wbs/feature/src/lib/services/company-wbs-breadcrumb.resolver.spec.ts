@@ -4,7 +4,7 @@ import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngne
 import { of } from 'rxjs';
 import { CompanyWbsBreadcrumbResolver } from './company-wbs-breadcrumb.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 describe('CompanyWbsBreadcrumbResolver', () => {
@@ -49,7 +49,7 @@ describe('CompanyWbsBreadcrumbResolver', () => {
       name: 'Area',
       treeName: 'wbs3',
       forestId: 'f1',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
     });
 
     const transloco = TestBed.inject(TranslocoService);
@@ -91,7 +91,7 @@ describe('CompanyWbsBreadcrumbResolver', () => {
       name: 'Area',
       treeName: 'wbs3',
       forestId: 'f1',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
     });
 
     const transloco = TestBed.inject(TranslocoService);

@@ -4,10 +4,11 @@
   [disabled]="!((activeDrawingsFilesAndFolders$ | async)?.length > 0)"
   [acceptCustomValue]="true"
   [value]="
-    (currentDrawingsSelection$ | async).name ??
-    ((currentDrawingsSelection$ | async).type === 'all'
-      ? t('newDrawingList.allDrawings')
-      : t('newDrawingList.unmanagedDrawings'))
+    (currentDrawingsSelection$ | async).name
+      ? (currentDrawingsSelection$ | async).name
+      : (currentDrawingsSelection$ | async).type === 'all'
+        ? t('newDrawingList.allDrawings')
+        : t('newDrawingList.unmanagedDrawings')
   "
   fieldTemplate="field"
   [dropDownOptions]="{ wrapperAttr: { id: 'dropdown-pop-up' } }"

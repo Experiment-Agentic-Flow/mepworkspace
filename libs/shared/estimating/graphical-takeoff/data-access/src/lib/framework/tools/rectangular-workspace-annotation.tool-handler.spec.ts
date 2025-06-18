@@ -247,5 +247,21 @@ describe('RectangleWorkspaceTool', () => {
 
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
+
+    it('should remove rectangle from canvas (cancelled between mouse down and mouse up)', () => {
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
+      const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
+      rectangle.canvas = canvas; // simulate rectangle being added to canvas
+
+      tool.cancelRun({ isExternal: false });
+
+      expect(canvas.remove).toHaveBeenCalledWith(rectangle);
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should not throw if rectangle does not exist (cancelled before mouse down)', () => {
+      expect(() => tool.cancelRun({ isExternal: false })).not.toThrow();
+    });
   });
 });

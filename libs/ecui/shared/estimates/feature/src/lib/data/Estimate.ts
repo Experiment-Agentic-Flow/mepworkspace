@@ -67,7 +67,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     static typeId = TypeId.Estimate;
     static nameof = (name: keyof Estimate) => name;
 
-    public enableWbsQuantities = true;
     public enableKeyQuantityTypes = true;
     public enableRateTables = true;
 

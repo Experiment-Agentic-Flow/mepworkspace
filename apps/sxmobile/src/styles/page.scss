@@ -1,0 +1,92 @@
+@import 'trimbleThemes/theme.scss';
+
+.page-container {
+  padding: 16px;
+
+  .no-data-icon {
+    margin-bottom: 8px;
+  }
+
+  .no-data-text {
+    margin-top: 245px;
+
+    @media screen and (max-width: 767px) {
+      margin-top: 190px;
+    }
+
+    @media screen and (max-width: 376px) {
+      margin-top: 170px;
+    }
+
+    @media screen and (max-width: 1025px) and (orientation: landscape) {
+      margin-top: 150px;
+    }
+
+    @media screen and (max-width: 992px) and (orientation: landscape) {
+      margin-top: 70px;
+    }
+  }
+}
+
+.page-title {
+  font-family: $sans-serif !important;
+  font-size: $font-size-16 !important;
+  font-weight: $font-weight-semi-bold !important;
+  line-height: 24px !important;
+  letter-spacing: 0.15px !important;
+}
+
+.no-data-text {
+  color: $col_gray_6 !important;
+  font-size: $font-size-12 !important;
+  font-weight: $font-weight-bold !important;
+  line-height: 18px !important;
+  letter-spacing: 0.15px !important;
+}
+
+.no-data-wrapper {
+  margin-top: 85px;
+
+  @media only screen and (max-height: 668px) {
+    margin-top: 54px;
+  }
+
+  @media only screen and (orientation: landscape) and (max-height: 500px) {
+    margin-top: 30px;
+    min-height: 250px;
+  }
+
+  .icon-search {
+    opacity: 0.7;
+  }
+
+  .no-data-helper-text {
+    font-size: $font-size-12;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .no-data-title {
+    font-size: $font-size-12;
+    color: $col_gray_6;
+    font-weight: $font-weight-bold;
+    margin-bottom: 8px;
+  }
+
+  .theme-button-outline {
+    color: $col_blue;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    margin-top: 16px;
+    border-color: $col_blue;
+    outline-color: $col_blue;
+    min-height: 40px;
+
+    &:focus-within,
+    &:active,
+    &:focus {
+      outline-color: $col_blue;
+      border-color: $col_blue;
+    }
+  }
+}

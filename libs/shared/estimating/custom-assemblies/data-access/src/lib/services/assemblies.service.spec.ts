@@ -10,6 +10,7 @@ import {
 import { AssembliesService } from './assemblies.service';
 import { AssembliesHelper } from './assemblies-helper.spec';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 
 describe('AssembliesService', () => {
   beforeEach(() => {
@@ -167,6 +168,27 @@ describe('AssembliesService', () => {
       assembliesService.createAssembly(createRequest).subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://assemblies.service/assemblies');
+      request.flush('');
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
+    });
+  });
+
+   describe('orchestrateUpdateAssembly', () => {
+    it('should call updateAssembly', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const updateRequest: UpdateAssemblyRequest = {
+        assemblyId: '1345679',
+        listId: 'dummyListId',
+        description: 'dummyDescription',
+      };
+
+      const result = [];
+      assembliesService.orchestrateUpdateAssembly('1345679', updateRequest).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/assemblyorchestrator/UpdateAssembly');
       request.flush('');
       expect(request.request.method).toEqual('POST');
       expect(result.length).toEqual(1);

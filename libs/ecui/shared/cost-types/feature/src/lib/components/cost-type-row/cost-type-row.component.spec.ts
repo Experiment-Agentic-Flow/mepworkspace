@@ -11,7 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
@@ -241,7 +241,7 @@ describe('CostTypeRowComponent', () => {
 
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['cost-type-more-menu']);
+    expect(helper.mustHaveIds(['cost-type-more-menu'])).toEqual([]);
   });
 
   it('should not create cost category name with more than 35 characters', () => {

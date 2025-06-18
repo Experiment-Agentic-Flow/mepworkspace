@@ -32,6 +32,7 @@ import {
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
   review,
@@ -44,7 +45,6 @@ import {
   toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
-  updateSubSearchSuccess,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -214,8 +214,8 @@ const reducer = createReducer(
         updateTotals(search);
       });
 
-      const selectedSearch = searchResults.find((search) => search.searchId === state.selectedSearchId);
-      const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, selectedSearch);
+      const { search, subSearch } = findSearch(searchResults, state.selectedSearchId);
+      const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, subSearch || search);
 
       let activeContext = state.activeContext;
       if (
@@ -232,7 +232,7 @@ const reducer = createReducer(
         activeDrawingSearches: searchResults,
         deletedSearchIds: [...toDeleteIds],
         isCountedUpdated: false,
-        selectedSearchId: selectedSearch?.searchId || null,
+        selectedSearchId: subSearch?.searchId || search?.searchId || null,
         selectedMatches,
       };
     }
@@ -486,46 +486,45 @@ const reducer = createReducer(
     return state;
   }),
   on(patchSearchSuccess, (state, action) => {
-    let updatedSearchResults = cloneDeep(state.activeDrawingSearches);
-    const searchResult = updatedSearchResults.find((searchResult) => searchResult.searchId === action.searchId);
-
-    if (searchResult) {
-      action.searchPatchOptions.forEach((patchSearch) => {
-        if (patchSearch.op === 'replace') {
-          const propertyName = patchSearch.path.replace('/', '');
-          searchResult[propertyName] = patchSearch.value;
-        }
-      });
+    const { updatedSearch } = action;
+    const searchIndex = state.activeDrawingSearches.findIndex((search) => search.searchId === updatedSearch.searchId);
+    if (searchIndex < 0) {
+      // maybe we're on a different drawing or the search was deleted before we got the patch response
+      return state;
     }
 
-    state = {
-      ...state,
-      activeDrawingSearches: updatedSearchResults,
-    };
+    const activeDrawingSearches = [...state.activeDrawingSearches];
+    activeDrawingSearches[searchIndex] = updatedSearch;
+    updateTotals(activeDrawingSearches[searchIndex]);
 
-    return state;
+    return {
+      ...state,
+      activeDrawingSearches,
+    };
   }),
-  on(updateSubSearchSuccess, (state, action) => {
-    let updatedSearchResults: SearchResult[] = cloneDeep(state.activeDrawingSearches);
-    const searchResult = updatedSearchResults.find(
-      (searchResult) => searchResult.searchId === action.subSearchModel.searchId
+  on(patchSubSearchSuccess, (state, action) => {
+    const { updatedSubSearch } = action;
+    const primarySearchIndex = state.activeDrawingSearches.findIndex((search) =>
+      search.subSearches.find((s) => s.searchId === updatedSubSearch.searchId)
     );
-
-    if (searchResult) {
-      searchResult.subSearches.forEach((subSearch) => {
-        if (subSearch.searchId === action.subSearchModel.subSearchId) {
-          subSearch.layerId = action.subSearchModel.layerId;
-          subSearch.styleId = action.subSearchModel.styleId;
-        }
-      });
+    if (primarySearchIndex < 0) {
+      // maybe we're on a different drawing or the search was deleted before we got the patch response
+      return state;
     }
 
-    state = {
-      ...state,
-      activeDrawingSearches: updatedSearchResults,
-    };
+    const activeDrawingSearches = [...state.activeDrawingSearches];
+    activeDrawingSearches[primarySearchIndex] = cloneDeep(activeDrawingSearches[primarySearchIndex]);
 
-    return state;
+    const subSearchIndex = activeDrawingSearches[primarySearchIndex].subSearches.findIndex(
+      (s) => s.searchId === updatedSubSearch.searchId
+    );
+    activeDrawingSearches[primarySearchIndex].subSearches[subSearchIndex] = updatedSubSearch;
+    updateTotals(activeDrawingSearches[primarySearchIndex].subSearches[subSearchIndex]);
+
+    return {
+      ...state,
+      activeDrawingSearches,
+    };
   }),
   on(runAIForSelectedDrawingsSuccess, (state, action) => {
     const newPendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);

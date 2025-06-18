@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   ElementRef,
   Input,
   OnChanges,
@@ -8,11 +9,11 @@ import {
   OnInit,
   SimpleChanges,
   ViewChild,
-  computed,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   PointTexts,
   PolarSettings,
@@ -25,7 +26,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MODES, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject, combineLatest } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { IntervalUtils } from './interval-utils';
@@ -65,7 +66,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   crosshairLeft = '0px';
   crosshairTop = '0px';
-  isCrosshairEnabled = false;
+  isCrosshairEnabled = computed(() => {
+    return this.sharedGraphicalTakeoffSettingsApi.canvasSettings().crossHairEnabled;
+  });
 
   private unsubscribe$ = new Subject<void>();
   private canvasMaxZoomLevel: number;
@@ -76,15 +79,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private stateService: StateService,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     intervalUtils: IntervalUtils
   ) {
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
     });
 
-    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasSettings) => {
-      this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
-    });
+    this.sharedGraphicalTakeoffSettingsApi.canvasSettings$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((canvasSettings) => {
+        this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
+      });
 
     intervalUtils.intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
@@ -111,9 +117,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
         showAdderAndElevation: showVerticalLength,
-        perimeterText: this.translocoService.translate('canvas.perimeter'),
-        areaText: this.translocoService.translate('canvas.area'),
-        stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+        perimeterText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.perimeter'),
+        areaText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.area'),
+        stickyNoteText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.stickyNoteText'),
         maxZoomLevel: this.canvasMaxZoomLevel,
       });
 
@@ -130,10 +136,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.clearSelection();
         this.canvasManager.bindConnectedObjects();
         this.canvasManager.bindObjectDecorations();
-      });
-
-      this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-        this.isCrosshairEnabled = status;
       });
 
       combineLatest([

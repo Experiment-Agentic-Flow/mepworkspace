@@ -39,8 +39,6 @@ The **theme.scss** file is used to encapsulate the general theme described above
 @use './core/trimble-icons.scss' as trimble-icons;
 </code>
 
-For the moment, the colors are imported from trimbleStyles folder, but in the future, it is desirable to move all the code for colors from there to **_trimbleThemes/core/colors.scss_**.
-
 ## Use of global theme in HCUI application
 
 At the application level, a new **theme.scss** file is created inside **_src/styles_**. Here, the global theme file is imported as follows:

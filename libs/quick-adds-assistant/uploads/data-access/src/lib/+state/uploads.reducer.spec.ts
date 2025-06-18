@@ -9,7 +9,7 @@ const emptyPaginatedState = {
   totalItems: null,
   pageNumber: null,
   pageSize: null,
-  loading: false,
+  loading: false
 };
 
 describe('Uploads Reducer', () => {
@@ -31,6 +31,8 @@ describe('Uploads Reducer', () => {
           pageSize: null,
           loading: false,
         },
+        failedToLoadUploads: false,
+        failedToUploadCSVFile: false,
       },
       action
     );
@@ -55,6 +57,8 @@ describe('Uploads Reducer', () => {
           pageSize: null,
           loading: false,
         },
+        failedToLoadUploads: false,
+        failedToUploadCSVFile: false,
       };
 
       const action = UploadsActions.updateUploadsState({ restoredState });

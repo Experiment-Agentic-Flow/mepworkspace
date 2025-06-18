@@ -3,12 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
-import { Currency } from '@ngneat/transloco-locale';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * `EstimatesApiService`
@@ -24,6 +23,7 @@ export class EstimatesApiService implements EstimatesApi {
   selectedEstimateId$: Observable<string>;
   readonly selectedEstimateId: Signal<string>;
   selectedEstimate$: Observable<Estimate>;
+  readonly selectedEstimate: Signal<Estimate>;
   selectedSubJob$: Observable<SubJob>;
   selectedSubJob: Signal<SubJob>;
   laborUnits$: Observable<LaborUnits>;
@@ -33,21 +33,21 @@ export class EstimatesApiService implements EstimatesApi {
   readonly currency: Signal<string>;
   isMetric$: Observable<boolean>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  readonly selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
-  
+  readonly selectedEstimateIndustry: Signal<Industry>;
 
   constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
     this.selectedEstimateId = toSignal(this.selectedEstimateId$);
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
+    this.selectedEstimate = toSignal(this.selectedEstimate$);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
     this.selectedSubJob = toSignal(this.selectedSubJob$);
     this.currency = toSignal(this.store.select(estimatesQuery.getCurrency));
     this.currency$ = this.store.select(estimatesQuery.getCurrency);
-    
+
     this.selectedEstimateIndustry = toSignal(this.store.select(estimatesQuery.getIndustry));
 
-    this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));    
+    this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));
 
     this.laborUnits$ = this.selectedEstimate$.pipe(
       map((selectedEstimate) =>
@@ -61,15 +61,27 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedEstimateMeasurementSystem$ = store.select(estimatesQuery.getSelectedEstimateMeasurementSystem);
   }
 
-  editEstimate(estimate: Estimate) {
-    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
-  }
-
   clearSelectedEstimate() {
     this.store.dispatch(EstimateActions.clearSelectedEstimate());
   }
 
+  clearSelectedSubJob() {
+    this.store.dispatch(EstimateActions.clearSelectedSubJob());
+  }
+
   loadAllEstimatesInfo(userProjects: ProjectResponse[]) {
     this.store.dispatch(EstimateActions.loadAllEstimatesInfo({ userProjects }));
+  }
+
+  selectEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.selectEstimate({ estimate }));
+  }
+
+  selectSubJob(subJob: SubJob) {
+    this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
+  }
+
+  updateSelectedEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.updateSelectedEstimate({ estimate }));
   }
 }

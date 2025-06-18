@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
-import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -50,7 +50,9 @@ describe('EstimatesApiService', () => {
       storeMock.overrideSelector(estimatesQuery.getSelectedEstimateMeasurementSystem, MeasurementSystem.UsScale);
 
       let measurementSystem;
-      subject.selectedEstimateMeasurementSystem$.subscribe((selectedEstimateMeasurementSystem) => (measurementSystem = selectedEstimateMeasurementSystem));
+      subject.selectedEstimateMeasurementSystem$.subscribe(
+        (selectedEstimateMeasurementSystem) => (measurementSystem = selectedEstimateMeasurementSystem)
+      );
 
       expect(measurementSystem).toEqual(MeasurementSystem.UsScale);
     });
@@ -120,17 +122,17 @@ describe('EstimatesApiService', () => {
     });
   });
 
-  describe('editEstimate', () => {
-    it('should dispatch the editEstimate action', () => {
+  describe('updateSelectedEstimate', () => {
+    it('should dispatch the updateSelectedEstimate action', () => {
       const estimate = {
         id: 'PRODUCT-AAA',
         name: 'name',
       } as Estimate;
       let storeSpy = jest.spyOn(storeMock, 'dispatch');
 
-      subject.editEstimate(estimate);
+      subject.updateSelectedEstimate(estimate);
 
-      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.editEstimate({ estimate }));
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.updateSelectedEstimate({ estimate }));
     });
   });
 
@@ -144,13 +146,45 @@ describe('EstimatesApiService', () => {
     });
   });
 
-  describe('clearSelectedEstimate', () => {
-    it('should dispatch the clearSelectedEstimate action', () => {
+  describe('clearSelectedSubJob', () => {
+    it('should dispatch the clearSelectedSubJob action', () => {
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
+
+      subject.clearSelectedSubJob();
+
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.clearSelectedSubJob());
+    });
+  });
+
+  describe('loadAllEstimatesInfo', () => {
+    it('should dispatch the loadAllEstimatesInfo action', () => {
       let storeSpy = jest.spyOn(storeMock, 'dispatch');
 
       subject.loadAllEstimatesInfo([]);
 
       expect(storeSpy).toHaveBeenCalledWith(EstimateActions.loadAllEstimatesInfo({ userProjects: [] }));
+    });
+  });
+
+  describe('selectEstimate', () => {
+    it('should dispatch the selectEstimate action', () => {
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const estimate = { id: 'estimate-id' } as Estimate;
+      subject.selectEstimate(estimate);
+
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.selectEstimate({ estimate }));
+    });
+  });
+
+  describe('selectSubJob', () => {
+    it('should dispatch the selectSubJob action', () => {
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subJob = { id: 'sub-job-id' } as SubJob;
+      subject.selectSubJob(subJob);
+
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.selectSubJob({ subJob }));
     });
   });
 

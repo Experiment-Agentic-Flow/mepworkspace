@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, Subject, of } from 'rxjs';
 import { map, first } from 'rxjs/operators';
 import { UnitService } from './units.service';
-import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitBase, UnitDto, UnitOfMeasureAndMetadata, UnitTypeDto, UnitWithCode } from '../..';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from '@ngneat/transloco';
@@ -15,9 +15,21 @@ export class UnitRepository {
   private _repositoryByKey: RepositoryByKey<UnitWithCode>;
   private _getFormulaSubject: Subject<UnitWithCode>;
   private _unitTypeDisplayNameNumber: string;
-  
-  constructor(private _unitService: UnitService, translation: TranslocoService) {
-    this._unitTypeDisplayNameNumber = translation.translate("units.unitType.number") ?? "Number";
+  private translationLanguageChanged: TranslationLanguageChanged;
+
+  constructor(private _unitService: UnitService, private translation: TranslocoService) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.languageChanged();
+  }
+
+  languageChanged() {
+    this._unitTypeDisplayNameNumber = this.translation.translate("units.unitType.number") ?? "Number";
+    if (this._repositoryByKey) {
+      const blankUnit = this._repositoryByKey.getByKey("");
+      if (blankUnit?.unitBase) {
+        blankUnit.unitBase.unitTypeDisplayName = this._unitTypeDisplayNameNumber;
+      }
+    }
   }
 
   public getBaseLengthUnit(): string {
@@ -86,11 +98,7 @@ export class UnitRepository {
     this._repositoryByKey = undefined;
     return existed;
   }
-  /*
-    getKeys() {
-        return this._repositoryByKey.getKeys();
-    };
-    */
+  
   public getUnits(): Observable<UnitWithCode[]> {
     if (this._repositoryByKey) {
       return of(this._repositoryByKey.getAll());

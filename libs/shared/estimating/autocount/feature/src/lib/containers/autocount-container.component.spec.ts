@@ -61,11 +61,13 @@ describe('AutoCountContainerComponent', () => {
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: EMPTY,
+      activeContext: signal<AutocountContext>({ type: AutocountContextType.None }),
       activeDrawingSearches$: EMPTY,
-      selectedSearchId$: EMPTY,
+      activeDrawingSearches: signal([]),
       drawResults$: EMPTY,
-      selectedSearch$: EMPTY,
       isCountedUpdated$: EMPTY,
+      selectedSearchId: signal(undefined),
+      selectedSearch: signal(undefined),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -147,6 +149,8 @@ describe('AutoCountContainerComponent', () => {
     it('should emit feature snackbar config if all conditions are met', async () => {
       const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
       autocountFacade.activeContext$ = activeContext$;
+      const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+      autocountFacade.activeContext = activeContext;
       autocountFacade.closeContext = jest.fn().mockName('closeContext');
 
       const autoCountDrawSnackbarConfig: SnackbarConfig = {
@@ -167,6 +171,9 @@ describe('AutoCountContainerComponent', () => {
 
       // happy: automated found and drawing has no annotations
       activeContext$.next({ type: AutocountContextType.DrawingPrimarySearch });
+      activeContext.set({
+        type: AutocountContextType.DrawingPrimarySearch,
+      });
       {
         const result = await firstValueFrom(component.autoCountSnackbarConfig$);
         result.onCancel();
@@ -179,6 +186,10 @@ describe('AutoCountContainerComponent', () => {
       activeContext$.next({
         type: AutocountContextType.DrawingSecondarySearch,
         secondarySearchArea: {} as SecondarySearchArea, // Add the secondarySearchArea property here
+      });
+      activeContext.set({
+        type: AutocountContextType.DrawingSecondarySearch,
+        secondarySearchArea: {} as SecondarySearchArea,
       });
       {
         const result = await firstValueFrom(component.autoCountSnackbarConfig$);
@@ -195,6 +206,9 @@ describe('AutoCountContainerComponent', () => {
         cancelBtnText: 'autoCount.toast.cancelButton',
       };
       activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
+      activeContext.set({
+        type: AutocountContextType.DrawingAISymbolRequest,
+      });
       {
         const result = await firstValueFrom(component.autoCountSnackbarConfig$);
         result.onCancel();
@@ -242,9 +256,9 @@ describe('AutoCountContainerComponent', () => {
   });
 
   describe('autoTakeoffSearchResultsCount$', () => {
-    it('should emit count of autoTakeoffSearch results if all conditions are met', async () => {
-      const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
-      autocountFacade.activeDrawingSearches$ = activeDrawingSearches$;
+    it('should emit count of autoTakeoffSearch results if all conditions are met', () => {
+      const activeDrawingSearches = signal<SearchResult[]>([]);
+      autocountFacade.activeDrawingSearches = activeDrawingSearches;
 
       const match = {
         innerX: 20,
@@ -291,24 +305,24 @@ describe('AutoCountContainerComponent', () => {
       createComponent();
 
       // no searches, should emit count 0
-      activeDrawingSearches$.next(undefined);
+      activeDrawingSearches.set(undefined);
       {
-        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        const result = component.autoTakeoffSearchResultsCount();
         expect(result).toEqual(0);
       }
 
       // for searches without the automatic boolean checked should emit count 0
-      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      activeDrawingSearches.set([searchResult] as SearchResult[]);
       {
-        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        const result = component.autoTakeoffSearchResultsCount();
         expect(result).toEqual(0);
       }
 
       // for searches with the automatic boolean checked should emit count 2
       searchResult.isAutomated = true;
-      activeDrawingSearches$.next([searchResult] as SearchResult[]);
+      activeDrawingSearches.set([searchResult] as SearchResult[]);
       {
-        const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
+        const result = component.autoTakeoffSearchResultsCount();
         expect(result).toEqual(2);
       }
     });
@@ -319,6 +333,8 @@ describe('AutoCountContainerComponent', () => {
       const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
       autocountFacade.activeContext$ = activeContext$;
+      const autoCountContext = signal<AutocountContext>({ type: AutocountContextType.None });
+      autocountFacade.activeContext = autoCountContext;
       annotationsFacade.annotationGroups$ = annotationGroups$;
 
       const featureSnackbarConfig: FeatureSnackbarConfig = {
@@ -333,6 +349,7 @@ describe('AutoCountContainerComponent', () => {
 
       // happy: automated found and drawing has no annotations
       activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
+      autoCountContext.set({ type: AutocountContextType.NotifyingAutomatedFound });
       annotationGroups$.next([] as AnnotationGroup[]);
       {
         const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
@@ -341,6 +358,7 @@ describe('AutoCountContainerComponent', () => {
 
       // automated found, but drawing has annotations
       activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
+      autoCountContext.set({ type: AutocountContextType.NotifyingAutomatedFound });
       annotationGroups$.next([{}] as AnnotationGroup[]);
       {
         const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
@@ -349,6 +367,7 @@ describe('AutoCountContainerComponent', () => {
 
       // drawing has no annotations, but automated not found either
       activeContext$.next({ type: AutocountContextType.None });
+      autoCountContext.set({ type: AutocountContextType.None });
       annotationGroups$.next([] as AnnotationGroup[]);
       {
         const result = await firstValueFrom(component.autoTakeoffReviewConfig$);
@@ -438,7 +457,7 @@ describe('AutoCountContainerComponent', () => {
         createComponent();
         jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRun');
         jest.spyOn(component.autoCountSearchPopupComponent, 'init');
-        component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 270 } as Drawing);
 
         const area = { source: 'test' } as PatternSearchArea;
         canvasTool.set({ source: CanvasToolSource.autoCountSearch, name: patternSearchToolName });
@@ -462,7 +481,7 @@ describe('AutoCountContainerComponent', () => {
         createComponent();
         sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
         component.autoCountSearchPopupComponent.init = jest.fn().mockName('init');
-        component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 270 } as Drawing);
 
         const area = { source: 'test', secondarySearchArea: { searchId: 'test-search-id' } } as PatternSearchArea;
         canvasTool.set({ source: CanvasToolSource.autoCountSearch, name: patternSearchToolName });
@@ -501,15 +520,15 @@ describe('AutoCountContainerComponent', () => {
         } as SearchResult;
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
-        autocountFacade.activeDrawingSearches$ = of([searchResult]);
-        autocountFacade.selectedSearchId$ = of('test-search-id');
+        autocountFacade.activeDrawingSearches = signal([searchResult]);
+        autocountFacade.selectedSearchId = signal('test-search-id');
         autocountFacade.isCountedUpdated$ = of(true);
         jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
         annotationsFacade.annotationGroups$ = of([]);
         createComponent();
 
         jest.spyOn(component.autoCountSearchPopupComponent, 'init');
-        component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 270 } as Drawing);
 
         activeContext$.next({ type: AutocountContextType.EditingSearch });
 
@@ -585,40 +604,44 @@ describe('AutoCountContainerComponent', () => {
   });
 
   describe('handleAutoCountToolCancelled', () => {
-    it('should cancel drawing primary search when autocount tool cancelled', () => {
-      autocountFacade.activeContext$ = of({ type: AutocountContextType.DrawingPrimarySearch });
-      const activeToolSubject = new Subject<CanvasTool>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(activeToolSubject);
-
-      createComponent();
-      activeToolSubject.next({
+    it('should cancel drawing primary search when autocount tool cancelled', fakeAsync(() => {
+      autocountFacade.activeContext = signal({ type: AutocountContextType.DrawingPrimarySearch });
+      const activeTool = signal<CanvasTool>({
         name: patternSearchToolName,
         source: CanvasToolSource.autoCountSearch,
         secondarySearchArea: undefined,
       });
-      activeToolSubject.next(undefined);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockImplementation(activeTool);
+
+      createComponent();
+
+      expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+
+      activeTool.set(undefined); // simulate tool cancellation
+
+      tick();
 
       expect(autocountFacade.closeContext).toHaveBeenCalled();
-    });
+    }));
 
-    it('should cancel drawing secondary search when autocount tool cancelled', () => {
-      autocountFacade.activeContext$ = of({
+    it('should cancel drawing secondary search when autocount tool cancelled', fakeAsync(() => {
+      autocountFacade.activeContext = signal({
         type: AutocountContextType.DrawingSecondarySearch,
         secondarySearchArea: {} as SecondarySearchArea,
       });
-      const activeToolSubject = new Subject<CanvasTool>();
-      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(activeToolSubject);
-
-      createComponent();
-      activeToolSubject.next({
+      const activeTool = signal<CanvasTool>({
         name: patternSearchToolName,
         source: CanvasToolSource.autoCountSearch,
         secondarySearchArea: undefined,
       });
-      activeToolSubject.next(undefined);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockImplementation(activeTool);
 
+      createComponent();
+
+      activeTool.set(undefined);
+      tick();
       expect(autocountFacade.closeContext).toHaveBeenCalled();
-    });
+    }));
 
     it('should not cancel auto count context when not drawing search even if autocount tool cancelled', () => {
       // This scenario should be possible if the tool was cancelled as a result of the drawing context being
@@ -670,11 +693,11 @@ describe('AutoCountContainerComponent', () => {
   });
 
   describe('loadSearchResults', () => {
-    it('should load search results for the active drawing url', fakeAsync(() => {
+    it('should load search results for the active drawing url', () => {
       drawingsApi.selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
       createComponent();
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
-    }));
+    });
 
     it('should NOT load search results if there is not an active drawing', async () => {
       drawingsApi.selectedDrawing = signal(null);
@@ -704,7 +727,7 @@ describe('AutoCountContainerComponent', () => {
       ]);
     }));
 
-    it('should NOT reload search results if the active drawing url has NOT changed', fakeAsync(() => {
+    it('should NOT reload search results if the active drawing url has NOT changed', () => {
       const selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
       drawingsApi.selectedDrawing = selectedDrawing;
 
@@ -715,7 +738,7 @@ describe('AutoCountContainerComponent', () => {
 
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
-    }));
+    });
 
     describe('reloadPendingSearches', () => {
       it('should NOT poll if there are no loaded active searches', fakeAsync(() => {
@@ -928,8 +951,7 @@ describe('AutoCountContainerComponent', () => {
       createComponent();
       component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
       sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
-      component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
-      autocountFacade.selectedSearch$ = of(searchResult);
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 90 } as Drawing);
       autocountFacade.review = jest.fn().mockName('review');
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
@@ -941,7 +963,7 @@ describe('AutoCountContainerComponent', () => {
       createComponent();
       component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
       sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
-      component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 90 } as Drawing);
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
 
@@ -957,8 +979,7 @@ describe('AutoCountContainerComponent', () => {
       component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
       component.autoCountReviewOnDrawingPanelComponent.init = jest.fn().mockName('init');
       sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
-      component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
-      autocountFacade.selectedSearch$ = of(searchResult);
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 90 } as Drawing);
 
       component.onShowAutoCountSearchResult(searchResult);
 
@@ -968,7 +989,7 @@ describe('AutoCountContainerComponent', () => {
     it('should setSelectedSearchId as subSearchId when it is defined', () => {
       createComponent();
       const subSearchId = '_subSearchId_';
-      component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 90 } as Drawing);
       sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
       autocountFacade.setSelectedSearchId = jest.fn().mockName('setSelectedSearchId');
 
@@ -1142,10 +1163,6 @@ describe('AutoCountContainerComponent', () => {
           annotations: <any>[{ id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 150 }],
         },
       ];
-      const countable = <any>[
-        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 },
-        { id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 },
-      ];
 
       const count: Count = {
         centerX: 20,
@@ -1158,8 +1175,10 @@ describe('AutoCountContainerComponent', () => {
       annotations$.next(oldAnnotations);
       annotationsFacade.annotationGroups$ = annotations$;
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.activeDrawingSearches = signal([searchResult]);
       autocountFacade.isCountedUpdated$ = of(true);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
       jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
       autocountFacade.updateCounts = jest.fn().mockName('updateCounts');
       annotationObjectInfo.getCountableAnnotationsForGroups = jest.fn().mockReturnValue(oldAnnotations);
@@ -1192,6 +1211,7 @@ describe('AutoCountContainerComponent', () => {
       } as SearchResult;
 
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
       jest
         .spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get')
         .mockReturnValue(of<string>('not-test-drawing-id'));
@@ -1230,8 +1250,10 @@ describe('AutoCountContainerComponent', () => {
 
       annotationsFacade.annotationGroups$ = of(newGroups);
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.activeDrawingSearches = signal([searchResult]);
       autocountFacade.isCountedUpdated$ = of(false);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
 
       jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
       jest.spyOn(autocountFacade, 'updateCounts');
@@ -1268,8 +1290,10 @@ describe('AutoCountContainerComponent', () => {
 
       annotationsFacade.annotationGroups$ = of(newGroups);
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.activeDrawingSearches = signal([searchResult]);
       autocountFacade.isCountedUpdated$ = of(false);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
       jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
       autocountFacade.updateCounts = jest.fn().mockName('updateCounts');
       sharedGraphicalTakeoffApi.getExistingCounts = jest.fn().mockResolvedValue([]);
@@ -1305,8 +1329,10 @@ describe('AutoCountContainerComponent', () => {
 
       annotationsFacade.annotationGroups$ = of(newGroups);
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.activeDrawingSearches = signal([searchResult]);
       autocountFacade.isCountedUpdated$ = of(false);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
       jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
       autocountFacade.updateCounts = jest.fn().mockName('updateCounts');
       sharedGraphicalTakeoffApi.getExistingCounts = jest.fn().mockResolvedValue([]);
@@ -1336,9 +1362,11 @@ describe('AutoCountContainerComponent', () => {
       jest.spyOn(sharedGraphicalTakeoffApi, 'getExistingCounts').mockReturnValue(Promise.resolve([count]));
       autocountFacade.isCountedUpdated$ = of(false);
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.activeDrawingSearches = signal([searchResult]);
       jest.spyOn(autocountFacade, 'updateCounts');
       annotationsFacade.annotationGroups$ = of([]);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
       jest.spyOn(annotationObjectInfo, 'getCountableAnnotationsForGroups').mockReturnValue([]);
 
       createComponent();

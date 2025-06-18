@@ -121,15 +121,23 @@ export default class PanZoomEventsProcessor {
   }
 
   onMouseWheel(e: WheelEvent) {
-    const delta = e['wheelDelta'] ? e['wheelDelta'] / 10 : e.detail ? -e.detail : 0;
+    const delta: number = e['wheelDelta'] ? e['wheelDelta'] / 10 : e.detail ? -e.detail : 0;
     if (!delta) {
       return;
     }
 
-    let zoom = ActiveCanvas.backgroundCanvas.getZoom() + delta / 100;
+    const canvasZoom: number = Number(ActiveCanvas.backgroundCanvas.getZoom());
+    let zoom: number = canvasZoom + Number(delta) / 100;
+    const maxZoomLever: number = Number(Config.MAX_ZOOM_LEVEL);
 
-    if (zoom > Config.MAX_ZOOM_LEVEL) zoom = Config.MAX_ZOOM_LEVEL;
-    if (zoom < 0.1) zoom = 0.1;
+    if (zoom > maxZoomLever) {
+      zoom = maxZoomLever;
+    }
+
+    if (zoom < 0.1) {
+      zoom = 0.1;
+    }
+
     const point = new fabric.Point(e.offsetX, e.offsetY);
     ActiveCanvas.zoomToPoint(point, zoom);
     e.preventDefault();

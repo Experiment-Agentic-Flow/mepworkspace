@@ -110,7 +110,7 @@ describe('ContactSelectComponent', () => {
       let contacts: Contact[] = [];
       component.sortedContacts$.subscribe((data) => (contacts = data));
       jest.useFakeTimers();
-      expect([contacts[0].id, contacts[1].id, contacts[2].id]).toEqual(['1', '3', '2']);
+      expect([contacts[0].id, contacts[1].id, contacts[2].id]).toEqual(['3', '1', '2']);
     });
 
     it('should have a chipsValidator on selectedContactsFormControl', () => {
@@ -149,21 +149,11 @@ describe('ContactSelectComponent', () => {
     const testCases = [
       [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        'Mike Ralph (Trimble)',
+        'Trimble (Mike Ralph)',
       ],
-      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
-      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, '(Trimble)'],
-      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com'],
-      [
-        {
-          id: undefined,
-          firstName: undefined,
-          lastName: undefined,
-          email: 'mike.ralph@trimble.com',
-          company: undefined,
-        },
-        'mike.ralph@trimble.com',
-      ],
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, '(Mike Ralph)'],
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, '']
     ];
 
     testCases.forEach(([contact, formattedName]) => {
@@ -249,7 +239,7 @@ describe('ContactSelectComponent', () => {
     ];
 
     testCases.forEach(([one, two, expectedValue]) => {
-      it('should compare two contacts by first name, last name and company', () => {
+      it('should compare two contacts by company, first name, last name', () => {
         const result = component.compareContacts(one as Contact, two as Contact);
 
         expect(result).toEqual(expectedValue);
@@ -344,19 +334,19 @@ describe('ContactSelectComponent', () => {
     const testCases = [
       [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        'Mike Ralph (Trimble)',
+        'Trimble (Mike Ralph)',
       ],
-      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, '(Mike Ralph)'],
       [
         { id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        'Ralph (Trimble)',
+        'Trimble (Ralph)',
       ],
-      [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Ralph'],
+      [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, '(Ralph)'],
       [
         { id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-        'Mike (Trimble)',
+        'Trimble (Mike)',
       ],
-      [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'Mike'],
+      [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, '(Mike)'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, ''],
     ];

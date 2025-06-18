@@ -1,13 +1,13 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, ViewChild } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 import { AttachmentsConfig } from '../../config/attachments.config';
-import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export const workspaceAPI = {
   connect: connect,
@@ -18,7 +18,7 @@ export const workspaceAPI = {
   selector: 'mep-attachments',
   templateUrl: './attachments.component.html',
   styleUrls: ['./attachments.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AttachmentsComponent implements AfterViewInit, OnDestroy {
   @ViewChild('explorerIframe') explorerIframe: ElementRef;
@@ -36,7 +36,7 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
     private authenticateApi: AuthenticateApi,
     private estimatesApi: EstimatesApi,
     private projectsApi: ProjectsApi,
-    @Inject(AttachmentsConfig) private attachmentsConfig: AttachmentsConfig,
+    @Inject(AttachmentsConfig) private attachmentsConfig: AttachmentsConfig
   ) {}
 
   ngAfterViewInit(): void {
@@ -92,7 +92,7 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
         this.retryRunner.reset();
       })
       .catch(() => {
-        if(connectProject.access === 'NO_ACCESS') {
+        if (connectProject.access === 'NO_ACCESS') {
           this.retryRunner.reset();
           return;
         }
@@ -109,7 +109,7 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
   messageController = (event: any) => {
     if (event && event.data && event.action) {
       if (event.action === 'file.selected') {
-        window.open(event.data[0].link, '_blank');
+        window.open(event.data[0].link + '&isEmbedded=false', '_blank');
       }
     }
   };

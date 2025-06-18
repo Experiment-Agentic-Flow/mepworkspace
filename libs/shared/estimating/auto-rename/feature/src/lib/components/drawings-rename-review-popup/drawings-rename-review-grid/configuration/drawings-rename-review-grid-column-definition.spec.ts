@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
-import { DrawingsRenameReviewGridColumnDefinition } from './drawings-rename-review-grid-column-definition';
-import { AutoRenameResultEditCellTemplateComponent } from '../templates/auto-rename-edit-cell-template/auto-rename-result-edit-cell-template.component';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { AutoRenameResultCellTemplateComponent } from '../templates/auto-rename-cell-template/auto-rename-result-cell-template.component';
+import { AutoRenameResultEditCellTemplateComponent } from '../templates/auto-rename-edit-cell-template/auto-rename-result-edit-cell-template.component';
+import { DrawingsRenameReviewGridColumnDefinition } from './drawings-rename-review-grid-column-definition';
 
 describe('DrawingsRenameReviewGridColumnDefinition', () => {
   beforeEach(() => {
@@ -13,13 +14,11 @@ describe('DrawingsRenameReviewGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        DrawingsRenameReviewGridColumnDefinition,
-      ],
+      providers: [DrawingsRenameReviewGridColumnDefinition],
     });
   });
 
@@ -27,7 +26,14 @@ describe('DrawingsRenameReviewGridColumnDefinition', () => {
     const cases = [
       {
         propertyName: 'originalDrawingName',
-        expected: { dataField: 'originalDrawingName', width: '50%' },
+        expected: {
+          dataField: 'originalDrawingName',
+          width: '50%',
+          customCellTemplate: {
+            templateName: 'drawingFullNameCellTemplate',
+            component: DrawingFullNameCellTemplateComponent,
+          },
+        },
       },
       {
         propertyName: 'extractedDrawingName',
@@ -54,7 +60,16 @@ describe('DrawingsRenameReviewGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(DrawingsRenameReviewGridColumnDefinition);
         Object.keys(testData.expected).forEach((key) => {
-          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          if (key === 'customCellTemplate' || key === 'customEditCellTemplate') {
+            expect(definitions[testData.propertyName][key]).toEqual(
+              expect.objectContaining({
+                templateName: testData.expected[key].templateName,
+                component: testData.expected[key].component,
+              })
+            );
+          } else {
+            expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          }
         });
       });
     });

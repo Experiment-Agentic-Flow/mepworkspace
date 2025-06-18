@@ -8,10 +8,11 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
-  SearchPatchOption,
+  SearchPatch,
   SearchResult,
   SearchTemplate,
   SecondarySearchArea,
+  SubSearchPatch,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
@@ -175,31 +176,23 @@ export const updateCountsFailure = createAction('[Autocount] Update Counts Failu
 
 export const patchSearch = createAction(
   '[Autocount] Patch Search',
-  (searchId: string, searchPatchOptions: SearchPatchOption[]) => ({
-    searchId,
-    searchPatchOptions,
-  })
+  (payload: { searchId: string; patch: SearchPatch }) => payload
 );
 export const patchSearchSuccess = createAction(
   '[Autocount] Patch Search Success',
-  (searchId: string, searchPatchOptions: SearchPatchOption[]) => ({
-    searchId,
-    searchPatchOptions,
-  })
+  (payload: { updatedSearch: SearchResult }) => payload
 );
-export const patchSearchFailure = createAction('[Autocount] Patch Search Failure', (error: any) => ({
-  error,
-}));
+export const patchSearchFailure = createAction('[Autocount] Patch Search Failure', (error: any) => ({ error }));
 
-export const updateSubSearch = createAction(
-  '[AutoCount] Update SubSearch',
-  (payload: { subSearchModel: UpdateSubSearchModel }) => payload
+export const patchSubSearch = createAction(
+  '[Autocount] Patch Sub Search',
+  (payload: { searchId: string; subSearchId: string; patch: SubSearchPatch }) => payload
 );
-export const updateSubSearchSuccess = createAction(
-  '[AutoCount] Update SubSearch Success',
-  (payload: { subSearchModel: UpdateSubSearchModel }) => payload
+export const patchSubSearchSuccess = createAction(
+  '[Autocount] Patch Sub Search Success',
+  (payload: { updatedSubSearch: SearchResult }) => payload
 );
-export const updateSubSearchFailure = createAction('[AutoCount] Update SubSearch Failure', props<{ error: any }>());
+export const patchSubSearchFailure = createAction('[Autocount] Patch Sub Search Failure', (error: any) => ({ error }));
 
 export const reviewOnDrawing = createAction('[AutoCount] Review On Drawing');
 

@@ -21,6 +21,7 @@ describe('Search Reducer', () => {
     const result = searchReducer(
       {
         treeData: [],
+        isBasicTreeStucture: false,
         selectedSchedule: { path: '', schedulePath: '' },
         toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
@@ -120,6 +121,22 @@ describe('Search Reducer', () => {
       const result = searchReducer(originalState, action);
 
       expect(result.toggleTreeView).toEqual(initialState.toggleTreeView);
+    });
+  });
+
+  describe('Toggle Tree View Basic Structure', () => {
+    it('should update the state with the new toggleTreeViewBasicStructure value', () => {
+      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: true });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.isBasicTreeStucture).toEqual(true);
+    });
+
+    it('should handle toggleTreeViewBasicStructure being set to its initial value', () => {
+      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: false });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.isBasicTreeStucture).toEqual(false);
     });
   });
 
@@ -323,6 +340,10 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -333,6 +354,10 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },
@@ -354,6 +379,10 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
           fileTypes: ['itm'],
         },

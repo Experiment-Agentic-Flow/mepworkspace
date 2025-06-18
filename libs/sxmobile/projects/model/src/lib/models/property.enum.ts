@@ -2,7 +2,7 @@ export enum Property {
   S = 'size',
   M = 'material',
   C = 'commodity',
-  CAT = 'categories',
+  CAT = 'category',
   MAN = 'manufacturer',
   I = 'itemType',
 }

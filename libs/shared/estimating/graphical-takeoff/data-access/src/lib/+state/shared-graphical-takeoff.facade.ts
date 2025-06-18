@@ -16,6 +16,7 @@ import {
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   CancelRunData,
@@ -41,7 +42,6 @@ import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
 import { FeatureFlags } from '../../../../graphical-takeoff-flags';
-import { StateService } from '../application-services/state.service';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -57,24 +57,28 @@ export class SharedGraphicalTakeoffFacade {
     private readonly annotationSerializer: AnnotationSerializer,
     private readonly estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi,
-    private readonly stateService: StateService,
+    private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private readonly store: Store
   ) {}
 
   readonly adderOrElevationValue = computed(() => {
-    const adderOrElevationMode = this.stateService.canvasSettings().verticalLength;
+    const adderOrElevationMode = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength;
     const currentAdderOrElevationValue = this.annotationsApi.currentAdderOrElevationValue();
-    const settingsAdderValue = this.stateService.canvasSettings().adderValue;
+    const settingsAdderValue = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().adderValue;
 
     return currentAdderOrElevationValue ?? (adderOrElevationMode === verticalLength.adder ? settingsAdderValue : 0);
   });
 
   readonly isAdderEnabled = computed(
-    () => this.verticalLengthEnabled() && this.stateService.canvasSettings().verticalLength === verticalLength.adder
+    () =>
+      this.verticalLengthEnabled() &&
+      this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength === verticalLength.adder
   );
 
   readonly isElevationEnabled = computed(
-    () => this.verticalLengthEnabled() && this.stateService.canvasSettings().verticalLength === verticalLength.elevation
+    () =>
+      this.verticalLengthEnabled() &&
+      this.sharedGraphicalTakeoffSettingsApi.canvasSettings().verticalLength === verticalLength.elevation
   );
 
   annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
@@ -91,16 +95,10 @@ export class SharedGraphicalTakeoffFacade {
     .pipe(map((enabled) => !enabled));
   takeoffEditingDisabled = toSignal(this.takeoffEditingDisabled$);
 
-  polarMode$ = this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode);
-  polarMode = toSignal(this.polarMode$);
-
   isInitializedCanvasManager$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager);
   isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
 
   isCanvasViewportSet$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet);
-
-  isCrossHairEnabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled);
-  isCrossHairEnabled = toSignal(this.isCrossHairEnabled$);
 
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
@@ -424,20 +422,12 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.disableTakeoffEditing());
   }
 
-  setPolarMode(isActive: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setPolarMode({ isActive }));
-  }
-
   toggleIsInitializedCanvasManager(initialize: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({ initialize }));
   }
 
   toggleIsCanvasViewportSet(isSet: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
-  }
-
-  toggleIsCrossHairEnabled(isEnabled: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled }));
   }
 
   setPointText(isActive: boolean) {
@@ -464,16 +454,24 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setSplitMode({ isSplit }));
   }
 
-  uncountAnnotation() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.uncountAnnotation());
+  overrideUncountAnnotation() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.overrideUncountAnnotation());
+  }
+
+  toggleUncountAnnotation() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleUncountAnnotation());
+  }
+
+  overrideDisconnect() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.overrideDisconnect());
+  }
+
+  toggleDisconnect() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleDisconnect());
   }
 
   requestIsoInput(group: AnnotationGroup<LengthTakeoffAnnotation>) {
     this.store.dispatch(SharedGraphicalTakeoffActions.requestIsoInput({ group }));
-  }
-
-  disconnect() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.disconnect());
   }
 
   togglePolarOverride() {

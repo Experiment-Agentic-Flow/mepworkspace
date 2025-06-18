@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CompareDrawingsListGridConfig } from './compare-drawings-list-grid-config';
+import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 
 describe('CompareDrawingsListGridConfig', () => {
   beforeEach(() => {
@@ -51,7 +52,13 @@ describe('CompareDrawingsListGridConfig', () => {
       expect(gridConfig.options.columns[index].dataField).toEqual(dataField);
     });
   });
-
+  it('should set customCellTemplate for name column with DrawingFullNameCellTemplateComponent', () => {
+    const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);
+    const nameColumn = gridConfig.options.columns.find(col => col.dataField === 'name');
+    expect(nameColumn.customCellTemplate).toBeDefined();
+    expect(nameColumn.customCellTemplate.templateName).toBe('drawingFullNameCellTemplate');
+    expect(nameColumn.customCellTemplate.component).toBe(DrawingFullNameCellTemplateComponent);
+  });
   describe('getGridOptions', () => {
     it('should  return the grid options', () => {
       const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);
@@ -65,7 +72,7 @@ describe('CompareDrawingsListGridConfig', () => {
   describe('createGridOptions', () => {
     it('should create grid options and toolbar options', () => {
       const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);
-      
+
       expect(gridConfig.options).toEqual(expect.objectContaining({
         keyExpr: 'id',
         width: '100%',
@@ -76,7 +83,7 @@ describe('CompareDrawingsListGridConfig', () => {
         hoverStateEnabled: true,
         selection: { mode: 'single' },
         editing: { allowUpdating: false },
-        noDataText: 'sharedAnnotations.drawingCompare.noDrawings',   
+        noDataText: 'sharedAnnotations.drawingCompare.noDrawings',
       }));
     });
   });

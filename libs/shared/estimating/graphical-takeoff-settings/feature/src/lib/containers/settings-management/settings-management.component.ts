@@ -27,17 +27,14 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
-  userSettings$: Observable<any>;
-
+  userSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$;
   popupVisible: boolean;
 
   constructor(
     private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private location: Location,
     private userSettingsApi: UserSettingsApi
-  ) {
-    this.userSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$;
-  }
+  ) {}
 
   ngOnInit() {
     let companySettingsSection: SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
@@ -45,7 +42,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
     this.canvasSettings$ = this.userSettings$.pipe(
       takeWhile(() => this.alive),
-      map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
+      map((userSettings) => userSettings?.canvasSettings)
     );
     this.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((canvasSettings) => {
       this.canvasSettingsData = canvasSettings;
@@ -126,7 +123,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   onMaximumZoomLevelChanged(value: number) {
     this.updateUserSettings('canvasSettings', {
       ...this.canvasSettingsData,
-      maxZoomLevel: value,
+      maxZoomLevel: Number(value),
     });
   }
 

@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConnectFileOrFolderItem,
   DocumentToConvert,
@@ -9,10 +10,12 @@ import {
   DrawingsSelectionOptions,
   Legend,
   RunScaleDetectionOption,
+  StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -52,6 +55,7 @@ import {
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
+  scaleChange,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -70,6 +74,7 @@ describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let trimbleConversionService: TrimbleConversionService;
   let estimatesApi: EstimatesApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -82,6 +87,10 @@ describe('DrawingsFacade', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiScales: signal(false),
+    });
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
@@ -89,6 +98,7 @@ describe('DrawingsFacade', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
       ],
     });
   });
@@ -408,8 +418,8 @@ describe('DrawingsFacade', () => {
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, expect.anything());
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetectionOption false if no ff)', async () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(false));
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption false)', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -435,10 +445,8 @@ describe('DrawingsFacade', () => {
       });
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for metric if ff and estimate measurement system is metric)', async () => {
-      jest
-        .spyOn(featureFlagsApi, 'getFlagStatus')
-        .mockImplementationOnce((flag) => signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false));
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for metric if feature is enabled and estimate measurement system is metric)', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(true));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -464,10 +472,8 @@ describe('DrawingsFacade', () => {
       });
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for imperial if ff and estimate measurement system is imperial)', async () => {
-      jest
-        .spyOn(featureFlagsApi, 'getFlagStatus')
-        .mockImplementation((flag) => signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false));
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for imperial if feature is enabled and estimate measurement system is imperial)', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(true));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -1089,6 +1095,86 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } })
+      );
+    });
+  });
+
+  describe('scaleChange', () => {
+    it('should dispatch a scaleChange action with the provided parameters', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const scaleMultiplier = 2;
+
+      const newScale: Scale = {
+        id: 'scale-1',
+        name: '1/4"=1\'',
+        drawingLength: 100,
+        screenLength: 25,
+        scaleType: ScaleType.Imperial,
+      };
+
+      const mockDrawing: Drawing = {
+        id: 'drawing-123',
+        name: 'Drawing Name',
+        status: StatusType.InProgress,
+        createdDate: '2023-05-01T00:00:00',
+        estimateId: 'estimate-1',
+        scale: {
+          id: 'scale-2',
+          name: '1/10"=1\'',
+          drawingLength: 100,
+          screenLength: 25,
+          scaleType: ScaleType.Imperial,
+        },
+        scaleId: 'scale-1',
+        rotation: 0,
+        pageNumber: 1,
+        userId: 'user-1',
+      } as Drawing;
+
+      subject.scaleChange(newScale, mockDrawing, scaleMultiplier);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        scaleChange({
+          newScale,
+          drawing: mockDrawing,
+          scaleMultiplier,
+        })
+      );
+    });
+  });
+
+  describe('drawingsPageInitialized', () => {
+    it('should dispatch DrawingsEvents.drawingsPageInitialized action with the provided estimateId', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const testEstimateId = 'est-init-123';
+
+      subject.drawingsPageInitialized(testEstimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(1);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        DrawingsEvents.drawingsPageInitialized({ estimateId: testEstimateId })
+      );
+    });
+  });
+
+  describe('drawingsPageDestroyed', () => {
+    it('should dispatch DrawingsEvents.drawingsPageDestroyed action with the provided estimateId', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const testEstimateId = 'est-destroy-456';
+
+      subject.drawingsPageDestroyed(testEstimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(1);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        DrawingsEvents.drawingsPageDestroyed({ estimateId: testEstimateId })
       );
     });
   });

@@ -21,9 +21,19 @@ export class SxmobileRequisitionsService {
   getRequisitions(
     pageNumber: number,
     pageSize: number,
-    status: RequisitionStatuses
+    status: RequisitionStatuses,
+    projectId?: string
   ): Observable<HttpResponse<Paginated<RequisitionDetails>>> {
-    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), status };
+    const paramsObj: Record<string, string> = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
+
+    if (status !== RequisitionStatuses.All) {
+      paramsObj['status'] = status;
+    }
+
+    if(projectId) {
+      paramsObj['projectId'] = projectId;
+    }
+
     const searchParams = new URLSearchParams(paramsObj);
 
     return this.httpClient.get<Paginated<RequisitionDetails>>(

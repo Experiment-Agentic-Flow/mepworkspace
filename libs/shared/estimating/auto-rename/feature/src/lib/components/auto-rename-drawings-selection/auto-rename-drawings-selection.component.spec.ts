@@ -8,9 +8,9 @@ import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimatin
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { AutoRenameDrawingsSelectionComponent } from './auto-rename-drawings-selection.component';
 import { DrawingsSelectionGridComponent } from './drawings-selection-grid/drawings-selection-grid.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('AutoRenameDrawingsSelectionComponent', () => {
   beforeEach(async () => {
@@ -78,6 +78,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
       autoRenameDrawingsSelectionFacade.activeDrawingImage$ = new BehaviorSubject({
         id: 'id-1',
         name: 'name-1',
+        numberText: 'number-text-1',
         imageUrl: 'image-url-1',
       }).asObservable();
       const drawingsApi = TestBed.inject(DrawingsApi);
@@ -85,11 +86,13 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         {
           id: 'id-1',
           name: 'name-1',
+          numberText: 'number-text-1',
           pngPath: 'image-url-1',
         },
         {
           id: 'id-2',
           name: 'name-2',
+          numberText: 'number-text-2',
           pngPath: 'image-url-2',
         },
       ] as any).asObservable();
@@ -104,12 +107,14 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         {
           id: 'id-1',
           name: 'name-1',
+          numberText: 'number-text-1',
           imageUrl: 'image-url-1',
           isActive: true,
         },
         {
           id: 'id-2',
           name: 'name-2',
+          numberText: 'number-text-2',
           imageUrl: 'image-url-2',
           isActive: false,
         },
@@ -121,6 +126,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
       autoRenameDrawingsSelectionFacade.activeDrawingImage$ = new BehaviorSubject({
         id: 'id-1',
         name: 'name-1',
+        numberText: 'number-text-1',
         imageUrl: 'image-url-1',
       }).asObservable();
       const drawingsApi = TestBed.inject(DrawingsApi);
@@ -128,17 +134,20 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         {
           id: 'id-1',
           name: 'name-1',
+          numberText: 'number-text-1',
           pngPath: 'image-url-1',
         },
         {
           id: 'id-2',
           name: 'name-2',
+          numberText: 'number-text-2',
           pngPath: 'image-url-2',
         },
         ,
         {
           id: 'id-3',
           name: 'name-3',
+          numberText: 'number-text-3',
         },
       ] as any).asObservable();
 
@@ -152,12 +161,14 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         {
           id: 'id-1',
           name: 'name-1',
+          numberText: 'number-text-1',
           imageUrl: 'image-url-1',
           isActive: true,
         },
         {
           id: 'id-2',
           name: 'name-2',
+          numberText: 'number-text-2',
           imageUrl: 'image-url-2',
           isActive: false,
         },
@@ -170,11 +181,13 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         {
           id: 'id-1',
           name: 'name-1',
+          numberText: 'number-text-1',
           imageUrl: 'image-url-1',
         },
         {
           id: 'id-2',
           name: 'name-2',
+          numberText: 'number-text-2',
           imageUrl: 'image-url-2',
         },
       ]);
@@ -197,16 +210,19 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         {
           id: 'id-1',
           name: 'name-1',
+          numberText: 'number-text-1',
           pngPath: 'image-url-1',
         },
         {
           id: 'id-2',
           name: 'name-2',
+          numberText: 'number-text-2',
           pngPath: 'image-url-2',
         },
         {
           id: 'id-3',
           name: 'name-3',
+          numberText: 'number-text-3',
           pngPath: 'image-url-3',
         },
       ] as any);
@@ -223,12 +239,14 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         {
           id: 'id-1',
           name: 'name-1',
+          numberText: 'number-text-1',
           imageUrl: 'image-url-1',
           isActive: true,
         },
         {
           id: 'id-2',
           name: 'name-2',
+          numberText: 'number-text-2',
           imageUrl: 'image-url-2',
           isActive: false,
         },

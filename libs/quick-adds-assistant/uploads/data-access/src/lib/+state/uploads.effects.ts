@@ -8,6 +8,16 @@ import { UPLOADS_FEATURE_KEY, UploadsState, initialState } from './uploads.reduc
 import { UploadsService } from '../services/uploads/uploads.service';
 import { StateRestoreService } from '../services/state-restore/state-restore.service';
 import { from, of } from 'rxjs';
+import { PaginatedUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
+
+const mockUploadsResponse = {
+  items: [],
+  itemCount: 0,
+  totalPages: 1,
+  totalItems: 0,
+  pageNumber: 1,
+  pageSize: 15,
+} as PaginatedUploads;
 
 @Injectable()
 export class QuickAddsAssistantUploadsEffects {
@@ -58,8 +68,11 @@ export class QuickAddsAssistantUploadsEffects {
       concatMap((action) => {
         return this.uploadsService.getUploads(action.pageSize, action.pageNumber).pipe(
           map((response) => {
+            if (response.status === 204) {
+              return UploadsActions.loadUploadsSuccess({ uploads: mockUploadsResponse });
+            }
             return UploadsActions.loadUploadsSuccess({
-              uploads: response,
+              uploads: response.body,
             });
           }),
           catchError((error) => {

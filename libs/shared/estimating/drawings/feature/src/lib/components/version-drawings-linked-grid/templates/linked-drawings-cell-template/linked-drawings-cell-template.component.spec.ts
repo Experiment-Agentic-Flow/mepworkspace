@@ -6,6 +6,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { LinkedDrawingsCellTemplateComponent } from './linked-drawings-cell-template.component';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
 validateDevExtremeLicense();
 
@@ -38,8 +39,13 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
         }),
         DxDataGridModule,
         DxTooltipModule,
+        DrawingFullNamePipe,
       ],
-      declarations: [LinkedDrawingsCellTemplateComponent, DxTemplateTestDoubleDirective, WrapperComponent],
+      declarations: [
+        LinkedDrawingsCellTemplateComponent,
+        DxTemplateTestDoubleDirective,
+        WrapperComponent
+      ],
     }).compileComponents();
   });
 
@@ -70,7 +76,32 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
     tick(100);
 
     const linkedDrawings = fixture.debugElement.nativeElement.querySelector('#linkedDrawings') as HTMLDivElement;
-
     expect(linkedDrawings).toBeTruthy();
+  }));
+
+  it('should show the number text on textlinkedDrawings', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = { currentDrawing: { name: 'Name123', numberText: '123' }, newDrawing: { name: 'Name456', numberText: '456' } };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'drawingNamesTooltip',
+        name: 'linkedNames',
+        cellTemplate: 'linkedDrawingsCellTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+
+    const linkedDrawings = fixture.debugElement.nativeElement.querySelector('#linkedDrawings') as HTMLDivElement;
+    expect(linkedDrawings).toBeTruthy();
+    const drawingTextLineOne = fixture.debugElement.nativeElement.querySelector('.drawing-text-line-one') as HTMLDivElement;
+    expect(drawingTextLineOne).toBeTruthy();
+    expect(drawingTextLineOne.textContent).toEqual('123 - Name123');
+    const drawingTextLineTwo = fixture.debugElement.nativeElement.querySelector('.drawing-text-line-two') as HTMLDivElement;
+    expect(drawingTextLineTwo).toBeTruthy();
+    expect(drawingTextLineTwo.textContent).toEqual('456 - Name456');
   }));
 });

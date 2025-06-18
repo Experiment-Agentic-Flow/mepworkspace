@@ -9,11 +9,9 @@ import {
   PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
-  SearchPatchOption,
   SearchResult,
   SearchTemplate,
   SecondarySearchArea,
-  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { cloneDeep } from 'lodash';
 import { AddMatchesRequest } from '../services/autocount.service';
@@ -39,6 +37,7 @@ import {
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
   review,
@@ -51,7 +50,6 @@ import {
   toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
-  updateSubSearchSuccess,
 } from './autocount.actions';
 import { AutocountState, autocountReducer, initialState } from './autocount.reducer';
 
@@ -280,7 +278,7 @@ describe('Autocount Reducer', () => {
       state.activeDrawingSearches = [{ name: 'old search', matches: [] }] as SearchResult[];
       state.selectedMatches = [];
       state.deletedSearchIds = [];
-      const updatedSearches = [{ name: 'new search', matches: [] }] as SearchResult[];
+      const updatedSearches = [{ name: 'new search', matches: [], subSearches: [] }] as SearchResult[];
 
       const result = autocountReducer(
         state,
@@ -300,8 +298,8 @@ describe('Autocount Reducer', () => {
       state.deletedSearchIds = ['search-Id1'];
 
       const updatedSearches = [
-        { searchId: 'search-Id1', name: 'new search 1', matches: [] },
-        { searchId: 'search-Id2', name: 'new search 2', matches: [] },
+        { searchId: 'search-Id1', name: 'new search 1', matches: [], subSearches: [] },
+        { searchId: 'search-Id2', name: 'new search 2', matches: [], subSearches: [] },
       ] as SearchResult[];
 
       const result = autocountReducer(
@@ -314,7 +312,7 @@ describe('Autocount Reducer', () => {
 
       expect(result.activeDrawingUrl).toBe('test-url');
       expect(result.activeDrawingSearches).toEqual([
-        { searchId: 'search-Id2', name: 'new search 2', matches: [], totalCounted: 0 } as SearchResult,
+        { searchId: 'search-Id2', name: 'new search 2', matches: [], subSearches: [], totalCounted: 0 } as SearchResult,
       ]);
     });
 
@@ -366,6 +364,7 @@ describe('Autocount Reducer', () => {
             { className: 'match2' },
             { className: 'match3', counted: true },
           ],
+          subSearches: [],
         },
         {
           searchId: 'search-Id2',
@@ -487,7 +486,12 @@ describe('Autocount Reducer', () => {
         loadSearchesSuccess({
           drawingUrl: 'test-drawing-url',
           searchResults: [
-            { searchId: 'search-Id1', matches: [{ className: 'match1', counted: true }], isAutomated: true },
+            {
+              searchId: 'search-Id1',
+              matches: [{ className: 'match1', counted: true }],
+              isAutomated: true,
+              subSearches: [],
+            },
           ] as SearchResult[],
         })
       );
@@ -507,6 +511,72 @@ describe('Autocount Reducer', () => {
 
       expect(result.activeDrawingUrl).toEqual(null);
       expect(result.activeDrawingSearches).toEqual([]);
+    });
+
+    it('should keep selected subSearch if it exists in the loaded searches', () => {
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [],
+          subSearches: [{ searchId: 'sub-search-Id1', name: 'sub search 1', matches: [] }],
+        },
+      ] as SearchResult[];
+      state.selectedSearchId = 'sub-search-Id1';
+      state.selectedMatches = [];
+
+      const updatedSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [],
+          subSearches: [{ searchId: 'sub-search-Id1', name: 'sub search 1', matches: [] }],
+        },
+      ] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-url',
+          searchResults: updatedSearches,
+        })
+      );
+
+      expect(result.selectedSearchId).toEqual('sub-search-Id1');
+    });
+
+    it('should reset selected subSearch if it does not exist in the loaded searches', () => {
+      state.activeDrawingUrl = 'test-url';
+      state.activeDrawingSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [],
+          subSearches: [{ searchId: 'sub-search-Id1', name: 'sub search 1', matches: [] }],
+        },
+      ] as SearchResult[];
+      state.selectedSearchId = 'sub-search-Id1';
+      state.selectedMatches = [];
+
+      const updatedSearches = [
+        {
+          searchId: 'search-Id1',
+          name: 'new search 1',
+          matches: [],
+          subSearches: [],
+        },
+      ] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-url',
+          searchResults: updatedSearches,
+        })
+      );
+
+      expect(result.selectedSearchId).toEqual(null);
     });
   });
 
@@ -1213,25 +1283,44 @@ describe('Autocount Reducer', () => {
 
     it('should update properties on main search if it exist in state', () => {
       const searchId = 'searchId1';
-      const searchPatchOptions: SearchPatchOption[] = [
-        {
-          op: 'replace',
-          path: '/layerId',
-          value: 'new-layerId',
-        },
-        {
-          op: 'replace',
-          path: '/styleId',
-          value: 'new-styleId',
-        },
-      ];
+      const updatedSearch = {
+        searchId,
+        layerId: 'new-layerId',
+        styleId: 'new-styleId',
+        matches: [{ counted: true }, { counted: false }],
+      } as SearchResult;
 
-      const result = autocountReducer(state, patchSearchSuccess(searchId, searchPatchOptions));
+      const result = autocountReducer(state, patchSearchSuccess({ updatedSearch }));
 
       expect(result.activeDrawingSearches[0]).toEqual({
         searchId: 'searchId1',
         layerId: 'new-layerId',
         styleId: 'new-styleId',
+        matches: [{ counted: true }, { counted: false }],
+        totalCounted: 1,
+      } as SearchResult);
+      expect(result.activeDrawingSearches[1]).toEqual({
+        searchId: 'searchId2',
+        layerId: 'layerId2',
+        styleId: 'styleId2',
+      } as SearchResult);
+    });
+
+    it('should not update properties on main search if it does not exist in state', () => {
+      const searchId = 'searchId3';
+      const updatedSearch = {
+        searchId,
+        layerId: 'new-layerId',
+        styleId: 'new-styleId',
+        matches: [{ counted: true }, { counted: false }],
+      } as SearchResult;
+
+      const result = autocountReducer(state, patchSearchSuccess({ updatedSearch }));
+
+      expect(result.activeDrawingSearches[0]).toEqual({
+        searchId: 'searchId1',
+        layerId: 'layerId1',
+        styleId: 'styleId1',
       } as SearchResult);
       expect(result.activeDrawingSearches[1]).toEqual({
         searchId: 'searchId2',
@@ -1241,7 +1330,7 @@ describe('Autocount Reducer', () => {
     });
   });
 
-  describe('on updateSubSearchSuccess', () => {
+  describe('on patchSubSearchSuccess', () => {
     let state: AutocountState;
     beforeEach(() => {
       state = {
@@ -1276,24 +1365,54 @@ describe('Autocount Reducer', () => {
     });
 
     it('should update LayerId and StyleId on sub-search if it exist in state', () => {
-      const subSearchModel: UpdateSubSearchModel = {
+      const subSearchId = 'subSearch1_Id_2';
+      const updatedSubSearch = {
+        searchId: subSearchId,
         layerId: 'new-layerId',
-        searchId: 'searchId1',
         styleId: 'new-styleId',
-        subSearchId: 'subSearch1_Id_2',
-      };
+        matches: [{ counted: true }, { counted: false }],
+      } as SearchResult;
 
-      const result = autocountReducer(state, updateSubSearchSuccess({ subSearchModel }));
+      const result = autocountReducer(state, patchSubSearchSuccess({ updatedSubSearch }));
       expect(result.activeDrawingSearches[0].subSearches[1]).toEqual({
-        searchId: subSearchModel.subSearchId,
-        layerId: subSearchModel.layerId,
-        styleId: subSearchModel.styleId,
+        searchId: subSearchId,
+        layerId: updatedSubSearch.layerId,
+        styleId: updatedSubSearch.styleId,
+        matches: [{ counted: true }, { counted: false }],
+        totalCounted: 1,
       } as SearchResult);
       // not changed
       expect(result.activeDrawingSearches[0].subSearches[0]).toEqual({
         searchId: 'subSearch1_Id_1',
         layerId: 'subSearch1-layerId_1',
         styleId: 'subSearch1-styleId_1',
+      } as SearchResult);
+      expect(result.activeDrawingSearches[1].subSearches[0]).toEqual({
+        searchId: 'subSearch2_Id_1',
+        layerId: 'subSearch2-layerId_1',
+        styleId: 'subSearch2-styleId_1',
+      } as SearchResult);
+    });
+
+    it('should not update LayerId and StyleId on sub-search if it does not exist in state', () => {
+      const subSearchId = 'subSearch3_Id_1';
+      const updatedSubSearch = {
+        searchId: subSearchId,
+        layerId: 'new-layerId',
+        styleId: 'new-styleId',
+        matches: [{ counted: true }, { counted: false }],
+      } as SearchResult;
+
+      const result = autocountReducer(state, patchSubSearchSuccess({ updatedSubSearch }));
+      expect(result.activeDrawingSearches[0].subSearches[0]).toEqual({
+        searchId: 'subSearch1_Id_1',
+        layerId: 'subSearch1-layerId_1',
+        styleId: 'subSearch1-styleId_1',
+      } as SearchResult);
+      expect(result.activeDrawingSearches[0].subSearches[1]).toEqual({
+        searchId: 'subSearch1_Id_2',
+        layerId: 'subSearch1-layerId_2',
+        styleId: 'subSearch1-styleId_2',
       } as SearchResult);
       expect(result.activeDrawingSearches[1].subSearches[0]).toEqual({
         searchId: 'subSearch2_Id_1',

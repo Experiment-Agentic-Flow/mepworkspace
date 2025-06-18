@@ -3,7 +3,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { BehaviorSubject, EMPTY, mapTo, of, Subject, throwError, timer } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsTagsService } from './wbs-tags.service';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Guid } from 'guid-typescript';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { TestScheduler } from 'rxjs/testing';
@@ -38,7 +38,7 @@ describe('WbsTagsService', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'companyForest1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       };
       wbsFacade.selectedCategory$ = of(expectedSelectedCategory);
       wbsFacade.defaultNodeCopies$ = of([]);
@@ -72,7 +72,7 @@ describe('WbsTagsService', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'companyForest1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       };
       const deletedWbsNode: WbsNode = {
         id: '32',
@@ -115,7 +115,7 @@ describe('WbsTagsService', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'companyForest1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       };
       const defaultWbsNodeCopy: WbsNode = {
         id: '675',
@@ -192,7 +192,7 @@ describe('WbsTagsService', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'fr1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       const subject = TestBed.inject(WbsTagsService);
@@ -261,7 +261,7 @@ describe('WbsTagsService', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'forestId3',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       };
       wbsFacade.selectedCategory$ = of(categoryDetails);
       const subject = TestBed.inject(WbsTagsService);
@@ -330,7 +330,7 @@ describe('WbsTagsService', () => {
         name: 'categor1',
         treeName: 'wbsCategory1',
         forestId: 'forestId3',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
 
       const subject = TestBed.inject(WbsTagsService);
@@ -442,7 +442,7 @@ describe('WbsTagsService', () => {
       expect(error).not.toBeNull();
       expect(error.message).toEqual('Failure Error');
     });
-  });  
+  });
 
   it('should handle tagCreatedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);

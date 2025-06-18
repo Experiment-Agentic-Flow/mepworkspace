@@ -34,13 +34,17 @@ export class ClipboardRulesService {
 
         if (!canCopy) {
           return this.ruleResultFactory.failed(
-            this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints')
+            this.translocoService.translate(
+              'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints'
+            )
           );
         }
 
         if (hasMultiLink) {
           return this.ruleResultFactory.failed(
-            this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
+            this.translocoService.translate(
+              'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints'
+            )
           );
         }
         break;
@@ -49,7 +53,9 @@ export class ClipboardRulesService {
       case AnnotationGroupType.manualCountTakeoff:
         if (hasMultiLink) {
           return this.ruleResultFactory.failed(
-            this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
+            this.translocoService.translate(
+              'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints'
+            )
           );
         }
         break;
@@ -87,7 +93,9 @@ export class ClipboardRulesService {
 
     if (!canCopy) {
       return this.ruleResultFactory.failed(
-        this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
+        this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations'
+        )
       );
     }
     return this.ruleResultFactory.success();
@@ -96,7 +104,9 @@ export class ClipboardRulesService {
   isValidScale(scale: Scale): RuleResult {
     if (!ObjectValidator.isValidScale(scale)) {
       return this.ruleResultFactory.failed(
-        this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale')
+        this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteOnDrawingWithInvalidScale'
+        )
       );
     }
     return this.ruleResultFactory.success();
@@ -108,7 +118,7 @@ export class ClipboardRulesService {
     const canPaste = objects.every((obj) => {
       if (obj.isIsometric && scale.scaleType !== ScaleType.NoScale) {
         reason = this.translocoService.translate(
-          'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
+          'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
         );
         return false;
       }

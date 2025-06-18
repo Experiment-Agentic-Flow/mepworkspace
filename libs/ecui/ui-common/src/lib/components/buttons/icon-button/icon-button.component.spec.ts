@@ -35,7 +35,7 @@ describe(IconButtonComponent.name, () => {
     expect(component).toBeTruthy();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${component.id}Button`, `${component.id}IconDiv`]);
+    expect(helper.mustHaveIds([`${component.id}Button`, `${component.id}IconDiv`])).toEqual([]);
   });
 
   it('buttonClicked', () => {

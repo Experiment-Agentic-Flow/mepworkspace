@@ -40,6 +40,7 @@ export class AnnotationsFacade {
 
   annotationsDeleted$ = this.store.select(this.annotationsSelectors.getAnnotationsDeleted);
 
+  drawingId$ = this.store.select(this.annotationsSelectors.getDrawingId);
   /**
    * Emits when annotation groups are saved and quantities or linked/unlinked status changed.
    */

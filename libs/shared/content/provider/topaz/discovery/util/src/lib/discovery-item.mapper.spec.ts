@@ -119,6 +119,69 @@ describe('Discovery Item Mapper', () => {
     );
   });
 
+  it(`should handle 'Not Specified' size from discovery item response`, () => {
+    const discoveryItemResponse = <DiscoveryItemResponse>{
+      componentId: 'component-id-1',
+      componentName: 'Not Specified',
+      references: {
+        catalogNumber: 'catalog-number-1',
+      },
+      product: {
+        type: 'type-1',
+        installationType: 'installation-type-1',
+        description: 'description-1',
+        name: 'name-1',
+        manufacturerName: 'manufacturer-name-1',
+      },
+      attributes: {
+        measureType: 'measure-type-1',
+        material: 'material-1',
+        color: 'color-1',
+        finish: 'finish-1',
+      },
+      contributors: [
+        {
+          provider: 'traser',
+          data: {},
+          pricing: {
+            list: 1000,
+            uomQuantity: 100,
+            uom: 'C',
+            currencyCode: 'USD',
+          },
+        },
+        {
+          provider: 'accubid',
+          data: {
+            accubidLabor: 100,
+            uomQuantity: 10,
+            uom: 'C',
+          },
+        },
+      ],
+    };
+
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
+      expect.objectContaining({
+        catalogNumber: 'catalog-number-1',
+        id: 'component-id-1',
+        itemDescription: 'name-1',
+        itemType: 'type-1',
+        installationType: 'installation-type-1',
+        laborHours: 100,
+        laborQuantity: 10,
+        manufacturerName: 'manufacturer-name-1',
+        measureType: 'measure-type-1',
+        size: 'No Size',
+        priceQuantity: 100,
+        unitPrice: 1000,
+        material: 'material-1',
+        color: 'color-1',
+        finish: 'finish-1',
+      })
+    );
+  });
+
   it(`should handle undefined contributors from discovery item response`, () => {
     const discoveryItemResponse = <DiscoveryItemResponse>{
       componentId: 'component-id-1',
@@ -202,8 +265,8 @@ describe('Discovery Item Mapper', () => {
   });
 
   describe('Revert Component Size', () => {
-    it(`should revert 'No Size' string to 'NULL'`, () => {
-      expect(discoveryItemMapper.revertComponentSize('No Size')).toEqual('NULL');
+    it(`should revert 'No Size' string to 'Not Specified'`, () => {
+      expect(discoveryItemMapper.revertComponentSize('No Size')).toEqual('Not Specified');
     });
 
     it(`should not revert size string other than 'No Size'`, () => {

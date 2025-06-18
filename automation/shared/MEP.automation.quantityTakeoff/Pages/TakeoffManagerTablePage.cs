@@ -34,6 +34,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byCancelButtonDiscardChangesPopup = By.Id("modalCancel");
     private By _byCancelButtonSaveAsPopup = By.CssSelector("div[id=\"new-view-content\"] div button[type=\"button\"]");
     private By _byColumnOptionsButton = By.Id("columnOptionsButton");
+    private By _byManagePropertyAndColumnOptionsButton = By.Id("managePropertyButton");
+    private By _byManagePropertiesAndColumnsCancelButton = By.Id("cancelButton");
     private By _byColumnPickerButton = By.Id("columnPicker");
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
@@ -76,6 +78,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byModelPropertiesColumnHeader = By.XPath("//td[@role='columnheader']//div[@class='dx-datagrid-text-content dx-text-content-alignment-right']/div");
     private By _byLiveCountPropertiesElementCellValue = By.XPath("//tr[@class='dx-row dx-column-lines dx-master-detail-row']//td//div[@class='custom-cell-template dx-template-wrapper']//span");
     private By _byElementCellConvertedValue = By.XPath("//div[contains(@class, 'takeoff-quantity-cell-validation-template')]");
+    private By _byManagePropertiesAndColumnsActiveList = By.CssSelector("as-split-area#activePanelSplit div.dx-scrollable-wrapper span:not(.setNameStyle.hidden-property)");
 
     #endregion By Elements
 
@@ -103,6 +106,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     }
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
+    public void ClickManagePropertyAndColumnOptionsButton() => ActionsHelper.Click(_byManagePropertyAndColumnOptionsButton);
 
     public void ClickViewMenuDropDown() => ActionsHelper.Click(_byViewMenuDropDown);
 
@@ -382,6 +386,11 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public string ReturnElementCellConvertedValue(int index) => ActionsHelper.ReturnText(_byElementCellConvertedValue, index);
 
+    public List<string> ReturnActivePropertiesAndColumnsList()
+    {
+      return ActionsHelper.ReturnTextFromWebElementsCollection(_byManagePropertiesAndColumnsActiveList);
+    }
+    public void ClickManagePropertiesAndColumnsCancelButton() => ActionsHelper.Click(_byManagePropertiesAndColumnsCancelButton);
     #endregion Methods
   }
 }

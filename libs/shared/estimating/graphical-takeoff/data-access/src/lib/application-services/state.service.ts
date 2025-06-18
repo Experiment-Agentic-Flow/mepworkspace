@@ -5,8 +5,6 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract renderSettings$: Observable<CanvasRenderSettings>;
-  abstract canvasSettings$: Observable<CanvasSettings>;
-  abstract canvasSettings: Signal<CanvasSettings>;
   abstract symbolPoints$: Observable<SymbolPoint[]>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
 }

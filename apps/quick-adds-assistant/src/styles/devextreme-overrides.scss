@@ -124,6 +124,14 @@
     border-right: 1px solid;
     border-color: #E0E0E0 !important;
   }
+
+  .dx-datagrid-rowsview .dx-datagrid-table .dx-row.dx-freespace-row {
+    border-bottom: 1px solid;
+  }
+
+  .dx-datagrid-pager {
+    border-top: 0;
+  }
 }
 
 //To show toaster above all other components

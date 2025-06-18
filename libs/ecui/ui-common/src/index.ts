@@ -132,3 +132,4 @@ export * from './lib/view/view.module';
 
 export * from './lib/ui-common.module';
 export * from './lib/user-appsettings/user-appsettings-manager';
+export * from './lib/test-helper';

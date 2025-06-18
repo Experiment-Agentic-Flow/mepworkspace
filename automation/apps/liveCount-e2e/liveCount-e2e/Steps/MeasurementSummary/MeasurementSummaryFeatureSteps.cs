@@ -314,12 +314,12 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       if (_isMetric)
       {
-        expectedLength = "107.26";
+        expectedLength = "109.38";
         expectedUOM = "Meter";
       }
       else
       {
-        expectedLength = "93.46";
+        expectedLength = "94.79";
         expectedUOM = "Feet";
       }
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
@@ -336,11 +336,18 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [When(@"the estimator draws an unlinked with adders")]
     public void WhenTheEstimatorDrawsAnUnlinkedWithAdders()
     {
-      PointCoords[] addersDrawCoords1 = { new(85, 150), new(150, 150) };
-      PointCoords[] addersDrawCoords2 = { new(250, 150), new(325, 150) };
-      PointCoords[] addersDrawCoords3 = { new(425, 150), new(525, 150) };
+      //PointCoords[] addersDrawCoords1 = { new(85, 150), new(150, 150) };
+      //PointCoords[] addersDrawCoords2 = { new(250, 150), new(325, 150) };
+      //PointCoords[] addersDrawCoords3 = { new(425, 150), new(525, 150) };
+
+      PointCoords[] DrawCoords1 = { new(85, 150), new(150, 150) };
+      PointCoords[] DrawCoords2 = { new(250, 150) };
+      PointCoords[] DrawCoords3 = { new(350, 150) };
+      PointCoords[] DrawCoords4 = { new(450, 150) };
+      PointCoords[] DrawCoords5 = { new(550, 150) };
+
       _lengthHelper.SetVerticalTakeoffMode("adders");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("adders", addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
+      _lengthHelper.DrawUnlinkedLengthWithMultipleAdders(DrawCoords1, DrawCoords2, DrawCoords3, DrawCoords4, DrawCoords5);
     }
 
     #endregion Length : Adders - InApp Measurement Summary
@@ -383,7 +390,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] addersDrawCoords2 = { new(250, 200), new(325, 200) };
       PointCoords[] addersDrawCoords3 = { new(425, 200), new(525, 200) };
       _lengthHelper.SetVerticalTakeoffMode("elevation");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("elevation", addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
+      _lengthHelper.DrawUnlinkedLengthWithElevationChange("elevation", addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
     }
 
     #endregion Length : Elevation - InApp Measurement Summary
@@ -401,12 +408,12 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       if (_isMetric)
       {
-        expectedLength = "107.26";
+        expectedLength = "109.38";
         expectedUOM = "Meter";
       }
       else
       {
-        expectedLength = "93.46";
+        expectedLength = "94.79";
         expectedUOM = "Feet";
       }
 
@@ -722,12 +729,12 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       if (_isMetric)
       {
-        expectedLength = "107.26";
+        expectedLength = "109.38";
         expectedUOM = "Meter";
       }
       else
       {
-        expectedLength = "93.46";
+        expectedLength = "94.79";
         expectedUOM = "Feet";
       }
 
@@ -768,14 +775,14 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       {
         expectedLength1 = "30.59";
         expectedLength2 = "1.84";
-        expectedLength3 = "75.59";
+        expectedLength3 = "75.91";
         expectedLength4 = "4.32";
       }
       else
       {
         expectedLength1 = "40.64";
         expectedLength2 = "5.16";
-        expectedLength3 = "85.64";
+        expectedLength3 = "86.53";
         expectedLength4 = "12.09";
       }
 

@@ -233,9 +233,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       // isSingleCell means cells.length === 1
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
       const col = this.viewState.getColumnAtIndex(cells[0].colIndex);
-      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
-        canDelete = row.dataItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellDelete);
-      }
+      canDelete = this.cellCanBeDeleted(row, col);
     }
 
     if (state) 
@@ -243,6 +241,16 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     return canDelete;
   }
+
+  cellCanBeDeleted(row: ViewRow, column: ColumnInfo): boolean {
+    let canDelete = false;
+    if (column && ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
+      canDelete = row.dataItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
+    }
+
+    return canDelete;
+  }
+
 
   public queryClipboardCut(state: CommandState, arg?: any): boolean {
     // initially disabled
@@ -281,13 +289,20 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
       const col = this.viewState.getColumnAtIndex(cells[0].colIndex);
-      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
-        canCut = row.dataItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellCut);
-      }
+      canCut = this.cellCanBeCut(row, col);
     }
 
     if (state) 
       state.isDisabled = !canCut;
+
+    return canCut;
+  }
+
+  cellCanBeCut(row: ViewRow, column: ColumnInfo): boolean {
+    let canCut = false;
+    if (column && ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
+      canCut = row.dataItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
+    }
 
     return canCut;
   }

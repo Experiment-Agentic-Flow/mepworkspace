@@ -1,9 +1,14 @@
 using hcui_e2e.Helpers.AssemblyBuilder;
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.Assemblies;
 using hcui_e2e.Pages.AssemblyBuilder;
+using hcui_e2e.Pages.ItemLibrary;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 using Xunit;
 
 namespace hcui_e2e.Helpers.Assemblies
@@ -13,16 +18,19 @@ namespace hcui_e2e.Helpers.Assemblies
     private AssembliesPage _assembliesPage;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssemblyBuilderPage _assemblyBuilderPage;
+    private ItemsPage _itemsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
 
-    public AssembliesHelper(AssembliesPage assembliesPage, AssemblyBuilderHelper assemblyBuilderHelper, AssemblyBuilderPage assemblyBuilderPage,
+    public AssembliesHelper(AssembliesPage assembliesPage, AssemblyBuilderHelper assemblyBuilderHelper, AssemblyBuilderPage assemblyBuilderPage, ItemsPage itemsPage,
       Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _assembliesPage = assembliesPage;
       _assemblyBuilderHelper = assemblyBuilderHelper;
       _assemblyBuilderPage = assemblyBuilderPage;
+      _itemsPage = itemsPage;
       _spinner = spinner;
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
@@ -31,28 +39,37 @@ namespace hcui_e2e.Helpers.Assemblies
     public void CreateFolder(string folderName, int index)
     {
       _waitHelper.WaitUntilUrlContains("assemblies");
-      AddFolder(folderName);
+      AddFolder(folderName, toastMessageDataList[16]);
       AddAssembly(index);
     }
 
     public void AddAssembly(int index)
     {
-      _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Navigate().Refresh();
-      _waitHelper.PowerNap("large");
+      _assembliesPage.WaitForNoSelectedListCardToBeVisible();
       _assembliesPage.SelectFolderByIndex(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap();
+      _assembliesPage.WaitForNoAssemblyCardToBeVisible();
       _assembliesPage.ClickCreateAssembly();
     }
 
-    public void AddFolder(string folderName)
+    public void AddFolder(string folderName, Common.ToastMessage toastMessage = null, bool ensureInitialState = true)
     {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickAddButton();
-      _assembliesPage.InsertNameFolder(folderName);
-      _assembliesPage.ClickCreateFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+        if (ensureInitialState)
+      {
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+          _assembliesPage.WaitUntilNoDataMessageIsVisible();
+          _assembliesPage.WaitUntilCreateInitialListCardIsVisible();
+        }
+        _assembliesPage.ClickAddButton();
+        _assembliesPage.InsertNameFolder(folderName);
+        _assembliesPage.ClickCreateFolder();
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+        if (toastMessage != null)
+        {
+          _itemsPage.VerifyGreenToastMessage(toastMessage.Message);
+          _assembliesPage.WaitForGreenToastMessageToBeInVisible();
+        }
     }
 
     public void AddSubFolder(string folderName)
@@ -135,7 +152,7 @@ namespace hcui_e2e.Helpers.Assemblies
 
     public void CreateAssemblyInEstimation(string folderName, int index, string assemblyName, string itemName)
     {
-      AddFolder(folderName);
+      AddFolder(folderName, toastMessageDataList[16]);
       AddAssembly(index);
       _assemblyBuilderHelper.AddAssemblyName(assemblyName);
       _assemblyBuilderHelper.AddItem(itemName);
@@ -148,7 +165,7 @@ namespace hcui_e2e.Helpers.Assemblies
 
     public void CreateAssemblyInEstimationWithCompanyValueItem(string folderName, int index, string assemblyName, string itemName, string catalogNumber)
     {
-      AddFolder(folderName);
+      AddFolder(folderName, toastMessageDataList[16]);
       AddAssembly(index);
       _assemblyBuilderHelper.AddAssemblyName(assemblyName);
       _assemblyBuilderHelper.AddItemCompanyValues(itemName, catalogNumber);

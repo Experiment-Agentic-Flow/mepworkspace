@@ -273,6 +273,12 @@ describe('DiscoverySearchService', () => {
       expect(result).toEqual('No Size');
     });
 
+    it('should return "No Size" if the input value is "Not Specified"', () => {
+      const subject = TestBed.inject(DiscoverySearchService);
+      const result = subject.determineSize('Not Specified');
+      expect(result).toEqual('No Size');
+    });
+
     it('should return the value if the input value is not "NULL"', () => {
       const subject = TestBed.inject(DiscoverySearchService);
 

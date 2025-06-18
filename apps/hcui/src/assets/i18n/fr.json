@@ -313,7 +313,6 @@
     "amp": "Gestion des comptes",
     "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
-    "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "manageAccount": "Gérer mon compte",
     "setMcaaToken": "Ajouter le token MCAA",
@@ -639,7 +638,7 @@
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblages d'estimation",
     "CustomLibrary": "Bibliothèque personnalisée",
-    "Typical": "Typique"
+    "Typical": "Typiques"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -667,54 +666,7 @@
       "navigate": "Naviguer",
       "annotate": "Annoter",
       "nextSummary": "Suivant : Aperçu",
-      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies",
-      "polygon": "Polygone",
-      "area": "Zone",
-      "dimension": "Dimension",
-      "rectangleWorkspace": "Espace de travail rectangulaire",
-      "polygonWorkspace": "Espace de travail polygone",
-      "rectangle": "Rectangle",
-      "circle": "Cercle",
-      "arrow": "Flèche",
-      "note": "Note",
-      "highlighter": "Surligneur",
-      "freeHandHighlighter": "Surligneur à main levée",
-      "pen": "Stylo",
-      "linkedView": "Vue associée",
-      "count": "Nombre",
-      "length": "Longueur",
-      "currentDrawing": "Dessin actuel",
-      "pan": "Vue panoramique",
-      "select": "Sélectionner",
-      "zoomIn": "Zoomer",
-      "zoomOut": "Dézoomer",
-      "actualSize": "Taille réelle",
-      "fitToWindow": "Adapter à la fenêtre",
-      "rotateLeft": "Rotation à gauche",
-      "rotateRight": "Rotation à droite",
-      "autoCount": "Comptage automatique",
-      "activatePolarMode": "Activer le mode polaire",
-      "deactivatePolarMode": "Désactiver le mode polaire",
-      "searchResults": "Résultats de recherche",
-      "activateCrosshair": "Afficher les pointeurs",
-      "deactivateCrosshair": "Masquer les pointeurs",
-      "hideAnnotations": "Masquer les annotations",
-      "showAnnotations": "Afficher les annotations",
-      "keyboardShortcuts": "Raccourcis clavier:",
-      "showOrHideHelpMenu": "Afficher/masquer ce menu d'aide",
-      "autoCountSearch": "Nouvelle recherche de comptage automatique",
-      "disconnect": "Mesure de longueur déconnectée",
-      "uncount": "Points non comptés",
-      "undo": "Annuler",
-      "copy": "Copier",
-      "paste": "Coller",
-      "addToRun": "Ajouter à l'exécution",
-      "previousDrawing": "Dessin précédent",
-      "nextDrawing": "Dessin suivant",
-      "previouslySelectedDrawing": "Dessin précédemment visualisé",
-      "nextSelectedDrawing": "Dessin subséquemment visualisé",
-      "setActiveStyle": "Définir le style actif",
-      "setActiveLayer": "Définir le calque actif"
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations ou des saisies"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -805,48 +757,6 @@
   "calendar": {
     "today": "Aujourd'hui"
   },
-  "canvas": {
-    "endRun": "Terminer l'exécution",
-    "cancelRun": "Annuler l'exécution",
-    "perimeter": "Périmètre",
-    "area": "Zone",
-    "rectangleWorkspaceLabel": "Espace de travail",
-    "polygonWorkspaceLabel": "Espace de travail polygone",
-    "calibratedScaleName": "Calibré",
-    "stickyNoteText": "Entrer votre note",
-    "drawingCompare": "Comparaison de dessins",
-    "renameDrawing": "Renommer le dessin",
-    "measurementSummary": "Aperçu des mesures",
-    "addImage": "Ajouter une image",
-    "downloadActiveDrawing": "Télécharger le dessin actif",
-    "selection": {
-      "onlyPoints": "Seuls les points peuvent être sélectionnés",
-      "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
-    },
-    "copy-paste": {
-      "rulesWarningMessages": {
-        "selectMinimumTwoPoints": "Vous devez sélectionner au moins 2 points",
-        "notSelectMultiPagePoints": "Vous ne devez pas inclure dans la sélection les points d'exécution multi-pages",
-        "copyNotSupportedForSelectedAnnotations": "La copie n'est pas prise en charge pour la ou les annotations sélectionnées",
-        "cannotPasteOnDrawingWithInvalidScale": "Impossible de coller sur un dessin dont l'échelle n'est pas valide",
-        "cannotPasteOnDrawingWithIsometricScale": "Impossible de coller cette annotation sur un dessin dont l'échelle est isométrique / pas à l'échelle",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "Impossible de coller cette annotation sur un dessin à l'échelle"
-      }
-    },
-    "legend": {
-      "show": "Activer la légende du dessin",
-      "hide": "Désactiver la légende du dessin",
-      "header": {
-        "style": "Style",
-        "quantity": "Quantité",
-        "description": "Description",
-        "type": "Type",
-        "estimator": "Calculateur"
-      },
-      "itemCount": "Nombre",
-      "itemLength": "Longueur"
-    }
-  },
   "contacts": {
     "title": "Contacts",
     "createNew": "Créer",
@@ -881,7 +791,7 @@
     "failedDeleteContact": "Échec de la suppression du contact",
     "failedSaveContact": "Échec de l'enregistrement du contact",
     "failedLoadContacts": "Échec du chargement des contacts",
-    "lastNameRequired": "Le nom de famille est requis",
+    "companyRequired": "Le nom de l'entreprise est requis",
     "emailIsInvalid": "L'e-mail est invalide",
     "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
     "emailAddressRequired": "Veuillez ajouter tout d'abord un contact",
@@ -1329,6 +1239,7 @@
     "assemblyLibrary": "Bibliothèque des assemblages",
     "favoriteLists": "Listes préférées",
     "myDistributors": "Mes Fournisseurs",
+    "settings": "Paramètres",
     "contacts": "Contacts",
     "attachments": "Gestionnaire de documents",
     "projects": "Projets",

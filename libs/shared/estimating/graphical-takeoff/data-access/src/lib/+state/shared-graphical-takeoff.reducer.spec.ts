@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -94,7 +94,7 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const JOB_ID = 'job-id';
       const action = SharedGraphicalTakeoffActions.migrateCompanyStyles({
         jobId: JOB_ID,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       });
       const expectedState = {
         ...initialSharedGraphicalTakeoffState,
@@ -304,18 +304,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  describe('setPolarMode', () => {
-    it('should set polarMode', () => {
-      const action = SharedGraphicalTakeoffActions.setPolarMode({
-        isActive: true,
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.polarMode).toBe(true);
-    });
-  });
-
   describe('toggleIsInitializedCanvasManager', () => {
     it('should set isInitializedCanvasManager', () => {
       const action = SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({
@@ -337,18 +325,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.isCanvasViewportSet).toBe(true);
-    });
-  });
-
-  describe('toggleIsCrossHairEnabled', () => {
-    it('should set isCrossHairEnabled', () => {
-      const action = SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({
-        isEnabled: true,
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.isCrossHairEnabled).toBe(true);
     });
   });
 

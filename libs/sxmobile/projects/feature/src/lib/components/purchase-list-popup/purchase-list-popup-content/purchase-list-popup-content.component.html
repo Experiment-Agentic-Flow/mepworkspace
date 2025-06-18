@@ -1,0 +1,18 @@
+<div class="project-details-content">
+  <div class="project-details-content-row">
+    <div>Name:</div>
+    <div class="project-details-content-row-text">{{ selectedList?.name ?? EMPTY_DETAILS_DASH }}</div>
+  </div>
+  <div class="project-details-content-row">
+    <div>Updated:</div>
+    <div class="project-details-content-row-text">{{ (selectedList?.updatedAt | date: 'MM/dd/yyyy') ?? EMPTY_DETAILS_DASH }}</div>
+  </div>
+  <div class="project-details-content-row">
+    <div>Owner:</div>
+    <div class="project-details-content-row-text">{{ selectedList?.ownerName ?? EMPTY_DETAILS_DASH }}</div>
+  </div>
+  <div class="project-details-content-row">
+    <div>Description:</div>
+    <div class="project-details-content-row-text">{{ selectedList?.description ?? EMPTY_DETAILS_DASH }}</div>
+  </div>
+</div>

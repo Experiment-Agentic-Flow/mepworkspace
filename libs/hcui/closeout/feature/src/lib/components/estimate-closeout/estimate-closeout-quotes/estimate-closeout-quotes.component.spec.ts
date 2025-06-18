@@ -1,11 +1,13 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { EstimateCloseoutQuotesComponent } from './estimate-closeout-quotes.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { MockComponent, MockService } from 'ng-mocks';
-import { MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ViewContainerRef } from '@angular/core';
-import { fi } from 'date-fns/locale';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import dxDataGrid from 'devextreme/ui/data_grid';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { By } from '@angular/platform-browser';
+import { CloseoutQuote } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('EstimateCloseoutQuotesComponent', () => {
 
@@ -31,11 +33,6 @@ describe('EstimateCloseoutQuotesComponent', () => {
       },
     } as any);
    
-
-    const mepGridHelperService = MockService(MEPGridHelperService, {
-      replaceNoDataElement() {},
-    });
-
     TestBed.configureTestingModule({
       declarations: [
         EstimateCloseoutQuotesComponent,
@@ -53,10 +50,17 @@ describe('EstimateCloseoutQuotesComponent', () => {
       providers: [     
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
-        { provide: MEPGridHelperService, useValue: mepGridHelperService },
       ],
     }).compileComponents();
   });
+
+  function getMockDxDataGrid() {
+    return {
+      instance: MockService(dxDataGrid, {
+        addRow: jest.fn(),
+      }),
+    } as DxDataGridComponent;
+  }
 
   it('should create', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
@@ -79,21 +83,58 @@ describe('EstimateCloseoutQuotesComponent', () => {
     });
   });
 
-  describe('onContentReady', () => {
-    it('should show the no items place holder when there are no rows', () => {
-      const mepGridHelperService = TestBed.inject(MEPGridHelperService);
-      jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
+  describe('New row', () => {
+    it('should add a new row when the add quote button is clicked', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;      
-      component.mepGrid = { dxGrid: { instance: {} } } as any;
+      const component = fixture.componentInstance;
 
-      component.onContentReady({} as any);
-     
-      expect(mepGridHelperService.replaceNoDataElement).toHaveBeenCalledWith(
-        component.mepGrid.dxGrid.instance,
-        expect.any(ViewContainerRef),
-        component.noDataTextTemplate
-      );
+      component.ngOnInit();
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createQuote').itemClicked({});
+
+      expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
+    });
+
+    it('should populate the new row with default data', async () => {
+      const defaultNewRow = {
+        description: '',
+        supplier: '',
+        cost: null,
+        costAdjPercent: null,
+        costAdjAmount: null,
+        netCost: null,
+        tax: null,
+        overhead: null,
+        markup: null,
+        total: null
+      } as CloseoutQuote;
+
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      const newRowArgs: { data: PromiseLike<any> } = { data: null };
+      component.gridOptions.onInitNewRow(newRowArgs as any);
+      const newRowData = await newRowArgs.data;
+
+      expect(newRowData).toEqual(defaultNewRow);
+    });
+  });
+
+  describe('No data infographic', () => {
+    it('should be configured within gridOptions', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(``);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`closeoutFeature.quotesGrid.noQuotesPlaceholderTitle`);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+      }, 0);
     });
   });
 });
+

@@ -92,13 +92,10 @@ export class ContactSelectComponent implements OnInit {
   }
 
   getContactFormattedName(contact: Contact) {
-    if (!contact.firstName && !contact.lastName && !contact.company) {
-      return contact.email;
-    }
-    const fullName = [contact.firstName, contact.lastName].join(' ');
-    const formattedName = contact.company ? `${fullName} (${contact.company})` : fullName;
+    const fullName = [contact.firstName, contact.lastName].join(' ').trim();
+    const formattedName = fullName ? `${contact.company} (${fullName})` : contact.company;
 
-    return formattedName.trim();
+    return formattedName?.trim() || '';
   }
 
   clearSelectedContacts() {
@@ -118,8 +115,8 @@ export class ContactSelectComponent implements OnInit {
   }
 
   compareContacts(first: Contact, second: Contact) {
-    const firstContactKey = [first.firstName, first.lastName, first.company].join(' ').trim().toLocaleLowerCase();
-    const secondContactKey = [second.firstName, second.lastName, second.company].join(' ').trim().toLocaleLowerCase();
+    const firstContactKey = this.getContactFormattedName(first).toLocaleLowerCase();
+    const secondContactKey = this.getContactFormattedName(second).toLocaleLowerCase();
 
     if (firstContactKey < secondContactKey) {
       return -1;
@@ -162,9 +159,9 @@ export class ContactSelectComponent implements OnInit {
     if (contact.firstName === '' && contact.lastName === '') {
       return contact.company;
     } else {
-      const fullName = [contact.firstName, contact.lastName].join(' ').trim();
-      const tooltipValue = contact.company ? `${fullName} (${contact.company})` : fullName;
-      return tooltipValue;
+      const fullName = [contact.firstName, contact.lastName].join(' ')?.trim();
+      const tooltipValue = fullName ? `${contact.company} (${fullName})` : contact.company;
+      return tooltipValue?.trim() || '';
     }
   }
 

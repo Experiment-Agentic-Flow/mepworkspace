@@ -3,4 +3,5 @@ export interface DrawingImage {
   imageUrl: string;
   isActive?: boolean;
   name: string;
+  numberText?: string;
 }

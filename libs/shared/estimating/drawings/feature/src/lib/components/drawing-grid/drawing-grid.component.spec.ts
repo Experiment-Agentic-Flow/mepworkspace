@@ -41,17 +41,21 @@ import {
   GridRowDrawing,
 } from './drawing-grid.component';
 
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({
-  selector: 'dx-file-uploader', template: '',
-  standalone: false
+  selector: 'dx-file-uploader',
+  template: '',
+  standalone: false,
 })
 class DevExtremeFileUploaderStubComponent {
   @Input() maxFileSize: string;
@@ -77,7 +81,7 @@ describe('DrawingGridComponent', () => {
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let drawingsConfig: any;  
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let toastService: ToastService;
 
   const router: Router = <any>{
@@ -189,11 +193,15 @@ describe('DrawingGridComponent', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffApi);
     (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiTakeoff: signal(false),
+    });
+
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    TestBed.overrideProvider(DrawingGridConfig, { useFactory: () => drawingGridConfigMock }); // Required when overiding providers at component level.
-    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => {} }); // Required when overiding providers at component level.
+    TestBed.overrideProvider(DrawingGridConfig, { useFactory: () => drawingGridConfigMock }); // Required when overriding providers at component level.
+    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => {} }); // Required when overriding providers at component level.
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -232,6 +240,7 @@ describe('DrawingGridComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: DrawingGridConfig, useFactory: () => drawingGridConfigMock },
         { provide: TranslocoService },
         { provide: ToastService, useValue: toastService },
@@ -239,8 +248,8 @@ describe('DrawingGridComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
-        { 
-          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+        {
+          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
           useFactory: () => configFactory(),
         },
         provideTranslocoLocale(),
@@ -377,13 +386,27 @@ describe('DrawingGridComponent', () => {
       expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawings);
     });
 
-    it('should set enableAutomateTakeoff to true if the feature flag is enabled', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
+    it('should add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoff() is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
       createComponent();
+      fixture.detectChanges();
 
-      expect(component.enableAutomateTakeoff()).toBeTrue();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
+          expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
+      );
+    });
+
+    it('should not add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoff() is false', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(false));
+      createComponent();
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })])
+      );
     });
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
@@ -1147,7 +1170,7 @@ describe('DrawingGridComponent', () => {
           state: jest
             .fn()
             .mockName('state')
-            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumnail' }] }),
+            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumbnail' }] }),
         },
       };
 
@@ -1721,7 +1744,9 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Run AI button', () => {
-      it('should not display the button when the feature flag is not present', () => {
+      it('should not display the button when the feature is disabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(false));
+
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1731,11 +1756,8 @@ describe('DrawingGridComponent', () => {
         expect(runAIButton).toBeFalsy();
       });
 
-      it('should display the button when the feature flag is true', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+      it('should display the button when the feature is enabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
 
         createComponent();
 
@@ -1747,10 +1769,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Run AI modal when click button', () => {
-       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
 
         createComponent();
 
@@ -1764,11 +1783,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should disable the button when no drawings are selected', () => {
-       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1783,11 +1798,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should enable the button when drawings are selected', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1802,11 +1813,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should display the tooltip when the button is disabled', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1821,10 +1828,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should not display the tooltip when the button is enabled', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1981,7 +1985,7 @@ describe('DrawingGridComponent', () => {
       expect(hasTheSameReference).toEqual(false);
     });
 
-    it('should set the drawingsConvertedCount but not hide the convertyed progress if not finished', () => {
+    it('should set the drawingsConvertedCount but not hide the converted progress if not finished', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.drawingsConverted$ = of([
         {
@@ -2190,7 +2194,6 @@ describe('DrawingGridComponent', () => {
       expect(result[0].hasPendingAIDetection).toBe(false);
       expect(result[0].hasDoneAIDetection).toBe(true);
     });
-
     describe('reloadAIDetectionsStatus()', () => {
       it('should not start polling to reload the AI detections status if are no drawings in grid', fakeAsync(() => {
         createComponent();
@@ -2286,6 +2289,21 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('ngOnInit', () => {
+    it('should call drawingsFacade.drawingsPageInitialized with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(drawingFacade, 'drawingsPageInitialized');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledWith(mockEstimateId);
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should call resetTotalDrawingsToConvert', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
@@ -2295,6 +2313,21 @@ describe('DrawingGridComponent', () => {
       component.ngOnDestroy();
 
       expect(drawingFacade.resetTotalDrawingsToConvert).toHaveBeenCalled();
+    });
+
+    it('should call drawingsFacade.drawingsPageDestroyed with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(drawingFacade, 'drawingsPageDestroyed');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledWith(mockEstimateId);
     });
   });
 

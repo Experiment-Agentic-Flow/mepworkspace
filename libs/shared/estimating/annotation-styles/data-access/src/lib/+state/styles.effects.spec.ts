@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { IndustryType, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
@@ -135,7 +135,7 @@ describe('StylesEffects', () => {
       const JOB_ID = 'job-id';
 
       actions$ = hot('a', {
-        a: StylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }),
+        a: StylesActions.loadJobStyles({ jobId: JOB_ID, industry: Industry.Electrical }),
       });
 
       effects = TestBed.inject(StylesEffects);
@@ -144,7 +144,7 @@ describe('StylesEffects', () => {
           a: StylesActions.loadJobStylesSuccess({
             payload: STYLES_MOCK,
             jobId: JOB_ID,
-            industry: DiscriminatorIndustry.Electrical,
+            industry: Industry.Electrical,
           }),
         })
       );
@@ -157,7 +157,7 @@ describe('StylesEffects', () => {
       const JOB_ID = 'job-id';
 
       actions$ = hot('a', {
-        a: StylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }),
+        a: StylesActions.loadJobStyles({ jobId: JOB_ID, industry: Industry.Electrical }),
       });
 
       expect(effects.loadJobStyles$).toBeObservable(hot('a', { a: StylesActions.loadJobStylesError() }));
@@ -176,7 +176,7 @@ describe('StylesEffects', () => {
       const JOB_ID = 'job-id';
 
       actions$ = hot('a', {
-        a: StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: IndustryType.Electrical }),
+        a: StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: Industry.Electrical }),
       });
 
       effects = TestBed.inject(StylesEffects);
@@ -208,7 +208,7 @@ describe('StylesEffects', () => {
         emittedAction = action;
       });
 
-      actionsSubject.next(StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: IndustryType.Electrical }));
+      actionsSubject.next(StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: Industry.Electrical }));
       tick(2000);
 
       expect(emittedAction).toEqual(StylesActions.copyCompanyStylesToJobFailure());

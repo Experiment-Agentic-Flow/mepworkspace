@@ -100,18 +100,13 @@
     "doNotCopy": "– Ne copiez pas l'offre –",
     "createFromEstimate": "Copie d'une offre",
     "invalidCharactersInEstimateName": "Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom.",
-    "copyEstimateSuccess":"Offre dupliquée avec succès"
+    "copyEstimateSuccess": "Offre dupliquée avec succès"
   },
   "status": {
     "draft": "En traitement",
     "lost": "Perdu",
     "pending": "En attente",
     "won": "Gagné"
-  },
-  "industry": {
-    "mechanical": "CVS",
-    "electrical": "Électricité",
-    "hvac": "CVC"
   },
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",

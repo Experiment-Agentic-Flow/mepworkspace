@@ -71,7 +71,6 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
       const result: SettingsState = reducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.settings).toEqual({ ...mockPayload });
-      expect(result.isUserSettingsLoaded).toBeTruthy();
     });
   });
 });

@@ -44,7 +44,7 @@ describe(BsSimpleModalComponent.name, () => {
       expect(document.activeElement).toBeDefined();
 
       const helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds([component.id, `title-${component.id}`, `paragraphs-${component.id}`, `buttons-${component.id}`]);
+      expect(helper.mustHaveIds([component.id, `title-${component.id}`, `paragraphs-${component.id}`, `buttons-${component.id}`])).toEqual([]);
     });
 
     it('show modal dialogue',()=>{

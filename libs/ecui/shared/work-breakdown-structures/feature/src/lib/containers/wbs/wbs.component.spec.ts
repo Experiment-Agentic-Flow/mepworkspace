@@ -11,11 +11,11 @@ import { WbsComponent } from './wbs.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
-  EditingWbsRow,
   WbsTypeClients,
   WorkBreakdownStructuresConfig,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { EditingWbsRow } from '../../wbs-model';
 import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
@@ -32,7 +32,7 @@ import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const featureFlagsApiStub = {
-  get featureFlagData$() { return of({ Twine_KeyQuantityTypes: true, Twine_WBSQuantities: true }) },
+  get featureFlagData$() { return of() },
   get flagsLoaded$() { return of(true) }
 };
 
