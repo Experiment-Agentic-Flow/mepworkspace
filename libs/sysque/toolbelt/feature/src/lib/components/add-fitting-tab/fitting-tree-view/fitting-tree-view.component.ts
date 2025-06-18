@@ -103,7 +103,7 @@ export class FittingTreeViewComponent implements OnInit {
     if (item.scheduleID !== null) {
       // Fetch the updated node data
       const result = await this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(item);
-      const currentItem = item as FittingTreeView;
+      const currentItem = item;
 
       // Ensure we are updating the correct node
       if (currentItem.id === result.id) {

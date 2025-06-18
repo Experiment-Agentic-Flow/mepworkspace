@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Component, OnDestroy, OnInit, Renderer2, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { ISignalRHub, createSignalRHub } from '@hcworkspace/livecount/signalr/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -20,6 +20,7 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
+import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
@@ -37,6 +38,12 @@ export class AppComponent implements OnInit, OnDestroy {
   notificationHubStatus$: Observable<string>;
   _jwt_decode = jwt_decode;
 
+  signalRHubDisconnectedMessage = computed(() => {
+    return this.notificationsFacade.disconnected()
+      ? this.translocoService.translate('connectionInterrupted.message')
+      : null;
+  });
+
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
     private readonly renderer: Renderer2,
@@ -51,7 +58,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private notificationsFacade: NotificationsFacade
   ) {
     this.mepAuthenticateFacade.sessionToken$
       .pipe(

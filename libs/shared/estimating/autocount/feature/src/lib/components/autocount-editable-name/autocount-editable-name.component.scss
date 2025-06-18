@@ -4,6 +4,7 @@
   @include h3text;
   line-height: 33px;
 
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -13,6 +14,12 @@
     min-width: 280px;
   }
 
+  div {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
   button {
     opacity: 0;
 
@@ -20,6 +27,7 @@
     border-radius: 4px;
     background: transparent;
     padding: 0;
+    min-width: 32px;
     width: 32px;
     height: 32px;
 
@@ -51,6 +59,7 @@
     }
 
     button {
+      min-width: 24px;
       width: 24px;
       height: 24px;
 
@@ -61,10 +70,34 @@
     }
   }
 
-  &:hover,
-  &.editing {
+  &.h6text {
+    @include h6text;
+
+    input {
+      @include h6text;
+    }
+
+    button {
+      min-width: 24px;
+      width: 24px;
+      height: 24px;
+
+      i {
+        font-size: 10.5px;
+        line-height: 24px;
+      }
+    }
+  }
+
+  &:hover {
     button {
       opacity: 1;
+    }
+  }
+
+  &.editing {
+    button {
+      display: none;
     }
   }
 }

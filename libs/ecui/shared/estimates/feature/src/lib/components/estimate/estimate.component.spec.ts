@@ -149,7 +149,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
     get featureFlagData$() {
-      return of({ Twine_LaborRate: true });
+      return of({ Twine_LaborRateTables: true });
     },
     get flagsLoaded$() {
       return of(true);
