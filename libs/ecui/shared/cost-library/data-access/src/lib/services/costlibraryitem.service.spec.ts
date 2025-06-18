@@ -37,12 +37,12 @@ function generateMockItems(count: number, prefix: string = '') : ItemDto[] {
 }
 
 // Helper to create a mock paging response
-function createMockPagingResponse(items: ItemDto[], totalItems: number, pageSize: number = items.length): PageResponse<ItemDto> {
+function createMockPagingResponse(items: ItemDto[], totalElements: number, pageSize: number = items.length): PageResponse<ItemDto> {
   return {
     items,
     itemCount: items.length,
-    totalItems,
-    totalPages: Math.ceil(totalItems / pageSize)
+    totalElements: totalElements,
+    totalPages: Math.ceil(totalElements / pageSize)
   };
 }
 
@@ -524,10 +524,9 @@ describe(CostLibraryItemService.name, () => {
         // The `done()` in subscribe will confirm completion.
       });
     });
-  
-  describe('getItemsByLibraryId', () => {
+    describe('getItemsByLibraryId', () => {
     const libraryId = 'library-123';
-    const baseUri = `${config.costLibraryURI}/items/${libraryId}/paging`;
+    const baseUri = `${config.costLibraryURI}/items/library/${libraryId}/`;
     
     it('should return empty array when no items found', () => {
       let results: ItemDto[] = null;
@@ -535,9 +534,8 @@ describe(CostLibraryItemService.name, () => {
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-      
-      // First request to get total count
-      const req = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=10`);
+        // First request to get total count
+      const req = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       expect(req.request.method).toEqual('GET');
       
       // Return empty first page
@@ -555,14 +553,13 @@ describe(CostLibraryItemService.name, () => {
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-      
-      // First request to get total count (with small pageSize)
-      const initialReq = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=10`);
+        // First request to get total count (with small pageSize)
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       expect(initialReq.request.method).toEqual('GET');
       initialReq.flush(createMockPagingResponse(mockItems.slice(0, Math.min(10, mockItems.length)), totalItems));
       
       // Second request to get all items with normal pageSize
-      const fullPageReq = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=500`);
+      const fullPageReq = httpTestingController.expectOne(`${baseUri}?pageSize=500&pageNumber=1`);
       expect(fullPageReq.request.method).toEqual('GET');
       fullPageReq.flush(createMockPagingResponse(mockItems, totalItems));
       
@@ -580,15 +577,14 @@ describe(CostLibraryItemService.name, () => {
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-      
-      // First request to get total count
-      const initialReq = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=10`);
+        // First request to get total count
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10, 'initial-'), totalItems, 10));
       
       // Three page requests should follow with pageSize=500
       const pageRequests = [];
       for (let i = 1; i <= totalPages; i++) {
-        const pageReq = httpTestingController.expectOne(`${baseUri}?pageNumber=${i}&pageSize=${pageSize}`);
+        const pageReq = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=${i}`);
         expect(pageReq.request.method).toEqual('GET');
         pageReq.flush(createMockPagingResponse(
           generateMockItems(i === totalPages ? totalItems - (pageSize * (totalPages - 1)) : pageSize, `page${i}-`), 
@@ -620,25 +616,22 @@ describe(CostLibraryItemService.name, () => {
         expect(res.length).toBe(totalItems);
         done();
       });
-      
-      // First request to get metadata
-      const initialReq = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=10`);
+        // First request to get metadata
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
       
       // We should initially see concurrencyLimit (2) page requests
-      const page1Req = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=${pageSize}`);
-      const page2Req = httpTestingController.expectOne(`${baseUri}?pageNumber=2&pageSize=${pageSize}`);
-      
-      // No more requests should be pending yet (concurrencyLimit = 2)
+      const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
+      const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
+        // No more requests should be pending yet (concurrencyLimit = 2)
       httpTestingController.match(req => req.url.includes(`pageNumber=3`)).forEach(() => {
         fail('Page 3 request should not be made until earlier pages complete');
       });
       
       // Flush the first page request
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
-      
-      // Now we should see the request for page 3
-      const page3Req = httpTestingController.expectOne(`${baseUri}?pageNumber=3&pageSize=${pageSize}`);
+        // Now we should see the request for page 3
+      const page3Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=3`);
       
       // Flush remaining requests
       page2Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page2-'), totalItems, pageSize));
@@ -657,15 +650,15 @@ describe(CostLibraryItemService.name, () => {
       });
       
       // First request to get total count
-      const initialReq = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=10`);
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
       
       // Page 1 request - successful
-      const page1Req = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=${pageSize}`);
+      const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
       
       // Page 2 request - error
-      const page2Req = httpTestingController.expectOne(`${baseUri}?pageNumber=2&pageSize=${pageSize}`);
+      const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
       page2Req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
       
       // We should still get the items from page 1
@@ -684,15 +677,15 @@ describe(CostLibraryItemService.name, () => {
       });
       
       // First request to get total count
-      const initialReq = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=10`);
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
       
       // Page 1 request - successful
-      const page1Req = httpTestingController.expectOne(`${baseUri}?pageNumber=1&pageSize=${pageSize}`);
+      const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
       
       // Page 2 request - success but with empty items array
-      const page2Req = httpTestingController.expectOne(`${baseUri}?pageNumber=2&pageSize=${pageSize}`);
+      const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
       page2Req.flush(createMockPagingResponse([], totalItems, pageSize));
       
       // We should still get the items from page 1
