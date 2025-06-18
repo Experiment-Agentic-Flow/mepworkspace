@@ -79,6 +79,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToHideRoutePopup();
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
+    this.subscribeToRoutePopupDoNotShow();
     this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
       // eslint-disable-next-line max-len
@@ -173,6 +174,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   private subscribeToHideRoutePopup(): void {
     this.popupService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
       this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
+  private subscribeToRoutePopupDoNotShow(): void {
+    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
+      this.hideRoutePopup = routePopupDoNotShow;
     });
   }
 
