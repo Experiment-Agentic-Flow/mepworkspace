@@ -413,18 +413,14 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const connectFileIds = jobModelsList.map((model) => model.connectFileId);
     const estimateId = this.estimatesApi.selectedEstimateId();
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
-    let psetDefinitionsForConnectFileIds :ConnectFilePsetDefinition[] = [];
-    this.quantityTakeoffService
-      .getPsetDefinitions(connectFileIds)
-      .subscribe((response) => {
-        psetDefinitionsForConnectFileIds = response;
-      });
-
+    
     // Main processing pipeline with smaller focused operations
-    return this.loadConnectFilesForProcessing(connectFileIds).pipe(
+    return this.quantityTakeoffService
+      .getPsetDefinitions(connectFileIds).pipe(
+        switchMap((psetDefinitionsForConnectFileIds) => this.loadConnectFilesForProcessing(connectFileIds).pipe(
       switchMap((connectFilesData) => this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)),
       switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
-    );
+    )));
   }
 
   /**
