@@ -666,7 +666,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffToolsDisabled$
       .pipe(
         filter((disabled) => {
-          console.log(disabled, this.isScaleSet);
           return !disabled && !this.isScaleSet;
         }),
         takeUntil(this.unsubscribe),

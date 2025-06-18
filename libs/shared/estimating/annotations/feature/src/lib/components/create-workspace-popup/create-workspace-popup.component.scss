@@ -32,4 +32,12 @@
 
 ::ng-deep .createWorkspaceSelect.ng-dropdown-panel {
   z-index: 10100; /* in front of .dx-overlay-wrapper */
+  max-height: 180px;
+}
+
+#createWorkspaceCalibrateDrawing {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0;
 }

@@ -28,14 +28,14 @@ import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import DataSerializer from '../core/data-serializer';
-import PendingSelectionManager from '../core/pending-selection.manager';
+import { PendingSelectionManager } from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
-import { ObjectEventsProcessor } from './object-events.processor';
 import { FabricAction } from '../models/fabric-action.enum';
+import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -106,17 +106,11 @@ describe('ObjectEventsProcessor', () => {
       .fn()
       .mockImplementation((modifiedObjects) => new Set(modifiedObjects));
 
-    pendingSelectionManager = <any>{
-      anyPendingSelection() {
-        return false;
-      },
-      verifySelection(object) {
-        return false;
-      },
-      completeSelection(object) {
-        return;
-      },
-    };
+    pendingSelectionManager = MockService(PendingSelectionManager, {
+      anyPendingSelection: jest.fn().mockReturnValue(false),
+      verifySelection: jest.fn().mockReturnValue(false),
+      completeSelection: jest.fn().mockName('completeSelection').mockImplementation(),
+    });
 
     annotationOutlineManager = MockService(AnnotationOutlineManager);
     spyOnAllFunctions(annotationOutlineManager);
@@ -210,7 +204,11 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget, action: FabricAction.drag };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { actionType: ActionType.modifyAnnotations, notify: false, action: FabricAction.drag  });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], {
+              actionType: ActionType.modifyAnnotations,
+              notify: false,
+              action: FabricAction.drag,
+            });
           });
         }
       );
@@ -226,7 +224,11 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { actionType: ActionType.modifyAnnotations, notify: true, action: FabricAction.drag  });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], {
+            actionType: ActionType.modifyAnnotations,
+            notify: true,
+            action: FabricAction.drag,
+          });
         });
       });
 
@@ -247,7 +249,11 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { actionType: ActionType.modifyAnnotations, notify: false, action: FabricAction.drag });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], {
+            actionType: ActionType.modifyAnnotations,
+            notify: false,
+            action: FabricAction.drag,
+          });
         });
       });
 

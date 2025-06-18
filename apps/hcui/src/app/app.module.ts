@@ -64,7 +64,6 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   StateService as DistributorManagementFeatureStateServiceInterface,
   SharedContentDistributorManagementFeatureModule,
@@ -173,6 +172,7 @@ import {
 
 import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
@@ -243,7 +243,6 @@ import { ProjectsFeatureStateService } from './module-services/projects-state.se
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
-import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
@@ -393,10 +392,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     {
       provide: ProjectsHcuiFeatureStateServiceInterface,
       useExisting: ProjectsFeatureStateService,
-    },
-    {
-      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
-      useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
@@ -598,6 +593,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     ReportsComponent,
     ManageTypicalsComponent,
     SharedEstimatingUserInterfaceDirectivesModule,
+    ConnectionInterruptedComponent,
   ],
   bootstrap: [AppComponent],
 })
