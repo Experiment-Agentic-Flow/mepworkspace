@@ -192,8 +192,15 @@ describe('AssembliesOrchestratorEffects', () => {
     it('should start the ocrchestration once the hub is connected', () => {
       const userId = 'userId';
       const assemblyId = '1234567';
-      const selectedAssembly = { id: '1234567', description: 'Assembly' } as Assembly;
-      assembliesFacade.selectedAssembly$ = of(selectedAssembly);
+      const assemblyRequest = <any>{
+          transactionId: '1098765',
+          assemblyId: '1234567',         
+          name: "Test 1234",
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+        };
+
+      assembliesFacade.assemblyOrchestrationRequest$ = of(assemblyRequest);
       authenticateApi.userId$ = of(userId);
       
       actions$ = hot('a', { 
@@ -207,30 +214,28 @@ describe('AssembliesOrchestratorEffects', () => {
 
       expect(subject.onHubConnected$).toBeObservable(
           cold('a', {
-            a: AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assembly: {id: '1234567', description: 'Assembly'} as Assembly })
+            a: AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assemblyRequest: assemblyRequest})
           })
         );
     });
   });
 
   describe('orchestrateUpdateAssembly$', () => {
-     const selectedList = { id: '123', description: 'List' } as ContentList;
-    const selectedAssembly = { id: '1234567', description: 'Test' } as Assembly;
+    const selectedList = { id: '123', description: 'List' } as ContentList;
     const assemblyItemUi = { id: '789', itemDescription: 'Item 456', quantity: 5, sourceId: "" } as AssemblyItemUi;
     const trackingItemUi = { id: '789', itemDescription: 'Item 456', quantity: 1 } as AssemblyItemUi;
-
-    beforeEach(() => {
-       assembliesFacade.assemblyItems$ = of(<any>[assemblyItemUi]);
-      assembliesFacade.selectedList$ = of(selectedList);
-      assembliesFacade.assemblyOrchestrationRequest$ = of(
-        {
-          transactionId: '1234567',
+    const assemblyRequest = <any>{
+          transactionId: '1098765',
           assemblyId: '1234567',         
           name: "Test 1234",
           assemblyCategory: AssemblyCategory.Designation,
           assemblyType: AssemblyType.LengthAndCount,
-        });
-      
+          assemblyItems: <any>[assemblyItemUi]
+        };
+
+    beforeEach(() => {
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.assemblyOrchestrationRequest$ = of(assemblyRequest);
       assembliesFacade.trackingAssemblyItems$ = of([trackingItemUi]);
     });
 
@@ -239,7 +244,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const guid = Guid.create()
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
       
-      const action = AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assembly: selectedAssembly });
+      const action = AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assemblyRequest: assemblyRequest });
       actions$ = of(action);
       
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
@@ -277,7 +282,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const guid = Guid.create()
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
       
-      const action = AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assembly: selectedAssembly });
+      const action = AssembliesOrchestratorActions.orchestrateUpdateAssembly({ assemblyRequest: assemblyRequest });
       actions$ = of(action);
       
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
