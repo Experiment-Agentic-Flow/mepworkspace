@@ -38,6 +38,9 @@
       class="drawing-name-row"
       *ngIf="drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2"
     >
+      <div *ngIf="drawingCompareConfig().revisedDrawing.numberText" class="drawing-name">
+        {{ drawingCompareConfig().revisedDrawing.numberText }} -&nbsp;
+      </div>
       <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.name }}</div>
     </div>
 
