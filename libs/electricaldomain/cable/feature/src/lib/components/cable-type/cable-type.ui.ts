@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { HighlightPipe } from './highlight.pipe';
+import { HighlightPipe } from '../../../../../../common/pipes/highlight.pipe';
 
 defineCustomElements();
 @Component({

@@ -18,7 +18,7 @@
                             <mat-select-header>
                                 <div class="cable-type-header-wrapper">
                                 <modus-text-input class="cable-type-search-input" type="text" aria-label="Search"
-                                    [placeholder]="t('cable.details.search')" [value]="searchText" (valueChange)="searchText = $event.detail"
+                                    [placeholder]="t('cable.details.search')" include-search-icon [value]="searchText" (valueChange)="searchText = $event.detail"
                                     autocomplete="off" (keydown.space)="$event.stopPropagation()">
                                 </modus-text-input>
                                 </div>
