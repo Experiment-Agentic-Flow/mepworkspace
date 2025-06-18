@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, inject } from '@angular/core';
+import { NgModule, computed, inject } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
@@ -175,6 +175,7 @@ import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
@@ -344,11 +345,28 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     }),
     provideSharedGraphicalTakeoffConfig(() => {
       const featureFlagsApi = inject(FeatureFlagsApi);
+      const licenseApi = inject(LicenseApi);
+
+      const disableAiFeatures = computed(() =>
+        ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
+          licenseApi.productSku()
+        )
+      );
+
       return {
         feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
         feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
         feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
         feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
+        feature_ai_takeoff: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')()
+        ),
+        feature_ai_scales: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
+        ),
+        feature_ai_symbol_suggestion: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
+        ),
       };
     }),
     {
