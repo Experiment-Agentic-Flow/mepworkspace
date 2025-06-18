@@ -26,10 +26,12 @@ import { Guid } from 'guid-typescript';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 import { AssembliesSearchConfigFactoryService } from '../../services/assemblies-search-config-factory.service';
 import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
   let fixture: ComponentFixture<AssemblyContentSearchComponent>;
+  let authenticateApi: AuthenticateApi;
 
   const fakeGuid = '10000001-1000-0000-0000-000000000000';
   const fakeGuidAsGuid = Guid.parse(fakeGuid);
@@ -73,6 +75,12 @@ describe('AssemblyContentSearchComponent', () => {
       langChanges$: of(),
     };
 
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal('test-user-id');
+      }
+    });
+
     await TestBed.configureTestingModule({
       imports: [AssemblyContentSearchComponent, AngularSvgIconModule.forRoot(), HttpClientTestingModule],
       providers: [
@@ -96,6 +104,7 @@ describe('AssemblyContentSearchComponent', () => {
           },
         },
         { provide: AssembliesContentSearchConfigFactoryService, useFactory: () => assembliesContentSearchConfigFactoryService },
+        { provide: AuthenticateApi, useValue: authenticateApi },
       ],
     }).compileComponents();
 
@@ -166,6 +175,10 @@ describe('AssemblyContentSearchComponent', () => {
       { providerName: 'TrimbleLibrary' },
       { providerName: 'ItemLibrary' },
     ]);
+    expect(fixture.componentInstance.libraryContentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
+    expect(fixture.componentInstance.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual(
+      'last-used-provider-assembly-library-test-user-id'
+    );
   });
 
   it('should add the designations assemblies content search configuration for each configuration when assembly category is designations', () => {
@@ -206,6 +219,10 @@ describe('AssemblyContentSearchComponent', () => {
       { providerName: 'firstDes' } as ContentSearchProviderConfig,
       { providerName: 'DesignationAssemblies' } as ContentSearchProviderConfig,
     ]);
+    expect(fixture.componentInstance.assembliesContentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
+    expect(fixture.componentInstance.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual(
+      'last-used-provider-assembly-assemblies-test-user-id'
+    );
   });
 
   it('should add the assembly library assemblies content search configuration for each configuration when assembly category is not designations', () => {
@@ -246,6 +263,10 @@ describe('AssemblyContentSearchComponent', () => {
       { providerName: 'first' },
       { providerName: 'TrimbleAssemblies' },
     ]);
+    expect(fixture.componentInstance.assembliesContentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
+    expect(fixture.componentInstance.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual(
+      'last-used-provider-assembly-assemblies-test-user-id'
+    );
   });
 
   it('onLibraryContentSearchReady- toast error', () => {

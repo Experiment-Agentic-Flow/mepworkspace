@@ -58,7 +58,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
         [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs', 'isBasicTreeStucture'],
       },
       {
-        [DOWNLOAD_FILES_FEATURE_KEY]: ['downloadsList'],
+        [DOWNLOAD_FILES_FEATURE_KEY]: ['downloadsList', 'routePopupDoNotShow'],
       },
     ];
 

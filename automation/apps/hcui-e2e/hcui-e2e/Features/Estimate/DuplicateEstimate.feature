@@ -57,3 +57,31 @@ Scenario: Duplicate Estimate with Subcontractor data
 Examples:
     | regionIndustry |
     | USElec         |
+
+Scenario: Duplicate Estimate with Estimate WBS data
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
+  And the estimator navigates to estimate level wbs and selects area category
+  And the estimator adds new estimate level wbs tag in area category
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  And the estimator double click on the duplicated estimate in the grid
+  And the estimator navigates to estimate level wbs and selects area category
+  Then estimate level wbs tag should be added in the area category grid for the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with Company WBS data
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  And the estimator double click on the duplicated estimate in the grid
+  And the estimator navigates to estimate level wbs and selects area category
+  Then company level wbs tag should be added in the area category grid for the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |
