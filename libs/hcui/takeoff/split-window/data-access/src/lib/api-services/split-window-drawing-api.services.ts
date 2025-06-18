@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { SplitWindowDrawingFacade } from '../+state/split-window-drawing.facade';
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 
@@ -13,9 +13,6 @@ import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/ap
   providedIn: 'root',
 })
 export class SplitWindowDrawingApiService implements SplitWindowDrawingApi {
+  private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   isPrimaryDrawingDetached$ = this.splitWindowDrawingFacade.isWindowDrawingDetached$;
-
-  constructor(
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
-  ) {}
 }

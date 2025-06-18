@@ -90,7 +90,6 @@ import { MeasurementSummaryComponent } from '@hcworkspace/shared/estimating/meas
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -364,10 +363,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       scaleChange: jest.fn(),
     });
 
-    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
@@ -507,7 +502,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     }).compileComponents();
   });

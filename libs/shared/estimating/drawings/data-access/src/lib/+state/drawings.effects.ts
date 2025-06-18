@@ -788,7 +788,7 @@ export class DrawingsEffects implements OnInitEffects {
         if (isUpdateAnnotationValid) {
           this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
           return of(
-            DrawingsEvents.updateEstimateItemsScale({ drawingId: drawing.id, scaleMultiplierRatio: scaleMultiplier })
+            DrawingsEvents.scaleChanged({ drawingId: drawing.id, scaleMultiplierRatio: scaleMultiplier })
           );
         }
       })

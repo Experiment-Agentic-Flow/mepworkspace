@@ -2142,7 +2142,7 @@ describe('DrawingsEffects', () => {
         }),
       });
 
-      const expectedAction = DrawingsEvents.updateEstimateItemsScale({
+      const expectedAction = DrawingsEvents.scaleChanged({
         drawingId: mockDrawing.id,
         scaleMultiplierRatio: mockScaleMultiplier,
       });
