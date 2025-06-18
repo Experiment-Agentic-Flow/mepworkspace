@@ -3,13 +3,14 @@
  * Supports Length (mm <-> m <-> ft), Area (m2 <-> ft2), and Volume (m3 <-> ft3).
  */
 
-export type MeasureType = 'Length' | 'Area' | 'Volume';
+import { PropertyType } from "@hcworkspace/livecount/models/model";
+
 
 export interface QuantityConversionOptions {
   value: number;
   fromUnit: string;
   toUnit: string;
-  measureType: MeasureType;
+  measureType: PropertyType;
 }
 
 /**
@@ -20,12 +21,13 @@ export interface QuantityConversionOptions {
  * - Volume: m3 <-> ft3
  */
 export function convertQuantityValue(options: QuantityConversionOptions): number {
+  console.log('convertQuantityValue', options);
   const { value, fromUnit, toUnit, measureType } = options;
 
   if (value == null || isNaN(value)) return 0;
 
   // Length conversions
-  if (measureType === 'Length') {
+  if (measureType === PropertyType.LengthMeasure) {
     // Convert from mm to meters
     let meters: number;
     if (fromUnit === 'mm') {
@@ -47,7 +49,7 @@ export function convertQuantityValue(options: QuantityConversionOptions): number
   }
 
   // Area conversions
-  if (measureType === 'Area') {
+  if (measureType === PropertyType.AreaMeasure) {
     let m2: number;
     if (fromUnit === 'm2') {
       m2 = value;
@@ -66,7 +68,7 @@ export function convertQuantityValue(options: QuantityConversionOptions): number
   }
 
   // Volume conversions
-  if (measureType === 'Volume') {
+  if (measureType === PropertyType.VolumeMeasure) {
     let m3: number;
     if (fromUnit === 'm3') {
       m3 = value;
@@ -83,7 +85,7 @@ export function convertQuantityValue(options: QuantityConversionOptions): number
     }
     return m3;
   }
-
+  console.log('convertQuantityValue - unrecognized measureType', measureType, 'value', value, 'fromUnit', fromUnit, 'toUnit', toUnit);
   // If measureType is not recognized, return original value
   return value;
 }

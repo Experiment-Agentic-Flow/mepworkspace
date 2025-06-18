@@ -10,6 +10,7 @@ import { convertQuantityValue } from './quantity-conversion.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -137,8 +138,8 @@ export class ConnectFileProcessor {
   }
 
   convertItemsPropertyValues(items: ConnectFileItem[], isMetricJob: boolean, psetDefinitions: PsetDefinition[]): ConnectFileItem[] {
-    psetDefinitions.map((pset) => {
-      return { id: `${pset.propertyName},${pset.pSetName}`, propType: pset.propertyType, pSetName: pset.pSetName, propertyName: pset.propertyName };
+    psetDefinitions = psetDefinitions.map((pset) => {
+      return { id: `${pset.propertyName},${pset.pSetName}`, propertyType: pset.propertyType, pSetName: pset.pSetName, propertyName: pset.propertyName };
     });
 
     if (!items || items.length === 0) {
@@ -146,6 +147,7 @@ export class ConnectFileProcessor {
     }
 
     items.forEach((item, index) => {
+
       // Convert item properties based on pset definitions
       items[index] = this.convertItemPropertyValues(item, isMetricJob, psetDefinitions);
     });
@@ -177,8 +179,10 @@ export class ConnectFileProcessor {
     Object.keys(item).forEach((key) => {
       if (!DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) {
         const val = item[key];
-        const propertyType = psetDefinitions.find((pset) => pset.id === key)?.propertyType;
-        if (val && typeof val === 'object' && typeof val.value === 'number' && propertyType) {
+        const propertyDefinition = psetDefinitions.find((pset) => pset.id === key);
+        console.log('propertyDefinition', propertyDefinition);
+        if (val && propertyDefinition) {
+          let propertyType = propertyDefinition.propertyType;
           let toUnit = '';
           switch (propertyType) {
             case PropertyType.LengthMeasure:
@@ -194,18 +198,18 @@ export class ConnectFileProcessor {
               break;
           }
           converted[key] = {
-            ...val,
             value: convertQuantityValue({
-              value: val.value,
-              fromUnit: val.unit ?? (propertyType === PropertyType.LengthMeasure ? 'mm' : propertyType === PropertyType.AreaMeasure ? 'm2' : 'm3'),
+              value: val,
+              fromUnit: (propertyType == PropertyType.LengthMeasure ? 'mm' : propertyType == PropertyType.AreaMeasure ? 'm2' : 'm3'),
               toUnit,
-              measureType: val.measureType,
+              measureType: propertyType,
             }),
-            unit: toUnit,
+            propertyType: propertyType,
           };
         }
       }
     });
+    console.log('converted item', converted);
     return converted;
   };
 }
