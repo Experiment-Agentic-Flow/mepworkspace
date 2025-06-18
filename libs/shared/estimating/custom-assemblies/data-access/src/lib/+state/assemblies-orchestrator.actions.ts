@@ -29,7 +29,7 @@ export const updateAssemblyStarted = createAction(
 
 export const updateAssemblySuccess = createAction(
   '[Assemblies Orchestrator] Update Assembly Success',
-  props<{ assembly: Assembly, itemsResponse: ItemsResponse }>()
+  props<{ assembly: Assembly, itemsResponse: ItemsResponse, transactionId: string }>()
 );
 
 export const updateAssemblyFailed = createAction(
