@@ -1,7 +1,6 @@
 Feature: DuplicateMultipleItemsGraphical
 
 Allow the estimator to select multiple items in the Audit Trail and duplicate the items at once
-// Tests under ignore tag till HON-32511 is fixed
 
 Scenario:Multi Duplicate a count based Custom Library and a length based Trimble Assembly with existing WBS
   Given the estimator for <regionIndustry> has logged in
