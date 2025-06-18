@@ -15,6 +15,6 @@ export const defaultAppliedResultFilterComponentConfig: AppliedResultFilterCompo
 export const createAppliedResultFilterComponentConfig = (
   options: Partial<AppliedResultFilterComponentConfig>
 ): AppliedResultFilterComponentConfig => {
-  const defaultGridOptions = cloneDeep(defaultAppliedResultFilterComponentConfig);
-  return { ...defaultGridOptions, ...(options || {}) };
+  const defaultConfig = cloneDeep(defaultAppliedResultFilterComponentConfig);
+  return { ...defaultConfig, ...(options || {}) };
 };
