@@ -5,7 +5,6 @@ import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',
@@ -50,14 +49,5 @@ export class TakeoffOrchestratorFacade {
     estimateId: string;
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: deleteItems }));
-  }
-
-  updateTakeoffByScaleChange(updateByScale: {
-    estimateId: string;
-    newScale: Scale;
-    drawingId: string;
-    scaleMultiplierRatio: number;
-  }) {
-    this.store.dispatch(TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale }));
   }
 }

@@ -44,12 +44,12 @@ describe('ScaleChangeOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('updateLineItemsForScaleChange$', () => {
-    it('should return the updateScaleSuccess action when triggered by DrawingsEvents.updateEstimateItemsScale and the update is successful', () => {
+  describe('scaleChanged$', () => {
+    it('should return the updateScaleSuccess action when triggered by DrawingsEvents.scaleChanged and the update is successful', () => {
       const drawingId = 'drawingId';
       const scaleMultiplierRatio = 1;
       actions$ = hot('a', {
-        a: DrawingsEvents.updateEstimateItemsScale({
+        a: DrawingsEvents.scaleChanged({
           drawingId,
           scaleMultiplierRatio,
         }),
@@ -69,11 +69,11 @@ describe('ScaleChangeOrchestratorEffects', () => {
       );
     });
 
-    it('should return the updateScaleFailure action when triggered by EstimateActionps.updateEstimateItemsScale and the update throws an error', () => {
+    it('should return the updateScaleFailure action when triggered by DrawingsEvents.scaleChanged and the update throws an error', () => {
       const drawingId = 'drawingId';
       const scaleMultiplierRatio = 1;
       actions$ = hot('a', {
-        a: DrawingsEvents.updateEstimateItemsScale({
+        a: DrawingsEvents.scaleChanged({
           drawingId,
           scaleMultiplierRatio,
         }),

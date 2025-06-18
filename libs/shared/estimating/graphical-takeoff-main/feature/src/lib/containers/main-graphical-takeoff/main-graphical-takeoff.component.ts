@@ -62,7 +62,6 @@ import {
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -333,7 +332,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private symbolPointsApi: SymbolPointsApi,
     private translocoService: TranslocoService,
     public snackbarService: DrawingCanvasSnackbarService,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();

@@ -10,23 +10,18 @@ import { handleScaleChangeRequested } from './drawings.actions';
 import { SplitWindowDrawingApi, SplitWindowDrawingCommands } from '@hcworkspace/hcui/takeoff/split-window/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
-import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<Action>;
   let effects: DrawingsEffects;
   let scheduler: TestScheduler;
-  let takeoffOrchestratorApiMock: TakeoffOrchestratorApi;
   let splitWindowDrawingApiMock: SplitWindowDrawingApi;
 
   beforeEach(() => {
     scheduler = new TestScheduler((actual, expected) => {
       expect(actual).toEqual(expected);
     });
-
-    const takeoffOrchestratorApiStub = {
-      updateTakeoffByScaleChange: jest.fn(),
-    };
 
     const splitWindowDrawingApiStub = {
       isPrimaryDrawingDetached$: new BehaviorSubject<boolean>(false),
@@ -36,13 +31,11 @@ describe('DrawingsEffects', () => {
       providers: [
         DrawingsEffects,
         provideMockActions(() => actions$),
-        { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApiStub },
         { provide: SplitWindowDrawingApi, useValue: splitWindowDrawingApiStub },
       ],
     });
 
     effects = TestBed.inject(DrawingsEffects);
-    takeoffOrchestratorApiMock = TestBed.inject(TakeoffOrchestratorApi);
     splitWindowDrawingApiMock = TestBed.inject(SplitWindowDrawingApi);
   });
 
@@ -57,21 +50,22 @@ describe('DrawingsEffects', () => {
     const mockScaleMultiplier = 2;
     const inputAction = handleScaleChangeRequested({ newScale: mockScale, drawingId: mockDrawingId, estimateId: mockEstimateId, scaleMultiplier: mockScaleMultiplier });
 
-    it('should call orchestrator API when drawing is NOT detached', () => {
+    it('should dispatch TakeoffOrchestratorCommands.updateTakeoffByScaleChange command when drawing is NOT detached', () => {
       scheduler.run(({ hot, expectObservable }) => {
         actions$ = hot('-a', { a: inputAction });
-        expectObservable(effects.handleScaleChangeRequested$).toBe('-');
-      });
 
-      expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).toHaveBeenCalledWith(
-        mockEstimateId,
-        mockScale,
-        mockDrawingId,
-        mockScaleMultiplier
-      );
+        const expectedAction = TakeoffOrchestratorCommands.updateTakeoffByScaleChange({
+          estimateId: mockEstimateId,
+          newScale: mockScale,
+          drawingId: mockDrawingId,
+          scaleMultiplierRatio: mockScaleMultiplier,
+        });
+
+        expectObservable(effects.handleScaleChangeRequested$).toBe('-b', { b: expectedAction });
+      });
     });
 
-    it('should dispatch command when drawing IS detached', () => {
+    it('should dispatch SplitWindowDrawingCommands.updateTakeoffByScaleChange command when drawing IS detached', () => {
       (splitWindowDrawingApiMock.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       scheduler.run(({ hot, expectObservable }) => {
@@ -86,8 +80,6 @@ describe('DrawingsEffects', () => {
 
         expectObservable(effects.handleScaleChangeRequested$).toBe('-b', { b: expectedAction });
       });
-
-      expect(takeoffOrchestratorApiMock.updateTakeoffByScaleChange).not.toHaveBeenCalled();
     });
   });
 
