@@ -47,12 +47,12 @@
     height: 100%;
 
     .action-panel,
-    .applied-result-filter-panel {
+    .search-toolbar {
       border-left: 1px solid $col_gray_2;
       border-right: 1px solid $col_gray_2;
     }
 
-    .applied-result-filter-panel {
+    .search-toolbar {
       border-top: 1px solid $col_gray_2;
       padding: 10px;
     }

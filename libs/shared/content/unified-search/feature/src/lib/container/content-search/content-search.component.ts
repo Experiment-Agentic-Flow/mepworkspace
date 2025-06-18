@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import {
@@ -46,7 +46,7 @@ export class ContentSearchComponent implements OnInit {
   showSearchFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
-  showAppliedFilterPanel$: Observable<boolean>;
+  showSearchToolbar$: Observable<boolean>;
   isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
   minSliderWidth = '285';
@@ -78,7 +78,7 @@ export class ContentSearchComponent implements OnInit {
       map((provider) => provider.searchAdapter.filterCategoriesSupported)
     );
 
-    this.showAppliedFilterPanel$ = this.searchFacade.totalResultsCount$.pipe(
+    this.showSearchToolbar$ = this.searchFacade.totalResultsCount$.pipe(
       map((totalResultsCount) => totalResultsCount > 0)
     );
   }

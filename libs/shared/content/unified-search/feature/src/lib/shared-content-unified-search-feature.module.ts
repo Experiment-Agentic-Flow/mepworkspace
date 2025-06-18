@@ -15,9 +15,9 @@ import { featureScopeFactory } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NgModule } from '@angular/core';
 import { ResultFilterPanelComponent } from './components/content-panels/result-filter-panel/result-filter-panel.component';
-import { AppliedResultFilterPanelComponent } from './components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AngularSplitModule } from 'angular-split';
+import { SearchToobarComponent } from './components/content-panels/search-toolbar/search-toolbar.component';
 
 @NgModule({
   imports: [
@@ -42,7 +42,7 @@ import { AngularSplitModule } from 'angular-split';
     ActionPanelComponent,
     ContentHostDirective,
     ResultFilterPanelComponent,
-    AppliedResultFilterPanelComponent,
+    SearchToobarComponent,
   ],
   providers: [
     {

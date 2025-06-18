@@ -1,1 +1,3 @@
-<div class="total-count-label">{{ resultsTotalCount }} {{ t('results') }}</div>
+<div class="total-count-label" *transloco="let t; read: 'contentSearch.defaultComponents.searchResultsTotalCount'">
+  {{ resultsTotalCount }} {{ t('results') }}
+</div>
