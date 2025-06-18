@@ -2,40 +2,51 @@
   <form [formGroup]="renameDrawingForm" id="rename-drawing-form" (click)="renameDrawingFromClick($event)">
     <label id="title-label">{{ t('renameCurrentDrawing') }}</label>
 
-    <div>
-      <div>
-        {{ t('numberLabel') }}
+    <div class="form-container">
+      <div class="form-group">
+        <label class="theme-input-label">
+          {{ t('numberLabel') }}
+        </label>
+        <input
+          #numberText
+          id="numberText"
+          type="text"
+          class="theme-input number-text-input"
+          [class.invalid]="renameDrawingForm.get('numberText').errors"
+          formControlName="numberText"
+          trim="blur"
+          tabindex="1"
+        />
       </div>
-      <input
-        #numberText
-        id="numberText"
-        type="text"
-        class="theme-input input-with-clear"
-        [class.invalid]="renameDrawingForm.get('numberText').errors"
-        formControlName="numberText"
-      />
-      <div>
-        {{ t('nameLabel') }}
+      <div class="form-group">
+        <label class="theme-input-label">
+          {{ t('nameLabel') }}
+        </label>
+        <input
+          #drawingName
+          id="drawingName"
+          type="text"
+          class="theme-input name-input"
+          [ngClass]="{ 'invalid-input': duplicateName }"
+          formControlName="drawingName"
+          tabindex="2"
+        />
       </div>
-      <input
-        #drawingName
-        id="drawingName"
-        type="text"
-        class="theme-input"
-        [ngClass]="{ 'invalid-input': duplicateName }"
-        formControlName="drawingName"
-        trim="blur"
-      />
       <label *ngIf="duplicateName" class="theme-input-error-message">
         {{ t('duplicateDrawingName') }}
       </label>
     </div>
 
     <div id="buttons-section">
-      <button type="button" class="theme-button-secondary" (click)="onClose($event)">
+      <button type="button" class="theme-button-secondary" (click)="onClose($event)" tabindex="4">
         {{ t('cancel') }}
       </button>
-      <button class="btn btn-primary" (click)="onCommit($event)" [disabled]="formControls.drawingName.errors?.required">
+      <button
+        class="btn btn-primary"
+        (click)="onCommit($event)"
+        [disabled]="formControls.drawingName.errors?.required"
+        tabindex="3"
+      >
         {{ t('save') }}
       </button>
     </div>

@@ -12,7 +12,7 @@ import { takeUntil } from 'rxjs/operators';
   standalone: false,
 })
 export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild('drawingName') drawingName: ElementRef<HTMLInputElement>;
+  @ViewChild('numberText') numberText: ElementRef<HTMLInputElement>;
   readonly unsubscribe$ = new Subject<void>();
   renameDrawingForm: FormGroup;
   submitted = false;
@@ -28,7 +28,7 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
   ngOnInit(): void {
     this.renameDrawingForm = this.formBuilder.group({
       numberText: [''],
-      drawingName: ['', [Validators.required, this.emptyNameValidator]],
+      drawingName: ['', [Validators.required]],
     });
     // Populating the input value with the selected drawing's name
 
@@ -39,16 +39,6 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
         drawingName: this.selectedDrawing?.name,
       });
     });
-  }
-
-  private emptyNameValidator(control: AbstractControl) {
-    const value = control?.value;
-    const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
-
-    if (isEmpty) {
-      return { isEmpty: true };
-    }
-    return null;
   }
 
   ngAfterViewInit(): void {
@@ -103,7 +93,7 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
 
   selectInputText() {
     requestAnimationFrame(() => {
-      this.drawingName.nativeElement.select();
+      this.numberText.nativeElement.select();
     });
   }
 
