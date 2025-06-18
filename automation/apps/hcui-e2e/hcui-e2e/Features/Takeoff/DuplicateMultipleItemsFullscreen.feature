@@ -1,7 +1,6 @@
 Feature: DuplicateMultipleItemsFullscreen
 
 Duplicate multiple items in fullscreen
-// Tests under ignore tag till HON-32511 is fixed
 
 Scenario: Multi Duplicate a set of Item Library and Trimble Assembly (count and length) with existing values (WBS)
 	Given the estimator for <regionIndustry> has logged in
