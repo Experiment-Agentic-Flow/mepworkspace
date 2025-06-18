@@ -1,6 +1,6 @@
 export interface PageResponse<T> {
     itemCount: number;
     totalPages: number;
-    totalItems: number;
+    totalElements: number;
     items?: Array<T>;
 }
