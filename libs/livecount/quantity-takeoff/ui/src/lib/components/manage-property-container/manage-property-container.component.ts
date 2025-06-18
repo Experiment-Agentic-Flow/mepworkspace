@@ -1,5 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { Subject, takeUntil } from 'rxjs';
+import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-manage-property-container',
@@ -7,26 +10,42 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
   styleUrls: ['./manage-property-container.component.scss'],
   standalone: false,
 })
-export class ManagePropertyContainerComponent implements OnInit {
+export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   @Input() activeColumnsList: PropertyInfo[] = [];
   @Input() inactiveColumnsList: PropertyInfo[] = [];
 
   @Output() managePropertyPopupClosed = new EventEmitter<void>();
   @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
+  private unsubscribe$ = new Subject<void>();
 
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
   fixedColumns = ['itemType', 'itemDescription'];
+  modelIdNameList: ModelPropertiesFilterType[];
+  filteredInactiveColumnsList: PropertyInfo[];
 
-  constructor() {}
+  constructor(private modelsFacade: ModelsFacade) {}
 
   ngOnInit() {
+    this.filteredInactiveColumnsList = [...this.inactiveColumnsList];
     if (this.activeColumnsList.length > 0) {
       this.fixedActiveColumnsList = this.activeColumnsList.filter((col) => this.fixedColumns.includes(col.id));
       this.draggableActiveColumnsList = this.activeColumnsList.filter(
         (col) => this.fixedColumns.indexOf(col.id) === -1
       );
     }
+
+    this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+      let modelsList = models.map((model) => {
+        model = { ...model };
+        return model;
+      });
+      this.modelIdNameList = modelsList.map((model) => ({
+        id: model.id,
+        name: model.name,
+        selected: true,
+      }));
+    });
   }
 
   closeManagePropertyPopup() {
@@ -34,9 +53,11 @@ export class ManagePropertyContainerComponent implements OnInit {
   }
 
   activateColumn(columnName: string) {
-    let columnIndex = this.inactiveColumnsList?.findIndex((col) => col.id === columnName);
-    let activeItem = this.inactiveColumnsList.splice(columnIndex, 1);
-    this.activeColumnsList.push(activeItem[0]);
+    const inactiveColumnIndex = this.inactiveColumnsList?.findIndex((col) => col.id === columnName);
+    let indexOfFilteredInactiveColumn = this.filteredInactiveColumnsList?.findIndex((col) => col.id === columnName);
+    let activatedColumn = this.inactiveColumnsList.splice(inactiveColumnIndex, 1);
+    this.filteredInactiveColumnsList.splice(indexOfFilteredInactiveColumn, 1); 
+    this.activeColumnsList.push(activatedColumn[0]);
     this.categorizeActiveColumn(columnName);
   }
 
@@ -83,5 +104,14 @@ export class ManagePropertyContainerComponent implements OnInit {
 
   toggleColumnVisibility(property: PropertyInfo) {
     this.activeColumnsList.find((col) => col.name === property.name).isHidden = property.isHidden;
+  }
+
+  filterInactiveColumnsBySelectedModels(models) {
+    const selectedModelIds = models.map((model) => model.id);
+    this.filteredInactiveColumnsList = this.inactiveColumnsList.filter((col) => selectedModelIds.includes(col.modelId));
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
