@@ -47,7 +47,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     private router: Router
   ) {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-          this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
+          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
       });
   }
   

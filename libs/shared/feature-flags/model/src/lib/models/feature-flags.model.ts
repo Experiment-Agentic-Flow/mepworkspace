@@ -9,7 +9,7 @@ export interface IFeatureToggle {
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_HVAC: boolean;
-  Twine_LaborRate: boolean;
+  Twine_LaborRateTables: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -41,7 +41,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   LC_DebugTools: boolean;
   TruEst_HVAC: boolean;
-  Twine_LaborRate: boolean;
+  Twine_LaborRateTables: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -80,7 +80,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   LC_DebugTools: false,
   TruEst_HVAC: false,
-  Twine_LaborRate: false,
+  Twine_LaborRateTables: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_CreateBOM: false,

@@ -31,6 +31,8 @@ using Xunit;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using MEP.automation.graphicalTakeoff.Helper;
 using hcui_e2e.Pages.Closeout;
+using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.Pages;
 
 namespace hcui_e2e.Steps.TypicalsSteps
 {
@@ -68,9 +70,17 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private FinalPricingPage _finalPricingPage;
     private FinalPricingHelper _finalPricingHelper;
     private List<CloseoutLineItemData> finalPricing = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/FinalPricing.json"));
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private PointCoords[] deletePointCoords = { new(207, 200), new(407, 400), new(950, 600), new(950, 400) };
+    private PointCoords[] selectPointCoords1 = { new(207, 200) };
+    private PointCoords[] selectPointCoords2 = { new(407, 400) };
+    private PointCoords[] selectPointCoords3 = { new(950, 600) };
+    private PointCoords[] selectPointCoords4 = { new(950, 400) };
+    private int[] xyCoords = { 0, 0, 348, 0 };
 
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper)
-    { 
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper, Spinners spinner, TypicalsHelper typicalsHelper, TypicalsPage typicalsPage, WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage, AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CanvasAnnotationHelper canvasAnnotationHelper, GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage)
+    {
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
       _contentSearchPage = contentSearchPage;
@@ -96,6 +106,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _finalPricingHelper = finalPricingHelper;
       _finalPricingPage = finalPricingPage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -199,7 +211,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _commonHelper.CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
       _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0,wbsAreaTag);
     }
-    
+
     [Then(@"items added to typicals doesn't exist in Audit Trail grid")]
     public void ThenItemsAddedToTypicalsDoesntExistInAuditTrailGrid()
     {
@@ -525,7 +537,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _projectHelper.DeleteAllProjects();
     }
-   
+
     [Then("the price in audit trail should be updated after changing the values in Summary page")]
     public void ThenThePriceInAuditTrailShouldBeUpdatedAfterChangingTheValuesInSummaryPage()
     {
@@ -780,5 +792,69 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[41], 0, typicalGraphical: true);
       _projectHelper.DeleteAllProjects();
     }
+
+    [Given("the estimator create typical in graphical takeoff in split window")]
+    public void GivenTheEstimatorCreateTypicalInGraphicalTakeoffInSplitWindow()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> { 0 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[26], "Area 1");
+    }
+
+    [When("the estimator deletes the count annotation in canvas")]
+    public void WhenTheEstimatorDeletesTheCountAnnotationInCanvas()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(207,200);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords[0]);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords2);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords[1]);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords3);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords[2]);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords4);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords[3]);
+      _graphicalTakeoffAnnotationPage.ClickPermanentlyDeleteButton();
+      _waitHelper.PowerNap("large");
+    }
+
+
+    [Then("the typical values should be updated in the audit trail grid")]
+    public void ThenTheTypicalValuesShouldBeUpdatedInTheAuditTrailGrid()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[42], 0, typicalGraphical: true);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+    }
+
+    [When("the estimator deletes the length annotation in canvas")]
+    public void WhenTheEstimatorDeletesTheLengthAnnotationInCanvas()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords[0]);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords2);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords[1]);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords3);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords[2]);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords4);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords[3]);
+      _graphicalTakeoffAnnotationPage.ClickPermanentlyDeleteButton();
+    }
+
+    [Then("the item should be deleted from edit typical dialog")]
+    public void ThenTheItemShouldBeDeletedFromEditTypicalDialog()
+    {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
+      _typicalsPage.ClickEditTypicalIcon();
+      Assert.True(_typicalsPage.IsNoItemsTextInGridDisplayed());
+      _typicalsPage.SelectWBSCategory("Phase");
+      _typicalsPage.ClickCancelButton();
+      _projectHelper.DeleteAllProjects();
+    }
+
   }
 }

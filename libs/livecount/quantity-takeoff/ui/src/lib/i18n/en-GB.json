@@ -13,5 +13,12 @@
     "filterResultsHeader": "Filter results",
     "searchPlaceholder": "Search",
     "noItemsToDisplay": "There are no items to display. Clear the filters."
+  },
+  "filterDropdown": {
+    "selectAll": "Select All",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "models": "Models",
+    "all": "All"
   }
 }

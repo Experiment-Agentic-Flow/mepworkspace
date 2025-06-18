@@ -1039,5 +1039,32 @@
     "TotalLabor": "4.000",
     "Origin": "Manual",
     "Source": "Typicals"
+  },
+  // [42] 
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "0.00",
+    "DiscountMultiplier": "",
+    "NetPrice": "0.00",
+    "PriceUnit": "",
+    "Labor": "0.000",
+    "LaborUnit": "",
+    "TotalPrice": "0.00",
+    "TotalLabor": "0.000",
+    "Origin": "Manual",
+    "Source": "Typicals"
   }
 ]
