@@ -58,21 +58,21 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
         [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs', 'isBasicTreeStucture'],
       },
       {
-        [DOWNLOAD_FILES_FEATURE_KEY]: ['downloadsList', 'routePopupDoNotShow'],
+        [DOWNLOAD_FILES_FEATURE_KEY]: ['downloadsList', 'routePopupDoNotShow', 'applicationVersion'],
       },
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
-      // restoreDates is false because we want to prevent dates from being converted to 
+      // restoreDates is false because we want to prevent dates from being converted to
       // Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);
       return { ...state, ...rehydratedState };
     }
 
-    // Current issue with ngrx-store-localstorage means that state values are overitten 
+    // Current issue with ngrx-store-localstorage means that state values are overitten
     // from rehydrated state when reducer updates are actioned.
-    // This will happen when a reducer is registered after the intial INIT action i.e 
+    // This will happen when a reducer is registered after the intial INIT action i.e
     // a module is lazy loaded / reducer dynamically registered.
     // The below is a workaround specified here in the issue thread which has more details:
     // https://github.com/btroncone/ngrx-store-localstorage/issues/128#issuecomment-647062970
