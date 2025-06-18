@@ -399,6 +399,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'link',
+        dataProductId: 'linkItemToAnnotationButton',
         disableItem$: this.selectedRows
           .asObservable()
           .pipe(
@@ -875,6 +876,46 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (e.dataField === 'quantity' && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
+    
+    if (e.parentType === 'filterRow' && e.cellTemplate === 'wbsAuditTrailExtendedCellTemplate') {
+
+      const originalOnInitialized = e.editorOptions.onInitialized;
+      e.editorOptions.onInitialized = (editorEvent) => {
+        if (originalOnInitialized) {
+          originalOnInitialized(editorEvent);
+        }
+
+        const editorElement = editorEvent.element;
+        if (editorElement) {
+          editorElement.setAttribute('data-product-id', `takeoffFilterByWbs${e.caption}`);
+        }
+
+        const originalOnContentReady = editorEvent.component.option('onContentReady');
+        editorEvent.component.option('onContentReady', (contentReadyEvent) => {
+          if (originalOnContentReady) {
+            originalOnContentReady(contentReadyEvent);
+          }
+
+          const dropDownList = contentReadyEvent.component;
+          const items = dropDownList.option('items') || [];
+          const $listContainer = dropDownList._$list;
+
+          if ($listContainer) {
+            const itemElements = $listContainer.find('.dx-list-item');
+            itemElements.each((index, element) => {
+              if (index < items.length) {
+                const item = items[index];
+                if (item) {
+                  (element).attr('data-product-id', item.productId);
+                }
+              }
+            });
+          }
+        });
+      }
+
+    }
+  
   }
 
   loadWbsLookUpData = (cell) => {
