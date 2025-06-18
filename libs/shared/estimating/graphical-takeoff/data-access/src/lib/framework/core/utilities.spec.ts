@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -16,7 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
@@ -41,6 +42,7 @@ describe('Utilities', () => {
   let stateService: StateService;
   let localizationUtilities: LocalizationUtilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -54,11 +56,6 @@ describe('Utilities', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
-
-    stateService = MockService(StateService, {
-      canvasSettings$: EMPTY,
-    });
-    spyOnAllFunctions(stateService);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -84,6 +81,16 @@ describe('Utilities', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings$() {
+        return of();
+      },
+      get graphicalTakeoffSettings() {
+        return signal({});
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
@@ -113,6 +120,7 @@ describe('Utilities', () => {
         { provide: LocalizationUtilities, useValue: localizationUtilities },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
       ],
     });
   });
@@ -990,7 +998,9 @@ describe('Utilities', () => {
             return Object.assign(this, props);
           }),
       } as any;
-      stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
+      jest
+        .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get')
+        .mockReturnValue(of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings));
       const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
@@ -1010,7 +1020,7 @@ describe('Utilities', () => {
             return Object.assign(this, props);
           }),
       } as any;
-      stateService.canvasSettings$ = of(null);
+      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(of(null));
       const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
@@ -1030,11 +1040,14 @@ describe('Utilities', () => {
             return Object.assign(this, props);
           }),
       } as any;
-      stateService.canvasSettings$ = of({
-        showOutline: true,
-        outlineColor: 'red',
-        strokeWidth: 4,
-      } as CanvasSettings);
+      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get').mockReturnValue(
+        of({
+          showOutline: true,
+          outlineColor: 'red',
+          strokeWidth: 4,
+        } as CanvasSettings)
+      );
+
       const yellowCode = 'rgba(255, 190, 0, 0.8)';
       const utilities = TestBed.inject(Utilities);
 

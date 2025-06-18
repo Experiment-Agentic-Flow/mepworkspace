@@ -121,7 +121,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
 
-    public void CreateJobUploadDrawing(string drawingName)
+    public void CreateJobUploadDrawing(string drawingName, FileExtension fileExtension = FileExtension.Png)
     {
       var scale = _imperialScales.oneEighthToOne;
       var unitOfMeasure = "Imperial (feet, inches)";
@@ -136,7 +136,7 @@ namespace liveCount_e2e.Helper
 
       _jobsHelper.CreateJob(unitOfMeasure);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
+      _drawingsHelper.UploadAnyDrawing(drawingName, fileExtension);
       _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
       SetScale(scale, "drawingsPage");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
@@ -208,12 +208,6 @@ namespace liveCount_e2e.Helper
       var unitOfMeasure = "Imperial (feet, inches)";
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      //if (_jobsPage.IsFirstJobDisplayed())
-      //{
-      //  _jobsHelper.DeleteAllJobs();
-      //}
-
       _jobsHelper.CreateJob(unitOfMeasure);
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.autoCountDrawing1, FileExtension.Png),

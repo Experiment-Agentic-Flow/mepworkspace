@@ -45,7 +45,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       ],
     });
 
-    effects = TestBed.get(SharedSettingsEffects);
+    effects = TestBed.inject(SharedSettingsEffects);
   });
 
   it('should be created', () => {

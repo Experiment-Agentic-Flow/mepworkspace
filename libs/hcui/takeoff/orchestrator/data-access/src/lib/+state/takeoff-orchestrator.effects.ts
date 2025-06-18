@@ -27,9 +27,10 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { Guid } from 'guid-typescript';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -174,7 +175,7 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onUpdateByScaleChangeSuccess$ = hub
-          .on<{ success: boolean; drawingId: string }>('UpdateByScaleChangeCompleted')
+          .on<{ success: boolean; drawingId: string; newScale: Scale }>('UpdateByScaleChangeCompleted')
           .pipe(
             map((updateInformation) => {
               return TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
@@ -183,11 +184,15 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onUpdateByScaleChangeError$ = hub.on<{ errorMessage: string }>('UpdateByScaleChangeError').pipe(
-          map((updateErrorInformation) => {
-            return TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
-              errorMessage: updateErrorInformation.errorMessage,
-            });
+        const onUpdateByScaleChangeError$ = hub.on<{ errorMessage: string, newScaleName: string, drawingId: string }>('UpdateByScaleChangeError').pipe(
+          mergeMap((updateErrorInformation) => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + updateErrorInformation.newScaleName);
+            return of(
+              DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId: updateErrorInformation.drawingId }),
+              TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+                errorMessage: updateErrorInformation.errorMessage,
+              })
+            );
           })
         );
 
@@ -260,6 +265,32 @@ export class TakeoffOrchestratorEffects {
         this.takeoffOrchestratorService
           .createLineItemsAnotations(
             action.lineItems,
+            action.annotationGroup,
+            this.takeoffOrchestratorApi.transactionIdSignal()
+          )
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(
+                TakeoffOrchestratorActions.takeoffError({
+                  takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
+                })
+              );
+            })
+          )
+      )
+    )
+  );
+
+  createAssemblyLineItemAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.createAssemblyLineItemAnnotation),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .createAssemblyLineItemAnnotation(
+            action.lineItem,
             action.annotationGroup,
             this.takeoffOrchestratorApi.transactionIdSignal()
           )
@@ -591,5 +622,14 @@ export class TakeoffOrchestratorEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  updateTakeoffByScaleChangeSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
+      map((action) => {
+        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId: action.updateInformation.drawingId, newScale: action.updateInformation.newScale });
+      })
+    )
   );
 }

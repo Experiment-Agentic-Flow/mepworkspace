@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { createAction, props, union } from '@ngrx/store';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
@@ -125,7 +125,7 @@ export const setSelectedTags = createAction(
 export const categorySelected = createAction(
   '[Wbs] Category Selected',
   props<{
-    category: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry };
+    category: { id: string; name: string; treeName: string; forestId: string; industry: Industry };
   }>()
 );
 

@@ -13,6 +13,10 @@
   border-radius: 4px;
   -webkit-box-shadow: 0 0 4px 0 #252a2e4d;
   box-shadow: 0 0 4px 0 #252a2e4d;
+
+  span {
+    padding-top: 2px;
+  }
 }
 
 .error-toast {

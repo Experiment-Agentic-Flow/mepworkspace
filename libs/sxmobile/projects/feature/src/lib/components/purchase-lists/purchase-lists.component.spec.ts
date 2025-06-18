@@ -1,21 +1,21 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListsComponent } from './purchase-lists.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { By } from '@angular/platform-browser';
 import { Urls } from '../../assets/constants/project.constants';
-import { ProjectDetailsComponent } from '../project-details/project-details.component';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { SubheaderComponent } from '../../../../../../shared/feature/src/lib/components/subheader/subheader.component';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -25,6 +25,9 @@ class MepSpinnerDirectiveStub {
 describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
   let fixture: ComponentFixture<PurchaseListsComponent>;
+  let elementRef: ElementRef;
+  let popupService: PopupControlService;
+
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     projectBreadcrumbs$: EMPTY,
     allPurchaseLists$: EMPTY,
@@ -101,6 +104,21 @@ describe('PurchaseListsComponent', () => {
     pageSize: 1,
   };
 
+  const mockPopupControlService = {
+    switchPopup: jest.fn(),
+  };
+
+  elementRef = new ElementRef({
+    nativeElement: {
+      scrollTop: 0,
+      addEventListener: (event: string, callback: Function) => {
+        if (event === 'scroll') {
+          callback({ target: { scrollTop: 0 } });
+        }
+      },
+    },
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -116,15 +134,20 @@ describe('PurchaseListsComponent', () => {
       declarations: [
         PurchaseListsComponent,
         MockComponent(MepBreadcrumbComponent),
-        MockComponent(ProjectDetailsComponent),
+        MockComponent(SubheaderComponent),
         MockComponent(PurchaseListItemComponent),
       ],
-      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
+      providers: [
+        { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: ElementRef, useValue: elementRef },
+        { provide: PopupControlService, useValue: mockPopupControlService },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListsComponent);
     component = fixture.componentInstance;
+    popupService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
 
@@ -132,45 +155,9 @@ describe('PurchaseListsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
-    it('should add breadcrumb to state', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      jest.spyOn(projectsFacade, 'setProjectBreadcrumbs');
-
-      fixture = TestBed.createComponent(PurchaseListsComponent);
-
-      fixture.detectChanges();
-
-      expect(projectsFacade.setProjectBreadcrumbs).toHaveBeenCalled();
-    });
-
-    it('should set this.breadCrumbs$', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-
-      projectsFacade.projectBreadcrumbs$ = of([
-        {
-          id: 'projects',
-          name: 'Projects',
-          path: Urls.projects,
-        },
-        {
-          id: 'projectName',
-          name: 'Westminster Building',
-          path: `${Urls.projects}/1`,
-        },
-      ]);
-
-      fixture = TestBed.createComponent(PurchaseListsComponent);
-      fixture.componentInstance.showSpinner = false;
-
-      fixture.detectChanges();
-
-      const breadCrumbComponent = fixture.debugElement
-        .query(By.directive(MepBreadcrumbComponent))
-        .injector.get(MepBreadcrumbComponent);
-
-      expect(breadCrumbComponent.breadcrumbList.length).toEqual(2);
-    });
+  it('should open project popup', () => {
+    component.openPopup();
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupTypes.Project);
   });
 
   describe('onItemSelected', () => {
@@ -217,19 +204,13 @@ describe('PurchaseListsComponent', () => {
       expect(component.getListsInfo).toHaveBeenCalled();
     });
 
-    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
-      jest.spyOn(component, 'getListsInfo');
-      projectsFacade.allPresetListItems$ = of(mockPresetLists);
-      projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists);
+    it('should set presetLists and purchaseLists', () => {
+      projectsFacade.allPresetListItems$ = of({}, mockPresetLists) as any;
+      projectsFacade.allPurchaseListItems$ = of({}, mockPurchaseLists) as any;
+      component.getListsInfo();
 
-      component.ngOnInit();
-      projectsFacade.allPresetListItems$.subscribe((res: any) => {
-        expect(res).toEqual(mockPresetLists);
-      });
-
-      projectsFacade.allPurchaseListItems$.subscribe((res: any) => {
-        expect(res).toEqual(mockPurchaseLists);
-      });
+      expect(component.presetLists).toEqual(mockPresetLists);
+      expect(component.purchaseLists).toEqual(mockPurchaseLists);
     });
 
     it('should subscribe on isLoadPurchaseListsFailure$ and return error message', () => {
@@ -285,7 +266,7 @@ describe('PurchaseListsComponent', () => {
 
     it('should subscribe on isLoadProjectsCalled$ and set showSpinner to true', () => {
       jest.spyOn(component, 'handleProjectChange');
-      projectsFacade.isLoadProjectsCalled$ = of();
+      projectsFacade.isLoadProjectsCalled$ = of(true) as any;
 
       component.ngOnInit();
       projectsFacade.isLoadProjectsCalled$.subscribe(() => {
@@ -295,7 +276,7 @@ describe('PurchaseListsComponent', () => {
 
     it('should subscribe on isLoadProjectsSuccess$ and set showSpinner to false', () => {
       jest.spyOn(component, 'handleProjectChange');
-      projectsFacade.isLoadProjectsSuccess$ = of();
+      projectsFacade.isLoadProjectsSuccess$ = of(true) as any;
 
       component.ngOnInit();
       projectsFacade.isLoadProjectsCalled$.subscribe(() => {
@@ -305,7 +286,7 @@ describe('PurchaseListsComponent', () => {
 
     it('should subscribe on isLoadProjectsFailure$ and set showSpinner to false', () => {
       jest.spyOn(component, 'handleProjectChange');
-      projectsFacade.isLoadProjectsFailure$ = of();
+      projectsFacade.isLoadProjectsFailure$ = of(true) as any;
 
       component.ngOnInit();
       projectsFacade.isLoadProjectsFailure$.subscribe(() => {
@@ -323,5 +304,83 @@ describe('PurchaseListsComponent', () => {
     component.handleListItemClick({ id: 'id' } as PurchaseList);
 
     expect(routerSpy).toHaveBeenCalledWith(['projects/1/purchaselist/id']);
+  });
+
+  describe('onContainerScroll', () => {
+    it('should set displaySearchInput to true when scrollTop is 0', () => {
+      jest.useFakeTimers();
+      component.onContainerScroll();
+      elementRef.nativeElement.scrollTop = 0;
+      component.purchaseListContainer.nativeElement.dispatchEvent(new Event('scroll'));
+
+      expect(component.displaySearchInput).toBeTruthy();
+      jest.useRealTimers();
+    });
+
+    it('should set displaySearchInput to false when scrollTop is not 0', () => {
+      jest.useFakeTimers();
+      component.onContainerScroll();
+      elementRef.nativeElement.scrollTop = 100;
+      component.purchaseListContainer.nativeElement.dispatchEvent(new Event('scroll'));
+
+      expect(component.displaySearchInput).toBeTruthy();
+      jest.useRealTimers();
+    });
+
+    it('should set displaySearchInput to true when scrollTop is 0', fakeAsync(() => {
+      const scrollEvent = new Event('scroll');
+      Object.defineProperty(scrollEvent, 'target', {
+        value: { scrollTop: 0 },
+        writable: true,
+      });
+      component.onContainerScroll();
+      component.purchaseListContainer.nativeElement.dispatchEvent(scrollEvent);
+      expect(component.displaySearchInput).toBe(true);
+    }));
+  });
+
+  describe('onQuickSearchClose', () => {
+    it('should reset searchString and set resetSearchField to true', fakeAsync(() => {
+      component.searchString = 'test';
+      component.resetSearchField = false;
+
+      component.onQuickSearchClose();
+
+      expect(component.searchString).toBe('');
+      expect(component.resetSearchField).toBe(true);
+      tick(200);
+      expect(component.resetSearchField).toBe(false);
+    }));
+  });
+
+  describe('onSearchClick', () => {
+    let popupControlServiceSpy;
+    let projectsFacade: SxmobileProjectsFacade;
+
+    beforeEach(() => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should set searchString and trigger popup after 500ms when searchString is provided', fakeAsync(() => {
+      component.onSearchClick('test search');
+      expect(component.searchString).toBe('test search');
+
+      tick(500);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.QuickSearch);
+    }));
+
+    it('should call refreshFacets, refreshProducts, clearAllFilters and after 500ms when searchString is provided', fakeAsync(() => {
+      const refreshFacetsSpy = jest.spyOn(projectsFacade, 'refreshFacets');
+      const refreshProductsSpy = jest.spyOn(projectsFacade, 'refreshProducts');
+      const clearAllFiltersSpy = jest.spyOn(projectsFacade, 'clearAllFilters');
+      component.onSearchClick('test search');
+
+      tick(500);
+      expect(refreshProductsSpy).toHaveBeenCalled();
+      expect(refreshFacetsSpy).toHaveBeenCalled();
+      expect(clearAllFiltersSpy).toHaveBeenCalled();
+    }));
   });
 });

@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import * as LoadActions from './load.actions';
 import { LoadEffects } from './load.effects';
@@ -64,16 +64,16 @@ describe('LoadFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     it('loaded == false when facade is initialized', async () => {
-      //let list = await readFirst(facade.allLoad$);
-      let isLoaded = await readFirst(facade.isLoaded$);
+      //let list = await firstValueFrom(facade.allLoad$);
+      let isLoaded = await firstValueFrom(facade.isLoaded$);
 
       // expect(list.length).toBe(0);
       // expect(isLoaded).toBe(false);
 
       // facade.init();
 
-      // list = await readFirst(facade.allLoad$);
-      // isLoaded = await readFirst(facade.loaded$);
+      // list = await firstValueFrom(facade.allLoad$);
+      // isLoaded = await firstValueFrom(facade.loaded$);
 
       // expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
@@ -83,8 +83,8 @@ describe('LoadFacade', () => {
      * Use `loadLoadSuccess` to manually update list
      */
     // it('allLoad$ should return the loaded list; and loaded flag == true', async () => {
-    //   let list = await readFirst(facade.allLoad$);
-    //   let isLoaded = await readFirst(facade.loaded$);
+    //   let list = await firstValueFrom(facade.allLoad$);
+    //   let isLoaded = await firstValueFrom(facade.loaded$);
 
     //   expect(list.length).toBe(0);
     //   expect(isLoaded).toBe(false);
@@ -95,8 +95,8 @@ describe('LoadFacade', () => {
     //     })
     //   );
 
-    //   list = await readFirst(facade.allLoad$);
-    //   isLoaded = await readFirst(facade.loaded$);
+    //   list = await firstValueFrom(facade.allLoad$);
+    //   isLoaded = await firstValueFrom(facade.loaded$);
 
     //   expect(list.length).toBe(2);
     //   expect(isLoaded).toBe(true);

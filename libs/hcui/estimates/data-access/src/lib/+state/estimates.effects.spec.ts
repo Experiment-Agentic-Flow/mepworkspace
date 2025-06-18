@@ -31,7 +31,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { Guid } from 'guid-typescript';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -961,7 +961,7 @@ describe('HcuiEstimatesEffects', () => {
       const estimate = {
         id: '1',
         name: 'Test Estimate',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: 'US',
         workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
       } as HcuiEstimate;
@@ -1031,7 +1031,9 @@ describe('HcuiEstimatesEffects', () => {
       const estimateToCreate = { transactionId: 'transactionId' } as EstimateToCreate;
       authenticateApi.userId$ = of('userId');
       estimatesFacade.estimateToCreate$ = of(estimateToCreate);
-      (hcuiEstimateDataService.copyEstimateWithTakeoff as jest.MockedFunction<() => Observable<void>>).mockReturnValue(of(void 0));
+      (hcuiEstimateDataService.copyEstimateWithTakeoff as jest.MockedFunction<() => Observable<void>>).mockReturnValue(
+        of(void 0)
+      );
 
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_DEV_EstimateOrchestration') {

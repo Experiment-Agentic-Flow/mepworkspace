@@ -11,7 +11,6 @@ import { MultipleSelectionService } from '../../application-services/multiple-se
 import Connection from '../core/connection';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 
-
 describe('FabricExtensionsActiveSelection', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
   let toastService: ToastService;
@@ -123,7 +122,9 @@ describe('FabricExtensionsActiveSelection', () => {
 
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPointsFromSameGroup');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.selection.onlyPointsFromSameGroup'
+      );
       expect(activeSelection._objects.length).toBe(4);
       expect(activeSelection._objects.every((x: any) => x.groupId === 'group-id-front')).toBe(true);
     });
@@ -198,7 +199,9 @@ describe('FabricExtensionsActiveSelection', () => {
         const activeSelection = new fabric.ActiveSelection(frontGroup, { canvas });
 
         expect(canvas.getActiveObjects).toHaveBeenCalledBefore(jest.spyOn(canvas, 'discardActiveObject'));
-        expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPointsFromSameGroup');
+        expect(toastService.warning).toHaveBeenCalledWith(
+          'sharedGraphicalTakeoffFeature.canvas.selection.onlyPointsFromSameGroup'
+        );
         expect(activeSelection._objects.length).toBe(1);
         expect(activeSelection._objects.every((x: any) => x.groupId === 'group-id-back')).toBe(true);
       });
@@ -237,7 +240,7 @@ describe('FabricExtensionsActiveSelection', () => {
 
       activeSelection.addWithUpdate(annotations[1]);
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPoints');
+      expect(toastService.warning).toHaveBeenCalledWith('sharedGraphicalTakeoffFeature.canvas.selection.onlyPoints');
       expect(activeSelection._objects.length).toBe(2);
       expect(activeSelection._objects[0]).toBe(annotations[0]);
       expect(activeSelection._objects[1]).toBe(annotations[2]);
@@ -252,7 +255,9 @@ describe('FabricExtensionsActiveSelection', () => {
       const annotationToAdd = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front')[0];
       activeSelection.addWithUpdate(annotationToAdd);
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPointsFromSameGroup');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.selection.onlyPointsFromSameGroup'
+      );
       expect(activeSelection._objects.length).toBe(3);
     });
 

@@ -1,13 +1,13 @@
-@import "./common.modus.scss";
+@use "./common.modus.scss" as *;
 
-@import "./common.framework.window.scss";
+@use "./common.framework.window.scss" as *;
 
-@import "./common.chips.scss";
+@use "./common.chips.scss" as *;
 
-@import "./common.text-input.scss";
+@use "./common.text-input.scss" as *;
 
-@import "./common.buttons.scss";
+@use "./common.buttons.scss" as *;
 
-@import "./common.dropdown.scss";
+@use "./common.dropdown.scss" as *;
 
-@import "./common.correctionfactor.scss";
+@use "./common.correctionfactor.scss" as *;

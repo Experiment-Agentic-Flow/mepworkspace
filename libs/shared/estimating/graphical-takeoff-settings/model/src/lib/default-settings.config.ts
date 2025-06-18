@@ -1,5 +1,6 @@
-import { CanvasSettings, PointTexts, SegmentLengths, verticalLength, VerticalLengths } from './canvas-settings.model';
-import { KEY_BINDING_ACTION, KeyboardShortcuts } from './keyboard-shortcuts.model';
+import { PointTexts, SegmentLengths, verticalLength, VerticalLengths } from './canvas-settings.model';
+import { GraphicalTakeoffSettings } from './graphical-takeoff-settings.model';
+import { KeyboardShortcutTriggerOption, KEY_BINDING_ACTION } from './keyboard-shortcuts.model';
 import { PerformanceSettings } from './performance-settings.model';
 
 export const defaultPerformanceData: PerformanceSettings = {
@@ -10,11 +11,7 @@ export const defaultPerformanceData: PerformanceSettings = {
   cacheDuration: 500,
 };
 
-export const defaultData: {
-  canvasSettings: CanvasSettings;
-  performanceSettings: PerformanceSettings;
-  keyboardShortcuts: KeyboardShortcuts;
-} = {
+export const defaultData: GraphicalTakeoffSettings = {
   canvasSettings: {
     verticalLength: verticalLength.adder,
     adderValue: 0,
@@ -38,28 +35,61 @@ export const defaultData: {
 };
 
 export const defaultKeyboardShortcuts = {
-  [KEY_BINDING_ACTION.pan]: 'p',
-  [KEY_BINDING_ACTION.select]: 's',
-  [KEY_BINDING_ACTION.count]: 'c',
-  [KEY_BINDING_ACTION.length]: 'l',
-  [KEY_BINDING_ACTION.polygon]: 'a',
-  [KEY_BINDING_ACTION.search]: 'f',
-  [KEY_BINDING_ACTION.disconnect]: 'g',
-  [KEY_BINDING_ACTION.uncount]: 'shift',
-  [KEY_BINDING_ACTION.polar]: 'ctrl',
-  [KEY_BINDING_ACTION.undo]: 'ctrl+z',
-  [KEY_BINDING_ACTION.cancelRun]: 'esc',
-  [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-  [KEY_BINDING_ACTION.paste]: 'ctrl+v',
-  [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
-  [KEY_BINDING_ACTION.crosshairs]: 'h',
-  [KEY_BINDING_ACTION.addToRun]: 'ctrl+a',
-  [KEY_BINDING_ACTION.nextDrawing]: 'pagedown',
-  [KEY_BINDING_ACTION.previousDrawing]: 'pageup',
-  [KEY_BINDING_ACTION.previouslySelectedDrawing]: 'left',
-  [KEY_BINDING_ACTION.nextSelectedDrawing]: 'right',
-  [KEY_BINDING_ACTION.setActiveLayer]: 'shift+l',
-  [KEY_BINDING_ACTION.setActiveStyle]: 'shift+s',
-  [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'space',
-  [KEY_BINDING_ACTION.renameDrawing]: 'f2',
+  [KEY_BINDING_ACTION.pan]: { key: 'p', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.select]: { key: 's', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.rectangularWorkspace]: {
+    key: 'alt+shift+w',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.polygonWorkspace]: {
+    key: 'alt+shift+p',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.count]: { key: 'c', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.polygon]: { key: 'a', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.search]: { key: 'f', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.disconnect]: { key: 'g', triggerOption: KeyboardShortcutTriggerOption.hold },
+  [KEY_BINDING_ACTION.uncount]: { key: 'shift', triggerOption: KeyboardShortcutTriggerOption.hold },
+  [KEY_BINDING_ACTION.polar]: { key: 'ctrl', triggerOption: KeyboardShortcutTriggerOption.hold },
+  [KEY_BINDING_ACTION.undo]: { key: 'ctrl+z', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.cancelRun]: { key: 'esc', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.copy]: { key: 'ctrl+c', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.paste]: { key: 'ctrl+v', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.fitToWindow]: { key: 'shift+1', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.crosshairs]: { key: 'h', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.addToRun]: { key: 'ctrl+a', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.nextDrawing]: { key: 'pagedown', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.previousDrawing]: {
+    key: 'pageup',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.previouslySelectedDrawing]: {
+    key: 'left',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.nextSelectedDrawing]: {
+    key: 'right',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.setActiveLayer]: {
+    key: 'shift+l',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.setActiveStyle]: {
+    key: 'shift+s',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.toggleAddersAndElevations]: {
+    key: 'space',
+    triggerOption: KeyboardShortcutTriggerOption.press,
+  },
+  [KEY_BINDING_ACTION.renameDrawing]: { key: 'f2', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.lineHighlighter]: { key: 'alt+h', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.freehandHighlighter]: { key: 'alt+f', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.note]: { key: 'alt+n', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.rectangle]: { key: 'alt+r', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.circle]: { key: 'alt+c', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.arrow]: { key: 'alt+a', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
 };

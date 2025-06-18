@@ -67,22 +67,6 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateScale$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateScale),
-        map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateScale({
-              drawingId: action.payload.drawingId,
-              scaleMultiplier: action.payload.scaleMultiplier,
-            })
-          )
-        )
-      ),
-    { dispatch: false }
-  );
-
   broadcastStartDeleteTakeoff$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -364,6 +348,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) =>
           this.broadcastService.publish(
             SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+              estimateId: action.estimateId,
               scale: action.scale,
               drawingId: action.drawingId,
               scaleMultiplier: action.scaleMultiplier,
@@ -372,5 +357,12 @@ export class SplitWindowDrawingBroadcastEffects {
         )
       ),
     { dispatch: false }
+  );
+  
+  broadcastUpdateTakeoffByScaleChangeSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess),
+      map(() => AnnotationCommands.reloadAnnotationGroups())
+    )
   );
 }

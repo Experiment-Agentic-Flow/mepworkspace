@@ -318,7 +318,7 @@ export class ViewState {
             return false;
 
         // was there a change actually made (if we treat undefined original value as default type value)?
-        if (oldValue === undefined) {
+        if (oldValue == undefined) {
             if (newValue === 0 || newValue === "" || newValue === false)
                 return false;
         }

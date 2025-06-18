@@ -74,6 +74,9 @@
     <None Update="TestData\AssemblyLibrary\AssemblyLibraryData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\AutomaticFittings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Closeout\BreakdownFactoring.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -295,6 +298,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Features\ManualLabor\" />
+    <Folder Include="Features\AutomaticFittings\" />
     <Folder Include="Features\ProLicense\Assemblies\" />
     <Folder Include="Features\ProLicense\AsssemblyBuilderPage\" />
     <Folder Include="Features\ProLicense\DragAndDrop\" />

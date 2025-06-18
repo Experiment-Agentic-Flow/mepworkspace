@@ -55,15 +55,17 @@ import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/fe
 import { AppEndpointModule } from './app-endpoint.module';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SidebarComponent } from './sidebar/sidebar.component';
 import { SxmobileRequisitionsDataAccessModule } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileRequisitionsFeatureModule } from '@hcworkspace/sxmobile/requisitions/feature';
 import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
+import { NavigationBarComponent } from './navigation-bar/navigation-bar.component';
+import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import LogRocket from 'logrocket';
 
 @NgModule({
-  declarations: [AppComponent, SidebarComponent],
+  declarations: [AppComponent, NavigationBarComponent],
   imports: [
     AppEndpointModule,
     BrowserModule,
@@ -108,6 +110,7 @@ import LogRocket from 'logrocket';
     DxSelectBoxModule,
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,
+    SxmobileSharedFeatureModule,
   ],
   providers: [
     {
@@ -121,6 +124,11 @@ import LogRocket from 'logrocket';
     {
       provide: TERMS_CONFIG_COMMON_TAG,
       useFactory: () => env.environment.termsCommonTag,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ErrorHandlingInterceptorService,
+      multi: true,
     },
     {
       provide: HTTP_INTERCEPTORS,

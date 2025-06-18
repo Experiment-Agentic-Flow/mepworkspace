@@ -40,6 +40,10 @@
   outline: none !important;
 }
 
+.project-name-loading {
+  font-style: italic;
+}
+
 .est-row.focused {
   outline: 1px dotted;
   outline: 5px auto -webkit-focus-ring-color;

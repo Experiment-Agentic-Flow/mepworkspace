@@ -137,21 +137,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastUpdateScale$ $', () => {
-    it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
-      const action = SplitWindowDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
-
-      actions$ = hot('-a', { a: action });
-
-      effects.broadcastUpdateScale$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
-        );
-      });
-    });
-  });
-
   describe('broadcastStartDeleteTakeoff$', () => {
     it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
       const action = SplitWindowDrawingActions.startDeleteTakeoff({
@@ -211,7 +196,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess(),
       });
-      
+
       expect(effects.broadcastDeleteLineItemsByAnnotationsSuccess$).toSatisfyOnFlush(() => {
         expect(mepToastService.success).toHaveBeenCalledWith(message);
         expect(translateSpy).toHaveBeenCalledWith(args);
@@ -220,7 +205,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastUpdateAnnotationGroupSuccess$', () => {
-    it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess action 
+    it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess action
       and call syncSavedAnnotationGroup from AnnotationCommands`, () => {
       const message = 'Update successful';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
@@ -563,9 +548,11 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         drawingId: 'drawingId',
         scaleMultiplier: 1.4,
       };
+      const estiamteId = 'estimateId';
 
       actions$ = hot('a', {
         a: SplitWindowDrawingActions.updateTakeoffByScaleChange({
+          estimateId: estiamteId,
           scale: scaleInfo.scale,
           drawingId: scaleInfo.drawingId,
           scaleMultiplier: scaleInfo.scaleMultiplier,
@@ -576,11 +563,26 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+            estimateId: estiamteId,
             scale: scaleInfo.scale,
             drawingId: scaleInfo.drawingId,
             scaleMultiplier: scaleInfo.scaleMultiplier,
           })
         );
+      });
+    });
+
+    describe('broadcastUpdateTakeoffByScaleChangeSuccess$', () => {
+      it('should call reloadAnnotationGroups from AnnotationCommands', () => {
+        actions$ = hot('-a', {
+          a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId: 'drawingId' }),
+        });
+
+        const expected = hot('-a', {
+          a: AnnotationCommands.reloadAnnotationGroups(),
+        });
+
+        expect(effects.broadcastUpdateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
       });
     });
   });

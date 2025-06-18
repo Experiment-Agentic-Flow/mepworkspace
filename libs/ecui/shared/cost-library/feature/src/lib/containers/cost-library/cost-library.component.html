@@ -264,27 +264,27 @@
         <div *ngIf="!addAssembly" class="row flex-grow-1 overflow-hidden">
           <div class="col overflow-auto">
             <items-container
-              *ngIf="itemSelected"
+              [class.d-none]="!itemSelected"
               [library]="library"
               [labEqData]="labEqData"
               [expanded]="expandedRow"
               [wbsHierarchies]="selectedChipWbsHierarchies"
               (fieldChanged)="onItemFieldChanged($event)"
               (itemDeleted)="onItemDeleted($event)"
-              (itemExpandCollapseChanged)="onItemExpandCollapseChanged($event)"
+              (itemClicked)="onItemClicked($event)"
+              (itemEditingDone)="onItemEditingDone($event)"
               (browseByWbsHierarchyChanged)="onBrowseByWbsHierarchyChanged($event)"              
               (browserWbsItemClicked)="onBrowserWbsItemClicked($event)"
               [browseByWbsHierarchyId]="browseByWbsHierarchyId"
               [selectedWbsItemId]="selectedWbsItemId"
               [tabResize]="tabResize"
-              [highlightRow]="highlightRow"
               [scrollTo]="scrollTo"
             >
             </items-container>
 
             <!-- View assemblies-->
             <twineworkspace-assemblies-container
-              *ngIf="!itemSelected && !addAssembly"
+              [class.d-none]="! (!itemSelected && !addAssembly)"
               [library]="library"
               [costLibraryId]="costLibraryId"
               [wbsHierarchies]="selectedChipWbsHierarchies"              

@@ -2,13 +2,18 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import {
+  KeyboardShortcutTriggerOption,
+  KEY_BINDING_ACTION,
+  KeyboardShortcuts,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { KeyboardShortcutsManagementComponent } from './keyboard-shortcuts-management.component';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('KeyboardShortcutsManagementComponent', () => {
   let component: KeyboardShortcutsManagementComponent;
@@ -16,18 +21,23 @@ describe('KeyboardShortcutsManagementComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: jest.fn().mockReturnValue(signal(true)),
     });
 
-    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
-      addersElevation: signal(true),
-    });
-
     sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
       graphicalTakeoffSettings$: EMPTY,
+    });
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      addersElevation: signal(true),
+      areaTool: signal(false),
+      debugPanel: signal(true),
+      mergeSplit: signal(false),
+      multiPage: signal(true),
     });
 
     await TestBed.configureTestingModule({
@@ -47,6 +57,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: SharedGraphicalTakeoffSettingsFacade, useValue: sharedGraphicalTakeoffSettingsFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
       ],
     }).compileComponents();
   });
@@ -63,6 +74,42 @@ describe('KeyboardShortcutsManagementComponent', () => {
     return component;
   }
 
+  const keyboardShortcutsPreferences = {
+    [KEY_BINDING_ACTION.pan]: 'pressKeys',
+    [KEY_BINDING_ACTION.select]: 'pressKeys',
+    [KEY_BINDING_ACTION.count]: 'pressKeys',
+    [KEY_BINDING_ACTION.length]: 'pressKeys',
+    [KEY_BINDING_ACTION.polygon]: 'pressKeys',
+    [KEY_BINDING_ACTION.search]: 'pressKeys',
+    [KEY_BINDING_ACTION.disconnect]: 'holdKeys',
+    [KEY_BINDING_ACTION.uncount]: 'holdKeys',
+    [KEY_BINDING_ACTION.polar]: 'holdKeys',
+    [KEY_BINDING_ACTION.undo]: 'pressKeys',
+    [KEY_BINDING_ACTION.cancelRun]: 'pressKeys',
+    [KEY_BINDING_ACTION.copy]: 'pressKeys',
+    [KEY_BINDING_ACTION.paste]: 'pressKeys',
+    [KEY_BINDING_ACTION.fitToWindow]: 'pressKeys',
+    [KEY_BINDING_ACTION.crosshairs]: 'pressKeys',
+    [KEY_BINDING_ACTION.addToRun]: 'pressKeys',
+    [KEY_BINDING_ACTION.nextDrawing]: 'pressKeys',
+    [KEY_BINDING_ACTION.previousDrawing]: 'pressKeys',
+    [KEY_BINDING_ACTION.previouslySelectedDrawing]: 'pressKeys',
+    [KEY_BINDING_ACTION.nextSelectedDrawing]: 'pressKeys',
+    [KEY_BINDING_ACTION.setActiveStyle]: 'pressKeys',
+    [KEY_BINDING_ACTION.setActiveLayer]: 'pressKeys',
+    [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'pressKeys',
+    [KEY_BINDING_ACTION.renameDrawing]: 'pressKeys',
+    [KEY_BINDING_ACTION.lineHighlighter]: 'pressKeys',
+    [KEY_BINDING_ACTION.freehandHighlighter]: 'pressKeys',
+    [KEY_BINDING_ACTION.note]: 'pressKeys',
+    [KEY_BINDING_ACTION.arrow]: 'pressKeys',
+    [KEY_BINDING_ACTION.rectangle]: 'pressKeys',
+    [KEY_BINDING_ACTION.circle]: 'pressKeys',
+    [KEY_BINDING_ACTION.rectangularWorkspace]: 'pressKeys',
+    [KEY_BINDING_ACTION.polygonWorkspace]: 'pressKeys',
+    [KEY_BINDING_ACTION.actualSize]: 'pressKeys',
+  } as KeyboardShortcuts;
+
   describe('constructor', () => {
     it('should initialize clientKeyboardShortcutsByCategory', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
@@ -73,7 +120,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       });
 
       const serverKeyboardShortcuts = {
-        ['length']: 'l',
+        ['length']: { key: 'l', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -83,36 +130,45 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory).toEqual({
         newAnnotations: {
-          length: 'L',
-          count: '',
-          polygon: '',
-          search: '',
-        },
-        drawings: {
-          fitToWindow: '',
-          nextDrawing: '',
-          nextSelectedDrawing: '',
-          previouslySelectedDrawing: '',
-          previousDrawing: '',
-          renameDrawing: '',
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
+          length: { key: 'L', triggerOption: 'PressKeys' },
+          count: { key: '', triggerOption: '' },
+          search: { key: '', triggerOption: '' },
+          polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
+          arrow: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
-          cancelRun: '',
-          disconnect: '',
-          polar: '',
-          toggleAddersAndElevations: '',
-          uncount: '',
-          undo: '',
+          polar: { key: '', triggerOption: '' },
+          uncount: { key: '', triggerOption: '' },
+          disconnect: { key: '', triggerOption: '' },
+          toggleAddersAndElevations: { key: '', triggerOption: '' },
+          undo: { key: '', triggerOption: '' },
+          cancelRun: { key: '', triggerOption: '' },
+        },
+        drawings: {
+          nextDrawing: { key: '', triggerOption: '' },
+          previousDrawing: { key: '', triggerOption: '' },
+          previouslySelectedDrawing: { key: '', triggerOption: '' },
+          nextSelectedDrawing: { key: '', triggerOption: '' },
+          renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
+          fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {
-          addToRun: '',
-          copy: '',
-          crosshairs: '',
-          pan: '',
-          paste: '',
-          select: '',
-          setActiveLayer: '',
-          setActiveStyle: '',
+          pan: { key: '', triggerOption: '' },
+          select: { key: '', triggerOption: '' },
+          copy: { key: '', triggerOption: '' },
+          paste: { key: '', triggerOption: '' },
+          addToRun: { key: '', triggerOption: '' },
+          setActiveLayer: { key: '', triggerOption: '' },
+          setActiveStyle: { key: '', triggerOption: '' },
+          crosshairs: { key: '', triggerOption: '' },
         },
       });
     });
@@ -125,7 +181,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         }
       });
       const serverKeyboardShortcuts = {
-        ['length']: 'l',
+        ['length']: { key: 'l', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -135,34 +191,43 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory).toEqual({
         newAnnotations: {
-          length: 'L',
-          count: '',
-          polygon: '',
-        },
-        drawings: {
-          fitToWindow: '',
-          nextDrawing: '',
-          nextSelectedDrawing: '',
-          previouslySelectedDrawing: '',
-          previousDrawing: '',
-          renameDrawing: '',
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
+          length: { key: 'L', triggerOption: 'PressKeys' },
+          count: { key: '', triggerOption: '' },
+          polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
+          arrow: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
-          cancelRun: '',
-          disconnect: '',
-          polar: '',
-          uncount: '',
-          undo: '',
+          polar: { key: '', triggerOption: '' },
+          uncount: { key: '', triggerOption: '' },
+          disconnect: { key: '', triggerOption: '' },
+          undo: { key: '', triggerOption: '' },
+          cancelRun: { key: '', triggerOption: '' },
+        },
+        drawings: {
+          nextDrawing: { key: '', triggerOption: '' },
+          previousDrawing: { key: '', triggerOption: '' },
+          previouslySelectedDrawing: { key: '', triggerOption: '' },
+          nextSelectedDrawing: { key: '', triggerOption: '' },
+          renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
+          fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {
-          addToRun: '',
-          copy: '',
-          crosshairs: '',
-          pan: '',
-          paste: '',
-          select: '',
-          setActiveLayer: '',
-          setActiveStyle: '',
+          pan: { key: '', triggerOption: '' },
+          select: { key: '', triggerOption: '' },
+          copy: { key: '', triggerOption: '' },
+          paste: { key: '', triggerOption: '' },
+          addToRun: { key: '', triggerOption: '' },
+          setActiveLayer: { key: '', triggerOption: '' },
+          setActiveStyle: { key: '', triggerOption: '' },
+          crosshairs: { key: '', triggerOption: '' },
         },
       });
     });
@@ -175,7 +240,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         }
       });
       const serverKeyboardShortcuts = {
-        ['length']: 'l',
+        ['length']: { key: 'l', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -185,35 +250,44 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory).toEqual({
         newAnnotations: {
-          length: 'L',
-          count: '',
-          polygon: '',
-          search: '',
-        },
-        drawings: {
-          fitToWindow: '',
-          nextDrawing: '',
-          nextSelectedDrawing: '',
-          previouslySelectedDrawing: '',
-          previousDrawing: '',
-          renameDrawing: '',
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
+          length: { key: 'L', triggerOption: 'PressKeys' },
+          count: { key: '', triggerOption: '' },
+          search: { key: '', triggerOption: '' },
+          polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
+          arrow: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
-          cancelRun: '',
-          disconnect: '',
-          polar: '',
-          uncount: '',
-          undo: '',
+          polar: { key: '', triggerOption: '' },
+          uncount: { key: '', triggerOption: '' },
+          disconnect: { key: '', triggerOption: '' },
+          undo: { key: '', triggerOption: '' },
+          cancelRun: { key: '', triggerOption: '' },
+        },
+        drawings: {
+          nextDrawing: { key: '', triggerOption: '' },
+          previousDrawing: { key: '', triggerOption: '' },
+          previouslySelectedDrawing: { key: '', triggerOption: '' },
+          nextSelectedDrawing: { key: '', triggerOption: '' },
+          renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
+          fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {
-          addToRun: '',
-          copy: '',
-          crosshairs: '',
-          pan: '',
-          paste: '',
-          select: '',
-          setActiveLayer: '',
-          setActiveStyle: '',
+          pan: { key: '', triggerOption: '' },
+          select: { key: '', triggerOption: '' },
+          copy: { key: '', triggerOption: '' },
+          paste: { key: '', triggerOption: '' },
+          addToRun: { key: '', triggerOption: '' },
+          setActiveLayer: { key: '', triggerOption: '' },
+          setActiveStyle: { key: '', triggerOption: '' },
+          crosshairs: { key: '', triggerOption: '' },
         },
       });
     });
@@ -225,7 +299,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         }
       });
       const serverKeyboardShortcuts = {
-        ['length']: 'l',
+        ['length']: { key: 'l', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -235,40 +309,48 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory).toEqual({
         newAnnotations: {
-          length: 'L',
-          count: '',
-          polygon: '',
-        },
-        drawings: {
-          fitToWindow: '',
-          nextDrawing: '',
-          nextSelectedDrawing: '',
-          previouslySelectedDrawing: '',
-          previousDrawing: '',
-          renameDrawing: '',
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
+          length: { key: 'L', triggerOption: 'PressKeys' },
+          count: { key: '', triggerOption: '' },
+          polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
+          arrow: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
-          cancelRun: '',
-          disconnect: '',
-          polar: '',
-          toggleAddersAndElevations: '',
-          uncount: '',
-          undo: '',
+          polar: { key: '', triggerOption: '' },
+          uncount: { key: '', triggerOption: '' },
+          disconnect: { key: '', triggerOption: '' },
+          toggleAddersAndElevations: { key: '', triggerOption: '' },
+          undo: { key: '', triggerOption: '' },
+          cancelRun: { key: '', triggerOption: '' },
+        },
+        drawings: {
+          nextDrawing: { key: '', triggerOption: '' },
+          previousDrawing: { key: '', triggerOption: '' },
+          previouslySelectedDrawing: { key: '', triggerOption: '' },
+          nextSelectedDrawing: { key: '', triggerOption: '' },
+          renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
+          fitToWindow: { key: '', triggerOption: '' },
         },
         tools: {
-          addToRun: '',
-          copy: '',
-          crosshairs: '',
-          pan: '',
-          paste: '',
-          select: '',
-          setActiveLayer: '',
-          setActiveStyle: '',
+          pan: { key: '', triggerOption: '' },
+          select: { key: '', triggerOption: '' },
+          copy: { key: '', triggerOption: '' },
+          paste: { key: '', triggerOption: '' },
+          addToRun: { key: '', triggerOption: '' },
+          setActiveLayer: { key: '', triggerOption: '' },
+          setActiveStyle: { key: '', triggerOption: '' },
+          crosshairs: { key: '', triggerOption: '' },
         },
       });
     });
   });
-
   describe('onFormControlKeydown', () => {
     [
       { key: '', ctrlKey: true, shiftKey: false, altKey: false, expected: 'Control' },
@@ -325,7 +407,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
         createComponent().onFormControlKeydown(keyboardEvent, category, keybindingLabel);
 
-        expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel]).toBe(expected);
+        expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel].key).toBe(expected);
       });
     });
   });
@@ -333,33 +415,79 @@ describe('KeyboardShortcutsManagementComponent', () => {
   describe('save', () => {
     it('should emit server keyboardShortcuts', () => {
       let serverKeyboardShortcuts: KeyboardShortcuts = {
-        [KEY_BINDING_ACTION.pan]: 'ctrl',
-        [KEY_BINDING_ACTION.select]: 'pageup',
-        [KEY_BINDING_ACTION.count]: 'pagedown',
-        [KEY_BINDING_ACTION.length]: 'd',
-        [KEY_BINDING_ACTION.polygon]: 'e',
-        [KEY_BINDING_ACTION.search]: 'f',
-        [KEY_BINDING_ACTION.disconnect]: 'g',
-        [KEY_BINDING_ACTION.uncount]: 'h',
-        [KEY_BINDING_ACTION.polar]: 'i',
-        [KEY_BINDING_ACTION.undo]: 'j',
-        [KEY_BINDING_ACTION.cancelRun]: 'k',
-        [KEY_BINDING_ACTION.copy]: 'l',
-        [KEY_BINDING_ACTION.paste]: 'm',
-        [KEY_BINDING_ACTION.fitToWindow]: 'n',
-        [KEY_BINDING_ACTION.crosshairs]: 'o',
-        [KEY_BINDING_ACTION.addToRun]: 'p',
-        [KEY_BINDING_ACTION.nextDrawing]: 'q',
-        [KEY_BINDING_ACTION.previousDrawing]: 'r',
-        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
-        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
-        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
-        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
-        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
-        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+        [KEY_BINDING_ACTION.pan]: { key: 'p', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.select]: { key: 's', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.rectangularWorkspace]: {
+          key: 'alt+shift+w',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.polygonWorkspace]: {
+          key: 'alt+shift+p',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.count]: { key: 'c', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.polygon]: { key: 'a', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.search]: { key: 'f', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.disconnect]: { key: 'g', triggerOption: KeyboardShortcutTriggerOption.hold },
+        [KEY_BINDING_ACTION.uncount]: { key: 'shift', triggerOption: KeyboardShortcutTriggerOption.hold },
+        [KEY_BINDING_ACTION.polar]: { key: 'ctrl', triggerOption: KeyboardShortcutTriggerOption.hold },
+        [KEY_BINDING_ACTION.undo]: { key: 'ctrl+z', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.cancelRun]: { key: 'esc', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.copy]: { key: 'ctrl+c', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.paste]: { key: 'ctrl+v', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.fitToWindow]: {
+          key: 'ctrl+0',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.crosshairs]: { key: 'h', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.addToRun]: {
+          key: 'ctrl+a',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.nextDrawing]: {
+          key: 'pagedown',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.previousDrawing]: {
+          key: 'pageup',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: {
+          key: 'left',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: {
+          key: 'right',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.setActiveLayer]: {
+          key: 'shift+l',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.setActiveStyle]: {
+          key: 'shift+s',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: {
+          key: 'space',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.renameDrawing]: {
+          key: 'f2',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.lineHighlighter]: { key: 'alt+h', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.freehandHighlighter]: { key: 'alt+f', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.note]: { key: 'alt+n', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.arrow]: { key: 'alt+a', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.rectangle]: { key: 'alt+r', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.circle]: { key: 'alt+c', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
       };
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
+        keyboardShortcutsPreferences: keyboardShortcutsPreferences,
       });
 
       createComponent();
@@ -372,33 +500,34 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
     it('should not emit server keyboardShortcuts when a key is not valid', () => {
       const serverKeyboardShortcuts = {
-        [KEY_BINDING_ACTION.pan]: 'b',
-        [KEY_BINDING_ACTION.select]: 'b',
-        [KEY_BINDING_ACTION.count]: 'c',
-        [KEY_BINDING_ACTION.length]: 'd',
-        [KEY_BINDING_ACTION.polygon]: 'e',
-        [KEY_BINDING_ACTION.search]: 'f',
-        [KEY_BINDING_ACTION.disconnect]: 'g',
-        [KEY_BINDING_ACTION.uncount]: 'h',
-        [KEY_BINDING_ACTION.polar]: 'i',
-        [KEY_BINDING_ACTION.undo]: 'j',
-        [KEY_BINDING_ACTION.cancelRun]: 'k',
-        [KEY_BINDING_ACTION.copy]: 'l',
-        [KEY_BINDING_ACTION.paste]: 'm',
-        [KEY_BINDING_ACTION.fitToWindow]: 'n',
-        [KEY_BINDING_ACTION.crosshairs]: 'o',
-        [KEY_BINDING_ACTION.addToRun]: 'p',
-        [KEY_BINDING_ACTION.nextDrawing]: 'q',
-        [KEY_BINDING_ACTION.previousDrawing]: 'r',
-        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
-        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
-        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
-        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
-        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
-        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+        [KEY_BINDING_ACTION.pan]: { key: 'a', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.select]: { key: 'b', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.count]: { key: 'b', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.length]: { key: 'd', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.polygon]: { key: 'e', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.search]: { key: 'f', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.disconnect]: { key: 'g', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.uncount]: { key: 'h', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.polar]: { key: 'i', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.undo]: { key: 'j', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.cancelRun]: { key: 'k', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.copy]: { key: 'l', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.paste]: { key: 'm', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.fitToWindow]: { key: 'n', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.crosshairs]: { key: 'o', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.addToRun]: { key: 'p', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.nextDrawing]: { key: 'q', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.previousDrawing]: { key: 'r', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: { key: 's', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: { key: 't', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.setActiveLayer]: { key: 'u', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.setActiveStyle]: { key: 'v', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: { key: 'w', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.renameDrawing]: { key: 'x', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
+        keyboardShortcutsPreferences: keyboardShortcutsPreferences,
       });
 
       createComponent();
@@ -441,6 +570,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
+        keyboardShortcutsPreferences: keyboardShortcutsPreferences,
       });
 
       createComponent().isKeyValid('Delete');
@@ -449,33 +579,34 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
     it('should return invalid validation if entered key is a duplicate ', () => {
       const keyboardShortcuts = {
-        [KEY_BINDING_ACTION.pan]: 'b',
-        [KEY_BINDING_ACTION.select]: 'b',
-        [KEY_BINDING_ACTION.count]: 'c',
-        [KEY_BINDING_ACTION.length]: 'd',
-        [KEY_BINDING_ACTION.polygon]: 'e',
-        [KEY_BINDING_ACTION.search]: 'f',
-        [KEY_BINDING_ACTION.disconnect]: 'g',
-        [KEY_BINDING_ACTION.uncount]: 'h',
-        [KEY_BINDING_ACTION.polar]: 'i',
-        [KEY_BINDING_ACTION.undo]: 'j',
-        [KEY_BINDING_ACTION.cancelRun]: 'k',
-        [KEY_BINDING_ACTION.copy]: 'l',
-        [KEY_BINDING_ACTION.paste]: 'm',
-        [KEY_BINDING_ACTION.fitToWindow]: 'n',
-        [KEY_BINDING_ACTION.crosshairs]: 'o',
-        [KEY_BINDING_ACTION.addToRun]: 'p',
-        [KEY_BINDING_ACTION.nextDrawing]: 'q',
-        [KEY_BINDING_ACTION.previousDrawing]: 'r',
-        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
-        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
-        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
-        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
-        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
-        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+        [KEY_BINDING_ACTION.pan]: { key: 'a', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.select]: { key: 'b', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.count]: { key: 'b', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.length]: { key: 'd', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.polygon]: { key: 'e', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.search]: { key: 'f', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.disconnect]: { key: 'g', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.uncount]: { key: 'h', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.polar]: { key: 'i', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.undo]: { key: 'j', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.cancelRun]: { key: 'k', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.copy]: { key: 'l', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.paste]: { key: 'm', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.fitToWindow]: { key: 'n', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.crosshairs]: { key: 'o', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.addToRun]: { key: 'p', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.nextDrawing]: { key: 'q', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.previousDrawing]: { key: 'r', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: { key: 's', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: { key: 't', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.setActiveLayer]: { key: 'u', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.setActiveStyle]: { key: 'v', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: { key: 'w', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.renameDrawing]: { key: 'x', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: keyboardShortcuts,
+        keyboardShortcutsPreferences: keyboardShortcutsPreferences,
       });
 
       createComponent();
@@ -486,33 +617,34 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
     it('should return valid validation', () => {
       const keyboardShortcuts = {
-        [KEY_BINDING_ACTION.pan]: 'a',
-        [KEY_BINDING_ACTION.select]: 'b',
-        [KEY_BINDING_ACTION.count]: 'c',
-        [KEY_BINDING_ACTION.length]: 'd',
-        [KEY_BINDING_ACTION.polygon]: 'e',
-        [KEY_BINDING_ACTION.search]: 'f',
-        [KEY_BINDING_ACTION.disconnect]: 'g',
-        [KEY_BINDING_ACTION.uncount]: 'h',
-        [KEY_BINDING_ACTION.polar]: 'i',
-        [KEY_BINDING_ACTION.undo]: 'j',
-        [KEY_BINDING_ACTION.cancelRun]: 'k',
-        [KEY_BINDING_ACTION.copy]: 'l',
-        [KEY_BINDING_ACTION.paste]: 'm',
-        [KEY_BINDING_ACTION.fitToWindow]: 'n',
-        [KEY_BINDING_ACTION.crosshairs]: 'o',
-        [KEY_BINDING_ACTION.addToRun]: 'p',
-        [KEY_BINDING_ACTION.nextDrawing]: 'q',
-        [KEY_BINDING_ACTION.previousDrawing]: 'r',
-        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
-        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
-        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
-        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
-        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
-        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+        [KEY_BINDING_ACTION.pan]: { key: 'a', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.select]: { key: 'b', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.count]: { key: 'c', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.length]: { key: 'd', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.polygon]: { key: 'e', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.search]: { key: 'f', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.disconnect]: { key: 'g', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.uncount]: { key: 'h', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.polar]: { key: 'i', triggerOption: 'holdKeys' },
+        [KEY_BINDING_ACTION.undo]: { key: 'j', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.cancelRun]: { key: 'k', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.copy]: { key: 'l', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.paste]: { key: 'm', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.fitToWindow]: { key: 'n', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.crosshairs]: { key: 'o', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.addToRun]: { key: 'p', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.nextDrawing]: { key: 'q', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.previousDrawing]: { key: 'r', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: { key: 's', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: { key: 't', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.setActiveLayer]: { key: 'u', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.setActiveStyle]: { key: 'v', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: { key: 'w', triggerOption: 'pressKeys' },
+        [KEY_BINDING_ACTION.renameDrawing]: { key: 'x', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: keyboardShortcuts,
+        keyboardShortcutsPreferences: keyboardShortcutsPreferences,
       });
 
       createComponent();
@@ -525,10 +657,11 @@ describe('KeyboardShortcutsManagementComponent', () => {
   describe('cancel', () => {
     it('should reset the key shortcuts to the previous one', () => {
       const serverKeyboardShortcuts = {
-        [KEY_BINDING_ACTION.count]: 'c',
+        [KEY_BINDING_ACTION.count]: { key: 'c', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
+        keyboardShortcutsPreferences: keyboardShortcutsPreferences,
       });
 
       const keyboardEvent = {
@@ -543,10 +676,10 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const keybindingLabel = 'count';
 
       createComponent().onFormControlKeydown(keyboardEvent, category, keybindingLabel);
-      expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel]).toStrictEqual('A');
+      expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel].key).toStrictEqual('A');
 
       component.cancel();
-      expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel]).toStrictEqual('C');
+      expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel].key).toStrictEqual('C');
     });
   });
 
@@ -559,14 +692,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
-      const defaultKeyboardShortcuts = {
-        [KEY_BINDING_ACTION.count]: 'c',
-      } as KeyboardShortcuts;
-      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(defaultKeyboardShortcuts);
-
       createComponent().restoreToDefaults();
 
-      expect(component.clientKeyboardShortcutsByCategory['newAnnotations']['count']).toStrictEqual('C');
+      expect(component.clientKeyboardShortcutsByCategory['newAnnotations']['count'].key).toStrictEqual('C');
     });
   });
 
@@ -579,7 +707,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       } as FocusEvent;
 
       const serverKeyboardShortcuts = {
-        [KEY_BINDING_ACTION.length]: 'l',
+        [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -603,7 +731,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       } as FocusEvent;
 
       const serverKeyboardShortcuts = {
-        [KEY_BINDING_ACTION.length]: 'l',
+        [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: 'pressKeys' },
       } as KeyboardShortcuts;
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
@@ -615,6 +743,141 @@ describe('KeyboardShortcutsManagementComponent', () => {
       createComponent().hidePlaceholder(event, category, keybindingLabel);
 
       expect(inputElement.value).toBe('L');
+    });
+  });
+
+  describe('isCustomisingShortcutEnabled()', () => {
+    it('should retrun true if keyboard preference is customisable', () => {
+      let serverKeyboardShortcuts: KeyboardShortcuts = {
+        [KEY_BINDING_ACTION.pan]: { key: 'p', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.select]: { key: 's', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.count]: { key: 'c', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.polygon]: { key: 'a', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.search]: { key: 'f', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.disconnect]: { key: 'g', triggerOption: KeyboardShortcutTriggerOption.hold },
+        [KEY_BINDING_ACTION.uncount]: { key: 'shift', triggerOption: KeyboardShortcutTriggerOption.hold },
+        [KEY_BINDING_ACTION.polar]: { key: 'ctrl', triggerOption: KeyboardShortcutTriggerOption.hold },
+        [KEY_BINDING_ACTION.undo]: { key: 'ctrl+z', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.cancelRun]: { key: 'esc', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.copy]: { key: 'ctrl+c', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.paste]: { key: 'ctrl+v', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.fitToWindow]: {
+          key: 'shift+1',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.crosshairs]: { key: 'h', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.addToRun]: {
+          key: 'ctrl+a',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.nextDrawing]: {
+          key: 'pagedown',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.previousDrawing]: {
+          key: 'pageup',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: {
+          key: 'left',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: {
+          key: 'right',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.setActiveLayer]: {
+          key: 'shift+l',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.setActiveStyle]: {
+          key: 'shift+s',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: {
+          key: 'space',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+        [KEY_BINDING_ACTION.renameDrawing]: {
+          key: 'f2',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+      };
+
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+        keyboardShortcutsPreferences: keyboardShortcutsPreferences,
+      });
+
+      createComponent();
+
+      expect(component.isCustomizingShortcutEnabled('uncount')).toBe(true);
+      expect(component.isCustomizingShortcutEnabled('disconnect')).toBe(true);
+      expect(component.isCustomizingShortcutEnabled('polar')).toBe(false);
+    });
+  });
+
+  describe('onTriggerOptionChange', () => {
+    it('should update the trigger option in clientKeyboardShortcutsByCategory', () => {
+      const mockValue = 'pressKey';
+      const mockEvent = { value: mockValue };
+      const mockCategoryKey = 'newAnnotations';
+      const mockKeybindingKey = 'length';
+
+      const clientKeyboardShortcutsByCategory = {
+        newAnnotations: {
+          rectangularWorkspace: { key: '', triggerOption: '' },
+          polygonWorkspace: { key: '', triggerOption: '' },
+          length: { key: 'l', triggerOption: 'pressKey' },
+          count: { key: '', triggerOption: '' },
+          search: { key: '', triggerOption: '' },
+          polygon: { key: '', triggerOption: '' },
+          lineHighlighter: { key: '', triggerOption: '' },
+          freehandHighlighter: { key: '', triggerOption: '' },
+          note: { key: '', triggerOption: '' },
+          arrow: { key: '', triggerOption: '' },
+          rectangle: { key: '', triggerOption: '' },
+          circle: { key: '', triggerOption: '' },
+        },
+        duringActiveTakeoff: {
+          polar: { key: '', triggerOption: '' },
+          uncount: { key: '', triggerOption: '' },
+          disconnect: { key: '', triggerOption: '' },
+          toggleAddersAndElevations: { key: '', triggerOption: '' },
+          undo: { key: '', triggerOption: '' },
+          cancelRun: { key: '', triggerOption: '' },
+        },
+        drawings: {
+          nextDrawing: { key: '', triggerOption: '' },
+          previousDrawing: { key: '', triggerOption: '' },
+          previouslySelectedDrawing: { key: '', triggerOption: '' },
+          nextSelectedDrawing: { key: '', triggerOption: '' },
+          renameDrawing: { key: '', triggerOption: '' },
+          actualSize: { key: '', triggerOption: '' },
+          fitToWindow: { key: '', triggerOption: '' },
+        },
+        tools: {
+          pan: { key: '', triggerOption: '' },
+          select: { key: '', triggerOption: '' },
+          copy: { key: '', triggerOption: '' },
+          paste: { key: '', triggerOption: '' },
+          addToRun: { key: '', triggerOption: '' },
+          setActiveLayer: { key: '', triggerOption: '' },
+          setActiveStyle: { key: '', triggerOption: '' },
+          crosshairs: { key: '', triggerOption: '' },
+        },
+      };
+
+      const component = createComponent();
+      component.clientKeyboardShortcutsByCategory = clientKeyboardShortcutsByCategory;
+
+      component.onTriggerOptionChange(mockEvent, mockCategoryKey, mockKeybindingKey);
+
+      expect(component.clientKeyboardShortcutsByCategory[mockCategoryKey][mockKeybindingKey].triggerOption).toBe(
+        mockValue
+      );
     });
   });
 });

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -326,7 +326,7 @@ export class NotificationsHandler {
   private async updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
     const measurementSystem =
       systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-    const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
+    const industryEnum: Industry = Industry[industry];
 
     this.livecountJobsFacade.patchJobById(id, {
       name,

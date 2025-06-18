@@ -51,7 +51,7 @@ export class SxmobileRequisitionsEffects {
     this.actions$.pipe(
       ofType(RequisitionsActions.loadRequisitions),
       concatMap((action) => {
-        return this.requisitionsService.getRequisitions(action.pageNumber, action.pageSize, action.status).pipe(
+        return this.requisitionsService.getRequisitions(action.pageNumber, action.pageSize, action.status, action.projectId).pipe(
           map((response) => {
             if (response.status === 204) {
               return RequisitionsActions.loadRequisitionsSuccess({

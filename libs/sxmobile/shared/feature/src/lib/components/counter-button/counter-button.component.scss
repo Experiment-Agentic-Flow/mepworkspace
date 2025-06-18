@@ -1,13 +1,14 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .mobile-btn-outlined {
-  height: 48px;
-  width: 147px;
-  padding: 0 8px !important;
+  background-color: $col-white;
+  height: 40px;
+  width: 119px;
+  padding: 0 !important;
 
   .chevron-icon {
-    height: 20px;
-    width: 20px;
+    height: 14px;
+    width: 14px;
   }
 
   .disabled-decrement {
@@ -43,7 +44,10 @@
       padding: 0;
     }
   }
+}
 
+.invalid-counter {
+  border: 2px solid #DA212C !important;
 }
 
 .prevent-select {

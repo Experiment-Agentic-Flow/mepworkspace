@@ -11,6 +11,8 @@ export interface UploadsState {
   uploadingFileName: string;
   reloadUploads: boolean;
   uploads: PaginatedUploads;
+  failedToLoadUploads: boolean;
+  failedToUploadCSVFile: boolean;
 }
 
 export interface UploadsPartialState {
@@ -32,6 +34,8 @@ export const initialState: UploadsState = {
     pageSize: null,
     loading: false,
   },
+  failedToLoadUploads: false,
+  failedToUploadCSVFile: false
 };
 
 const emptyStateCopy: UploadsState = {
@@ -49,6 +53,8 @@ const emptyStateCopy: UploadsState = {
     pageSize: null,
     loading: false,
   },
+  failedToLoadUploads: false,
+  failedToUploadCSVFile: false
 };
 
 const emptyPaginatedState = {
@@ -72,8 +78,9 @@ export const uploadsReducer = createReducer(
     isCsvUploading: true,
     uploadingFileName: action.file.name,
     isCsvUploaded: false,
+    failedToUploadCSVFile: false
   })),
-  on(UploadsActions.uploadCSVFileSuccess, (state, action) => ({
+  on(UploadsActions.uploadCSVFileSuccess, (state) => ({
     ...state,
     isCsvUploading: false,
     isCsvUploaded: true,
@@ -83,6 +90,7 @@ export const uploadsReducer = createReducer(
       ...state,
       isCsvUploading: false,
       isCsvUploaded: false,
+      failedToUploadCSVFile: true
     };
   }),
   on(UploadsActions.clearCSVUploaded, (state) => {
@@ -98,6 +106,8 @@ export const uploadsReducer = createReducer(
         ...state.uploads,
         loading: true,
       },
+      failedToLoadUploads: false,
+      failedToUploadCSVFile: false
     };
   }),
   on(UploadsActions.loadUploadsSuccess, (state, action) => ({
@@ -111,10 +121,8 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.loadUploadsFailure, (state) => {
     return {
       ...state,
-      uploads: {
-        ...state.uploads,
-        loading: false,
-      },
+      uploads: emptyPaginatedState,
+      failedToLoadUploads: true
     };
   }),
   on(UploadsActions.clearUploads, (state) => {

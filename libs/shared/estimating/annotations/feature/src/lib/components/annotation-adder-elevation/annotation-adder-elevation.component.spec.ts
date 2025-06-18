@@ -2,19 +2,22 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from './annotation-adder-elevation.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { ElementRef } from '@angular/core';
+import { ElementRef, signal } from '@angular/core';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockService } from 'ng-mocks';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import {
+  CanvasSettings,
+  GraphicalTakeoffSettings,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('AnnotationAdderElevationComponent', () => {
   let component: AnnotationAdderElevationComponent;
   let fixture: ComponentFixture<AnnotationAdderElevationComponent>;
-
-  const stateServiceStub = {
-    canvasSettings$: of(),
-  };
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
 
   beforeEach(async () => {
     let annotationsFacadeStub: AnnotationsFacade = <any>{
@@ -23,21 +26,34 @@ describe('AnnotationAdderElevationComponent', () => {
       selectedAnnotationAdderElevationChanged() {},
     };
 
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings$() {
+        return of({ verticalLength: 'Elevation' } as CanvasSettings);
+      },
+      canvasSettings: signal({} as CanvasSettings),
+
+      graphicalTakeoffSettings$: of({} as GraphicalTakeoffSettings),
+      graphicalTakeoffSettings: signal({} as GraphicalTakeoffSettings),
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
     await TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule, 
+      imports: [
+        FormsModule,
+        ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [AnnotationAdderElevationComponent],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
       ],
     }).compileComponents();
   });
@@ -55,15 +71,16 @@ describe('AnnotationAdderElevationComponent', () => {
   });
 
   it('canvasSettings$ should return vertical length of the user settings', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.canvasSettings$ = of(<any>{ verticalLength: 'elevation' });
+    jest
+      .spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings$', 'get')
+      .mockReturnValue(of({ verticalLength: 'Elevation' } as CanvasSettings));
     fixture = TestBed.createComponent(AnnotationAdderElevationComponent);
     component = fixture.componentInstance;
     const element = document.createElement('input');
     component.editAdderElevation = new ElementRef<any>(element);
     fixture.detectChanges();
 
-    expect(component.adderElevationMode).toEqual('elevation');
+    expect(component.adderElevationMode).toEqual('Elevation');
   });
 
   it('should set adder or elevation value for selected annotation', fakeAsync(() => {

@@ -1,6 +1,6 @@
 import { ApplicationRef, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -126,7 +126,7 @@ describe('StylesFacade', () => {
       const dispatchSpy = jest.spyOn(mockStore, 'dispatch');
 
       const facade = TestBed.inject(StylesFacade);
-      
+
       // Wait for the next tick to allow effects to process
       await TestBed.inject(ApplicationRef).whenStable();
 
@@ -172,12 +172,12 @@ describe('StylesFacade', () => {
 
   it('loadJobStyles() should dispatch an action to load the job styles ', () => {
     const JOB_ID = 'job-id';
-    const action = StylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
+    const action = StylesActions.loadJobStyles({ jobId: JOB_ID, industry: Industry.Electrical });
     const mockStore = TestBed.inject(Store);
     jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
-    subject.loadJobStyles(JOB_ID, DiscriminatorIndustry.Electrical);
+    subject.loadJobStyles(JOB_ID, Industry.Electrical);
 
     expect(mockStore.dispatch).toHaveBeenCalledExactlyOnceWith(action);
   });

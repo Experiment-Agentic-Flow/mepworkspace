@@ -94,7 +94,6 @@
     "selectSingleAnnotationGroup": "Meerdere annotatiegroepen zijn geselecteerd. Selecteer een enkele annotatiegroep om de stijl, laag en eigenschappen te zien."
   },
   "canvas": {
-    "calibratedScaleName": "Gekalibreerd",
     "flyout": {
       "totalCount": "Totale aantal",
       "totalSegments": "Totaal aantal segmenten",

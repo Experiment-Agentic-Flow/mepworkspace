@@ -15,20 +15,20 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { StateService } from '../application-services/state.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('EstimateLineItemService', () => {
   const accessTokenValue = 'accessToken';
-
+  let authenticateApi: AuthenticateApi;
   beforeEach(() => {
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
 
-    const stateServiceStub = MockService(StateService, {
+    authenticateApi = MockService(AuthenticateApi, {
       accessToken$: of(accessTokenValue),
-    });
-
+    })
+   
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
       getLoadFunction() {},
     };
@@ -51,8 +51,9 @@ describe('EstimateLineItemService', () => {
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: AssemblyCalculationService, useFactory: () => MockService(AssemblyCalculationService) },
-        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),
+        { provide: AuthenticateApi, useValue: authenticateApi}
+
       ],
     });
   });
@@ -288,7 +289,7 @@ describe('EstimateLineItemService', () => {
     expect(result).toBeDefined();
   });
 
-  it('should save the EstimateLineItem', () => {
+   it('should create component line item', () => {
     const estimateLineItem: EstimateLineItem = {
       id: null,
       catalog: Catalog.Luckins,
@@ -319,99 +320,15 @@ describe('EstimateLineItemService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.createEstimateLineItem(estimateLineItem).subscribe();
-
-    const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-    const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem`);
-    expect(request.request.method).toEqual('POST');
-  });
-
-  [null, undefined, ''].forEach((itemId) => {
-    it('createEstimateLineItem() should make a post call to the create custom estimate line item endpoint when there is a new custom item to be created', () => {
-      const estimateLineItem: EstimateLineItem = {
-        id: 'id',
-        catalog: Catalog.Custom,
-        catalogNumber: '12345',
-        discountMultiplier: 1,
-        estimateId: '1',
-        itemId: itemId,
-        itemDescription: 'Test description',
-        itemType: 'itemType',
-        labor: 0,
-        laborTotal: 0,
-        manufacturer: 'test manufacturer',
-        material: ' ',
-        netPrice: 0,
-        origin: Origin.Manual,
-        priceTotal: 0,
-        priceQuantity: 1,
-        laborQuantity: 1,
-        sizeString: 'No Size',
-        sizes: [],
-        unitPrice: 123.89,
-        quantity: 0,
-        wbsMetadata: {},
-        isAssembly: false,
-        laborValues: {},
-      };
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      const results = [];
-      subject.createEstimateLineItem(estimateLineItem).subscribe((eli) => {
-        results.push(eli);
-      });
-      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/customlineitem`);
-      request.flush(estimateLineItem);
-
-      expect(results.length).toEqual(1);
-      expect(results[0]).toEqual(estimateLineItem);
-      expect(request.request.method).toEqual('POST');
-    });
-  });
-
-  it('createEstimateLineItem() should make a post call to the create estimate line item endpoint when there is a new custom assembly line item to be created', () => {
-    const estimateLineItem: EstimateLineItem = {
-      id: 'id',
-      catalog: Catalog.Custom,
-      catalogNumber: '12345',
-      discountMultiplier: 1,
-      estimateId: '1',
-      itemId: '12',
-      itemDescription: 'Test description',
-      itemType: 'itemType',
-      labor: 0,
-      laborTotal: 0,
-      manufacturer: 'test manufacturer',
-      material: ' ',
-      netPrice: 0,
-      origin: Origin.Manual,
-      priceTotal: 0,
-      priceQuantity: 1,
-      laborQuantity: 1,
-      sizeString: 'No Size',
-      sizes: [],
-      unitPrice: 123.89,
-      quantity: 0,
-      wbsMetadata: {},
-      isAssembly: true,
-      laborValues: {},
-    };
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
     const results = [];
-    subject.createEstimateLineItem(estimateLineItem).subscribe((eli) => {
+    subject.createComponentLineItem(estimateLineItem).subscribe((eli) => {
       results.push(eli);
     });
 
     const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-    const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem`);
-    request.flush(estimateLineItem);
-
+    const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/createcomponentlineitem`);
+    request.flush(estimateLineItem); 
+    
     expect(results.length).toEqual(1);
     expect(results[0]).toEqual(estimateLineItem);
     expect(request.request.method).toEqual('POST');
@@ -539,8 +456,7 @@ describe('EstimateLineItemService', () => {
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.accessToken$ = of(accessTokenValue);
+      authenticateApi.accessToken$ = of(accessTokenValue);
       const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
       const calculateTotalSpy = jest.spyOn(assemblyCalculationService, 'calculateTotal');
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

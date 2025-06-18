@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { GraphicalTakeoffKeyboardShortcutConfig } from './graphical-takeoff-keyboard-shortcut.config';
 import { KeyboardShortcutData } from './keyboard-shortcuts.component';
+import { KeyboardShortcutTriggerOption } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   let autocountApi: AutocountApi;
@@ -68,7 +69,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   describe('copy', () => {
     it('should copy', async () => {
       stateService.keyboardShortcuts$ = of({
-        copy: 'ctrl+c',
+        copy: { key: 'ctrl+c' },
       });
 
       const { copy } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -77,14 +78,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalled();
 
       expect(await firstValueFrom(copy.combo$)).toBe('ctrl+c');
-      expect(copy.description).toBe('takeoff.footer.copy');
+      expect(copy.description).toBe('sharedGraphicalTakeoffFeature.takeoff.copy');
     });
   });
 
   describe('paste', () => {
     it('should paste', async () => {
       stateService.keyboardShortcuts$ = of({
-        paste: 'ctrl+v',
+        paste: { key: 'ctrl+v' },
       });
 
       const { paste } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -93,14 +94,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.paste).toHaveBeenCalled();
 
       expect(await firstValueFrom(paste.combo$)).toBe('ctrl+v');
-      expect(paste.description).toBe('takeoff.footer.paste');
+      expect(paste.description).toBe('sharedGraphicalTakeoffFeature.takeoff.paste');
     });
   });
 
   describe('undo', () => {
     it('should undo in run', async () => {
       stateService.keyboardShortcuts$ = of({
-        undo: 'ctrl+z',
+        undo: { key: 'ctrl+z' },
       });
 
       const { undo } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -109,14 +110,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.undoInRun).toHaveBeenCalled();
 
       expect(await firstValueFrom(undo.combo$)).toBe('ctrl+z');
-      expect(undo.description).toBe('takeoff.footer.undo');
+      expect(undo.description).toBe('sharedGraphicalTakeoffFeature.takeoff.undo');
     });
   });
 
   describe('previousDrawing', () => {
     it('should select previous drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        previousDrawing: 'a',
+        previousDrawing: { key: 'a' },
       });
 
       const { previousDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -125,14 +126,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.selectPreviousDrawing).toHaveBeenCalled();
 
       expect(await firstValueFrom(previousDrawing.combo$)).toBe('a');
-      expect(previousDrawing.description).toBe('takeoff.footer.previousDrawing');
+      expect(previousDrawing.description).toBe('sharedGraphicalTakeoffFeature.takeoff.previousDrawing');
     });
   });
 
   describe('nextDrawing', () => {
     it('should select next drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        nextDrawing: 'b',
+        nextDrawing: { key: 'b' },
       });
 
       const { nextDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -141,14 +142,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.selectNextDrawing).toHaveBeenCalled();
 
       expect(await firstValueFrom(nextDrawing.combo$)).toBe('b');
-      expect(nextDrawing.description).toBe('takeoff.footer.nextDrawing');
+      expect(nextDrawing.description).toBe('sharedGraphicalTakeoffFeature.takeoff.nextDrawing');
     });
   });
 
   describe('previouslySelectedDrawing', () => {
     it('should select previously selected drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        previouslySelectedDrawing: 'c',
+        previouslySelectedDrawing: { key: 'c' },
       });
 
       const { previouslySelectedDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -157,14 +158,16 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.selectPreviouslySelectedDrawing).toHaveBeenCalled();
 
       expect(await firstValueFrom(previouslySelectedDrawing.combo$)).toBe('c');
-      expect(previouslySelectedDrawing.description).toBe('takeoff.footer.previouslySelectedDrawing');
+      expect(previouslySelectedDrawing.description).toBe(
+        'sharedGraphicalTakeoffFeature.takeoff.previouslySelectedDrawing'
+      );
     });
   });
 
   describe('nextSelectedDrawing', () => {
     it('should select next selected drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        nextSelectedDrawing: 'd',
+        nextSelectedDrawing: { key: 'd' },
       });
 
       const { nextSelectedDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -173,14 +176,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.selectNextSelectedDrawing).toHaveBeenCalled();
 
       expect(await firstValueFrom(nextSelectedDrawing.combo$)).toBe('d');
-      expect(nextSelectedDrawing.description).toBe('takeoff.footer.nextSelectedDrawing');
+      expect(nextSelectedDrawing.description).toBe('sharedGraphicalTakeoffFeature.takeoff.nextSelectedDrawing');
     });
   });
 
   describe('openLayerSelector', () => {
     it('should open layer selector', async () => {
       stateService.keyboardShortcuts$ = of({
-        setActiveLayer: 'e',
+        setActiveLayer: { key: 'e' },
       });
 
       const { openLayerSelector } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -189,14 +192,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.openLayerSelector).toHaveBeenCalled();
 
       expect(await firstValueFrom(openLayerSelector.combo$)).toBe('e');
-      expect(openLayerSelector.description).toBe('takeoff.footer.setActiveLayer');
+      expect(openLayerSelector.description).toBe('sharedGraphicalTakeoffFeature.takeoff.setActiveLayer');
     });
   });
 
   describe('openStyleSelector', () => {
     it('should open style selector', async () => {
       stateService.keyboardShortcuts$ = of({
-        setActiveStyle: 'f',
+        setActiveStyle: { key: 'f' },
       });
 
       const { openStyleSelector } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -205,14 +208,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.openStyleSelector).toHaveBeenCalled();
 
       expect(await firstValueFrom(openStyleSelector.combo$)).toBe('f');
-      expect(openStyleSelector.description).toBe('takeoff.footer.setActiveStyle');
+      expect(openStyleSelector.description).toBe('sharedGraphicalTakeoffFeature.takeoff.setActiveStyle');
     });
   });
 
   describe('autoCountSearch', () => {
     it('should draw primary search', async () => {
       stateService.keyboardShortcuts$ = of({
-        search: 'g',
+        search: { key: 'g' },
       });
 
       const { autoCountSearch } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -221,14 +224,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
 
       expect(await firstValueFrom(autoCountSearch.combo$)).toBe('g');
-      expect(autoCountSearch.description).toBe('takeoff.footer.autoCountSearch');
+      expect(autoCountSearch.description).toBe('sharedGraphicalTakeoffFeature.takeoff.autoCountSearch');
     });
   });
 
   describe('addToRun', () => {
     it('should activate add to run tool', async () => {
       stateService.keyboardShortcuts$ = of({
-        addToRun: 'h',
+        addToRun: { key: 'h' },
       });
 
       const { addToRun } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -237,46 +240,80 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
 
       expect(await firstValueFrom(addToRun.combo$)).toBe('h');
-      expect(addToRun.description).toBe('takeoff.footer.addToRun');
+      expect(addToRun.description).toBe('sharedGraphicalTakeoffFeature.takeoff.addToRun');
     });
   });
 
   describe('uncount', () => {
-    it('should uncount', async () => {
+    it('should override uncount is triggerOption is holdKeys', async () => {
       stateService.keyboardShortcuts$ = of({
-        uncount: 'i',
+        uncount: {
+          key: 'i',
+          triggerOption: KeyboardShortcutTriggerOption.hold,
+        },
       });
 
       const { uncount } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
 
-      uncount.callback();
-      expect(sharedGraphicalTakeoffFacade.uncountAnnotation).toHaveBeenCalled();
+      await uncount.callback();
 
+      expect(sharedGraphicalTakeoffFacade.overrideUncountAnnotation).toHaveBeenCalled();
       expect(await firstValueFrom(uncount.combo$)).toBe('i');
-      expect(uncount.description).toBe('takeoff.footer.uncount');
+      expect(uncount.description).toBe('sharedGraphicalTakeoffFeature.takeoff.uncount');
+    });
+
+    it('should toggle uncount is triggerOption is pressKeys', async () => {
+      stateService.keyboardShortcuts$ = of({
+        uncount: {
+          key: 'i',
+          triggerOption: KeyboardShortcutTriggerOption.press,
+        },
+      });
+
+      const { uncount } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      await uncount.callback();
+
+      expect(sharedGraphicalTakeoffFacade.toggleUncountAnnotation).toHaveBeenCalled();
+      expect(await firstValueFrom(uncount.combo$)).toBe('i');
+      expect(uncount.description).toBe('sharedGraphicalTakeoffFeature.takeoff.uncount');
     });
   });
 
   describe('disconnect', () => {
-    it('should disconnect', async () => {
+    it('should override disconnect is triggerOption is holdKeys', async () => {
       stateService.keyboardShortcuts$ = of({
-        disconnect: 'j',
+        disconnect: { key: 'j', triggerOption: KeyboardShortcutTriggerOption.hold },
       });
 
       const { disconnect } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
 
-      disconnect.callback();
-      expect(sharedGraphicalTakeoffFacade.disconnect).toHaveBeenCalled();
+      await disconnect.callback();
+      expect(sharedGraphicalTakeoffFacade.overrideDisconnect).toHaveBeenCalled();
 
       expect(await firstValueFrom(disconnect.combo$)).toBe('j');
-      expect(disconnect.description).toBe('takeoff.footer.disconnect');
+      expect(disconnect.description).toBe('sharedGraphicalTakeoffFeature.takeoff.disconnect');
+    });
+
+    it('should toggle disconnect is triggerOption is pressKeys', async () => {
+      stateService.keyboardShortcuts$ = of({
+        disconnect: { key: 'j', triggerOption: KeyboardShortcutTriggerOption.press },
+      });
+
+      const { disconnect } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      await disconnect.callback();
+      expect(sharedGraphicalTakeoffFacade.toggleDisconnect).toHaveBeenCalled();
+
+      expect(await firstValueFrom(disconnect.combo$)).toBe('j');
+      expect(disconnect.description).toBe('sharedGraphicalTakeoffFeature.takeoff.disconnect');
     });
   });
 
   describe('togglePolarOverride', () => {
     it('should toggle polar override', async () => {
       stateService.keyboardShortcuts$ = of({
-        polar: 'Ctrl',
+        polar: { key: 'Ctrl' },
       });
 
       const { togglePolarOverride } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -285,14 +322,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.togglePolarOverride).toHaveBeenCalled();
 
       expect(await firstValueFrom(togglePolarOverride.combo$)).toBe('Ctrl');
-      expect(togglePolarOverride.description).toBe('takeoff.footer.activatePolarMode');
+      expect(togglePolarOverride.description).toBe('sharedGraphicalTakeoffFeature.takeoff.activatePolarMode');
     });
   });
 
   describe('cancelRun', () => {
     it('should cancel run', async () => {
       stateService.keyboardShortcuts$ = of({
-        cancelRun: 'Esc',
+        cancelRun: { key: 'Esc' },
       });
 
       const { cancelRun } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -301,14 +338,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalled();
 
       expect(await firstValueFrom(cancelRun.combo$)).toBe('Esc');
-      expect(cancelRun.description).toBe('canvas.cancelRun');
+      expect(cancelRun.description).toBe('sharedGraphicalTakeoffFeature.canvas.cancelRun');
     });
   });
 
   describe('toggleAddersAndElevations', () => {
     it('should toggle adders and elevations', async () => {
       stateService.keyboardShortcuts$ = of({
-        toggleAddersAndElevations: 'Space',
+        toggleAddersAndElevations: { key: 'Space' },
       });
 
       const { toggleAddersAndElevations } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -317,14 +354,16 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
 
       expect(await firstValueFrom(toggleAddersAndElevations.combo$)).toBe('Space');
-      expect(toggleAddersAndElevations.description).toBe('canvas.keyboardShortcut.toggleAddersAndElevations');
+      expect(toggleAddersAndElevations.description).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.toggleAddersAndElevations'
+      );
     });
   });
 
   describe('manualRenameDrawing', () => {
     it('should toggle manual rename drawing', async () => {
       stateService.keyboardShortcuts$ = of({
-        renameDrawing: 'F2',
+        renameDrawing: { key: 'F2' },
       });
 
       const { manualRenameDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
@@ -333,7 +372,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('manual');
 
       expect(await firstValueFrom(manualRenameDrawing.combo$)).toBe('F2');
-      expect(manualRenameDrawing.description).toBe('canvas.renameDrawing');
+      expect(manualRenameDrawing.description).toBe('sharedGraphicalTakeoffFeature.canvas.renameDrawing');
     });
   });
 
