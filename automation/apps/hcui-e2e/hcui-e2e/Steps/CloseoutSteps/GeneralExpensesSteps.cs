@@ -125,6 +125,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     }
 
     [When(@"the estimator adds a new general expenses")]
+    [Given(@"the estimator adds general expenses")]
     public void WhenTheEstimatorAddsANewGeneralExpenses()
     {
       _commonHelper.CommonStepsToNavigateToCloseout();

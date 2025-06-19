@@ -160,7 +160,6 @@
     }
   },
   "connectionInterrupted": {
-    "title": "Connection Interrupted",
     "message": "The link between LiveCount and your estimating application has been interrupted. Please make sure your internet connection is working, and <b>restart your estimating application</b> to restore the connection.<br><br>This message will automatically disappear when the connection has been restored.<br><br>If the issue persists, contact support for assistance."
   },
   "calendar": {

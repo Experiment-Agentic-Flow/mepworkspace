@@ -40,7 +40,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
         if (flagLoaded && data != undefined) {
-          this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
+          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
         }
       });
     });
