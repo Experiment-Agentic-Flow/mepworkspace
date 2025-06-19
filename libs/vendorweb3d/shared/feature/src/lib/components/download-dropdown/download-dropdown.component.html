@@ -30,7 +30,9 @@
   </div>
 
   <!-- All Option -->
-  <ng-container *ngIf="isAllOptionAvailable">
+  <!-- Ferguson requested to remove the "All" option from the dropdown because was confusing for users
+   We are keeping the code commented out for future reference, in case they want to reintroduce it later -->
+  <!-- <ng-container *ngIf="isAllOptionAvailable">
     <hr />
     <div
       class="dropdown-option transparent download-all-dropdown-option"
@@ -38,5 +40,5 @@
     >
       <div>{{ allActionText ?? 'All' }}</div>
     </div>
-  </ng-container>
+  </ng-container> -->
 </div>
