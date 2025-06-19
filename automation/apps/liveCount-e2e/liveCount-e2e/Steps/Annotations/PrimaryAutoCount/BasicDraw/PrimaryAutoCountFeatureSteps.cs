@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+using Xunit.Sdk;
 
 namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 {
@@ -83,7 +84,10 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
     private HeaderPage _headerPage;
+    private ImageComparisonHelper _imageComparisonHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private LengthHelper _lengthHelper;
+    private ManualCountHelper _manualCountHelper;
     private SettingsStyleHelper _settingsStyleHelper;
     private WaitHelper _waitHelper;
 
@@ -106,8 +110,11 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       HeaderPage headerPage,
+      ImageComparisonHelper imageComparisonHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      LengthHelper lengthHelper,
       LC_AssertHelper assertHelper,
+      ManualCountHelper manualCountHelper,
       SettingsStyleHelper settingsStyleHelper,
       WaitHelper waitHelper
       )
@@ -128,7 +135,10 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _settingsStyleHelper = settingsStyleHelper;
       _headerPage = headerPage;
+      _imageComparisonHelper = imageComparisonHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _lengthHelper = lengthHelper;
+      _manualCountHelper = manualCountHelper;
       _waitHelper = waitHelper;
 
       _originalRotation50Confidence = data[0];
@@ -220,6 +230,44 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _waitHelper.PowerNap("medium");
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
+    }
+
+    [Then(@"the estimator visually verifies that existing annotations are not displayed when in Review on Drawing Mode")]
+    public void ThenTheEstimatorVisuallyVerifiesThatExistingAnnotationsAreNotDisplayedWhenInReviewOnDrawingMode()
+    {
+      PointCoords[] LengthCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] CountCoords = { new(85, 150), new(100, 150), new(200, 150), new(250, 150) };
+      _lengthHelper.DrawBasicUnlinkedLength(LengthCoords);
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(CountCoords);
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton();
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+      (
+      "baselineReviewOnDrawingCanvas.webp",
+      "actualReviewOnDrawingCanvas.webp",
+      "croppedReviewOnDrawingCanvas.webp"
+      ));
+    }
+
+    [Then(@"the estimator visually verifies the review on drawing annotations")]
+    public void ThenTheEstimatorVisuallyVerifiesTheReviewOnDrawingAnnotations()
+    {
+      PointCoords[] xyPointCoords = {
+        new(530, 500),
+        new(730, 500),
+        new(900, 500),
+        new(1080, 500),
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+      (
+      "baselineReviewOnDrawingAnnotations.webp",
+      "actualReviewOnDrawingAnnotations.webp",
+      "croppedReviewOnDrawingAnnotations.webp"
+      ));
     }
 
     [When(@"the estimator adds missing results via review on drawing")]

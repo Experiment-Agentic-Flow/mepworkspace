@@ -7,7 +7,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { StateService } from '../../../../application-services/state.service';
 import { ScalesService } from '../../../../services/scales.service';
 import { ScaleSelectComponent } from './scale-select.component';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -19,14 +18,12 @@ describe('ScaleSelectComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let annotationsApi: AnnotationsApi;
-  let stateService: StateService;
 
   beforeEach(async () => {
-    drawingsFacade = MockService(DrawingsFacade, { allActiveDrawings: signal([]) });
-    scalesService = MockService(ScalesService, { scales: signal([]) });
-    stateService = MockService(StateService, {      
-      updateEstimateItemsScale() {},
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveDrawings: signal([])
     });
+    scalesService = MockService(ScalesService, { scales: signal([]) });
 
     annotationsApi = MockService(AnnotationsApi, {
       updateAnnotationsScale() {},
@@ -48,7 +45,6 @@ describe('ScaleSelectComponent', () => {
 
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsApi, useFactory: () => annotationsApi },
         { provide: ScalesService, useFactory: () => scalesService },
       ],
@@ -164,7 +160,7 @@ describe('ScaleSelectComponent', () => {
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged(sampleScales[1]);
 
-      const expectedMultiplier = (2 / 40) / (2 / 10); 
+      const expectedMultiplier = (2 / 40) / (2 / 10);
       expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(
         sampleScales[1],
         { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } } },
@@ -185,12 +181,84 @@ describe('ScaleSelectComponent', () => {
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged({ id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } } as Scale);
 
-      const expectedMultiplier = (1 / 10 * 2.54) / (1 / 10 * 2.54); 
+      const expectedMultiplier = (1 / 10 * 2.54) / (1 / 10 * 2.54);
       expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(
         { id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
         { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 1, screenLength: 10, scaleType: ScaleType.Metric, drawingUoM: { isMetric: true } } },
         expectedMultiplier
       );
+    });
+  });
+
+  describe('computed signals', () => {
+    describe('drawing', () => {
+      it('should find the correct drawing from allActiveDrawings based on drawingId', () => {
+        const mockDrawings = [
+          { id: 'drawing1', name: 'Drawing One' },
+          { id: 'drawing2', name: 'Drawing Two' },
+          { id: 'drawing3', name: 'Drawing Three' },
+        ] as Drawing[];
+
+        drawingsFacade.allActiveDrawings = signal(mockDrawings);
+
+        createComponent({ drawingId: 'drawing2' });
+
+        expect(component.drawing()).toBeDefined();
+        expect(component.drawing().id).toBe('drawing2');
+        expect(component.drawing().name).toBe('Drawing Two');
+      });
+
+      it('should return undefined if no drawing with the given id exists', () => {
+        const mockDrawings = [
+          { id: 'drawing1', name: 'Drawing One' },
+          { id: 'drawing3', name: 'Drawing Three' },
+        ] as Drawing[];
+
+        drawingsFacade.allActiveDrawings = signal(mockDrawings);
+
+        createComponent({ drawingId: 'drawing2' });
+
+        expect(component.drawing()).toBeUndefined();
+      });
+    });
+
+    describe('scaleId', () => {
+      it('should return the scale id from the found drawing', () => {
+        const mockDrawings = [
+          { id: 'drawing1', scaleId: 'scale-A' },
+          { id: 'drawing2', scaleId: 'scale-B' },
+        ] as Drawing[];
+
+        drawingsFacade.allActiveDrawings = signal(mockDrawings);
+
+        createComponent({ drawingId: 'drawing2' });
+
+        expect(component.scaleId()).toBe('scale-B');
+      });
+
+      it('should return undefined if drawing has no scale id', () => {
+        const mockDrawings = [
+          { id: 'drawing1', scaleId: undefined },
+        ] as Drawing[];
+
+        drawingsFacade.allActiveDrawings = signal(mockDrawings);
+
+        createComponent({ drawingId: 'drawing1' });
+
+        expect(component.scaleId()).toBeUndefined();
+      });
+
+      it('should return undefined if no drawing is found', () => {
+        const mockDrawings = [
+          { id: 'drawing1', scaleId: 'scale-A' },
+        ] as Drawing[];
+
+        drawingsFacade.allActiveDrawings = signal(mockDrawings);
+
+        createComponent({ drawingId: 'drawing2' });
+
+        expect(component.scaleId()).toBeUndefined();
+      });
     });
   });
 });

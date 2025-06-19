@@ -99,5 +99,11 @@ describe('DownloadFilesFacade', () => {
       downloadFilesFacade.clearDownloadCSV();
       expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.clearDownloadCSV());
     });
+
+    it('should dispatch routePopupDoNotShow action', () => {
+      const routePopupDoNotShow = true;
+      downloadFilesFacade.routePopupDoNotShow(routePopupDoNotShow);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow }));
+    });
   });
 });

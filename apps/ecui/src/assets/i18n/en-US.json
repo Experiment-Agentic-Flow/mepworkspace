@@ -64,6 +64,7 @@
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
+    "termsOfService": "Terms of Service",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel",
     "alertMessage": "The Parent Tab has been closed or refreshed. Please close and reopen from estimate to use drawings again!"
@@ -1295,7 +1296,7 @@
     "title": "Estimates",
     "createButton": "+ Create Estimate",
     "addEstimate": {
-      "text": "ADD ESTIMATE",
+      "text": "Add Estimate",
       "menuItemCreateNew": "Create New",
       "menuItemImportFrom": "Import from Project"
     },
@@ -1313,7 +1314,7 @@
       "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
-      "projectMovePlaceholder": "Choose the project you wish to move to",
+      "projectMovePlaceholder": "Choose the project you wish to move into",
       "noProjects": "No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "Cancel"
@@ -1344,6 +1345,10 @@
       "projectSizePlaceholder": "Optional",
       "untitled": "Estimate"
     },
+    "cannotMoveEstimate": {
+      "title": "Cannot move this Estimate",
+      "noProjects": "There are no Projects available to move into."
+    },    
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
       "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
@@ -1658,7 +1663,9 @@
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
       "breadcrumbTitle": "Projects",
-      "breadcrumbTableName": "PROJECT INVENTORY",
+      "breadcrumbTableName": "Project Inventory",
+      "loadingProjectName": "Loading Project Name...",
+      "notInvitedToProject": "Not invited to Project",
       "unableToGetProject": "Unable to get project"
     },
     "searchPerson": {
@@ -1715,6 +1722,52 @@
   },
   "takeoff": {
     "title": "Takeoff",
+    "footer": {
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "note": "Note",
+      "pan": "Pan",
+      "select": "Select",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
+      "polygon": "Polygon",
+      "area": "Area",
+      "dimension": "Dimension",
+      "arrow": "Arrow",
+      "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
+      "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
+      "pen": "Pen",
+      "linkedView": "Linked View",
+      "count": "Count",
+      "length": "Length",
+      "autoCount": "Auto Count",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode",
+      "searchResults": "Search Results",
+      "activateCrosshair": "Show Crosshairs",
+      "deactivateCrosshair": "Hide Crosshairs",
+      "hideAnnotations": "Hide Annotations",
+      "showAnnotations": "Show Annotations",
+      "keyboardShortcuts": "Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "Show / hide this help menu",
+      "autoCountSearch": "New Auto Count Search",
+      "disconnect": "Disconnected Length Measurement",
+      "uncount": "Uncounted Points",
+      "undo": "Undo",
+      "copy": "Copy",
+      "paste": "Paste",
+      "addToRun": "Add to Run",
+      "previousDrawing": "Previous Drawing",
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
+      "setActiveLayer": "Set Active Layer"
+    },
     "drawingScale": {
       "noScale": "No Scale"
     }
@@ -1892,6 +1945,7 @@
   },
 
   "errorMessageForServiceFailures": {
+    "errorFormulaService": "Error when communicating with Formula service",
     "loadingData": "Failed to load data",
     "gettingData": "Error getting data",
     "delete": "Failed to delete",
@@ -1920,6 +1974,7 @@
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",
+    "projects": "Failed to get the list of projects",
     "projectDetatils": "Failed to get the project details"
   },
   "customer": {
@@ -1969,5 +2024,212 @@
       "successDeleteGeneric": "Successfully deleted",
       "failureDelete": "Failed to delete from Estimate"
     }
+  },
+  "labeq": {
+    "databases": {
+      "title": "Databases",
+      "labor": {
+        "emptyStateNoRowsTitle": "No Labor Databases to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
+
+        "title": "Labor Databases",
+        "titleForCreate": "Create new Labor Database",
+        "titleForEdit": "Edit Labor Database"
+      },
+      "equipment": {
+        "emptyStateNoRowsTitle": "No Equipment Databases to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Equipment Database.",
+
+        "title": "Equipment Databases",
+        "titleForCreate": "Create new Equipment Database",
+        "titleForEdit": "Edit Equipment Database"
+      }
+    },
+    "rateTables": {
+      "emptyStateNoRowsTitle": "No Rate Tables to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Rate Table.",
+
+      "title": "Rate Tables",
+      "titleForCreate": "Create New Rate Table",
+      "titleForEdit": "Edit Rate Table",
+      "untitled": "Rate Table"
+    },
+    "blends": {
+      "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Blended Rate Table.",
+
+      "title": "Blends",
+      "titleForCreate": "Create New Blend",
+      "titleForEdit": "Edit Blend"
+    },
+    "crews": {
+      "emptyStateNoRowsTitle": "No Crews to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
+
+      "title": "Crews",
+      "titleForCreate": "Create New Crew",
+      "titleForEdit": "Edit Crew",
+      "crewCode": "Crew Code"
+    },
+    "trades": {
+      "emptyStateNoRowsTitle": "No Trades to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Trade.",
+
+      "title": "Trades",
+      "titleForCreate": "Create New Trade",
+      "titleForEdit": "Edit Trade"
+    }
+  },
+  "labeqdbs": {
+    "title": "Labor Databases",
+    "nameLabel": "Database Name",
+    "createSuccessMessage": "Labor Database successfully created",
+    "nameRequiredMessage": "Labor Database name must be entered before other changes are allowed.",
+    "laborDatabase": "Labor Database",
+    "modalPopup": {
+      "deleteConfirmationTitle": "Confirm Delete Labor DataBase",
+      "deleteConfirmationDescription": "Deleting the selected database will delete Database and all its associated data. This operation cannot be undone.",
+      "deleteText": "Type \"{{keywordToType}}\" to confirm",
+      "keywordToType": "delete"
+    }
+  },
+  "labeqdbtables": {
+    "title": "Labor Database Tables",
+    "nameLabel": "Name",
+    "enterNamePlaceholder": "Enter a Database name",
+    "toggleCards": "Show Tables"
+  },
+  "labEqCrewFleet": {
+    "code": "Code",
+    "name": "Name",
+    "showRatesBasedOn": "Show Rates Based On",
+    "baseRateColumn": "Base Rate Column",
+    "labor": {
+      "title": "Crew",
+      "checkboxListLabel": "Trades",
+      "membersLabel": "Crew Members",
+      "emptyStateNoRowsTitle": "No Crew Members to display",
+      "emptyStateNoRowsText": "Click one or more Trades in the right panel to add or remove Crew Members.",
+      "fieldNames": {
+        "code": "Trade Code",
+        "name": "Trade Name",
+        "quantity": "Quantity",
+        "memberRate": "Member Rate",
+        "totalMembersRate": "Total Members Rate"
+      }
+    },
+    "equipment": {
+      "title": "Fleet",
+      "checkboxListLabel": "Pieces",
+      "membersLabel": "Fleet Members",
+      "emptyStateNoRowsTitle": "No Fleet Members to display",
+      "emptyStateNoRowsText": "Click one or more Pieces in the right panel to add or remove Fleet Members.",
+      "fieldNames": {
+        "code": "Piece Code",
+        "name": "Piece Name",
+        "quantity": "Quantity"
+      }
+    }
+  },
+
+  "labEqRateTable": {
+    "loadFailed": "Unable to load a Rate Table with this ID",
+    "defaultUserRateColumnName": "Custom Rate",
+    "defaultLaborBaseRateColumnName": "Regular Time",
+    "defaultEquipmentBaseRateColumnName": "Daily Rate",
+    "panelToolbar": {
+      "info": {
+        "itemCaption": "Rate Table Info",
+        "panelTitle": "Rate Table  Info"
+      },
+      "tradeList": {
+        "itemCaption": "Trades",
+        "panelTitle": "Trades",
+        "selectTradesPlaceholder": "Select the trades you would like to be included in this Crew.",
+        "selectTradePieceListPlaceholder": "Select the trades you would like to be included in this rate table.",
+        "emptyStateTradeText": "This database does not contain any trades. Return to the database page to create new trades.",
+        "emptyStateTradeTitle": "No Trades Created"
+      },
+      "pieceList": {
+        "itemCaption": "Equipment",
+        "panelTitle": "Equipment"
+      },
+      "userRates": {
+        "itemCaption": "Custom Rates",
+        "panelTitle": "Custom Rate Column Settings"
+      },
+      "baseRates": {
+        "itemCaption": "Base Rates",
+        "panelTitle": "Base Rates"
+      }
+    },
+    "fieldNames": {
+      "tradeCode": "Trade Code",
+      "tradeName": "Trade Name",
+      "pieceCode": "Equipment Code",
+      "pieceName": "Equipment Name",
+      "totalHourly": "Total Hourly",
+      "totalWeekly": "Total Weekly",
+      "totalMonthly": "Total Monthly"
+    },
+    "customRateSidePanelLabels": {
+      "sumTo": "Sum to",
+      "allBaseRateColumns": "All Base Rate columns",
+      "type": "Type",
+      "percentRate": "% Rate",
+      "applyTo": "Apply to",
+      "name": "Name",
+      "chooseRateColumns": "Choose rate columns"
+    },
+    "addBaseRateColumnButton": "Add Base Rate",
+    "addUserRateColumnButton": "Add Custom Rate",
+    "enterNamePlaceholder": "Enter a Rate Table name",
+    "rateTableNameLabel": "Name",
+    "multiplierLabel": "Multiplier",
+    "multiplierMessage": "This will multiply ALL values in the Rate Table.",
+    "notes": "Notes",
+    "currency": "Currency",
+    "baseRateNameLabel": "Base Rate Name",
+    "allTrades": "All Trades",
+    "allEquipment": "All Equipment",
+    "title": "Labor Rate Table"
+  },
+  "titleBar": {
+    "estimate": {
+      "numberOfItems": "Number of estimates in project:",
+      "returnToParent": "Return To Project Estimates Page",
+      "changeItem": "Switch Estimate"
+    },
+    "labEqRateTable": {
+      "numberOfItems": "Number of Rate Tables in Database:",
+      "returnToParent": "Return To Database Page",
+      "changeItem": "Switch Rate Table"
+    }
+  },
+
+  "canvasSidePanel": {
+    "annotationProperties": "Annotation Properties",
+    "close": "Close",
+    "itemCalculator": "Item Takeoff Calculator",
+    "fill-label": "Fill",
+    "outline-label": "Outline",
+    "line-label": "Line",
+    "noAddedItemIsInViewTitle": "Cannot show any of the Estimate Items just added",
+    "noAddedItemIsInViewDescription": "None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
+    "noItemSelectedMessage": "No Estimate Item is selected in the Estimate spreadsheet",
+    "addItemOrAssemblyButton": "+ Add an Item or Assembly",
+    "cantLinkAnnotationTitle": "Cannot link an annotation",
+    "cantLinkAnnotationDescription": "The selected annotation cannot be linked to the selected variable.",
+    "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
+  },
+
+  "httpStatus": {
+    "400": "Bad Request",
+    "401": "Unauthorized",
+    "403": "Forbidden",
+    "404": "Not Found",
+    "408": "Request Timeout",
+    "500": "Internal Server Error",
+    "503": "Service Unavailable"
   }
 }

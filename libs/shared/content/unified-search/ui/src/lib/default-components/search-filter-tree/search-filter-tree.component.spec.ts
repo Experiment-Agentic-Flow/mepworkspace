@@ -135,6 +135,24 @@ describe('SearchFilterTreeComponent', () => {
       expect(component.expandedNodeKeys.length).toEqual(1);
       expect(component.expandedNodeKeys[0]).toEqual('parent-filter-id');
     });
+
+    it('should clear selected row keys list if the receiving selectedFilterIds is empty', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key, hasChildren: false };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.selectedRowKeys = ['child-filter-id-a',];
+      component.selectedFilterIds = [];
+      fixture.detectChanges();
+
+      expect(component.selectedRowKeys).toBeEmpty();
+    });
   });
 
   describe('On Cell Click', () => {

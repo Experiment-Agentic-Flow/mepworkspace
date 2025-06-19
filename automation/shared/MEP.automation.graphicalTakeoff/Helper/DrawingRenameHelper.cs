@@ -2,7 +2,6 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Pages;
-using Xunit.Sdk;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 
@@ -34,8 +33,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameSidePanelButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
+      _spinner.WaitForMepBlueSpinnerToBeInvisible();
       _graphicalTakeoffAnnotationPage.ClickRenameDrawingButton();
       _waitHelper.PowerNap("large");
     }

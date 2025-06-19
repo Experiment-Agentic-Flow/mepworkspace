@@ -16,4 +16,5 @@ export const environment: IEnvironment = {
   productId: "d25ecf00-c76a-4ccd-9493-f65293218845",
   redirectUrl: "https://dev-electricaldomainui.mepdevelopment.net/login",
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
+  aptrinsicKey: 'AP-OMRLF5PGKHOF-2-3'
 };

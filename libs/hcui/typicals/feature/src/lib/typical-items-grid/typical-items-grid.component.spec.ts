@@ -55,7 +55,7 @@ describe('TypicalItemsGridComponent', () => {
         },
       ],
       stateStoring: { storageKey: '' },
-      toolbarOptions: { reorderItems: { isVisible: signal(false), isDisabled: signal(false) } },
+      toolbarOptions: { reorderItems: { isVisible: signal(true), isDisabled: signal(false) } },
     };
   };
 

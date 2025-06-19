@@ -1,4 +1,6 @@
-import { Component, computed, effect, inject, input, output } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, output, signal, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ReactiveFormsModule } from '@angular/forms';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -19,11 +21,13 @@ import { DxPopupModule } from 'devextreme-angular';
     TranslocoModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedDrawingsFeatureModule,
+    ReactiveFormsModule,
   ],
   templateUrl: './takeoff-change-work-breakdowns.component.html',
   styleUrl: './takeoff-change-work-breakdowns.component.scss',
 })
 export class TakeoffChangeWorkBreakdownsComponent {
+  @ViewChild(WbsSelectComponent) wbsSelectComponent: WbsSelectComponent;
   readonly visible = input<boolean>(false);
   readonly isPopUpOpen = output<boolean>();
 
@@ -32,6 +36,7 @@ export class TakeoffChangeWorkBreakdownsComponent {
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
+  private readonly destroyRef = inject(DestroyRef);
 
   isBusy = false;
   isLineItemError = computed<boolean>(() => this.estimateTakeoffFacade.isLineItemError());
@@ -39,6 +44,8 @@ export class TakeoffChangeWorkBreakdownsComponent {
   private readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
     return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
+  hasWbsChanges = signal(false);
+
   constructor() {
     effect(
       () => {
@@ -48,10 +55,25 @@ export class TakeoffChangeWorkBreakdownsComponent {
             this.wbsTreeList()
           );
           this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
+
+          // Reset form dirty state when the popup is opened
+          this.hasWbsChanges.set(false);
+
+          this.trackFormWbsChanges();
         }
       },
+
       { allowSignalWrites: true }
     );
+  }
+  private trackFormWbsChanges(): void {
+    const wbsSelectionForm = this.wbsSelectComponent?.form();
+
+    if (wbsSelectionForm) {
+      wbsSelectionForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.hasWbsChanges.set(wbsSelectionForm.dirty);
+      });
+    }
   }
 
   closePopUp() {

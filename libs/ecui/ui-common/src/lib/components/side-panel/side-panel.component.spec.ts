@@ -41,8 +41,8 @@ describe(SidePanelComponent.name, () => {
 
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['panel', 'content', 'close']);
-    expect(component.backgroundColors).toBe(component.defaultColor);
+    expect(helper.mustHaveIds(['panel', 'content', 'close'])).toEqual([]);
+    expect(component.backgroundColors).toBe(component.defaultColor)
 
     component.backgroundColor = 'red';
     expect(component.backgroundColors).toBe('red');
