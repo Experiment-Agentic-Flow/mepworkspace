@@ -68,6 +68,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   altchaStatusConfig: AltchaStatusConfig = {
     top: '35px',
     left: '0',
+    width: '165px',
     arrowPosition: 'top',
   };
 
