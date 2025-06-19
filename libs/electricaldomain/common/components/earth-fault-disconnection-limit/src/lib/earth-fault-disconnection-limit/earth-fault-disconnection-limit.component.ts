@@ -11,26 +11,25 @@ import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDis
 import { loader } from '../transloco.scope';
 
 @Component({
-  selector: 'mep-earth-fault-disconnection-limit',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatChipsModule,
-    MatIconModule,
-    MatInputModule,
-    MatSelectModule,
-    MatTooltipModule,
-    TranslocoDirective
-  ],
-  templateUrl: './earth-fault-disconnection-limit.component.html',
-  styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-}),
-  ]
+    selector: 'mep-earth-fault-disconnection-limit',
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatChipsModule,
+        MatIconModule,
+        MatInputModule,
+        MatSelectModule,
+        MatTooltipModule,
+        TranslocoDirective
+    ],
+    templateUrl: './earth-fault-disconnection-limit.component.html',
+    styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+    ]
 })
 export class EarthFaultDisconnectionLimitComponent implements OnInit {
   @Input() earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;

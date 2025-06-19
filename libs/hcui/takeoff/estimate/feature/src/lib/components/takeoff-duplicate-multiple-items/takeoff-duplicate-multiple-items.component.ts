@@ -14,17 +14,16 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-takeoff-duplicate-multiple-items',
-  standalone: true,
-  imports: [
-    WbsSelectComponent,
-    DxPopupModule,
-    TranslocoModule,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedDrawingsFeatureModule,
-  ],
-  templateUrl: './takeoff-duplicate-multiple-items.component.html',
-  styleUrl: './takeoff-duplicate-multiple-items.component.scss',
+    selector: 'mep-takeoff-duplicate-multiple-items',
+    imports: [
+        WbsSelectComponent,
+        DxPopupModule,
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedDrawingsFeatureModule,
+    ],
+    templateUrl: './takeoff-duplicate-multiple-items.component.html',
+    styleUrl: './takeoff-duplicate-multiple-items.component.scss'
 })
 export class TakeoffDuplicateMultipleItemsComponent {
   readonly visible = input<boolean>(false);

@@ -618,6 +618,7 @@ describe('AutoCountContainerComponent', () => {
       expect(autocountFacade.closeContext).not.toHaveBeenCalled();
 
       activeTool.set(undefined); // simulate tool cancellation
+      fixture.detectChanges();
 
       tick();
 
@@ -639,7 +640,10 @@ describe('AutoCountContainerComponent', () => {
       createComponent();
 
       activeTool.set(undefined);
+      fixture.detectChanges();
+
       tick();
+
       expect(autocountFacade.closeContext).toHaveBeenCalled();
     }));
 

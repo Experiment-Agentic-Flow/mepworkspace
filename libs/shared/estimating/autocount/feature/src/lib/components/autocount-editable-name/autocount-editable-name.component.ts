@@ -16,7 +16,6 @@ import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-autocount-editable-name',
-  standalone: true,
   imports: [FormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

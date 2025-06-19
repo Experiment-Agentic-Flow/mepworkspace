@@ -31,6 +31,5 @@ export interface ProductDetailsFile {
   fileName: string;
   image: string;
   fileType: string;
-  applicationVersion: number | null;
-  sizeInBytes?: number;
+  applicationVersion?: number;
 }

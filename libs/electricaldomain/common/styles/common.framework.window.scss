@@ -69,6 +69,13 @@
     height: 100%;
 }
 
+.common-side-nav-container {
+    // Enables flex layout for the sidenav and content area.
+    // This ensures .common-side-nav-content fills the available space,
+    // so a scrollbar appears when its content overflows.
+    display: flex;
+}
+
 .common-side-nav {
     display: flex;
     width: 207px;
