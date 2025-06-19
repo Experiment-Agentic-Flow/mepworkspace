@@ -13,6 +13,7 @@ export class Vendorweb3dDownloadFilesFacade {
   downloadFiles$ = this.store.select(downloadFilesQuery.getDownloadFiles);
   downloadCSV$ = this.store.select(downloadFilesQuery.getDownloadCSV);
   routePopupDoNotShow$ = this.store.select(downloadFilesQuery.getRoutePopupDoNotShow);
+  applicationVersion$ = this.store.select(downloadFilesQuery.getApplicationVersion);
 
   constructor(
     protected store: Store<fromDownloadFiles.DownloadFilesPartialState>,
@@ -59,5 +60,9 @@ export class Vendorweb3dDownloadFilesFacade {
 
   routePopupDoNotShow(routePopupDoNotShow: boolean): void {
     this.store.dispatch(DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow }));
+  }
+
+  applicationVersion(applicationVersion: number): void {
+    this.store.dispatch(DownloadFilesActions.applicationVersion({ applicationVersion }));
   }
 }
