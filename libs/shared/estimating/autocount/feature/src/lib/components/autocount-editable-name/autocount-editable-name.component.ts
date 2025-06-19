@@ -16,11 +16,10 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
-  selector: 'mep-autocount-editable-name',
-  standalone: true,
-  imports: [FormsModule, TranslocoDirective],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
+    selector: 'mep-autocount-editable-name',
+    imports: [FormsModule, TranslocoDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <span
       *transloco="let t; read: 'autoCount.editableSearchName'"
       [class.editing]="isEditing()"
@@ -50,7 +49,7 @@ import { SearchResultService } from '../../application-services/search-result.se
       </button>
     </span>
   `,
-  styleUrl: './autocount-editable-name.component.scss',
+    styleUrl: './autocount-editable-name.component.scss'
 })
 export class AutoCountEditableNameComponent {
   /** The primary or secondary search for which the name can be edited. */

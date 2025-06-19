@@ -4,6 +4,7 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
     selector: 'mep-checkmark-list-item',
     templateUrl: './checkmark-list-item.component.html',
     styleUrl: './checkmark-list-item.component.scss',
+    standalone: false
 })
 export class CheckmarkListItemComponent<T> {
     @Input() item: T;

@@ -20,20 +20,19 @@ import { FeatureFlags } from '../../../../../wbs-flags';
 import { CompanyCategoryGridConfig } from './configuration/company-category-grid-config';
 
 @Component({
-  selector: 'mep-company-wbs',
-  templateUrl: './company-wbs.component.html',
-  styleUrls: ['./company-wbs.component.scss'],
-  standalone: true,
-  imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
-  providers: [
-    CompanyCategoryGridConfig,
-    WbsGridColumnDefinition,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-company-wbs',
+    templateUrl: './company-wbs.component.html',
+    styleUrls: ['./company-wbs.component.scss'],
+    imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
+    providers: [
+        CompanyCategoryGridConfig,
+        WbsGridColumnDefinition,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
