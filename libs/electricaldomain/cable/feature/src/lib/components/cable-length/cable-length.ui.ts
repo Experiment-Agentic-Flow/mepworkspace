@@ -13,12 +13,11 @@ import { TranslocoDirective } from '@ngneat/transloco';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-length-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective],
-  templateUrl: './cable-length.ui.html',
-  styleUrls: ['./cable-length.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-length-ui',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective],
+    templateUrl: './cable-length.ui.html',
+    styleUrls: ['./cable-length.ui.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableLengthUi implements OnInit {
   static validationGroup = 'CableLength';

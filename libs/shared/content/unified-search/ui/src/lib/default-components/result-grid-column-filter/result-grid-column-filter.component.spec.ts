@@ -17,8 +17,9 @@ jest.mock('guid-typescript', () => ({
 
 // Mock for dx-popup component
 @Component({
-  selector: 'dx-popup',
-  template: '<ng-content></ng-content>'
+    selector: 'dx-popup',
+    template: '<ng-content></ng-content>',
+    standalone: false
 })
 class MockDxPopupComponent {
   @Input() height: string;
@@ -36,8 +37,9 @@ class MockDxPopupComponent {
 
 // Mock for dx-list component
 @Component({
-  selector: 'dx-list',
-  template: '<ng-content></ng-content>'
+    selector: 'dx-list',
+    template: '<ng-content></ng-content>',
+    standalone: false
 })
 class MockDxListComponent {
   @Input() dataSource: any[];
@@ -58,8 +60,9 @@ class MockDxListComponent {
 
 // Mock for mepSpinner directive
 @Component({
-  selector: '[mepSpinner]',
-  template: '<ng-content></ng-content>'
+    selector: '[mepSpinner]',
+    template: '<ng-content></ng-content>',
+    standalone: false
 })
 class MockMepSpinnerComponent {
   @Input() mepSpinner: boolean;

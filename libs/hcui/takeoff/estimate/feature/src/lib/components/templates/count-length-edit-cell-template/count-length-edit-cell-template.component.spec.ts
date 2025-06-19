@@ -35,7 +35,10 @@ class TranslocoDecimalStub implements PipeTransform {
   }
 }
 
-@Component({ selector: 'svg-icon', template: '' })
+@Component({
+    selector: 'svg-icon', template: '',
+    standalone: false
+})
 class SvgIconComponentStub {}
 
 

@@ -9,12 +9,11 @@ import { Logger } from '../../utils/logger';
 import { livecountUrl, livecountUrls } from '../../utils/studio-env';
 
 @Component({
-  standalone: true,
-  imports: [RouterModule, FormsModule],
-  selector: 'lcs-main',
-  templateUrl: './main.component.html',
-  styleUrl: './main.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RouterModule, FormsModule],
+    selector: 'lcs-main',
+    templateUrl: './main.component.html',
+    styleUrl: './main.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MainComponent {
   title = 'livecount-studio';

@@ -10,11 +10,10 @@ import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../../../servi
 import { ScalesService } from '../../../../services/scales.service';
 
 @Component({
-  selector: 'mep-drawing-grid-scale-select',
-  templateUrl: './scale-select.component.html',
-  styleUrls: ['./scale-select.component.scss'],
-  imports: [CommonModule, DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective],
-  standalone: true,
+    selector: 'mep-drawing-grid-scale-select',
+    templateUrl: './scale-select.component.html',
+    styleUrls: ['./scale-select.component.scss'],
+    imports: [CommonModule, DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective]
 })
 export class ScaleSelectComponent {
   readonly drawingId = input<string>(undefined);

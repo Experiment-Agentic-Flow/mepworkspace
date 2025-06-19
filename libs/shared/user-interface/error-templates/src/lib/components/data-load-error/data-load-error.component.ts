@@ -4,18 +4,17 @@ import { featureScopeFactory } from '../../transloco.scope';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-data-load-error',
-  standalone: true,
-  imports: [CommonModule, TranslocoModule],
-  templateUrl: './data-load-error.component.html',
-  styleUrl: './data-load-error.component.scss',
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-data-load-error',
+    imports: [CommonModule, TranslocoModule],
+    templateUrl: './data-load-error.component.html',
+    styleUrl: './data-load-error.component.scss',
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class DataLoadErrorComponent {
   constructor() {}
