@@ -36,8 +36,8 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   }
   @Input() hasExtendedAccess: boolean;
   @Input() isAltchaStatusVisible: boolean;
-  @Output() download = new EventEmitter<{downloadOptions: DownloadOptions, flagValue: boolean}>();
-  @Output() add = new EventEmitter<{downloadOptions: DownloadOptions, flagValue: boolean}>();
+  @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId: number }>();
+  @Output() add = new EventEmitter<DownloadOptions>();
 
   dataSource: ProductDetailsFile[];
   icon: string;
@@ -84,7 +84,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
 
   onDownload(event: RowClickEvent) {
     this.selectedFileId = event.data.id;
-    this.download.emit(this.getDownloadOptions(event));
+    this.download.emit({ downloadOptions: this.getDownloadOptions(event), fileId: this.selectedFileId });
   }
 
   onAddDownloadOption(event: DownloadOptions) {
@@ -95,7 +95,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   onDownloadOption(event: DownloadOptions, fileId) {
     this.selectedFileId = fileId;
     this.isDownloadExpanded = false;
-    this.download.emit(event);
+    this.download.emit({ downloadOptions: event, fileId });
   }
 
   setFileImageLoadedState(id: string): void {

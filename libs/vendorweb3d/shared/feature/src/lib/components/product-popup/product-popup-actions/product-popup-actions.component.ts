@@ -12,7 +12,7 @@ export class ProductPopupActionsComponent {
   @Input() downloading: boolean;
   @Input() isAltchaStatusVisible: boolean;
   @Output() add = new EventEmitter<DownloadOptions>();
-  @Output() download = new EventEmitter<DownloadOptions>();
+  @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId?: number }>();
 
   isAddDownloadsExpanded: boolean = false;
   isDownloadExpanded: boolean = false;
@@ -29,6 +29,6 @@ export class ProductPopupActionsComponent {
 
   downloadFiles(event: DownloadOptions): void {
     this.isDownloadExpanded = false;
-    this.download.emit(event);
+    this.download.emit({ downloadOptions: event, fileId: null });
   }
 }

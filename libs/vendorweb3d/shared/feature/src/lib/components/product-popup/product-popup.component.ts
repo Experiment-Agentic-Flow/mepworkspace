@@ -38,8 +38,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
+  selectedFileId?: number;
   selectedDownloadOptions: DownloadOptions;
-  isPopupActionsDownload: boolean = false;
   showToastNotification: boolean = false;
   hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
@@ -109,9 +109,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
   }
 
-  initiateFileDownload(event: DownloadOptions, popupActionDownload: boolean): void {
-    this.selectedDownloadOptions = event;
-    this.isPopupActionsDownload = popupActionDownload;
+  initiateFileDownload(event: { downloadOptions: DownloadOptions; fileId?: number }): void {
+    this.selectedDownloadOptions = event.downloadOptions;
+    this.selectedFileId = event.fileId;
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
       if (!acceptedGuestTerms && !this.hasExtendedAccess) {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
@@ -183,9 +183,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private subscribeToRoutePopupDoNotShow(): void {
-    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
-      this.hideRoutePopup = routePopupDoNotShow;
-    });
+    this.downloadFilesFacade.routePopupDoNotShow$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((routePopupDoNotShow) => {
+        this.hideRoutePopup = routePopupDoNotShow;
+      });
   }
 
   private subscribeToGuestTerms(): void {
@@ -239,7 +241,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private calculateDownloadFilesCount(): number {
-    return this.getFilesToDownload().length;
+    return this.selectedFileId ? 1 : this.getFilesToDownload().length;
   }
 
   private getFilesToDownload(): ProductDetailsFile[] {
