@@ -41,8 +41,8 @@ describe('ProductListItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have element ref', () => {
-    expect(component.elementRef).toBeTruthy();
+  it('should have native element', () => {
+    expect(component.getNativeElement()).toBeTruthy();
   });
 
   describe('handleProductClick', () => {
