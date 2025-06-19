@@ -1,4 +1,4 @@
-@use '../../../../../../common/styles/common.styles.scss';
+@use '../../../../../../common/styles/common.styles.scss' as *;
 
 .this-window-container {
     width:100%; 
@@ -6,15 +6,4 @@
 }
 .this-footer-button {
     width: 100%;
-}
-.this-contentarea {
-    // Used to override "position: fixed" of common-contentarea.
-    // "position: static;" allows the div to stack naturally with its siblings in the document flow.
-    position: static;
-    overflow-y: auto; // Allow scrolling if content overflows
-}
-.this-footer {
-    // Used to override "position: fixed" of common-footer.
-    // "position: static;" allows the div to stack naturally with its siblings in the document flow.
-    position: static;
 }
