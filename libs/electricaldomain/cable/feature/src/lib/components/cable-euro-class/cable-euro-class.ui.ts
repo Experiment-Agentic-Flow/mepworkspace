@@ -11,12 +11,11 @@ import { TranslocoDirective } from '@ngneat/transloco';
 
 defineCustomElements();
 @Component({
-  selector: 'mep-cable-euro-class-ui',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-euro-class.ui.html',
-  styleUrls: ['./cable-euro-class.ui.scss'],
+    selector: 'mep-cable-euro-class-ui',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-euro-class.ui.html',
+    styleUrls: ['./cable-euro-class.ui.scss']
 })
 export class CableEuroClassUi {
 

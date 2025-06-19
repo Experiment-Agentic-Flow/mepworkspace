@@ -17,21 +17,20 @@ import { WbsTagsService } from '../../services/wbs-tags.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
-  selector: 'mep-estimate-tags',
-  templateUrl: './estimate-tags.component.html',
-  styleUrls: ['./estimate-tags.component.scss'],
-  standalone: true,
-  imports: [CommonModule, WbsTagsGridComponent],
-  providers: [
-    EstimateTagsGridConfig,
-    WbsTagsGridColumnDefinition,
-    WbsTagsService,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-estimate-tags',
+    templateUrl: './estimate-tags.component.html',
+    styleUrls: ['./estimate-tags.component.scss'],
+    imports: [CommonModule, WbsTagsGridComponent],
+    providers: [
+        EstimateTagsGridConfig,
+        WbsTagsGridColumnDefinition,
+        WbsTagsService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class EstimateTagsComponent {
   gridOptions: MEPGridOptions;

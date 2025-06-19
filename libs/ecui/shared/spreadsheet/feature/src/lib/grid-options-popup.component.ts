@@ -89,7 +89,7 @@ export class GridOptionsPopupComponent implements OnDestroy {
     }
   }
 
-  static deepCopy<T>(source: T): T {
+  static deepCopy(source: any): any {
     return Array.isArray(source)
     ? source.map(item => this.deepCopy(item))
     : source instanceof Date
@@ -100,7 +100,7 @@ export class GridOptionsPopupComponent implements OnDestroy {
        o[prop] = this.deepCopy(source[prop]);
        return o;
        }, Object.create(Object.getPrototypeOf(source)))
-    : source as T;
+    : source;
   }
 
 }

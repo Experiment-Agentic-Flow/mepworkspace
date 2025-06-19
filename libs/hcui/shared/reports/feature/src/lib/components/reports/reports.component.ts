@@ -15,12 +15,11 @@ import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
 import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
 
 @Component({
-  selector: 'mep-reports',
-  templateUrl: './reports.component.html',
-  styleUrls: ['./reports.component.scss'],
-  standalone: true,
-  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule, SharedUserInterfaceMepSpinnerModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-reports',
+    templateUrl: './reports.component.html',
+    styleUrls: ['./reports.component.scss'],
+    imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule, SharedUserInterfaceMepSpinnerModule],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
