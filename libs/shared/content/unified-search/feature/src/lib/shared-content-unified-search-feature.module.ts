@@ -17,7 +17,7 @@ import { NgModule } from '@angular/core';
 import { ResultFilterPanelComponent } from './components/content-panels/result-filter-panel/result-filter-panel.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AngularSplitModule } from 'angular-split';
-import { SearchToobarComponent } from './components/content-panels/search-toolbar/search-toolbar.component';
+import { SearchResultsToobarComponent } from './components/content-panels/search-results-toolbar/search-results-toolbar.component';
 
 @NgModule({
   imports: [
@@ -42,7 +42,7 @@ import { SearchToobarComponent } from './components/content-panels/search-toolba
     ActionPanelComponent,
     ContentHostDirective,
     ResultFilterPanelComponent,
-    SearchToobarComponent,
+    SearchResultsToobarComponent,
   ],
   providers: [
     {
