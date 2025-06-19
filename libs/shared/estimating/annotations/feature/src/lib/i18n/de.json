@@ -91,7 +91,6 @@
     "selectSingleAnnotationGroup": "[Multiple annotation groups have been selected. Select a single annotation group to see its style, layer and properties.]"
   },
   "canvas": {
-    "calibratedScaleName": "Kalibriert",
     "flyout": {
       "totalCount": "Gesamtanzahl",
       "totalSegments": "Segmente insgesamt",

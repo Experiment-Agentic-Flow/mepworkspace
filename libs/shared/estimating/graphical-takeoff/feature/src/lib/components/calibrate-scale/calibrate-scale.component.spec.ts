@@ -40,7 +40,7 @@ describe('CalibrateDrawingPaneComponent', () => {
       selectedDrawing$: new BehaviorSubject(drawing),
       saveCalibratedDrawingScale: jest.fn() as any,
       setScaleOnDrawing: jest.fn() as any,
-      requestScaleChange: jest.fn() as any,
+      scaleChange: jest.fn() as any,
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -370,7 +370,7 @@ describe('CalibrateDrawingPaneComponent', () => {
                 name: '3.56cm = 12.34m',
               })
             );
-            expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
+            expect(drawingsApi.scaleChange).toHaveBeenCalled();
           });
 
           it('should saveCalibratedDrawingScale and requestScaleChange with imperial scale', () => {
@@ -393,8 +393,8 @@ describe('CalibrateDrawingPaneComponent', () => {
               expect.objectContaining({
                 name: '1" = 12.34\'',
               })
-            );
-            expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
+            );            
+            expect(drawingsApi.scaleChange).toHaveBeenCalled();
           });
         });
       });

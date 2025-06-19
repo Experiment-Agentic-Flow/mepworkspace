@@ -97,4 +97,10 @@ describe('DownloadFilesActions Actions', () => {
     const action = DownloadFilesActions.downloadsEffectsInit();
     expect(action.type).toBe('[Downloads] Init');
   });
+
+  it('should create routePopupDoNotShow action', () => {
+    const routePopupDoNotShow = true;
+    const action = DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow });
+    expect(action.type).toBe('[Route Popup] Route Popup Do Not Show Again');
+  });
 });

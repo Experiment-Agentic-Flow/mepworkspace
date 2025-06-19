@@ -1296,7 +1296,7 @@
     "title": "Estimates",
     "createButton": "+ Create Estimate",
     "addEstimate": {
-      "text": "ADD ESTIMATE",
+      "text": "Add Estimate",
       "menuItemCreateNew": "Create New",
       "menuItemImportFrom": "Import from Project"
     },
@@ -1314,7 +1314,7 @@
       "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
-      "projectMovePlaceholder": "Choose the project you wish to move to",
+      "projectMovePlaceholder": "Choose the project you wish to move into",
       "noProjects": "No Projects to choose from",
       "okButton": "OK",
       "cancelButton": "Cancel"
@@ -1345,6 +1345,10 @@
       "projectSizePlaceholder": "Optional",
       "untitled": "Estimate"
     },
+    "cannotMoveEstimate": {
+      "title": "Cannot move this Estimate",
+      "noProjects": "There are no Projects available to move into."
+    },    
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
       "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
@@ -1659,7 +1663,9 @@
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
       "breadcrumbTitle": "Projects",
-      "breadcrumbTableName": "PROJECT INVENTORY",
+      "breadcrumbTableName": "Project Inventory",
+      "loadingProjectName": "Loading Project Name...",
+      "notInvitedToProject": "Not invited to Project",
       "unableToGetProject": "Unable to get project"
     },
     "searchPerson": {
@@ -1968,6 +1974,7 @@
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",
+    "projects": "Failed to get the list of projects",
     "projectDetatils": "Failed to get the project details"
   },
   "customer": {

@@ -1,4 +1,4 @@
-<div *transloco="let tl" style="padding: 0px 1em 1em 1em; height: fit-content;">
+<div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
     <div *ngIf="variablesList && ! (isLoading || ! (takeoffCalculatorEstimateItem || formula)); else noCalculator">
       <div *ngIf="itemTitleVisible" class="row">
         <div class="col-4">
@@ -71,8 +71,8 @@
           }
         </div>
       }
-      <div #variableField id="variableField" class="row" style="overflow: auto; height: auto; min-height: 137px">
-        <div *ngFor="let item of variablesList; let ix = index" class="col-12" style="padding-top: 10px; height: auto">
+      <div #variableField id="variableField" class="col" style="overflow: auto; align-items: flex-start;" [style.height]="heightOfVariablesList()">
+        <div *ngFor="let item of variablesList; let ix = index" style="padding-top: 10px; height: auto">
           <div *ngIf=" ! hideVariables" class="row">
             <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'" style="margin-bottom: 6px">
               <text-input

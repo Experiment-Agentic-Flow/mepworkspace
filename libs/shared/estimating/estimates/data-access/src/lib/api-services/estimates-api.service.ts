@@ -81,10 +81,6 @@ export class EstimatesApiService implements EstimatesApi {
     this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
   }
 
-  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(EstimateActions.updateEstimateItemsScale({ drawingId, scaleMultiplierRatio }));
-  }
-
   updateSelectedEstimate(estimate: Estimate) {
     this.store.dispatch(EstimateActions.updateSelectedEstimate({ estimate }));
   }

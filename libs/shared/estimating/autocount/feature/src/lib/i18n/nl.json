@@ -144,5 +144,8 @@
     "Furniture": "Meubilair",
     "symbolSubmissionSuccess": "Uw symbool is ingediend voor beoordeling. Bedankt!",
     "symbolSubmissionFailed": "Uw symboolverzoek kon niet worden verzonden. Probeer het opnieuw."
+  },
+  "editableSearchName": {
+    "editButtonTooltip": "Naam bewerken"
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter, signal, ElementRef, AfterViewChecked } from '@angular/core';
 import { Formula, FormulaMetaData, Variable, VariableChoice, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   AssemblyMemberItem,
@@ -39,7 +39,7 @@ import { WbsHierarchy } from '../../../item-row';
   styleUrls: ['./edit-assemblies-container.component.scss'],
   standalone: false
 })
-export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
+export class EditAssembliesContainerComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild(TableComponent) tableComponent: TableComponent;
   @ViewChild('assemblyMemberDeleteConfirmModal') assemblyMemberDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('assemblyVariableDeleteConfirmModal') assemblyVariableDeleteConfirmModal: BsConfirmModalComponent;
@@ -47,6 +47,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   @Input() assemblyToggleItem: AssemblyToggleItem;
   @Input() library: LibraryData;
   @Input() isDisableButton = false;
+
+  private sidePanelHeight = signal(800);
+  @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
 
   // Watch out there's another @Input("assembly")
   @Input() assembly: Assembly;
@@ -328,6 +331,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         }
       this.assembliesFacade.clearAssemblyError();
     });
+  }
+
+  ngAfterViewChecked() {
+    this.sidePanelHeight.set(this.sidePanelContainer?.nativeElement?.offsetHeight ?? 100);
   }
 
   public translate(key: string): string {
