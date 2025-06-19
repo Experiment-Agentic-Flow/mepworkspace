@@ -61,7 +61,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
-    private contentProviderFactory: ContentProviderFactory,
     private estimatesApi: EstimatesApi,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
 
@@ -73,18 +72,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       this.estimateId = selectedEstimateId;
     });
 
-    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
-    this.contentProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
-    this.assemblyFavoritesContentProviderConfigs$ = this.estimatesApi.selectedEstimate$.pipe(
-      switchMap((selectedEstimate) => {
-        return this.favoriteListsSearchConfigFactory
-          .getSearchConfig(
-            selectedEstimate.region,
-            Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
-          )
-          .pipe(map((searchConfig) => [searchConfig]));
-      })
-    );
   }
   
   ngOnInit() {
@@ -118,6 +105,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         this.isReplaceOnCustomItem = true;
         this.isOpen = true;
       });
+      
   }
 
   get toolbarOptions() {
@@ -204,6 +192,19 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   private configureSearchProviders() {
+    this.contentProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
+
+      this.assemblyFavoritesContentProviderConfigs$ = this.estimatesApi.selectedEstimate$.pipe(
+        switchMap((selectedEstimate) => {
+          return this.favoriteListsSearchConfigFactory
+            .getSearchConfig(
+              selectedEstimate.region,
+              Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
+            )
+            .pipe(map((searchConfig) => [searchConfig]));
+        })
+      );
+
     this.activeToolbarItem$
       .pipe(
         switchMap((activeToolbarItem) => {
@@ -221,7 +222,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe((contentSearchProviderConfigs) => {
-        console.log('Content Search Provider Configs:', contentSearchProviderConfigs); // Debugging: Log the provider configs
         this.contentSearchOptions.providers = contentSearchProviderConfigs;
       });
   }

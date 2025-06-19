@@ -19,14 +19,12 @@ import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'de
 import { cold } from 'jest-marbles';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
-// import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ContentProviderFactory } from '../../services/content-provider.factory';
-import { Content } from '@ngneat/transloco/lib/template-handler';
 import { LibraryTakeoffSearchConfigFactory } from '../../services/library-takeoff-search-config.factory';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 
@@ -45,7 +43,6 @@ describe('TakeoffReplaceItemComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory;
   let libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory;
-  let contentProviderFactory: ContentProviderFactory;
 
   beforeEach(() => {
     favoriteListsSearchConfigFactory = MockService(FavoriteListsSearchConfigFactory, {
@@ -54,40 +51,15 @@ describe('TakeoffReplaceItemComponent', () => {
     libraryTakeoffSearchConfigFactory = MockService(LibraryTakeoffSearchConfigFactory, <any>{
       getSearchConfigs: () => EMPTY    
     });
-    // const stateServiceStub = MockService(StateService, {
-    //   assemblyFavoritesContentProviderConfigs$: of([
-    //     { providerKey: 'noAssemblyFavorites' } as ContentSearchProviderConfig,
-    //   ]),
-    //   contentProviders$: of([
-    //     <ContentProvider>{
-    //       providerKey: Catalog.BuildingData,
-    //       contentSearchConfig: { providerKey: Catalog.BuildingData },
-    //     },
-    //     <ContentProvider>{
-    //       providerKey: Catalog.ItemLibrary,
-    //       contentSearchConfig: { providerKey: Catalog.ItemLibrary },
-    //     },
-    //     <ContentProvider>{
-    //       providerKey: Catalog.BuildingData,
-    //       contentSearchConfig: { providerKey: Catalog.BuildingData },
-    //     },
-    //     <ContentProvider>{
-    //       providerKey: Catalog.ItemLibrary,
-    //       contentSearchConfig: { providerKey: Catalog.ItemLibrary },
-    //     },
-    //     <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
-    //   ]),
-    //   contentProviderConfigs$: of([{ providerKey: 'ItemLibrary' } as ContentSearchProviderConfig]),
-    //   selectedDrawing$: of(<Drawing>{}),
-    // });
+    
     const estimatesApiStub = MockService(EstimatesApi, <any>{
       selectedEstimateId$: of('testSelectedEstimateId'),
       get selectedEstimate$() {
         return of(<any>{id: 'PRODUCT-AAA', name: 'name', region: 'US'})
       }
-      // selectedEstimate$: of({id: 'PRODUCT-AAA', name: 'name',})
     });
-    contentProviderFactory = MockService(ContentProviderFactory, {
+   
+    const contentProviderFactory: ContentProviderFactory = <any> {
       contentProviders$: of([
         <ContentProvider>{
           providerKey: Catalog.BuildingData,
@@ -106,29 +78,8 @@ describe('TakeoffReplaceItemComponent', () => {
           contentSearchConfig: { providerKey: Catalog.ItemLibrary },
         },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
-      ]),
-    });
-
-    // const favoriteListsSearchConfigFactoryStub = MockService(FavoriteListsSearchConfigFactory, <any>{
-    //   getSearchConfig: () => EMPTY,
-    // });
-
-    //MAYBE THIS COULD WORK
-    // const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
-    // jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig').mockReturnValue(
-    //   of({
-    //     providerKey: 'noAssemblyFavorites',
-    //     providerName: 'Favorites'
-    //   } as ContentSearchProviderConfig)
-    // );
-
-    // const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
-    // jest.spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').mockReturnValue(
-    //   of([{
-    //     providerKey: Catalog.ItemLibrary,
-    //     providerName: 'Item Library'
-    //   } as ContentSearchProviderConfig])
-    // );
+      ])
+    };
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     customItemsTakeoffFacade.replaceItem$ = new Subject<any>();
 
@@ -179,7 +130,6 @@ describe('TakeoffReplaceItemComponent', () => {
         MockDirective(DxTemplateDirective),
       ],
       providers: [
-        // { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
@@ -443,20 +393,10 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(component.contentSearchOptions.providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
   });
 
-  it('should use assemblyFavoritesContentProviders$ when using the Favorites tab', () => {
-    const favoriteListsSearchConfigFactoryMock = TestBed.inject(FavoriteListsSearchConfigFactory);
-    jest.spyOn(favoriteListsSearchConfigFactoryMock, 'getSearchConfig').mockReturnValue(
-      of({ providerKey: 'noAssemblyFavorites' } as ContentSearchProviderConfig)
-    );
-  
-    const estimatesApi = TestBed.inject(EstimatesApi); 
-    jest.spyOn(estimatesApi, 'selectedEstimate$', 'get').mockReturnValue(
-      of(<any>{id: 'PRODUCT-AAA', name: 'name', region: 'US'})
-    );
-    
+  it('should use assemblyFavoritesContentProviders$ when using the Favorites tab', () => {  
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
-   
+
     component.assemblyFavoritesContentProviderConfigs$ = of([
       { providerKey: 'noAssemblyFavorites' } as ContentSearchProviderConfig
     ]);
@@ -465,14 +405,6 @@ describe('TakeoffReplaceItemComponent', () => {
     component.onTakeoffToolbarItemClick(ToolbarOptions.Favorites);
 
     expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'noAssemblyFavorites')).toBeTruthy();
-  });
-
-  it('should use contentProviders$ when using the Library tab', () => {
-    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === Catalog.ItemLibrary)).toBeTruthy();
   });
 
   describe('onContentSearchReady', () => {

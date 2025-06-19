@@ -99,4 +99,17 @@ describe('HcuiWbsApiService', () => {
       expect(wbsFacade.isForestTreeDataLoaded).toHaveBeenCalledWith(forestId, treeIds);
     });
   });
+
+  describe('loadNodes', () => {
+    it('should load the nodes for the given trees information', () => {
+      const treesInformation = [
+        { forestId: 'testForestId', treeId: 'testTreeId', deletedNodes: false },
+      ];
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+      subject.loadNodes(treesInformation);
+
+      expect(wbsFacade.loadNodes).toHaveBeenCalledWith(treesInformation);
+    });
+  });
 });

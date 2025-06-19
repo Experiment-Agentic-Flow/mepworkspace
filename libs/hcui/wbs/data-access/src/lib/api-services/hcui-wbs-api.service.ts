@@ -39,7 +39,6 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     this.wbsFacade.loadNodes(treesInformation);
   }
 
-
   ngOnDestroy() {
     this.alive = false;
   }
