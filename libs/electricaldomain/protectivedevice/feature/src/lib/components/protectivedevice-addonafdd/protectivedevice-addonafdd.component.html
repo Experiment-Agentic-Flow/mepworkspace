@@ -4,7 +4,7 @@
         <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
 
-    <div class="common-contentarea this-contentarea">
+    <div class="addon-contentarea">
         @if (haveProtectiveDeviceCombo()) {
             <div class="common-item-content-area">
                 <mep-electricaldomain-device header=""
@@ -24,7 +24,7 @@
         }
     </div>
 
-    <div class="common-footer this-footer">
+    <div class="addon-footer">
         <div class="common-footer-button-container">
             @if (haveProtectiveDeviceCombo() && !ocpdHasAfdd()) {
                 <button id="applyCableChanges" 
