@@ -14,9 +14,12 @@ export const livecountUrl = signal(livecountUrls[1]);
 export const lcInternalApiUrls = [
   'https://localhost:11412/lcproxy/internal',
   'https://dev-services.mepdevelopment.com/lcproxy/internal',
+  'https://stg-services.mepdevelopment.com/lcproxy/internal',
+  'https://services.trimbleplatform.com/lcproxy/internal',
+  'https://euservices.trimbleplatform.com/lcproxy/internal',
 ];
 
-export const lcInternalApiUrl = signal(lcInternalApiUrls[0]);
+export const lcInternalApiUrl = signal(lcInternalApiUrls[1]);
 
 export const mepAuthenticationUrl = signal('https://dev-services.trimbleplatform.ninja/authentications');
 
