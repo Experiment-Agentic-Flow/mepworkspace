@@ -18,10 +18,10 @@
           *ngIf="productFilesList.length"
           class="actions"
           [hasExtendedAccess]="hasExtendedAccess"
-          [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && isPopupActionsDownload"
+          [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
           [downloading]="downloading"
           (add)="addFilesToDownloadList($event)"
-          (download)="initiatePopupActionFileDownload($event)"
+          (download)="initiateFileDownload($event)"
         ></mep-product-popup-actions>
       </div>
       <mep-toast

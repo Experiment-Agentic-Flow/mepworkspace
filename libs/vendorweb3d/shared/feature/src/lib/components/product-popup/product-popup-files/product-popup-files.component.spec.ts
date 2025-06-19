@@ -70,7 +70,10 @@ describe('ProductPopupFilesComponent', () => {
     };
 
     component.onDownload(rowClickEvent);
-    expect(downloadSpy).toHaveBeenCalledWith({ downloadOption: 'rfa', applicationVersion: 2024 });
+    expect(downloadSpy).toHaveBeenCalledWith({
+      downloadOptions: { downloadOption: 'rfa', applicationVersion: 2024 },
+      fileId: 1,
+    });
   });
 
   it('should emit add event on onAddDownload', () => {
@@ -165,7 +168,7 @@ describe('ProductPopupFilesComponent', () => {
 
       expect(component.selectedFileId).toBe(fileId);
       expect(component.isDownloadExpanded).toBe(false);
-      expect(downloadSpy).toHaveBeenCalledWith(downloadOptions);
+      expect(downloadSpy).toHaveBeenCalledWith({ downloadOptions, fileId });
     });
   });
 });
