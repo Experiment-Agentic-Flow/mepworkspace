@@ -3,6 +3,7 @@
     id="assemblyTakeoffSearch"
     data-test="assembly-search"
     [providerConfigs]="providerConfigs$ | async"
+    [providerIdentifier]="providerIdentifier"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
 

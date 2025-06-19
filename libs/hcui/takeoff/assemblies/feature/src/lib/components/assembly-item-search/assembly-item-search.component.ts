@@ -10,6 +10,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-assembly-item-search',
@@ -42,13 +43,16 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     private favoriteListsSearchConfigFactoryService: FavoriteListsSearchConfigFactoryService,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
-    private assemblyMapper: AssemblyMapperService
+    private assemblyMapper: AssemblyMapperService,
+    private authenticateApi: AuthenticateApi
   ) {}
 
   ngOnInit() {
     this.libraryContentSearchOptions.actions.addSearchItem.text = this.translocoService.translate(
       'assembliesTakeoffFeature.assemblyItemSearch.add'
     );
+    this.libraryContentSearchOptions.search.rememberLastUsedProvider = true;
+    this.libraryContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assemblyitems-library-${this.authenticateApi.userId()}`;
 
     this.libraryTakeoffSearchConfigFactoryService.librarySearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.libraryContentSearchOptions.providers = providers;

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, signal, ElementRef, AfterViewChecked } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { AssemblyMember, AssemblyDto, Item, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -17,7 +17,7 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature
   styleUrls: ['./edit-member.component.scss'],
   standalone: false
 })
-export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
+export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
   @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input() id: string;
@@ -34,6 +34,9 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
     this.tabSelectionReset.emit(false);
   }
   @Input() isAssemblyNameHasError = false;
+
+  @ViewChild("memberPanelContainer", { static: false }) memberPanelContainer: ElementRef;
+  private memberPanelHeight = signal(800);
 
   assemblyMember: AssemblyMember;
   variables: Variable[] = [];
@@ -87,6 +90,10 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
       this.units = units;
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
     });
+  }
+
+  ngAfterViewChecked(): void {
+    this.memberPanelHeight.set(this.memberPanelContainer?.nativeElement?.offsetHeight ?? 100);
   }
 
   getFormulaForCalculator() {

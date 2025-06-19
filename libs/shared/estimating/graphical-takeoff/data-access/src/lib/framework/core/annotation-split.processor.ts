@@ -25,7 +25,7 @@ import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
-import PendingSelectionManager from './pending-selection.manager';
+import { PendingSelectionManager } from './pending-selection.manager';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 

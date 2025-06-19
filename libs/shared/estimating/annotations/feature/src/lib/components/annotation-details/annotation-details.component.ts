@@ -19,7 +19,7 @@ import { ScalesService } from '../../services/scales.service';
   selector: 'mep-annotation-details',
   templateUrl: './annotation-details.component.html',
   styleUrls: ['./annotation-details.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationCount: { counted: number; totalCount: number };
@@ -175,16 +175,12 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     });
 
     this.isIsometricDrawingScale$ = this.stateService.isCurrentDrawingScaleIsometric$;
-    const calibratedScale = {
-      id: SCALE_TO_BE_CALIBRATED_ID,
-      name: this.translocoService.translate('sharedAnnotations.canvas.calibratedScaleName'),
-    } as Scale;
 
     this.scales$ = this.scalesService.scales$.pipe(
       withLatestFrom(this.isIsometricDrawingScale$),
       map(([scales, isIsoScale]) => {
         const scalesFiltered = isIsoScale ? scales : scales.filter((s) => s.scaleType !== ScaleType.NoScale);
-        return [...scalesFiltered, calibratedScale];
+        return [...scalesFiltered];
       })
     );
 
@@ -228,6 +224,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
   onChangeSourceNameText(sourceName: string) {
     this.updateSourceNameValue.next(sourceName);
+  }
+
+  onCalibrate() {
+    this.onWorkspaceDetailScaleChanged({ id: SCALE_TO_BE_CALIBRATED_ID } as Scale);
   }
 
   private setCanDisplayAreaAndPerimeter() {
