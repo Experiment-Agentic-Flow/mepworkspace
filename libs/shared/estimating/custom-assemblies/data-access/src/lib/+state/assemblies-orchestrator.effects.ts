@@ -78,6 +78,7 @@ export class AssembliesOrchestratorEffects {
       withLatestFrom(this.assembliesFacade.assemblyOrchestrationRequest$),
       map(([_, assemblyRequest]) => {
         if (assemblyRequest.toCreate) {
+          return orchestrateCreateAssembly({ assemblyRequest: assemblyRequest });
         } else {
           return orchestrateUpdateAssembly({ assemblyRequest: assemblyRequest });
         }
@@ -333,25 +334,11 @@ export class AssembliesOrchestratorEffects {
   );
 
   private createSignalRHubConfig(userId: string, transactionId: string): HubAction {
-    const hubName = this.assembliesSagaHub.hubName;
-    const hubUrl = `${this.assembliesSagaHub.url}?userId=${userId}&transactionId=${transactionId}`;
-
-    let hub = ngrxSignalr.findHub({
-      hubName: hubName,
-      url: hubUrl,
+    return ngrxSignalr.createSignalRHub({
+      url: `${this.assembliesSagaHub.url}?userId=${userId}&transactionId=${transactionId}`,
+      hubName: this.assembliesSagaHub.hubName,
+      automaticReconnect: true,
     });
-
-    if (!hub) {
-      return ngrxSignalr.createSignalRHub({
-        url: `${this.assembliesSagaHub.url}?userId=${userId}&transactionId=${transactionId}`,
-        hubName: this.assembliesSagaHub.hubName,
-        automaticReconnect: true,
-      });
-    } else {
-      return ngrxSignalr.signalrHubUnstarted({
-        hubName: hub.hubName,
-        url: hub.url,
-      });
-    }
   }
+  
 }

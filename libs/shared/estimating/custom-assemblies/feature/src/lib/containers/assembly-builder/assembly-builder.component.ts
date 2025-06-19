@@ -85,7 +85,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   takeoffType: AssemblyType
   assemblyType: AssemblyType;
   selectedAssemblyId: string;
-  transactionId: string = Guid.create().toString();
 
   private readonly isTruEst_Designations: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations
@@ -342,7 +341,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     if (this.isTruEst_Designations()) {
       if (this.isNewAssembly) {
         this.assembliesFacade.createAssemblyUsingOrchestration({
-          transactionId: this.transactionId,
+          transactionId: Guid.create().toString(),
           name: this.assemblyName,
           assemblyItems: this.assemblyItems,
           assemblyCategory: this.assemblyCategory,
@@ -351,7 +350,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       }
       else{
         this.assembliesFacade.updateAssembly({
-          transactionId: this.transactionId,
+          transactionId: Guid.create().toString(),
           assemblyId: this.selectedAssemblyId,
           name: this.assemblyName,
           assemblyItems: this.assemblyItems,
