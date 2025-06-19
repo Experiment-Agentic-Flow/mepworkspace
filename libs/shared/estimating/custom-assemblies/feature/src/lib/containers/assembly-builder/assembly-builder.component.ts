@@ -339,21 +339,31 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private saveAssembly() {
-    if (this.isNewAssembly) {
-      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems, this.assemblyType);
-    } else {
-      if (this.isTruEst_Designations()) {
-        //the new orchestration for assemblies
+    if (this.isTruEst_Designations()) {
+      if (this.isNewAssembly) {
+        this.assembliesFacade.createAssemblyUsingOrchestration({
+          transactionId: this.transactionId,
+          name: this.assemblyName,
+          assemblyItems: this.assemblyItems,
+          assemblyCategory: this.assemblyCategory,
+          assemblyType: this.assemblyType,      
+        });
+      }
+      else{
         this.assembliesFacade.updateAssembly({
           transactionId: this.transactionId,
           assemblyId: this.selectedAssemblyId,
           name: this.assemblyName,
           assemblyItems: this.assemblyItems,
           assemblyCategory: this.assemblyCategory,
-          assemblyType: this.assemblyType
+          assemblyType: this.assemblyType,          
         });
       }
-      else{
+    }
+    else{
+      if (this.isNewAssembly) {
+        this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems, this.assemblyType);
+      } else {    
         this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
       }
     }
