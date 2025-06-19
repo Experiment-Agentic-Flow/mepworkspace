@@ -30,6 +30,8 @@ describe('TakeoffOrchestratorApiService', () => {
         TakeoffOrchestratorApiService,
         provideMockStore(),
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacadeStub },
+
       ],
     });
   });

@@ -18,12 +18,12 @@ export abstract class TakeoffOrchestratorApi {
 
   abstract createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string, transactionId: string);
-  abstract updateTakeoffByScaleChange(
-    estimateId: string,
-    newScale: Scale,
-    drawingId: string,
-    scaleMultiplierRatio: number
-  );
+  // abstract updateTakeoffByScaleChange(
+  //   estimateId: string,
+  //   newScale: Scale,
+  //   drawingId: string,
+  //   scaleMultiplierRatio: number
+  // );
   abstract startDeleteTakeoff(deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string });
   abstract unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string });
 }

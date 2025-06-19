@@ -149,6 +149,11 @@ export const updateScaleFailure = createAction(
   props<{ message: any }>()
 );
 
+export const updateScale = createAction(
+  '[TakeoffOrchestrator] Update Estimate Line Items Scale',
+  props<{ drawingId: string; scaleMultiplierRatio: number }>()
+);
+
 export const updateTakeoffByScaleChange = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change',
   props<{
@@ -238,3 +243,4 @@ const takeoffOrchestratorActions = union({
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
+
