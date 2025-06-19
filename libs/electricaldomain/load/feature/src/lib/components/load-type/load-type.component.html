@@ -128,7 +128,7 @@
 
                 <!-- LengthToFirstFitting -->
                 @if(this.loadType && this.loadTypeOptions.lengthToFirstFitting.available) {
-                    <div id="lengthToFirstFittingBlock" class="modus-text-input" style="width:210px;">
+                    <div id="lengthToFirstFittingBlock" class="modus-text-input" [class.disabled]="!isInputEnabledSignal()" style="width:210px;">
                         <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
                         <div class="input-container medium"
                             [class.error]="!isValidLengthToFirstFitting">
