@@ -1,6 +1,7 @@
 import { Injectable, OnDestroy, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApi } from '../../../../api/src';
 
@@ -15,6 +16,8 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
   readonly allWbsNodesList$: Observable<WbsNode[]>;
   readonly selectedTags: Signal<WbsNodeExtended[]>;
   readonly suggestedTags: Signal<WbsNodeExtended[]>;
+  readonly createNodeSuccess: Signal<boolean>;
+  readonly lastCreatedNode: Signal<WbsNode>;
   readonly nodesLoaded$: Observable<boolean>;
 
   readonly isForestTreeDataLoaded: (forestId: string, treeIds: string[]) => boolean = (forestId, treeIds) =>
@@ -27,6 +30,8 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     this.customerForestId$ = this.wbsFacade.customerForestId$;
     this.selectedTags = this.wbsFacade.selectedTags;
     this.suggestedTags = this.wbsFacade.suggestedTags;
+    this.createNodeSuccess = toSignal(this.wbsFacade.createNodeSuccess$.pipe(map(() => true)), { initialValue: false });
+    this.lastCreatedNode = toSignal(this.wbsFacade.lastCreatedNode$);
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
 
   }

@@ -31,11 +31,6 @@ export const linkLineItemAnnotationCompleted = createAction(
   '[Split Window Drawing] Link LineItem Annotation Completed'
 );
 
-export const updateScale = createAction(
-  '[Split Window Drawing] Update Scale',
-  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
-);
-
 export const startDeleteTakeoff = createAction(
   '[Split Window Drawing] Start DeleteTakeoff',
   (payload: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) => ({ payload })
@@ -99,7 +94,6 @@ export const SplitWindowActions = {
   setIsWindowDrawingDetached,
   linkLineItemAnnotation,
   linkLineItemAnnotationCompleted,
-  updateScale,
   startDeleteTakeoff,
   deleteTakeoffCompleted,
   setCurrentAnnotationGroup,

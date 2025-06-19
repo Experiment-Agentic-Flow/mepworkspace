@@ -10,6 +10,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LibraryTakeoffSearchConfigFactory } from '../../services/library-takeoff-search-config.factory';
 import { ContentProviderFactory } from '../../services/content-provider.factory';
@@ -60,12 +61,15 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
+    private authenticateApi: AuthenticateApi,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
     private estimatesApi: EstimatesApi,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
 
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
+    this.contentSearchOptions.search.rememberLastUsedProvider = true;
+    this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-replace-item-${this.authenticateApi.userId()}`;
     this.configureSearchProviders();
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {

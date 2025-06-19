@@ -7,13 +7,14 @@ import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { HighlightPipe } from '../../../../../../common/pipes/highlight.pipe';
 
 defineCustomElements();
 @Component({
   selector: 'mep-cable-type-ui',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule,FormsModule, MatSelectModule, MatIconModule, TranslocoDirective],
+  imports: [CommonModule,FormsModule, MatSelectModule, MatIconModule, TranslocoDirective, HighlightPipe],
   templateUrl: './cable-type.ui.html',
   styleUrls: ['./cable-type.ui.scss'],
 })
@@ -21,6 +22,7 @@ export class CableTypeUi {
 
   cableTypeId$: Observable<number | undefined>;
   cableTypeIdOpts$ : Observable<CableTypeOptions | undefined>;
+  searchText: string = '';
 
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
@@ -87,5 +89,23 @@ export class CableTypeUi {
     this.cableFacade.typeIdChanged(event.value);
   }
 
-  
+  filterOptions(options: any[], search: string): any[] {
+    if (!search) {
+      return options;
+    }
+    const words = search.toLowerCase().split(/\s+/).filter(w => w);
+    return options.filter(opt => {
+      const description = opt.description?.toLowerCase() ?? '';
+      const materialAndCodes = (opt.material ?? '') + ' ' + (this.addAndFormatCodesText(opt.codes ?? []) ?? '');
+      const combined = description + ' ' + materialAndCodes.toLowerCase();
+      // All words must be present
+      return words.every(word => combined.includes(word));
+    });
+  }
+
+  onSelectOpened(opened: boolean) {
+    if (!opened) {
+      this.searchText = '';
+    }
+  }
 }

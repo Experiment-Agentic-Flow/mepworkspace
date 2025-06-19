@@ -238,11 +238,7 @@ describe('AnnotationDetailsComponent', () => {
     createComponent();
 
     component.scales$.subscribe((scales) => {
-      expect(scales).toEqual(<Scale[]>[
-        { id: 'test' },
-        { id: 'noScale', scaleType: ScaleType.NoScale },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedAnnotations.canvas.calibratedScaleName' },
-      ]);
+      expect(scales).toEqual(<Scale[]>[{ id: 'test' }, { id: 'noScale', scaleType: ScaleType.NoScale }]);
       done();
     });
   });
@@ -253,10 +249,7 @@ describe('AnnotationDetailsComponent', () => {
     createComponent();
 
     component.scales$.subscribe((scales) => {
-      expect(scales).toEqual(<Scale[]>[
-        { id: 'test' },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedAnnotations.canvas.calibratedScaleName' },
-      ]);
+      expect(scales).toEqual(<Scale[]>[{ id: 'test' }]);
       done();
     });
   });
@@ -756,6 +749,19 @@ describe('AnnotationDetailsComponent', () => {
         expect(itemDescription).toBeUndefined();
         done();
       });
+    });
+  });
+
+  describe('onCalibrate$', () => {
+    it('should call setCanvasTool with correct parameters', () => {
+      const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+      createComponent();
+      jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
+      const scaleToBeCalibrated = { id: SCALE_TO_BE_CALIBRATED_ID } as Scale;
+
+      component.onWorkspaceDetailScaleChanged(scaleToBeCalibrated);
+
+      expect(annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged).toHaveBeenCalledWith(scaleToBeCalibrated);
     });
   });
 

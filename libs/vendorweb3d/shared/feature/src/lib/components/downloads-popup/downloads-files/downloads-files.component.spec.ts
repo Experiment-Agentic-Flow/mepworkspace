@@ -14,9 +14,9 @@ import {
 import dxCheckBox from 'devextreme/ui/check_box';
 
 const MOCK_FILES: ProductDetailsFile[] = [
-  { id: '1', fileName: 'File1.pdf', fileType: 'PDF', image: '' },
-  { id: '2', fileName: 'File2.pdf', fileType: 'PDF', image: '' },
-  { id: '3', fileName: 'File3.pdf', fileType: 'PDF', image: '' },
+  { id: '1', fileName: 'File1.pdf', fileType: 'PDF', image: '', applicationVersion: null },
+  { id: '2', fileName: 'File2.pdf', fileType: 'PDF', image: '', applicationVersion: null },
+  { id: '3', fileName: 'File3.pdf', fileType: 'PDF', image: '',  applicationVersion: null },
 ];
 
 describe('DownloadsFilesComponent', () => {
@@ -215,6 +215,94 @@ describe('DownloadsFilesComponent', () => {
     component.onCellPrepared(mockEvent);
 
     expect(cellElement.style.pointerEvents).toBe('none');
+  });
+
+   it('should disable checkbox and set pointerEvents when all conditions are met', () => {
+    const optionMock = jest.fn();
+    const instanceMock = { option: optionMock };
+    const getInstanceSpy = jest.spyOn(dxCheckBox, 'getInstance').mockReturnValue(instanceMock as any);
+
+    const checkboxElem = document.createElement('div');
+    checkboxElem.className = 'dx-select-checkbox';
+    const cellElem = document.createElement('td');
+    cellElem.appendChild(checkboxElem);
+
+    const event = {
+      rowType: 'data',
+      column: { type: 'selection' },
+      data: { id: 3 },
+      cellElement: cellElem,
+    } as any;
+
+    component.selectedRowKeys = [1, 2];
+    component.isMaxSelectionReached = true;
+
+    component.onCellPrepared(event);
+
+    expect(cellElem.style.pointerEvents).toBe('none');
+    expect(getInstanceSpy).toHaveBeenCalledWith(checkboxElem);
+    expect(optionMock).toHaveBeenCalledWith('disabled', true);
+
+    getInstanceSpy.mockRestore();
+  });
+
+  it('should do nothing if rowType is not data', () => {
+    const event = {
+      rowType: 'header',
+      column: { type: 'selection' },
+      data: { id: 3 },
+      cellElement: document.createElement('td'),
+    } as any;
+
+    expect(() => component.onCellPrepared(event)).not.toThrow();
+  });
+
+  it('should do nothing if column.type is not selection', () => {
+    const event = {
+      rowType: 'data',
+      column: { type: 'data' },
+      data: { id: 3 },
+      cellElement: document.createElement('td'),
+    } as any;
+
+    expect(() => component.onCellPrepared(event)).not.toThrow();
+  });
+
+  it('should do nothing if id este deja selectat', () => {
+    component.selectedRowKeys = [3];
+    const event = {
+      rowType: 'data',
+      column: { type: 'selection' },
+      data: { id: 3 },
+      cellElement: document.createElement('td'),
+    } as any;
+
+    expect(() => component.onCellPrepared(event)).not.toThrow();
+  });
+
+  it('should do nothing if isMaxSelectionReached este false', () => {
+    component.selectedRowKeys = [];
+    component.isMaxSelectionReached = false;
+    const event = {
+      rowType: 'data',
+      column: { type: 'selection' },
+      data: { id: 3 },
+      cellElement: document.createElement('td'),
+    } as any;
+
+    expect(() => component.onCellPrepared(event)).not.toThrow();
+  });
+
+  it('should not throw if checkbox element does not exist', () => {
+    const cellElem = document.createElement('td');
+    const event = {
+      rowType: 'data',
+      column: { type: 'selection' },
+      data: { id: 3 },
+      cellElement: cellElem,
+    } as any;
+
+    expect(() => component.onCellPrepared(event)).not.toThrow();
   });
 
   it('should disable checkboxes and set pointer events when max selection is reached', () => {

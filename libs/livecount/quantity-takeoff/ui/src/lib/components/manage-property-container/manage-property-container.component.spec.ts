@@ -2,16 +2,25 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePropertyContainerComponent } from './manage-property-container.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { DxScrollViewComponent, DxTooltipComponent } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { of } from 'rxjs';
 
 describe('ManagePropertyContainerComponent', () => {
   let component: ManagePropertyContainerComponent;
   let fixture: ComponentFixture<ManagePropertyContainerComponent>;
+  let modelsFacadeMock: Partial<ModelsFacade>;
 
   beforeEach(async () => {
+    modelsFacadeMock = {
+      models$: of([
+        { id: '1', name: 'Model 1' } as Model3D,
+        { id: '2', name: 'Model 2' } as Model3D,
+      ])
+    };
     await TestBed.configureTestingModule({
       declarations: [
         ManagePropertyContainerComponent,
@@ -30,6 +39,9 @@ describe('ManagePropertyContainerComponent', () => {
           },
         }),
       ],
+      providers: [
+        { provide: ModelsFacade, useValue: modelsFacadeMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyContainerComponent);
@@ -40,6 +52,15 @@ describe('ManagePropertyContainerComponent', () => {
       { id: 'origin', name: 'origin' },
     ];
     fixture.detectChanges();
+  });
+
+  describe('models$', () => {
+    it('should populate modelIdNameList from modelsFacade observable', () => {
+      expect(component.modelIdNameList).toEqual([
+        { id: '1', name: 'Model 1', selected: true },
+        { id: '2', name: 'Model 2', selected: true },
+      ]);
+    });
   });
 
   it('should initialize component with correct column categorization', () => {
@@ -78,6 +99,14 @@ describe('ManagePropertyContainerComponent', () => {
       { id: 'origin', name: 'origin' },
       { id: 'count', name: 'count' },
     ]);
+  });
+
+  it('should remove the column from filteredInactiveColumnsList when activating a column', () => {
+    component.inactiveColumnsList = [{ id: 'count', name: 'count' }];
+    component.filteredInactiveColumnsList = [{ id: 'count', name: 'count' }];
+
+    component.activateColumn('count');
+    expect(component.filteredInactiveColumnsList).toEqual([]);
   });
 
   it('should add column to active list and fixed list when activating a fixed column', () => {
@@ -181,5 +210,52 @@ describe('ManagePropertyContainerComponent', () => {
     component.toggleColumnVisibility({ name: 'Column 1', isHidden: true } as PropertyInfo);
 
     expect(component.activeColumnsList[0].isHidden).toBe(true);
+  });
+
+  describe('filterInactiveColumnsBySelectedModels', () => {
+    it('should filter the inactive list from inactiveColumnsList based on selected models', () => {
+      component.inactiveColumnsList = [
+        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
+        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
+        { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
+      ];
+      const models = [
+        { id: '123', name: 'Model A' },
+        { id: '456', name: 'Model B' },
+      ];
+      component.filterInactiveColumnsBySelectedModels(models);
+      expect(component.filteredInactiveColumnsList).toEqual([
+        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
+        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
+      ]);
+    });
+
+    it('should set inactiveColumnsList to all if all models match', () => {
+      component.inactiveColumnsList = [
+        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
+        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
+        { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
+      ];
+      const models = [
+        { id: '123', name: 'Model A' },
+        { id: '456', name: 'Model B' },
+        { id: '789', name: 'Model C' },
+      ];
+      component.filterInactiveColumnsBySelectedModels(models);
+      expect(component.filteredInactiveColumnsList).toEqual([
+        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
+        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
+        { id: '3', name: 'Col 3', modelName: 'Model C', modelId: '789' },
+      ]);
+    });
+
+    it('should not filter inactiveColumnsList if no models are provided', () => {
+      component.filteredInactiveColumnsList = [
+        { id: '1', name: 'Col 1', modelName: 'Model A', modelId: '123' },
+        { id: '2', name: 'Col 2', modelName: 'Model B', modelId: '456' },
+      ];
+      component.filterInactiveColumnsBySelectedModels([]);
+      expect(component.filteredInactiveColumnsList).toEqual([]);
+    });
   });
 });

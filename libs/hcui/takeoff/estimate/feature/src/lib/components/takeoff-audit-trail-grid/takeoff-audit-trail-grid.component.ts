@@ -3,20 +3,31 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
-  Injector,
   HostListener,
+  Injector,
   Input,
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
   ViewContainerRef,
   inject,
-  Signal,
   output,
+  effect
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -41,9 +52,17 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
+import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../takeoff-flags';
+import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
+import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
@@ -116,6 +135,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
+  private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
@@ -162,6 +183,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
+
+    effect(() => {
+      const node = this.hcuiWbsApi.lastCreatedNode();
+      if (this.hcuiWbsApi.createNodeSuccess() && node) {
+        this.updateWbsFilterDataSource(node.treeId);
+      }
+    });
+
 
   }
 
@@ -590,31 +619,29 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.estimateTakeoffFacade.auditTrailRowUpdated(result.typicalHeaderId);
     });
 
-    this.takeoffOrchestratorFacade.deleteTakeoffInformation$.pipe(
-      withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
-      takeUntil(this.unsubscribe$))
-      .subscribe(([result,auditTrailExpandedRowDetails]) => {
+    this.takeoffOrchestratorFacade.deleteTakeoffInformation$
+      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
+      .subscribe(([result, auditTrailExpandedRowDetails]) => {
         if (result?.success) {
           auditTrailExpandedRowDetails.forEach((item) => {
             if (item.lineItems.some((lineItem) => result.annotationGroupIdList.includes(lineItem.annotationGroupId))) {
-                this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
-              }
-            });
+              this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+            }
+          });
         }
       });
 
-      this.takeoffOrchestratorFacade.updateScaleInformation$.pipe(
-        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
-        takeUntil(this.unsubscribe$))
-        .subscribe(([result,auditTrailExpandedRowDetails]) => {
-          if (result?.success) {
-            auditTrailExpandedRowDetails.forEach((item) => {
-              if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
-                  this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
-              }
-            });
-          }
-        });
+    this.takeoffOrchestratorFacade.updateScaleInformation$
+      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
+      .subscribe(([result, auditTrailExpandedRowDetails]) => {
+        if (result?.success) {
+          auditTrailExpandedRowDetails.forEach((item) => {
+            if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
+              this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+            }
+          });
+        }
+      });
 
     this.gridOptions.dataSource = this.dataSource;
 
@@ -715,10 +742,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
+    this.graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(() => this.isScaleChangeEnabled())
+      )
+      .subscribe(() => {
+        this.reloadGrid();
+      });
   }
 
   private addNoDataText(event: any) {
-    if (!this.dataSource || this.dataSource.items().length === 0 ) {
+    if (!this.dataSource || this.dataSource.items().length === 0) {
       const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
 
       this.viewContainerRef.clear();
@@ -988,6 +1023,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.isSpinnerVisible.next(value);
   }
 
+  private updateWbsFilterDataSource(treeId: string) {
+    const updatedFilter = this.auditTrailGridColumnDefinition.updateWbsFilterDataSource(treeId);
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+
+    if (updatedFilter) {
+      dxGridInstance.columnOption(updatedFilter.dataField, 'lookup', {
+        ...dxGridInstance.columnOption(updatedFilter.dataField, 'lookup'),
+        dataSource: updatedFilter.dataSource,
+      });
+    }
+  }
+
   onCtrlAShortcut() {
     var event = window.event as KeyboardEvent;
 
@@ -1007,9 +1054,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private changeWorkBreakdowns() {
-      const selectedItems = this.cloneSelectedRows();
-      this.selectedItemsSignalService.setSelectedItems(selectedItems);
-      this.isChangeWorkBreakdownsPopUpVisible.emit(true);
+    const selectedItems = this.cloneSelectedRows();
+    this.selectedItemsSignalService.setSelectedItems(selectedItems);
+    this.isChangeWorkBreakdownsPopUpVisible.emit(true);
   }
 
   private cloneSelectedRows(): EstimateLineItem[] {

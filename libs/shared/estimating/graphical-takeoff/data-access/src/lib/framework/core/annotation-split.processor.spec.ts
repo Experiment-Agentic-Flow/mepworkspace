@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed } from '@angular/core/testing';
 import {
   ActionType,
   AnnotationGroupType,
@@ -29,7 +29,7 @@ import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationSplitProcessor } from './annotation-split.processor';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
-import PendingSelectionManager from './pending-selection.manager';
+import { PendingSelectionManager } from './pending-selection.manager';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 
