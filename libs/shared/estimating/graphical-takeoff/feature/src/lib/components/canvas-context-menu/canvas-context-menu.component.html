@@ -8,8 +8,14 @@
   (onShowing)="onShowing($event)"
 >
   <div *dxTemplate="let item of 'item'">
-    <div class="menu-item" [style] = "item.cssStyle">
-      <span id="{{ item.id }}">{{ item.text }}</span>
+    <div
+      class="menu-item"
+      [style]="item.cssStyle"
+      [attr.data-product-id]="item.id === 'commitRunMenuItem' ? item.dataProductId : null"
+    >
+      <span id="{{ item.id }}">
+      {{ item.text }}
+      </span>
     </div>
   </div>
 </dx-context-menu>
