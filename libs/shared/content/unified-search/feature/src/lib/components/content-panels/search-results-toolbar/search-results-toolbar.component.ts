@@ -8,11 +8,11 @@ import { map, Observable, Subject, takeUntil } from 'rxjs';
 import { AppliedResultFilter } from '@hcworkspace/shared/content/unified-search/ui';
 
 @Component({
-  selector: 'mep-content-search-toolbar',
-  templateUrl: './search-toolbar.component.html',
-  styleUrls: ['./search-toolbar.component.scss'],
+  selector: 'mep-content-search-results-toolbar',
+  templateUrl: './search-results-toolbar.component.html',
+  styleUrls: ['./search-results-toolbar.component.scss'],
 })
-export class SearchToobarComponent implements OnInit, OnDestroy {
+export class SearchResultsToobarComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
   showAppliedResultFilters$: Observable<boolean>;
   resultsTotalCount: number = 0;

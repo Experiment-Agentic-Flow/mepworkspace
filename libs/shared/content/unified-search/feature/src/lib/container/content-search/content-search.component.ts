@@ -46,7 +46,7 @@ export class ContentSearchComponent implements OnInit {
   showSearchFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
-  showSearchToolbar$: Observable<boolean>;
+  showSearchResultsToolbar$: Observable<boolean>;
   isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
   minSliderWidth = '285';
@@ -78,7 +78,7 @@ export class ContentSearchComponent implements OnInit {
       map((provider) => provider.searchAdapter.filterCategoriesSupported)
     );
 
-    this.showSearchToolbar$ = this.searchFacade.totalResultsCount$.pipe(
+    this.showSearchResultsToolbar$ = this.searchFacade.totalResultsCount$.pipe(
       map((totalResultsCount) => totalResultsCount > 0)
     );
   }

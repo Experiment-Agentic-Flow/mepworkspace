@@ -30,7 +30,7 @@ import { ContentSearchComponent } from './content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
-import { SearchToobarComponent } from '../../components/content-panels/search-toolbar/search-toolbar.component';
+import { SearchResultsToobarComponent } from '../../components/content-panels/search-results-toolbar/search-results-toolbar.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -95,7 +95,7 @@ describe('ContentSearchComponent', () => {
         MockComponent(ActionPanelComponent),
         MockComponent(BreadcrumbPanelComponent),
         MockComponent(SearchInfographicComponent),
-        MockComponent(SearchToobarComponent),
+        MockComponent(SearchResultsToobarComponent),
         MockDirective(SpinnerDirective),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -322,10 +322,10 @@ describe('ContentSearchComponent', () => {
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const searchToobarComponent = testFixture.debugElement.query(
-        By.directive(SearchToobarComponent)
+      const searchResultsToobarComponent = testFixture.debugElement.query(
+        By.directive(SearchResultsToobarComponent)
       );
-      expect(searchToobarComponent).not.toBeNull();
+      expect(searchResultsToobarComponent).not.toBeNull();
     });
 
     it('should not display the search toolbar when when results list is empty', () => {
@@ -336,10 +336,10 @@ describe('ContentSearchComponent', () => {
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const searchToobarComponent = testFixture.debugElement.query(
-        By.directive(SearchToobarComponent)
+      const searchResultsToobarComponent = testFixture.debugElement.query(
+        By.directive(SearchResultsToobarComponent)
       );
-      expect(searchToobarComponent).toBeNull();
+      expect(searchResultsToobarComponent).toBeNull();
     });
   });
 

@@ -6,11 +6,11 @@ import {
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { SearchToobarComponent } from './search-toolbar.component';
+import { SearchResultsToobarComponent } from './search-results-toolbar.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
-describe('SearchToobarComponent', () => {
-  let fixture: ComponentFixture<SearchToobarComponent>;
+describe('SearchResultsToobarComponent', () => {
+  let fixture: ComponentFixture<SearchResultsToobarComponent>;
 
   beforeEach(waitForAsync(() => {
     jest.clearAllMocks();
@@ -24,7 +24,7 @@ describe('SearchToobarComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [SearchToobarComponent],
+      declarations: [SearchResultsToobarComponent],
       providers: [
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
@@ -34,7 +34,7 @@ describe('SearchToobarComponent', () => {
   }));
 
   it('should create', () => {
-    fixture = TestBed.createComponent(SearchToobarComponent);
+    fixture = TestBed.createComponent(SearchResultsToobarComponent);
     fixture.detectChanges();
     expect(fixture.componentInstance).toBeTruthy();
   });
@@ -43,7 +43,7 @@ describe('SearchToobarComponent', () => {
     const searchFacade = TestBed.inject(SearchFacade);
     searchFacade.totalResultsCount$ = of(2);
 
-    fixture = TestBed.createComponent(SearchToobarComponent);
+    fixture = TestBed.createComponent(SearchResultsToobarComponent);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.resultsTotalCount).toEqual(2);
@@ -56,7 +56,7 @@ describe('SearchToobarComponent', () => {
       { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
     ]);
 
-    fixture = TestBed.createComponent(SearchToobarComponent);
+    fixture = TestBed.createComponent(SearchResultsToobarComponent);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.appliedResultFilters).toEqual([
@@ -80,7 +80,7 @@ describe('SearchToobarComponent', () => {
     ] as ResultFilterCategory[]);
 
     const spyFilters = jest.spyOn(resultFilterFacade, 'clearSelectedFilter');
-    fixture = TestBed.createComponent(SearchToobarComponent);
+    fixture = TestBed.createComponent(SearchResultsToobarComponent);
     fixture.detectChanges();
 
     fixture.componentInstance.onFilterSelected('1');
@@ -95,7 +95,7 @@ describe('SearchToobarComponent', () => {
     ]);
 
     const spy = jest.spyOn(resultFilterFacade, 'clearFiltersApplied');
-    fixture = TestBed.createComponent(SearchToobarComponent);
+    fixture = TestBed.createComponent(SearchResultsToobarComponent);
     fixture.detectChanges();
 
     fixture.componentInstance.onClearAllFilters();
