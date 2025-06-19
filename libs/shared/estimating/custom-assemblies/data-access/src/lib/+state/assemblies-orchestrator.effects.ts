@@ -93,7 +93,7 @@ export class AssembliesOrchestratorEffects {
               return updateAssemblyStarted();
             }),
             catchError((error) => {
-              return of(updateAssemblyFailed({ errorMessage: error.message || 'Failed to update assembly',  transactionId: action.assemblyRequest.transactionId }));
+              return of(updateAssemblyFailed({ errorMessage: error.message,  transactionId: action.assemblyRequest.transactionId }));
             })
           );
       })
@@ -132,7 +132,7 @@ export class AssembliesOrchestratorEffects {
           .on<{ assembly?: Assembly; errorMessage?: string, transactionId: string }>('UpdateAssemblyAndTakeoffError')
           .pipe(
             map((result) => {
-              return updateAssemblyFailed({errorMessage: result.errorMessage || 'Failed to update assembly', transactionId: result.transactionId});
+              return updateAssemblyFailed({errorMessage: result.errorMessage, transactionId: result.transactionId});
             })
           );
        
