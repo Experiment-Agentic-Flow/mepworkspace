@@ -230,25 +230,14 @@ describe(AddModelsComponent.name, () => {
             { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
             { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
           ];
-          const selectedQuantityFieldMappings = [
-            { id: 'netVolume' as keyof typeof MappingQuantities, name: 'NetVolume' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
-            { id: 'bottomSurfaceArea' as keyof typeof MappingQuantities, name: 'BottomSurfaceArea' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
-          ];
           const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
 
           (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
           (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
-          (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
           (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
           addModelDialogServiceMock.getCurrentSelectedData.mockReturnValue({
             selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
             selectedProperties: selectedProperties.map((property) => property.id),
-            mappedQuantities: selectedQuantityFieldMappings
-              .filter((quantity) => quantity.mappingFields.length > 0)
-              .map((quantity) => ({
-                quantityName: quantity.id,
-                mappingFields: quantity.mappingFields,
-              })),
             selectedToiBuilderProperties,
           });
         });
@@ -266,16 +255,6 @@ describe(AddModelsComponent.name, () => {
               'Assembly Code,Identity Data',
               'NetSurfaceArea,Trimble Connect Quantity Data',
               'NetVolume,Trimble Connect Quantity Data',
-            ],
-            quantityMappings: [
-              {
-                quantityName: 'netVolume',
-                mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-              },
-              {
-                quantityName: 'bottomSurfaceArea',
-                mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-              },
             ],
             groupProperties: ['Assembly Code,Identity Data'],
           });

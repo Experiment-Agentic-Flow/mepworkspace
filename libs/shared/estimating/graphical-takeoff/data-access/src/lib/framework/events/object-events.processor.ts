@@ -22,7 +22,7 @@ import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';
 import DataSerializer from '../core/data-serializer';
-import PendingSelectionManager from '../core/pending-selection.manager';
+import { PendingSelectionManager } from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -86,7 +86,7 @@ export class ObjectEventsProcessor {
       this.dataSerializer.saveObjects([...objectsToSave], {
         notify: this.notifyToEstimating,
         actionType: ActionType.modifyAnnotations,
-        action: args.action
+        action: args.action,
       });
     }
 

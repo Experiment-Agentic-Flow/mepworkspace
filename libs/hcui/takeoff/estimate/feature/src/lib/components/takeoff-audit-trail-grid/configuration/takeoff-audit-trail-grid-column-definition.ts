@@ -24,6 +24,7 @@ import { CountLengthCellTemplateComponent } from '../../templates/count-length-c
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -47,24 +48,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
   ) {
     this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
-      const wbsTags = this.hcuiWbsApi.wbsNodesList();
+
       if (wbsTrees?.length) {
         return wbsTrees.map((tree) => {
-          const tags = wbsTags.filter((node) => node.treeId === tree.id);
-
-          const blankTag = {
-            nodeKey: -1, //(Blank) value
-            nodeValue: this.translocoService.translate('estimateTakeoffFeature.grid.blank'),
-          };
-
-          const filtersTags = [
-            blankTag,
-            ...tags.map((tag) => ({
-              nodeKey: tag.nodeName,
-              nodeValue: tag.nodeName,
-            })),
-          ];
-
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
@@ -85,7 +71,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
             minWidth: 100,
             allowFiltering: true,
             lookup: {
-              dataSource: filtersTags,
+              dataSource: this.getFilterTagsForTree(tree),
               valueExpr: 'nodeKey',
               displayExpr: 'nodeValue',
             },
@@ -403,6 +389,41 @@ export class TakeoffAuditTrailGridColumnDefinition {
       : drawing == null
         ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
         : drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
+  }
+
+  updateWbsFilterDataSource(treeId: string) {
+    const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
+    if (!wbsTrees?.length) {
+      return null;
+    }
+
+    const matchedTree = wbsTrees.find((tree) => tree.id === treeId);
+    if (!matchedTree) {
+      return null;
+    }
+
+    const dataField = this.formatWbsField(matchedTree.name);
+    const dataSource = [...this.getFilterTagsForTree(matchedTree)];
+
+    return { dataField, dataSource };
+  }
+
+  private getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
+    const wbsTags = this.hcuiWbsApi.wbsNodesList();
+    const tags = wbsTags.filter((node) => node.treeId === tree.id);
+
+    const blankTag = {
+      nodeKey: -1, //(Blank) value
+      nodeValue: this.translocoService.translate('estimateTakeoffFeature.grid.blank'),
+    };
+
+    return [
+      blankTag,
+      ...tags.map((tag) => ({
+        nodeKey: tag.nodeName,
+        nodeValue: tag.nodeName,
+      })),
+    ];
   }
 
   countFilterExpression(filterValue, selectedFilterOperation) {

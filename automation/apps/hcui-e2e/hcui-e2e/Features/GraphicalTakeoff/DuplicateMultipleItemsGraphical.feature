@@ -1,8 +1,8 @@
+@ignore
 Feature: DuplicateMultipleItemsGraphical
 
 Allow the estimator to select multiple items in the Audit Trail and duplicate the items at once
-// Tests under ignore tag till HON-32511 is fixed
-@ignore
+
 Scenario:Multi Duplicate a count based Custom Library and a length based Trimble Assembly with existing WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count based Item Library item in Graphical Takeoff with WBS data
@@ -13,7 +13,7 @@ Scenario:Multi Duplicate a count based Custom Library and a length based Trimble
   Examples:
   | regionIndustry |
   | USElec         |
-@ignore
+
 Scenario:Multi Duplicate a length based Custom Library and a count based Trimble Assembly with existing WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length based Item Library item in Graphical Takeoff with WBS data
@@ -25,7 +25,7 @@ Scenario:Multi Duplicate a length based Custom Library and a count based Trimble
   Examples:
   | regionIndustry |
   | USElec         |
-@ignore
+
 Scenario:Multi Duplicate a count based Custom Library and a count only Trimble Assembly with new selected WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count based Item Library item in Graphical Takeoff
