@@ -54,7 +54,9 @@
       "placeholder": "Afstand invoeren",
       "setScale": "Schaal instellen ",
       "clear": "Wissen"
-    }
+    },
+    "numberLabel": "Nummer",
+    "nameLabel": "Naam"
   },
   "linkedView": {
     "secondStepInstructions": {
@@ -127,7 +129,6 @@
     "area": "Gebied",
     "rectangleWorkspaceLabel": "Werkruimte",
     "polygonWorkspaceLabel": "Veelhoekige werkruimte",
-    "calibratedScaleName": "Gekalibreerd",
     "stickyNoteText": "Voer uw opmerking in",
     "drawingCompare": "Tekeningen vergelijken",
     "renameDrawing": "Tekening hernoemen",

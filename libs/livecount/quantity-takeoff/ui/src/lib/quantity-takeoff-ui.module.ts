@@ -6,13 +6,14 @@ import { featureScopeFactory } from './transloco.scope';
 import { ManagePropertyContainerComponent } from './components/manage-property-container/manage-property-container.component';
 import { AngularSplitModule } from 'angular-split';
 import { ManagePropertyButtonComponent } from './components/manage-property-button/manage-property-button.component';
-import { DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule, DxButtonModule } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from './components/manage-property-row/manage-property-row.component';
+import { MultiSelectDropdownComponent } from './components/multi-select-dropdown/multi-select-dropdown.component';
 
 @NgModule({
-  imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule],
-  declarations: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent],
-  exports: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent],
+  imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule, DxButtonModule],
+  declarations: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent, MultiSelectDropdownComponent],
+  exports: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent,MultiSelectDropdownComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

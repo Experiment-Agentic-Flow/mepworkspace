@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 
 export const livecountUrls = [
+  'http://localhost:4300',
   'https://dev-portal.mepdevelopment.com',
   'https://stg-portal.mepdevelopment.com',
   'https://livecount.trimble.com',
@@ -8,7 +9,17 @@ export const livecountUrls = [
   'https://livecount.trimble.co.uk',
 ];
 
-export const livecountUrl = signal(livecountUrls[0]);
+export const livecountUrl = signal(livecountUrls[1]);
+
+export const lcInternalApiUrls = [
+  'https://localhost:11412/lcproxy/internal',
+  'https://dev-services.mepdevelopment.com/lcproxy/internal',
+  'https://stg-services.mepdevelopment.com/lcproxy/internal',
+  'https://services.trimbleplatform.com/lcproxy/internal',
+  'https://euservices.trimbleplatform.com/lcproxy/internal',
+];
+
+export const lcInternalApiUrl = signal(lcInternalApiUrls[1]);
 
 export const mepAuthenticationUrl = signal('https://dev-services.trimbleplatform.ninja/authentications');
 

@@ -11,15 +11,20 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dDownloadFilesFacade, ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { DownloadFilesService, PopupControlService, AltchaVerificationService } from '@hcworkspace/vendorweb3d/shared/feature';
+import {
+  DownloadFilesService,
+  PopupControlService,
+  AltchaVerificationService,
+} from '@hcworkspace/vendorweb3d/shared/feature';
 import {
   AltchaState,
   AltchaStatusConfig,
+  DownloadOptions,
   DownloadScreenType,
   DownloadState,
   MAX_SELECTION_LIMIT_MESSAGE,
+  MultiDownloadOptions,
   PopupResponse,
   PopupType,
   Product,
@@ -50,6 +55,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   showToastNotification: boolean = false;
   hideRoutePopup: boolean;
   downloadOption: string;
+  applicationVersion?: number;
   isDownloading: boolean;
   onlyITMOptionAvailable: boolean;
   onlyRFAOptionAvailable: boolean;
@@ -62,6 +68,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   altchaStatusConfig: AltchaStatusConfig = {
     top: '35px',
     left: '0',
+    width: '165px',
     arrowPosition: 'top',
   };
 
@@ -90,26 +97,29 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
+    this.subscribeToRoutePopupDoNotShow();
     this.subscribeToDownloading();
   }
 
-  async download(downloadOption: string): Promise<void> {
-    const filesCount = downloadOption === ProductFileTypeEnum.ITM ? this.itmSelectedCount : this.rfaSelectedCount;
+  async download(event: DownloadOptions): Promise<void> {
+    const filesCount =
+      event.downloadOption === MultiDownloadOptions.ITM ? this.itmSelectedCount : this.rfaSelectedCount;
     this.isDownloadExpanded = false;
-    if (downloadOption !== MultiDownloadOptions.ALL && filesCount !== this.selectedProducts.length) {
-      const userResponse = await this.showConfirmDownloadPopup(downloadOption, filesCount);
+    if (event.downloadOption !== MultiDownloadOptions.ALL && filesCount !== this.selectedProducts.length) {
+      const userResponse = await this.showConfirmDownloadPopup(event.downloadOption, filesCount);
       if (userResponse === PopupResponse.Download) {
-        this.handleDownloadOption(downloadOption);
+        this.handleDownloadOption(event.downloadOption, event.applicationVersion);
       }
     } else {
-      this.handleDownloadOption(downloadOption);
+      this.handleDownloadOption(event.downloadOption, event.applicationVersion);
     }
   }
 
-  addToDownloads(downloadOption: string): void {
-    this.downloadOption = downloadOption;
+  addToDownloads(event: DownloadOptions): void {
+    this.downloadOption = event.downloadOption;
+    this.applicationVersion = event.applicationVersion;
     this.downloadFilesFacade.addDownloads(
-      this.populateSelectedFilesList(this.selectedProducts, downloadOption),
+      this.populateSelectedFilesList(this.selectedProducts, event.downloadOption, event.applicationVersion),
       DownloadScreenType.ProductView
     );
     this.isAddDownloadsExpanded = false;
@@ -138,17 +148,19 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     }
   }
 
-  private populateSelectedFilesList(product: Product[], downloadOption: string): ProductDetailsFile[] {
+  private populateSelectedFilesList(
+    product: Product[],
+    downloadOption: string,
+    applicationVersion?: number
+  ): ProductDetailsFile[] {
     const selectedFileTypes = this.getSelectedFileTypes(downloadOption);
 
     const result: ProductDetailsFile[] = [];
-    // TODO: Get application version from UI
-    const revitVersion = 2024;
 
     product.forEach((file) => {
       if (downloadOption === MultiDownloadOptions.ALL) {
         if (file.fileTypes.includes(ProductFileTypeEnum.RFA)) {
-          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA, revitVersion));
+          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA, applicationVersion));
         }
         if (file.fileTypes.includes(ProductFileTypeEnum.ITM)) {
           result.push(this.createFileDetail(file, ProductFileTypeEnum.ITM));
@@ -156,7 +168,9 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       } else {
         file.fileTypes.forEach((fileType) => {
           if (selectedFileTypes.has(fileType)) {
-            result.push(this.createFileDetail(file, fileType, fileType === ProductFileTypeEnum.RFA ? revitVersion : null));
+            result.push(
+              this.createFileDetail(file, fileType, fileType === ProductFileTypeEnum.RFA ? applicationVersion : null)
+            );
           }
         });
       }
@@ -182,9 +196,13 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     return selectedFileTypes;
   }
 
-  private createFileDetail(file: Product, fileType: string, applicationVersion: number | null = null): ProductDetailsFile {
+  private createFileDetail(
+    file: Product,
+    fileType: string,
+    applicationVersion: number | null = null
+  ): ProductDetailsFile {
     return {
-      id: `${file.id}${fileType}`,
+      id: `${file.id}${fileType}${applicationVersion ?? ''}`,
       fileName: file.description,
       image: file.image,
       fileType,
@@ -196,6 +214,12 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   private subscribeToHideRoutePopup(): void {
     this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
       this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
+  private subscribeToRoutePopupDoNotShow(): void {
+    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
+      this.hideRoutePopup = routePopupDoNotShow;
     });
   }
 
@@ -216,7 +240,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       .subscribe((downloadInitState) => {
         if (downloadInitState.initDownload) {
           this.fileDownloadService.initDownloadFiles(
-            this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
+            this.populateSelectedFilesList(this.selectedProducts, this.downloadOption, this.applicationVersion),
             DownloadScreenType.ProductView,
             this.altchaWidget,
             this.isBasicTreeStucture
@@ -276,8 +300,9 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     });
   }
 
-  private handleDownloadOption(downloadOption: string): void {
+  private handleDownloadOption(downloadOption: string, applicationVersion?: number): void {
     this.downloadOption = downloadOption;
+    this.applicationVersion = applicationVersion;
     if (!this.hideRoutePopup) {
       this.showRouteFolderPopup();
     } else {
