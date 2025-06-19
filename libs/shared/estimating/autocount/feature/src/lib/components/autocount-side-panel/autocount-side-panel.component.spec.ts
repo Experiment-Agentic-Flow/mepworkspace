@@ -19,7 +19,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
-import { SearchResultService } from '../../application-services/search-result.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
@@ -31,7 +30,6 @@ describe('AutocountSidePanelComponent', () => {
   let autocountFacade: AutocountFacade;
   let autocountImageService: AutocountImageService;
   let drawingsApi: DrawingsApi;
-  let searchResultService: SearchResultService;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
@@ -157,9 +155,6 @@ describe('AutocountSidePanelComponent', () => {
     jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['__test__']));
     jest.spyOn(autocountImageService, 'generatePatternDataUrl');
 
-    searchResultService = MockService(SearchResultService);
-    spyOnAllFunctions(searchResultService);
-
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiSymbolSuggestion: signal(false),
     });
@@ -189,7 +184,6 @@ describe('AutocountSidePanelComponent', () => {
         { provide: AutocountImageService, useValue: autocountImageService },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: SearchResultService, useValue: searchResultService },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
       ],
     }).compileComponents();
@@ -655,17 +649,6 @@ describe('AutocountSidePanelComponent', () => {
         subSearchId: subSearchResult.searchId,
       });
     }));
-  });
-
-  describe('getSearchTitle()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should call SearchResultService to get title of search result', () => {
-      component.getSearchTitle({} as SearchResult);
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledExactlyOnceWith({} as SearchResult);
-    });
   });
 
   describe('onSuggestSymbolClicked', () => {
