@@ -400,7 +400,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleProductsView(viewType: string): void {
-    if (this.productsViewType == viewType) {
+    if (this.productsViewType === viewType) {
       return;
     }
 
@@ -533,7 +533,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!productContainerRect) return;
 
     const lastViewedProductId = this.productComponents.find((product) => {
-      const productRect = product.elementRef.nativeElement.getBoundingClientRect();
+      const productRect = product.getNativeElement().getBoundingClientRect();
 
       // checks if at least half of the product is in view
       const isVisible = productRect.top + productRect.height / 2 >= productContainerRect.top;
@@ -548,7 +548,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         return product.item.id === lastViewedProductId;
       });
 
-      lastViewedProduct?.elementRef.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      lastViewedProduct?.getNativeElement().scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 

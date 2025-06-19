@@ -42,8 +42,8 @@ describe('ProductTileComponent', () => {
     expect(component.item).toEqual(MOCK_ITEM);
   });
 
-  it('should have element ref', () => {
-    expect(component.elementRef).toBeTruthy();
+  it('should have native element', () => {
+    expect(component.getNativeElement()).toBeTruthy();
   });
 
   describe('handleProductClick', () => {
