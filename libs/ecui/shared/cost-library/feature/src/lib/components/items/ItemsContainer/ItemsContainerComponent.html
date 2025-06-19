@@ -180,24 +180,33 @@
                                 itemSize="64"
                                 style="height: auto; min-height: 100%">
                         
-                                <div *cdkVirtualFor="let itemRow of itemRows" [id]="'item-row:' + itemRow.id" [ngClass]="{ focused: itemRow.focused }" class="row item-row centerVertical">
+                                <div *cdkVirtualFor="let itemRow of itemRows; let rowIndex = index" 
+                                    [id]="'item-row:' + itemRow.id" 
+                                    [attr.data-test-id]="'item-row:' + rowIndex" 
+                                    [ngClass]="{ focused: itemRow.focused }" 
+                                    class="row item-row centerVertical">
                                     <div class="col w-100" style="height: 56px;" (click)="onItemRowClicked(itemRow)" (focus)="itemSetFocus(itemRow)" (focusout)="itemRemoveFocus(itemRow)"
                                         click-on-enter-or-space tabindex="0">
                                         <div class="row">
-                                            <div style="text-align: center; font-size: 16px;" class="col-2 centerVertical " [title]="costTypesText(itemRow)" (click)="onItemRowClicked(itemRow)">
-                                                <ng-container *ngFor="let icon of costTypesIcons(itemRow)">
-                                                    <i *ngIf="icon !== ''" class="ticons ticons-{{ icon }}" style="width: 16px; font-size: 16px; color:#363545;"></i>
-                                                    <i *ngIf="icon === ''" class="ticons ticons-image" style="width: 16px; font-size: 16px; color:#363545; opacity: 0"></i>
-                                                    <!-- <span *ngIf="icon === ''" style="width: 20px;">&nbsp;</span> -->
+                                            <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icons'" style="text-align: center; font-size: 16px;" class="col-2 centerVertical " [title]="itemRow.costTypesText" (click)="onItemRowClicked(itemRow)">
+                                                <ng-container *ngFor="let icon of itemRow.costTypesIcons">
+                                                    @if (icon !== '')
+                                                    {
+                                                    <i [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icon:' + icon" class="ticons ticons-{{ icon }}" style="width: 16px; font-size: 16px; color:#363545;"></i>
+                                                    }
+                                                    @else 
+                                                    {
+                                                    <i [attr.data-test-id]="'item-row-cell:' + rowIndex + ':icon:empty'" class="ticons ticons-image" style="width: 16px; font-size: 16px; color:#363545; opacity: 0"></i>
+                                                    }
                                                 </ng-container>            
                                             </div>
-                                            <div class="col-2 useEllipses item-row-cell" [title]="itemRow.code" style="width: 'calc(100vw / 4)';" (click)="onItemRowClicked(itemRow)">
+                                            <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':code'" class="col-2 useEllipses item-row-cell" [title]="itemRow.code" style="width: 'calc(100vw / 4)';" (click)="onItemRowClicked(itemRow)">
                                                 {{itemRow.code}}
                                             </div>
-                                            <div class="col-6 useEllipses item-row-cell" [title]="itemRow.description" (click)="onItemRowClicked(itemRow)">
+                                            <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':description'" class="col-6 useEllipses item-row-cell" [title]="itemRow.description" (click)="onItemRowClicked(itemRow)">
                                                 {{itemRow.description}}
                                             </div>
-                                            <div class="col-1 item-row-cell useEllipses" [title]="itemRow.takeoffUnit" (click)="onItemRowClicked(itemRow)">
+                                            <div [attr.data-test-id]="'item-row-cell:' + rowIndex + ':takeoffUnit'" class="col-1 item-row-cell useEllipses" [title]="itemRow.takeoffUnit" (click)="onItemRowClicked(itemRow)">
                                                 {{ itemRow.takeoffUnit}}
                                             </div>
                                         </div>

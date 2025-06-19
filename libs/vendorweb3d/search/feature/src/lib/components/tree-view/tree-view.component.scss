@@ -9,3 +9,16 @@ h1 {
   color: $buildable-content-primary;
   margin: 0;
 }
+
+.tree-view-subtitle {
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  line-height: 18px;
+  letter-spacing: 0.15px;
+  color: $buildable-content-primary;
+  margin: 5px 0;
+}
+
+.tree-view-toggle-button {
+  margin-right: 25px;
+}

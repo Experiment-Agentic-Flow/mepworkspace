@@ -12,7 +12,7 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -1682,9 +1682,13 @@ describe('TakeoffOrchestratorEffects', () => {
 
   it('should start hub, handle "UpdateByScaleChangeError" event and dispatch updateTakeoffByScaleChangeFailed action', () => {
     const updateErrorInformation: {
-      errorMessage?: string;
+      errorMessage: string;
+      newScaleName: string;
+      drawingId: string;
     } = {
       errorMessage: 'Error message',
+      newScaleName: 'Scale Name',
+      drawingId: 'drawingId',
     };
 
     const hub: any = {
@@ -1717,11 +1721,12 @@ describe('TakeoffOrchestratorEffects', () => {
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
     expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-      hot('(ab|)', {
-        a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+      hot('(abc|)', {
+        a: DrawingCommands.updateTakeoffByScaleChangeFailed({drawingId: updateErrorInformation.drawingId}),
+        b: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
           errorMessage: updateErrorInformation.errorMessage,
         }),
-        b: { type: 'fake-startSignalRHub', hub },
+        c: { type: 'fake-startSignalRHub', hub },
       })
     );
   });

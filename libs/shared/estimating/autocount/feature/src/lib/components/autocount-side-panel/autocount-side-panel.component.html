@@ -1,4 +1,4 @@
-<ng-content class="autoCountSidePanelContainer" *transloco="let t; read: 'autoCount.panel'">
+<ng-content *transloco="let t; read: 'autoCount.panel'">
   @if (enableAISymbolSuggestion) {
     <div class="suggest-symbol-container">
       <div class="suggest-symbol" (click)="onSuggestSymbolClicked()">
@@ -65,95 +65,95 @@
     @for (searchResult of searchResults; track searchResult.searchId; let i = $index) {
       <details [class.hasSubSearches]="searchResult.subSearches?.length > 0">
         <summary>
-          <div class="searchItemContainer">
-            @if (searchResult.isDone) {
-              <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
-                <img src="{{ patternDataUrls[searchResult.searchId] }}" />
-              </div>
-            }
+          @if (searchResult.isDone) {
+            <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+              <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+            </div>
+          }
+          <mep-autocount-editable-name
+            id="searchItemNameContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
+            class="nameContainer"
+            [search]="searchResult"
+            [primarySearchId]="searchResult.searchId"
+            textStyle="h6text"
+            (toggleEditing)="onToggleEditingSearchName($event, searchResult.searchId)"
+            (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+          >
+          </mep-autocount-editable-name>
+          <div
+            id="searchItemActionContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
+            class="actionsContainer"
+            [class.editing]="currentlyEditingSearchId() && currentlyEditingSearchId() === searchResult.searchId"
+          >
+            <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="'small'"></span>
             <div
-              id="searchItemNameContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
-              class="nameContainer"
+              class="searchItemMatches"
+              *ngIf="searchResult.isDone"
               (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
             >
-              {{ getSearchTitle(searchResult) }}
+              {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
             </div>
-            <div
-              id="searchItemActionContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
-              class="actionsContainer"
+            <button
+              id="deletePrimarySearchButton_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
+              class="ticons ticons-trash_outline searchItemDelete"
+              [disabled]="searchResult.isAutomated"
+              (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
+            ></button>
+            <dx-tooltip
+              *ngIf="searchResult.isAutomated"
+              target="#deletePrimarySearchButton_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
+              position="top"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
             >
-              <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="'small'"></span>
+              <div *dxTemplate="let searchResult of 'content'">{{ t('automateTakeoffCannotBeDeleted') }}</div>
+            </dx-tooltip>
+            <i class="details-summary-marker"></i>
+          </div>
+        </summary>
+        <ul id="subSearchesList">
+          <li *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index">
+            @if (subSearchResult.isDone) {
+              <div
+                class="search-pattern-image"
+                (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+              >
+                <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
+              </div>
+            }
+            <mep-autocount-editable-name
+              id="subSearchItemNameContainer_{{ subIndex }}"
+              class="nameContainer"
+              [search]="subSearchResult"
+              [primarySearchId]="searchResult.searchId"
+              textStyle="h6text"
+              (toggleEditing)="onToggleEditingSearchName($event, subSearchResult.searchId)"
+              (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+            >
+            </mep-autocount-editable-name>
+            <div
+              class="actionsContainer"
+              [class.editing]="currentlyEditingSearchId() && currentlyEditingSearchId() === subSearchResult.searchId"
+            >
+              <span class="searchItemSpinner" [mepSpinner]="!subSearchResult.isDone" [mepSpinnerSize]="'small'"></span>
               <div
                 class="searchItemMatches"
-                *ngIf="searchResult.isDone"
-                (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+                *ngIf="subSearchResult.isDone"
+                (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
               >
-                {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
+                {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{
+                  subSearchResult.matches?.length
+                }}
               </div>
               <button
-                id="deletePrimarySearchButton_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
                 class="ticons ticons-trash_outline searchItemDelete"
-                [disabled]="searchResult.isAutomated"
-                (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
+                (click)="
+                  deleteSubSearchResult(searchResult.searchId, subSearchResult.searchId); $event.stopPropagation()
+                "
               ></button>
-              <dx-tooltip
-                *ngIf="searchResult.isAutomated"
-                target="#deletePrimarySearchButton_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
-                position="top"
-                showEvent="dxhoverstart"
-                hideEvent="dxhoverend"
-              >
-                <div *dxTemplate="let searchResult of 'content'">{{ t('automateTakeoffCannotBeDeleted') }}</div>
-              </dx-tooltip>
             </div>
-          </div>
-          <i class="details-summary-marker"></i>
-        </summary>
-        <div>
-          <ul id="subSearchesList">
-            <li *ngFor="let subSearchResult of searchResult.subSearches; let subIndex = index">
-              <div class="searchItemContainer">
-                @if (subSearchResult.isDone) {
-                  <div
-                    class="search-pattern-image"
-                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
-                  >
-                    <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
-                  </div>
-                }
-                <div
-                  id="subSearchItemNameContainer_{{ subIndex }}"
-                  class="nameContainer"
-                  (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
-                >
-                  {{ getSearchTitle(subSearchResult) }}
-                </div>
-                <div class="actionsContainer">
-                  <span
-                    class="searchItemSpinner"
-                    [mepSpinner]="!subSearchResult.isDone"
-                    [mepSpinnerSize]="'small'"
-                  ></span>
-                  <div
-                    class="searchItemMatches"
-                    *ngIf="subSearchResult.isDone"
-                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
-                  >
-                    {{ subSearchResult.matches?.length - subSearchResult.totalCounted }}/{{
-                      subSearchResult.matches?.length
-                    }}
-                  </div>
-                  <button
-                    class="ticons ticons-trash_outline searchItemDelete"
-                    (click)="
-                      deleteSubSearchResult(searchResult.searchId, subSearchResult.searchId); $event.stopPropagation()
-                    "
-                  ></button>
-                </div>
-              </div>
-            </li>
-          </ul>
-        </div>
+          </li>
+        </ul>
       </details>
     }
   </ng-template>

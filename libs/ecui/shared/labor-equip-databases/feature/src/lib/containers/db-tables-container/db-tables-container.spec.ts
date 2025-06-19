@@ -83,7 +83,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     };
 
     const featureFlagsApiStub = {
-        get featureFlagData$() { return of({ Twine_LaborRate: true }) },
+        get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
         get flagsLoaded$() { return of(true) }
     };
 

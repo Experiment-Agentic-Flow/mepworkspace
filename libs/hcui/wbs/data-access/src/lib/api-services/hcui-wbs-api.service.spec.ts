@@ -13,6 +13,8 @@ describe('HcuiWbsApiService', () => {
       allWbsNodes$: EMPTY,
       customerForestId$: EMPTY,
       wbsNodes$: EMPTY,
+      createNodeSuccess$: EMPTY,
+      lastCreatedNode$: EMPTY,
     });
     spyOnAllFunctions(wbsFacade);
 
@@ -99,4 +101,45 @@ describe('HcuiWbsApiService', () => {
       expect(wbsFacade.isForestTreeDataLoaded).toHaveBeenCalledWith(forestId, treeIds);
     });
   });
+  describe('createNodeSuccess', () => {
+    it('should initialize signal with false and emit true when createNodeSuccess$ emits', async () => {
+      (wbsFacade.createNodeSuccess$ as any) = of({});
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      expect(subject.createNodeSuccess()).toBe(true);
+    });
+
+    it('should initialize with false when createNodeSuccess$ has not emitted', () => {
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      expect(subject.createNodeSuccess()).toBe(false);
+    });
+  });
+
+  describe('lastCreatedNode', () => {
+    it('should provide the last created node', () => {
+
+      const expectedNode: WbsNode = {
+        id: 'testId',
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'lastCreatedNode',
+      };
+      wbsFacade.lastCreatedNode$ = of(expectedNode);
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+
+      expect(subject.lastCreatedNode()).toEqual(expectedNode);
+    });
+
+    it('should be undefined when lastCreatedNode$ has not emitted', () => {
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      expect(subject.lastCreatedNode()).toBeUndefined();
+    });
+  });
+
 });

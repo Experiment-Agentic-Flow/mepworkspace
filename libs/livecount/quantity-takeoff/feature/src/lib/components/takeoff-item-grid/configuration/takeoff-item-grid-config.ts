@@ -10,14 +10,21 @@ import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecou
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffService,
+  QuantityTakeoffOPFSService,
+  loadTakeoffManager,
+  takeoffManagerLoadedSuccess,
+  QuantityTakeoffPartialState,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom } from 'rxjs';
-import { invisibleUnicodeText } from '../../../constants/constants';
-import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
+import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-definitions';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
+import { invisibleUnicodeText } from '../../../constants/constants';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -47,7 +54,9 @@ export class TakeoffItemGridConfig {
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
+    private store: Store<QuantityTakeoffPartialState>
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -93,9 +102,7 @@ export class TakeoffItemGridConfig {
         return [
           ...result,
           ...propItem.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(
-              `${prop.propertyName},${prop.pSetName}`
-            )
+            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
           ),
         ];
       }
@@ -125,18 +132,45 @@ export class TakeoffItemGridConfig {
     return originValues;
   };
 
+  /**
+   * Creates a DevExtreme DataSource configured to load quantity takeoff items from OPFS
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param parentId Optional ID to load child elements instead of parent items
+   * @returns Configured DevExtreme DataSource
+   */
   getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
-    let filter = {
-      estimateId: selectedEstimateId,
-    };
-    if (parentId) {
-      filter['parentId'] = parentId;
+    this.store.dispatch(loadTakeoffManager());
+    // Validate input to prevent unnecessary API calls
+    if (!selectedEstimateId) {
+      console.warn('getDataSourceConfiguration called without a valid estimate ID');
+      return new DataSource({
+        key: 'id',
+        load: () => Promise.resolve({ data: [], totalCount: 0 }),
+      });
     }
-    let requestOptions: RequestOptions = {
-      filterOptions: filter,
-    };
 
-    return this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
+    return new DataSource({
+      key: 'id',
+      load: () => {
+        // Select the appropriate data source based on whether we're loading
+        // parent items or child elements
+        const dataObservable = parentId
+          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId)
+          : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId);
+
+        // Convert observable to promise and handle results
+        return firstValueFrom(dataObservable)
+          .then((items) => ({
+            data: items,
+            totalCount: items.length,
+          }))
+          .catch((error) => {
+            console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
+            return { data: [], totalCount: 0 }; // Return properly structured empty result
+          });
+      },
+      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+    });
   }
 
   loadItemTypeCellLookupData = (cell) => {
