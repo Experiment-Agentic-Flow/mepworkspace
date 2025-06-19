@@ -12,25 +12,23 @@ import { VoltageDrop, VoltageDropOptions } from 'libs/electricaldomain/load/data
 import { loader } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-load-voltage-drop-limit',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatChipsModule,
-    MatInputModule,
-    TranslocoDirective
-  ],
-  providers: [
-    provideTranslocoScope({
-      scope: 'load',
-      loader: loader,
-}),
-  ]
-,
-  templateUrl: './load-voltage-drop-limit.component.html',
-  styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-voltage-drop-limit',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatChipsModule,
+        MatInputModule,
+        TranslocoDirective
+    ],
+    providers: [
+        provideTranslocoScope({
+            scope: 'load',
+            loader: loader,
+        }),
+    ],
+    templateUrl: './load-voltage-drop-limit.component.html',
+    styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadVoltageDropLimitComponent implements OnInit {
   static validationGroup = 'VoltageDropLimit';

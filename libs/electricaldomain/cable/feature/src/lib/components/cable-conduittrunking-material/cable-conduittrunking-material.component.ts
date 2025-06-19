@@ -7,11 +7,10 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-cable-conduittrunking-material',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-conduittrunking-material.component.html',
-  styleUrl: './cable-conduittrunking-material.component.scss'
+    selector: 'mep-cable-conduittrunking-material',
+    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-conduittrunking-material.component.html',
+    styleUrl: './cable-conduittrunking-material.component.scss'
 })
 export class CableConduittrunkingMaterialComponent {
 

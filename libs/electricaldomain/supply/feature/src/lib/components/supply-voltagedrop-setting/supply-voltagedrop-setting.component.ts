@@ -30,12 +30,11 @@ interface LimitsPercentTable {
 }
 
 @Component({
-  selector: 'mep-supply-voltagedrop-setting',
-  templateUrl: './supply-voltagedrop-setting.component.html',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule, TranslocoDirective],
-  styleUrls: ['./supply-voltagedrop-setting.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-supply-voltagedrop-setting',
+    templateUrl: './supply-voltagedrop-setting.component.html',
+    imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule, TranslocoDirective],
+    styleUrls: ['./supply-voltagedrop-setting.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
 export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {

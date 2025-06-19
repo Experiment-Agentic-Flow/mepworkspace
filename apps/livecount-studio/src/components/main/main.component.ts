@@ -20,12 +20,11 @@ import { LiveCountInternalApi } from '../../utils/livecount-internal.api';
 import { JsonTableComponent } from '../json-table.component';
 
 @Component({
-  standalone: true,
   imports: [RouterModule, FormsModule, JsonTableComponent],
   selector: 'lcs-main',
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MainComponent {
   title = 'livecount-studio';
