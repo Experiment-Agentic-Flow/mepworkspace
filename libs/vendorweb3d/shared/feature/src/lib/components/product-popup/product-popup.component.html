@@ -10,7 +10,7 @@
       [isAltchaStatusVisible]="isAltchaStatusVisible$ | async"
       [hasExtendedAccess]="hasExtendedAccess"
       (add)="addFilesToDownloadList($event)"
-      (download)="initiateFileDownload($event, false)"
+      (download)="initiateFileDownload($event)"
     ></mep-product-popup-files>
     <div>
       <div class="actions-container">
@@ -21,7 +21,7 @@
           [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && isPopupActionsDownload"
           [downloading]="downloading"
           (add)="addFilesToDownloadList($event)"
-          (download)="initiateFileDownload($event, true)"
+          (download)="initiatePopupActionFileDownload($event)"
         ></mep-product-popup-actions>
       </div>
       <mep-toast
