@@ -1,6 +1,7 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -15,11 +16,10 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../drawings-flags';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -46,14 +46,15 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
-  resetTotalDrawingsToConvert,
   resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
+  scaleChange,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -64,24 +65,18 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
-  scaleChange as scaleChange,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
-  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales
-  );
-
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {}
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
@@ -170,7 +165,7 @@ export class DrawingsFacade {
       const runScaleDetection = await firstValueFrom(
         this.estimatesApi.selectedEstimate$.pipe(
           map((estimate) => {
-            if (!this.runScaleDetectionFlag()) {
+            if (!this.sharedGraphicalTakeoffFeatures.aiScales()) {
               return RunScaleDetectionOption.No;
             }
 
@@ -370,14 +365,14 @@ export class DrawingsFacade {
   }
 
   scaleChange(newScale: Scale, drawing: Drawing, scaleMultiplier: number) {
-    this.store.dispatch(scaleChange({ newScale, drawing, scaleMultiplier }));  
+    this.store.dispatch(scaleChange({ newScale, drawing, scaleMultiplier }));
   }
 
-  drawingsPageInitialized(estimateId: string ) {
-      this.store.dispatch(DrawingsEvents.drawingsPageInitialized({ estimateId  }));
-    }
+  drawingsPageInitialized(estimateId: string) {
+    this.store.dispatch(DrawingsEvents.drawingsPageInitialized({ estimateId }));
+  }
 
-  drawingsPageDestroyed(estimateId: string ) {
-    this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId  }));
+  drawingsPageDestroyed(estimateId: string) {
+    this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId }));
   }
 }

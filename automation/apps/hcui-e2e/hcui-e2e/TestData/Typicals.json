@@ -24,7 +24,7 @@
     "TotalPrice": "1,909.07",
     "TotalLabor": "4,029.570",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [1] After adding item to existing typical
   {
@@ -52,7 +52,7 @@
     "TotalPrice": "2,927.87",
     "TotalLabor": "4,049.570",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [2] After editing typical - Update name,wbs tag quantity,delete an item
   {
@@ -79,7 +79,7 @@
     "TotalPrice": "2,664.00",
     "TotalLabor": "5,999.400",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [3] After editing typical - setting quantity of all wbs tags to 0
   {
@@ -106,7 +106,7 @@
     "TotalPrice": "0.00",
     "TotalLabor": "0.000",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [4] After editing typical - deleting all items from item grid
   {
@@ -133,7 +133,7 @@
     "TotalPrice": "0.00",
     "TotalLabor": "0.000",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [5] Create Typicals with count only and length only assembly items
   {
@@ -160,7 +160,7 @@
     "TotalPrice": "36,683.42",
     "TotalLabor": "64.960",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [6] Create Typicals with count only and lnc assembly items
   {
@@ -187,7 +187,7 @@
     "TotalPrice": "40,667.09",
     "TotalLabor": "99.736",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [7] Create Typicals with length only and lnc assembly items
   {
@@ -214,7 +214,7 @@
     "TotalPrice": "7,933.15",
     "TotalLabor": "32.323",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [8] Add assembly item to existing typical
   {
@@ -241,7 +241,7 @@
     "TotalPrice": "37,252.93",
     "TotalLabor": "83.149",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [9] Assembly item in summary - To verify after adding assembly item to existing typical
   {
@@ -508,14 +508,14 @@
     "Count": "4.00",
     "Price": "477.27",
     "DiscountMultiplier": "",
-    "NetPrice": "33.71",
+    "NetPrice": "8.90",
     "PriceUnit": "",
     "Labor": "1,016.550",
     "LaborUnit": "",
-    "TotalPrice": "134.84",
+    "TotalPrice": "35.61",
     "TotalLabor": "4,066.200",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [23] Create Typicals In Graphical Takeoff - Selecting only bends 
   {
@@ -542,7 +542,7 @@
     "TotalPrice": "138.21",
     "TotalLabor": "1.166",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [24] Create Typicals In Graphical Takeoff - Selecting only length item
   {
@@ -569,7 +569,7 @@
     "TotalPrice": "266.01",
     "TotalLabor": "3.453",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
 
   // [25] Create Typicals In Graphical Takeoff - Selecting both length item and bends
@@ -597,7 +597,7 @@
     "TotalPrice": "231.64",
     "TotalLabor": "3.804",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [26] Add Items with Bends to Existing Typicals In Graphical Takeoff
   {
@@ -624,7 +624,7 @@
     "TotalPrice": "2,414.51",
     "TotalLabor": "4,036.035",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [27] To verify values in typical dialog - After editing typicals estimate item in estimate items tab
   {
@@ -681,7 +681,7 @@
     "TotalPrice": "1,792.86",
     "TotalLabor": "4,003.346",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [29] To verify values in summary - After editing typicals estimate item in estimate items tab
   {
@@ -768,7 +768,7 @@
     "TotalPrice": "77.21",
     "TotalLabor": "1.268",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [32] After editing typical - Update name,wbs tag quantity,delete only length item
   {
@@ -795,7 +795,7 @@
     "TotalPrice": "0.00",
     "TotalLabor": "0.000",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [33] After editing typical - Update name,wbs tag quantity,delete both length item and bends
   {
@@ -822,7 +822,7 @@
     "TotalPrice": "0.00",
     "TotalLabor": "0.000",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [34] To verify typicals in audit trail - After changing drawing scale in split window
   {
@@ -840,16 +840,16 @@
     "Quantity": "",
     "Length": "",
     "Count": "4.00",
-    "Price": "19.30",
+    "Price": "38.61",
     "DiscountMultiplier": "",
-    "NetPrice": "19.30",
+    "NetPrice": "38.61",
     "PriceUnit": "",
-    "Labor": "0.317",
+    "Labor": "0.634",
     "LaborUnit": "",
-    "TotalPrice": "77.21",
-    "TotalLabor": "1.268",
+    "TotalPrice": "154.43",
+    "TotalLabor": "2.536",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [35] To verify typicals in audit trail - After Adding existing item in split window
   {
@@ -876,7 +876,7 @@
     "TotalPrice": "2,316.59",
     "TotalLabor": "4,037.570",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
   },
   // [36] Edit Typicals In Graphical Takeoff split window
   {
@@ -903,6 +903,168 @@
     "TotalPrice": "77.21",
     "TotalLabor": "1.268",
     "Origin": "Manual",
-    "Source": "Typical"
+    "Source": "Typicals"
+  },
+  // [37] Verify deleted length items with bends In Graphical Takeoff split window
+  {
+    "TypicalName": "",
+    "ItemDescription": "Bend 90 degree | Wire THHN - Aluminum Compact | #2 Red",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "SinglePage",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "1.00",
+    "Length": "",
+    "Count": "1.00",
+    "Price": "0.00",
+    "DiscountMultiplier": "",
+    "NetPrice": "0.00",
+    "PriceUnit": "1",
+    "Labor": "0.000",
+    "LaborUnit": "1",
+    "TotalPrice": "0.00",
+    "TotalLabor": "0.000",
+    "Origin": "Automatic",
+    "Source": "Estimate Items"
+  },
+  // [38] Verify deleted length items with bends In Graphical Takeoff split window
+  {
+    "TypicalName": "",
+    "ItemDescription": "Bend 45 degree | Wire THHN - Aluminum Compact | #2 Red",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "SinglePage",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "1.00",
+    "Length": "",
+    "Count": "1.00",
+    "Price": "0.00",
+    "DiscountMultiplier": "",
+    "NetPrice": "0.00",
+    "PriceUnit": "1",
+    "Labor": "0.000",
+    "LaborUnit": "1",
+    "TotalPrice": "0.00",
+    "TotalLabor": "0.000",
+    "Origin": "Automatic",
+    "Source": "Estimate Items"
+  },
+  // [39] Verify deleted length items with bends In Graphical Takeoff split window
+  {
+    "TypicalName": "",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "Size": "#2 Red",
+    "Manufacturer": "Trimble Generic",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "SinglePage",
+    "MeasureType": "",
+    "Measure": "",
+    "Quantity": "56.61",
+    "Length": "56.61",
+    "Count": "",
+    "Price": "681.97",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "681.97",
+    "PriceUnit": "1000",
+    "Labor": "11.200",
+    "LaborUnit": "1000",
+    "TotalPrice": "38.61",
+    "TotalLabor": "0.634",
+    "Origin": "Manual",
+    "Source": "Trade Service"
+  },
+  // [40] Verify typical after deleting length item with bends in Create Typical Dialog In Graphical Takeoff split window
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4.00",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "0.00",
+    "DiscountMultiplier": "",
+    "NetPrice": "0.00",
+    "PriceUnit": "",
+    "Labor": "0.000",
+    "LaborUnit": "",
+    "TotalPrice": "0.00",
+    "TotalLabor": "0.000",
+    "Origin": "Manual",
+    "Source": "Typicals"
+  },
+  // [41] Edit Typicals In Graphical Takeoff split window-count items
+  {
+    "TypicalName": "TypicalUpdated1",
+    "ItemDescription": "TypicalUpdated1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "2.00",
+    "Price": "101.88",
+    "DiscountMultiplier": "",
+    "NetPrice": "101.88",
+    "PriceUnit": "",
+    "Labor": "2.000",
+    "LaborUnit": "",
+    "TotalPrice": "203.76",
+    "TotalLabor": "4.000",
+    "Origin": "Manual",
+    "Source": "Typicals"
+  },
+  // [42] 
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "0.00",
+    "DiscountMultiplier": "",
+    "NetPrice": "0.00",
+    "PriceUnit": "",
+    "Labor": "0.000",
+    "LaborUnit": "",
+    "TotalPrice": "0.00",
+    "TotalLabor": "0.000",
+    "Origin": "Manual",
+    "Source": "Typicals"
   }
 ]

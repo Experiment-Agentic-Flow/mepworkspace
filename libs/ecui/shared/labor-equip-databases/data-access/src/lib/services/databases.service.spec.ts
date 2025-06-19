@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 
-import { DatabaseService, DatabaseServiceStub } from './databases.service';
+import { DatabaseService } from './databases.service';
+import { DatabaseServiceStub } from './databases.service.stub';
 
 describe('DatabaseService', () => {
   const configStub = {

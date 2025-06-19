@@ -360,7 +360,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     component.takeoffCalculator = new TakeoffCalculatorComponent(
       translocoService,
-      null,
       formulaRepository,
       null,
       null,
@@ -461,8 +460,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     expect(component.passesByNumber).toBeTruthy();
 
     component.onShowPassReview(undefined);
-    expect(component.itemCalculatorHeaderPrefix).toBeFalsy();
+    expect(component.itemCalculatorHeader).toBe(component.itemCalculatorLabel);
     component.onShowPassReview({ type: "add", passNumber: 1});
-    expect(component.itemCalculatorHeaderPrefix).toBeTruthy();
+    expect(component.itemCalculatorHeader.startsWith(component.itemCalculatorPassPrefix)).toBeTruthy();
   });
 });

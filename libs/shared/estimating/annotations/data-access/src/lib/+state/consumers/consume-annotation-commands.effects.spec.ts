@@ -16,8 +16,9 @@ import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import * as AnnotationActions from '../annotations.actions';
+import { AnnotationsFacade } from '../annotations.facade';
 import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
 
 describe('ConsumeAnnotationCommandsEffects', () => {
@@ -26,6 +27,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   let mepToastServiceStub: MepToastService;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
+  let annotationsFacadeStub: AnnotationsFacade;
 
   beforeEach(() => {
     broadcastServiceStub = MockService(BroadcastService);
@@ -35,6 +37,9 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     spyOnAllFunctions(mepToastServiceStub);
 
     translocoServiceStub = MockService(TranslocoService);
+
+    annotationsFacadeStub = MockService(AnnotationsFacade);
+    annotationsFacadeStub.drawingId$ = of('drawing-123');
 
     TestBed.configureTestingModule({
       imports: [
@@ -51,6 +56,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: AnnotationsFacade, useValue: annotationsFacadeStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
       ],
@@ -190,6 +196,21 @@ describe('ConsumeAnnotationCommandsEffects', () => {
           })
         );
       });
+    });
+  });
+
+  describe('reloadAnnotationGroups$', () => {
+    it('should reload annotation groups with the current drawing ID from the facade', () => {
+      const drawingId = 'drawing-123';
+      annotationsFacadeStub.drawingId$ = of(drawingId);
+      actions$ = hot('a', {
+        a: AnnotationCommands.reloadAnnotationGroups(),
+      });
+      let expected = hot('a', {
+        a: AnnotationActions.loadDrawingAnnotations(drawingId),
+      });
+
+      expect(effects.reloadAnnotationGroups$).toBeObservable(expected);
     });
   });
 });

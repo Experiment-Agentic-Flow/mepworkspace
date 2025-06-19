@@ -2,13 +2,13 @@
   <header>
     <section class="title">
       <div id="autoCountSearchResultName">
-        @if (selectedSearch?.isAutomated) {
+        @if (selectedSearch()?.isAutomated) {
           <span class="automated-search-icon">
             <i class="modus-icons" aria-hidden="true">stars</i>
           </span>
         }
         <mep-autocount-editable-name
-          [search]="selectedSearch"
+          [search]="selectedSearch()"
           [primarySearchId]="primarySearchId"
           textStyle="h3text"
         ></mep-autocount-editable-name>

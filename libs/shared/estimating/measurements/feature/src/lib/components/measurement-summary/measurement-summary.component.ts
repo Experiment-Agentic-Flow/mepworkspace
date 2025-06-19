@@ -19,7 +19,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
-import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import { ContextMenuPreparingEvent, FilterRow } from 'devextreme/ui/data_grid';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 export type MeasurementRowData = {
@@ -55,6 +55,8 @@ export type MeasurementRowData = {
 export class MeasurementSummaryComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
+  private filterRowOptions: FilterRow = null;
+
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private drawingsApi: DrawingsApi,
@@ -75,7 +77,7 @@ export class MeasurementSummaryComponent {
     this.measurementsFacade.selectedEstimateMeasurements().some((m) => m.isLinked)
   );
 
-  private readonly drawings = toSignal(this.drawingsApi.allActiveDrawings$);
+  private readonly drawings = this.drawingsApi.allActiveDrawings;
   private readonly drawingNamesByIds = computed(() =>
     this.drawings().reduce((map, drawing) => {
       if (drawing.numberText) {
@@ -106,12 +108,7 @@ export class MeasurementSummaryComponent {
   private readonly dataSource = computed(() => {
     const drawingNamesByIds = this.drawingNamesByIds();
 
-    const translationByGroupType = new Map<AnnotationGroupType, string>([
-      [AnnotationGroupType.manualCountTakeoff, this.translate('count')],
-      [AnnotationGroupType.autoCountTakeoff, this.translate('count')],
-      [AnnotationGroupType.lengthTakeoff, this.translate('length')],
-      [AnnotationGroupType.areaTakeoff, this.translate('area')],
-    ]);
+    const translationByGroupType = this.getTranslationByGroupType();
 
     const yes = this.translate('yes');
     const no = this.translate('no');
@@ -162,6 +159,9 @@ export class MeasurementSummaryComponent {
   private readonly columns = computed(() => {
     const anyLinked = this.anyLinked();
     const layers = this.layers();
+    const yes = this.translate('yes');
+    const no = this.translate('no');
+    const translationByGroupType = this.getTranslationByGroupType();
 
     return [
       createColumnOptions({
@@ -179,6 +179,7 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 1,
         allowEditing: true,
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'itemDescription',
@@ -188,6 +189,7 @@ export class MeasurementSummaryComponent {
         sortIndex: 2,
         visible: anyLinked,
         width: '20%',
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'annotationDescription',
@@ -197,6 +199,7 @@ export class MeasurementSummaryComponent {
         sortIndex: 3,
         allowEditing: true,
         width: '20%',
+        allowFiltering: true,
       }),
       createColumnOptions({
         alignment: 'center',
@@ -208,6 +211,7 @@ export class MeasurementSummaryComponent {
             caption: this.translate('count'),
             allowSorting: true,
             calculateDisplayValue: (rowData) => rowData.count || '',
+            allowFiltering: true,
           }),
           createColumnOptions({
             alignment: 'right',
@@ -216,6 +220,7 @@ export class MeasurementSummaryComponent {
             allowSorting: true,
             calculateSortValue: (rowData) => rowData.length,
             calculateDisplayValue: (rowData) => this.formatNumber(rowData.length),
+            allowFiltering: true,
           }),
           createColumnOptions({
             alignment: 'right',
@@ -224,6 +229,7 @@ export class MeasurementSummaryComponent {
             allowSorting: true,
             calculateSortValue: (rowData) => rowData.area,
             calculateDisplayValue: (rowData) => this.formatNumber(rowData.area),
+            allowFiltering: true,
           }),
         ],
       }),
@@ -231,17 +237,29 @@ export class MeasurementSummaryComponent {
         dataField: 'type',
         caption: this.translate('type'),
         allowSorting: true,
+        allowFiltering: true,
+        lookup: {
+          dataSource: [...new Set(translationByGroupType.values()).values()],
+        },
       }),
       createColumnOptions({
         dataField: 'uom',
         caption: this.translate('uom'),
         allowSorting: true,
+        allowFiltering: true,
+        lookup: {
+          dataSource: [...new Set(this.uomByGroupType().values()).values()],
+        },
       }),
       createColumnOptions({
         dataField: 'isLinked',
         caption: this.translate('linked'),
         allowSorting: true,
         visible: anyLinked,
+        allowFiltering: true,
+        lookup: {
+          dataSource: [yes, no],
+        },
       }),
       createColumnOptions({
         dataField: 'drawingName',
@@ -250,33 +268,38 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 4,
         sortingMethod: this.stringCompareNumeric,
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'userName',
         caption: this.translate('user'),
         allowSorting: true,
+        allowFiltering: true,
       }),
     ];
   });
 
   readonly gridOptions = computed(() => {
-    const gridOptions = createGridOptions({
+    let gridOptions = createGridOptions({
       columns: this.columns(),
     });
 
     gridOptions.selection.mode = 'single';
-
     gridOptions.editing.mode = 'cell';
-
     gridOptions.sorting.mode = 'multiple';
-
     gridOptions.scrolling.mode = 'virtual';
+    gridOptions.filterRow.visible = true;
+    gridOptions.filterRow.showOperationChooser = true;
+    // keep grid translations for filtering
+    gridOptions.filterRow = { ...(this.filterRowOptions || {}), ...gridOptions.filterRow };
+    this.filterRowOptions = gridOptions.filterRow;
 
     gridOptions.rowDragging = {
       allowReordering: false,
       allowDropInsideItem: false,
       showDragIcons: false,
     };
+    gridOptions.noDataText = this.translate('noDataWithFilters');
 
     // gridOptions.stateStoring.enabled = true; // to be able to preview changes to default column options (sorting, order, size, etc.) you can uncomment this to disable stateStoring when developing locally
     gridOptions.stateStoring.storageKey = 'mep-measurement-summary_grid';
@@ -321,6 +344,15 @@ export class MeasurementSummaryComponent {
         },
       },
     ];
+  }
+
+  private getTranslationByGroupType() {
+    return new Map<AnnotationGroupType, string>([
+      [AnnotationGroupType.manualCountTakeoff, this.translate('count')],
+      [AnnotationGroupType.autoCountTakeoff, this.translate('count')],
+      [AnnotationGroupType.lengthTakeoff, this.translate('length')],
+      [AnnotationGroupType.areaTakeoff, this.translate('area')],
+    ]);
   }
 
   private translate(key: string) {

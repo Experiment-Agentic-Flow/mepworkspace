@@ -6,10 +6,8 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
-import { StateService } from '../../../../application-services/state.service';
 import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../../../services/scale-detection.utils';
 import { ScalesService } from '../../../../services/scales.service';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Component({
   selector: 'mep-drawing-grid-scale-select',
@@ -20,7 +18,6 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 })
 export class ScaleSelectComponent {
   readonly drawingId = input<string>(undefined);
-
   readonly drawing = computed(() => this.drawingsFacade.allActiveDrawings().find((x) => x.id === this.drawingId()));
   readonly scaleId = computed(() => this.drawing()?.scaleId);
   readonly isDetectedScaleInUse = computed(() => isDetectedScaleInUse(this.drawing()));

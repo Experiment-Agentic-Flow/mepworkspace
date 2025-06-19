@@ -12,7 +12,7 @@ import { RenameDrawingComponent } from './rename-drawing.component';
 
 @Directive({
   selector: '[formGroup]',
-  standalone: false
+  standalone: false,
 })
 class FormGroupStubDirective {
   @Input() formGroup;
@@ -31,6 +31,7 @@ describe('RenameDrawingComponent', () => {
     drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawing$: of({
         id: 'mockDrawingId1',
+        numberText: '15',
         name: 'MockSVGDrawing',
         scale: {
           id: 'scale1',
@@ -97,6 +98,7 @@ describe('RenameDrawingComponent', () => {
 
       expect(component.selectedDrawing.id).toBe('mockDrawingId1');
       expect(component.renameDrawingForm.value.drawingName).toBe('MockSVGDrawing');
+      expect(component.renameDrawingForm.value.numberText).toBe('15');
     });
 
     it('Get selected drawing and it is undefined', () => {
@@ -119,14 +121,14 @@ describe('RenameDrawingComponent', () => {
   });
 
   describe('selectInputText', () => {
-    it('should select the entire name of the drawing', (done) => {
-      const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
-      jest.spyOn(drawingName, 'select');
+    it('should select the entire number of the drawing', (done) => {
+      const drawingNumberText = fixture.debugElement.query(By.css('#numberText')).nativeElement;
+      jest.spyOn(drawingNumberText, 'select');
 
       component.selectInputText();
 
       requestAnimationFrame(() => {
-        expect(drawingName.select).toHaveBeenCalled();
+        expect(drawingNumberText.select).toHaveBeenCalled();
         done();
       });
     });
@@ -136,6 +138,7 @@ describe('RenameDrawingComponent', () => {
     it('Get form controls', () => {
       let formControls = component.formControls;
 
+      expect(formControls.numberText.value).toBe('15');
       expect(formControls.drawingName.value).toBe('MockSVGDrawing');
     });
   });
@@ -155,8 +158,7 @@ describe('RenameDrawingComponent', () => {
   describe('onCommit', () => {
     it('Toggle rename current drawing form and proceed with renaming', () => {
       drawingsService.drawingNameExists = () => of(false);
-      component.renameDrawingForm.patchValue({ drawingName: 'Value' });
-
+      component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'Value' });
       const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
       commitButton.click();
 
@@ -167,6 +169,13 @@ describe('RenameDrawingComponent', () => {
         component.selectedDrawing.id,
         'Value',
         component.selectedDrawing.name
+      );
+
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledWith(
+        component.selectedDrawing.id,
+        'Value',
+        component.selectedDrawing.numberText
       );
       expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
