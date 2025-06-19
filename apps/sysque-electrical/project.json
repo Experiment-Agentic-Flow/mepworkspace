@@ -164,7 +164,8 @@
         "prod-eu": {
           "buildTarget": "sysque-electrical:build:prod-eu"
         }
-      }
+      },
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -175,8 +176,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "apps/sysque-electrical/jest.config.ts",
-        "tsConfig": "apps/sysque-electrical/tsconfig.spec.json"
+        "jestConfig": "apps/sysque-electrical/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/sysque-electrical"]
     },
