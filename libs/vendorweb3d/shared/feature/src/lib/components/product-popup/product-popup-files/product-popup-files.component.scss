@@ -1,18 +1,17 @@
-
 @use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
+
 .grid-container {
   p {
     font-size: $font-size-16;
     font-weight: $font-weight-semi-bold;
     color: $col_neutral_gray_10;
     margin-bottom: 0;
-    margin-left: 16px;
     letter-spacing: 0.15px;
     line-height: 24px;
   }
 
   .grid-table {
-
     ::ng-deep .dx-scrollable-wrapper {
       min-height: 40vh;
     }
@@ -38,6 +37,22 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
       line-height: 1.7;
+      align-content: center;
+    }
+
+    .file-type {
+      span {
+        color: $buildable-content-primary;
+        margin: 0 3px;
+        font-size: $font-size-10;
+        font-weight: 600;
+      }
+      height: 24px;
+      display: flex;
+      align-items: center;
+      padding: 3px 12px;
+      border-radius: 12px;
+      background-color: $secondary-prog-grey0_5;
     }
 
     .action {
@@ -65,4 +80,34 @@
 
 .hide-product-file-image {
   display: none;
+}
+
+.file-add-download-drop-box,
+.file-download-drop-box {
+  width: 24px;
+  height: 24px;
+}
+
+:host ::ng-deep {
+  .dx-dropdowneditor-field-template-wrapper,
+  .dx-texteditor-input-container {
+    align-items: center !important;
+  }
+
+  .dx-dropdowneditor-field-template-wrapper,
+  .dx-texteditor-input-container {
+    align-items: center !important;
+  }
+
+  .dx-dropdowneditor-input-wrapper {
+    padding: 0px 0px;
+  }
+
+  .dx-texteditor.dx-editor-outlined {
+    border: none !important;
+  }
+
+  .dx-dropdowneditor-button {
+    display: none !important;
+  }
 }
