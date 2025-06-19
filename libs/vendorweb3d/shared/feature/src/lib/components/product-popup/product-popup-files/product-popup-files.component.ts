@@ -36,8 +36,8 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   }
   @Input() hasExtendedAccess: boolean;
   @Input() isAltchaStatusVisible: boolean;
-  @Output() download = new EventEmitter<DownloadOptions>();
-  @Output() add = new EventEmitter<DownloadOptions>();
+  @Output() download = new EventEmitter<{downloadOptions: DownloadOptions, flagValue: boolean}>();
+  @Output() add = new EventEmitter<{downloadOptions: DownloadOptions, flagValue: boolean}>();
 
   dataSource: ProductDetailsFile[];
   icon: string;

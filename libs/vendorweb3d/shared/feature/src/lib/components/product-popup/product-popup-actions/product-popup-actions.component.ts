@@ -19,7 +19,7 @@ export class ProductPopupActionsComponent {
   altchaStatusConfig: AltchaStatusConfig = {
     top: '-50px',
     left: '0',
-    width: '150px',
+    width: '180px',
     arrowPosition: 'bottom',
   };
 
