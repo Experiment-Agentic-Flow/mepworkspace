@@ -47,7 +47,7 @@ export class DownloadsFilesComponent implements OnChanges {
   selectedFileId: number;
   altchaStatusConfig: AltchaStatusConfig = {
     top: '40px',
-    left: '-55px',
+    left: '-75px',
     width: '110px',
     arrowPosition: 'top',
   };
