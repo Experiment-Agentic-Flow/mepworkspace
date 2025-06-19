@@ -18,7 +18,7 @@ export class SearchBarComponent implements ISearchPanelComponent {
   clearSearch: EventEmitter<void> = new EventEmitter();
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
 
-  searchProviders = new Array<{ id: string; name: string }>();
+  searchProviders = new Array<{ id: string; name: string; key?: string; }>();
   selectedSearchProviderId = '';
   hideProviderDropdown = false;
 

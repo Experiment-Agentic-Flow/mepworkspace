@@ -12,10 +12,12 @@ import {
 import { By } from '@angular/platform-browser';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { signal } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('AddListItemComponent', () => {
   let component: AddListItemComponent;
   let fixture: ComponentFixture<AddListItemComponent>;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(waitForAsync(() => {
     const contentListItemFacade = MockService(ContentListItemFacade, {
@@ -23,6 +25,13 @@ describe('AddListItemComponent', () => {
       itemAddedFailure$: EMPTY,
       isAddItemSpinnerVisible: signal(undefined),
     });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal('test-user-id');
+      }
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -37,6 +46,7 @@ describe('AddListItemComponent', () => {
       providers: [
         { provide: ContentListItemFacade, useFactory: () => contentListItemFacade },
         { provide: OperationToastService, useFactory: () => MockService(OperationToastService) },
+        { provide: AuthenticateApi, useValue: authenticateApi },
       ],
     }).compileComponents();
   }));
@@ -85,6 +95,8 @@ describe('AddListItemComponent', () => {
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
       expect(searchComponent.options.providers).toEqual(searchConfigs);
+      expect(searchComponent.options.search.rememberLastUsedProvider).toBeTruthy();
+      expect(searchComponent.options.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-add-list-item-test-user-id');
     });
   });
 

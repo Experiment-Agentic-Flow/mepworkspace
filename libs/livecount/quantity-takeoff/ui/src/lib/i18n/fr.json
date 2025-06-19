@@ -12,6 +12,16 @@
       "summationTooltip": "Basé sur la quantité",
       "filterResultsHeader": "Filtrer les résultats",
       "searchPlaceholder": "Rechercher",
-      "noItemsToDisplay": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
-    }
+      "noItemsToDisplay": "Il n'y a pas d'éléments à afficher. Effacer les filtres.",
+      "models": "Modèles",
+      "all": "Tous",
+      "selectAll": "Sélectionner tout"
+    },
+    "filterDropdown": {
+    "selectAll": "Sélectionner tout",
+    "apply": "Appliquer",
+    "cancel": "Annuler",
+    "models": "Modèles",
+    "all": "Tous"
+  }
 }
