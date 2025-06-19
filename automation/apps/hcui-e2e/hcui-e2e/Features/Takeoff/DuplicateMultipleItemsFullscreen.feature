@@ -1,8 +1,7 @@
 Feature: DuplicateMultipleItemsFullscreen
 
 Duplicate multiple items in fullscreen
-// Tests under ignore tag till HON-32511 is fixed
-@ignore
+
 Scenario: Multi Duplicate a set of Item Library and Trimble Assembly (count and length) with existing values (WBS)
 	Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a count based Item Library item in Fullscreen Takeoff
@@ -13,7 +12,7 @@ Scenario: Multi Duplicate a set of Item Library and Trimble Assembly (count and 
 Examples:
   | regionIndustry |
   | USElec         |
-@ignore
+
 Scenario:Multi Duplicate a set of Item Library and Trimble Assembly (length and count) with existing values (WBS)
   Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a length based Item Library item in Fullscreen Takeoff
@@ -24,7 +23,7 @@ Scenario:Multi Duplicate a set of Item Library and Trimble Assembly (length and 
 Examples:
   | regionIndustry |
   | USElec         |
-@ignore
+
 Scenario:Multi Duplicate a set of Item Library and Trimble Assembly (length and count & length) with new values (WBS)
   Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a length based Item Library item in Fullscreen Takeoff

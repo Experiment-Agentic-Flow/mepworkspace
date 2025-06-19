@@ -8,6 +8,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   LinkedViewService,
@@ -23,7 +24,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsConfig } from './toolbar-buttons.config';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 describe('ToolbarButtonsConfig', () => {
   let autocountApi: AutocountApi;
@@ -2542,8 +2542,8 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     [
-      { enabled: true, tooltip: 'canvas.hidePointText' },
-      { enabled: false, tooltip: 'canvas.showPointText' },
+      { enabled: true, tooltip: 'sharedGraphicalTakeoffFeature.canvas.hidePointText' },
+      { enabled: false, tooltip: 'sharedGraphicalTakeoffFeature.canvas.showPointText' },
     ].forEach((pointText) => {
       it('should have the correct tooltip', async () => {
         sharedGraphicalTakeoffFacade.pointText$ = of(pointText.enabled);

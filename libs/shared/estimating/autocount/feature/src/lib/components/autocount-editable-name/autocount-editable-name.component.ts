@@ -5,21 +5,29 @@ import {
   effect,
   ElementRef,
   input,
+  output,
   signal,
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
   selector: 'mep-autocount-editable-name',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span [class.editing]="isEditing()" [class.h5text]="textStyle() === 'h5text'">
+    <span
+      *transloco="let t; read: 'autoCount.editableSearchName'"
+      [class.editing]="isEditing()"
+      [class.h5text]="textStyle() === 'h5text'"
+      [class.h6text]="textStyle() === 'h6text'"
+      [title]="searchName()"
+    >
       @if (isEditing()) {
         <input
           data-test-id="editAutoCountNameInput"
@@ -28,11 +36,16 @@ import { SearchResultService } from '../../application-services/search-result.se
           [(ngModel)]="inputValue"
           (blur)="onInputBlur()"
           (keydown)="onInputKeydown($event)"
+          (click)="$event.stopPropagation()"
         />
       } @else {
-        {{ previewValue() }}
+        <div>{{ previewValue() }}</div>
       }
-      <button data-test-id="editAutoCountNameButton" (click)="onEditButtonClick()">
+      <button
+        [title]="t('editButtonTooltip')"
+        data-test-id="editAutoCountNameButton"
+        (click)="$event.stopPropagation(); onEditButtonClick()"
+      >
         <i class="modus-icons">pencil</i>
       </button>
     </span>
@@ -44,13 +57,14 @@ export class AutoCountEditableNameComponent {
   readonly search = input.required<SearchResult>();
   readonly primarySearchId = input.required<string>();
 
-  readonly textStyle = input<'h3text' | 'h5text'>('h3text');
+  readonly textStyle = input<'h3text' | 'h5text' | 'h6text'>('h3text');
 
   @ViewChild('input', { static: false }) inputElementRef: ElementRef<HTMLInputElement>;
 
   readonly searchName = computed(() => this.search()?.name);
 
   readonly isEditing = signal(false);
+  readonly toggleEditing = output<boolean>();
 
   inputValue = signal('');
 
@@ -116,6 +130,8 @@ export class AutoCountEditableNameComponent {
 
   private startEditing() {
     this.isEditing.set(true);
+    this.toggleEditing.emit(true);
+
     setTimeout(() => {
       this.inputElementRef.nativeElement.select();
     });
@@ -123,5 +139,6 @@ export class AutoCountEditableNameComponent {
 
   private stopEditing() {
     this.isEditing.set(false);
+    this.toggleEditing.emit(false);
   }
 }
