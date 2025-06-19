@@ -54,7 +54,9 @@
       "placeholder": "Enter Distance",
       "setScale": "Set Scale",
       "clear": "Clear"
-    }
+    },
+    "numberLabel": "Number",
+    "nameLabel": "Name"
   },
   "linkedView": {
     "secondStepInstructions": {
@@ -127,7 +129,6 @@
     "area": "Area",
     "rectangleWorkspaceLabel": "Workspace",
     "polygonWorkspaceLabel": "Polygon Workspace",
-    "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
     "renameDrawing": "Rename Drawing",

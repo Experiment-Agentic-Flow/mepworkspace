@@ -19,6 +19,7 @@ import {
   AssembliesFacade,
   AssemblyMemberItem,
   BrowserListItem,
+  CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import {
@@ -60,15 +61,18 @@ describe('AddEstimateItemComponent', () => {
     getLibraryForSpreadsheet(id: string) {
       return of({ items: undefined });
     },
-    getCostLibraryItems(id: string) {
-      return of([]);
-    },
     getCostLibrariesWithCostCenters(){
       return of([]);
     },
     getCostLibraryAssemblies(){
       return of([]);
     }
+  };
+
+  const costLibraryItemServiceStub = <any>{
+    getItemsByLibraryId(id: string) {
+      return of([]);
+    },
   };
 
   const costLibrariesFacadeStub = <any>{
@@ -177,6 +181,7 @@ describe('AddEstimateItemComponent', () => {
 
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
+        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: StateService, useFactory: () => StateServiceStub },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub },
         WbsLoadSaveServiceStub.provide(),
@@ -818,7 +823,7 @@ describe('AddEstimateItemComponent', () => {
     item.description = 'test';
     let items = [item];
 
-    spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(of(items) as any);
+    spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of(items) as any);
     expect(items.length).toBeGreaterThan(0);
     expect(component.costTypeIconsInUse.length).toBe(0);
   });
@@ -903,7 +908,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.loading).toBe(false);
 
     component.loadingItems = true;
-    spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(throwError("error") as any);
+    spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(throwError("error") as any);
     component.loadCostLibraryItemsFromService();
     expect(component.loading).toBe(false);
 

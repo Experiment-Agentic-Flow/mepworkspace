@@ -209,6 +209,20 @@ describe('ContentSearchComponent', () => {
       expect(component.currentSliderWidth).toEqual('285');
       expect(localStorage.getItem).toHaveBeenCalledWith('mep-content-search-slider-width');
     });
+
+    it('should load most recently used provider from local storage if rememberLastUsedProvider is true', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue('provider-key');
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      component.options.search.rememberLastUsedProvider = true;
+      component.options.search.lastUsedProviderLocalStorageKey = 'local-storage-key';
+
+      component.ngOnInit();
+
+      expect(localStorage.getItem).toHaveBeenCalledWith('local-storage-key');
+    });
   });
 
   describe('Search Panel', () => {

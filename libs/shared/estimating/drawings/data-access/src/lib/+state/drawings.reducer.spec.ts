@@ -52,7 +52,6 @@ import {
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
-  requestScaleChange,
   resetDrawingsConverted,
   resetTotalDrawingsToConvert,
   saveAndSwapDrawingOverlaySuccess,
@@ -60,6 +59,7 @@ import {
   saveDocumentToConvertError,
   saveDrawingOverlaySuccess,
   saveLegend,
+  scaleChange,
   scaleChangeFailed,
   selectDrawing,
   selectDrawingIds,
@@ -1735,8 +1735,7 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
     });
   });
-
-  describe('requestScaleChange', () => {
+  describe('scaleChange', () => {
     it('should update scale, scaleId and previousScale', () => {
       const previousScale = { id: 'oldScaleId', name: 'Old Scale' } as Scale;
       const activeDrawing = { id: 'drawing-1', scale: previousScale, scaleId: 'oldScaleId' } as Drawing;
@@ -1749,7 +1748,7 @@ describe('Drawings Reducer', () => {
       const newScale = { id: 'newScaleId', name: 'New Scale' } as Scale;
       const state = { drawingsList: drawings } as DrawingsState;
 
-      const result = drawingsReducer(state, requestScaleChange({ newScale, drawing: activeDrawing, previousScale, scaleMultiplier }));
+      const result = drawingsReducer(state, scaleChange({ newScale, drawing: activeDrawing, scaleMultiplier }));
 
       expect(result.drawingsList[0].scaleId).toBe(newScale.id);
       expect(result.drawingsList[0].scale).toEqual(newScale);
@@ -1760,7 +1759,7 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('requestScaleChange', () => {
+  describe('scaleChangeFailed', () => {
     it('should update scale, scaleId with the values from previous scale from state', () => {
       const previousScale = { id: 'oldScaleId', name: 'Old Scale' } as Scale;
       const activeDrawing = { id: 'drawing-1', scale: previousScale, scaleId: 'oldScaleId' } as Drawing;

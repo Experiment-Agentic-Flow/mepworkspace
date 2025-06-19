@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { OperationToastService } from '../../services/operation-toast.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-add-list-item',
@@ -20,7 +21,8 @@ export class AddListItemComponent implements OnChanges {
 
   constructor(
     private contentListItemFacade: ContentListItemFacade,
-    private operationToastService: OperationToastService
+    private operationToastService: OperationToastService,
+    private authenticateApi: AuthenticateApi
   ) {
     this.operationToastService.toastOnOperationSuccess({
       created: { stream$: this.contentListItemFacade.itemAddedSuccess$, translationKey: 'addListItem.addItemSuccess' },
@@ -29,6 +31,9 @@ export class AddListItemComponent implements OnChanges {
     this.operationToastService.toastOnOperationFailure({
       created: { stream$: this.contentListItemFacade.itemAddedFailure$, translationKey: 'addListItem.addItemFailure' },
     });
+
+    this.contentSearchOptions.search.rememberLastUsedProvider = true;
+    this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-add-list-item-${this.authenticateApi.userId()}`;
   }
 
   ngOnChanges() {

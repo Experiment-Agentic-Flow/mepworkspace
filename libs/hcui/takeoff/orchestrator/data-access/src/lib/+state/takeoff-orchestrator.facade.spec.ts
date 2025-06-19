@@ -7,7 +7,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 describe('Service: TakeoffOrchestrator', () => {
   beforeEach(() => {
@@ -166,20 +165,6 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
-  it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const drawingId = 'id';
-    const scaleMultiplierRatio = 1;
-
-    subject.updateScale(drawingId, scaleMultiplierRatio);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.updateScale({ drawingId, scaleMultiplierRatio })
-    );
-  });
-
   it('updateScaleInformation$ should return the update scale success value from state', () => {
     const storeMock = TestBed.inject(Store);
 
@@ -195,25 +180,5 @@ describe('Service: TakeoffOrchestrator', () => {
     const emits = [];
     subject.updateScaleInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
-  });
-
-  it('updateTakeoffByScaleChange() should dispatch an updateTakeoffByScaleChange() action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const drawingId = 'drawingId';
-    const scaleMultiplierRatio = 1;
-    const newScale = <Scale>{
-      id: 'scaleId',
-    };
-    const estimateId = 'estimateId';
-
-    const updateByScale = { estimateId, newScale, drawingId, scaleMultiplierRatio };
-
-    subject.updateTakeoffByScaleChange(updateByScale);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale })
-    );
   });
 });

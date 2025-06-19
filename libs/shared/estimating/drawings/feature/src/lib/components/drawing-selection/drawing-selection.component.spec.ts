@@ -9,7 +9,6 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { DrawingSelectionComponent } from './drawing-selection.component';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 
@@ -45,12 +44,6 @@ describe('DrawingSelectionComponent', () => {
       declarations: [DrawingSelectionComponent],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        {
-          provide: StateService,
-          useValue: {
-            clearSession() {},
-          },
-        },
       ],
     }).compileComponents();
   });
