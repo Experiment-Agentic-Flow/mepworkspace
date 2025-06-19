@@ -400,7 +400,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleProductsView(viewType: string): void {
-    if (this.productsViewType == viewType) return;
+    if (this.productsViewType == viewType) {
+      return;
+    }
 
     this.productsViewType = viewType;
 
