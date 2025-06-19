@@ -12,6 +12,7 @@ import {
   MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimateRow } from './estimate-row';
 import { EstimatesComponent } from './estimates.component';
 import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MEPEstimateDto, EstimatesFacade} from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -27,7 +28,7 @@ import {
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
+import { ImportEstimateComponent, ImportEstimateData } from '../../components/import-estimate/import-estimate.component';
 import {
   UiCommonModule,
   MoreKeys,
@@ -172,25 +173,25 @@ describe('EstimatesComponent', () => {
     const router = TestBed.inject(Router);
     const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('estimates' as any);
 
-    component.init([{ id: '1', createdDate: new Date(2019, 7, 21), modifiedDate: null } as MEPEstimateDto]);
+    component.init([{ id: '1', createdDate: new Date(2019, 7, 21), modifiedDate: null } as EstimateRow]);
     expect(component.estimatesLoaded).toBeTruthy();
     expect(component.estimates[0].modifiedDate).toBeTruthy();
 
     routeSpy.and.returnValue('/projects/1213' as any);
     component.projectId = '1';
 
-    component.init([{ id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as MEPEstimateDto]);
+    component.init([{ id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as EstimateRow]);
   });
 
-  function createEstimate(id: string, name: string): MEPEstimateDto {
-    const dto = new MEPEstimateDto();
+  function createEstimateRow(id: string, name: string): EstimateRow {
+    const dto = new EstimateRow();
     dto.id = id;
     dto.name = name;
     return dto;
   }
 
   it('Coverage - ngOnInit', () => {
-    const est = createEstimate('1', 'Estimate 1');
+    const est = createEstimateRow('1', 'Estimate 1');
     const estStub = TestBed.inject(EstimatesFacade);
     const spy = spyOnProperty(estStub, 'deletedEstimate$').and.returnValue(of(est.id) as any);
     const loadedSpy = spyOnProperty(estStub, 'loaded$').and.returnValue(of(true));
@@ -206,7 +207,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should load estimate collection', () => {
-    const estimates = [createEstimate('1', 'Estimate 1'), createEstimate('2', 'Estimate 2')];
+    const estimates = [createEstimateRow('1', 'Estimate 1'), createEstimateRow('2', 'Estimate 2')];
     const estimateFacade = TestBed.inject(EstimatesFacade);
     const loadedSpy = spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     const allEstimatesSpy = spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of(estimates) as any);
@@ -220,7 +221,7 @@ describe('EstimatesComponent', () => {
 
   it('can delete', () => {
     const helper = new TestHelper(fixture.debugElement);
-    component.estimates = [createEstimate('1', 'Estimate 1')];
+    component.estimates = [createEstimateRow('1', 'Estimate 1')];
 
     const hier = WbsHierarchy.createSimpleHierarchy("test", 1, component.estimates[0].id);
 
@@ -239,7 +240,7 @@ describe('EstimatesComponent', () => {
     const facadeStub = TestBed.inject(EstimatesFacade);
     const svc = spyOn(facadeStub, 'deleteEstimate');
     //const spy1 = spyOn(wbsFacadeStub, 'deleteWbsType');
-    component.confirmOk(eventArg);
+    component.confirmDelete(eventArg);
     expect(svc).toHaveBeenCalled();
     //expect(spy1).toHaveBeenCalled();
 
@@ -253,7 +254,6 @@ describe('EstimatesComponent', () => {
     expect(svc1).toHaveBeenCalled();
     expect(component.estimates[0].isDeleted).toBeFalsy();
     expect(component.isEstimateRestore).toBe(true);
-    component.confirmCancel();
   });
 
   it('should navigate correctly with navigateToCreate & navigateToEstimate', () => {
@@ -337,12 +337,12 @@ describe('EstimatesComponent', () => {
   });
 
   it('should show snackbar', () => {
-    const estimate = new MEPEstimateDto();
+    const estimate = new EstimateRow();
     estimate.id = '2';
     component.showSnackbar(
       'deleted successfully',
-      SnackbarEntryActionType.Undo,
       SnackbarEntryMessageType.Success,
+      SnackbarEntryActionType.Undo,
       estimate
     );
     fixture.detectChanges();
@@ -358,13 +358,22 @@ describe('EstimatesComponent', () => {
   });
 
   // Estimate duplication
-  function createEstimates() {
-    const dto = new MEPEstimateDto();
+  function createEstimateRows() {
+    const dto = new EstimateRow();
     dto.id = '1';
     dto.name = 'Test Estimate';
     dto.customPayload = '{"projectSize":"3000","unitId":"m2"}';
     component.estimates = [dto];
   }
+
+  function createProjects() {
+    component.projects = [new ProjectDto(), new ProjectDto()];
+    component.projects[0].id = "test id 1";
+    component.projects[0].name = "test project 1";
+    component.projects[1].id = "test id 2";
+    component.projects[1].name = "test project 2";
+  }
+
 
   it('Estimate duplication error - estimateAlreadyExists', () => {
     spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
@@ -399,7 +408,7 @@ describe('EstimatesComponent', () => {
     expect(component.duplicatingEstimate).toBeUndefined();
 
     const helper = new TestHelper(fixture.debugElement);
-    createEstimates();
+    createEstimateRows();
 
     // Click Duplicate
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
@@ -408,19 +417,15 @@ describe('EstimatesComponent', () => {
     expect(component.duplicatingEstimate).toBeDefined();
     expect(component.duplicatingEstimate.sourceEstimate.id).toBe(component.estimates[0].id);
 
-    //expect(component.confirmWhat).toBe(MoreKeys.Duplicate);
-    //helper.mustHaveIds(['dialog-bs-confirm']);
-
     // Click Cancel
     //component.confirmModal.onCancel();
     //fixture.detectChanges();
     component.closeDuplicateModal(false);
     expect(component.duplicatingEstimate).toBeUndefined();
-    //expect(component.confirmWhat).toBeUndefined();
   });
 
   it('can duplicate - Validation', () => {
-    createEstimates();
+    createEstimateRows();
 
     // Click Duplicate
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
@@ -440,7 +445,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('can duplicate - OK w/o EI and WT', () => {
-    createEstimates();
+    createEstimateRows();
 
     // Click Duplicate
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
@@ -453,7 +458,7 @@ describe('EstimatesComponent', () => {
     //expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
 
     // Setup for duplication
-    const dup = new MEPEstimateDto();
+    const dup = new EstimateRow();
     dup.id = '2';
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
@@ -464,7 +469,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('can duplicate - OK w/o WT', () => {
-    createEstimates();
+    createEstimateRows();
 
     // Click Duplicate
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
@@ -477,7 +482,7 @@ describe('EstimatesComponent', () => {
     //expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
 
     // Setup for duplication
-    const dup = new MEPEstimateDto();
+    const dup = new EstimateRow();
     dup.id = '2';
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
@@ -500,7 +505,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('can duplicate - OK', () => {
-    createEstimates();
+    createEstimateRows();
 
     // Create a hierarchy w/ 2 levels
     const estWt = new WbsTypeDto();
@@ -562,7 +567,7 @@ describe('EstimatesComponent', () => {
     //expect(component.duplicatingEstimate.name).toBe(component.duplicatePopup.data.name);
 
     // Setup for duplication
-    const dup = new MEPEstimateDto();
+    const dup = new EstimateRow();
     dup.id = '2';
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
@@ -615,24 +620,136 @@ describe('EstimatesComponent', () => {
     expect(eiSvcBatchAdd).toHaveBeenCalled();*/
   });
 
-  it('can move estimate', () => {
-    createEstimates();
+  it('should updateProjectUIOperation on projects estimate page with getDetails success', () => {
+    let projectDetails = { item1: { isDisabled: false }, item2: [component.projects[0], component.projects[1]]};
+    const projectSvc = TestBed.inject(ProjectService);
+    const spyGetDetails = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
+    const spyBreadcrumbs = spyOn(component, 'setProjectBreadcrumbs');
+    const spySnackbar = spyOn(component, 'showSnackbar');
 
+    createEstimateRows();
+    createProjects();
+    
+    component.projectId = undefined;
+    component.updateProjectUIOperation(false);
+    expect(spyGetDetails).toHaveBeenCalledTimes(0);
+
+    component.projectId = component.projects[0].id;
+    component.updateProjectUIOperation(true);
+    expect(spyGetDetails).toHaveBeenCalledTimes(0);
+
+    component.projectId = component.projects[0].id;
+    component.updateProjectUIOperation(false);
+    expect(spyGetDetails).toHaveBeenCalledTimes(1);
+    expect(spyBreadcrumbs).toHaveBeenCalledTimes(1);    
+    expect(spySnackbar).toHaveBeenCalledTimes(0);   
+  });
+
+  it('should updateProjectUIOperation on projects estimate page with getDetails return undefined', () => {
+    let projectDetails = undefined;
+    const projectSvc = TestBed.inject(ProjectService);
+    const spyGetDetails = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
+    const spyBreadcrumbs = spyOn(component, 'setProjectBreadcrumbs');
+    const spySnackbar = spyOn(component, 'showSnackbar');
+
+    createEstimateRows();
+    createProjects();    
+
+    component.projectId = component.projects[0].id;
+    component.updateProjectUIOperation(false);
+    expect(spyGetDetails).toHaveBeenCalledTimes(1);
+    expect(spyBreadcrumbs).toHaveBeenCalledTimes(0);    
+    expect(spySnackbar).toHaveBeenCalledTimes(1);   
+  });
+
+  it('should updateProjectUIOperation on non-projects estimate page', () => {
+    createEstimateRows();
+    createProjects();    
+
+    component.projectId = undefined;
+    component.estimates[0].projectId = component.projects[0].id;
+    component.estimates[0].loadingProjectName = true;
+    component.updateProjectUIOperation(false);
+    expect(component.estimates[0].loadingProjectName).toBe(false);
+    expect(component.estimates[0].projectName).toBe(component.projects[0].name);
+  });
+
+  it('should updateProjectUIOperation on set notInvitedToProject', () => {
+    createEstimateRows();
+    createProjects();    
+
+    component.projectId = undefined;
+    component.estimates[0].projectId = "notinvitedid";
+    component.estimates[0].loadingProjectName = true;
+    component.updateProjectUIOperation(false);
+    expect(component.estimates[0].notInvitedToProject).toBe(true);
+  });
+
+  it('should canMoveEstimate', () => {
+    createEstimateRows();
+
+    // create 2 projects
+    createProjects();
+    
+    component.projectId = component.projects[0].id;
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
+
+    component.projectId = undefined;
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
+
+    component.estimates[0].projectId = component.projects[0].id; 
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(true);
+
+    // change to only one project
+    component.projects.pop();
+
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(false);
+
+    component.estimates[0].projectId = component.projects[0].id; 
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(false);
+
+    // change to zero projects
+    component.projects.pop();
+
+    expect(component.canMoveEstimate(component.estimates[0])).toBe(false);
+  });
+
+
+  it('should allow move estimate', () => {
+    createEstimateRows();
+    const spy = spyOn(component.projectsRequiredOperation$, "next");
     component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
-    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('can move estimate', () => {
+    createEstimateRows();
+    component.projects = [new ProjectDto(), new ProjectDto()];
+    component.projects[0].name = "test project 1";
+    component.projects[1].name = "test project 2";
+    component.importData = new ImportEstimateData();    
+    component.moveEstimateOperation(component.estimates[0].id, false);
+    //fixture.detectChanges();
     expect(component.importData.isImport).toBeFalsy();
     component.closeImportModal(false);
 
     const estimateUpdateSpy = spyOn(component, 'estimateUpdated');
-    component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
+    component.moveEstimateOperation(component.estimates[0].id, false);
     fixture.detectChanges();
     component.closeImportModal(true);
     expect(estimateUpdateSpy).toHaveBeenCalled();
     expect(component.isEstimateRestore).toBe(false);
   });
 
+  it('should showNowhereToMoveToModal', () => {
+    const spy = spyOn(component, "showNowhereToMoveToModal").and.callThrough();
+    createEstimateRows();
+    component.moveEstimateOperation(component.estimates[0].id, true);
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('can update moved estimate', () => {
-    const dto = new MEPEstimateDto();
+    const dto = new EstimateRow();
     dto.id = '1';
     dto.name = 'Test Estimate';
     component.init([dto]);
@@ -682,25 +799,23 @@ describe('EstimatesComponent', () => {
     projectDetails.project = p2;
     projectDetails.items = [item];
 
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
+
     const projectSvc = TestBed.inject(ProjectService);
     const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(
       of({ item1: { isDisabled: false }, item2: [p1, p2] }) as any
     );
-    const spy2 = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
-    component.projectId = p2.id;
 
     const estimateSvc = TestBed.inject(EstimatesFacade);
-    const spy3 = spyOnProperty(estimateSvc, 'allEstimates$').and.returnValue(
+    const spy2 = spyOnProperty(estimateSvc, 'allEstimates$').and.returnValue(
       of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any
     );
 
     component.ngOnInit();
     component.projectId = p2.id;
-    component.getProjects();
 
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
-    expect(spy3).toHaveBeenCalled();
 
     component.showImportModal();
     component.importData.sourceEstimate = component.estimates[0];
@@ -714,7 +829,6 @@ describe('EstimatesComponent', () => {
     const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({ status: 500 }) as any);
 
     component.ngOnInit();
-    component.getProjects();
 
     expect(spy1).toHaveBeenCalled();
   });
@@ -763,8 +877,15 @@ describe('EstimatesComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should deleteEstimate', () => {
+    createEstimateRows();    
+    const spy = spyOn(component.wbsHierarchiesRequiredOperation$, 'next');
+    component.deleteEstimate(component.estimates[0].id);
+    expect(spy).toHaveBeenCalled();
+  });
+  
   it('should resortedRows', () => {
-    createEstimates();
+    createEstimateRows();
     component.columnHeadersLogic.rows = [...component.estimates];
     component.displayedEstimates = [];
     component.resortedRows();
@@ -772,7 +893,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should onSearchGo', () => {
-    component.estimates = [createEstimate('1', 'Concrete Estimate 0'), createEstimate('1', 'Roof Estimate 1'), createEstimate('2', ' roofestimate2')];
+    component.estimates = [createEstimateRow('1', 'Concrete Estimate 0'), createEstimateRow('1', 'Roof Estimate 1'), createEstimateRow('2', ' roofestimate2')];
 
     const entries = [ 
       { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
@@ -790,7 +911,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should onSearchClear', () => {
-    component.estimates = [createEstimate('1', 'Concrete Estimate 0'), createEstimate('1', 'Roof Estimate 1'), createEstimate('2', ' roofestimate2')];
+    component.estimates = [createEstimateRow('1', 'Concrete Estimate 0'), createEstimateRow('1', 'Roof Estimate 1'), createEstimateRow('2', ' roofestimate2')];
     component.displayedEstimates = [];
     component.onSearchClear();
     expect(component.displayedEstimates.length).toBe(component.estimates.length);

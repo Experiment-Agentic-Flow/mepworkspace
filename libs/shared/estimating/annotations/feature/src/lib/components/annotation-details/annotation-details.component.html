@@ -205,6 +205,17 @@
               <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
                 {{ scale.name }}
               </ng-option>
+              <ng-template ng-footer-tmp *transloco="let t; read: 'sharedGraphicalTakeoffFeature.drawings.calibrate'">
+                <div
+                  id="annotationDetailsCalibrateDrawing"
+                  data-product-id="calibrateDrawingDropdownButton"
+                  class="theme-button-ghost"
+                  (click)="onCalibrate()"
+                >
+                  <i class="ticons ticons-create small-icon"></i>
+                  {{ t('titleWorkspace') }}
+                </div>
+              </ng-template>
             </ng-select>
           </div>
         </form>

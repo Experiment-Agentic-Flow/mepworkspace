@@ -358,20 +358,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith([actionPayload]);
   });
 
-  describe('updateScale', () => {
-    it('should call updateScale on the TakeoffOrchestratorFacade', () => {
-      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      const spy = jest.spyOn(takeoffOrchestratorFacade, 'updateScale');
-      const drawingId = 'drawingId';
-      const scaleMultiplier = 1;
-
-      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      service.updateScale(drawingId, scaleMultiplier);
-
-      expect(spy).toHaveBeenCalledWith(drawingId, scaleMultiplier);
-    });
-  });
-
   describe('linkAnnotation', () => {
     it('should set linkAnnotation$', () => {
       const linkAnnotation = {

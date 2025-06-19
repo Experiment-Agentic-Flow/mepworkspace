@@ -6,6 +6,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -17,7 +18,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 
 @Injectable({
   providedIn: 'root',
@@ -440,7 +440,11 @@ export class ToolbarButtonsConfig {
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(
       map((isPointTextActive) => {
-        return this.translocoService.translate(isPointTextActive ? 'canvas.hidePointText' : 'canvas.showPointText');
+        return this.translocoService.translate(
+          isPointTextActive
+            ? 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
+            : 'sharedGraphicalTakeoffFeature.canvas.showPointText'
+        );
       })
     ),
     icon$: of({ svgSrc: this.assetPath('pointText.svg') }),

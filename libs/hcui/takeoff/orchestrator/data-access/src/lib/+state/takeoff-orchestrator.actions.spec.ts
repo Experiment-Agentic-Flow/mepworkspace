@@ -160,12 +160,6 @@ describe('TakeoffOrchestrator Actions', () => {
     });
   });
 
-  it('should return updateScale action', () => {
-    expect(TakeoffOrchestratorActions.updateScale({ drawingId: '', scaleMultiplierRatio: 1 }).type).toBe(
-      '[TakeoffOrchestrator] Update Estimate Line Items Scale'
-    );
-  });
-
   it('should return updateScaleSuccess action', () => {
     expect(TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: '' }).type).toBe(
       '[TakeoffOrchestrator] Update Estimate Line Items Scale Success'
@@ -291,7 +285,7 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return updateTakeoffByScaleChangeSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
-        updateInformation: { drawingId: '1234' },
+        updateInformation: { drawingId: '1234', newScale: <any>{ id: 'scaleId' } },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Success');
   });

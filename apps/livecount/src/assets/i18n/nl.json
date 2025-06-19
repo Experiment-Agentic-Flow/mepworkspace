@@ -159,7 +159,6 @@
     }
   },
   "connectionInterrupted": {
-    "title": "Verbinding verbroken",
     "message": "De verbinding tussen LiveCount en uw calculatie-applicatie is verbroken. Controleer of uw internetverbinding werkt en <b>start uw calculatie-applicatie opnieuw op</b> de verbinding te herstellen.<br><br>Dit bericht verdwijnt automatisch zodra de verbinding is hersteld.<br><br>Als het probleem zich blijft voordoen, neem dan contact op met Support voor ondersteuning."
   },
   "calendar": {
