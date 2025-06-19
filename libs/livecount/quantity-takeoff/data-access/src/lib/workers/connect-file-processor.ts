@@ -56,7 +56,7 @@ export class ConnectFileProcessor {
 
     items.forEach((item) => {
       // Create composite key from all groupBy fields
-      const compositeKey = groupBy.map((field) => item[field] || '').join(' - ');
+      const compositeKey = groupBy.map((field) => (item[field] ? item[field].value : '')).join(' - ');
 
       // Set the group in the map
       if (!groups.has(compositeKey)) {
@@ -137,9 +137,18 @@ export class ConnectFileProcessor {
     return { parentItems, childItems };
   }
 
-  convertItemsPropertyValues(items: ConnectFileItem[], isMetricJob: boolean, psetDefinitions: PsetDefinition[]): ConnectFileItem[] {
+  convertItemsPropertyValues(
+    items: ConnectFileItem[],
+    isMetricJob: boolean,
+    psetDefinitions: PsetDefinition[]
+  ): ConnectFileItem[] {
     psetDefinitions = psetDefinitions.map((pset) => {
-      return { id: `${pset.propertyName},${pset.pSetName}`, propertyType: pset.propertyType, pSetName: pset.pSetName, propertyName: pset.propertyName };
+      return {
+        id: `${pset.propertyName},${pset.pSetName}`,
+        propertyType: pset.propertyType,
+        pSetName: pset.pSetName,
+        propertyName: pset.propertyName,
+      };
     });
 
     if (!items || items.length === 0) {
@@ -147,7 +156,6 @@ export class ConnectFileProcessor {
     }
 
     items.forEach((item, index) => {
-
       // Convert item properties based on pset definitions
       items[index] = this.convertItemPropertyValues(item, isMetricJob, psetDefinitions);
     });
@@ -174,42 +182,66 @@ export class ConnectFileProcessor {
     return 0;
   }
 
-  private convertItemPropertyValues(item: ConnectFileItem, isMetricJob: boolean, psetDefinitions: PsetDefinition[]): ConnectFileItem {
+  private convertItemPropertyValues(
+    item: ConnectFileItem,
+    isMetricJob: boolean,
+    psetDefinitions: PsetDefinition[]
+  ): ConnectFileItem {
     const converted: ConnectFileItem = { ...item };
     Object.keys(item).forEach((key) => {
       if (!DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) {
-        const val = item[key];
+        const value = item[key];
         const propertyDefinition = psetDefinitions.find((pset) => pset.id === key);
+        let convertedValue = value;
         console.log('propertyDefinition', propertyDefinition);
-        if (val && propertyDefinition) {
+        if (value && propertyDefinition) {
           let propertyType = propertyDefinition.propertyType;
-          let toUnit = '';
-          switch (propertyType) {
-            case PropertyType.LengthMeasure:
-              toUnit = isMetricJob ? 'm' : 'ft';
-              break;
-            case PropertyType.AreaMeasure:
-              toUnit = isMetricJob ? 'm2' : 'ft2';
-              break;
-            case PropertyType.VolumeMeasure:
-              toUnit = isMetricJob ? 'm3' : 'ft3';
-              break;
-            default:
-              break;
+          if (
+            propertyType === PropertyType.LengthMeasure ||
+            propertyType === PropertyType.AreaMeasure ||
+            propertyType === PropertyType.VolumeMeasure
+          ) {
+            convertedValue = this.getCovertedPropertyValue(propertyType, value as number, isMetricJob);
           }
+
           converted[key] = {
-            value: convertQuantityValue({
-              value: val,
-              fromUnit: (propertyType == PropertyType.LengthMeasure ? 'mm' : propertyType == PropertyType.AreaMeasure ? 'm2' : 'm3'),
-              toUnit,
-              measureType: propertyType,
-            }),
+            quantityTakeoffId: null,
+            value: convertedValue,
             propertyType: propertyType,
-          };
+            annotationId: null,
+            hasAnnotation: false,
+            originalValue: null,
+            isManuallyEdited: false,
+          } as QuantityValue;
         }
       }
     });
     console.log('converted item', converted);
     return converted;
-  };
+  }
+
+  private getCovertedPropertyValue(propertyType: PropertyType, value: number, isMetricJob: boolean): number {
+    let toUnit = '';
+    let convertedValue: number;
+    switch (propertyType) {
+      case PropertyType.LengthMeasure:
+        toUnit = isMetricJob ? 'm' : 'ft';
+        break;
+      case PropertyType.AreaMeasure:
+        toUnit = isMetricJob ? 'm2' : 'ft2';
+        break;
+      case PropertyType.VolumeMeasure:
+        toUnit = isMetricJob ? 'm3' : 'ft3';
+        break;
+      default:
+        break;
+    }
+    ``;
+    convertedValue = convertQuantityValue({
+      value: value,
+      toUnit,
+      measureType: propertyType,
+    });
+    return convertedValue;
+  }
 }

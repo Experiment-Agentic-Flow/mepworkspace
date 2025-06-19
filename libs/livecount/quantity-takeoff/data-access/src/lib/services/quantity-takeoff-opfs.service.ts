@@ -413,14 +413,26 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const connectFileIds = jobModelsList.map((model) => model.connectFileId);
     const estimateId = this.estimatesApi.selectedEstimateId();
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
-    
+
     // Main processing pipeline with smaller focused operations
     return this.quantityTakeoffService
-      .getPsetDefinitions(connectFileIds).pipe(
-        switchMap((psetDefinitionsForConnectFileIds) => this.loadConnectFilesForProcessing(connectFileIds).pipe(
-      switchMap((connectFilesData) => this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)),
-      switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
-    )));
+      .getPsetDefinitions(connectFileIds)
+      .pipe(
+        switchMap((psetDefinitionsForConnectFileIds) =>
+          this.loadConnectFilesForProcessing(connectFileIds).pipe(
+            switchMap((connectFilesData) =>
+              this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)
+            ),
+            switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
+          )
+        )
+      )
+      .pipe(
+        catchError((error) => {
+          console.error('Error processing connect files data:', error);
+          return of(false);
+        })
+      );
   }
 
   /**
@@ -450,7 +462,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         connectFilesData,
         modelsList,
         isMetricJob,
-        psetDefinitionsForConnectFileIds
+        psetDefinitionsForConnectFileIds,
       }
     ).pipe(
       catchError((error) => {
