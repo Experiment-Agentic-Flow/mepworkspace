@@ -1064,6 +1064,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
     this.resetItemStyle(null, false);
+
+    // Mark for check to ensure the view is updated
+    this.cd.markForCheck();
   }
 
   public updateStatus(): void {

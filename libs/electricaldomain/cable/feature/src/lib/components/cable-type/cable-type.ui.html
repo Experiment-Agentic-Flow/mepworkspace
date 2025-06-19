@@ -11,20 +11,35 @@
                 <div class="cable-type-input-and-button-frame">
                     <div class="cable-type-text-input"
                         style="flex-direction: row ;padding-top: 10px; padding-left: 10px; padding-right: 10px; background: aliceblue; width: 700px;">
-                        <mat-select id="cableType" class=" cable-type-text-input-content mat-select-type dropdown-icon-24" [(ngModel)]="cblType.typeId"
-                            (selectionChange)="onUpdateCableType($event)">
+                        <mat-select id="cableType" class="cable-type-text-input-content mat-select-type dropdown-icon-24"
+                            [(ngModel)]="cblType.typeId" (selectionChange)="onUpdateCableType($event)"
+                            (openedChange)="onSelectOpened($event)" panelClass="cable-type-panel">
+                            <!-- Search for the select dropdown -->
+                            <mat-select-header>
+                                <div class="cable-type-header-wrapper">
+                                <modus-text-input class="cable-type-search-input" type="text" aria-label="Search"
+                                    [placeholder]="t('cable.details.search')" include-search-icon [value]="searchText" (valueChange)="searchText = $event.detail"
+                                    autocomplete="off" (keydown.space)="$event.stopPropagation()">
+                                </modus-text-input>
+                                </div>
+                            </mat-select-header>
                             <mat-select-trigger class="cable-type-text-input-content mat-select-trigger-type">
-                                {{getCableTypeDescriptionText(cblType.typeId, cblType.opt)}}<br/>
-                                {{getCableTypeMaterialText(cblType.typeId, cblType.opt)}}&nbsp;{{getCableTypeCodesText(cblType.typeId, cblType.opt)}}
-                            </mat-select-trigger>
+                                {{getCableTypeDescriptionText(cblType.typeId, cblType.opt)}}<br />
+                                {{getCableTypeMaterialText(cblType.typeId, cblType.opt)}}&nbsp;{{getCableTypeCodesText(cblType.typeId,
+                                cblType.opt)}}
+                            </mat-select-trigger> 
                             <mat-option class="cable-type-text-input-content mat-option-type"
-                                *ngFor="let item of cblType.opt.id.availableOptions" [value]="item.value"
+                                *ngFor="let item of filterOptions(cblType.opt.id.availableOptions, searchText)" [value]="item.value"
                                 [disabled]="!item.available">
-                                {{item.description}}<br/>
-                                {{item.material}}&nbsp;{{addAndFormatCodesText(item.codes)}}
+                                <div>
+                                    <span [innerHTML]="item.description | highlight:searchText"></span>
+                                </div>
+                                <div>
+                                    <span [innerHTML]="(item.material + ' ' + addAndFormatCodesText(item.codes)) | highlight:searchText"></span>
+                                </div>
                             </mat-option>
                         </mat-select>
-                    </div>
+                    </div> 
                 </div>
             </div>
         }

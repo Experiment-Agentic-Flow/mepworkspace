@@ -54,7 +54,9 @@
       "placeholder": "Afstand invoeren",
       "setScale": "Schaal instellen ",
       "clear": "Wissen"
-    }
+    },
+    "numberLabel": "Nummer",
+    "nameLabel": "Naam"
   },
   "linkedView": {
     "secondStepInstructions": {

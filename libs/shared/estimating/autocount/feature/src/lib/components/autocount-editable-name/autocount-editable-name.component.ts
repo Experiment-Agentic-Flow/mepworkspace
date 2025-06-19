@@ -12,18 +12,21 @@ import {
 import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
   selector: 'mep-autocount-editable-name',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span
+      *transloco="let t; read: 'autoCount.editableSearchName'"
       [class.editing]="isEditing()"
       [class.h5text]="textStyle() === 'h5text'"
       [class.h6text]="textStyle() === 'h6text'"
+      [title]="searchName()"
     >
       @if (isEditing()) {
         <input
@@ -38,7 +41,11 @@ import { SearchResultService } from '../../application-services/search-result.se
       } @else {
         <div>{{ previewValue() }}</div>
       }
-      <button data-test-id="editAutoCountNameButton" (click)="$event.stopPropagation(); onEditButtonClick()">
+      <button
+        [title]="t('editButtonTooltip')"
+        data-test-id="editAutoCountNameButton"
+        (click)="$event.stopPropagation(); onEditButtonClick()"
+      >
         <i class="modus-icons">pencil</i>
       </button>
     </span>
