@@ -833,6 +833,76 @@ describe('AssemblyBuilderComponent', () => {
       expect(saveAssemblySpy).toHaveBeenCalledWith(expectedAssembly);
     });
 
+    it(`should call createAssemblyUsingOrchestration with pending data if isTruEst_Designations is true and is a new assembly`, async () => {
+       const guid = Guid.create()
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Designations') {
+          return signal(true);
+        }
+      });
+
+      const assembly = null;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'createAssemblyUsingOrchestration');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
+
+      initComponent();
+      component.assemblyName = 'Dummy name';
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.LengthAndCount
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      const expectedAssembly = {
+        name: 'Dummy name',
+        assemblyItems: assemblyItems,
+        assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.LengthAndCount,
+        transactionId: guid.toString(),       
+      }
+
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(expectedAssembly);
+    });
+
+
     it('should call saveAssembly with pending data', async () => {
       const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [

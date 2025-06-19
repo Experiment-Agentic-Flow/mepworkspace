@@ -392,6 +392,43 @@ describe('AssembliesFacade', () => {
     });
   });
 
+   describe('createAssembly', () => {
+    it(`should dispatch an action to start the orchestration of createing the assembly and set to create to true`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const name = 'Test Assembly';
+      const assemblyItems: AssemblyItemUi[] = [
+        <any>{ id: '12345'}
+      ];
+      const assemblyCategory = AssemblyCategory.Designation;
+      const assemblyType = AssemblyType.LengthAndCount;
+
+      const assemblyRequest = {
+        transactionId: 'test-transaction-id',
+        assemblyId: 'test-assembly-id',
+        name,
+        assemblyItems,
+        assemblyCategory,
+        assemblyType,
+      }
+
+      const expected = {
+        transactionId: 'test-transaction-id',
+        assemblyId: 'test-assembly-id',
+        name,
+        assemblyItems,
+        assemblyCategory,
+        assemblyType,
+        toCreate: true,
+      }
+
+      subject.createAssemblyUsingOrchestration(assemblyRequest);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesOrchestratorActions.startCreateAssembly({assemblyRequest: expected})
+      );
+    });
+  });
+
    describe('updateAssemblyItem', () => {
     it(`should dispatch an action to update item quantity `, () => {
       const subject = TestBed.inject(AssembliesFacade);
