@@ -199,13 +199,11 @@ function processAllModels(
 
     if (!items?.length) return;
 
-    const convertedItems = connectFileProcessor.convertItemsPropertyValues(items, isMetricJob, psetDefinitions);
-
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
 
-    // Group items and add to collection - pass the modelId to assign it to each item
-    const groupedItems = connectFileProcessor.groupItemsWithAggregation(convertedItems, groupByFields, modelId);
+    //Convert Items Properties based on Unit measure and Group them and add to collection - pass the modelId to assign it to each item along with isMetricJob flag and psetDefinitions for convertion
+    const groupedItems = connectFileProcessor.convertGroupAndAggregateItems(items, groupByFields, modelId, isMetricJob, psetDefinitions);
 
     allItems = allItems.concat(groupedItems);
   });

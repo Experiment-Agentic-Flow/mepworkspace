@@ -23,10 +23,12 @@ export class ConnectFileProcessor {
    * @param modelId ID of the model to assign to the jobModelId field
    * @returns Flat array of ConnectFileItems with parent-child relationships
    */
-  groupItemsWithAggregation(
+  convertGroupAndAggregateItems(
     connectFileItems: ConnectFileItem[],
     groupBy: Array<keyof ConnectFileItem>,
-    modelId: string
+    modelId: string,
+    isMetricJob: boolean,
+    psetDefinitions: PsetDefinition[]
   ): ConnectFileItem[] {
     // Early return if no data
     if (!connectFileItems?.length) {
@@ -34,12 +36,120 @@ export class ConnectFileProcessor {
     }
 
     // Group items by composite key
-    const groups = this.groupItemsByCompositeKey(connectFileItems, groupBy, modelId);
+    const groups = this.convertAndGroupItemsByCompositeKey(connectFileItems, groupBy, modelId, isMetricJob, psetDefinitions);
 
     // Create result array with headers and children
     return this.createHeadersAndChildItems(groups, modelId);
   }
 
+  /**
+   * Converts and groups ConnectFileItems by composite key based on specified fields
+   * @param items The connect file items to process
+   * @param groupBy Array of fields to group by (composite key)
+   * @param modelId ID of the model to assign to the jobModelId field
+   * @param isMetricJob Whether the job is metric or imperial
+   * @param psetDefinitions Pset definitions for property conversion
+   * @returns Map of grouped items by composite key
+   */
+  private convertAndGroupItemsByCompositeKey(
+    items: ConnectFileItem[],
+    groupBy: Array<keyof ConnectFileItem>,
+    modelId: string,
+    isMetricJob: boolean,
+    psetDefinitions: PsetDefinition[]
+  ): Map<string, ConnectFileItem[]> {
+    let groups = new Map<string, ConnectFileItem[]>();
+    psetDefinitions = psetDefinitions.map((pset) => {
+      return {
+        id: `${pset.propertyName},${pset.pSetName}`,
+        propertyType: pset.propertyType,
+        pSetName: pset.pSetName,
+        propertyName: pset.propertyName,
+      };
+    });
+
+    if (!items || items.length === 0) {
+      return groups;
+    }
+    // Prepare psetDefinitions for lookup
+    const psetDefMap = new Map(psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset]));
+
+    items.forEach((item, index) => {
+      // Convert item property values based on pset definitions
+      items[index] = this.convertItemPropertyValues(item, isMetricJob, psetDefMap);
+      groups = this.groupItemsByCompositeKey(items[index], groupBy, modelId, groups);
+    });
+
+    // Group converted items by composite key
+    return groups;
+  }
+
+  /**   * Converts item property values based on pset definitions
+   * @param item The ConnectFileItem to convert
+   * @param isMetricJob Whether the job is metric or imperial
+   * @param psetMap Map of pset definitions for property conversion
+   * @returns Converted ConnectFileItem with updated property values
+   * */
+   private convertItemPropertyValues(
+    item: ConnectFileItem,
+    isMetricJob: boolean,
+    psetMap: Map<string, PsetDefinition>
+  ): ConnectFileItem {
+    const converted: ConnectFileItem = { ...item };
+    Object.keys(item).forEach((key) => {
+      if (!DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) {
+        const value = item[key];
+        const propertyDefinition = psetMap.get(key);
+        let convertedValue = value;
+        if (value && propertyDefinition) {
+          let propertyType = propertyDefinition.propertyType;
+          if (
+            propertyType === PropertyType.LengthMeasure ||
+            propertyType === PropertyType.AreaMeasure ||
+            propertyType === PropertyType.VolumeMeasure
+          ) {
+            convertedValue = this.getCovertedPropertyValue(propertyType, value as number, isMetricJob);
+          }
+
+          converted[key] = {
+            quantityTakeoffId: null,
+            value: convertedValue,
+            propertyType: propertyType,
+            annotationId: null,
+            hasAnnotation: false,
+            originalValue: null,
+            isManuallyEdited: false,
+          } as QuantityValue;
+        }
+      }
+    });
+    return converted;
+  }
+
+  private getCovertedPropertyValue(propertyType: PropertyType, value: number, isMetricJob: boolean): number {
+    let toUnit = '';
+    let convertedValue: number;
+    switch (propertyType) {
+      case PropertyType.LengthMeasure:
+        toUnit = isMetricJob ? 'm' : 'ft';
+        break;
+      case PropertyType.AreaMeasure:
+        toUnit = isMetricJob ? 'm2' : 'ft2';
+        break;
+      case PropertyType.VolumeMeasure:
+        toUnit = isMetricJob ? 'm3' : 'ft3';
+        break;
+      default:
+        break;
+    }
+    ``;
+    convertedValue = convertQuantityValue({
+      value: value,
+      toUnit,
+      measureType: propertyType,
+    });
+    return convertedValue;
+  }
   /**
    * Groups items by composite key fields
    * @param items Items to group
@@ -48,28 +158,24 @@ export class ConnectFileProcessor {
    * @returns Map of grouped items by composite key
    */
   private groupItemsByCompositeKey(
-    items: ConnectFileItem[],
+    item: ConnectFileItem,
     groupBy: Array<keyof ConnectFileItem>,
-    modelId: string
+    modelId: string,
+    groups: Map<string, ConnectFileItem[]>
   ): Map<string, ConnectFileItem[]> {
-    const groups = new Map<string, ConnectFileItem[]>();
+    // Create composite key from all groupBy fields
+    const compositeKey = groupBy.map((field) => (item[field] ? item[field].value : '')).join(' - ');
 
-    items.forEach((item) => {
-      // Create composite key from all groupBy fields
-      const compositeKey = groupBy.map((field) => (item[field] ? item[field].value : '')).join(' - ');
+    // Set the group in the map
+    if (!groups.has(compositeKey)) {
+      groups.set(compositeKey, []);
+    }
 
-      // Set the group in the map
-      if (!groups.has(compositeKey)) {
-        groups.set(compositeKey, []);
-      }
+    // Add model ID
+    const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
 
-      // Add model ID
-      const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
-
-      // Add to group
-      groups.get(compositeKey).push(itemWithModelId);
-    });
-
+    // Add to group
+    groups.get(compositeKey).push(itemWithModelId);
     return groups;
   }
 
@@ -136,31 +242,6 @@ export class ConnectFileProcessor {
 
     return { parentItems, childItems };
   }
-
-  convertItemsPropertyValues(
-    items: ConnectFileItem[],
-    isMetricJob: boolean,
-    psetDefinitions: PsetDefinition[]
-  ): ConnectFileItem[] {
-    psetDefinitions = psetDefinitions.map((pset) => {
-      return {
-        id: `${pset.propertyName},${pset.pSetName}`,
-        propertyType: pset.propertyType,
-        pSetName: pset.pSetName,
-        propertyName: pset.propertyName,
-      };
-    });
-
-    if (!items || items.length === 0) {
-      return [];
-    }
-
-    items.forEach((item, index) => {
-      // Convert item properties based on pset definitions
-      items[index] = this.convertItemPropertyValues(item, isMetricJob, psetDefinitions);
-    });
-    return items;
-  }
   /**
    * Safely parse a count value that might be a number or string
    * @param countValue The value to parse
@@ -182,66 +263,5 @@ export class ConnectFileProcessor {
     return 0;
   }
 
-  private convertItemPropertyValues(
-    item: ConnectFileItem,
-    isMetricJob: boolean,
-    psetDefinitions: PsetDefinition[]
-  ): ConnectFileItem {
-    const converted: ConnectFileItem = { ...item };
-    Object.keys(item).forEach((key) => {
-      if (!DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) {
-        const value = item[key];
-        const propertyDefinition = psetDefinitions.find((pset) => pset.id === key);
-        let convertedValue = value;
-        console.log('propertyDefinition', propertyDefinition);
-        if (value && propertyDefinition) {
-          let propertyType = propertyDefinition.propertyType;
-          if (
-            propertyType === PropertyType.LengthMeasure ||
-            propertyType === PropertyType.AreaMeasure ||
-            propertyType === PropertyType.VolumeMeasure
-          ) {
-            convertedValue = this.getCovertedPropertyValue(propertyType, value as number, isMetricJob);
-          }
-
-          converted[key] = {
-            quantityTakeoffId: null,
-            value: convertedValue,
-            propertyType: propertyType,
-            annotationId: null,
-            hasAnnotation: false,
-            originalValue: null,
-            isManuallyEdited: false,
-          } as QuantityValue;
-        }
-      }
-    });
-    console.log('converted item', converted);
-    return converted;
-  }
-
-  private getCovertedPropertyValue(propertyType: PropertyType, value: number, isMetricJob: boolean): number {
-    let toUnit = '';
-    let convertedValue: number;
-    switch (propertyType) {
-      case PropertyType.LengthMeasure:
-        toUnit = isMetricJob ? 'm' : 'ft';
-        break;
-      case PropertyType.AreaMeasure:
-        toUnit = isMetricJob ? 'm2' : 'ft2';
-        break;
-      case PropertyType.VolumeMeasure:
-        toUnit = isMetricJob ? 'm3' : 'ft3';
-        break;
-      default:
-        break;
-    }
-    ``;
-    convertedValue = convertQuantityValue({
-      value: value,
-      toUnit,
-      measureType: propertyType,
-    });
-    return convertedValue;
-  }
+ 
 }
