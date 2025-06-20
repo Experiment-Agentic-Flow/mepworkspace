@@ -1,22 +1,54 @@
 import { signal } from '@angular/core';
 
+// URLs for STG and PROD are currently disabled because CORS or PROD authorization are not set up yet.
+
 export const livecountUrls = [
   'http://localhost:4300',
   'https://dev-portal.mepdevelopment.com',
-  'https://stg-portal.mepdevelopment.com',
-  'https://livecount.trimble.com',
-  'https://livecount.trimble.eu',
-  'https://livecount.trimble.co.uk',
+  // 'https://stg-portal.mepdevelopment.com',
+  // 'https://livecount.trimble.com',
+  // 'https://livecount.trimble.eu',
+  // 'https://livecount.trimble.co.uk',
 ];
 
 export const livecountUrl = signal(livecountUrls[1]);
 
+export const lcSignalrUrls = [
+  'https://dev-portal.mepdevelopment.com/notifications',
+  // 'https://stg-portal.mepdevelopment.com/notifications',
+  // 'https://livecount.trimble.com/notifications',
+  // 'https://livecount.trimble.eu/notifications',
+  // 'https://livecount.trimble.co.uk/notifications',
+];
+
+export const lcSignalrUrl = signal(lcSignalrUrls[0]);
+
+export const lcLegacyApiUrls = [
+  // these URLs redirect to LC Proxy, this is how Accubid calls them
+  'https://dev-portal.mepdevelopment.com',
+  // 'https://stg-portal.mepdevelopment.com',
+  // 'https://livecount.trimble.com',
+  // 'https://livecount.trimble.eu',
+  // 'https://livecount.trimble.co.uk',
+
+  // LC Proxy local
+  'https://localhost:11412',
+
+  // direct LC Proxy URLs
+  'https://dev-services.mepdevelopment.com/lcproxy',
+  // 'https://stg-services.mepdevelopment.com/lcproxy',
+  // 'https://services.trimbleplatform.com/lcproxy',
+  // 'https://euservices.trimbleplatform.com/lcproxy',
+];
+
+export const lcLegacyApiUrl = signal(lcLegacyApiUrls[0]);
+
 export const lcInternalApiUrls = [
   'https://localhost:11412/lcproxy/internal',
   'https://dev-services.mepdevelopment.com/lcproxy/internal',
-  'https://stg-services.mepdevelopment.com/lcproxy/internal',
-  'https://services.trimbleplatform.com/lcproxy/internal',
-  'https://euservices.trimbleplatform.com/lcproxy/internal',
+  // 'https://stg-services.mepdevelopment.com/lcproxy/internal',
+  // 'https://services.trimbleplatform.com/lcproxy/internal',
+  // 'https://euservices.trimbleplatform.com/lcproxy/internal',
 ];
 
 export const lcInternalApiUrl = signal(lcInternalApiUrls[1]);
