@@ -48,7 +48,7 @@ export class DownloadFilesService {
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
         this.verifyCaptcha(altchaWidget, screenType);
-        const challenge = await firstValueFrom(this.challenge)
+        const challenge = await firstValueFrom(this.challenge);
         const filesToDownload = this.prepareFilesToDownload(productDetailsFile);
         this.downloadFilesFacade.clearDownloadFiles();
         this.downloadFilesFacade.downloadFiles(filesToDownload, challenge);
@@ -110,14 +110,15 @@ export class DownloadFilesService {
     return Object.values(
       files.reduce<Record<string, FileDownloadParams>>((acc, p) => {
         const key = p.productId.toString();
+        const item = { fileType: p.fileType, applicationVersion: p.applicationVersion };
 
         if (!acc[key]) {
           acc[key] = {
             productId: p.productId,
-            fileTypes: [p.fileType],
+            items: [item],
           };
         } else {
-          acc[key].fileTypes.push(p.fileType);
+          acc[key].items.push(item);
         }
 
         return acc;
@@ -147,7 +148,20 @@ export class DownloadFilesService {
 
   private async getDownloads(files: DownloadFile[], isBasicTreeStucture: boolean): Promise<FileDownloadResult[]> {
     const downloadObservables = this.createDownloadObservables(files, isBasicTreeStucture);
-    return await firstValueFrom(forkJoin(downloadObservables));
+    const results = await firstValueFrom(forkJoin(downloadObservables));
+    return results.map((result) => {
+      let updatedPath = result.path;
+
+      // if applicationVersion is present, ensure the path starts with it
+      // this will normally happen for RFA files
+      if (result.applicationVersion) {
+        if (!updatedPath.startsWith(`.\\${result.applicationVersion}`)) {
+          updatedPath = `.\\${result.applicationVersion}\\${updatedPath.replace(/^\.\\/, '')}`;
+        }
+      }
+
+      return { ...result, path: updatedPath };
+    });
   }
 
   private async checkExistingFiles(
@@ -179,12 +193,14 @@ export class DownloadFilesService {
     directoryHandle: FileSystemDirectoryHandle
   ): Promise<void> {
     for (const result of results) {
-      const { path, fileName, fileType, productId, imageBlob, blob } = result;
+      const { path, fileName, fileType, applicationVersion, productId, imageBlob, blob } = result;
 
       const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
       if (fileExists && this.cancelAllDownloadsWithExistingNames) {
         continue;
       }
+
+      const fileId = `${productId}${fileType}${applicationVersion ?? ''}`;
 
       try {
         await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
@@ -193,10 +209,10 @@ export class DownloadFilesService {
           await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
         }
 
-        this.successedDownloadedFilesIds.push(productId + fileType);
+        this.successedDownloadedFilesIds.push(fileId);
         this.successedDownloadedProductsIds.push(productId);
       } catch {
-        this.failedDownloadedFilesIds.push(productId + fileType);
+        this.failedDownloadedFilesIds.push(fileId);
       }
     }
   }
@@ -217,6 +233,7 @@ export class DownloadFilesService {
               path: isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced,
               fileName: fileDownload.fileName,
               fileType: fileDownload.fileType,
+              applicationVersion: fileDownload.applicationVersion,
               productId: file.productId,
             };
           }),
@@ -317,7 +334,7 @@ export class DownloadFilesService {
     });
   }
 
-  private verifyCaptcha(altchaWidget: ElementRef, screenType: string ): void {
+  private verifyCaptcha(altchaWidget: ElementRef, screenType: string): void {
     const element = altchaWidget.nativeElement;
     this.altchaVerificationService.setAltchaStatusVisibility(true, screenType);
     element.verify();

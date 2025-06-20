@@ -8,27 +8,26 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 @Component({
-  standalone: true,
-  imports: [
-    CommonModule,
-    DxTemplateModule,
-    TranslocoDirective,
-    TranslocoLocaleModule,
-    AngularSvgIconModule,
-    SharedUserInterfaceMepGridModule,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    }
-  ],
-  styles: [
-    '.left { float: left; width: 80%; text-align: left; }',
-    '.right { float: right; width: 20%; text-align: right; }',
-  ],
-  template: `
+    imports: [
+        CommonModule,
+        DxTemplateModule,
+        TranslocoDirective,
+        TranslocoLocaleModule,
+        AngularSvgIconModule,
+        SharedUserInterfaceMepGridModule,
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        }
+    ],
+    styles: [
+        '.left { float: left; width: 80%; text-align: left; }',
+        '.right { float: right; width: 20%; text-align: right; }',
+    ],
+    template: `
     <div
       *dxTemplate="let cell of 'frequencyCellTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -42,7 +41,7 @@ import { featureScopeFactory } from '../../../../transloco.scope';
       </div>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FrequencyCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

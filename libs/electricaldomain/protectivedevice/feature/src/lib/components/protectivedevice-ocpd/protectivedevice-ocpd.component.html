@@ -4,24 +4,27 @@
         <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
 
-    @if (haveProtectiveDeviceCombo()) {
-        <div class="common-item-content-area">
-            <mep-electricaldomain-device header=""
-                [device]="deviceCombinationEntity?.currentState?.ocpd ?? null"
-                [deviceType]="pdType"
-                [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
-                [useCase]="useCase"
-                [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
-                (addDevice)="onAddDevice($event)" 
-                (removeDevice)="onRemoveDevice($event)">
-            </mep-electricaldomain-device>
-        </div>
-    }
-    @else {
-        <!-- todo: Add a delayed spinner -->
-    }
+    <div class="addon-contentarea">
+        @if (haveProtectiveDeviceCombo()) {
+            <div class="common-item-content-area">
+                <mep-electricaldomain-device header=""
+                    [device]="deviceCombinationEntity?.currentState?.ocpd ?? null"
+                    [deviceType]="pdType"
+                    [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
+                    [useCase]="useCase"
+                    [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
+                    (addDevice)="onAddDevice($event)" 
+                    (removeDevice)="onRemoveDevice($event)">
+                </mep-electricaldomain-device>
+            </div>
 
-    <div class="common-footer">
+        }
+        @else {
+            <!-- todo: Add a delayed spinner -->
+        }
+    </div>
+
+    <div class="addon-footer">
         <div class="common-footer-button-container">
             @if (haveProtectiveDeviceCombo()) {
                 <button id="applyCableChanges" 
