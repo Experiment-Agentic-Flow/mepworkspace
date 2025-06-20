@@ -6,18 +6,17 @@ import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
 import { componentSpecificLoader } from '../../../../transloco.scope';
 
 @Component({
-  selector: 'mep-electricaldomain-connection-type',
-  standalone: true,
-  imports: [CommonModule, MatChipsModule, TranslocoDirective],
-  templateUrl: './connection-type.component.html',
-  styleUrl: './connection-type.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: componentSpecificLoader,
-}),
-  ]
+    selector: 'mep-electricaldomain-connection-type',
+    imports: [CommonModule, MatChipsModule, TranslocoDirective],
+    templateUrl: './connection-type.component.html',
+    styleUrl: './connection-type.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: componentSpecificLoader,
+        }),
+    ]
 })
 export class ConnectionTypeComponent {
 

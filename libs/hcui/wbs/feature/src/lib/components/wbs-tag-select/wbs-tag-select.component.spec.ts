@@ -10,6 +10,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
+import { provideNgReflectAttributes } from '@angular/core';
 
 validateDevExtremeLicense();
 
@@ -65,6 +66,7 @@ describe('WbsTagSelectComponent', () => {
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
+        provideNgReflectAttributes()
       ],
     })
       .overrideComponent(WbsTagSelectComponent, {

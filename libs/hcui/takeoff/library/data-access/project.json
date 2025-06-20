@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/library/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:data-access"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,16 +24,9 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hcui/takeoff/library/data-access/src/test.ts",
-        "tsConfig": "libs/hcui/takeoff/library/data-access/tsconfig.spec.json",
         "jestConfig": "libs/hcui/takeoff/library/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-library-data-access"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "type:data-access"]
+  }
 }
