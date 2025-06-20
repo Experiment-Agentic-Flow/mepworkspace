@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
@@ -15,7 +16,8 @@ export class ScaleChangeOrchestratorEffects {
     private actions$: Actions,
     private estimateLineItemService: EstimateLineItemService,
     private toastService: MepToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private splitWindowDrawingApi: SplitWindowDrawingApi
   ) {}
 
   // TO DO:
@@ -42,12 +44,22 @@ export class ScaleChangeOrchestratorEffects {
             )
           )
         );
-
+        
         return updateEstimateLineItem$.pipe(
-          switchMap((_) => [
-            TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: action.drawingId }),
-            TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId: action.drawingId }),
-          ]),
+          switchMap((_) =>
+            this.splitWindowDrawingApi.isPrimaryDrawingDetached$.pipe(
+              take(1),
+              switchMap((isDetached) => {
+                if (isDetached) {
+                  return [
+                    TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId: action.drawingId }),
+                  ];
+                } else {
+                  return [TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: action.drawingId })];
+                }
+              })
+            )
+          ),
           catchError((_) => of(TakeoffOrchestratorActions.updateScaleFailure({ message: null })))
         );
       })

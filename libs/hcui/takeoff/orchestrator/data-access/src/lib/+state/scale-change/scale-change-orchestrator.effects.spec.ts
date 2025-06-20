@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
@@ -7,7 +8,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import * as TakeoffOrchestratorActions from '../takeoff-orchestrator.actions';
 import { ScaleChangeOrchestratorEffects } from './scale-change-orchestrator.effects';
 
@@ -15,9 +16,12 @@ describe('ScaleChangeOrchestratorEffects', () => {
   let actions$: Observable<any>;
   let effects: ScaleChangeOrchestratorEffects;
   let estimateLineItemService: EstimateLineItemService;
-
+  let splitWindowDrawingApiStub: { isPrimaryDrawingDetached$: BehaviorSubject<boolean> };
   beforeEach(async () => {
     estimateLineItemService = MockService(EstimateLineItemService);
+    splitWindowDrawingApiStub = {
+      isPrimaryDrawingDetached$: new BehaviorSubject<boolean>(false),
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -34,6 +38,7 @@ describe('ScaleChangeOrchestratorEffects', () => {
         provideMockActions(() => actions$),
         { provide: MepToastService, useValue: MockService(MepToastService) },
         { provide: EstimateLineItemService, useValue: estimateLineItemService },
+        { provide: SplitWindowDrawingApi, useValue: splitWindowDrawingApiStub },
       ],
     });
 
@@ -43,9 +48,8 @@ describe('ScaleChangeOrchestratorEffects', () => {
   it('should be created', () => {
     expect(effects).toBeTruthy();
   });
-
   describe('scaleChanged$', () => {
-    it('should return both updateScaleSuccess actions when triggered by DrawingsEvents.scaleChanged and the update is successful', () => {
+    it('should return TakeoffOrchestratorEvents.updateScaleSuccess when triggered by DrawingsEvents.scaleChanged, update is successful, and drawing is detached', () => {
       const drawingId = 'drawingId';
       const scaleMultiplierRatio = 1;
       actions$ = hot('a', {
@@ -54,13 +58,36 @@ describe('ScaleChangeOrchestratorEffects', () => {
           scaleMultiplierRatio,
         }),
       });
-
       jest.spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange').mockReturnValue(of({}));
+      splitWindowDrawingApiStub.isPrimaryDrawingDetached$.next(true);
 
       expect(effects.updateLineItemsForScaleChange$).toBeObservable(
-        hot('(ab)', {
+        hot('a', {
+          a: TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId }),
+        })
+      );
+      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1);
+      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledWith(
+        drawingId,
+        scaleMultiplierRatio
+      );
+    });
+
+    it('should return TakeoffOrchestratorActions.updateScaleSuccess when triggered by DrawingsEvents.scaleChanged, update is successful, but drawing is not detached', () => {
+      const drawingId = 'drawingId';
+      const scaleMultiplierRatio = 1;
+      actions$ = hot('a', {
+        a: DrawingsEvents.scaleChanged({
+          drawingId,
+          scaleMultiplierRatio,
+        }),
+      });
+      jest.spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange').mockReturnValue(of({}));
+      splitWindowDrawingApiStub.isPrimaryDrawingDetached$.next(false);
+
+      expect(effects.updateLineItemsForScaleChange$).toBeObservable(
+        hot('a', {
           a: TakeoffOrchestratorActions.updateScaleSuccess({ drawingId }),
-          b: TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId }),
         })
       );
       expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1);
