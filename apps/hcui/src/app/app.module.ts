@@ -118,9 +118,7 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/d
 import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 
-import {
-  DrawingsNavigationService
-} from '@hcworkspace/shared/estimating/drawings/feature';
+import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
@@ -358,7 +356,8 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
         feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
         feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
         feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
-        feature_ai_takeoff: computed(
+        feature_ai_takeoff: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoff'),
+        feature_ai_switches: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')()
         ),
         feature_ai_scales: computed(
