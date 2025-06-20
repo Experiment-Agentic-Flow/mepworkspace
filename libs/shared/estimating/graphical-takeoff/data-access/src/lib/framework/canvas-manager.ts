@@ -156,8 +156,7 @@ export class CanvasManager {
         if (toolActive) {
           this.clearSelection();
         }
-      },
-      { allowSignalWrites: true /** may update annotation state to clear selected items */ }
+      }
     );
 
     effect(() => {
