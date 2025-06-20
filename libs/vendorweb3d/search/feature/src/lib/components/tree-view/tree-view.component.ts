@@ -44,6 +44,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       isSelected: true
     }
   ];
+  readonly unitsIndex = 0;
+  readonly manufacturerIndex = 2;
+  readonly productlineIndex = 3;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -102,7 +105,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
             this.activeSchedulePath = selectedSchedule.schedulePath;
             const advancedPathSegments = selectedSchedule.schedulePath.replace('.\\', '').split('\\');
             
-            const basicPathSegments = advancedPathSegments.filter((_, idx) => [0, 2, 3].includes(idx));
+            // get units, manufacturer and productline segments from advancedPathSegments
+            const basicPathSegments = advancedPathSegments.filter((_, idx) => 
+              [this.unitsIndex, this.manufacturerIndex, this.productlineIndex].includes(idx));
             this.initialPathSegments = this.isBasicTreeStucture ? basicPathSegments : advancedPathSegments;
           }
         })
