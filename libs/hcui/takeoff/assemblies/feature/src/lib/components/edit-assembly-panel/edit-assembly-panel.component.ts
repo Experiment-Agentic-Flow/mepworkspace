@@ -57,7 +57,6 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
         );
         this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
       },
-      { allowSignalWrites: true }
     );
   }
 

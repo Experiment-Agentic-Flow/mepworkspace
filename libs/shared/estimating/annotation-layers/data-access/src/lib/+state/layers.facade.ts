@@ -97,7 +97,6 @@ export class LayersFacade {
           this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate }));
         });
       },
-      { allowSignalWrites: true }
     );
   }
 
