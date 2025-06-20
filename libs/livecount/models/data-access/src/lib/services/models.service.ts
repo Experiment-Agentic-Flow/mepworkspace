@@ -72,7 +72,7 @@ export class ModelsService {
       name: model3D.name,
       groupProperties: model3D.groupingDefinition,
       itemTypes: model3D.itemTypes,
-      modelProperties: model3D.modelProperties,
+      activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
     };

@@ -149,7 +149,7 @@ export class AddModelsComponent implements OnDestroy {
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
                 itemTypes: selectedData.selectedItemTypes,
-                modelProperties: selectedData.selectedProperties,
+                activeProperties: selectedData.selectedProperties,
               };
               this.modelsFacade.addModel(model);
             };

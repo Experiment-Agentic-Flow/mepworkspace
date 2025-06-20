@@ -1,3 +1,4 @@
+import { PsetDefinition } from "@hcworkspace/livecount/quantity-takeoff/model";
 import { QuantityMappingDetail } from "./add-model-details";
 
 export interface Model3D {
@@ -13,7 +14,7 @@ export interface Model3D {
   versionId?: string;
   groupingDefinition: string[];
   itemTypes: string[];
-  modelProperties: string[];
+  activeProperties: PsetDefinition[];
   fileDownloadUrl?: string;
 }
 
@@ -34,7 +35,7 @@ export interface add3DModelTakeoffItemsInput {
   name: string;
   groupProperties: string[];
   itemTypes: string[];
-  modelProperties: string[];
+  activeProperties: PsetDefinition[];
   thumbnailPath: string;
   createdDate: string;
   status: string;
