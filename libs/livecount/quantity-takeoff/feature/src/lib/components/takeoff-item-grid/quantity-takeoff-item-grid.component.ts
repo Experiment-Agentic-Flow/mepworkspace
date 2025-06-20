@@ -59,6 +59,7 @@ import {
   PropertyInfo,
   PropertyType,
 } from '@hcworkspace/livecount/models/model';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -133,6 +134,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private sessionStorage: SessionStorageService,
     private mepGridViewsApiService: MepGridViewsApi,
     private estimatesApi: EstimatesApi,
+    private modelsApi: ModelsApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
     private quantityTakeoffService: QuantityTakeoffService
   ) {}
@@ -761,31 +763,30 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  // On Apply Changes, we are identifying the newly activated columns by
-  // comparing the new active columns list with the current visible columns
-  // and then dispatching the action to apply those activated properties.
-  // Once HON-32052 is completed, we have to derive the newly activated columns by
-  // comparing the new active columns list with the value of the grid config's getAllApplicableColumns method
-  onColumnConfigurationApplied(activeColumnsList: PropertyInfo[]) {
-    // Store the current state of visible columns to compare with new changes
-    // const currentVisibleColumnNames = this.getCurrentApplicableVisibleGridColumnNames();
+  onColumnConfigurationApplied(updatedActiveColumns: PropertyInfo[]) {
+    // Get the existing active columns list from previous state
+    // This is used to compare with the new active columns list to find newly activated columns
+    const existingActiveColumnsList = this.previousActiveColumnsList.map((col) => col.id);
 
-    // Process the new active columns list from changes
-    this.activeColumnsList = activeColumnsList.slice();
-    // const activeColumnIds = this.activeColumnsList.map((col) => col.id);
+    // Update the active columns list with the new active columns
+    this.activeColumnsList = updatedActiveColumns.slice();
+    const activeColumnIds = this.activeColumnsList.map((col) => col.id);
 
-    // Find newly activated columns by comparing the new list with current visible columns
-    // const newlyActivatedColumns = activeColumnIds.filter((column) => !currentVisibleColumnNames.includes(column));
+    const newlyActivatedColumns = activeColumnIds.filter(
+      (column) => !existingActiveColumnsList.includes(column) && is3DProperty(column)
+    );
+
+    // Transform newly activated columns into PsetDefinition objects
+    if (newlyActivatedColumns.length > 0) {
+      const activatedPsetDefinitions = this.convertActivated3DPropertiesToPsetDefinitions(
+        newlyActivatedColumns,
+        this.activeColumnsList
+      );
+    }
 
     // To Do: Once HON-32052 is completed,
     // add the newly activated columns to the grid config's active3DProperties list
     // to ensure that the grid config is in sync with the active columns list.
-
-    // Transform newly activated columns into PsetDefinition objects
-    // const activatedPsetDefinitions = this.convertActivated3DPropertiesToPsetDefinitions(
-    //   newlyActivatedColumns,
-    //   this.activeColumnsList
-    // );
 
     // Dispatch action to apply activated 3D properties if any were activated
     // if (activatedPsetDefinitions.length > 0) {
