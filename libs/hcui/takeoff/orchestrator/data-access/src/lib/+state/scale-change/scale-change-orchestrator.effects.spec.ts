@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, throwError } from 'rxjs';
-
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ScaleChangeOrchestratorEffects } from './scale-change-orchestrator.effects';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
+import { Observable, of, throwError } from 'rxjs';
 import * as TakeoffOrchestratorActions from '../takeoff-orchestrator.actions';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { ScaleChangeOrchestratorEffects } from './scale-change-orchestrator.effects';
 
 describe('ScaleChangeOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -45,7 +45,7 @@ describe('ScaleChangeOrchestratorEffects', () => {
   });
 
   describe('scaleChanged$', () => {
-    it('should return the updateScaleSuccess action when triggered by DrawingsEvents.scaleChanged and the update is successful', () => {
+    it('should return both updateScaleSuccess actions when triggered by DrawingsEvents.scaleChanged and the update is successful', () => {
       const drawingId = 'drawingId';
       const scaleMultiplierRatio = 1;
       actions$ = hot('a', {
@@ -58,8 +58,9 @@ describe('ScaleChangeOrchestratorEffects', () => {
       jest.spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange').mockReturnValue(of({}));
 
       expect(effects.updateLineItemsForScaleChange$).toBeObservable(
-        hot('a', {
+        hot('(ab)', {
           a: TakeoffOrchestratorActions.updateScaleSuccess({ drawingId }),
+          b: TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId }),
         })
       );
       expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1);
