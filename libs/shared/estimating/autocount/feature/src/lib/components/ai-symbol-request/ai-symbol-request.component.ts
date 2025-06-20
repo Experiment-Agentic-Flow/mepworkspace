@@ -16,11 +16,10 @@ import { AutocountImageService } from '../../application-services/autocount-imag
 import { SymbolRequest, SymbolRequestService } from '../../application-services/symbol-request.service';
 
 @Component({
-  selector: 'mep-ai-symbol-request',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, NgSelectModule],
-  templateUrl: './ai-symbol-request.component.html',
-  styleUrl: './ai-symbol-request.component.scss',
+    selector: 'mep-ai-symbol-request',
+    imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, NgSelectModule],
+    templateUrl: './ai-symbol-request.component.html',
+    styleUrl: './ai-symbol-request.component.scss'
 })
 export class AiSymbolRequestComponent {
   imgDataURL: string;

@@ -7,7 +7,7 @@ import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
 
 @Component({
-  template: `
+    template: `
     <div
     mepTimeFormattedTooltip
       [cellValue]="cellValue"
@@ -15,7 +15,8 @@ import { MockService } from 'ng-mocks';
       [gridRowData]="gridRowData">
       Test Content
     </div>
-  `
+  `,
+    standalone: false
 })
 class TestHostComponent {
   cellValue: string | undefined;

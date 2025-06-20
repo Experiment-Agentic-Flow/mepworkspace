@@ -8,6 +8,7 @@ interface SharedGraphicalTakeoffConfig {
   readonly feature_multiPage?: Signal<boolean>;
   readonly feature_ai_takeoff?: Signal<boolean>;
   readonly feature_ai_scales?: Signal<boolean>;
+  readonly feature_ai_switches?: Signal<boolean>;
   readonly feature_ai_symbol_suggestion?: Signal<boolean>;
 }
 
@@ -32,5 +33,6 @@ export class SharedGraphicalTakeoffFeatures {
   readonly multiPage = this.config?.feature_multiPage || signal(false);
   readonly aiTakeoff = this.config?.feature_ai_takeoff || signal(false);
   readonly aiScales = this.config?.feature_ai_scales || signal(false);
+  readonly aiSwitches = this.config?.feature_ai_switches || signal(false);
   readonly aiSymbolSuggestion = this.config?.feature_ai_symbol_suggestion || signal(false);
 }

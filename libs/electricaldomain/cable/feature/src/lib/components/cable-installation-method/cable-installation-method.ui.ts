@@ -9,11 +9,10 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-cable-installation-method-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-installation-method.ui.html',
-  styleUrls: ['./cable-installation-method.ui.scss'],
+    selector: 'mep-cable-installation-method-ui',
+    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-installation-method.ui.html',
+    styleUrls: ['./cable-installation-method.ui.scss']
 })
 export class CableInstallationMethodUi {
 
