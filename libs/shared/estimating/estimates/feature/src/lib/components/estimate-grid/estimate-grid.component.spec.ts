@@ -1,6 +1,7 @@
-import { signal, SimpleChange, SimpleChanges } from '@angular/core';
+import { signal, SimpleChange, SimpleChanges, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -8,16 +9,23 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { EstimateGridComponent } from './estimate-grid.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { By } from '@angular/platform-browser';
 
 describe('EstimateGridComponent', () => {
   let component: EstimateGridComponent;
   let fixture: ComponentFixture<EstimateGridComponent>;
   let dialogService: MepDialogService;
   let estimatesFacade: EstimatesFacade;
+  let projectsFacade: ProjectsFacade;
   let featureFlagsApi: FeatureFlagsApi;
+  let createEstimateButtonDataProductId: WritableSignal<string>
+  let duplicateEstimateButtonDataProductId: WritableSignal<string>
+
+  let selectedProjectIdSubject: BehaviorSubject<string | null>;
 
   beforeEach(() => {
     dialogService = MockService(MepDialogService);
@@ -25,6 +33,12 @@ describe('EstimateGridComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
+
+    selectedProjectIdSubject = new BehaviorSubject<string | null>(null); 
+
+    projectsFacade = MockService(ProjectsFacade, { // Mock ProjectsFacade
+      selectedProjectId$: selectedProjectIdSubject.asObservable(),
+    });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
@@ -45,6 +59,7 @@ describe('EstimateGridComponent', () => {
         { provide: MepDialogService, useValue: dialogService },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: ProjectsFacade, useValue: projectsFacade }
       ],
     });
   });
@@ -53,6 +68,9 @@ describe('EstimateGridComponent', () => {
     fixture = TestBed.createComponent(EstimateGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    createEstimateButtonDataProductId = (component as any).createEstimateButtonDataProductId;
+    duplicateEstimateButtonDataProductId = (component as any).duplicateEstimateButtonDataProductId;
 
     return component;
   }
@@ -74,6 +92,20 @@ describe('EstimateGridComponent', () => {
       ];
 
       expect(createComponent().toolbarItems[0]).toEqual(expect.objectContaining(toolbarItems[0]));
+    });
+
+     it('should set createEstimateButtonDataProductId and duplicateEstimateButtonDataProductId correctly when no project is selected', () => {
+      selectedProjectIdSubject.next(NO_PROJECT); // Simulate no project selected
+      createComponent();
+      expect(createEstimateButtonDataProductId()).toEqual('createEstimateFromAllEstimatesButton');
+      expect(duplicateEstimateButtonDataProductId()).toEqual('duplicateEstimateFromAllEstimatesButton');
+    });
+
+    it('should set createEstimateButtonDataProductId and duplicateEstimateButtonDataProductId correctly when a project is selected', () => {
+      selectedProjectIdSubject.next('someProjectId'); // Simulate a project selected
+      createComponent();
+      expect(createEstimateButtonDataProductId()).toEqual('createEstimateFromProjectEstimatesButton');
+      expect(duplicateEstimateButtonDataProductId()).toEqual('duplicateEstimateFromProjectEstimatesButton');
     });
   });
 
