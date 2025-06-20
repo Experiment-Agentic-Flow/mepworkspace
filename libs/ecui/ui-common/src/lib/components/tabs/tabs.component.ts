@@ -89,7 +89,8 @@ export class TabsComponent {
     <div [hidden]="!active" id="{{id}}-inner">
       <ng-content></ng-content>
     </div>
-  `
+  `,
+    standalone: false
 })
 export class TabComponent {
     @Input() id: string;

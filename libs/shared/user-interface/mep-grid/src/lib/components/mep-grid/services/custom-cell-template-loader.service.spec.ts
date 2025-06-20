@@ -11,25 +11,37 @@ import { Type } from 'ng-mocks';
   template: `<ng-template contentHost></ng-template>`,
   standalone: false
 })
-@Component({ selector: 'mock-cell-template' })
+@Component({
+    selector: 'mock-cell-template',
+    standalone: false
+})
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
-@Component({ selector: 'mock-edit-cell-template' })
+@Component({
+    selector: 'mock-edit-cell-template',
+    standalone: false
+})
 class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
-@Component({ selector: 'mock-header-cell-template' })
+@Component({
+    selector: 'mock-header-cell-template',
+    standalone: false
+})
 class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
-@Component({ selector: 'mep-mock-group-cell-template' })
+@Component({
+    selector: 'mep-mock-group-cell-template',
+    standalone: false
+})
 class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;

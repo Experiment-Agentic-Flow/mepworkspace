@@ -13,8 +13,10 @@ import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'mep-takeoff-search',
-  template: '' // Empty template or minimal implementation
+    selector: 'mep-takeoff-search',
+    template: '' // Empty template or minimal implementation
+    ,
+    standalone: false
 })
 class MockTakeoffSearchComponent {
   @Input() providerConfigs: ContentSearchProviderConfig[] = [];

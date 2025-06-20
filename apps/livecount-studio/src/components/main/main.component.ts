@@ -15,12 +15,20 @@ import { tidAccessToken, tidAccessTokenExpirationDate } from '../../utils/access
 import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
 import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
 import { Logger } from '../../utils/logger';
-import { livecountUrl, livecountUrls, lcInternalApiUrl, lcInternalApiUrls } from '../../utils/studio-env';
+import {
+  livecountUrl,
+  livecountUrls,
+  lcInternalApiUrl,
+  lcInternalApiUrls,
+  lcSignalrUrls,
+  lcSignalrUrl,
+  lcLegacyApiUrls,
+  lcLegacyApiUrl,
+} from '../../utils/studio-env';
 import { LiveCountInternalApi } from '../../utils/livecount-internal.api';
 import { JsonTableComponent } from '../json-table.component';
 
 @Component({
-  standalone: true,
   imports: [RouterModule, FormsModule, JsonTableComponent],
   selector: 'lcs-main',
   templateUrl: './main.component.html',
@@ -35,6 +43,12 @@ export class MainComponent {
 
   readonly lcInternalApiUrls = lcInternalApiUrls;
   readonly lcInternalApiUrl = lcInternalApiUrl;
+
+  readonly lcLegacyApiUrls = lcLegacyApiUrls;
+  readonly lcLegacyApiUrl = lcLegacyApiUrl;
+
+  readonly lcSignalrUrls = lcSignalrUrls;
+  readonly lcSignalrUrl = lcSignalrUrl;
 
   readonly loginWithAccessTokenUrl = computed(() => {
     const accessToken = tidAccessToken() || '';

@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/hangers/data-access/src",
   "prefix": "hcworkspace",
+  "tags": [],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -15,16 +21,9 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hangers/data-access/src/test.ts",
-        "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
         "jestConfig": "libs/hangers/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hangers-data-access"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": []
+  }
 }
