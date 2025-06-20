@@ -32,10 +32,11 @@ export class HcuiEstimateDataService extends EstimateDataService {
       templateEstimateId: estimate.id,
       newEstimate: {
         name: estimate.name,
-        workBreakdownTreeList: estimate.workBreakdownTreeList,
         region: estimate.region,
         industry: estimate.industry,
       } as HcuiEstimate,
+      workBreakdownTreeList: estimateToCreate.workBreakdownTreeList,
+      physicalDrawings: estimateToCreate.physicalDrawings,
       customerForestId: customerForestId,
       options: {
         withTakeoffs: true,
