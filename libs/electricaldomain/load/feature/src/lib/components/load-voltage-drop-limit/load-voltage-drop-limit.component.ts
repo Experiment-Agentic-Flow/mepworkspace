@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
@@ -37,6 +37,8 @@ export class LoadVoltageDropLimitComponent implements OnInit {
 
   readonly limitPercentageInputName: string = 'limitPercentage';
   readonly localMinVoltageInputName: string = 'localMinVoltage';
+
+  isInputEnabledSignal: Signal<Boolean>;
   
   voltageDrop: VoltageDrop | null = null;
   voltageDropOptions: VoltageDropOptions | null = null;
@@ -51,6 +53,7 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   constructor(
     private loadFacade: LoadFacade,
     translocoService: TranslocoService) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.initialize();
 
     loadFacade.voltageDrop$.pipe(takeUntilDestroyed()).subscribe(voltageDrop => {
