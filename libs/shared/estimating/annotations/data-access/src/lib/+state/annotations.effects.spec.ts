@@ -1291,7 +1291,7 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       const result = await firstValueFrom(annotationsEffects.commitPendingAnnotationGroup$);
-      expect(result.type).toEqual(AnnotationsActions.commitPendingAnnotationGroupSuccess.type);
+      expect(result.type).toEqual(AnnotationsActions.commitPendingAnnotationGroupsSuccess.type);
       expect((result as any).group).toEqual(expected);
       expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroupSaveObjects);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
@@ -1326,7 +1326,7 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.commitPendingAnnotationGroup$).toBeObservable(
-        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupSuccess(expected) })
+        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupsSuccess(expected) })
       );
     });
 
@@ -1355,7 +1355,7 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.commitPendingAnnotationGroup$).toBeObservable(
-        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupSuccess(annotationGroup) })
+        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupsSuccess(annotationGroup) })
       );
     });
 
@@ -1383,7 +1383,7 @@ describe('AnnotationsEffects', () => {
 
       tick(8000);
       expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedToSaveAnnotations');
-      expect(emittedAction).toEqual(AnnotationsActions.commitPendingAnnotationGroupError('annotations-saved-failed'));
+      expect(emittedAction).toEqual(AnnotationsActions.commitPendingAnnotationGroupsError('annotations-saved-failed'));
     }));
   });
 

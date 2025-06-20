@@ -132,7 +132,9 @@ export default class DataSerializer {
     } else if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
       this.annotationsApi.setPendingAnnotationGroups(groupsToCreate);
       if (options.runEnded) {
-        this.annotationsApi.commitAllPendingAnnotationGroups();
+        this.annotationsApi.commitPendingAnnotationGroupsByMultiPageId(
+          this.sharedGraphicalTakeoffFacade.multiPageRunInfo().multiPageId
+        );
         this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
       }
     } else {
