@@ -1,9 +1,9 @@
 import { tidAccessToken } from './access';
-import { lcInternalApiUrl } from './studio-env';
+import { lcInternalJobsV1ApiUrl } from './studio-env';
 
 export class LiveCountInternalApi {
   getJobs() {
-    return fetch(`${lcInternalApiUrl()}/v1/jobs`, {
+    return fetch(`${lcInternalJobsV1ApiUrl()}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
