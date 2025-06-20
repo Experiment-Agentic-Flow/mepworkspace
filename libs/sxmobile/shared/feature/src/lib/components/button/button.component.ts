@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output } from "@angular/core";
 
 @Component({
-  selector: 'mep-button',
-  templateUrl: './button.component.html',
-  styleUrl: './button.component.scss',
+    selector: 'mep-button',
+    templateUrl: './button.component.html',
+    styleUrl: './button.component.scss',
+    standalone: false
 })
 export class ButtonComponent {
   @Input() iconClass: any;

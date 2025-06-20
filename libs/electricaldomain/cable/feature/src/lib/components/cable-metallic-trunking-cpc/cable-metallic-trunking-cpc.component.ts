@@ -6,12 +6,11 @@ import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@h
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-cable-metallic-trunking-cpc',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-metallic-trunking-cpc.component.html',
-  styleUrls: ['./cable-metallic-trunking-cpc.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-metallic-trunking-cpc',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-metallic-trunking-cpc.component.html',
+    styleUrls: ['./cable-metallic-trunking-cpc.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableMetallicTrunkingCpcComponent {
   metallicTrunkingCpc$: Observable<GenericCpcConductor | undefined>;

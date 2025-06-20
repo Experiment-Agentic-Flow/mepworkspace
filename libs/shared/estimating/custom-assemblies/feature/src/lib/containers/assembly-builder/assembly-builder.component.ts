@@ -39,29 +39,28 @@ const MAX_AREA_SIZE = 100;
 const MIN_AREA_SIZE = 0;
 
 @Component({
-  selector: 'mep-assembly-builder',
-  templateUrl: './assembly-builder.component.html',
-  styleUrls: ['./assembly-builder.component.scss'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-    SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedUserInterfaceMepSpinnerModule,
-    AssemblyDetailsComponent,
-    AssemblyContentSearchComponent,
-    AngularSplitModule,
-    DxTemplateModule,
-    DxTooltipModule,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
-  ],
+    selector: 'mep-assembly-builder',
+    templateUrl: './assembly-builder.component.html',
+    styleUrls: ['./assembly-builder.component.scss'],
+    imports: [
+        CommonModule,
+        TranslocoDirective,
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        SharedUserInterfaceMepSpinnerModule,
+        AssemblyDetailsComponent,
+        AssemblyContentSearchComponent,
+        AngularSplitModule,
+        DxTemplateModule,
+        DxTooltipModule,
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+        { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    ]
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
