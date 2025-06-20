@@ -1,4 +1,6 @@
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from './hcui-estimate';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 
 export class EstimateToCreate {
   transactionId: string;
@@ -8,4 +10,6 @@ export class EstimateToCreate {
   templateEstimateId?: string;
   customerForest?: string;
   withTakeoff?: boolean;
+  workBreakdownTreeList?: WorkBreakdownTree[];
+  physicalDrawings?: PhysicalDrawing[];
 }
