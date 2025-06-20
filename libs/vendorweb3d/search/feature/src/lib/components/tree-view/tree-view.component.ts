@@ -101,8 +101,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
           if (selectedSchedule && selectedSchedule.schedulePath) {
             this.activeSchedulePath = selectedSchedule.schedulePath;
             const advancedPathSegments = selectedSchedule.schedulePath.replace('.\\', '').split('\\');
-            const basicPathSegments = advancedPathSegments.slice(2, 4);
-
+            
+            const basicPathSegments = advancedPathSegments.filter((_, idx) => [0, 2, 3].includes(idx));
             this.initialPathSegments = this.isBasicTreeStucture ? basicPathSegments : advancedPathSegments;
           }
         })
