@@ -12,7 +12,7 @@ import {
   signal
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
+import { VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   EstimateItemService,
@@ -20,7 +20,6 @@ import {
   EstimateService,
   AddEstimateTakeoffItem,
   SharedEstimateService,
-  EstimateTotalsService,
   EstimatesFacade,
   EstimateItemHistoryService,
   EstimateItemsFacade,
@@ -599,23 +598,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.customUnitEditor.unitSearchProvider.setItems(units);
         this.customUnitEditor.unitSearchProvider.reloadSuggestions();
 
-        this.resyncFormulaUnitsIfNeeded(this.unitByCodeRepository);
-
         this.customAutoCompleteEditor.setUnitByCodeRepository(this.unitByCodeRepository);        
       } /*, Commented out for coverage, or write its UT
       error => {
         console.log("error: this.unitRepository.getUnits().subscribe: " + JSON.stringify(error));
       }*/
     );
-
-    this.formulaEngineService.getHealth().subscribe((health) => {
-      console.log(`formulaEngineService health: v${health.buildVersion}`);
-    });
-
-    this.unitService.getHealth().subscribe((health) => {
-      console.log(`unitService health: v${health.buildVersion}`);
-    });
-
+    
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
     this.formulaEngineManager = new FormulaEngineManager(
@@ -822,17 +811,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       );
       this.changeHelper.receiveChange(cm);
     }
-  }
-
-  private resyncFormulaUnitsIfNeeded(units: RepositoryByKey<UnitWithCode>): void {
-    this.formulaEngineService.getUnitOfMeasures().subscribe((formulaUoms) => {
-      let formulaRep = UnitRepository.createUnitRepositoryByKey(formulaUoms);
-      let unitsOutOfSync = FormulaTools.formulaEngineUnitsNotInSync(formulaRep, units);
-      if (unitsOutOfSync)
-        this.unitService.resetKafkaListeners().subscribe(() => {
-          // this will cause the formula units to get reloaded
-        });
-    });
   }
 
   static getIsActiveCondition(): ViewConditionInfo {
