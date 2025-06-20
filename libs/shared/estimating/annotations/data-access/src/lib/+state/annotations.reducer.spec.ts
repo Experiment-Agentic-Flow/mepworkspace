@@ -513,7 +513,7 @@ describe('Annotations Reducer', () => {
   });
 
   describe('AnnotationCommands.syncSavedAnnotationGroup and commitPendingAnnotationGroupSuccess', () => {
-    [annotationsActions.commitPendingAnnotationGroupSuccess, AnnotationCommands.syncSavedAnnotationGroup].forEach(
+    [annotationsActions.commitPendingAnnotationGroupsSuccess, AnnotationCommands.syncSavedAnnotationGroup].forEach(
       (annotationAction) => {
         it('should add a new annotation group in annotationGroups', () => {
           const mockNewAnnotationGroup: AnnotationGroup = {

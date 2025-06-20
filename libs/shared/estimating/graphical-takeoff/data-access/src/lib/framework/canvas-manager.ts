@@ -1,5 +1,4 @@
 import { Injectable, effect } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
@@ -113,7 +112,6 @@ export class CanvasManager {
     fabricExtensionsService: FabricExtensionsService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
-    private annotationsApi: AnnotationsApi,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,

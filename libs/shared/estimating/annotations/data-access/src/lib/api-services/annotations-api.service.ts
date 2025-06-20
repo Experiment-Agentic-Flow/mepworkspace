@@ -64,10 +64,6 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.handleGroupPersistence(data);
   }
 
-  commitAllPendingAnnotationGroups() {
-    this.annotationsFacade.commitAllPendingAnnotationGroups();
-  }
-
   persistGroups(data: AnnotationGroupPersistenceData) {
     this.annotationsFacade.persistGroups(data);
   }
@@ -124,5 +120,13 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {
     this.annotationsFacade.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport);
+  }
+
+  commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void {
+    this.annotationsFacade.commitPendingAnnotationGroupsByMultiPageId(multiPageId);
+  }
+
+  discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void {
+    this.annotationsFacade.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
   }
 }
