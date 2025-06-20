@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - 2024/2025 versions support on the website [CONHI-57646](https://jira.trimble.tools/browse/CONHI-57646)
 - Don't show again status not remembered [CONHI-58922](https://jira.trimble.tools/browse/CONHI-58922)
 - Status Request Update [CONHI-58065](https://jira.trimble.tools/browse/CONHI-58065)
+- Automatically scroll so that the same products are in view when switching between grid and list views [CONHI-53558](https://jira.trimble.tools/browse/CONHI-53558)
 
 ## [2025.21.1] [05/22/2025]
 - Request form status pop-up [CONHI-55991](https://jira.trimble.tools/browse/CONHI-55991)
