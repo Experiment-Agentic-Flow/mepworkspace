@@ -66,7 +66,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
         id: null,
         estimateId: this.estimatesApi.selectedEstimateId(),
         description: '',
-        supplier: '',
+        supplier: null,
         cost: null,
         costAdjPercent: null,
         costAdjAmount: null,

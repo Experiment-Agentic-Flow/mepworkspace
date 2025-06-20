@@ -140,7 +140,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         id: null,
         estimateId: 'estimateId',
         description: '',
-        supplier: '',
+        supplier: null,
         cost: null,
         costAdjPercent: null,
         costAdjAmount: null,
