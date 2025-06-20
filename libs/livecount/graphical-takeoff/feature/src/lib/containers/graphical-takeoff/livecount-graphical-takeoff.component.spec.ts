@@ -31,6 +31,8 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   let component: LiveCountGraphicalTakeoffComponent;
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
 
+  // Dummy comment to test HON-32608 NX S3 cache; TODO: Remove after the test is done
+
   beforeEach(async () => {
     navigationFacade = MockService(NavigationFacade);
     spyOnAllFunctions(navigationFacade);
