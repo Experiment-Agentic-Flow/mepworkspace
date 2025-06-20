@@ -62,7 +62,6 @@ export class TakeoffChangeWorkBreakdownsComponent {
         }
       },
 
-      { allowSignalWrites: true }
     );
   }
   private trackFormWbsChanges(): void {
