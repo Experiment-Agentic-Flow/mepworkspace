@@ -535,8 +535,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     const lastViewedProductId = this.productComponents.find((product) => {
       const productRect = product.getNativeElement().getBoundingClientRect();
 
-      // checks if at least half of the product is in view
-      const isVisible = productRect.top + productRect.height / 2 >= productContainerRect.top;
+      // checks if the midpoint of a product component is within the visible section of the product container
+      const productMidpoint = productRect.height / 2;
+      const isVisible = productRect.top + productMidpoint >= productContainerRect.top;
 
       return isVisible;
     }).item.id;
