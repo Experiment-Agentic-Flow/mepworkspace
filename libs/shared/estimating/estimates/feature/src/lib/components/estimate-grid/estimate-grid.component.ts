@@ -72,12 +72,12 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   private createEstimateButtonDataProductId = signal<string>('createEstimateFromAllEstimatesButton');
   private duplicateEstimateButtonDataProductId = signal<string>('duplicateEstimateButton');
   private CREATE_ESTIMATE_BUTTON = {
-  PROJECT_SELECTED: 'createEstimateFromEstimatesPageButton',
+  PROJECT_SELECTED: 'createEstimateFromProjectEstimatesButton',
   NO_PROJECT_SELECTED: 'createEstimateFromAllEstimatesButton'
   };
 
   private DUPLICATE_ESTIMATE_BUTTON = {
-    PROJECT_SELECTED: 'duplicateEstimateFromEstimatesPageButton',
+    PROJECT_SELECTED: 'duplicateEstimateFromProjectEstimatesButton',
     NO_PROJECT_SELECTED: 'duplicateEstimateFromAllEstimatesButton'
   };
 
