@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as TakeoffOrchestratorActions from '../takeoff-orchestrator.actions';
-import { catchError, concatMap, map, retry, switchMap, take } from 'rxjs/operators';
-import { of, throwError } from 'rxjs';
-import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of, throwError } from 'rxjs';
+import { catchError, concatMap, switchMap, take } from 'rxjs/operators';
+import * as TakeoffOrchestratorActions from '../takeoff-orchestrator.actions';
 
 @Injectable()
 export class ScaleChangeOrchestratorEffects {
@@ -17,6 +18,8 @@ export class ScaleChangeOrchestratorEffects {
     private translocoService: TranslocoService
   ) {}
 
+  // TO DO:
+  // After TruEst_DEV_ScaleChange is deleted, this effect class need to be removed.
   updateLineItemsForScaleChange$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsEvents.scaleChanged),
@@ -41,12 +44,11 @@ export class ScaleChangeOrchestratorEffects {
         );
 
         return updateEstimateLineItem$.pipe(
-          map((_) => {
-            return TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: action.drawingId });
-          }),
-          catchError((_) => {
-            return of(TakeoffOrchestratorActions.updateScaleFailure({ message: null }));
-          })
+          switchMap((_) => [
+            TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: action.drawingId }),
+            TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId: action.drawingId }),
+          ]),
+          catchError((_) => of(TakeoffOrchestratorActions.updateScaleFailure({ message: null })))
         );
       })
     )
