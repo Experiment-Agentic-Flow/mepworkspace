@@ -53,7 +53,6 @@ export class StylesFacade {
           this.store.dispatch(StylesActions.loadCompanyStyles({ region }));
         }
       },
-      { allowSignalWrites: true }
     );
   }
 

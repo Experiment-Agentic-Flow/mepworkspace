@@ -82,7 +82,6 @@ export class AutoCountEditableNameComponent {
       () => {
         this.inputValue.set(this.searchName());
       },
-      { allowSignalWrites: true }
     );
   }
 
