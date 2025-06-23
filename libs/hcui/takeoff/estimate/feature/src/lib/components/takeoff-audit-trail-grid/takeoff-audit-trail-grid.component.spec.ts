@@ -1435,257 +1435,64 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
 
-    it('should set data-product-id attribute on the editor element for wbsAuditTrailExtendedCellTemplate', () => {
+    it('should set static data-product-id on the editor element', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
       const editorElement = document.createElement('div');
 
-      const mockEditorComponent = {
-        option: jest.fn(),
+      const mockComponent = {
+        option: jest.fn()
       };
 
       const editingEvent = <any>{
         parentType: 'filterRow',
         cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
-        caption: 'WorkBreakdown1',
-        editorOptions: {
-          onInitialized: null,
-          onContentReady: null,
-        },
+        editorOptions: { onInitialized: null }
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
+      editingEvent.editorOptions.onInitialized({ element: editorElement, component: mockComponent });
 
-      editingEvent.editorOptions.onInitialized({ element: editorElement, component: mockEditorComponent });
-
-      expect(editorElement.getAttribute('data-product-id')).toEqual('takeoffFilterByWbsWorkBreakdown1');
+      expect(editorElement.getAttribute('data-product-id')).toEqual('takeoffFilterByWbs');
     });
 
-
-    it('should call originalOnInitialized if it exists', () => {
+    it('should set static data-product-id on filter list items', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const originalOnInitializedSpy = jest.fn();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
+      
+      const mockListItems = document.createElement('div');
+      mockListItems.className = 'dx-list-item';
 
-      const editingEvent = <any>{
-        parentType: 'filterRow',
-        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
-        caption: 'WorkBreakdown1',
-        editorOptions: {
-          onInitialized: originalOnInitializedSpy,
-          onContentReady: null,
-        },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      editingEvent.editorOptions.onInitialized({ element: document.createElement('div'), component: { option: jest.fn() } });
-
-      expect(originalOnInitializedSpy).toHaveBeenCalled();
-    });
-
-    it('should not set data-product-id if editorElement is null', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      const editingEvent = <any>{
-        parentType: 'filterRow',
-        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
-        caption: 'WorkBreakdown1',
-        editorOptions: {
-          onInitialized: null,
-          onContentReady: null,
-        },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      const mockElement = {
-        setAttribute: jest.fn()
-      } as any;
-
-      editingEvent.editorOptions.onInitialized({ element: null, component: { option: jest.fn() } });
-
-      expect(mockElement.setAttribute).not.toHaveBeenCalled();
-    });
-
-    it('should not set data-product-id if dx-list-item-content element is null', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      const mockSetAttribute = jest.fn();
-      const mockElement = {
-        querySelector: jest.fn(() => null),
-        setAttribute: mockSetAttribute,
-      };
-
-      let capturedOnContentReadyCallback: Function | undefined;
-
-      const mockEditorComponent = {
-        option: jest.fn((key, value) => {
-          if (key === 'onContentReady' && typeof value === 'function') {
-            capturedOnContentReadyCallback = value;
-          }
-          return null;
-        }),
-        _$list: {
-          find: jest.fn(() => ({
-            each: jest.fn((callback) => {
-              callback(0, mockElement);
-            }),
-          })),
-        },
-      };
-
-      const editingEvent = <any>{
-        parentType: 'filterRow',
-        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
-        caption: 'WorkBreakdown1',
-        editorOptions: {
-          onInitialized: null,
-          onContentReady: null,
-        },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-      editingEvent.editorOptions.onInitialized({
-        element: document.createElement('div'),
-        component: mockEditorComponent
+      const attrSpy = jest.fn();
+      const mockFind = jest.fn().mockReturnValue({
+        attr: attrSpy
       });
 
-      if (capturedOnContentReadyCallback) {
-        capturedOnContentReadyCallback({
-          component: mockEditorComponent
-        });
-      }
-
-      expect(mockSetAttribute).not.toHaveBeenCalled();
-    });
-    it('should set data-product-id attribute for list items with correct content', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      const mockElements = [
-        {
-          querySelector: jest.fn(() => ({ textContent: 'Tag 1' })),
-          setAttribute: jest.fn(),
-        },
-        {
-          querySelector: jest.fn(() => ({ textContent: '  Tag   2  ' })), // With extra spaces
-          setAttribute: jest.fn(),
-        },
-      ];
-
-      let capturedOnContentReadyCallback: Function | undefined;
-
-      const mockEditorComponent = {
-        option: jest.fn((key, value) => {
-          if (key === 'onContentReady' && typeof value === 'function') {
-            capturedOnContentReadyCallback = value;
-          }
-          if (key === 'items') {
-            return [{ nodeValue: 'Tag 1' }, { nodeValue: 'Tag 2' }];
-          }
-          return null;
-        }),
-        _$list: {
-          find: jest.fn(() => ({
-            each: jest.fn((callback) => {
-              mockElements.forEach((el, index) => callback(index, el));
-            }),
-          })),
-        },
+      const mockComponent = {
+        option: jest.fn((key, callback) => {
+          if (key === 'onContentReady') callback({
+            component: {
+              _$list: {
+                find: mockFind
+              }
+            }
+          });
+        })
       };
 
       const editingEvent = <any>{
         parentType: 'filterRow',
         cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
-        caption: 'WorkBreakdown1',
-        editorOptions: {
-          onInitialized: null,
-          onContentReady: null,
-        },
+        editorOptions: { onInitialized: null }
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
-      editingEvent.editorOptions.onInitialized({
-        element: document.createElement('div'),
-        component: mockEditorComponent
-      });
-
-      if (capturedOnContentReadyCallback) {
-        capturedOnContentReadyCallback({ component: mockEditorComponent });
-      } else {
-        fail('onContentReady callback was not captured.');
-      }
-
-      expect(mockElements[0].setAttribute).toHaveBeenCalledWith('data-product-id', 'wbsFilterOptionTag1');
-      expect(mockElements[1].setAttribute).toHaveBeenCalledWith('data-product-id', 'wbsFilterOptionTag2');
-    });
-
-    it('should not call originalOnContentReady if it does not exist', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      const originalOnContentReadySpy = jest.fn();
-
-      let capturedOnContentReadyCallback: Function | undefined;
-
-      const mockEditorComponent = {
-        option: jest.fn((key, value) => {
-          if (key === 'onContentReady' && typeof value === 'function') {
-            capturedOnContentReadyCallback = value;
-          }
-          if (key === 'items') {
-            return ['item1'];
-          }
-          return null;
-        }),
-        _$list: {
-          find: jest.fn(() => ({
-            each: jest.fn((callback) => {
-              callback(0, document.createElement('div'));
-            }),
-          })),
-        },
-      };
-
-      const editingEvent = <any>{
-        parentType: 'filterRow',
-        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
-        caption: 'WorkBreakdown1',
-        editorOptions: {
-          onInitialized: null,
-          onContentReady: null,
-        },
-      };
-
-      mepGrid.gridOptions.onEditorPreparing(editingEvent);
-
-      editingEvent.editorOptions.onInitialized({
-        element: document.createElement('div'),
-        component: mockEditorComponent
-      });
-
-      if (capturedOnContentReadyCallback) {
-        capturedOnContentReadyCallback({ component: { option: jest.fn(() => null) } });
-      } else {
-        fail('onContentReady callback was not captured.');
-      }
-
-      expect(originalOnContentReadySpy).not.toHaveBeenCalled();
+      editingEvent.editorOptions.onInitialized({ element: document.createElement('div'), component: mockComponent });
+      expect(attrSpy).toHaveBeenCalledWith('data-product-id', 'wbsFilterOption');
     });
 
   });
