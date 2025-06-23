@@ -68,9 +68,6 @@ export class ConnectFileProcessor {
       };
     });
 
-    if (!items || items.length === 0) {
-      return groups;
-    }
     // Prepare psetDefinitions for lookup
     const psetDefMap = new Map(psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset]));
 
