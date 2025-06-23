@@ -1,6 +1,6 @@
 import { PropertyType } from "@hcworkspace/livecount/models/model";
 
-export interface QuantityValue {
+export interface PropertyDetail {
   quantityTakeoffId?: string;
   value: number;
   originalValue?: number;
