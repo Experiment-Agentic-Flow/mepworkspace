@@ -5,7 +5,7 @@ import { ElectricalConnectionType, SelectionOptions } from '../../../../../../co
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
-describe('LoadConnectionTypeComponent', () => {
+describe('LoadConnectionTypeComponent', () => { 
   let component: LoadConnectionTypeComponent;
   let fixture: ComponentFixture<LoadConnectionTypeComponent>;
 
