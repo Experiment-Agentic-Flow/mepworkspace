@@ -11,9 +11,24 @@ aside {
 
   h1 {
     margin: 12px;
-    display: flex;
     align-items: center;
-    gap: 8px;
+    a {
+      display: flex;
+      gap: 8px;
+      color: inherit;
+      &:not(:hover) {
+        text-decoration: none;
+      }
+    }
+  }
+
+  h4 {
+    text-align: center;
+    margin: 8px;
+  }
+
+  select {
+    max-width: 100%;
   }
 
   button,

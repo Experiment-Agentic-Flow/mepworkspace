@@ -429,25 +429,4 @@ describe('ItemLibraryContainerComponent', () => {
       expect(component.showBusy()).toBeFalsy();
     });
   });
-
-  describe('Content List Item Reordering', () => {
-    [true, false].forEach((isReorderingEnabled) => {
-      it(`should ${
-        isReorderingEnabled ? '' : 'not'
-      } enable reordering when the list item options has reordering enabled`, () => {
-        featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? isReorderingEnabled : false);
-        };
-        initComponent();
-
-        component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
-        fixture.detectChanges();
-
-        const containerComponent = fixture.debugElement
-          .query(By.directive(ContentListContainerComponent))
-          .injector.get(ContentListContainerComponent);
-        expect(containerComponent.options.listItemOptions.isReorderingEnabled()).toEqual(isReorderingEnabled);
-      });
-    });
-  });
 });

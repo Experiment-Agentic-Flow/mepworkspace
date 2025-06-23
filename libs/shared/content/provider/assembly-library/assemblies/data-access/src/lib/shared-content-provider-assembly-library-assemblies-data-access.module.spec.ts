@@ -4,7 +4,7 @@ import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '
 describe('SharedContentProviderAssemblyLibraryAssembliesDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(<any>{})]
+      imports: [SharedContentProviderAssemblyLibraryAssembliesDataAccessModule]
     }).compileComponents();
   }));
 

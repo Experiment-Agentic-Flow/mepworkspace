@@ -20,8 +20,8 @@
           [hasExtendedAccess]="hasExtendedAccess"
           [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
           [downloading]="downloading"
-          (add)="addFilesToDownloadList()"
-          (download)="initiateFileDownload()"
+          (add)="addFilesToDownloadList($event)"
+          (download)="initiateFileDownload($event)"
         ></mep-product-popup-actions>
       </div>
       <mep-toast

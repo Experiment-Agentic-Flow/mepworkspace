@@ -20,6 +20,7 @@ import {
   CostCenterService,
   CostLibrariesFacade,
   AssemblyDto,
+  CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
@@ -215,12 +216,8 @@ describe(CostLibraryComponent.name, () => {
   unit.id = '1';
   unit.name = 'Labor';
   units.push(unit);
-
   beforeEach(async() => {
     const costLibrariesServiceStub = <any>{
-      getCostLibraryItems(id: string) {
-        return of([]);
-      },
       getCostLibraryAssemblies(id: string) {
         return of({});
       },
@@ -244,6 +241,12 @@ describe(CostLibraryComponent.name, () => {
       },
 
       mergeCostLibrary(sourceId: string, destinationId: string) {
+        return of([]);
+      },
+    };
+
+    const costLibraryItemServiceStub = <any>{
+      getItemsByLibraryId(id: string) {
         return of([]);
       },
     };
@@ -364,8 +367,9 @@ describe(CostLibraryComponent.name, () => {
           useValue: {
             wbsURI: 'http://localhost:60888/workbreakdowns',
           },
-        },
+        },        
         { provide: CostLibraryService, useFactory: () => costLibrariesServiceStub },
+        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: CostCenterService, useFactory: () => costCenterServiceStub },
         WbsLoadSaveServiceStub.provide(),
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
@@ -439,10 +443,11 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
 
     libraryDto.items = [];
-    libraryDto.items.push(itemDto);
-
-    const spy = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
+    libraryDto.items.push(itemDto);    const spy = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
       of(libraryDto) as any
+    );
+    const itemsSpy = spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId').and.returnValue(
+      of([]) as any
     );
     const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
       of(systemCostTypes) as any
@@ -454,13 +459,13 @@ describe(CostLibraryComponent.name, () => {
     const spyOnFormulasReset = spyOn(component.formulaRepository, 'reset');
 
     component.ngOnInit();
-
     expect(spyOnUnitsReset).toHaveBeenCalled();
     expect(spyOnFormulasReset).toHaveBeenCalled();
     expect(frSpy).toHaveBeenCalled();
     expect(urSpy).toHaveBeenCalled();
     expect(asmSpy).toHaveBeenCalled();
     expect(ctSvcSpy).toHaveBeenCalled();
+    expect(itemsSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
     expect(component.selectedChipWbsHierarchies).toBeDefined();
     // This will cause: Statements   : Unknown% ( 0/0 )

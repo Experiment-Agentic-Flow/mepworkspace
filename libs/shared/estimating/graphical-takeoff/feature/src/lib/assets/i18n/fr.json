@@ -54,7 +54,9 @@
       "placeholder": "Entrer la distance",
       "setScale": "Configurer l'échelle",
       "clear": "Supprimer"
-    }
+    },
+    "numberLabel": "Nombre",
+    "nameLabel": "Nom"
   },
   "linkedView": {
     "secondStepInstructions": {
@@ -127,7 +129,6 @@
     "area": "Zone",
     "rectangleWorkspaceLabel": "Espace de travail",
     "polygonWorkspaceLabel": "Espace de travail polygone",
-    "calibratedScaleName": "Calibré",
     "stickyNoteText": "Entrez votre note",
     "drawingCompare": "Dessin Comparez",
     "renameDrawing": "Renommer le dessin",
@@ -161,6 +162,17 @@
       "itemCount": "Compter",
       "itemLength": "Longueur"
     },
-    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation"
+    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation",
+    "showPointText": "Afficher le texte de puce",
+    "hidePointText": "Masquer le texte de puce",
+    "toast": {
+      "warning": {
+        "mustBeSameType": "Impossible de terminer la fusion. Sélectionnez le même type d'annotation pour terminer la fusion.",
+        "cannotBothBeLinked": "Impossible de terminer la fusion. Veuillez sélectionner une annotation dissociée du même type pour terminer la fusion.",
+        "cannotBeSelf": "Impossible de fusionner l'annotation avec elle-même. Veuillez sélectionner une annotation différente pour terminer la fusion.",
+        "splitCannotBeOtherAnnotation": "Veuillez sélectionner une section de l'annotation que vous essayez de fractionner",
+        "splitSelectADifferentPoint": "Pour terminer l'opération de division, veuillez sélectionner un autre point que celui utilisé pour initier l'opération de division"
+      }
+    }
   }
 }

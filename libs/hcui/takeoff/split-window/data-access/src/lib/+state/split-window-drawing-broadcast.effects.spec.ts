@@ -137,21 +137,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastUpdateScale$ $', () => {
-    it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
-      const action = SplitWindowDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
-
-      actions$ = hot('-a', { a: action });
-
-      effects.broadcastUpdateScale$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
-        );
-      });
-    });
-  });
-
   describe('broadcastStartDeleteTakeoff$', () => {
     it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
       const action = SplitWindowDrawingActions.startDeleteTakeoff({
@@ -584,6 +569,20 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             scaleMultiplier: scaleInfo.scaleMultiplier,
           })
         );
+      });
+    });
+
+    describe('broadcastUpdateTakeoffByScaleChangeSuccess$', () => {
+      it('should call reloadAnnotationGroups from AnnotationCommands', () => {
+        actions$ = hot('-a', {
+          a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId: 'drawingId' }),
+        });
+
+        const expected = hot('-a', {
+          a: AnnotationCommands.reloadAnnotationGroups(),
+        });
+
+        expect(effects.broadcastUpdateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
       });
     });
   });

@@ -1,21 +1,30 @@
 import { Injectable } from '@angular/core';
-import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import {
-  ItemType,
-  OriginType,
-  OriginTypeTranslated,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+  MEPColumnOptions,
+  MEPGridOptions,
+  createGridOptions,
+  createToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
+import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
   QuantityTakeoffService,
-  RequestOptions,
+  QuantityTakeoffOPFSService,
+  loadTakeoffManager,
+  takeoffManagerLoadedSuccess,
+  QuantityTakeoffPartialState,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { firstValueFrom, Subject } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
+import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
+import { Store } from '@ngrx/store';
+import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-definitions';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -25,6 +34,7 @@ export class TakeoffItemGridConfig {
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
   jobModelProperties: string[];
+  selectedEstimateMeasurementSystem: MeasurementSystem;
   validEditOperations = [
     ValidEditOperations.filtering,
     ValidEditOperations.orderChange,
@@ -44,7 +54,9 @@ export class TakeoffItemGridConfig {
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
+    private store: Store<QuantityTakeoffPartialState>
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -74,7 +86,8 @@ export class TakeoffItemGridConfig {
    * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
    * we can add them here
    */
-  public async initializeConfigurations(): Promise<void> {
+  public async initializeConfigurations(selectedEstimate: Estimate): Promise<void> {
+    this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
@@ -89,9 +102,7 @@ export class TakeoffItemGridConfig {
         return [
           ...result,
           ...propItem.activeProperties.map((prop) =>
-            this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(
-              `${prop.propertyName},${prop.pSetName}`
-            )
+            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
           ),
         ];
       }
@@ -121,18 +132,45 @@ export class TakeoffItemGridConfig {
     return originValues;
   };
 
+  /**
+   * Creates a DevExtreme DataSource configured to load quantity takeoff items from OPFS
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param parentId Optional ID to load child elements instead of parent items
+   * @returns Configured DevExtreme DataSource
+   */
   getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
-    let filter = {
-      estimateId: selectedEstimateId,
-    };
-    if (parentId) {
-      filter['parentId'] = parentId;
+    this.store.dispatch(loadTakeoffManager());
+    // Validate input to prevent unnecessary API calls
+    if (!selectedEstimateId) {
+      console.warn('getDataSourceConfiguration called without a valid estimate ID');
+      return new DataSource({
+        key: 'id',
+        load: () => Promise.resolve({ data: [], totalCount: 0 }),
+      });
     }
-    let requestOptions: RequestOptions = {
-      filterOptions: filter,
-    };
 
-    return this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
+    return new DataSource({
+      key: 'id',
+      load: () => {
+        // Select the appropriate data source based on whether we're loading
+        // parent items or child elements
+        const dataObservable = parentId
+          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId)
+          : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId);
+
+        // Convert observable to promise and handle results
+        return firstValueFrom(dataObservable)
+          .then((items) => ({
+            data: items,
+            totalCount: items.length,
+          }))
+          .catch((error) => {
+            console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
+            return { data: [], totalCount: 0 }; // Return properly structured empty result
+          });
+      },
+      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+    });
   }
 
   loadItemTypeCellLookupData = (cell) => {
@@ -166,7 +204,37 @@ export class TakeoffItemGridConfig {
   };
 
   getPropertiesColumnConfiguration(columnName: string) {
-    return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName);
+    const unitSuffix = this.getUnitFor3DPropertyColumn(columnName);
+    return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName, unitSuffix);
+  }
+
+  getUnitFor3DPropertyColumn(columnName: string): string {
+    const propertyInfo = this.findPropertyInfoByColumnName(columnName);
+    if (!propertyInfo || propertyInfo.propertyType === undefined) {
+      return '';
+    }
+    const unitType = this.getUnitTypeForPropertyColumn(propertyInfo.propertyType);
+    if (!unitType) {
+      return '';
+    }
+    const unitSymbol = UnitDefinitions[unitType]?.[this.selectedEstimateMeasurementSystem];
+    return unitSymbol ? ` (${unitSymbol})` : '';
+  }
+  private findPropertyInfoByColumnName(columnName: string): any {
+    for (const propertyGroup of this.active3DPropertiesList || []) {
+      if (propertyGroup?.activeProperties?.length) {
+        const propertyInfo = propertyGroup.activeProperties.find(
+          (prop) => `${prop.propertyName},${prop.pSetName}` === columnName
+        );
+        if (propertyInfo) {
+          return propertyInfo;
+        }
+      }
+    }
+    return undefined;
+  }
+  getUnitTypeForPropertyColumn(propertyType: PropertyType): UnitTypes | undefined {
+    return PropertyTypeToUnitTypeMap[propertyType];
   }
 
   validateGridEditEvent(event: any): boolean {

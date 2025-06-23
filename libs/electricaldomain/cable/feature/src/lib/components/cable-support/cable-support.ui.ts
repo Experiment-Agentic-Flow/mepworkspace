@@ -11,12 +11,11 @@ import { Observable } from 'rxjs';
 defineCustomElements()
 
 @Component({
-  selector: 'mep-cable-support-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-support.ui.html',
-  styleUrls: ['./cable-support.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-cable-support-ui',
+    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-support.ui.html',
+    styleUrls: ['./cable-support.ui.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableSupportUi {
 

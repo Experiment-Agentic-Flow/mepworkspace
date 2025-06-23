@@ -93,12 +93,11 @@ export class BaseGridWrapper {
 }
 
 @Component({
-  selector: 'test-grid',
-  templateUrl: './test-grid.component.html',
-  standalone: true,
-  imports: [
-    WjGridModule, NgFor
-  ]
+    selector: 'test-grid',
+    templateUrl: './test-grid.component.html',
+    imports: [
+        WjGridModule, NgFor
+    ]
 })
 export class TestGridComponent implements AfterViewInit {
   @ViewChild('flex') flexGrid: FlexGrid;

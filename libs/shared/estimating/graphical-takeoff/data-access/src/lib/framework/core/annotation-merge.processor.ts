@@ -13,7 +13,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { AttachPoint } from '../models/attach-point';
 import DataSerializer from './data-serializer';
 import { ObjectFactory } from './object-factory';
-import PendingSelectionManager from './pending-selection.manager';
+import { PendingSelectionManager } from './pending-selection.manager';
 import Selector from './selector';
 import Utilities from './utilities';
 

@@ -43,13 +43,9 @@ export class EstimateLineItemService {
     return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replace`, assembly);
   }
 
-  createEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    if (this.isNewCustomItem(estimateLineItem)) {
-      return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/customlineitem`, estimateLineItem);
-    }
-
+  createComponentLineItem(estimateLineItem: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem`,
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/createcomponentlineitem`,
       estimateLineItem
     );
   }
@@ -215,14 +211,6 @@ export class EstimateLineItemService {
     };
 
     return this.httpClient.delete(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, httpOptions);
-  }
-
-  private isNewCustomItem(estimateLineItem: EstimateLineItem) {
-    return (
-      estimateLineItem.catalog.toLowerCase() === 'custom' &&
-      !estimateLineItem.isAssembly &&
-      (estimateLineItem.itemId == null || estimateLineItem.itemId === '')
-    );
   }
 
   private onErrorHandler(method, error: Error) {

@@ -1,0 +1,400 @@
+import { TestBed } from '@angular/core/testing';
+import { ConnectFileProcessor } from './connect-file-processor';
+import { ConnectFileItem } from '../models/connect-file-data.interface';
+import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+
+describe('ConnectFileProcessor', () => {
+  let processor: ConnectFileProcessor;
+  let mockConnectFileItems: ConnectFileItem[];
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [ConnectFileProcessor],
+    });
+
+    processor = TestBed.inject(ConnectFileProcessor);
+
+    // Setup mock data for testing
+    mockConnectFileItems = [
+      {
+        id: '1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref1',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+        'Product Name,Product': 'M_RPC Beetle',
+        'Family Name,Trimble Connect Identity Data': 'M_RPC Beetle',
+      },
+      {
+        id: '2',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref2',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+        'Product Name,Product': 'M_RPC Beetle',
+        'Family Name,Trimble Connect Identity Data': 'M_RPC Beetle',
+      },
+      {
+        id: '3',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref3',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+        'Product Name,Product': 'YinYin',
+        'Family Name,Trimble Connect Identity Data': 'RPC Female',
+      },
+    ];
+  });
+
+  it('should be created', () => {
+    expect(processor).toBeTruthy();
+  });
+
+  describe('groupItemsWithAggregation', () => {
+    it('should return empty array for empty input', () => {
+      const result = processor.groupItemsWithAggregation([], ['Product Name,Product'], 'model-1');
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array for null input', () => {
+      const result = processor.groupItemsWithAggregation(null, ['Product Name,Product'], 'model-1');
+      expect(result).toEqual([]);
+    });
+
+    it('should group items by "Product Name,Product" property field', () => {
+      const result = processor.groupItemsWithAggregation(mockConnectFileItems, ['Product Name,Product'], 'model-1');
+
+      expect(result.length).toBe(5); // 2 groups + 3 original items
+
+      // Verify header records
+      const headers = result.filter((item) => item.parentId === null);
+      expect(headers.length).toBe(2);
+
+      // Find headers by ID pattern (not by itemDescription which is no longer used)
+      const beetleHeader = headers.find((h) => h.id === 'model-1_M_RPC Beetle');
+      expect(beetleHeader).toBeDefined();
+      expect(beetleHeader.count.value).toBe(2); // 1 + 1
+
+      const yinYinHeader = headers.find((h) => h.id === 'model-1_YinYin');
+      expect(yinYinHeader).toBeDefined();
+      expect(yinYinHeader.count.value).toBe(1);
+
+      // Verify child items
+      const childItems = result.filter((item) => item.parentId !== null);
+      expect(childItems.length).toBe(3);
+      expect(childItems.every((item) => item.jobModelId === 'model-1')).toBe(true);
+
+      // Verify parent-child relationships
+      const beetleChildren = childItems.filter((item) => item.parentId === 'model-1_M_RPC Beetle');
+      expect(beetleChildren.length).toBe(2);
+
+      const yinYinChildren = childItems.filter((item) => item.parentId === 'model-1_YinYin');
+      expect(yinYinChildren.length).toBe(1);
+    });
+
+    it('should group items by "Family Name,Trimble Connect Identity Data" property field', () => {
+      const result = processor.groupItemsWithAggregation(
+        mockConnectFileItems,
+        ['Family Name,Trimble Connect Identity Data'],
+        'model-1'
+      );
+
+      expect(result.length).toBe(5); // 2 groups + 3 original items
+
+      // Verify header records
+      const headers = result.filter((item) => item.parentId === null);
+      expect(headers.length).toBe(2);
+
+      // Find headers by ID
+      const beetleHeader = headers.find((h) => h.id === 'model-1_M_RPC Beetle');
+      expect(beetleHeader).toBeDefined();
+      expect(beetleHeader.count.value).toBe(2); // 1 + 1
+
+      const femaleHeader = headers.find((h) => h.id === 'model-1_RPC Female');
+      expect(femaleHeader).toBeDefined();
+      expect(femaleHeader.count.value).toBe(1);
+
+      // Verify child items
+      const childItems = result.filter((item) => item.parentId !== null);
+      expect(childItems.length).toBe(3);
+
+      // Verify parent-child relationships
+      const beetleChildren = childItems.filter((item) => item.parentId === 'model-1_M_RPC Beetle');
+      expect(beetleChildren.length).toBe(2);
+
+      const femaleChildren = childItems.filter((item) => item.parentId === 'model-1_RPC Female');
+      expect(femaleChildren.length).toBe(1);
+    });
+
+    it('should group items by combination of property fields', () => {
+      mockConnectFileItems.push({
+        id: '4',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref4',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+        'Product Name,Product': 'M_RPC Beetle',
+        'Family Name,Trimble Connect Identity Data': 'Floor',
+      });
+      const result = processor.groupItemsWithAggregation(
+        mockConnectFileItems,
+        ['Product Name,Product', 'Family Name,Trimble Connect Identity Data'],
+        'model-1'
+      );
+
+      // This should create 3 groups:
+      // 1. M_RPC Beetle + M_RPC Beetle
+      // 2. M_RPC Beetle + Floor
+      // 3. YinYin + RPC Female
+      expect(result.length).toBe(7); // 3 groups + 4 original items
+
+      // Verify header records
+      const headers = result.filter((item) => item.parentId === null);
+      expect(headers.length).toBe(3);
+
+      // Find headers by ID pattern
+      const beetleHeader = headers.find((h) => h.id === 'model-1_M_RPC Beetle - M_RPC Beetle');
+      expect(beetleHeader).toBeDefined();
+      expect(beetleHeader.count.value).toBe(2);
+
+      const beetleFloorHeader = headers.find((h) => h.id === 'model-1_M_RPC Beetle - Floor');
+      expect(beetleFloorHeader).toBeDefined();
+      expect(beetleFloorHeader.count.value).toBe(1);
+
+      const yinYinHeader = headers.find((h) => h.id === 'model-1_YinYin - RPC Female');
+      expect(yinYinHeader).toBeDefined();
+      expect(yinYinHeader.count.value).toBe(1);
+
+      // Verify parent-child relationships
+      const childItems = result.filter((item) => item.parentId !== null);
+      expect(childItems.length).toBe(4);
+
+      const beetleChildren = childItems.filter((item) => item.parentId === 'model-1_M_RPC Beetle - M_RPC Beetle');
+      expect(beetleChildren.length).toBe(2);
+
+      const beetleFloorChildren = childItems.filter((item) => item.parentId === 'model-1_M_RPC Beetle - Floor');
+      expect(beetleFloorChildren.length).toBe(1);
+
+      const yinYinChildren = childItems.filter((item) => item.parentId === 'model-1_YinYin - RPC Female');
+      expect(yinYinChildren.length).toBe(1);
+    });
+
+    it('should handle string count values correctly', () => {
+      // Create mock data with string count values
+      const itemsWithStringCounts: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: '10' as any }, // String value
+          'Product Name,Product': 'M_RPC Beetle',
+        },
+        {
+          id: '2',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: '20.5' as any }, // String value with decimal
+          'Product Name,Product': 'M_RPC Beetle',
+        },
+      ];
+
+      const result = processor.groupItemsWithAggregation(itemsWithStringCounts, ['Product Name,Product'], 'model-1');
+
+      // Find header by ID
+      const header = result.find((h) => h.id === 'model-1_M_RPC Beetle' && h.parentId === null);
+      expect(header).toBeDefined();
+      expect(header.count.value).toBe(30.5); // 10 + 20.5
+    });
+
+    it('should handle missing properties gracefully', () => {
+      // Create mock data with missing properties
+      const itemsWithMissingProps: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 10 },
+          // No Product Name property
+        },
+        {
+          id: '2',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 20 },
+          'Product Name,Product': 'M_RPC Beetle',
+        },
+      ];
+
+      const result = processor.groupItemsWithAggregation(itemsWithMissingProps, ['Product Name,Product'], 'model-1');
+
+      // Should have 2 headers - one for undefined and one for M_RPC Beetle
+      const headers = result.filter((item) => item.parentId === null);
+      expect(headers.length).toBe(2);
+
+      // Find undefined property header
+      const undefinedHeader = headers.find((h) => h.id === 'model-1_');
+      expect(undefinedHeader).toBeDefined();
+      expect(undefinedHeader.count.value).toBe(10);
+
+      // Find M_RPC Beetle header
+      const beetleHeader = headers.find((h) => h.id === 'model-1_M_RPC Beetle');
+      expect(beetleHeader).toBeDefined();
+      expect(beetleHeader.count.value).toBe(20);
+    });
+
+    it('should use compositeKey as id when modelId is falsy', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product': 'TestProduct',
+        },
+        {
+          id: '2',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 10 },
+          'Product Name,Product': 'TestProduct',
+        },
+      ];
+      
+      const result = processor.groupItemsWithAggregation(items, ['Product Name,Product'], null);
+      
+      const header = result.find((h) => h.parentId === null);
+      expect(header).toBeDefined();
+      expect(header.id).toBe('TestProduct');
+      expect(header.count.value).toBe(15);
+     
+      const children = result.filter((item) => item.parentId === 'TestProduct');
+      expect(children.length).toBe(2);
+    });
+  });
+
+  describe('segregateItemsByParentId', () => {
+    it('should return empty arrays for empty input', () => {
+      const result = processor.segregateItemsByParentId([]);
+      expect(result.parentItems).toEqual([]);
+      expect(result.childItems).toEqual([]);
+    });
+
+    it('should return empty arrays for null input', () => {
+      const result = processor.segregateItemsByParentId(null);
+      expect(result.parentItems).toEqual([]);
+      expect(result.childItems).toEqual([]);
+    });
+
+    it('should correctly segregate parent and child items', () => {
+      // Create mixed data with parent and child items
+      const mixedItems: ConnectFileItem[] = [
+        {
+          id: '1',
+          parentId: null,
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 10 },
+        },
+        {
+          id: '2',
+          parentId: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+        },
+        {
+          id: '3',
+          parentId: null,
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref3',
+          origin: OriginType.model3D,
+          count: { value: 15 },
+        },
+        {
+          id: '4',
+          parentId: '3',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref4',
+          origin: OriginType.model3D,
+          count: { value: 7 },
+        },
+      ];
+
+      const result = processor.segregateItemsByParentId(mixedItems);
+
+      // Verify parent items
+      expect(result.parentItems.length).toBe(2);
+      expect(result.parentItems.every((item) => item.parentId === null)).toBe(true);
+      expect(result.parentItems.map((item) => item.id)).toEqual(['1', '3']);
+
+      // Verify child items
+      expect(result.childItems.length).toBe(2);
+      expect(result.childItems.every((item) => item.parentId !== null)).toBe(true);
+      expect(result.childItems.map((item) => item.id)).toEqual(['2', '4']);
+    });
+
+    it('should handle undefined parentId as a parent item', () => {
+      // Create data with undefined parentId
+      const mixedItems: ConnectFileItem[] = [
+        {
+          id: '1',
+          parentId: undefined, // Should be treated as a parent
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 10 },
+        },
+        {
+          id: '2',
+          parentId: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+        },
+      ];
+
+      const result = processor.segregateItemsByParentId(mixedItems);
+
+      // Verify parent items includes the item with undefined parentId
+      expect(result.parentItems.length).toBe(1);
+      expect(result.parentItems[0].id).toBe('1');
+
+      // Verify child items
+      expect(result.childItems.length).toBe(1);
+      expect(result.childItems[0].id).toBe('2');
+    });
+  });
+
+  describe('private parseCountValue', () => {
+    it('should handle various input types correctly', () => {
+      // Create a test method to access the private method
+      const parseCountValueMethod = (value: unknown) => {
+        return (processor as any).parseCountValue(value);
+      };
+
+      // Test with number input
+      expect(parseCountValueMethod(10)).toBe(10);
+      expect(parseCountValueMethod(20.5)).toBe(20.5);
+
+      // Test with string input
+      expect(parseCountValueMethod('15')).toBe(15);
+      expect(parseCountValueMethod('25.75')).toBe(25.75);
+      expect(parseCountValueMethod('not-a-number')).toBe(0);
+
+      // Test with other types
+      expect(parseCountValueMethod(null)).toBe(0);
+      expect(parseCountValueMethod(undefined)).toBe(0);
+      expect(parseCountValueMethod({})).toBe(0);
+      expect(parseCountValueMethod([])).toBe(0);
+    });
+  });
+});

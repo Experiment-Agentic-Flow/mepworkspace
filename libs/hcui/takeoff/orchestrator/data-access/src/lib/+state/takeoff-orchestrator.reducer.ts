@@ -88,6 +88,10 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     updateScaleInformation: { success: true, drawingId: action.drawingId },
   })),
+  on(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess, (state, action) => ({
+    ...state,
+    updateScaleInformation: { success: true, drawingId: action.updateInformation.drawingId },
+  })),
   on(TakeoffOrchestratorActions.updateScaleCompleted, (state) => ({
     ...state,
     updateScaleInformation: undefined,
