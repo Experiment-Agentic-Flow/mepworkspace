@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { EnvironmentsService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -17,7 +17,6 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
-  isNotProduction: boolean;
   downloadListLength: number;
 
   constructor(
@@ -26,12 +25,10 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private router: Router,
     private licenseFacade: LicenseFacade,
-    private environmentsService: EnvironmentsService
   ) {}
 
   ngOnInit(): void {
     this.checkUserAccess();
-    this.isNotProduction = this.environmentsService.isNotProduction();
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.items.length;
     });

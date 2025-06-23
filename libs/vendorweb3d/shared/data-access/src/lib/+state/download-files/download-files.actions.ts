@@ -61,4 +61,12 @@ export const downloadCSVFailure = createAction('[DownloadCSV] Download CSV Failu
 
 export const clearDownloadCSV = createAction('[ClearDownloadCSV] Clear Download CSV');
 
-export const routePopupDoNotShow = createAction('[Route Popup] Route Popup Do Not Show Again', props<{ routePopupDoNotShow: boolean }>());
+export const routePopupDoNotShow = createAction(
+  '[Route Popup] Route Popup Do Not Show Again',
+  props<{ routePopupDoNotShow: boolean }>()
+);
+
+export const applicationVersion = createAction(
+  '[ApplicationVersion] Set Application Version',
+  props<{ applicationVersion: number }>()
+);

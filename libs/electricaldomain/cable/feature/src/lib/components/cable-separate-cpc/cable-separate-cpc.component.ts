@@ -10,12 +10,11 @@ import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-separate-cpc',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective, OverrideButtonsComponent, MatSelectModule],
-  templateUrl: './cable-separate-cpc.component.html',
-  styleUrls: ['./cable-separate-cpc.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-separate-cpc',
+    imports: [CommonModule, FormsModule, TranslocoDirective, OverrideButtonsComponent, MatSelectModule],
+    templateUrl: './cable-separate-cpc.component.html',
+    styleUrls: ['./cable-separate-cpc.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableSeparateCpcComponent {
 

@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/content/distributor/pricing/data-access/src",
   "prefix": "hcworkspace",
+  "tags": ["scope:shared", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,16 +23,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/content/distributor/pricing/data-access/tsconfig.spec.json",
         "jestConfig": "libs/shared/content/distributor/pricing/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-pricing-data-access"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:data-access"]
+  }
 }

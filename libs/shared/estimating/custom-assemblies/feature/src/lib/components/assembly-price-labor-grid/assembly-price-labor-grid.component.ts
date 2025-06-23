@@ -11,14 +11,13 @@ import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 
 @Component({
-  selector: 'mep-assembly-price-labor-grid',
-  templateUrl: './assembly-price-labor-grid.component.html',
-  styleUrls: ['./assembly-price-labor-grid.component.scss'],
-  providers: [AssemblyPriceLaborGridConfig, AssemblyPriceLaborGridColumnDefinition],
-  standalone: true,
-  imports: [
-    SharedUserInterfaceMepGridModule
-  ]
+    selector: 'mep-assembly-price-labor-grid',
+    templateUrl: './assembly-price-labor-grid.component.html',
+    styleUrls: ['./assembly-price-labor-grid.component.scss'],
+    providers: [AssemblyPriceLaborGridConfig, AssemblyPriceLaborGridColumnDefinition],
+    imports: [
+        SharedUserInterfaceMepGridModule
+    ]
 })
 export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;

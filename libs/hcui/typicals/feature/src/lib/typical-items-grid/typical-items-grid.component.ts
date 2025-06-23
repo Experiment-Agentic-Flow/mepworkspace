@@ -37,27 +37,26 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'mep-typical-items-grid',
-  templateUrl: './typical-items-grid.component.html',
-  styleUrl: './typical-items-grid.component.scss',
-  standalone: true,
-  imports: [
-    CommonModule,
-    SharedUserInterfaceMepGridModule,
-    TranslocoDirective,
-    HcuiSharedLegacyUiModule,
-    TranslocoModule,
-  ],
-  providers: [
-    TypicalItemsGridConfig,
-    TypicalItemsGridColumnDefinition,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-typical-items-grid',
+    templateUrl: './typical-items-grid.component.html',
+    styleUrl: './typical-items-grid.component.scss',
+    imports: [
+        CommonModule,
+        SharedUserInterfaceMepGridModule,
+        TranslocoDirective,
+        HcuiSharedLegacyUiModule,
+        TranslocoModule,
+    ],
+    providers: [
+        TypicalItemsGridConfig,
+        TypicalItemsGridColumnDefinition,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedWbsCategory: { id: string; name: string };
