@@ -42,6 +42,10 @@ describe('ProductTileComponent', () => {
     expect(component.item).toEqual(MOCK_ITEM);
   });
 
+  it('should have native element', () => {
+    expect(component.getNativeElement()).toBeTruthy();
+  });
+
   describe('handleProductClick', () => {
     test.each([
       { isDisabled: true, hasExtendedAccess: true, shiftKey: true, ctrKey: true },
