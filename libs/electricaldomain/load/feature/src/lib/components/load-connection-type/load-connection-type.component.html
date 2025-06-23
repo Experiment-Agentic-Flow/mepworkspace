@@ -3,6 +3,7 @@
     <mep-electricaldomain-connection-type
         [connectionType]="connType.val"
         [connectionTypeOptions]="connType.opts.availableOptions"
+        [isInputEnabledSignal]="isInputEnabledSignal" 
         (outConnectionType)="onClickConnectionType($event)">
     </mep-electricaldomain-connection-type>
 }
