@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -45,17 +45,21 @@ describe('EstimateTakeoffFacade', () => {
   it('getAssemblyLineItemsDetails() should dispatch a getAssemblyLineItemDetails() action to get the child lineitems of an assembly line item', () => {
     jest.spyOn(storeMock, 'dispatch');
 
-    subject.getAssemblyLineItemsDetails("12345",  "56789");
+    subject.getAssemblyLineItemsDetails('12345', '56789');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345", assemblyLineItemId : "56789" }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: '12345', assemblyLineItemId: '56789' })
+    );
   });
 
   it('getTypicalLineItemsDetails() should dispatch a getTypicalLineItemsDetails() action to get the child lineitems of a typical line item', () => {
     jest.spyOn(storeMock, 'dispatch');
 
-    subject.getTypicalLineItemsDetails("12345",  "56789");
+    subject.getTypicalLineItemsDetails('12345', '56789');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: "12345", typicalLineItemId : "56789" }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: '12345', typicalLineItemId: '56789' })
+    );
   });
 
   it('clearSelectedLineItem() should dispatch a clearSelectedLineItem() action to clear the currently displayed item in the slider', () => {
@@ -88,12 +92,12 @@ describe('EstimateTakeoffFacade', () => {
 
   describe('expandedAssemblyLineItems$', () => {
     it('should return the assembly line details', () => {
-      storeMock.overrideSelector(EstimateTakeoffSelectors.getAuditTrailExpandedRowDetails, [<any>{id: '1234'}]);
+      storeMock.overrideSelector(EstimateTakeoffSelectors.getAuditTrailExpandedRowDetails, [<any>{ id: '1234' }]);
 
       const emits = [];
       subject.auditTrailExpandedRowDetails$.subscribe((result) => emits.push(result));
 
-      expect(emits[0]).toEqual([<any>{id: '1234'}]);
+      expect(emits[0]).toEqual([<any>{ id: '1234' }]);
     });
   });
 
@@ -132,7 +136,9 @@ describe('EstimateTakeoffFacade', () => {
 
     subject.auditTrailRowUpdated('123456');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId : '123456' }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId: '123456' })
+    );
   });
 
   it('clearAuditTrailExpandedRowDetails() should dispatch an clearAuditTrailExpandedRowDetails() action to clear all cached row details', () => {
@@ -325,7 +331,6 @@ describe('EstimateTakeoffFacade', () => {
       );
     });
   });
-
   describe('broadcastRefreshAuditTrailGrid$', () => {
     it('should dispatch an action to refresh audit trail grid', () => {
       const emits = [];
@@ -335,6 +340,23 @@ describe('EstimateTakeoffFacade', () => {
       actions$.next(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid());
 
       expect(emits[0]).toEqual({ type: '[EstimateTakeoff Broadcast] Refresh Audit Trail Grid' });
+    });
+  });
+
+  describe('broadcastRefreshDetailedAuditTrailGrid$', () => {
+    it('should emit success and drawingId when broadcastRefreshDetailedAuditTrailGrid action is dispatched', () => {
+      const emits = [];
+      const drawingId = 'drawing-123';
+
+      subject.broadcastRefreshDetailedAuditTrailGrid$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({ drawingId }));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual({
+        success: true,
+        drawingId: 'drawing-123',
+      });
     });
   });
 
@@ -353,7 +375,7 @@ describe('EstimateTakeoffFacade', () => {
   });
   it('loadItems() should dispatch an loadItems() action', () => {
     jest.spyOn(storeMock, 'dispatch');
-    const selectedItems: EstimateLineItem[] = [<any>{"id": "1"}];
+    const selectedItems: EstimateLineItem[] = [<any>{ id: '1' }];
 
     subject.loadTypicalItemsDialog(selectedItems);
 
