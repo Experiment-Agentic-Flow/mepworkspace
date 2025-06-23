@@ -285,7 +285,6 @@ export class CanvasContextMenuComponent {
         id: 'commitRunMenuItem',
         text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.commit'),
         callback: () => this.canvasManager.endRun(false),
-        dataProductId: 'canvasRightClickTakeoffCommit'
       });
     }
   }
@@ -471,5 +470,4 @@ interface ContextMenuItem {
   cssStyle?: string;
   callback: () => void;
   disabled?: boolean;
-  dataProductId?: string;
 }

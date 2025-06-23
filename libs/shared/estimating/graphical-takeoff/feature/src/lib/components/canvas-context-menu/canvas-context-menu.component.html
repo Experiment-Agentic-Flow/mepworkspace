@@ -11,7 +11,7 @@
     <div
       class="menu-item"
       [style]="item.cssStyle"
-      [attr.data-product-id]="item.id === 'commitRunMenuItem' ? item.dataProductId : null"
+      [attr.data-product-id]="'canvasRightClickTakeoff' + item.text"
     >
       <span id="{{ item.id }}">
       {{ item.text }}
