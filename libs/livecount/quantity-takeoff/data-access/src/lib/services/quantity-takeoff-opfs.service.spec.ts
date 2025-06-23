@@ -16,11 +16,14 @@ import { of, throwError, Subject } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { DataProcessorMessage, DataProcessorMessageType } from '../models/data-processor';
 import * as workerUtil from '../utils/data-processor-worker.util';
+import { QuantityTakeoffService } from './quantity-takeoff.service';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('QuantityTakeoffOPFSService', () => {
   let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
   let opfsServiceMock: jest.Mocked<OPFSService>;
   let estimatesApiMock: jest.Mocked<EstimatesApi>;
+  let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
 
@@ -48,7 +51,10 @@ describe('QuantityTakeoffOPFSService', () => {
       'Product Name,Product': 'YinYin',
     },
   ];
-
+ quantityTakeoffService = {
+      getPsetDefinitions: jest.fn().mockReturnValue(of([])),
+      getActiveProperties: jest.fn().mockReturnValue(of([])),
+    } as unknown as jest.Mocked<QuantityTakeoffService>;
   // Mock console methods globally before all tests
   beforeAll(() => {
     originalConsoleError = console.error;
@@ -87,6 +93,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     estimatesApiMock = {
       selectedEstimateId: jest.fn().mockReturnValue(mockEstimateId),
+      selectedEstimate: jest.fn().mockReturnValue(of({ id: mockEstimateId, measurementSystem: MeasurementSystem.MetricScale })),
     } as unknown as jest.Mocked<EstimatesApi>;
 
     TestBed.configureTestingModule({
@@ -94,6 +101,7 @@ describe('QuantityTakeoffOPFSService', () => {
         QuantityTakeoffOPFSService,
         { provide: EstimatesApi, useValue: estimatesApiMock },
         { provide: OPFSService, useValue: opfsServiceMock },
+        { provide: QuantityTakeoffService, useValue: quantityTakeoffService },
       ],
     });
 
@@ -121,7 +129,7 @@ describe('QuantityTakeoffOPFSService', () => {
       opfsServiceMock.initialize.mockRejectedValueOnce(new Error('Failed to initialize OPFS'));
 
       // Recreate service to trigger initialization with both mocks
-      quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock);
+      quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock, quantityTakeoffService);
 
       // Wait for any promises to resolve
       await new Promise(process.nextTick);
@@ -138,7 +146,7 @@ describe('QuantityTakeoffOPFSService', () => {
         (global as any).Worker = undefined;
 
         // Create a new instance to trigger initialization with Worker undefined
-        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock);
+        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock, quantityTakeoffService);
 
         // Wait for any promises to resolve
         await new Promise(process.nextTick);
@@ -173,7 +181,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
       try {
         // Create a new instance to trigger initialization with the mocked function
-        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock);
+        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock, quantityTakeoffService);
 
         // Wait for any promises to resolve
         await new Promise(process.nextTick);
@@ -615,6 +623,7 @@ describe('QuantityTakeoffOPFSService', () => {
         .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith(["test-connect-file-id"]);
         // @ts-ignore - Verify loadConnectFiles was called
         expect(quantityTakeoffOPFSService.loadConnectFiles).toHaveBeenCalledWith([mockConnectFileId]);
         // @ts-ignore - Verify sendToDataProcessor was called
