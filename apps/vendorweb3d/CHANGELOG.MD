@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Status Request Update [CONHI-58065](https://jira.trimble.tools/browse/CONHI-58065)
 - Automatically scroll so that the same products are in view when switching between grid and list views [CONHI-53558](https://jira.trimble.tools/browse/CONHI-53558)
 
+## [2025.26.1] [06/23/2025]
+- Show connector apps in all environments [CONHI-59191](https://jira.trimble.tools/browse/CONHI-59191)
+
 ## [2025.21.1] [05/22/2025]
 - Request form status pop-up [CONHI-55991](https://jira.trimble.tools/browse/CONHI-55991)
 - Checkbox issue for "Don't show this again" [CONHI-58187](https://jira.trimble.tools/browse/CONHI-58187)
