@@ -9,6 +9,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from './select-estimate.component';
+import { provideNgReflectAttributes } from '@angular/core';
 
 describe('SelectEstimateComponent', () => {
   let component: SelectEstimateComponent;
@@ -41,6 +42,7 @@ describe('SelectEstimateComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
+        provideNgReflectAttributes()
       ],
     }).compileComponents();
 

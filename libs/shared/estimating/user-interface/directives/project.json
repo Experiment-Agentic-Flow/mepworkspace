@@ -4,26 +4,28 @@
   "sourceRoot": "libs/shared/estimating/user-interface/directives/src",
   "prefix": "mep",
   "projectType": "library",
-  "targets": {
-    "lint": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "lintFilePatterns": ["libs/shared/estimating/user-interface/directives/**/*.ts", "libs/shared/estimating/user-interface/directives/**/*.html"]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "tsConfig": "libs/shared/estimating/user-interface/directives/tsconfig.spec.json",
-        "jestConfig": "libs/shared/estimating/user-interface/directives/jest.config.ts"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-interface-directives"]
-    }
-  },
+  "tags": ["scope:estimating", "type:ui"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
     }
   },
-  "tags": ["scope:estimating", "type:ui"]
+  "targets": {
+    "lint": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/user-interface/directives/**/*.ts",
+          "libs/shared/estimating/user-interface/directives/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/user-interface/directives/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-interface-directives"]
+    }
+  }
 }

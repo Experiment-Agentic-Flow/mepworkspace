@@ -4,9 +4,10 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-  selector: 'mep-filters-popup-content',
-  templateUrl: './filters-popup-content.component.html',
-  styleUrl: './filters-popup-content.component.scss',
+    selector: 'mep-filters-popup-content',
+    templateUrl: './filters-popup-content.component.html',
+    styleUrl: './filters-popup-content.component.scss',
+    standalone: false
 })
 export class FiltersPopupContentComponent {
   @Input() paginationDetails;
