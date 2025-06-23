@@ -120,7 +120,7 @@ export class AddModelsComponent implements OnDestroy {
       id: null,
       name: templateName,
       itemTypes: selectedData.selectedItemTypes,
-      modelProperties: selectedData.selectedProperties,
+      // modelProperties: selectedData.selectedProperties,
       quantityMappings: selectedData.mappedQuantities,
       groupProperties: selectedData.selectedToiBuilderProperties,
     };
@@ -149,7 +149,7 @@ export class AddModelsComponent implements OnDestroy {
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
                 itemTypes: selectedData.selectedItemTypes,
-                activeProperties: selectedData.selectedProperties,
+                activeProperties: [],
               };
               this.modelsFacade.addModel(model);
             };

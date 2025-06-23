@@ -58,6 +58,7 @@ import {
   Model3D,
   PropertyInfo,
   PropertyType,
+  Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 
@@ -173,13 +174,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private async initializeDataSourceAfterModelProcessing(): Promise<void> {
     // Create an observable that completes when connect models data is processed
     const dataProcessed$ = this.quantityTakeoffManagerFacade.connectModelsDataProcessed$.pipe(
-      filter(processed => processed === true),
+      filter((processed) => processed === true),
       takeUntil(this.unsubscribe$)
     );
-    
+
     // Wait for the observable to emit using firstValueFrom
     await firstValueFrom(dataProcessed$);
-    
+
     // Initialize data source only after connect files data is processed
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
   }
@@ -329,24 +330,22 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       if (activeColumnsList && this.mepGrid.dxGrid && this.mepGrid.dxGrid.dataSource instanceof DataSource) {
         // Filter out hidden columns and columns that should be excluded
         const visibleColumns = activeColumnsList
-          .filter(col => 
-            // Only include visible columns (not marked as hidden)
-            !col.isHidden && 
-            // Exclude documentName and rowSelector
-            col.id !== 'documentName' && 
-            col.id !== this.gridConfig.rowSelector
+          .filter(
+            (col) =>
+              // Only include visible columns (not marked as hidden)
+              !col.isHidden &&
+              // Exclude documentName and rowSelector
+              col.id !== 'documentName' &&
+              col.id !== this.gridConfig.rowSelector
           )
-          .map(col => col.id);
-        
+          .map((col) => col.id);
+
         // Combine essential fields with visible columns
-        const fieldsToProject = [
-          ...CORE_CONNECT_FILE_ITEM_ATTRIBUTES,
-          ...visibleColumns
-        ];
-        
+        const fieldsToProject = [...CORE_CONNECT_FILE_ITEM_ATTRIBUTES, ...visibleColumns];
+
         // Update projection fields in grid config
         this.gridConfig.updateFieldsToProject(fieldsToProject);
-        
+
         // Reload the data source with new projection
         this.mepGrid.dxGrid.dataSource.reload();
       }
@@ -747,20 +746,55 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
-  private convertActivated3DPropertiesToPsetDefinitions(
+  /**
+   * Converts newly activated 3D properties to PsetDefinitions grouped by model ID
+   * @param newlyActivatedColumnIds Array of column IDs for newly activated properties
+   * @param activeColumnsList Complete list of active columns with property metadata
+   * @returns Record mapping model IDs to their respective PsetDefinition arrays
+   */
+  private convertActivated3DPropertiesToPsetDefinitionsByModel(
     newlyActivatedColumnIds: string[],
     activeColumnsList: PropertyInfo[]
-  ): PsetDefinition[] {
-    return newlyActivatedColumnIds
+  ): Record<string, PsetDefinition[]> {
+    const pSetsByModel: Record<string, PsetDefinition[]> = {};
+
+    newlyActivatedColumnIds
       .filter((column) => is3DProperty(column))
-      .map((column) => {
+      .forEach((column) => {
         const [propertyName, pSetName] = column.split(',');
-        return {
-          propertyName,
-          pSetName,
-          propertyType: activeColumnsList.find((col) => col.id === column)?.type,
-        };
+        const columnInfo = activeColumnsList.find((col) => col.id === column);
+
+        if (columnInfo?.modelId) {
+          // Initialize array for this model if it doesn't exist
+          if (!pSetsByModel[columnInfo.modelId]) {
+            pSetsByModel[columnInfo.modelId] = [];
+          }
+
+          // Add the PsetDefinition to the appropriate model group
+          pSetsByModel[columnInfo.modelId].push({
+            propertyName,
+            pSetName,
+            propertyType: columnInfo.type,
+          });
+        }
       });
+
+    return pSetsByModel;
+  }
+
+  /**
+   * Creates model update requests for property sets grouped by model
+   * @param psetsByModel Dictionary of property sets organized by model ID
+   * @returns Array of update requests for each model
+   */
+  private createModelUpdateRequests(psetsByModel: Record<string, PsetDefinition[]>): Update3DModelRequest[] {
+    const ACTIVE_PROPERTIES_KEY: keyof Model3D = 'activeProperties';
+
+    return Object.entries(psetsByModel).map(([modelId, psets]) => ({
+      id: modelId,
+      fieldName: ACTIVE_PROPERTIES_KEY,
+      updatedValue: psets,
+    }));
   }
 
   onColumnConfigurationApplied(updatedActiveColumns: PropertyInfo[]) {
@@ -772,16 +806,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.activeColumnsList = updatedActiveColumns.slice();
     const activeColumnIds = this.activeColumnsList.map((col) => col.id);
 
+    // Filter newly activated columns that are not already in the existing active columns list
+    // and are 3D properties
     const newlyActivatedColumns = activeColumnIds.filter(
       (column) => !existingActiveColumnsList.includes(column) && is3DProperty(column)
     );
 
-    // Transform newly activated columns into PsetDefinition objects
+    // If there are newly activated columns, prepare and send the update request
     if (newlyActivatedColumns.length > 0) {
-      const activatedPsetDefinitions = this.convertActivated3DPropertiesToPsetDefinitions(
+      const pSetsByModel = this.convertActivated3DPropertiesToPsetDefinitionsByModel(
         newlyActivatedColumns,
         this.activeColumnsList
       );
+
+      // Create the update request array
+      // Create the update request array using the utility function
+      const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
+
+      // Dispatch action to update models with newly activated properties
+      this.modelsApi.updateModels(update3DModelRequests);
     }
 
     // To Do: Once HON-32052 is completed,

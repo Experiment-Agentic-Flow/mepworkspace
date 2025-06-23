@@ -17,7 +17,7 @@ export class ModelsApiService implements ModelsApi {
     this.models$ = this.modelsFacade.models$;
   }
 
-  updateModel(update3DModelRequest: Update3DModelRequest): void {
-    this.modelsFacade.updateModel(update3DModelRequest);
+  updateModels(update3DModelRequest: Update3DModelRequest[]): void {
+    this.modelsFacade.updateModels(update3DModelRequest);
   }
 }

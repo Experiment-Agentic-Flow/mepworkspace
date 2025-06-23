@@ -7,5 +7,5 @@ export abstract class ModelsApi {
   abstract readonly models$: Observable<Model3D[]>;
   
   // Methods
-  abstract updateModel(update3DModelRequest: Update3DModelRequest): void;
+  abstract updateModels(update3DModelRequest: Update3DModelRequest[]): void;
 }
