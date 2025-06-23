@@ -1204,7 +1204,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           const row = this.viewState.getActiveRow();
           this.spreadSheetSelectedItemChanged(row, true);
         }
-
       });
 
     this.estimatesFacade.isCanvasTabOpening$
@@ -3478,7 +3477,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.setFocusOnItem();
   }
 
-  setLocalStorageEstimate() {
+  private setLocalStorageEstimate() {
     localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
     localStorage.setItem("estimateId", this.estimate.id);
     localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
