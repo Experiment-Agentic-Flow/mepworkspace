@@ -380,7 +380,7 @@ describe('SearchComponent', () => {
 
   describe('showProductViewPopup', () => {
     it('should call switchPopup with true and PopupType.Product, and setData with productDetails', () => {
-      const productDetails =  {
+      const productDetails = {
         id: 1,
         manufacturer: 'Material',
         description: 'ABB',
@@ -414,6 +414,28 @@ describe('SearchComponent', () => {
     expect(component.productsViewType).toEqual(ProductsViewTypes.ListView);
   });
 
+  it('should not change product view if already in that view', () => {
+    const scrollSpy = jest.spyOn(component, 'scrollToLastViewedProduct');
+
+    component.productsViewType = ProductsViewTypes.GridView;
+    component.toggleProductsView(ProductsViewTypes.GridView);
+    expect(scrollSpy).not.toHaveBeenCalled();
+
+    component.productsViewType = ProductsViewTypes.ListView;
+    component.toggleProductsView(ProductsViewTypes.ListView);
+    expect(scrollSpy).not.toHaveBeenCalled();
+  });
+
+  it('should scroll on product view change', () => {
+    const scrollSpy = jest.spyOn(component, 'scrollToLastViewedProduct');
+
+    component.toggleProductsView(ProductsViewTypes.ListView);
+    expect(scrollSpy).toHaveBeenCalled();
+
+    component.toggleProductsView(ProductsViewTypes.GridView);
+    expect(scrollSpy).toHaveBeenCalled();
+  });
+
   it('should call selectProductsWithFiles when event value is "null" and not all items are selected', () => {
     component.items = component.items = [
       {
@@ -437,7 +459,7 @@ describe('SearchComponent', () => {
         productLine: 'Line',
         image: '',
         path: '',
-         downloadPath: {
+        downloadPath: {
           advanced: '',
           basic: '',
         },
@@ -679,7 +701,10 @@ describe('SearchComponent', () => {
 
       component.productSelected(event, index);
 
-      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(event.product.id, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(
+        event.product.id,
+        component.pageNumber
+      );
       expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([event.product]);
       expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
     });
