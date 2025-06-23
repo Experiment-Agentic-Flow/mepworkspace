@@ -12,23 +12,22 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 @Component({
-  standalone: true,
-  imports: [
-    CommonModule,
-    DxTemplateModule,
-    TranslocoDirective,
-    TranslocoLocaleModule,
-    AngularSvgIconModule,
-    SharedUserInterfaceMepGridModule,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
-  template: `
+    imports: [
+        CommonModule,
+        DxTemplateModule,
+        TranslocoDirective,
+        TranslocoLocaleModule,
+        AngularSvgIconModule,
+        SharedUserInterfaceMepGridModule,
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ],
+    template: `
     <div
       *dxTemplate="let cell of 'quantityCellTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -56,7 +55,7 @@ import { featureScopeFactory } from '../../../../transloco.scope';
       </div>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class QuantityCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

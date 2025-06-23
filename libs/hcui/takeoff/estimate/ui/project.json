@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/estimate/ui/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:ui"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -14,7 +20,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/hcui/takeoff/estimate/ui/tsconfig.spec.json",
         "jestConfig": "libs/hcui/takeoff/estimate/ui/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
@@ -23,11 +28,5 @@
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-estimate-ui"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "type:ui"]
+  }
 }

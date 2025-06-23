@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import * as downloadFilesActions from './download-files.actions';
 import {
+  DEFAULT_APPLICATION_VERSION,
   DownloadFile,
   DownloadHistory,
   Paginated,
@@ -15,6 +16,8 @@ export interface Vendorweb3dDownloadFilesState {
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
   downloadCSV: string;
+  routePopupDoNotShow: boolean;
+  applicationVersion: number;
 }
 
 export interface DownloadFilesPartialState {
@@ -39,6 +42,8 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
   },
   downloadFiles: [],
   downloadCSV: null,
+  routePopupDoNotShow: false,
+  applicationVersion: DEFAULT_APPLICATION_VERSION,
 };
 
 const emptyStateCopy: Vendorweb3dDownloadFilesState = {
@@ -59,6 +64,8 @@ const emptyStateCopy: Vendorweb3dDownloadFilesState = {
   },
   downloadFiles: [],
   downloadCSV: null,
+  routePopupDoNotShow: false,
+  applicationVersion: DEFAULT_APPLICATION_VERSION,
 };
 
 export const downloadFilesReducer = createReducer(
@@ -142,5 +149,13 @@ export const downloadFilesReducer = createReducer(
   }),
   on(downloadFilesActions.resetState, () => {
     return emptyStateCopy;
-  })
+  }),
+  on(downloadFilesActions.routePopupDoNotShow, (state, { routePopupDoNotShow }) => ({
+    ...state,
+    routePopupDoNotShow,
+  })),
+  on(downloadFilesActions.applicationVersion, (state, { applicationVersion }) => ({
+    ...state,
+    applicationVersion,
+  }))
 );

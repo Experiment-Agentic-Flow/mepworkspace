@@ -83,6 +83,7 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawArrowAnnotationOnLayerStyle("custom");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }
 
     public void DrawBasicArrowAnnotation()

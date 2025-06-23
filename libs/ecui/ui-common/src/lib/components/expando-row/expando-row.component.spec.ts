@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
 import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { ExpandoRowComponent } from './expando-row.component';
 
 describe(ExpandoRowComponent.name, () => {
@@ -12,7 +11,7 @@ describe(ExpandoRowComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [BsComboBoxComponent, TextInputErrorComponent, ErrorMessagesComponent]
+      declarations: [BsComboBoxComponent, TextInputErrorComponent]
     }).compileComponents();
   });
 

@@ -13,12 +13,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-grouped-derating',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './cable-grouped-derating.component.html',
-  styleUrls: ['./cable-grouped-derating.component.scss'],
+    selector: 'mep-cable-grouped-derating',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './cable-grouped-derating.component.html',
+    styleUrls: ['./cable-grouped-derating.component.scss']
 })
 export class CableGroupedDeratingComponent implements OnInit {
   static validationGroup = 'GroupedDerating';

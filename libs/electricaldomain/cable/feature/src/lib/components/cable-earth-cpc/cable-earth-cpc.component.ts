@@ -8,12 +8,11 @@ import { TranslocoDirective } from '@ngneat/transloco';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-earth-cpc',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-earth-cpc.component.html',
-  styleUrls: ['./cable-earth-cpc.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-earth-cpc',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-earth-cpc.component.html',
+    styleUrls: ['./cable-earth-cpc.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableEarthCpcComponent {
   earthCpc$: Observable<GenericCpcConductor | undefined>;

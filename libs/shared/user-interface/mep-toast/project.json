@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/mep-toast/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:ui"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,7 +18,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/user-interface/mep-toast/tsconfig.spec.json",
         "jestConfig": "libs/shared/user-interface/mep-toast/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-toast"]
@@ -27,6 +27,5 @@
         "style": "scss"
       }
     }
-  },
-  "tags": ["scope:shared", "type:ui"]
+  }
 }

@@ -18,6 +18,7 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 })
 export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
+  providerIdentifier = 'recommended-takeoff';
   destroyed$ = new Subject<void>();
   showLibraryTakeoffPanel = false;
   showAssemblyTakeoffPanel = false;

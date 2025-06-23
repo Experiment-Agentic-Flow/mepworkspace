@@ -24,7 +24,6 @@ import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } fr
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -72,7 +71,6 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
-    private drawingsApi: DrawingsApi,
   ) {
     this.handleCancelRunSuccess();
 
@@ -99,15 +97,6 @@ export class TakeoffContainerComponent implements OnInit {
           this.annotationsApi.persistGroups(data);
         }
       });
-
-      this.drawingsApi.scaleChangeRequested$
-        .pipe(
-          filter((scaleChange) => !!scaleChange),
-          takeUntilDestroyed()
-        )
-        .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
-          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
-        });
 
     this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DView = show3DViewer;

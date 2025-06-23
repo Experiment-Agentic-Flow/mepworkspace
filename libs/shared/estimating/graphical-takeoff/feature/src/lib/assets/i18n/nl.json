@@ -54,7 +54,9 @@
       "placeholder": "Afstand invoeren",
       "setScale": "Schaal instellen ",
       "clear": "Wissen"
-    }
+    },
+    "numberLabel": "Nummer",
+    "nameLabel": "Naam"
   },
   "linkedView": {
     "secondStepInstructions": {
@@ -127,7 +129,6 @@
     "area": "Gebied",
     "rectangleWorkspaceLabel": "Werkruimte",
     "polygonWorkspaceLabel": "Veelhoekige werkruimte",
-    "calibratedScaleName": "Gekalibreerd",
     "stickyNoteText": "Voer uw opmerking in",
     "drawingCompare": "Tekeningen vergelijken",
     "renameDrawing": "Tekening hernoemen",
@@ -161,6 +162,17 @@
       "itemCount": "Aantal",
       "itemLength": "Lengte"
     },
-    "toggleAddersAndElevations": "Verhogingen of hoogtes inschakelen"
+    "toggleAddersAndElevations": "Verhogingen of hoogtes inschakelen",
+    "showPointText": "Punttekst tonen",
+    "hidePointText": "Punttekst verbergen",
+    "toast": {
+      "warning": {
+        "mustBeSameType": "Het samenvoegen kan niet worden voltooid. Selecteer hetzelfde annotatietype om het samenvoegen te voltooien.",
+        "cannotBothBeLinked": "Het samenvoegen kan niet worden voltooid. Selecteer een niet-gelinkte annotatie van hetzelfde type om het samenvoegen te voltooien.",
+        "cannotBeSelf": "Annotatie kan niet met zichzelf worden samengevoegd. Selecteer een andere annotatie om het samenvoegen te voltooien.",
+        "splitCannotBeOtherAnnotation": "Selecteer een gedeelte van de annotatie die u probeert te splitsen",
+        "splitSelectADifferentPoint": "Om het splitsen te voltooien, selecteer een ander punt dan dat is gebruikt tijdens het initiëren van het splitsen"
+      }
+    }
   }
 }

@@ -350,7 +350,7 @@ describe('SystemPanelFrameComponent', () => {
     component.updateIsClearance(event);
 
     expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    expect(updateClearanceSpy).toHaveBeenCalledWith(component.system, event);
+    expect(updateClearanceSpy).toHaveBeenCalledWith(state.selectedSystem, event);
     expect(selectClearanceSpy).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
@@ -578,7 +578,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle DownloadFamiliesReturnCodes.Download', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
-    component.system = 'testSystem';
+    component.dockedState.selectedSystem = 'testSystem';
 
     await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(true);
@@ -591,7 +591,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle DownloadFamiliesReturnCodes.NotDownload', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NotDownload));
-    component.system = 'testSystem';
+    component.dockedState.selectedSystem = 'testSystem';
 
     await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(false);
@@ -600,7 +600,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle DownloadFamiliesReturnCodes.Error', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Error));
-    component.system = 'testSystem';
+    component.dockedState.selectedSystem = 'testSystem';
 
     await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(false);
@@ -636,8 +636,8 @@ describe('SystemPanelFrameComponent', () => {
     component.dockedState = mockDockedState;
   
     await component.onValueChanged(event);
-  
-    expect(component.system).toBe('validSystem');
+
+    expect(component.dockedState.selectedSystem).toBe('validSystem');
     expect(component.showApplyBtn).toBe(true);
     expect(component.checkedCircuit).toEqual([]);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SELECTED_SYSTEM_NAME, 'validSystem');
@@ -993,29 +993,27 @@ describe('SystemPanelFrameComponent', () => {
     expect(systemOperationsService.createSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState);
   });
   
-  // it('should call deleteSystem when SYSTEM_DELETED_SUCCESS event occurs', () => {
-  //   jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
+  it('should call deleteSystem when SYSTEM_DELETED_SUCCESS event occurs', () => {
+    jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
   
-  //   const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
-  //   const storageEvent = { key: GlobalConstants.SYSTEM_DELETED_SUCCESS, ...event } as StorageEvent;
+    const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
+    const storageEvent = { key: GlobalConstants.SYSTEM_DELETED_SUCCESS, ...event } as StorageEvent;
   
-  //   component.storageEventListener(storageEvent);
+    component.storageEventListener(storageEvent);
   
-  //   expect(systemOperationsService.deleteSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState);
-  // });
+    expect(systemOperationsService.deleteSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState, component.selectedSystemIndex - 1);
+  });
   
-  // it('should call renameSystem when SYSTEM_RENAMED_SUCCESS event occurs', () => {
-  //   jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
+  it('should call renameSystem when SYSTEM_RENAMED_SUCCESS event occurs', () => {
+    jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
   
-  //   const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
-  //   const storageEvent = { key: GlobalConstants.SYSTEM_RENAMED_SUCCESS, ...event } as StorageEvent;
+    const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
+    const storageEvent = { key: GlobalConstants.SYSTEM_RENAMED_SUCCESS, ...event } as StorageEvent;
   
-  //   component.storageEventListener(storageEvent);
+    component.storageEventListener(storageEvent);
   
-  //   expect(systemOperationsService.renameSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState);
-  // });
-
-  // Additional tests for edge cases
+    expect(systemOperationsService.renameSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState, component.selectedSystemIndex);
+  });
 
   it('should not call any service methods when newValue is not "true"', () => {
     const event = { newValue: 'false' };

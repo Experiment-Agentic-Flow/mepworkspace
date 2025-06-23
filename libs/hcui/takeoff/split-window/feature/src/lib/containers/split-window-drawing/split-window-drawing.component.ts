@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener, Signal } from '@angular/core';
+import { AfterViewInit, Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
@@ -17,9 +17,6 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../split-window-drawing-flags';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -40,8 +37,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private activeDrawing: Drawing;
   private estimateLineItemId: string;
 
-  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
-
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsApi: AnnotationsApi,
@@ -51,9 +46,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
     private stateService: PrimaryDrawingStateService,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
-    public drawingSnackbarService: DrawingCanvasSnackbarService,
-    private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi
+    public drawingSnackbarService: DrawingCanvasSnackbarService
   ) {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 
@@ -139,19 +132,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
           this.splitWindowDrawingFacade.commitTakeoff();
         } else {
           this.saveAnnotationGroups(data);
-        }
-      });
-
-    this.drawingsApi.scaleChangeRequested$
-      .pipe(
-        filter((scaleChange) => !!scaleChange),
-        takeUntilDestroyed()
-      )
-      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
-        if (this.isScaleChangeEnabled()) {
-          this.splitWindowDrawingFacade.updateTakeoffByScaleChange(drawing.estimateId, scale, drawing.id, scaleMultiplier);
-        } else {
-          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         }
       });
   }
@@ -322,12 +302,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.splitWindowDrawingFacade.cancelLinkAnnotation();
-  }
-
-  onScaleChanged(scaleData) {
-    if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity) {
-      this.splitWindowDrawingFacade.updateScale(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
-    }
   }
 
   private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete, actionType }) {
