@@ -6,11 +6,11 @@
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { SegregatedConnectFileItems } from '../models/data-processor';
-import { convertQuantityValue } from './quantity-conversion.util';
+import { convertQuantityValue } from '../utils/quantity-conversion.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
-import { QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -119,9 +119,9 @@ export class ConnectFileProcessor {
             hasAnnotation: false,
             originalValue: null,
             isManuallyEdited: false,
-          } as QuantityValue;
+          } as PropertyDetail;
         }
-      }
+      }          
     });
     return converted;
   }

@@ -23,8 +23,8 @@ export class OPFSService {
       // Access the root directory of OPFS
       this.root = await navigator.storage.getDirectory();
       return true;
-    } catch (err) {
-      console.error('Failed to initialize OPFS:', err instanceof Error ? err.message : String(err));
+    } catch (error) {
+      this.handleError('Failed to initialize OPFS:', error instanceof Error ? error.message : String(error));
       this.root = null;
       return false;
     }
@@ -38,7 +38,7 @@ export class OPFSService {
     if (!this.root) {
       const initialized = await this.initialize();
       if (!initialized || !this.root) {
-        throw new Error('Failed to initialize OPFS root directory');
+        this.handleError('Failed to initialize OPFS root directory');
       }
     }
     return this.root;
@@ -52,8 +52,11 @@ export class OPFSService {
     try {
       return await root.getDirectoryHandle(this.connectFilesDir, { create: true });
     } catch (error) {
-      console.error('Failed to get or create connect files directory:', error);
-      throw new Error('Connect files directory not initialized');
+      this.handleError(
+        'Failed to get or create connect files directory:',
+        error,
+        'Connect files directory not initialized'
+      );
     }
   }
 
@@ -65,8 +68,7 @@ export class OPFSService {
     try {
       return await root.getDirectoryHandle(this.estimatesDir, { create: true });
     } catch (error) {
-      console.error('Failed to get or create estimates directory:', error);
-      throw new Error('Estimates directory not initialized');
+      this.handleError('Failed to get or create estimates directory:', error, 'Estimates directory not initialized');
     }
   }
 
@@ -77,14 +79,14 @@ export class OPFSService {
   async saveConnectFileData(connectFileId: string, data: ConnectFileItem[]): Promise<boolean> {
     try {
       const connectFilesDirHandle = await this.getConnectFilesDirectory();
-      
+
       // Create or get a file with the connectFileId as name
       const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`, { create: true });
-      
+
       // Use the common file writing helper
       return this.writeJsonToFile(fileHandle, data, `connect file ${connectFileId}`);
-    } catch (err) {
-      console.error(`Failed to save connect file data for ${connectFileId}:`, err);
+    } catch (error) {
+      this.handleError(`Failed to save connect file data for ${connectFileId}:`, error);
       return false; // Operation failed
     }
   }
@@ -95,18 +97,14 @@ export class OPFSService {
   async loadConnectFileData(connectFileId: string): Promise<ConnectFileItem[]> {
     try {
       const connectFilesDirHandle = await this.getConnectFilesDirectory();
-      
+
       // Get the file handle
       const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`);
-      
+
       // Use the common file reading helper
-      return await this.readJsonFromFile<ConnectFileItem[]>(
-        fileHandle, 
-        `connect file ${connectFileId}`,
-        []
-      );
-    } catch (err) {
-      throw new Error(`Connect file ${connectFileId} not found or corrupted: ${err.message}`);
+      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${connectFileId}`, []);
+    } catch (error) {
+      this.handleError(`Connect file ${connectFileId} not found or corrupted: ${error.message}`);
     }
   }
 
@@ -139,7 +137,7 @@ export class OPFSService {
       // Check if the file exists
       await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`);
       return true;
-    } catch (err) {
+    } catch (error) {
       return false; // File does not exist
     }
   }
@@ -157,8 +155,8 @@ export class OPFSService {
       // Remove the entire estimate subfolder
       await estimatesDirHandle.removeEntry(estimateId, { recursive: true });
       return true;
-    } catch (err) {
-      console.error(`Failed to delete estimate subfolder ${estimateId}:`, err);
+    } catch (error) {
+      this.handleError(`Failed to delete estimate subfolder ${estimateId}:`, error);
       return false;
     }
   }
@@ -173,8 +171,8 @@ export class OPFSService {
       // Remove the file
       await connectFilesDirHandle.removeEntry(`${connectFileId}.json`);
       return true;
-    } catch (err) {
-      console.error(`Failed to delete connect file ${connectFileId}:`, err);
+    } catch (error) {
+      this.handleError(`Failed to delete connect file ${connectFileId}:`, error);
       return false;
     }
   }
@@ -217,8 +215,8 @@ export class OPFSService {
 
       // Use the common file writing helper
       return await this.writeJsonToFile(fileHandle, data, `estimate data for ${estimateId} to ${filename}`);
-    } catch (err) {
-      console.error(`Failed to write estimate data for ${estimateId} to ${filename}:`, err);
+    } catch (error) {
+      this.handleError(`Failed to write estimate data for ${estimateId} to ${filename}:`, error);
       return false; // Operation failed
     }
   }
@@ -230,24 +228,20 @@ export class OPFSService {
    * @param errorContext Context information for error messages
    * @returns Promise<boolean> indicating whether the write operation was successful
    */
-  private async writeJsonToFile<T>(
-    fileHandle: FileSystemFileHandle,
-    data: T,
-    errorContext: string
-  ): Promise<boolean> {
+  private async writeJsonToFile<T>(fileHandle: FileSystemFileHandle, data: T, errorContext: string): Promise<boolean> {
     try {
       const writableStream = await fileHandle.createWritable();
-      
+
       // Convert data to JSON
       const jsonString = JSON.stringify(data);
 
       // Write data to file
       await writableStream.write(jsonString);
       await writableStream.close(); // Ensure data is written to disk
-      
+
       return true; // Return true to indicate success
-    } catch (err) {
-      console.error(`Failed to write ${errorContext}:`, err);
+    } catch (error) {
+      this.handleError(`Failed to write ${errorContext}:`, error);
       return false; // Return false to indicate failure
     }
   }
@@ -267,19 +261,19 @@ export class OPFSService {
     try {
       // Get the file
       const file = await fileHandle.getFile();
-      
+
       // Read the file contents as text
       const fileContent = await file.text();
-      
+
       // Return default value if file is empty
       if (!fileContent) {
         return defaultValue;
       }
-      
+
       // Parse and return the data
       return JSON.parse(fileContent);
-    } catch (err) {
-      console.error(`Failed to read ${errorContext}:`, err);
+    } catch (error) {
+      this.handleError(`Failed to read ${errorContext}:`, error);
       return defaultValue; // Return default value on error
     }
   }
@@ -312,14 +306,10 @@ export class OPFSService {
       const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
 
       // Use our common file reading helper
-      return await this.readJsonFromFile<T[]>(
-        fileHandle,
-        `file ${filename} for estimate ${estimateId}`,
-        []
-      );
-    } catch (err) {
+      return await this.readJsonFromFile<T[]>(fileHandle, `file ${filename} for estimate ${estimateId}`, []);
+    } catch (error) {
       // If file doesn't exist yet or can't be read, return empty array
-      console.warn(`File ${filename} for estimate ${estimateId} not found: ${err.message}`);
+      this.handleWarning(`File ${filename} for estimate ${estimateId} not found`, error);
       return [];
     }
   }
@@ -341,5 +331,21 @@ export class OPFSService {
 
     return estimates;
   }
+
+  private handleError(errorMessage?: string, error?: unknown, throwMessage?: string): void {
+  if (errorMessage) {
+    if (error instanceof Error) {
+      console.error(`${errorMessage}:`, error.message, error.stack);
+    } else {
+      console.error(`${errorMessage}:`, error);
+    }
+  }
+  if (throwMessage) {
+    throw new Error(throwMessage);
+  }
 }
 
+  private handleWarning(warningMessage: string, error: any): void {
+    console.warn(`${warningMessage} : ${error.message}`);
+  }
+}
