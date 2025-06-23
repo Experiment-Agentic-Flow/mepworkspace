@@ -11,7 +11,7 @@
             <div class="col" style="padding-left:60px;">
                 <!-- Id of the load type -->
                 <mat-form-field style="width:700px;">
-                    <mat-select id="loadType" class="mat-select-type" [(ngModel)]="loadType.id"
+                    <mat-select id="loadType" class="mat-select-type" [(ngModel)]="loadType.id" [disabled]="!isInputEnabledSignal()"
                         (selectionChange)="onUpdateLoadTypeId()">
                         <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions.id.availableOptions"
                             [value]="item.value" [disabled]="!item.available">
@@ -32,7 +32,8 @@
                 <div *ngIf="showIsDomesticLighting()" style="padding-bottom:10px;">
                     <modus-checkbox id="isDomesticLighting" #isDomesticLighting [checked]="loadType.isDomesticLighting"
                         (checkboxClick)="onUpdateIsDomesticLighting(isDomesticLighting.checked)"
-                        [label]="t('load.type.domesticLightingCircuit')">
+                        [label]="t('load.type.domesticLightingCircuit')"
+                        [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
 
@@ -42,7 +43,8 @@
                     <modus-checkbox id="socketUsedByInstructedOrSkilledPerson" #socketUsedByInstructedOrSkilledPerson
                         [checked]="loadType.socketUsedByInstructedOrSkilledPerson"
                         (checkboxClick)="onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson.checked)"
-                        [label]="t('load.type.socketUsedByInstructedOrSkilledPerson')">
+                        [label]="t('load.type.socketUsedByInstructedOrSkilledPerson')"
+                        [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
 
@@ -51,7 +53,8 @@
                 <div *ngIf="showSocketNotInDwelling()" style="padding-bottom:10px;">
                     <modus-checkbox id="socketNotInDwelling" #socketNotInDwelling [checked]="loadType.socketNotInDwelling"
                         (checkboxClick)="onUpdateSocketNotInDwelling(socketNotInDwelling.checked)"
-                        [label]="t('load.type.socketNotInDwelling')">
+                        [label]="t('load.type.socketNotInDwelling')"
+                        [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
 
@@ -62,6 +65,7 @@
                         [checked]="loadType.socketUsedUnderSupervision"
                         (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
                         [label]="t('load.type.socketUsedUnderSupervision')">
+                        [disabled]="!isInputEnabledSignal()"
                     </modus-checkbox>
                 </div>
 
@@ -76,7 +80,8 @@
                     <modus-checkbox id="socketIsForSpecificEquip" #socketIsForSpecificEquipment
                         [checked]="loadType.socketIsForSpecificEquipment"
                         (checkboxClick)="onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment.checked)"
-                        [label]="socketIsForSpecificEquipmentMessage">
+                        [label]="socketIsForSpecificEquipmentMessage"
+                        [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
 
@@ -101,7 +106,8 @@
                         <div class="col verticalAlignTop">
                             <modus-checkbox id="installedInLocationWhichDoesNotRequireAfdd" #installedInLocationWhichDoesNotRequireAfdd
                                 [checked]="!loadType.installedInLocationWhichRequiresAfdd"
-                                (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)">
+                                (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)"
+                                [disabled]="!isInputEnabledSignal()">
                             </modus-checkbox>
                         </div>
                         <!-- 2nd column -->

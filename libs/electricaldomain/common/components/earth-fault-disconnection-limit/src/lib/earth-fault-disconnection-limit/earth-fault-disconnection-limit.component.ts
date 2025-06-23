@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
@@ -36,6 +36,7 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
   @Input() earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   @Input() earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
   @Input() showEarthFaultTable: boolean | undefined;
+  @Input() isInputEnabledSignal: Signal<boolean> | undefined;
 
   @Output() updateMaxDisconnectionTimeMode = new EventEmitter();
   @Output() updateDisconnectionTime = new EventEmitter();
@@ -87,6 +88,10 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
 
   isFixed(): boolean {
     return this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Fixed;
+  }
+
+  get isInputEnabled(): boolean {
+    return !this.isInputEnabledSignal ? false : this.isInputEnabledSignal();
   }
 
   //

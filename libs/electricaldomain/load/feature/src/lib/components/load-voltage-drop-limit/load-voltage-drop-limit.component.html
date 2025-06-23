@@ -12,9 +12,11 @@
                         <mat-chip-list class="chips-section">
                             <mat-chip id="applyGlobalLimit" class="common-chip" disableRipple
                                 [highlighted]="isApplyGlobalLimit(voltageDropEntity.settings.useGlobalLimit)"
+                                [disabled]="!isInputEnabledSignal()"
                                 (click)="onClickApplyGlobalLimit()">{{t('applyGlobalLimit')}}</mat-chip>
                             <mat-chip id="defineSpecificLimit" class="common-chip" disableRipple
                                 [highlighted]="isDefineSpecificLimit(voltageDropEntity.settings.useGlobalLimit)"
+                                [disabled]="!isInputEnabledSignal()"
                                 (click)="onClickDefineSpecificLimit()">{{t('defineSpecificLimit')}}</mat-chip>
                         </mat-chip-list>
                     </div>
