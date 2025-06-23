@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { EarthFaultDisconnectionLimitComponent } from 'libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/lib/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -22,7 +22,11 @@ export class LoadEarthFaultDisconnectionLimitComponent implements OnInit {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
+    
     this.initialize();
   }
 

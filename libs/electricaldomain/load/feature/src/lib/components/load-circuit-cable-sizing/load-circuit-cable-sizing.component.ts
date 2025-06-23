@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
@@ -28,7 +28,11 @@ export class LoadCircuitCableSizingComponent implements OnInit {
   cableSizing: CableSizing | undefined;
   cableSizingOptions: CableSizingOptions | undefined;
 
+  isInputEnabledSignal: Signal<Boolean>;
+
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
+    
     this.initialize();
   }
 
