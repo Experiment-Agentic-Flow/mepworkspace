@@ -882,47 +882,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (e.dataField === 'quantity' && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
-    
+
     if (e.parentType === 'filterRow' && e.cellTemplate === 'wbsAuditTrailExtendedCellTemplate') {
+      e.editorOptions.onInitialized = ({ element, component }) => {
+        element?.setAttribute('data-product-id', 'takeoffFilterByWbs');
 
-      const originalOnInitialized = e.editorOptions.onInitialized;
-      e.editorOptions.onInitialized = (editorEvent) => {
-        if (originalOnInitialized) {
-          originalOnInitialized(editorEvent);
-        }
-
-        const editorElement = editorEvent.element;
-        if (editorElement) {
-          editorElement.setAttribute('data-product-id', `takeoffFilterByWbs${e.caption}`);
-        }
-
-        const originalOnContentReady = editorEvent.component.option('onContentReady');
-        editorEvent.component.option('onContentReady', (contentReadyEvent) => {
-          if (originalOnContentReady) {
-            originalOnContentReady(contentReadyEvent);
-          }
-
-          const dropDownList = contentReadyEvent.component;
-          const items = dropDownList.option('items') || [];
-          const $listContainer = dropDownList._$list;
-
-          if ($listContainer) {
-            const itemElements = $listContainer.find('.dx-list-item');
-            itemElements.each((index, element) => {
-              if (index < items.length) {
-                const item = items[index];
-                if (item) {
-                  const itemContent = element.querySelector('.dx-list-item-content')?.textContent?.replace(/\s+/g, '');
-                  (element).setAttribute('data-product-id', `wbsFilterOption${itemContent}`);
-                }
-              }
-            });
-          }
+        component.option('onContentReady', ({ component }) => {
+          component._$list?.find('.dx-list-item')
+            .attr('data-product-id', 'wbsFilterOption');
         });
-      }
-
+      };
     }
-  
   }
 
   loadWbsLookUpData = (cell) => {
