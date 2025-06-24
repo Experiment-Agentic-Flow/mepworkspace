@@ -42,7 +42,7 @@ describe('ConnectionTypeComponent', () => {
   it('should return false if isInputEnabledSignal is undefined', () => {
     component.isInputEnabledSignal = undefined;
 
-    expect(component.isInputEnabled).toBe(false);
+    expect(component.isInputEnabled).toBe(true);
   });
 
   it('should return true if isInputEnabledSignal returns true', () => {

@@ -32,6 +32,6 @@ export class ConnectionTypeComponent {
   }
   
   get isInputEnabled(): boolean {
-    return !this.isInputEnabledSignal ? false : this.isInputEnabledSignal();
+    return !this.isInputEnabledSignal ? true : this.isInputEnabledSignal();
   }
 }
