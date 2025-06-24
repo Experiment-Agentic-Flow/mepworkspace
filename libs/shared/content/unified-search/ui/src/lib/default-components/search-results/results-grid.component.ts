@@ -26,6 +26,7 @@ import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
+import { SingleMultipleOrNone } from 'devextreme/common';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -57,6 +58,11 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.selectRows();
   }
 
+   @Input() set sortingMode(value: SingleMultipleOrNone) {
+    this.gridOptions.sorting = { mode: value };
+    this.resultsGrid?.dxGrid?.instance?.clearSorting();
+  }
+
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
@@ -82,7 +88,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.filterCategoriesSubject.next(value);
     this._filterCategories = value;
   }
-  
+
   @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
   @Input() resultFilterCategoriesLoading: boolean = true;
 
@@ -114,7 +120,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   ngOnInit(): void {
-   
+
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
     this.gridDataSource = new DataSource(
@@ -188,8 +194,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       allowSearch: true,
       visible: this.enableColumnFilter,
     };
-            
-    if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false }; 
+
+    if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.dataSource = this.gridDataSource;
     this.gridOptions.loadPanel = { enabled: false };
@@ -198,7 +204,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.paging.enabled = true;
     this.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
     this.gridOptions.onRowDblClick = () => this.onRowDblClicked();
     this.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
@@ -221,7 +226,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   addFilterIndicatorElement(filterIconParent,customFilterKey ) {
     // Create a new element
     const indicatorElement = this.renderer.createElement('div');
-    indicatorElement.classList.add('filter-indicator');      
+    indicatorElement.classList.add('filter-indicator');
 
     indicatorElement.addEventListener("click", (event) => this.onFilterIconClicked(event, customFilterKey));
 
@@ -250,16 +255,16 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
             if (oldIndicator) {
               oldIndicator.remove();
             }
-           
+
             //check if the filter category is selected and add the filter indicator element accordingly
             if (filterCategory && filterCategory.filterItems.some((item) => item.isSelected)) {
-              // Add the filter indicator element to the parent element 
+              // Add the filter indicator element to the parent element
               this.addFilterIndicatorElement(newEl.parentNode, e.column.customFilterKey);
             }
 
           }
         });
-        
+
 
         newEl?.addEventListener("click", (event) => this.onFilterIconClicked(event, e.column.customFilterKey));
       });
