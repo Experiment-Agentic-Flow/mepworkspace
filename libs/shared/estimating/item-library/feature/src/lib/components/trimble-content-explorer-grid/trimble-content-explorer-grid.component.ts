@@ -20,7 +20,10 @@ import {
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
-import { TrimbleContentExplorerFacade, TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/data-access';
+import {
+  TrimbleContentExplorerFacade,
+  TrimbleContentExplorerHelperService,
+} from '@hcworkspace/shared/estimating/item-library/data-access';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -45,21 +48,22 @@ import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/tr
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
+import { SingleMultipleOrNone } from 'devextreme/common';
 
 @Component({
-    selector: 'mep-trimble-content-explorer-grid',
-    imports: [
-        CommonModule,
-        SharedContentUnifiedSearchUiModule,
-        SharedUserInterfaceMepGridModule,
-        DxDataGridModule,
-        TranslocoModule,
-        TranslocoLocaleModule,
-        DataLoadErrorComponent
-    ],
-    templateUrl: './trimble-content-explorer-grid.component.html',
-    styleUrl: './trimble-content-explorer-grid.component.scss',
-    providers: [TrimbleContentExplorerGridColumnDefinition]
+  selector: 'mep-trimble-content-explorer-grid',
+  imports: [
+    CommonModule,
+    SharedContentUnifiedSearchUiModule,
+    SharedUserInterfaceMepGridModule,
+    DxDataGridModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    DataLoadErrorComponent,
+  ],
+  templateUrl: './trimble-content-explorer-grid.component.html',
+  styleUrl: './trimble-content-explorer-grid.component.scss',
+  providers: [TrimbleContentExplorerGridColumnDefinition],
 })
 export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
@@ -74,11 +78,18 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
   @Input() resultFilterCategoriesLoading: boolean = true;
-  
+
   _filterCategories: Array<ResultFilterCategory> = [];
-  @Input() set filterCategories(value: Array<ResultFilterCategory>){
+  @Input() set filterCategories(value: Array<ResultFilterCategory>) {
     this.filterCategoriesSubject.next(value);
     this._filterCategories = value;
+  }
+
+  @Input() set sortingMode(value: SingleMultipleOrNone) {
+    if (this.gridOptions) {
+      this.gridOptions.sorting = { mode: value };
+      this.resultsGrid?.dxGrid?.instance?.clearSorting();
+    }
   }
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
@@ -172,18 +183,20 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
           }
 
-          const data = this.loadResults(pageToLoad).then((result) => {
-            return {
-              data: cloneDeep(result.data),
-              totalCount: result.totalCount,
-            };
-          }).catch((error) => {
-            this.unableLoadDataSubject.next(true);
-            return {
-              data: [],
-              totalCount: 0
-            };
-          });
+          const data = this.loadResults(pageToLoad)
+            .then((result) => {
+              return {
+                data: cloneDeep(result.data),
+                totalCount: result.totalCount,
+              };
+            })
+            .catch((error) => {
+              this.unableLoadDataSubject.next(true);
+              return {
+                data: [],
+                totalCount: 0,
+              };
+            });
           return data;
         },
         onLoaded: () => {
@@ -240,7 +253,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       allowSearch: true,
       visible: this.enableColumnFilter,
     };
-    if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false }; 
+    if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.dataSource = this.gridDataSource;
     this.gridOptions.loadPanel = { enabled: false };
@@ -249,7 +262,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.paging.enabled = true;
     this.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
   }
@@ -270,8 +282,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   setPagedSearchResults(results: DiscoveryItem[], pageNumber: number, totalCount: number) {
     if (results.length > 0) {
       this.emitComponentBusy(true);
-    }
-    else {
+    } else {
       this.resultsGrid.dxGrid.instance.option('noDataText', this.noDataText);
     }
 
@@ -296,62 +307,62 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.resultFiltersApplied.emit(filterCategories);
   }
 
-  addFilterIndicatorElement(filterIconParent,customFilterKey ) {
+  addFilterIndicatorElement(filterIconParent, customFilterKey) {
     // Create a new element
     const indicatorElement = this.renderer.createElement('div');
-    indicatorElement.classList.add('filter-indicator');      
+    indicatorElement.classList.add('filter-indicator');
 
-    indicatorElement.addEventListener("click", (event) => this.onFilterIconClicked(event, customFilterKey));
+    indicatorElement.addEventListener('click', (event) => this.onFilterIconClicked(event, customFilterKey));
 
     // Append the new element to the parent element
     this.renderer.appendChild(filterIconParent, indicatorElement);
   }
 
   onCellPrepared(e) {
-    if (e.rowType === "header" && !!e.column.customFilterKey) {
+    if (e.rowType === 'header' && !!e.column.customFilterKey) {
       //Only use the custom filter component if the column has a custom filter key
       this.enableCustomFilterPanel = true;
       setTimeout(() => {
-        let ele = e.cellElement.querySelector(".dx-header-filter");
+        let ele = e.cellElement.querySelector('.dx-header-filter');
 
         let old = ele;
         let newEl = old?.cloneNode(true);
         old?.parentNode.replaceChild(newEl, old);
 
-        this.filterCategoriesSubject.pipe(
-          takeUntil(this.unsubscribe$)
-        ).subscribe((filterCategories) => {
-          const filterCategory = filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
+        this.filterCategoriesSubject.pipe(takeUntil(this.unsubscribe$)).subscribe((filterCategories) => {
+          const filterCategory = filterCategories.find(
+            (filterCategory) => filterCategory.filterKey === e.column.customFilterKey
+          );
           if (newEl?.parentNode) {
             // Remove the old filter indicator element if it exists
             const oldIndicator = newEl.parentNode.querySelector('.filter-indicator');
             if (oldIndicator) {
               oldIndicator.remove();
             }
-           
+
             //check if the filter category is selected and add the filter indicator element accordingly
             if (filterCategory && filterCategory.filterItems.some((item) => item.isSelected)) {
-              // Add the filter indicator element to the parent element 
+              // Add the filter indicator element to the parent element
               this.addFilterIndicatorElement(newEl.parentNode, e.column.customFilterKey);
             }
-
           }
         });
-        
 
-        newEl?.addEventListener("click", (event) => this.onFilterIconClicked(event, e.column.customFilterKey));
+        newEl?.addEventListener('click', (event) => this.onFilterIconClicked(event, e.column.customFilterKey));
       });
     }
   }
 
   onFilterIconClicked(e, customFilterKey) {
-    this.currentFilterCategory = this._filterCategories?.find((filterCategory) => filterCategory.filterKey === customFilterKey);
+    this.currentFilterCategory = this._filterCategories?.find(
+      (filterCategory) => filterCategory.filterKey === customFilterKey
+    );
 
     setTimeout(() => {
       this.showFilterPanel = !this.showFilterPanel;
       this.filterPanelPosition = {
         of: e.target,
-        offset: {x: -110, y: 148},
+        offset: { x: -110, y: 148 },
         collision: 'fit',
       };
       this.filterKey = customFilterKey;
@@ -364,7 +375,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.contentReadySubject.next(true);
     this.emitComponentBusy(false);
   }
-  
+
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
       this.componentBusyChange.emit(isBusy);
@@ -466,10 +477,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       this.ids = topazData.map((item) => item.id);
     }
 
-    return this.trimbleContentExplorerHelperService.extendDiscoveryItemsWithCustomProperties(
-      topazData,
-      shouldRefresh
-    );
+    return this.trimbleContentExplorerHelperService.extendDiscoveryItemsWithCustomProperties(topazData, shouldRefresh);
   }
 
   private hasSameValuesAsTopaz(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>): boolean {
@@ -564,7 +572,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       const observer = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),
-        complete: () => { },
+        complete: () => {},
       };
       const failureWithError$ = failure$.pipe(
         map(() => {
