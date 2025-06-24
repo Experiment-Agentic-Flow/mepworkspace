@@ -964,6 +964,7 @@ describe('HcuiEstimatesEffects', () => {
         industry: Industry.Electrical,
         region: 'US',
         workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+        physicalDrawings: [{ id: 'drawing-1', name: 'Drawing 1' }, { id: 'drawing-2', name: 'Drawing 2' }],
       } as HcuiEstimate;
       const userId = 'userId';
       const transactionId = 'transactionId';
@@ -992,8 +993,9 @@ describe('HcuiEstimatesEffects', () => {
           name: estimate.name,
           industry: estimate.industry,
           region: estimate.region,
-          workBreakdownTreeList: estimate.workBreakdownTreeList,
         } as HcuiEstimate,
+        workBreakdownTreeList: estimate.workBreakdownTreeList,
+        physicalDrawings: estimate.physicalDrawings,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,
         customerForest: `MepWbsCustomerForest_tenant_${environmentType}`,

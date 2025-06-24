@@ -124,8 +124,10 @@ describe('HcuiEstimateDataService', () => {
           name: 'copy estimate',
           industry: 'Electrical',
           region: 'US',
-          workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+
         } as HcuiEstimate,
+        workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+        physicalDrawings: [{ id: 'drawing1', name: 'Drawing 1' }],
         customerForest: 'customerForestId',
       } as EstimateToCreate;
 
@@ -143,9 +145,10 @@ describe('HcuiEstimateDataService', () => {
         name: 'copy estimate',
         industry: 'Electrical',
         region: 'US',
-        workBreakdownTreeList: [{ id: '1', name: 'Phase' }]
       });
       expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
+      expect(requestResult.request.body.workBreakdownTreeList).toEqual([{ id: '1', name: 'Phase' }]);
+      expect(requestResult.request.body.physicalDrawings).toEqual([{ id: 'drawing1', name: 'Drawing 1' }]);
     });
   });
 });
