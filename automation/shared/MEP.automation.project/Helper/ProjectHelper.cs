@@ -110,7 +110,6 @@ namespace MEP.automation.project.Helper
       _projectsPage.WaitUntilTextToBePresentInElementValue(projectName);
       _waitHelper.PowerNap("large");
       WaitAndEditName(newProjectName);
-      //_waitHelper.PowerNap();
 
       EnterProjectFields(projectFields, true);
 
