@@ -8,10 +8,6 @@ h5 {
   @include h5text;
   color: #000;
 }
-h6 {
-  @include h6text;
-  color: #000;
-}
 
 #autoCountSearchResult {
   height: 100%;
@@ -47,11 +43,6 @@ h6 {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-#autoCountSearchResultDate {
-  margin-top: 0;
-  color: $col_trimble_gray;
 }
 
 #autoCountSearchResultUncountedResults {
