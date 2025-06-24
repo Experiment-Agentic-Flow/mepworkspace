@@ -32,7 +32,7 @@ import { SearchResultsToobarComponent } from './components/content-panels/search
     SharedUserInterfaceMepSpinnerModule,
     AngularSplitModule,
   ],
-  exports: [ContentSearchComponent, ContentHostDirective, ],
+  exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
     ContentSearchComponent,
     SearchPanelComponent,
