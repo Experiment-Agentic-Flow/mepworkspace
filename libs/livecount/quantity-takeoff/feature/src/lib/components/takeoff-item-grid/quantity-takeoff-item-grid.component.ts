@@ -505,9 +505,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   } {
     return models.reduce(
       (result, model) => {
-        // Generate inactive columns from PSet definitions
-        const modelInactiveColumns = this.convertModelPSetDefinitionsToPropertyInfos(response, model);
-
         // Generate active columns from model's active properties
         const modelActiveColumns =
           model.activeProperties?.map((pSetDefinition) => {
@@ -520,6 +517,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
             return propertyInfo;
           }) || [];
+
+        // Generate inactive columns from PSet definitions
+        let modelInactiveColumns = this.convertModelPSetDefinitionsToPropertyInfos(response, model);
+
+        // Filter out properties that already exist in active columns
+        modelInactiveColumns = modelInactiveColumns.filter(
+          (inactiveCol) => !modelActiveColumns.some((activeCol) => activeCol.id === inactiveCol.id)
+        );
 
         // Append to result arrays
         result.inactiveColumns.push(...modelInactiveColumns);
