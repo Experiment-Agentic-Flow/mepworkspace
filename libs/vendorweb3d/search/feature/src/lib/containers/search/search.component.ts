@@ -9,7 +9,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, first } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
@@ -406,7 +406,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.productsViewType = viewType;
 
-    this.scrollToLastViewedProduct();
+    const scrollProductId =
+      this.selectedProducts.length > 0 ? this.getFirstSelectedProductId() : this.getLastViewedProductId();
+
+    this.scrollToProduct(scrollProductId);
   }
 
   onPageChange(event: CustomEvent): void {
@@ -527,7 +530,15 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchFacade.loadTreeData(this.isBasicTreeStucture);
   }
 
-  scrollToLastViewedProduct() {
+  getFirstSelectedProductId() {
+    const firstSelectedProductId = this.items.find((item) =>
+      this.selectedProducts.some((selected) => selected.id === item.id)
+    )?.id;
+
+    return firstSelectedProductId;
+  }
+
+  getLastViewedProductId() {
     const productContainerRect = this.productContainer?.nativeElement.getBoundingClientRect();
 
     if (!productContainerRect) return;
@@ -542,14 +553,16 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       return isVisible;
     }).item.id;
 
-    if (!lastViewedProductId) return;
+    return lastViewedProductId;
+  }
 
+  scrollToProduct(productId: number) {
     setTimeout(() => {
-      const lastViewedProduct = this.productComponents.find((product) => {
-        return product.item.id === lastViewedProductId;
+      const product = this.productComponents.find((product) => {
+        return product.item.id === productId;
       });
 
-      lastViewedProduct?.getNativeElement().scrollIntoView({ behavior: 'smooth', block: 'start' });
+      product?.getNativeElement().scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 
