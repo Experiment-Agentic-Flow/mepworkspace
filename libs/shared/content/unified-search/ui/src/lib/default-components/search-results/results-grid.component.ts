@@ -272,6 +272,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   onFilterIconClicked(e, customFilterKey) {
+    e.stopPropagation();
+
     this.currentFilterCategory = this._filterCategories?.find((filterCategory) => filterCategory.filterKey === customFilterKey);
 
     setTimeout(() => {
@@ -282,8 +284,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         collision: 'fit',
       };
       this.filterKey = customFilterKey;
-
-      e.stopPropagation();
     });
   }
 

@@ -354,6 +354,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   }
 
   onFilterIconClicked(e, customFilterKey) {
+    e.stopPropagation();
+
     this.currentFilterCategory = this._filterCategories?.find(
       (filterCategory) => filterCategory.filterKey === customFilterKey
     );
@@ -366,8 +368,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         collision: 'fit',
       };
       this.filterKey = customFilterKey;
-
-      e.stopPropagation();
     });
   }
 
