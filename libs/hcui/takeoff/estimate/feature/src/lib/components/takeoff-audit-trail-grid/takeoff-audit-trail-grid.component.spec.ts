@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -18,7 +17,6 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -648,8 +646,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         takeoffOrchestratorApi.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
         jest.spyOn(annotationsApi, 'isAnnotationGroupUpdated$', 'get').mockReturnValue(of(testCase.isAnnotationGroupUpdated));
         jest.spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get').mockReturnValue(of(testCase.isAnnotationGroupDeleted));
-        // jest.spyOn(annotationsApi, 'isAnnotationGroupUpdated$').mockReturnValue(of(testCase.isAnnotationGroupUpdated));
-        // jest.spyOn(annotationsApi, 'isAnnotationGroupDeleted$').mockReturnValue(of(testCase.isAnnotationGroupDeleted));
         const component = fixture.componentInstance;
         component.refreshGrid = jest.fn();
 

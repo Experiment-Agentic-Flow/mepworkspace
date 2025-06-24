@@ -52,13 +52,6 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: deleteItems }));
   }
 
-
-  updateScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(
-      TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
-    );
-  }
-
   updateTakeoffByScaleChange(updateByScale: {
     estimateId: string;
     newScale: Scale;
@@ -67,5 +60,4 @@ export class TakeoffOrchestratorFacade {
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale }));
   }
-
 }
