@@ -15,7 +15,7 @@ import {
   ViewContainerRef,
   inject,
   output,
-  effect
+  effect,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -48,7 +48,7 @@ import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspac
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, merge, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { StateService } from '../../application-services/state.service';
@@ -167,8 +167,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.updateWbsFilterDataSource(node.treeId);
       }
     });
-
-
   }
 
   @HostListener('window:resize', ['$event'])
@@ -609,7 +607,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    this.takeoffOrchestratorFacade.updateScaleInformation$
+    merge(
+      this.takeoffOrchestratorFacade.updateScaleInformation$,
+      this.estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$
+    )
       .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
         if (result?.success) {

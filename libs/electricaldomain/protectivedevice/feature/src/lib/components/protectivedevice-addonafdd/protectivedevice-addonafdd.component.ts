@@ -12,18 +12,17 @@ import { loader } from '../../transloco.scope';
 import { ProtectivedeviceSingleBaseComponent } from '../protectivedevice-single-base';
 
 @Component({
-  selector: 'mep-protectivedevice-addonafdd',
-  standalone: true,
-  imports: [CommonModule, MatToolbarModule, TranslocoDirective, DeviceComponent],
-  templateUrl: './protectivedevice-addonafdd.component.html',
-  styleUrl: './protectivedevice-addonafdd.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-    }),
-  ]
+    selector: 'mep-protectivedevice-addonafdd',
+    imports: [CommonModule, MatToolbarModule, TranslocoDirective, DeviceComponent],
+    templateUrl: './protectivedevice-addonafdd.component.html',
+    styleUrl: './protectivedevice-addonafdd.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+    ]
 })
 export class ProtectivedeviceAddonafddComponent extends ProtectivedeviceSingleBaseComponent {
 

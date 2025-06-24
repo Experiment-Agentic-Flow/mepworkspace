@@ -27,7 +27,10 @@ class WrapperComponent {
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean;
 }
-@Component({ selector: 'svg-icon', template: '' })
+@Component({
+    selector: 'svg-icon', template: '',
+    standalone: false
+})
 class SvgIconComponentStub {}
 
 describe('CellValidationComponent', () => {
