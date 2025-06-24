@@ -37,7 +37,7 @@ export class ModelsService {
     );
   }
 
-  updateModel(updateModelRequest: Update3DModelRequest): Observable<boolean> {
+  updateModels(updateModelRequest: Update3DModelRequest[]): Observable<boolean> {
     return this.httpClient.patch<boolean>(
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel`,
       updateModelRequest
@@ -72,7 +72,7 @@ export class ModelsService {
       name: model3D.name,
       groupProperties: model3D.groupingDefinition,
       itemTypes: model3D.itemTypes,
-      modelProperties: model3D.modelProperties,
+      activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
     };

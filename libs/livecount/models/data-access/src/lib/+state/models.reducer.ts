@@ -81,11 +81,15 @@ export const modelsReducer = createReducer<ModelsState>(
     modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
   })),
   on(ModelsActions.updateModelSuccess, (state, action) => {
-    const updatedModelsList = state.modelsList.map((model) =>
-      model.id === action.update3DModelRequest.id
-        ? { ...model, [action.update3DModelRequest.fieldName]: action.update3DModelRequest.updatedValue }
-        : model
-    );
+    let updatedModelsList = [...state.modelsList];
+
+    // Process each update request in the array
+    action.update3DModelsRequest.forEach((updateRequest) => {
+      updatedModelsList = updatedModelsList.map((model) =>
+        model.id === updateRequest.id ? { ...model, [updateRequest.fieldName]: updateRequest.updatedValue } : model
+      );
+    });
+
     return {
       ...state,
       modelsList: updatedModelsList,
@@ -111,9 +115,7 @@ export const modelsReducer = createReducer<ModelsState>(
   })),
   on(ModelsActions.updateTemplateSuccess, (state, action) => ({
     ...state,
-    templates: state.templates.map((template) =>
-      template.id === action.template.id ? action.template : template
-    ),
+    templates: state.templates.map((template) => (template.id === action.template.id ? action.template : template)),
   })),
   on(ModelsActions.getAllTemplates, (state) => ({
     ...state,
