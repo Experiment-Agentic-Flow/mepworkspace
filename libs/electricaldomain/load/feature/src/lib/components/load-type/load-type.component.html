@@ -64,8 +64,8 @@
                     <modus-checkbox id="socketUsedUnderSupervision" #socketUsedUnderSupervision
                         [checked]="loadType.socketUsedUnderSupervision"
                         (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
-                        [label]="t('load.type.socketUsedUnderSupervision')">
-                        [disabled]="!isInputEnabledSignal()"
+                        [label]="t('load.type.socketUsedUnderSupervision')"
+                        [disabled]="!isInputEnabledSignal()">
                     </modus-checkbox>
                 </div>
 
@@ -112,7 +112,7 @@
                         </div>
                         <!-- 2nd column -->
                         <div class="col">
-                            <label class="whiteSpacePreWrap">
+                            <label class="whiteSpacePreWrap" [class.disabled-label]="!isInputEnabledSignal()">
                                 {{t('load.type.installedInLocationWhichDoesNotRequireAfdd')}}
                             </label>
                         </div>
