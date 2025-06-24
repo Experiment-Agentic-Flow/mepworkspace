@@ -426,12 +426,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
             switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
           )
         )
-      )
-      .pipe(
-        catchError((error) => {
-          console.error('Error processing connect files data:', error);
-          return of(false);
-        })
       );
   }
 

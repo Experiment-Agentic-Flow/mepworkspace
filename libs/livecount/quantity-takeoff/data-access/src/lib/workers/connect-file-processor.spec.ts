@@ -579,8 +579,11 @@ describe('ConnectFileProcessor', () => {
       expect((processor as any).getCovertedPropertyValue(2, 3, true)).toEqual(3);
       expect((processor as any).getCovertedPropertyValue(2, 3, false)).toEqual(105.9441); // 3 m³ to ft³
       // Invalid type
-      expect((processor as any).getCovertedPropertyValue(99, 100, true)).toBe(100);
-      expect((processor as any).getCovertedPropertyValue(99, 100, false)).toBe(100);
+      expect((processor as any).getCovertedPropertyValue(5, 100, true)).toBe(100);
+      expect((processor as any).getCovertedPropertyValue(5, 100, false)).toBe(100);
+      // value null
+      expect((processor as any).getCovertedPropertyValue(1, null, true)).toBe(0);
+      expect((processor as any).getCovertedPropertyValue(1, null, false)).toBe(0);
     });
   });
 });
