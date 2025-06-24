@@ -189,7 +189,7 @@ export class AppComponent implements OnInit {
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
       
-      // Check if current route is the customer page
+      // Check if current route is the customer page (shared page with independent spinner)
       this.isCustomerPage = event.url.includes(`/${ROUTE_PATHS.CUSTOMERS}`);
 
       if (event.url.includes(this.drawingsURL)) {

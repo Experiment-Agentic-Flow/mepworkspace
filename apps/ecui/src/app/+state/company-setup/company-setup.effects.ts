@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, of, timer } from 'rxjs';
+import { of, timer } from 'rxjs';
 import { catchError, filter, map, switchMap, takeUntil } from 'rxjs/operators';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
 import * as CompanySetupActions from './company-setup.actions';
 import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CompanySetupService } from '../../services/company-setup/company-setup.service';
 
 @Injectable()
 export class CompanySetupEffects {
   constructor(
     private actions$: Actions,
-    private httpClient: HttpClient
+    private companySetupService: CompanySetupService
   ) {}
+  
   // Effect that triggers the import when a new customer is selected
   startImportOnCustomerSelected$ = createEffect(() =>
     this.actions$.pipe(
@@ -25,7 +25,7 @@ export class CompanySetupEffects {
   startImport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CompanySetupActions.importInProgress),
-      switchMap(() => this.importCompanyDataAndCheckStatus().pipe(
+      switchMap(() => this.companySetupService.importCompanyDataAndCheckStatus().pipe(
         map(status => {
           if (status === 'Completed') {
             return CompanySetupActions.importCompleted();
@@ -52,7 +52,7 @@ export class CompanySetupEffects {
           // Stop polling once maxDuration is reached
           takeUntil(maxDurationTimer$),
           // Check status on each interval
-          switchMap(() => this.importCompanyDataAndCheckStatus()),
+          switchMap(() => this.companySetupService.importCompanyDataAndCheckStatus()),
           // Continue until status is "Completed"
           filter(status => status === 'Completed' || status === 'In progress'),
           // Map to appropriate actions
@@ -71,13 +71,4 @@ export class CompanySetupEffects {
       })
     )
   );
-
-  /**
-   * Calls the backend API endpoint that both initiates and checks the import process
-   * 
-   * @returns Observable<string> with the current status from the backend
-   */
-  private importCompanyDataAndCheckStatus(): Observable<string> {
-    return this.httpClient.post<string>(`${environment.costLibraryURI}/companysetup`, {});
-  }
 }
