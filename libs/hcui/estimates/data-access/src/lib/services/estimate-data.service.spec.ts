@@ -124,9 +124,9 @@ describe('HcuiEstimateDataService', () => {
           name: 'copy estimate',
           industry: 'Electrical',
           region: 'US',
+          workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+          physicalDrawings: [{ id: 'drawing1', name: 'Drawing 1' }],
         } as HcuiEstimate,
-        workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
-        physicalDrawings: [{ id: 'drawing1', name: 'Drawing 1' }],
         customerForest: 'customerForestId',
       } as EstimateToCreate;
 
