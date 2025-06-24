@@ -19,4 +19,20 @@ export class ConsumeTakeoffOrchestratorCommandsEffects {
       })
     );
   });
+
+  updateTakeoffByScaleChange$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(TakeoffOrchestratorCommands.updateTakeoffByScaleChange),
+      map((action) => {
+        return TakeoffOrchestratorActions.updateTakeoffByScaleChange({
+          updateByScaleChange: {
+            estimateId: action.estimateId,
+            newScale: action.newScale,
+            drawingId: action.drawingId,
+            scaleMultiplierRatio: action.scaleMultiplierRatio,
+          }
+        });
+      })
+    );
+  });
 }

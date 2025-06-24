@@ -3,11 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountAICategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@ngneat/transloco';
-import { AutocountFeatureFlags } from '../../../../../autocount-feature-flags';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
-import { SearchResultService } from '../../application-services/search-result.service';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
@@ -81,17 +79,14 @@ export class AutoCountSidePanelComponent {
     return this.allActiveDrawings().filter((d) => d.isDigitalDrawing && d.id !== selectedDrawingId);
   });
 
-  readonly enableAISymbolSuggestion = this.featureFlagsApi.getFlagStatus(
-    AutocountFeatureFlags.TruEst_LC_2DCanvas_AISymbolSuggestion
-  )();
+  readonly enableAISymbolSuggestion = this.sharedGraphicalTakeoffFeatures.aiSymbolSuggestion();
 
   constructor(
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi,
-    private searchResultService: SearchResultService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
     effect(() => {
       const searches = this.searches();
@@ -151,10 +146,6 @@ export class AutoCountSidePanelComponent {
       search,
       selectedDrawing.rotation
     );
-  }
-
-  getSearchTitle(searchResult: SearchResult) {
-    return this.searchResultService.getSearchTitle(searchResult);
   }
 
   onSuggestSymbolClicked() {

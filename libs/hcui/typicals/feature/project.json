@@ -4,20 +4,22 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/typicals/feature/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/typicals/feature/**/*.ts",
-          "libs/hcui/typicals/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/typicals/feature/**/*.ts", "libs/hcui/typicals/feature/**/*.html"]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/hcui/typicals/feature/tsconfig.spec.json",
         "jestConfig": "libs/hcui/typicals/feature/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
@@ -26,11 +28,5 @@
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-typicals-feature"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "type:feature"]
+  }
 }

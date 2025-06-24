@@ -53,6 +53,7 @@
         "trunking": "Kabelgoot",
         "30mARCD": "30 mA aardlekschakelaar is vereist",
         "configuration": "Configuratie",
+        "search": "Zoeken...",
         "errors": {
             "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
             "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} m en {{max}} m zijn.",

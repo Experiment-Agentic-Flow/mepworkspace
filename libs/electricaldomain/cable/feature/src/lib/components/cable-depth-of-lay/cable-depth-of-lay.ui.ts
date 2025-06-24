@@ -10,12 +10,11 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-  selector: 'mep-cable-depth-of-lay-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './cable-depth-of-lay.ui.html',
-  styleUrls: ['./cable-depth-of-lay.ui.scss'],
+    selector: 'mep-cable-depth-of-lay-ui',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './cable-depth-of-lay.ui.html',
+    styleUrls: ['./cable-depth-of-lay.ui.scss']
 })
 export class CableDepthOfLayUi implements OnInit {
   static validationGroup = 'DepthOfLay';

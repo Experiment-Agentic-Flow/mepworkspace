@@ -17,17 +17,16 @@ import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain
 import { NumberOptions, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
-  selector: 'mep-load-type',
-  standalone: true,
-  templateUrl: './load-type.component.html',
-  styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatSelectModule,
-    TranslocoDirective
-  ],
+    selector: 'mep-load-type',
+    templateUrl: './load-type.component.html',
+    styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatSelectModule,
+        TranslocoDirective
+    ]
 })
 export class LoadTypeComponent implements OnInit {
   static validationGroup = 'Type';

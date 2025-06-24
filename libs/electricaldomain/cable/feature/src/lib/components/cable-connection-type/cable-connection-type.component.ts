@@ -7,12 +7,11 @@ import { FormsModule } from '@angular/forms';
 import { ConnectionTypeComponent } from 'connection-type';
 
 @Component({
-  selector: 'mep-cable-connection-type',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ConnectionTypeComponent],
-  templateUrl: './cable-connection-type.component.html',
-  styleUrl: './cable-connection-type.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-connection-type',
+    imports: [CommonModule, FormsModule, ConnectionTypeComponent],
+    templateUrl: './cable-connection-type.component.html',
+    styleUrl: './cable-connection-type.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableConnectionTypeComponent {
   connectionType$: Observable<ElectricalConnectionType | undefined>;

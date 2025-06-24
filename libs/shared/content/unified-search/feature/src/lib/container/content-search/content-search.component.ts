@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import {
@@ -46,7 +46,7 @@ export class ContentSearchComponent implements OnInit {
   showSearchFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
-  showAppliedFilterPanel$: Observable<boolean>;
+  showSearchResultsToolbar$: Observable<boolean>;
   isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
   minSliderWidth = '285';
@@ -78,14 +78,22 @@ export class ContentSearchComponent implements OnInit {
       map((provider) => provider.searchAdapter.filterCategoriesSupported)
     );
 
-    this.showAppliedFilterPanel$ = this.resultFilterFacade.selectedFilterCategories$.pipe(
-      map((filterCategories) => filterCategories?.length > 0)
+    this.showSearchResultsToolbar$ = this.searchFacade.totalResultsCount$.pipe(
+      map((totalResultsCount) => totalResultsCount > 0)
     );
   }
 
   ngOnInit() {
     this.currentSliderWidth = localStorage.getItem(this.localStorageName) ?? this.currentSliderWidth;
     this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects, this.resultFilterEffects]);
+
+    // Load local storage provider key if available and rememberLastUsedProvider is enabled
+    if (this.options.search.rememberLastUsedProvider) {
+      const lastUsedProviderKey = localStorage.getItem(this.options.search.lastUsedProviderLocalStorageKey);
+      if (lastUsedProviderKey) {
+        this.options.selectedProviderKey = lastUsedProviderKey;
+      }
+    }
     this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
     this.isFeatureScopeAdded = true;
     this.options.actions.resultsFilterIcon.isVisible = !this.newTopazResultsFilterEnabled();

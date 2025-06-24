@@ -32,18 +32,17 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
-  selector: 'mep-assemblies-grid',
-  templateUrl: './assemblies-grid.component.html',
-  styleUrls: ['./assemblies-grid.component.scss'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepGridModule,
-  ],
-  providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
+    selector: 'mep-assemblies-grid',
+    templateUrl: './assemblies-grid.component.html',
+    styleUrls: ['./assemblies-grid.component.scss'],
+    imports: [
+        CommonModule,
+        TranslocoDirective,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedUserInterfaceMepToolbarModule,
+        SharedUserInterfaceMepGridModule,
+    ],
+    providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }]
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();

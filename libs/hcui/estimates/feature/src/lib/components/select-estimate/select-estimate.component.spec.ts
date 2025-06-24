@@ -8,6 +8,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SelectEstimateComponent } from './select-estimate.component';
+import { provideNgReflectAttributes } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('SelectEstimateComponent', () => {
@@ -41,6 +42,7 @@ describe('SelectEstimateComponent', () => {
       providers: [
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub},
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
+        provideNgReflectAttributes()
       ],
     }).compileComponents();
 

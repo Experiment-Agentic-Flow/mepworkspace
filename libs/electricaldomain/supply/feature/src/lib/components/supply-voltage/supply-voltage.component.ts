@@ -9,12 +9,11 @@ import { isNumberValid } from "../../../../../../common/data-access/src/lib/comm
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
 
 @Component({
-  selector: 'mep-supply-voltage',
-  templateUrl: './supply-voltage.component.html',
-  styleUrls: ['./supply-voltage.component.scss'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-supply-voltage',
+    templateUrl: './supply-voltage.component.html',
+    styleUrls: ['./supply-voltage.component.scss'],
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyVoltageComponent implements OnInit {
   static validationGroup = 'Voltage';
