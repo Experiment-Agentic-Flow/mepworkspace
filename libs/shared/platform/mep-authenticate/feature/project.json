@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/mep-authenticate/feature/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -18,7 +24,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/platform/mep-authenticate/feature/src/test.ts",
-        "tsConfig": "libs/shared/platform/mep-authenticate/feature/tsconfig.spec.json",
         "jestConfig": "libs/shared/platform/mep-authenticate/feature/jest.config.ts"
       },
       "codeCoverageExclude": [],
@@ -27,11 +32,5 @@
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-authenticate-feature"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:feature"]
+  }
 }

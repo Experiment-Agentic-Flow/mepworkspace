@@ -1,5 +1,6 @@
 <div class="route-folder-popup-footer">
   <dx-check-box
+    (onValueChanged)="onValueChanged($event)"
     [(value)]="hideRoutePopup"
     text="Don’t show again"
   ></dx-check-box>

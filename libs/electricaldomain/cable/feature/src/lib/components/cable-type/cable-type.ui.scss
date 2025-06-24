@@ -102,3 +102,29 @@
 ::ng-deep .mat-pseudo-checkbox-minimal:after{
     color: #217CBB !important;
 }
+
+::ng-deep .highlight {
+    background-color: var(--primary-palette-trimble-blue, #217CBB);
+    color: white;
+    font-weight: bold;
+}
+
+::ng-deep .cdk-overlay-pane .mat-mdc-select-panel.cable-type-panel {
+  display: block;
+  position: relative;
+  padding: 0;
+}
+
+.cable-type-header-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white ;
+  padding: 5px 0px 0 5px;
+}
+
+.cable-type-search-input {  
+  width: 100%;
+  box-sizing: border-box;
+}
+ 

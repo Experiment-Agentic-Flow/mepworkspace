@@ -20,5 +20,7 @@ export function provideDrawingsConfig(configFactory: () => DrawingsConfig) {
 export class DrawingsConfigService {
   constructor(@Optional() @Inject(DRAWINGS_CONFIG) private config?: DrawingsConfig) {}
 
-  handleScaleChange = this.config?.handleScaleChange;
+  get handleScaleChange() {
+    return this.config?.handleScaleChange;
+  }
 }

@@ -14,25 +14,24 @@ import { CableSoilThermalResistivityUi } from '../cable-soil-thermal-resistivity
 import { CableDistanceUi } from '../cable-distance/cable-distance.ui';
 
 @Component({
-  selector: 'mep-cable-details',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    CableTypeUi,
-    CableEuroClassUi,
-    CableNeutralConductorSizingUi,
-    CableInstallationMethodUi,
-    CableConfigurationUi,
-    CableTemperatureUi,
-    CableLengthUi,
-    CableSizeRatingUi,
-    CableComplianceRuleUi,
-    CableDepthOfLayUi,
-    CableSoilThermalResistivityUi,
-    CableDistanceUi
-  ],
-  templateUrl: './cable-details.component.html',
-  styleUrls: ['./cable-details.component.scss'],
+    selector: 'mep-cable-details',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        CableTypeUi,
+        CableEuroClassUi,
+        CableNeutralConductorSizingUi,
+        CableInstallationMethodUi,
+        CableConfigurationUi,
+        CableTemperatureUi,
+        CableLengthUi,
+        CableSizeRatingUi,
+        CableComplianceRuleUi,
+        CableDepthOfLayUi,
+        CableSoilThermalResistivityUi,
+        CableDistanceUi
+    ],
+    templateUrl: './cable-details.component.html',
+    styleUrls: ['./cable-details.component.scss']
 })
 export class CableDetailsComponent {}

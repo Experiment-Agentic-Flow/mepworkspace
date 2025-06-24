@@ -18,7 +18,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
-import { AppliedResultFilterPanelComponent } from '../../components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
 import { ResultFilterPanelComponent } from '../../components/content-panels/result-filter-panel/result-filter-panel.component';
@@ -31,6 +30,7 @@ import { ContentSearchComponent } from './content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { SearchResultsToobarComponent } from '../../components/content-panels/search-results-toolbar/search-results-toolbar.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -61,6 +61,7 @@ describe('ContentSearchComponent', () => {
 
     const searchFacadeStub = MockService(SearchFacade, {
       selectedSearchResults$: of([]),
+      totalResultsCount$: of(),
     });
 
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
@@ -94,7 +95,7 @@ describe('ContentSearchComponent', () => {
         MockComponent(ActionPanelComponent),
         MockComponent(BreadcrumbPanelComponent),
         MockComponent(SearchInfographicComponent),
-        MockComponent(AppliedResultFilterPanelComponent),
+        MockComponent(SearchResultsToobarComponent),
         MockDirective(SpinnerDirective),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -129,15 +130,15 @@ describe('ContentSearchComponent', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_DEV_FilterTopazResults') {
         return signal(true);
-      }   
-      return signal(false);   
+      }
+      return signal(false);
     });
     const configuredOptions = new ContentSearchOptions();
     configuredOptions.actions.resultsFilterIcon.isVisible = true;
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
     component.options = configuredOptions;
-   
+
     testFixture.detectChanges();
 
     expect(component.options.actions.resultsFilterIcon.isVisible).toBe(false);
@@ -207,6 +208,20 @@ describe('ContentSearchComponent', () => {
 
       expect(component.currentSliderWidth).toEqual('285');
       expect(localStorage.getItem).toHaveBeenCalledWith('mep-content-search-slider-width');
+    });
+
+    it('should load most recently used provider from local storage if rememberLastUsedProvider is true', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue('provider-key');
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      component.options.search.rememberLastUsedProvider = true;
+      component.options.search.lastUsedProviderLocalStorageKey = 'local-storage-key';
+
+      component.ngOnInit();
+
+      expect(localStorage.getItem).toHaveBeenCalledWith('local-storage-key');
     });
   });
 
@@ -312,43 +327,33 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-  describe('Applied Result Filter Panel', () => {
-    it('should display the applied result filter panel when result filter categories are selected', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
-      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultsFilterFacade.selectedFilterCategories$ = of([
-        {
-          filterKey: 'manufacturerName',
-          filterTitle: 'Manufacturer',
-          filterItems: ['manufacturer1', 'manufacturer2'],
-        },
-      ]);
+  describe('Search Toolbar', () => {
+    it('should display the search toolbar when results list is not empty', () => {
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.totalResultsCount$ = of(2);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
-        By.directive(AppliedResultFilterPanelComponent)
+      const searchResultsToobarComponent = testFixture.debugElement.query(
+        By.directive(SearchResultsToobarComponent)
       );
-      expect(appliedResultsFilterPanelComponent).not.toBeNull();
+      expect(searchResultsToobarComponent).not.toBeNull();
     });
 
-    it('should not display the applied result filter panel when filter categories are not selected', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
-      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultsFilterFacade.selectedFilterCategories$ = of();
+    it('should not display the search toolbar when when results list is empty', () => {
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.totalResultsCount$ = of();
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
-        By.directive(AppliedResultFilterPanelComponent)
+      const searchResultsToobarComponent = testFixture.debugElement.query(
+        By.directive(SearchResultsToobarComponent)
       );
-      expect(appliedResultsFilterPanelComponent).toBeNull();
+      expect(searchResultsToobarComponent).toBeNull();
     });
   });
 

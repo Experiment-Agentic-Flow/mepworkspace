@@ -21,20 +21,19 @@ import { filter, Subject, withLatestFrom } from 'rxjs';
 import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
 
 @Component({
-  selector: 'mep-wbs-tag-select',
-  standalone: true,
-  imports: [
-    FormsModule,
-    CommonModule,
-    NgSelectModule,
-    NgSelectComponent,
-    DxTooltipModule,
-    DxTemplateModule,
-    TranslocoModule,
-    CreateWbsTagComponent,
-  ],
-  templateUrl: './wbs-tag-select.component.html',
-  styleUrl: './wbs-tag-select.component.scss',
+    selector: 'mep-wbs-tag-select',
+    imports: [
+        FormsModule,
+        CommonModule,
+        NgSelectModule,
+        NgSelectComponent,
+        DxTooltipModule,
+        DxTemplateModule,
+        TranslocoModule,
+        CreateWbsTagComponent,
+    ],
+    templateUrl: './wbs-tag-select.component.html',
+    styleUrl: './wbs-tag-select.component.scss'
 })
 export class WbsTagSelectComponent {
   @ViewChild('ngSelect') ngSelect: NgSelectComponent;

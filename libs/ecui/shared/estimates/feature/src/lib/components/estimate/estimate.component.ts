@@ -1200,10 +1200,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             result.costCenterId
           );
         } else if (value.event === "graphicalTakeoffInitialized") {
+          this.setLocalStorageEstimate();
           const row = this.viewState.getActiveRow();
           this.spreadSheetSelectedItemChanged(row, true);
         }
-
       });
 
     this.estimatesFacade.isCanvasTabOpening$
@@ -3477,20 +3477,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.setFocusOnItem();
   }
 
+  private setLocalStorageEstimate() {
+    localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
+    localStorage.setItem("estimateId", this.estimate.id);
+    localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
+  }    
+
   navigateToDrawingsPage() {
-    this.onOpeningCanvasTab();
+    this.setLocalStorageEstimate()
 
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
-
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
-      localStorage.setItem("estimateId", this.estimate.id);
-      localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
       const url = this.router.serializeUrl(
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })
       );
       window.open(url, "_blank");
     }
+
+    this.onOpeningCanvasTab();
   }
 
   get selectModalStyle(): { [key: string]: string } {

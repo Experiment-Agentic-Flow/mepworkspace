@@ -3,6 +3,7 @@
         id="recommendedTakeoffSearch"
         data-test="recommendedTakeoffSearch"
         [providerConfigs]="providerConfigs$ | async"
+        [providerIdentifier]="providerIdentifier"
         (takeoffClicked)="onTakeoffClicked($event)"
         >
     </mep-takeoff-search>

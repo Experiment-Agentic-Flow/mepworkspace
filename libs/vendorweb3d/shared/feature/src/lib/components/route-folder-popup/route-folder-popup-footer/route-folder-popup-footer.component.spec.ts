@@ -15,7 +15,8 @@ describe('RouteFolderPopupFooterComponent', () => {
   let component: RouteFolderPopupFooterComponent;
   let fixture: ComponentFixture<RouteFolderPopupFooterComponent>;
   let downloadFilesService: DownloadFilesService;
-  let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
+
+  let downloadFilesFacadeMock: Vendorweb3dDownloadFilesFacade;
 
   beforeEach(async () => {
     const popupControlServiceStub = MockService(PopupControlService, {
@@ -25,6 +26,10 @@ describe('RouteFolderPopupFooterComponent', () => {
     const mockFileDownloadService = {
       downloadFilesInit: new Subject<boolean>(),
     };
+
+    downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
+      routePopupDoNotShow: jest.fn(),
+    });
 
     await TestBed.configureTestingModule({
       declarations: [RouteFolderPopupFooterComponent],
@@ -42,6 +47,7 @@ describe('RouteFolderPopupFooterComponent', () => {
     component = fixture.componentInstance;
     downloadFilesService = TestBed.inject(DownloadFilesService);
     component.screenType = DownloadScreenType.ProductView;
+    downloadFilesFacadeMock = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     fixture.detectChanges();
   });
 
@@ -57,6 +63,20 @@ describe('RouteFolderPopupFooterComponent', () => {
     expect(downloadFilesService.downloadFilesInit.next).toHaveBeenCalledWith({
       initDownload: true,
       screenType: DownloadScreenType.ProductView,
+    });
+  });
+
+  describe('onValueChanged', () => {
+    it('should call routePopupDoNotShow with the event value when value is truthy', () => {
+      const event: ValueChangedEvent = { value: true } as ValueChangedEvent;
+      component.onValueChanged(event);
+      expect(downloadFilesFacadeMock.routePopupDoNotShow).toHaveBeenCalledWith(true);
+    });
+
+    it('should call routePopupDoNotShow with the event value when value is falsy', () => {
+      const event: ValueChangedEvent = { value: false } as ValueChangedEvent;
+      component.onValueChanged(event);
+      expect(downloadFilesFacadeMock.routePopupDoNotShow).toHaveBeenCalledWith(false);
     });
   });
 });

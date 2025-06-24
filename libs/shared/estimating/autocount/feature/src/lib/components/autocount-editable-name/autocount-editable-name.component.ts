@@ -12,36 +12,48 @@ import {
 import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
-import { SearchResultService } from '../../application-services/search-result.service';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-autocount-editable-name',
-  standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span
-      [class.editing]="isEditing()"
-      [class.h5text]="textStyle() === 'h5text'"
-      [class.h6text]="textStyle() === 'h6text'"
-    >
-      @if (isEditing()) {
-        <input
-          data-test-id="editAutoCountNameInput"
-          #input
-          type="text"
-          [(ngModel)]="inputValue"
-          (blur)="onInputBlur()"
-          (keydown)="onInputKeydown($event)"
-          (click)="$event.stopPropagation()"
-        />
-      } @else {
-        <div>{{ previewValue() }}</div>
-      }
-      <button data-test-id="editAutoCountNameButton" (click)="$event.stopPropagation(); onEditButtonClick()">
-        <i class="modus-icons">pencil</i>
-      </button>
-    </span>
+    <ng-container *transloco="let t; read: 'autoCount.editable'">
+      <span
+        [class.editing]="isEditing()"
+        [class.h5text]="textStyle() === 'h5text'"
+        [class.h6text]="textStyle() === 'h6text'"
+        [title]="searchName()"
+      >
+        @if (isEditing()) {
+          <input
+            data-test-id="editAutoCountNameInput"
+            #input
+            type="text"
+            [(ngModel)]="inputValue"
+            (blur)="onInputBlur()"
+            (keydown)="onInputKeydown($event)"
+            (click)="$event.stopPropagation()"
+          />
+        } @else {
+          @if (searchName()) {
+            <div class="search-name">{{ searchName() }}</div>
+          } @else {
+            <div class="search-name-placeholder">
+              {{ t('placeholderName') }}
+            </div>
+          }
+        }
+        <button
+          [title]="t('editButtonTooltip')"
+          data-test-id="editAutoCountNameButton"
+          (click)="$event.stopPropagation(); onEditButtonClick()"
+        >
+          <i class="modus-icons">pencil</i>
+        </button>
+      </span>
+    </ng-container>
   `,
   styleUrl: './autocount-editable-name.component.scss',
 })
@@ -61,22 +73,11 @@ export class AutoCountEditableNameComponent {
 
   inputValue = signal('');
 
-  readonly previewValue = computed(() => {
-    return this.searchResultService.getSearchTitle({
-      name: this.inputValue(),
-      startDate: this.search()?.startDate,
-    });
-  });
-
-  constructor(
-    private autocountFacade: AutocountFacade,
-    private searchResultService: SearchResultService
-  ) {
+  constructor(private autocountFacade: AutocountFacade) {
     effect(
       () => {
         this.inputValue.set(this.searchName());
       },
-      { allowSignalWrites: true }
     );
   }
 

@@ -14,9 +14,9 @@ import {
 import dxCheckBox from 'devextreme/ui/check_box';
 
 const MOCK_FILES: ProductDetailsFile[] = [
-  { id: '1', fileName: 'File1.pdf', fileType: 'PDF', image: '', applicationVersion: 0 },
-  { id: '2', fileName: 'File2.pdf', fileType: 'PDF', image: '', applicationVersion: 0 },
-  { id: '3', fileName: 'File3.pdf', fileType: 'PDF', image: '',  applicationVersion: 0 },
+  { id: '1', fileName: 'File1.pdf', fileType: 'PDF', image: '', applicationVersion: null },
+  { id: '2', fileName: 'File2.pdf', fileType: 'PDF', image: '', applicationVersion: null },
+  { id: '3', fileName: 'File3.pdf', fileType: 'PDF', image: '',  applicationVersion: null },
 ];
 
 describe('DownloadsFilesComponent', () => {

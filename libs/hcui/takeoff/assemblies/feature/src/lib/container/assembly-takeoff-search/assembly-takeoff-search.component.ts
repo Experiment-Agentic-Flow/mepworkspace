@@ -16,6 +16,7 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   unsubscribe$ = new Subject<void>();
   assemblyCategory = AssemblyCategory.Assembly;
+  providerIdentifier = 'assembly';
 
   constructor(
     private assembliesTakeoffSearchConfigFactoryService: AssembliesTakeoffSearchConfigFactoryService,

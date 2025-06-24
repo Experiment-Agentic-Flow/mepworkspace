@@ -66,6 +66,13 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
     });
 
     component.searchProviderChanged.subscribe((selectedSearchProviderId) => {
+      if (this.options.rememberLastUsedProvider) {
+        const lastUsedProviderKey = component.searchProviders.find(
+          (provider) => provider.id === selectedSearchProviderId
+        )?.key;
+        localStorage.setItem(this.options.lastUsedProviderLocalStorageKey, lastUsedProviderKey || '');
+      }
+
       this.searchProviderFacade.selectSearchProvider(selectedSearchProviderId);
     });
   }

@@ -11,24 +11,23 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 import { loader } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-load-loading',
-  standalone: true,
-  templateUrl: './load-loading.component.html',
-  styleUrls: ['./load-loading.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  imports: [
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatTooltipModule,
-    ReactiveFormsModule,
-    TranslocoDirective
-  ],
-  providers: [
-    provideTranslocoScope({
-      scope: 'load',
-      loader: loader,
-}),
-  ]
+    selector: 'mep-load-loading',
+    templateUrl: './load-loading.component.html',
+    styleUrls: ['./load-loading.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    imports: [
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatTooltipModule,
+        ReactiveFormsModule,
+        TranslocoDirective
+    ],
+    providers: [
+        provideTranslocoScope({
+            scope: 'load',
+            loader: loader,
+        }),
+    ]
 })
 export class LoadLoadingComponent implements OnInit {
   static validationGroup = 'Loading';
