@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
@@ -111,7 +110,7 @@ namespace MEP.automation.project.Helper
       _projectsPage.WaitUntilTextToBePresentInElementValue(projectName);
       _waitHelper.PowerNap("large");
       WaitAndEditName(newProjectName);
-      _waitHelper.PowerNap();
+      //_waitHelper.PowerNap();
 
       EnterProjectFields(projectFields, true);
 
@@ -202,8 +201,11 @@ namespace MEP.automation.project.Helper
     private void WaitAndEditName(string newProjectName)
     {
       _projectsPage.WaitUntilNameExists();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
+      _projectsPage.ClearProjectName();
+      _waitHelper.PowerNap("large");
       _projectsPage.EditProjectName(newProjectName);
+      _waitHelper.PowerNap("medium");
     }
   }
 }
