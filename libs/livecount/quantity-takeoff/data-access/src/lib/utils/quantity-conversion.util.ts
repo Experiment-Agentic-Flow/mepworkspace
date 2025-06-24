@@ -19,7 +19,6 @@ export interface QuantityConversionOptions {
  * - Volume: m3 <-> ft3
  */
 export function convertQuantityValue(options: QuantityConversionOptions): number {
-  console.log('convertQuantityValue', options);
   const { value, toUnit, measureType } = options;
 
   if (value == null || isNaN(value)) return 0;

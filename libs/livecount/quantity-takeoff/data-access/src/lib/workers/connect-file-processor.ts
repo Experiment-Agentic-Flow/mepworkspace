@@ -98,7 +98,7 @@ export class ConnectFileProcessor {
         const value = item[key];
         const propertyDefinition = psetMap.get(key);
         let convertedValue = value;
-        if (value && propertyDefinition) {
+        if (propertyDefinition) {
           let propertyType = propertyDefinition.propertyType;
           if (
             propertyType === PropertyType.LengthMeasure ||
