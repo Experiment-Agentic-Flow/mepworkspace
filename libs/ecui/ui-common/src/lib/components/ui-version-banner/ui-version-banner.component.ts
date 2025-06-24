@@ -11,8 +11,6 @@ export interface ClientVersion {
   Environment: string;
 }
 
-// NOTE: (ED - 082119)  Could use Twine's LocationProvider or WindowProvider
-// implementation at some point, if we ever promote it out of Twine libraries.
 export abstract class BannerLocationProvider {
   abstract getLocation(): Location;
 }
