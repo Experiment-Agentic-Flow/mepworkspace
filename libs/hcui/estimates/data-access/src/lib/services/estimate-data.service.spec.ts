@@ -1,16 +1,16 @@
-import { TestBed } from '@angular/core/testing';
-import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
-import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { HcuiEstimateDataService } from './estimate-data.service';
-import { MockService } from 'ng-mocks';
-import { signal } from '@angular/core';
-import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
-import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
+import { HcuiEstimateDataService } from './estimate-data.service';
 
 describe('HcuiEstimateDataService', () => {
   let service: HcuiEstimateDataService;
@@ -124,7 +124,6 @@ describe('HcuiEstimateDataService', () => {
           name: 'copy estimate',
           industry: 'Electrical',
           region: 'US',
-
         } as HcuiEstimate,
         workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
         physicalDrawings: [{ id: 'drawing1', name: 'Drawing 1' }],
