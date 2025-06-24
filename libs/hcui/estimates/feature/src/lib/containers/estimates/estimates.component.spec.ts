@@ -75,6 +75,7 @@ describe('EstimatesComponent', () => {
         return of({});
       },
       setProjectWithoutAccess(projectId: string) {},
+      selectProject(projectId: string) {},
     };
 
     await TestBed.configureTestingModule({
@@ -236,7 +237,7 @@ describe('EstimatesComponent', () => {
         .spyOn(activatedRouteStub, 'url', 'get')
         .mockReturnValue(of([{ path: 'something' }, { path: 'estimate' }] as UrlSegment[]));
 
-      jest.spyOn(projectsApiStub, 'setProjectWithoutAccess');
+      jest.spyOn(projectsApiStub, 'selectProject');
       jest.spyOn(projectsApiStub, 'allProjects$', 'get').mockReturnValue(
         of([
           { id: 'id1', name: 'name1' },
@@ -247,7 +248,7 @@ describe('EstimatesComponent', () => {
       const fixture = TestBed.createComponent(EstimatesComponent);
 
       fixture.detectChanges();
-      expect(projectsApiStub.setProjectWithoutAccess).toHaveBeenCalledWith('id1');
+      expect(projectsApiStub.selectProject).toHaveBeenCalledWith('id1');
     });
 
     it('should call setProjectWithoutAccess with the projectId if the projectId is not found in the loaded projects because is a project without access', () => {
@@ -263,7 +264,7 @@ describe('EstimatesComponent', () => {
         .spyOn(activatedRouteStub, 'url', 'get')
         .mockReturnValue(of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[]));
 
-      jest.spyOn(projectsApiStub, 'setProjectWithoutAccess');
+      jest.spyOn(projectsApiStub, 'selectProject');
       jest.spyOn(projectsApiStub, 'allProjects$', 'get').mockReturnValue(
         of([
           { id: 'id1', name: 'name1' },
@@ -274,7 +275,7 @@ describe('EstimatesComponent', () => {
       const fixture = TestBed.createComponent(EstimatesComponent);
 
       fixture.detectChanges();
-      expect(projectsApiStub.setProjectWithoutAccess).toHaveBeenCalledWith('test');
+      expect(projectsApiStub.selectProject).toHaveBeenCalledWith('test');
     });
 
     [true, false].forEach((isOnManageEstimate) => {
