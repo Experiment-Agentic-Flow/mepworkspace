@@ -101,7 +101,7 @@ describe('AssembliesComponent', () => {
       initComponent();
 
       component.categories = [];
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
 
       fixture.detectChanges();
 

@@ -25,12 +25,12 @@ describe('SourceCellTemplateComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         isAssembly: true,
         catalog: Catalog.Custom,
       });
 
-      expect(catalog).toEqual(Catalog.EstimateAssembly);
+      expect(soruceText).toEqual(Catalog.EstimateAssembly);
     });
 
     it("should return catalog as EstimateItems if line item's catalog is custom and line item is not an assembly", () => {
@@ -38,12 +38,12 @@ describe('SourceCellTemplateComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         isAssembly: false,
         catalog: Catalog.Custom,
       });
 
-      expect(catalog).toEqual('EstimateItems');
+      expect(soruceText).toEqual('EstimateItems');
     });
 
     it("should return catalog as same as line item's catalog if line item is not assembly", () => {
@@ -51,12 +51,12 @@ describe('SourceCellTemplateComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         isAssembly: false,
         catalog: Catalog.Topaz,
       });
 
-      expect(catalog).toEqual(Catalog.Topaz);
+      expect(soruceText).toEqual(Catalog.Topaz);
     });
 
     it("should return catalog as same as line item's catalog if line item's catalog is not custom", () => {
@@ -64,12 +64,12 @@ describe('SourceCellTemplateComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         isAssembly: true,
         catalog: Catalog.Assemblies,
       });
 
-      expect(catalog).toEqual(Catalog.Assemblies);
+      expect(soruceText).toEqual(Catalog.Assemblies);
     });
 
     it("should return catalog as Luckins if line item's catalog is Topaz Component and region is UK", () => {
@@ -77,11 +77,11 @@ describe('SourceCellTemplateComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         catalog: Catalog.TopazComponent,
       });
 
-      expect(catalog).toEqual(Catalog.Luckins);
+      expect(soruceText).toEqual(Catalog.Luckins);
     });
 
     it("should return catalog as same as line item's catalog if line item's catalog is not Topaz Component", () => {
@@ -89,11 +89,11 @@ describe('SourceCellTemplateComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         catalog: Catalog.Assemblies,
       });
 
-      expect(catalog).toEqual(Catalog.Assemblies);
+      expect(soruceText).toEqual(Catalog.Assemblies);
     });
 
     it("should return catalog as same as line item's catalog if region is not UK", () => {
@@ -101,23 +101,48 @@ describe('SourceCellTemplateComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         catalog: Catalog.TopazComponent,
       });
 
-      expect(catalog).toEqual(Catalog.TopazComponent);
+      expect(soruceText).toEqual(Catalog.TopazComponent);
     });
 
-    it("should return CustomLibrary when catalog is ItemLibrary", () => {
+    it('should return CustomLibrary when catalog is ItemLibrary', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         catalog: Catalog.ItemLibrary,
       });
 
-      expect(catalog).toEqual('CustomLibrary');
+      expect(soruceText).toEqual('CustomLibrary');
+    });
+
+    it('should return Designation when catalog is AssemblyLibrary and AssemblyCategory is Designation', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+        catalog: Catalog.AssemblyLibrary,
+        assemblyCategory: 'Designation',
+      });
+
+      expect(soruceText).toEqual('Designation');
+    });
+
+     it('should return AssemblyLibrary when catalog is AssemblyLibrary and AssemblyCategory is not a Designation', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+
+      const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+        catalog: Catalog.AssemblyLibrary,
+      });
+
+      expect(soruceText).toEqual('AssemblyLibrary');
     });
   });
 });

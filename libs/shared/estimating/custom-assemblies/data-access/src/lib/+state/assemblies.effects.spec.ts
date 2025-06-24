@@ -43,9 +43,8 @@ import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 import { ItemConverterFactoryService } from '../services/item-converter-factory.service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -153,13 +152,13 @@ describe('AssembliesEffects', () => {
       const response = cold('a', { a: [item] });
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'designation' }),
+        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'Designation' }),
       }) as any;
 
       expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
         expect(subject.loadAssemblyItems$).toBeObservable(
           hot('-a', {
-            a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: [item], assemblyCategory: 'designation' }),
+            a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: [item], assemblyCategory: 'Designation' }),
           })
         );
         expect(serviceSpy).toHaveBeenCalled();
@@ -178,7 +177,7 @@ describe('AssembliesEffects', () => {
       const response = cold('#', null, errorResponse);
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'designation' }),
+        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'Designation' }),
       }) as any;
 
       expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {

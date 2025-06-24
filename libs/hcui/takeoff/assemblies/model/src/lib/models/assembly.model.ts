@@ -1,4 +1,4 @@
-import { AssemblyType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
+import { AssemblyCategory, AssemblyType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
 import { AssemblyItem } from "./assembly-item.model";
 
 export interface Assembly {
@@ -12,4 +12,5 @@ export interface Assembly {
   length?: number;
   count?: number;
   annotationGroupId?: string,
+  assemblyCategory?: AssemblyCategory;
 }

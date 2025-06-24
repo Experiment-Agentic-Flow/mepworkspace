@@ -84,7 +84,7 @@ describe('AssemblyDetailsComponent', () => {
   describe('ngOnChanges', () => {
     it('should set the take off input values if the assembly is a designation and the takeoff Type has changed', () => {
       const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
 
       component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Length } });
 
@@ -93,7 +93,7 @@ describe('AssemblyDetailsComponent', () => {
 
      it('should set the take off input values if the assembly is a designation and the has items has changed', () => {
       const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       component.hasItems = true;
 
       component.ngOnChanges({ 
@@ -115,7 +115,7 @@ describe('AssemblyDetailsComponent', () => {
 
       it('should not set the take off input values if the assembly is a designation and the takeoff Type has not changed', () => {
         const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-        component.assemblyCategory = 'designation';
+        component.assemblyCategory = 'Designation';
 
         component.ngOnChanges({ takeoffType: { currentValue: AssemblyType.Count, previousValue: AssemblyType.Count } });
 
@@ -124,7 +124,7 @@ describe('AssemblyDetailsComponent', () => {
 
        it('should not set the take off input values if the assembly is a designation and there are no changes', () => {
         const spy = jest.spyOn(component, 'setTakeoffTypeInputs');
-        component.assemblyCategory = 'designation';
+        component.assemblyCategory = 'Designation';
 
         component.ngOnChanges({ 
           hasItems: { currentValue: true, previousValue: true },
@@ -149,7 +149,7 @@ describe('AssemblyDetailsComponent', () => {
 
     it('should also set the takeoffTypeCount to true and takeoffTypeLength to false when the assembly is a Designation and has no assembly type', () => {
       component.assemblyName = 'Test Assembly';
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       
       component.ngOnInit();
 
@@ -160,7 +160,7 @@ describe('AssemblyDetailsComponent', () => {
 
     it('should also set the takeoffTypeCount to true and takeoffTypeLength to false when the assembly is a Designation and the takeoff type is count', () => {
       component.assemblyName = 'Test Assembly';
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       component.takeoffType = AssemblyType.Count;
       
       component.ngOnInit();
@@ -172,7 +172,7 @@ describe('AssemblyDetailsComponent', () => {
 
     it('should also set the takeoffTypeCount to false and takeoffTypeLength to true when the assembly is a Designation and the takeoff type is length', () => {
       component.assemblyName = 'Test Assembly';
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       component.takeoffType = AssemblyType.Length;
       
       component.ngOnInit();
@@ -184,7 +184,7 @@ describe('AssemblyDetailsComponent', () => {
 
     it('should also set the takeoffTypeCount to true and takeoffTypeLength to true when the assembly is a Designation and the takeoff type is length and count', () => {
       component.assemblyName = 'Test Assembly';
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       component.takeoffType = AssemblyType.LengthAndCount;
       
       component.ngOnInit();
@@ -198,7 +198,7 @@ describe('AssemblyDetailsComponent', () => {
   describe('takeoffTypeValidator', () => {
     it('should return null if takeoffTypeCount is true', () => {
       component.assemblyName = 'Test Assembly';
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       component.ngOnInit();   
 
       component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(true);
@@ -211,7 +211,7 @@ describe('AssemblyDetailsComponent', () => {
 
     it('should return null if takeoffTypeLength is true', () => {
       component.assemblyName = 'Test Assembly';
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       component.ngOnInit();   
 
       component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(false);
@@ -224,7 +224,7 @@ describe('AssemblyDetailsComponent', () => {
 
     it('should return null if takeoffTypeLength and takeoffCount are true', () => {
       component.assemblyName = 'Test Assembly';
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       component.ngOnInit();   
 
       component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(true);
@@ -237,7 +237,7 @@ describe('AssemblyDetailsComponent', () => {
 
     it('should return invalid if neither takeoffTypeLength and takeoffCount are true', () => {
       component.assemblyName = 'Test Assembly';
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = 'Designation';
       component.ngOnInit();   
 
       component.assemblyDetailsForm.controls['takeoffTypeCount'].setValue(false);
