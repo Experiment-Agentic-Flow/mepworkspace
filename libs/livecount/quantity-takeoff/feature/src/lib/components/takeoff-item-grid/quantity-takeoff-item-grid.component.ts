@@ -848,26 +848,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Converts 3D properties to PsetDefinitions grouped by model ID
+   * Converts 3D properties to ActivePropertiesInfo objects
    * @param active3DProperties Array of PropertyInfo objects for 3D properties
-   * @returns Record mapping model IDs to their respective PsetDefinition arrays
+   * @returns Array of ActivePropertiesInfo objects
    */
-  private convertActivated3DPropertiesToPsetDefinitionsByModel(
+  private convertActivated3DPropertiesToActivePropertiesInfo(
     active3DProperties: PropertyInfo[]
-  ): Record<string, PsetDefinition[]> {
-    const pSetsByModel: Record<string, PsetDefinition[]> = {};
+  ): ActivePropertiesInfo[] {
+    // Group properties by model ID using a temporary object
+    const modelPropertiesMap: Record<string, PsetDefinition[]> = {};
 
     active3DProperties.forEach((property) => {
       if (property.modelId) {
         const [propertyName, pSetName] = property.id.split(',');
 
         // Initialize array for this model if it doesn't exist
-        if (!pSetsByModel[property.modelId]) {
-          pSetsByModel[property.modelId] = [];
+        if (!modelPropertiesMap[property.modelId]) {
+          modelPropertiesMap[property.modelId] = [];
         }
 
         // Add the PsetDefinition to the appropriate model group
-        pSetsByModel[property.modelId].push({
+        modelPropertiesMap[property.modelId].push({
           propertyName,
           pSetName,
           propertyType: property.type,
@@ -875,21 +876,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    return pSetsByModel;
+    // Convert the temporary object to an array of ActivePropertiesInfo objects
+    return Object.entries(modelPropertiesMap).map(([modelId, properties]) => ({
+      jobModelId: modelId,
+      activeProperties: properties,
+    }));
   }
 
   /**
-   * Creates model update requests for property sets grouped by model
-   * @param psetsByModel Dictionary of property sets organized by model ID
+   * Creates model update requests for ActivePropertiesInfo objects
+   * @param activePropertiesInfoList Array of ActivePropertiesInfo objects
    * @returns Array of update requests for each model
    */
-  private createModelUpdateRequests(psetsByModel: Record<string, PsetDefinition[]>): Update3DModelRequest[] {
+  private createModelUpdateRequests(activePropertiesInfoList: ActivePropertiesInfo[]): Update3DModelRequest[] {
     const ACTIVE_PROPERTIES_KEY: keyof Model3D = 'activeProperties';
 
-    return Object.entries(psetsByModel).map(([modelId, psets]) => ({
-      id: modelId,
+    return activePropertiesInfoList.map((info) => ({
+      id: info.jobModelId,
       fieldName: ACTIVE_PROPERTIES_KEY,
-      updatedValue: psets,
+      updatedValue: info.activeProperties,
     }));
   }
 
@@ -901,7 +906,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const active3DProperties = this.activeColumnsList.filter((column) => is3DProperty(column.id));
 
     if (active3DProperties.length > 0) {
-      const pSetsByModel = this.convertActivated3DPropertiesToPsetDefinitionsByModel(active3DProperties);
+      const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
+      this.gridConfig.activePropertiesList(pSetsByModel);
 
       // Create the update request array
       const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
