@@ -35,8 +35,8 @@ export class HcuiEstimateDataService extends EstimateDataService {
         region: estimate.region,
         industry: estimate.industry,
       } as HcuiEstimate,
-      workBreakdownTreeList: estimateToCreate.workBreakdownTreeList,
-      physicalDrawings: estimateToCreate.physicalDrawings,
+      workBreakdownTreeList: estimate.workBreakdownTreeList,
+      physicalDrawings: estimate.physicalDrawings,
       customerForestId: customerForestId,
       options: {
         withTakeoffs: true,
