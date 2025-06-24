@@ -98,6 +98,7 @@ export class ConnectFileProcessor {
         const value = item[key];
         const propertyDefinition = psetMap.get(key);
         let convertedValue = value;
+        //convert even if the value is empty
         if (propertyDefinition) {
           let propertyType = propertyDefinition.propertyType;
           if (
