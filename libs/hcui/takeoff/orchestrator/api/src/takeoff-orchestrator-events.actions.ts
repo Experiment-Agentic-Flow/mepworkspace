@@ -17,10 +17,18 @@ export const updateTakeoffByScaleChangeSuccess = createAction(
   props<{ drawingId: string; newScale: Scale }>()
 );
 
+// TO DO:
+// After TruEst_DEV_ScaleChange is deleted, the updateScaleSuccess actions needs to be removed.
+export const updateScaleSuccess = createAction(
+  '[TakeoffOrchestrator API] Update Estimate Line Items Scale Success',
+  props<{ drawingId: string }>()
+);
+
 export const TakeoffOrchestratorEvents = {
   updateTakeoffSuccess,
   updateTakeoffFailed,
-  updateTakeoffByScaleChangeSuccess
+  updateTakeoffByScaleChangeSuccess,
+  updateScaleSuccess,
 };
 
 const allTakeoffOrchestratorEvents = union(TakeoffOrchestratorEvents);

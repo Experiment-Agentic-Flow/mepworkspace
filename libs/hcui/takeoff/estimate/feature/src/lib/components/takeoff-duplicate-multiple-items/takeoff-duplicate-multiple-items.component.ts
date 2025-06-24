@@ -71,7 +71,6 @@ export class TakeoffDuplicateMultipleItemsComponent {
           this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
         }
       },
-      { allowSignalWrites: true }
     );
   }
 

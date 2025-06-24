@@ -11,6 +11,7 @@ describe('ToggleButtonComponent', () => {
       { label: 'currentLabel', isSelected: true },
       { label: 'newLabel', isSelected: false },
     ];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     component.selectedChange = { emit: jest.fn() } as any;
 
     await TestBed.configureTestingModule({
@@ -57,13 +58,28 @@ describe('ToggleButtonComponent', () => {
         { label: 'currentLabel', isSelected: false },
         { label: 'newLabel', isSelected: false },
       ];
-      const newValue = { label: 'newLabel', isSelected: false };
+
+      const selectedButton = component.buttons[1];
       const spy = jest.spyOn(component.selectedChange, 'emit');
 
-      component.onSelectedChange(newValue);
+      component.onSelectedChange(selectedButton);
 
-      expect(newValue.isSelected).toBe(true);
-      expect(spy).toHaveBeenCalledWith(newValue);
+      expect(component.buttons[1].isSelected).toBe(true);
+      expect(spy).toHaveBeenCalledWith(selectedButton);
+    });
+
+    it('should keep isSelected true if the button is already selected', () => {
+      component.buttons = [
+      { label: 'currentLabel', isSelected: true },
+      { label: 'newLabel', isSelected: false },
+      ];
+      const selectedButton = component.buttons[0];
+      const spy = jest.spyOn(component.selectedChange, 'emit');
+
+      component.onSelectedChange(selectedButton);
+
+      expect(selectedButton.isSelected).toBe(true);
+      expect(spy).toHaveBeenCalledTimes(0);
     });
   });
 });

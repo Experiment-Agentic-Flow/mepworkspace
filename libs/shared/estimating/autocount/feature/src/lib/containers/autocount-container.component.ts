@@ -417,7 +417,6 @@ export class AutoCountContainerComponent implements OnDestroy {
           this.autocountFacade.loadSearchResults(url);
         }
       },
-      { allowSignalWrites: true }
     );
 
     let reloadTimeoutId = -1;
