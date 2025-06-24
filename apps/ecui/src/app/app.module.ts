@@ -130,6 +130,7 @@ import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
+import { CompanySetupEffects } from './+state/company-setup/company-setup.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -357,9 +358,8 @@ const env = browserWindow['__environment'] || {};
     TranslocoModule,
     TranslocoLocaleModule,
     WjGridModule,
-    WjInputModule,
-    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
-    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    WjInputModule,    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
+    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects, CompanySetupEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),

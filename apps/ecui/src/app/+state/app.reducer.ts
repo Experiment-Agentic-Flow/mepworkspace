@@ -20,6 +20,7 @@ import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotati
 import { LABEQDBS_FEATURE_KEY } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { COSTLIBRARIES_FEATURE_KEY } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
+import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer } from '../+state/company-setup/company-setup.reducer';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
@@ -27,11 +28,13 @@ import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/dat
 export interface AppState {
   router: fromRouter.RouterReducerState;
   isBusy: boolean;
+  [COMPANY_SETUP_FEATURE_KEY]: ReturnType<typeof companySetupReducer>;
 }
 
 export const reducers: ActionReducerMap<AppState> = {
   router: fromRouter.routerReducer,
   isBusy: busyReducer,
+  [COMPANY_SETUP_FEATURE_KEY]: companySetupReducer,
 };
 
 export function busyReducer(state: boolean = false, action: AppAction): boolean {
@@ -63,7 +66,7 @@ export class ClearToken implements Action {
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const commonKeys = [
+  const commonKeys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
       COSTLIBRARIES_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
@@ -79,6 +82,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       UNITS_FEATURE_KEY,
       LABEQDBS_FEATURE_KEY,
       FEATURE_FLAGS_FEATURE_KEY,
+      COMPANY_SETUP_FEATURE_KEY,
     ];
 
     const featureKeys = [...commonKeys, , DRAWINGS_FEATURE_KEY];
