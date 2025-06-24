@@ -60,9 +60,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
         const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
 
         if (!selectedProject) {
-          this.projectsApi.setProjectWithoutAccess(this.projectId);
+          this.projectsApi.selectProject(this.projectId);
           } else {
-          this.projectsApi.setProjectWithoutAccess(this.projectId);
+          this.projectsApi.selectProject(this.projectId);
         }
       });
     }

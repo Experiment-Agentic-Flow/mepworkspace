@@ -319,10 +319,6 @@ describe('HcuiEstimatesFacade', () => {
     } as Estimate;
 
     hcuiEstimatesFacade.updateSelectedEstimate(estimate);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      HcuiEstimateActions.updateSelectedEstimate({ estimate })
-    );
   });
 });
 

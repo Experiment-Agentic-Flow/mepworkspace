@@ -81,7 +81,3 @@ export const createEstimateByOrchestrator = createAction('[Estimates] Create Est
 
 export const copyEstimateWithTakeoff = createAction('[Estimates] Copy Estimate With Takeoff');
 
-export const updateSelectedEstimate = createAction(
-  '[Estimates] Update Selected Estimate',
-  props<{ estimate: Estimate }>()
-);

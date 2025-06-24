@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { BehaviorSubject, EMPTY, last, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, last, of, Subject } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApiService } from './hcui-wbs-api.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { signal } from '@angular/core';
+import { createNodeSuccess } from '../+state/wbs.actions';
 
 describe('HcuiWbsApiService', () => {
   let service: HcuiWbsApiService;
-  let wbsFacade: jest.Mocked<WbsFacade>;
-  let lastCreatedNodeSubject: BehaviorSubject<WbsNode | undefined>;
+  let wbsFacade: WbsFacade;
+  let createNodeSuccessSubject: BehaviorSubject<void>;
   
   const mockNodes = [
     { forestId: 'forest1', treeId: 'tree1', nodeName: 'Node 1' } as WbsNode
@@ -38,6 +38,7 @@ describe('HcuiWbsApiService', () => {
   ];
   
   beforeEach(() => {
+
     wbsFacade = {
       wbsNodes$: of(mockNodes),
       allWbsNodes$: of(mockNodes),
@@ -56,6 +57,7 @@ describe('HcuiWbsApiService', () => {
       getRegionalWbsReferenceData: jest.fn().mockReturnValue(of([])),
     } as unknown as jest.Mocked<WbsFacade>;
 
+    
     TestBed.configureTestingModule({
       providers: [
         HcuiWbsApiService,
@@ -64,6 +66,7 @@ describe('HcuiWbsApiService', () => {
     });
 
     service = TestBed.inject(HcuiWbsApiService);
+    wbsFacade = TestBed.inject(WbsFacade);
   });
 
   it('should be created', () => {
@@ -149,7 +152,7 @@ describe('HcuiWbsApiService', () => {
         } as WbsReferenceData,
       ];
       
-      wbsFacade.getRegionalWbsReferenceData.mockReturnValue(of(mockReferenceData));
+      jest.spyOn(wbsFacade, 'getRegionalWbsReferenceData').mockReturnValue(of(mockReferenceData));
       
       service.getRegionalWbsReferenceData(region).subscribe(data => {
         expect(data).toEqual(mockReferenceData);
@@ -166,20 +169,40 @@ describe('HcuiWbsApiService', () => {
       expect(service.alive).toBe(false);
     });
   });
+
   describe('createNodeSuccess', () => {
     it('should initialize signal with false and emit true when createNodeSuccess$ emits', async () => {
-      (wbsFacade.createNodeSuccess$ as any) = of({});
+      const testCreateNodeSuccessSubject = new BehaviorSubject<void>(undefined);
 
-      const subject = TestBed.inject(HcuiWbsApiService);
+      const localWbs: Partial<WbsFacade> = {
+        createNodeSuccess$: testCreateNodeSuccessSubject.asObservable(),
+        
+        wbsNodes$: of(mockNodes),
+        allWbsNodes$: of(mockNodes),
+        customerForestId$: of('test-forest'),
+        lastCreatedNode$: EMPTY,
+        estimateWbsReferenceTrees$: of([]),
+        
+        wbsNodes: jest.fn().mockReturnValue(mockNodes),
+        selectedTags: jest.fn().mockReturnValue(mockTags),
+        suggestedTags: jest.fn().mockReturnValue(mockSuggestedTags)
+    } as unknown as WbsFacade;
 
-      expect(subject.createNodeSuccess()).toBe(false);
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          HcuiWbsApiService,
+          { provide: WbsFacade, useValue: localWbs }
+        ]
+      });
+
+      const service = TestBed.inject(HcuiWbsApiService);
+      testCreateNodeSuccessSubject.next();
+      expect(service.createNodeSuccess()).toBe(true);
     });
 
-    it('should initialize with false when createNodeSuccess$ has not emitted', () => {
-
-      const subject = TestBed.inject(HcuiWbsApiService);
-
-      expect(subject.createNodeSuccess()).toBe(false);
+    it('should not emit true if createNodeSuccess$ has not emitted', () => {
+      expect(service.createNodeSuccess()).toBe(false);
     });
   });
 
