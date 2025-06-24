@@ -2,18 +2,25 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserSettingsComponent } from './user-settings.component';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 
 describe('UserSettingsComponent', () => {
   let component: UserSettingsComponent;
   let fixture: ComponentFixture<UserSettingsComponent>;
   let mepAuthenticateFacade: MepAuthenticateFacade;
+  let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
     const mepAuthenticateFacadeMock = {
       userName$: of('Sean Roanan'),
       userEmail$: of('sean.roanan@example.com'),
+      validAuthentication$: of(true),
       logout: jest.fn(),
+    };
+
+    const licenseFacadeMock = {
+      licenseCheckedOut$: of(true),
     };
 
     await TestBed.configureTestingModule({
@@ -21,11 +28,13 @@ describe('UserSettingsComponent', () => {
       imports: [DxPopupModule, DxButtonModule],
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
+        { provide: LicenseFacade, useValue: licenseFacadeMock },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserSettingsComponent);
     mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    licenseFacade = TestBed.inject(LicenseFacade);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -43,9 +52,9 @@ describe('UserSettingsComponent', () => {
   it('should toggle visibility', () => {
     expect(component.isVisible).toBe(false);
     component.toggle();
-    expect(component.isVisible).toBe(true);  
+    expect(component.isVisible).toBe(true);
     component.toggle();
-    expect(component.isVisible).toBe(false); 
+    expect(component.isVisible).toBe(false);
   });
 
   it('should set userName from userName$ observable', () => {
@@ -59,8 +68,24 @@ describe('UserSettingsComponent', () => {
 
   it('should set userEmail$ observable', () => {
     component.ngOnInit();
-    component.userEmail$.subscribe(email => {
+    component.userEmail$.subscribe((email) => {
       expect(email).toBe('sean.roanan@example.com');
     });
   });
+
+  it.each([
+    { validAuthentication: true, licenseCheckedOut: true, expected: true },
+    { validAuthentication: true, licenseCheckedOut: false, expected: false },
+    { validAuthentication: false, licenseCheckedOut: true, expected: false },
+    { validAuthentication: false, licenseCheckedOut: false, expected: false },
+  ])(
+    'should set hasExtendedAccess to $expected when validAuthentication=$validAuthentication and licenseCheckedOut=$licenseCheckedOut',
+    ({ validAuthentication, licenseCheckedOut, expected }) => {
+      mepAuthenticateFacade.validAuthentication$ = of(validAuthentication);
+      licenseFacade.licenseCheckedOut$ = of(licenseCheckedOut);
+      component.ngOnInit();
+
+      expect(component.hasExtendedAccess).toBe(expected);
+    }
+  );
 });
