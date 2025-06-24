@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -13,11 +13,12 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { Subject } from 'rxjs';
-import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
@@ -56,6 +57,7 @@ export class AppComponent implements OnInit {
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
+  importInProgress$ = this.companySetupFacade.selectShowSpinner$; 
   isSignOut = false;
 
   eulaURL = '/eula/download';
@@ -152,6 +154,7 @@ export class AppComponent implements OnInit {
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private customerFacade: CustomerFacade,
+    private companySetupFacade: CompanySetupFacade,
     private location: Location,
     private sharedEstimateService: SharedEstimateService,
     private titleBarService: TitleBarService,
@@ -254,7 +257,6 @@ export class AppComponent implements OnInit {
       return nameAndId;
     }
   }
-
   ngOnInit() {
     this.mepAuthenticateFacade.sessionAcquired$
       .pipe(takeWhile(() => this.alive))

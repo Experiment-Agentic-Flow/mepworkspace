@@ -155,8 +155,9 @@
 </div>
 <twineworkspace-spinner
   [loading]="
-    !isSignOut &&
+    (importInProgress$ | async) ||
+    (!isSignOut &&
     ((customerLoaded$ | async) === false) &&
-    ((authSessionAcquired$ | async) === false)
+    ((authSessionAcquired$ | async) === false))
   "
 ></twineworkspace-spinner>
