@@ -4,9 +4,10 @@ import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/fe
 import { Observable } from "rxjs";
 
 @Component({
-  selector: 'mep-filters-popup-footer',
-  templateUrl: './filters-popup-footer.component.html',
-  styleUrl: './filters-popup-footer.component.scss',
+    selector: 'mep-filters-popup-footer',
+    templateUrl: './filters-popup-footer.component.html',
+    styleUrl: './filters-popup-footer.component.scss',
+    standalone: false
 })
 export class FiltersPopupFooterComponent implements OnInit {
   @Output() loadProducts = new EventEmitter<boolean>();

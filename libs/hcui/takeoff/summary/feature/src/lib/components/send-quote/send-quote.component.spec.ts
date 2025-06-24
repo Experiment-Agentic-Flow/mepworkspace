@@ -58,7 +58,10 @@ describe('SendQuoteComponent', () => {
     @Input() contacts$;
   }
 
-  @Component({ selector: 'mep-contacts-panel', template: '' })
+  @Component({
+    selector: 'mep-contacts-panel', template: '',
+    standalone: false
+})
   class ContactsPanelStubComponent {
     @Input() isSpinnerVisible: boolean;
     @Input() isPanelOpen: boolean;

@@ -9,19 +9,17 @@ import { loader } from '../transloco.scope';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-electricaldomain-selector-filter',
-  standalone: true,
-  imports: [CommonModule, MatListModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './selector-filter.component.html',
-  styleUrls: ['./selector-filter.component.scss'],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-}),
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-
+    selector: 'mep-electricaldomain-selector-filter',
+    imports: [CommonModule, MatListModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './selector-filter.component.html',
+    styleUrls: ['./selector-filter.component.scss'],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+    ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SelectorFilterComponent<T> {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";

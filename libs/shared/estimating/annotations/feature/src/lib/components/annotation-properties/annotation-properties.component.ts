@@ -136,7 +136,6 @@ export class AnnotationPropertiesComponent implements OnDestroy {
           this.setAnnotationDetailsRightCanvasPanel(groupSupported);
         }
       },
-      { allowSignalWrites: true }
     );
   }
 

@@ -17,7 +17,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxTemplateModule } from 'devextreme-angular';
 
 @Component({
-  template: `
+    template: `
     <div
       *dxTemplate="let cell of 'sourceTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -28,15 +28,14 @@ import { DxTemplateModule } from 'devextreme-angular';
       </div>
     </div>
   `,
-  standalone: true,
-  imports: [
-    CommonModule,
-    DxTemplateModule,
-    TranslocoDirective,
-    TranslocoLocaleModule,
-    AngularSvgIconModule,
-    SharedUserInterfaceMepGridModule,
-  ],
+    imports: [
+        CommonModule,
+        DxTemplateModule,
+        TranslocoDirective,
+        TranslocoLocaleModule,
+        AngularSvgIconModule,
+        SharedUserInterfaceMepGridModule,
+    ]
 })
 export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

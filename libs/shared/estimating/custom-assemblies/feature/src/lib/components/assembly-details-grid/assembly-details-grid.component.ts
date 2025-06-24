@@ -46,12 +46,11 @@ import {
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
 @Component({
-  selector: 'mep-assembly-details-grid',
-  templateUrl: './assembly-details-grid.component.html',
-  styleUrls: ['./assembly-details-grid.component.scss'],
-  providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
-  standalone: true,
-  imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent],
+    selector: 'mep-assembly-details-grid',
+    templateUrl: './assembly-details-grid.component.html',
+    styleUrls: ['./assembly-details-grid.component.scss'],
+    providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
+    imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent]
 })
 export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
