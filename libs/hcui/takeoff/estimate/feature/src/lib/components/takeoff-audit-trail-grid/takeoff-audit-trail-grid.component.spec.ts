@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -17,6 +18,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -188,7 +190,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
     estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
-    
+    estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
     const columnDefinitionsStub = {
       laborUnit: {},
       pricePerUnit: {},
@@ -4141,7 +4144,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('updateScaleInformation$', () => {
-    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully', () => {
+    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully from takeoffOrchestratorFacade', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
 
@@ -4157,6 +4160,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
       fixture.detectChanges();
@@ -4180,6 +4185,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
       fixture.detectChanges();
@@ -4203,6 +4210,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
       fixture.detectChanges();
@@ -4226,11 +4235,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
       fixture.detectChanges();
 
       expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('broadcastRefreshDetailedAuditTrailGrid$', () => {
+    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully from broadcastRefreshDetailedAuditTrailGrid$', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+
+      const updateResult = { success: true, drawingId: 'draw-2' };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical-2',
+          lineItems: [{ drawingId: 'draw-2' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+
+      takeoffOrchestratorFacade.updateScaleInformation$ = EMPTY;
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = of(updateResult);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical-2');
     });
   });
 

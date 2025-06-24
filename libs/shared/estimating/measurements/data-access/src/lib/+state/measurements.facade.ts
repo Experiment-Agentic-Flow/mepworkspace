@@ -107,7 +107,6 @@ export class MeasurementsFacade {
           );
         }
       },
-      { allowSignalWrites: true }
     );
   }
 
@@ -140,7 +139,6 @@ export class MeasurementsFacade {
             .concat(selectedDrawingMeasurements)
         );
       },
-      { allowSignalWrites: true }
     );
   }
 }

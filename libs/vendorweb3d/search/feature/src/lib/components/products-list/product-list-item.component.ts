@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, ElementRef } from '@angular/core';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
@@ -23,6 +23,8 @@ export class ProductListItemComponent implements OnChanges {
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
 
+  constructor(private elementRef: ElementRef) {}
+
   ngOnChanges({ isMaxSelectionReached }: SimpleChanges): void {
     this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;
   }
@@ -35,9 +37,9 @@ export class ProductListItemComponent implements OnChanges {
       const eventParam = { product, isShiftPressed: event.shiftKey };
 
       if (!this.selected) {
-      this.selectProducts.emit(eventParam);
+        this.selectProducts.emit(eventParam);
       } else {
-      this.removeSelectedProduct.emit(eventParam);
+        this.removeSelectedProduct.emit(eventParam);
       }
     }
   }
@@ -56,5 +58,9 @@ export class ProductListItemComponent implements OnChanges {
 
   preventClickIfDisabled(event: Event): void {
     event.stopPropagation();
+  }
+
+  getNativeElement(): HTMLElement {
+    return this.elementRef.nativeElement;
   }
 }

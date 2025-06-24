@@ -13,7 +13,10 @@ export class DxDropDownBoxTestDoubleComponent {
   @Input() dataSource;
 }
 
-@Component({ selector: 'dx-drop-down-button', template: '' })
+@Component({
+    selector: 'dx-drop-down-button', template: '',
+    standalone: false
+})
 export class DxDropDownButtonTestDoubleComponent {
   @Input() selectedItem;
   @Input() items;

@@ -41,6 +41,10 @@ describe('ProductListItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should have native element', () => {
+    expect(component.getNativeElement()).toBeTruthy();
+  });
+
   describe('handleProductClick', () => {
     test.each([
       { isDisabled: true, hasExtendedAccess: true, shiftKey: true, ctrKey: true },
@@ -164,25 +168,22 @@ describe('ProductListItemComponent', () => {
       { shiftKey: false, expected: false },
       { shiftKey: undefined, expected: false },
       { shiftKey: null, expected: false },
-    ])(
-      'should emit selectProducts when the checkbox is checked with shiftKey: $shiftKey',
-      ({ shiftKey, expected }) => {
-        const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
-        const mouseEvent = new MouseEvent('click');
-        if (shiftKey !== undefined && shiftKey !== null) {
-          Object.defineProperty(mouseEvent, 'shiftKey', { value: shiftKey });
-        }
-        const mockEvent = {
-          value: true,
-          event: mouseEvent,
-        } as unknown as ValueChangedEvent;
-        const mockData = MOCK_ITEM;
-
-        component.handleCheckboxClick(mockEvent, mockData);
-
-        expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: expected });
+    ])('should emit selectProducts when the checkbox is checked with shiftKey: $shiftKey', ({ shiftKey, expected }) => {
+      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
+      const mouseEvent = new MouseEvent('click');
+      if (shiftKey !== undefined && shiftKey !== null) {
+        Object.defineProperty(mouseEvent, 'shiftKey', { value: shiftKey });
       }
-    );
+      const mockEvent = {
+        value: true,
+        event: mouseEvent,
+      } as unknown as ValueChangedEvent;
+      const mockData = MOCK_ITEM;
+
+      component.handleCheckboxClick(mockEvent, mockData);
+
+      expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: expected });
+    });
 
     test.each([
       { shiftKey: true, expected: true },
