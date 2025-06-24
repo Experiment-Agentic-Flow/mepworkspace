@@ -2,9 +2,8 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Injectable()
 export class AssemblyFacade {

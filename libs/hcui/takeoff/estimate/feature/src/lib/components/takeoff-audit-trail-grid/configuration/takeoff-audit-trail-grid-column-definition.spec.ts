@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
@@ -389,7 +389,29 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(result).toEqual(['Catalog', '=', 'Assemblies']);
     });
 
-    it('should apply with Catalog=TopazNaElectrical or Catalog=TopazComponent on Trade Service filtering', () => {
+    it('should apply with Catalog=AssemblyLibrary and AssemblyCategory=Designation on Designation filtering', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.catalogFilterExpression('Designation');
+
+      expect(result).toEqual([
+        ['Catalog', '=', Catalog.AssemblyLibrary],
+        'and',
+        ['AssemblyCategory', '=', AssemblyCategory.Designation],
+      ]);
+    });
+
+     it('should apply with Catalog=AssemblyLibrary and AssemblyCategory<>Designation on AssemblyLibrary filtering', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.catalogFilterExpression(Catalog.AssemblyLibrary);
+
+      expect(result).toEqual([
+        ['Catalog', '=', Catalog.AssemblyLibrary],
+        'and',
+        ['AssemblyCategory', '<>', AssemblyCategory.Designation],
+      ]);
+    });
+
+     it('should apply with Catalog=TopazNaElectrical or Catalog=TopazComponent on Trade Service filtering', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.catalogFilterExpression(Catalog.TopazNaElectrical);
 

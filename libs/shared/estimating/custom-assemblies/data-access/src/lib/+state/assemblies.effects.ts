@@ -29,10 +29,9 @@ import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
 import { ItemConverterFactoryService } from '../services/item-converter-factory.service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { assembliesQuery } from './assemblies.selectors';
-import { assemblyTypeStringToEnum } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, assemblyTypeStringToEnum } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class AssembliesEffects {

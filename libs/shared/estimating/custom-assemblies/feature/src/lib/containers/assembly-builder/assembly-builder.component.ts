@@ -10,7 +10,6 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
 import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -29,7 +28,7 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 

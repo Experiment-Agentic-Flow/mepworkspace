@@ -11,7 +11,7 @@ import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-te
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
 import { SourceCellTemplateComponent } from './grid-templates/source-cell-template.component';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,

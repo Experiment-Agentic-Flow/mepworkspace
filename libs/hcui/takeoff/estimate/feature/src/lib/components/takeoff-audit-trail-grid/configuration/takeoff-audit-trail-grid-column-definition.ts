@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import {
@@ -60,13 +60,13 @@ export class TakeoffAuditTrailGridColumnDefinition {
             },
             customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel()
               ? {
-                templateName: 'wbsTagSelectCellTemplate',
-                component: WbsTagSelectCellTemplateComponent,
-              }
+                  templateName: 'wbsTagSelectCellTemplate',
+                  component: WbsTagSelectCellTemplateComponent,
+                }
               : {
-                templateName: 'wbsExtendedEditCellTemplate',
-                component: WbsExtendedEditCellTemplateComponent,
-              },
+                  templateName: 'wbsExtendedEditCellTemplate',
+                  component: WbsExtendedEditCellTemplateComponent,
+                },
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
@@ -96,9 +96,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
         lookup: {
           dataSource: this.drawings,
           valueExpr: 'id',
-          displayExpr: function(item) {
-              return item.numberText ? `${item.numberText} - ${item.name}` : item.name;
-          }
+          displayExpr: function (item) {
+            return item.numberText ? `${item.numberText} - ${item.name}` : item.name;
+          },
         },
       });
     })();
@@ -360,6 +360,12 @@ export class TakeoffAuditTrailGridColumnDefinition {
   catalogFilterExpression(value) {
     if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
       return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
+    } else if (value === Catalog.AssemblyLibrary || value === 'Designation') {
+      return [
+        ['Catalog', '=', Catalog.AssemblyLibrary],
+        'and',
+        ['AssemblyCategory', value === 'Designation' ? '=' : '<>', AssemblyCategory.Designation],
+      ];
     } else if (value === Catalog.Luckins) {
       return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];
     } else if (value === Catalog.TopazNaElectrical) {
@@ -388,7 +394,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
       ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
         ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
-        : drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
+        : drawing.numberText
+          ? `${drawing.numberText} - ${drawing.name}`
+          : drawing.name;
   }
 
   updateWbsFilterDataSource(treeId: string) {

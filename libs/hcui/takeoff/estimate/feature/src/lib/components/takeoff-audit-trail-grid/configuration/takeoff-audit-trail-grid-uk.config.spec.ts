@@ -116,6 +116,10 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
         translation: translocoService.translate(`source.CustomLibrary`),
       },
       {
+        key: 'Designation',
+        translation: translocoService.translate('source.Designation'),
+      },
+      {
         key: Catalog.EstimateAssembly,
         translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
