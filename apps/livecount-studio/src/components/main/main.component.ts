@@ -12,11 +12,20 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { tidAccessToken, tidAccessTokenExpirationDate } from '../../utils/access';
+import { LiveCountInternalApi } from '../../utils/livecount-internal.api';
 import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
 import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
 import { Logger } from '../../utils/logger';
-import { livecountUrl, livecountUrls, lcInternalApiUrl, lcInternalApiUrls } from '../../utils/studio-env';
-import { LiveCountInternalApi } from '../../utils/livecount-internal.api';
+import {
+  lcInternalJobsV1ApiUrl,
+  lcInternalJobsV1ApiUrls,
+  lcLegacyApiUrl,
+  lcLegacyApiUrls,
+  lcSignalrUrl,
+  lcSignalrUrls,
+  livecountUrl,
+  livecountUrls,
+} from '../../utils/studio-env';
 import { JsonTableComponent } from '../json-table.component';
 
 @Component({
@@ -24,7 +33,7 @@ import { JsonTableComponent } from '../json-table.component';
   selector: 'lcs-main',
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MainComponent {
   title = 'livecount-studio';
@@ -32,8 +41,14 @@ export class MainComponent {
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
 
-  readonly lcInternalApiUrls = lcInternalApiUrls;
-  readonly lcInternalApiUrl = lcInternalApiUrl;
+  readonly lcInternalApiUrls = lcInternalJobsV1ApiUrls;
+  readonly lcInternalApiUrl = lcInternalJobsV1ApiUrl;
+
+  readonly lcLegacyApiUrls = lcLegacyApiUrls;
+  readonly lcLegacyApiUrl = lcLegacyApiUrl;
+
+  readonly lcSignalrUrls = lcSignalrUrls;
+  readonly lcSignalrUrl = lcSignalrUrl;
 
   readonly loginWithAccessTokenUrl = computed(() => {
     const accessToken = tidAccessToken() || '';
