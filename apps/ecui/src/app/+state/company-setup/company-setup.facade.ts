@@ -10,11 +10,7 @@ import * as CompanySetupActions from './company-setup.actions';
 })
 export class CompanySetupFacade {
   // Selectors
-  readonly importCompleted$: Observable<boolean> = this.store.pipe(
-    select(CompanySetupSelectors.selectImportCompleted)
-  );
-
-    readonly selectShowSpinner$: Observable<boolean> = this.store.pipe(
+  readonly selectShowSpinner$: Observable<boolean> = this.store.pipe(
     select(CompanySetupSelectors.selectShowSpinner)
   );
   
