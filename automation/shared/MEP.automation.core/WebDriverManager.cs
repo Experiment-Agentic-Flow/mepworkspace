@@ -61,6 +61,22 @@ namespace MEP.automation.core
           bool cicd;
           bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
 
+          // Only log process counts in CI/CD
+          if (cicd)
+          {
+            try
+            {
+              var chromeProcessesBefore = System.Diagnostics.Process.GetProcessesByName("chrome").Length;
+              var chromeDriverProcessesBefore = System.Diagnostics.Process.GetProcessesByName("chromedriver").Length;
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver] Chrome processes before instantiation: {chromeProcessesBefore}");
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver] ChromeDriver processes before instantiation: {chromeDriverProcessesBefore}");
+            }
+            catch (Exception ex)
+            {
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver][Error] Unable to count Chrome/ChromeDriver processes before instantiation: {ex.Message}");
+            }
+          }
+
           if (cicd)
           {
             ChromeOptions options = new ChromeOptions();
@@ -81,7 +97,7 @@ namespace MEP.automation.core
                 "--disable-background-networking",
                 "--disable-software-rasterizer",
                 "--enable-logging",
-                "--v=3",// Increase this number for even more verbose logs
+                "--v=3",
                 "--log-level=0"
             );
             options.BinaryLocation = "/opt/chrome/chrome";
@@ -96,6 +112,22 @@ namespace MEP.automation.core
             ChromeOptions co = new ChromeOptions();
             co.AddArguments("--lang=en-US");
             webDriver = new ChromeDriver(co);
+          }
+
+          // Only log process counts in CI/CD
+          if (cicd)
+          {
+            try
+            {
+              var chromeProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chrome").Length;
+              var chromeDriverProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chromedriver").Length;
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver] Chrome processes after instantiation: {chromeProcessesAfter}");
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver] ChromeDriver processes after instantiation: {chromeDriverProcessesAfter}");
+            }
+            catch (Exception ex)
+            {
+              _specFlowOutputHelper?.WriteLine($"[StartWebDriver][Error] Unable to count Chrome/ChromeDriver processes after instantiation: {ex.Message}");
+            }
           }
 
           chromeDriver = webDriver;
@@ -165,16 +197,51 @@ namespace MEP.automation.core
 
     public void ReleaseWebDrivers()
     {
-      // Log the number of drivers before cleanup
+      // Only log process counts in CI/CD
+      bool cicd;
+      bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
+
+      if (cicd)
+      {
+        try
+        {
+          var chromeProcesses = System.Diagnostics.Process.GetProcessesByName("chrome");
+          var chromeDriverProcesses = System.Diagnostics.Process.GetProcessesByName("chromedriver");
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Chrome processes before cleanup: {chromeProcesses.Length}");
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] ChromeDriver processes before cleanup: {chromeDriverProcesses.Length}");
+        }
+        catch (Exception ex)
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Unable to count Chrome/ChromeDriver processes before cleanup: {ex.Message}");
+        }
+      }
+
       _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Starting cleanup. Drivers in cache: {WebDriversCache.Count}");
 
-      // Snapshot keys to avoid issues with concurrent modification
       var driverKeys = WebDriversCache.Keys.ToList();
       foreach (var key in driverKeys)
       {
-        if (WebDriversCache.Remove(key, out IWebDriver webDriver))
+        IWebDriver webDriver = null;
+        try
         {
-          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Releasing WebDriver for key: '{key}'");
+          if (WebDriversCache.Remove(key, out webDriver))
+          {
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Releasing WebDriver for key: '{key}'");
+          }
+          else
+          {
+            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Warning] WebDriver for key '{key}' was not found in cache during removal.");
+            continue;
+          }
+        }
+        catch (Exception ex)
+        {
+          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during cache removal for key '{key}': {ex.Message}");
+          continue;
+        }
+
+        if (webDriver != null)
+        {
           try
           {
             webDriver.Quit();
@@ -184,19 +251,18 @@ namespace MEP.automation.core
           {
             _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Quit() for key '{key}': {ex.Message}");
           }
-          try
+          finally
           {
-            webDriver.Dispose();
-            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Successfully called Dispose() for key: '{key}'");
+            try
+            {
+              webDriver.Dispose();
+              _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Successfully called Dispose() for key: '{key}'");
+            }
+            catch (Exception ex)
+            {
+              _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Dispose() for key '{key}': {ex.Message}");
+            }
           }
-          catch (Exception ex)
-          {
-            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Dispose() for key '{key}': {ex.Message}");
-          }
-        }
-        else
-        {
-          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Warning] WebDriver for key '{key}' was not found in cache during removal.");
         }
       }
 

@@ -126,8 +126,6 @@ describe('TakeoffChangeWorkBreakdownsComponent', () => {
     });
   });
 
-
-
   describe('constructor', () => {
     it('should reset correctly after failure', () => {
       const isLineItemError = signal(false);
@@ -214,5 +212,46 @@ describe('TakeoffChangeWorkBreakdownsComponent', () => {
 
       expect(hcuiWbsApi.setSelectedTags).not.toHaveBeenCalled();
     });
-  })
+
+    it('should disable save button every time the change wbs dialog is opened', () => {
+      createComponent({ visible: false });
+      component.hasWbsChanges.set(true);
+      expect(component.hasWbsChanges()).toBeTruthy();
+
+      fixture.componentRef.setInput('visible', true);
+      fixture.detectChanges();
+
+      expect(component.hasWbsChanges()).toBeFalsy();
+    });
+
+    it('should update hasWbsChanges when the user changes a value and the form is marked as dirty', () => {
+      // Setup mock form with valueChanges that we can trigger
+      let valueChangesCallback: Function;
+      const mockForm = {
+        valueChanges: {
+          pipe: jest.fn(() => ({
+            subscribe: jest.fn((callback) => {
+              valueChangesCallback = callback;
+              return { unsubscribe: jest.fn() };
+            }),
+          })),
+        },
+        dirty: true,
+      };
+
+      createComponent({ visible: false });
+      component.wbsSelectComponent = {
+        form: () => mockForm,
+      } as any;
+      component.hasWbsChanges.set(false);
+      expect(component.hasWbsChanges()).toBeFalsy();
+
+      fixture.componentRef.setInput('visible', true);
+      fixture.detectChanges();
+
+      valueChangesCallback(); // Simulate form value change
+
+      expect(component.hasWbsChanges()).toBeTruthy();
+    });
+  });
 });

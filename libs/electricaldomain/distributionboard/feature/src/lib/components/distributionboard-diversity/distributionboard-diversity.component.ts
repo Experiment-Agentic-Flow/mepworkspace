@@ -12,12 +12,11 @@ import { BoardDiversityOptions, Diversity, DiversityBreakdownByPhaseOptions, Div
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-db-diversity',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
-  templateUrl: './distributionboard-diversity.component.html',
-  styleUrls: ['./distributionboard-diversity.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-db-diversity',
+    imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
+    templateUrl: './distributionboard-diversity.component.html',
+    styleUrls: ['./distributionboard-diversity.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class DistributionboardDiversityComponent {
   static validationGroup: string = CommonConstants.Diversity;

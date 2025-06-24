@@ -12,11 +12,10 @@ import { decimalPlaceFormatter, isNumberValid, numberValidationError } from 'lib
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
-  selector: 'mep-db-voltagedropreserve',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './distributionboard-voltagedropreserve.component.html',
-  styleUrls: ['./distributionboard-voltagedropreserve.component.scss'],
+    selector: 'mep-db-voltagedropreserve',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './distributionboard-voltagedropreserve.component.html',
+    styleUrls: ['./distributionboard-voltagedropreserve.component.scss']
 })
 export class DistributionboardVoltagedropreserveComponent {
   static validationGroup: string = CommonConstants.VoltageDropReserve;

@@ -71,7 +71,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetOutlineColorPurple();
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
       _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);

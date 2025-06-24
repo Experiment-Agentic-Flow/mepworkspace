@@ -9,6 +9,7 @@ import {
   EventEmitter,
   AfterViewChecked,
   AfterViewInit,
+  signal
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
@@ -203,7 +204,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
-import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -230,6 +230,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private _selectedItemChangedSubscription: Subscription;
   private _itemFieldChangedSubscription: Subscription;
   private changeSubject: Subscription;
+  private sidePanelHeight = signal(800);
 
   public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
 
@@ -267,9 +268,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
 
-  featureEnableTakeoff2D: boolean = false;
-  featureEnableWbsQuantities: boolean = false;
-  featureEnableKeyQuantityTypes: boolean = false;
+  // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
+  readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
 
   includeWbsTableInViewManager: boolean = false;
@@ -311,6 +311,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("chooseWbsItemDialog") chooseWbsItemDialog: BsComponentModalComponent;
   @ViewChild("chooseWbsItemComponent") chooseWbsItemComponent: ChooseWbsItemComponent;
   @ViewChild("sidePanel") sidePanel: SidePanelComponent;
+  @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
   @ViewChild("viewModal") viewModal: BsComponentModalComponent;
   @ViewChild("viewPopup") viewPopup: ViewPopupComponent;
   @ViewChild("gridDiv") gridDiv: ElementRef;
@@ -336,7 +337,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("tablePopup") tablePopup: TablePopupComponent;
   @ViewChild("takeoffCalculator") takeoffCalculator: TakeoffCalculatorComponent;
   @ViewChild("simpleModal", { static: true }) simpleModal: BsSimpleModalComponent;
-
+  
   private destroying = false;
   attributeWbsTypeIds: string[] = [];
 
@@ -446,7 +447,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
     private formulaEngineService: FormulaEngineService,
-    private estimateTotalsService: EstimateTotalsService,
     private commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
@@ -462,18 +462,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
-          this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
-          this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
-          this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
-          this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
-          this.includeWbsTableInViewManager = false; //this.featureEnableWbsQuantities;
-          this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
+          this.panelToolbarItemAlternate.visible = true;
+          this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
+          this.includeWbsTableInViewManager = false;
+          this.includeTotalsByWbsInViewManager = true;
 
           if (this.estimate) {
-            this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
-            this.estimate.enableKeyQuantityTypes =
-              this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+            this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
           }
         }
       });
@@ -1205,10 +1200,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             result.costCenterId
           );
         } else if (value.event === "graphicalTakeoffInitialized") {
+          this.setLocalStorageEstimate();
           const row = this.viewState.getActiveRow();
           this.spreadSheetSelectedItemChanged(row, true);
         }
-
       });
 
     this.estimatesFacade.isCanvasTabOpening$
@@ -1445,8 +1440,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       labEqAllData.rateTableMembers
     );
 
-    this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
-    this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+    this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
 
     this.estimateStatusBar.estimate = this.estimate;
@@ -1785,7 +1779,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   ngAfterViewChecked() {
     this.calculateHeight();
-    this.changeDetectionRef.detectChanges();
+    this.changeDetectionRef.detectChanges(); //Is this needed? This should not be called here. It can lead to issues, primarily the "ExpressionChangedAfterItHasBeenCheckedError." This error occurs because ngAfterViewChecked is triggered after Angular has already completed a change detection cycle and verified that the view is stable
+    
+    this.sidePanelHeight.set(this.sidePanelContainer?.nativeElement?.offsetHeight ?? 100);
   }
 
   calculateHeight() {
@@ -3481,20 +3477,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.setFocusOnItem();
   }
 
+  private setLocalStorageEstimate() {
+    localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
+    localStorage.setItem("estimateId", this.estimate.id);
+    localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
+  }    
+
   navigateToDrawingsPage() {
-    this.onOpeningCanvasTab();
+    this.setLocalStorageEstimate()
 
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
-
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
-      localStorage.setItem("estimateId", this.estimate.id);
-      localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
       const url = this.router.serializeUrl(
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })
       );
       window.open(url, "_blank");
     }
+
+    this.onOpeningCanvasTab();
   }
 
   get selectModalStyle(): { [key: string]: string } {

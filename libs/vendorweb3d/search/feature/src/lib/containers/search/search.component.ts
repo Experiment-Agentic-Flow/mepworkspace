@@ -1,4 +1,13 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
@@ -35,6 +44,8 @@ import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
+import { ProductListItemComponent } from '../../components/products-list/product-list-item.component';
+import { ProductTileComponent } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-search',
@@ -44,8 +55,11 @@ import { DownloadNotificationsService } from '../../services/download-notificati
 })
 export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
+  @ViewChild('productContainer') productContainer!: ElementRef;
+  @ViewChildren('productComponent') productComponents!: QueryList<ProductListItemComponent | ProductTileComponent>;
 
   toggleTreeView: boolean;
+  isBasicTreeStucture: boolean = false;
   productsViewTypes = ProductsViewTypes;
   productsViewType: string = ProductsViewTypes.GridView;
   pageNumber = 1;
@@ -104,7 +118,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToElementsResize();
     this.subscribeToFiltersData();
     this.searchControlService.setIgnoreToggle(false);
-    this.searchService.loadTreeData();
+    this.subscribeToToggleTreeViewBasicStructure();
+    this.searchService.loadTreeData(this.isBasicTreeStucture);
     this.setDefaultFilters();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
@@ -175,7 +190,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       this.searchFacade.toggleTreeView(showCategories);
       this.searchControlService.ignoreToggle.pipe(takeUntil(this.unsubscribe), take(1)).subscribe((ignoreToggle) => {
         if (mode === SearchViewModes.TreeView && path && !ignoreToggle) {
-          this.runScheduleFilter(path);
+          this.searchFacade.selectSchedule(undefined, path as string);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
           this.searchFacade.clearSelectedSchedule();
@@ -287,6 +302,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  subscribeToToggleTreeViewBasicStructure(): void {
+    this.searchFacade.toggleTreeViewBasicStructure$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isBasicTreeStucture) => {
+        this.isBasicTreeStucture = isBasicTreeStucture;
+      });
+  }
+
   loadProducts(searchKey = '', pageNumber = 1): void {
     this.pageNumber = pageNumber;
     this.areProductsLoading = true;
@@ -377,7 +400,13 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleProductsView(viewType: string): void {
+    if (this.productsViewType === viewType) {
+      return;
+    }
+
     this.productsViewType = viewType;
+
+    this.scrollToLastViewedProduct();
   }
 
   onPageChange(event: CustomEvent): void {
@@ -492,6 +521,36 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   showWarningSelectionToast(): void {
     this.toastConfig = this.toastControlService.getSelectionWarningToastConfig();
     this.showToastNotification = true;
+  }
+
+  onTreeViewChanged() {
+    this.searchFacade.loadTreeData(this.isBasicTreeStucture);
+  }
+
+  scrollToLastViewedProduct() {
+    const productContainerRect = this.productContainer?.nativeElement.getBoundingClientRect();
+
+    if (!productContainerRect) return;
+
+    const lastViewedProductId = this.productComponents.find((product) => {
+      const productRect = product.getNativeElement().getBoundingClientRect();
+
+      // checks if the midpoint of a product component is within the visible section of the product container
+      const productMidpoint = productRect.height / 2;
+      const isVisible = productRect.top + productMidpoint >= productContainerRect.top;
+
+      return isVisible;
+    }).item.id;
+
+    if (!lastViewedProductId) return;
+
+    setTimeout(() => {
+      const lastViewedProduct = this.productComponents.find((product) => {
+        return product.item.id === lastViewedProductId;
+      });
+
+      lastViewedProduct?.getNativeElement().scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   private checkUserAccess(): void {

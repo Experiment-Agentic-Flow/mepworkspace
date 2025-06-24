@@ -12,14 +12,14 @@ import { filter, take, withLatestFrom } from 'rxjs';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
+import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
 
 @Component({
-  selector: 'mep-reports',
-  templateUrl: './reports.component.html',
-  styleUrls: ['./reports.component.scss'],
-  standalone: true,
-  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule, SharedUserInterfaceMepSpinnerModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-reports',
+    templateUrl: './reports.component.html',
+    styleUrls: ['./reports.component.scss'],
+    imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule, SharedUserInterfaceMepSpinnerModule],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
@@ -27,6 +27,7 @@ export class ReportsComponent implements OnDestroy {
   private estimateLineItemBaseURI = inject(ESTIMATE_LINE_ITEM_BASE_URI);
   private mepAuthenticateApi = inject(AuthenticateApi);
   private closeoutBaseURI = inject(CLOSEOUT_CONFIG_BASE_URI);
+  private reportsBaseURI = inject(REPORTS_MANAGER_SERVICE_BASE_URI);
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -80,6 +81,7 @@ export class ReportsComponent implements OnDestroy {
             { name: 'AccessToken', value: accessToken },
             { name: 'EliURL', value: this.estimateLineItemBaseURI },
             { name: 'CloseoutURL', value: this.closeoutBaseURI },
+            { name: 'ReportsURL', value: this.reportsBaseURI },
             { name: 'Currency', value: currencySymbol },
             { name: 'UserEstimateId', value: selectedEstimate.estimateid },
             { name: 'TotalPrice', value: closeoutFinalPrice.toString() },
