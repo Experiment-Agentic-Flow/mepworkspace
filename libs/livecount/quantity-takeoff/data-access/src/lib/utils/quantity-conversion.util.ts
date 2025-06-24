@@ -34,7 +34,6 @@ export function convertQuantityValue(options: QuantityConversionOptions): number
     } else if (toUnit === 'ft') {
       return meters * 3.28084;
     }
-    return meters;
   }
 
   // Area conversions
@@ -46,7 +45,6 @@ export function convertQuantityValue(options: QuantityConversionOptions): number
     } else if (toUnit === 'ft2') {
       return m2 * 10.76391041671;
     }
-    return m2;
   }
 
   // Volume conversions
@@ -58,16 +56,7 @@ export function convertQuantityValue(options: QuantityConversionOptions): number
     } else if (toUnit === 'ft3') {
       return m3 * 35.3147;
     }
-    return m3;
   }
-  console.log(
-    'convertQuantityValue - unrecognized measureType',
-    measureType,
-    'value',
-    value,
-    'toUnit',
-    toUnit
-  );
   // If measureType is not recognized, return original value
   return value;
 }
