@@ -91,7 +91,7 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
   }
 
   get isInputEnabled(): boolean {
-    return !this.isInputEnabledSignal ? false : this.isInputEnabledSignal();
+    return !this.isInputEnabledSignal ? true : this.isInputEnabledSignal();
   }
 
   //
