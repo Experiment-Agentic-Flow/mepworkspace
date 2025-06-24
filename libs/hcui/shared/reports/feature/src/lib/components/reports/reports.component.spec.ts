@@ -16,6 +16,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { signal } from '@angular/core';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
+import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
@@ -23,6 +24,7 @@ describe('ReportsComponent', () => {
   let estimatesApi: EstimatesApi;
   const mockEstimateLineItemBaseURI = 'https://test-eli-url.com/api';
   const mockCloseoutBaseURI = 'https://test-closeout-url.com/api';
+  const mockReportsBaseURI = 'https://test-reports-url.com/api';
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
     reportsFacade.reportConfiguration$ = new BehaviorSubject<ReportConfiguration>(null);
@@ -63,7 +65,10 @@ describe('ReportsComponent', () => {
           provide: CLOSEOUT_CONFIG_BASE_URI,
           useValue: mockCloseoutBaseURI,
         },
-
+        {
+          provide: REPORTS_MANAGER_SERVICE_BASE_URI,
+          useValue: mockReportsBaseURI,
+        },
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
@@ -99,7 +104,6 @@ describe('ReportsComponent', () => {
         } as EmbedToken,
         id: 'id',
         embedUrl: 'url',
-
       } as ReportConfiguration;
 
       // Set estimateId in the component
@@ -127,11 +131,11 @@ describe('ReportsComponent', () => {
         { name: 'AccessToken', value: 'mock-access-token' },
         { name: 'EliURL', value: mockEstimateLineItemBaseURI },
         { name: 'CloseoutURL', value: mockCloseoutBaseURI },
-        { name: 'Currency', value:"$"},
+        { name: 'ReportsURL', value: mockReportsBaseURI },
+        { name: 'Currency', value: '$' },
         { name: 'UserEstimateId', value: 'userEstimateId' },
         { name: 'TotalPrice', value: '100' },
         { name: 'EstimateName', value: 'test' },
-
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
@@ -166,6 +170,10 @@ describe('ReportsComponent', () => {
                 provide: CLOSEOUT_CONFIG_BASE_URI,
                 useValue: mockCloseoutBaseURI,
               },
+              {
+                provide: REPORTS_MANAGER_SERVICE_BASE_URI,
+                useValue: mockReportsBaseURI,
+              },
             ],
           }).compileComponents();
         });
@@ -197,7 +205,8 @@ describe('ReportsComponent', () => {
             { name: 'AccessToken', value: 'mock-access-token' },
             { name: 'EliURL', value: mockEstimateLineItemBaseURI },
             { name: 'CloseoutURL', value: mockCloseoutBaseURI },
-            { name: 'Currency', value: "$" },
+            { name: 'ReportsURL', value: mockReportsBaseURI },
+            { name: 'Currency', value: '$' },
             { name: 'UserEstimateId', value: 'userEstimateId' },
             { name: 'TotalPrice', value: '100' },
             { name: 'EstimateName', value: 'test' },
@@ -242,7 +251,6 @@ describe('ReportsComponent', () => {
       (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
 
       reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
-
 
       expect(component.isSpinnerVisible).toBeFalsy();
     });
@@ -315,13 +323,13 @@ describe('ReportsComponent', () => {
 
   it('should call authenticateApi.accessToken method', () => {
     // Mock Intl.NumberFormat
-      const mockFormatToParts = jest.fn().mockReturnValue([{ type: 'currency', value: 'USD' }]);
+    const mockFormatToParts = jest.fn().mockReturnValue([{ type: 'currency', value: 'USD' }]);
 
-      const mockNumberFormat = jest.fn().mockReturnValue({
-        formatToParts: mockFormatToParts,
-      });
+    const mockNumberFormat = jest.fn().mockReturnValue({
+      formatToParts: mockFormatToParts,
+    });
 
-      global.Intl.NumberFormat = mockNumberFormat as any;
+    global.Intl.NumberFormat = mockNumberFormat as any;
 
     const authenticateApi = TestBed.inject(AuthenticateApi);
     jest.spyOn(authenticateApi, 'accessToken').mockImplementation(signal('mock-access-token'));

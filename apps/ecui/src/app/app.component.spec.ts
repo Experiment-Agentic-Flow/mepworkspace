@@ -1,6 +1,6 @@
 import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { Component, Input, NgZone } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
@@ -11,7 +11,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NavigationEnd, Router, RouterModule, Routes, UrlTree } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { reducers, metaReducers, AppState } from './+state/app.reducer';
+import { reducers, metaReducers } from './+state/app.reducer';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Location } from '@angular/common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -39,19 +39,15 @@ import { UtilityService } from './services/Utility.Service';
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { environment } from '../environments/environment';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import LocalStore from 'devextreme/data/local_store';
 
-interface TestSchema {
-  app: AppState;
-}
 const featureMenuItems: any = [
   {
     text: 'libraries.costLibraries.title',
     link: '/libraries',
     icon: 'monetization_on',
     selected: false,
-    featureName: 'Twine_CostLib',
+    featureName: 'CostLibrary',
     id: 'left-nav-menu-item-cost-library',
   },
   {
@@ -59,7 +55,7 @@ const featureMenuItems: any = [
     link: '/estimates',
     icon: 'folder_project',
     selected: false,
-    featureName: 'Twine_Estimate',
+    featureName: 'Estimates',
     id: 'left-nav-menu-item-estimate',
   },
   {
@@ -67,7 +63,7 @@ const featureMenuItems: any = [
     link: '/projects',
     icon: 'projects',
     selected: false,
-    featureName: 'Twine_Project',
+    featureName: 'Projects',
     id: 'left-nav-menu-item-project',
   },
   {
@@ -76,7 +72,7 @@ const featureMenuItems: any = [
     icon: 'icon-drawings.svg',
     isMatIcon: true,
     selected: false,
-    featureName: 'Twine_2DTO',
+    featureName: '2DTO',
     id: 'left-nav-menu-item-drawings',
   },
 ];
@@ -139,7 +135,10 @@ const sharedEstimateServiceStub = {
 })
 class MepActiveUserStubComponent {}
 
-@Component({ selector: 'mep-parentnav', template: '' })
+@Component({
+    selector: 'mep-parentnav', template: '',
+    standalone: false
+})
 class MepParentNavStubComponent {
   @Input() menuData;
 }
@@ -156,7 +155,7 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     let store = {};
-    
+
     const mockLocalStorage = {
       getItem: (key: string): string => {
         return key in store ? store[key] : null;
@@ -164,17 +163,13 @@ describe('AppComponent', () => {
       setItem: (key: string, value: string) => {
         store[key] = `${value}`;
       },
+      removeItem: (key: string) => delete store[key],
       clear: () => {
         store = {};
-      }
-    };
-    
-    try {
-      spyOn(localStorage, 'getItem').and.callFake(mockLocalStorage.getItem);
-      spyOn(localStorage, 'setItem').and.callFake(mockLocalStorage.setItem);
-    } catch (e) {
-      //do nothing, motherfucker
-    }
+      }      
+    } as unknown as Storage; // Avoid mocking unused methods
+
+    spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
 
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
@@ -185,15 +180,6 @@ describe('AppComponent', () => {
       },
       validAuthentication$: of(false),
       logout() {},
-    };
-
-    const featureFlagsApi = <FeatureFlagsApi>{
-      get featureFlagData$() {
-        return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false });
-      },
-      get flagsLoaded$() {
-        return of(true);
-      },
     };
 
     multiWindowService = MockService(MultiWindowService);
@@ -269,10 +255,6 @@ describe('AppComponent', () => {
           useFactory: () => mepAuthenticateFacadeStub,
         },
         {
-          provide: FeatureFlagsApi,
-          useFactory: () => MockService(FeatureFlagsApi, featureFlagsApi),
-        },
-        {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
@@ -290,6 +272,10 @@ describe('AppComponent', () => {
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
     component.activeEstimate = { id: 'Est-1', name: 'Estimate 1' } as MEPEstimateDto;
+    component.features.Estimates = true;
+    component.features.CostLibrary = true;
+    component.features.Projects = false;
+    component.features.TwoDTO = false;
 
     const location = TestBed.inject(Location);
     locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
@@ -452,7 +438,7 @@ describe('AppComponent', () => {
         icon: 'icon-settings.svg',
         selected: false,
         isSvgIcon: true,
-        featureName: component.featureNameTwine2DTO,
+        featureName: component.featureName2DTO,
         id: 'left-nav-menu-item-settings',
       },
     ];
@@ -464,7 +450,7 @@ describe('AppComponent', () => {
         icon: 'folder_project',
         isSvgIcon: true,
         selected: false,
-        featureName: component.featureNameTwineEstimate,
+        featureName: component.featureNameEstimates,
         id: 'left-nav-menu-item-estimate',
       },
     ];
@@ -562,44 +548,74 @@ describe('AppComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should check ngOnInit calls', async () => {
-      component.projectURL = '/projects';
-      locationSpy.and.returnValue('projects');
+    beforeEach(() => {
       component.featureMenuItems = featureMenuItems;
       component.loadMenuItems();
+    });
+
+    it('should select the projects menu item', async () => {
+      component.projectURL = 'projects';
+      locationSpy.and.returnValue('/projects');
+
+      component.ngOnInit();
+      expect(component.featureMenuItems[2].selected).toBeTruthy();
+      expect(component.featureMenuItems[2].featureName).toBe('Projects');
+    });
+
+    it('should check behavior of the drawings path', async () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
 
       locationSpy.and.returnValue('/drawings');
       localStorage.setItem(component.estimateId + '-parentTabId', undefined);
       component.ngOnInit();
+      
       expect(locationSpy).toHaveBeenCalled();
-
-      component.ngOnInit();
-      let featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(
-        of(<any>{ Twine_Estimate: false, Twine_CostLib: true })
-      );
-      const router = TestBed.inject(Router);
-      const ngZone = TestBed.inject(NgZone);
-      await ngZone.run(async () => await router.navigate([ROUTE_PATHS.ESTIMATES]));
-      const routerSpy = spyOn(router, 'navigate');
-      component.ngOnInit();
-      expect(routerSpy).toHaveBeenCalled();
+      expect(routerSpy).not.toHaveBeenCalled();
     });
 
-    it('should check featureFlagData$ and SharedEstimateService calls', async () => {
-      let featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      let featureFlagData = spyOnProperty(featureFlagsApi, 'featureFlagData$');
-      featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: false }));
+    it('should check that the estimate is set', async () => {
       component.ngOnInit();
-      expect(featureFlagData).toHaveBeenCalled();
+      
+      expect(component.estimateId).toEqual('1');
+    });
 
-      featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: true, Twine_CostLib: false }));
+    ['/', '/login', '/estimates'].forEach((path) => {
+      it('should navigate to libraries is there is no estimates license and the path is ' + path, async () => {
+        component.features.CostLibrary = true;
+        component.features.Estimates = false;
+        const router = TestBed.inject(Router);
+        const routerSpy = spyOn(router, 'navigate');
+        spyOnProperty(router, 'url', 'get').and.returnValue(path);
+
+        component.ngOnInit();
+        
+        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.LIBRARIES]);
+      });
+    });
+
+    ['/', '/login', '/libraries'].forEach((path) => {
+      it('should navigate to estimates is there is no estimates license and the path is ' + path, async () => {
+        component.features.CostLibrary = false;
+        component.features.Estimates = true;
+        const router = TestBed.inject(Router);
+        const routerSpy = spyOn(router, 'navigate');
+        spyOnProperty(router, 'url', 'get').and.returnValue(path);
+
+        component.ngOnInit();
+        
+        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES]);
+      });
+    });
+
+    it('should navigate to Access forbidden if both estimates and cost library are disabled', async () => {
+      component.features.CostLibrary = false;
+      component.features.Estimates = false;
       const router = TestBed.inject(Router);
-      const ngZone = TestBed.inject(NgZone);
-      await ngZone.run(async () => await router.navigate([ROUTE_PATHS.LIBRARIES]));
       const routerSpy = spyOn(router, 'navigate');
       component.ngOnInit();
-      expect(routerSpy).toHaveBeenCalled();
+      
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ACCESS_FORBIDDEN]);
     });
 
     it('should set companyName from CustomerFacade customer account name', () => {
@@ -636,7 +652,7 @@ describe('AppComponent', () => {
           icon: 'icon-drawings.svg',
           isSvgIcon: true,
           selected: false,
-          featureName: component.featureNameTwine2DTO,
+          featureName: component.featureName2DTO,
           id: 'left-nav-menu-item-drawings',
         },
       ];
@@ -698,7 +714,19 @@ describe('AppComponent', () => {
       component.ngOnInit();
       expect(locationSpy).toHaveBeenCalled();
       expect(component.featureMenuItems[0].selected).toBeTruthy();
-      expect(component.featureMenuItems[0].featureName).toBe("Twine_CostLib");
+      expect(component.featureMenuItems[0].featureName).toBe("CostLibrary");
+    });
+
+    ['estimates', ''].forEach((path) => {
+      it(`should select the estimates menu item if the location is ${path}`, async () => {
+        locationSpy.and.returnValue(path);
+        component.featureMenuItems = featureMenuItems;
+        component.loadMenuItems();
+        component.ngOnInit();
+        expect(locationSpy).toHaveBeenCalled();
+        expect(component.featureMenuItems[1].selected).toBeTruthy();
+        expect(component.featureMenuItems[1].featureName).toBe("Estimates");
+      });
     });
   });
 
@@ -878,7 +906,7 @@ describe('AppComponent', () => {
     component.knownWindowsList = [];
     component.knownWindowsList.push(<any>{ id: 'a1', name: '2' });
     component.featureMenuItems = [];
-    component.featureMenuItems.push(<any>{ featureName: component.featureNameTwine2DTO, selected: true });
+    component.featureMenuItems.push(<any>{ featureName: component.featureName2DTO, selected: true });
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
@@ -894,7 +922,7 @@ describe('AppComponent', () => {
     component.knownWindowsList = [];
     component.knownWindowsList.push(<any>{ id: 'a1', name: '1' });
     component.featureMenuItems = [];
-    component.featureMenuItems.push(<any>{ featureName: component.featureNameTwine2DTO, selected: false });
+    component.featureMenuItems.push(<any>{ featureName: component.featureName2DTO, selected: false });
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');

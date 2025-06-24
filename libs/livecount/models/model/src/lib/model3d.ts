@@ -11,9 +11,10 @@ export interface Model3D {
   createdDate: string;
   status: string;
   versionId?: string;
-  groupProperties: string[];
+  groupingDefinition: string[];
   itemTypes: string[];
   modelProperties: string[];
+  fileDownloadUrl?: string;
 }
 
 export enum StatusType {
@@ -37,6 +38,4 @@ export interface add3DModelTakeoffItemsInput {
   thumbnailPath: string;
   createdDate: string;
   status: string;
-  quantityMappings: QuantityMappingDetail[];
-  isMetricJob:boolean;
 }

@@ -13,22 +13,21 @@ import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+stat
 import { loader } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-protectivedevice-combination',
-  standalone: true,
-  imports: [CommonModule,
-    FormsModule,
-    MatToolbarModule,
-    ProtectionComponent,
-    TranslocoDirective
-  ],
-  templateUrl: './protectivedevice-combination.component.html',
-  styleUrl: './protectivedevice-combination.component.scss',
-  providers: [
-    provideTranslocoScope({
-      scope: 'pd',
-      loader: loader,
-}),
-  ]
+    selector: 'mep-protectivedevice-combination',
+    imports: [CommonModule,
+        FormsModule,
+        MatToolbarModule,
+        ProtectionComponent,
+        TranslocoDirective
+    ],
+    templateUrl: './protectivedevice-combination.component.html',
+    styleUrl: './protectivedevice-combination.component.scss',
+    providers: [
+        provideTranslocoScope({
+            scope: 'pd',
+            loader: loader,
+        }),
+    ]
 })
 export class ProtectivedeviceCombinationComponent implements OnInit {
   projectId: string;

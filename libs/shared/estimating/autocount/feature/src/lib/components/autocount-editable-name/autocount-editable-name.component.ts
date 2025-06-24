@@ -5,37 +5,55 @@ import {
   effect,
   ElementRef,
   input,
+  output,
   signal,
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
-import { SearchResultService } from '../../application-services/search-result.service';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-autocount-editable-name',
-  standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span [class.editing]="isEditing()" [class.h5text]="textStyle() === 'h5text'">
-      @if (isEditing()) {
-        <input
-          data-test-id="editAutoCountNameInput"
-          #input
-          type="text"
-          [(ngModel)]="inputValue"
-          (blur)="onInputBlur()"
-          (keydown)="onInputKeydown($event)"
-        />
-      } @else {
-        {{ previewValue() }}
-      }
-      <button data-test-id="editAutoCountNameButton" (click)="onEditButtonClick()">
-        <i class="modus-icons">pencil</i>
-      </button>
-    </span>
+    <ng-container *transloco="let t; read: 'autoCount.editable'">
+      <span
+        [class.editing]="isEditing()"
+        [class.h5text]="textStyle() === 'h5text'"
+        [class.h6text]="textStyle() === 'h6text'"
+        [title]="searchName()"
+      >
+        @if (isEditing()) {
+          <input
+            data-test-id="editAutoCountNameInput"
+            #input
+            type="text"
+            [(ngModel)]="inputValue"
+            (blur)="onInputBlur()"
+            (keydown)="onInputKeydown($event)"
+            (click)="$event.stopPropagation()"
+          />
+        } @else {
+          @if (searchName()) {
+            <div class="search-name">{{ searchName() }}</div>
+          } @else {
+            <div class="search-name-placeholder">
+              {{ t('placeholderName') }}
+            </div>
+          }
+        }
+        <button
+          [title]="t('editButtonTooltip')"
+          data-test-id="editAutoCountNameButton"
+          (click)="$event.stopPropagation(); onEditButtonClick()"
+        >
+          <i class="modus-icons">pencil</i>
+        </button>
+      </span>
+    </ng-container>
   `,
   styleUrl: './autocount-editable-name.component.scss',
 })
@@ -44,32 +62,22 @@ export class AutoCountEditableNameComponent {
   readonly search = input.required<SearchResult>();
   readonly primarySearchId = input.required<string>();
 
-  readonly textStyle = input<'h3text' | 'h5text'>('h3text');
+  readonly textStyle = input<'h3text' | 'h5text' | 'h6text'>('h3text');
 
   @ViewChild('input', { static: false }) inputElementRef: ElementRef<HTMLInputElement>;
 
   readonly searchName = computed(() => this.search()?.name);
 
   readonly isEditing = signal(false);
+  readonly toggleEditing = output<boolean>();
 
   inputValue = signal('');
 
-  readonly previewValue = computed(() => {
-    return this.searchResultService.getSearchTitle({
-      name: this.inputValue(),
-      startDate: this.search()?.startDate,
-    });
-  });
-
-  constructor(
-    private autocountFacade: AutocountFacade,
-    private searchResultService: SearchResultService
-  ) {
+  constructor(private autocountFacade: AutocountFacade) {
     effect(
       () => {
         this.inputValue.set(this.searchName());
       },
-      { allowSignalWrites: true }
     );
   }
 
@@ -116,6 +124,8 @@ export class AutoCountEditableNameComponent {
 
   private startEditing() {
     this.isEditing.set(true);
+    this.toggleEditing.emit(true);
+
     setTimeout(() => {
       this.inputElementRef.nativeElement.select();
     });
@@ -123,5 +133,6 @@ export class AutoCountEditableNameComponent {
 
   private stopEditing() {
     this.isEditing.set(false);
+    this.toggleEditing.emit(false);
   }
 }

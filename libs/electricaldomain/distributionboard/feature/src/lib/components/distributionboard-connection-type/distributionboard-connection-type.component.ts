@@ -7,12 +7,11 @@ import { ConnectionTypeComponent } from 'connection-type';
 import { FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'mep-db-connection-type',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ConnectionTypeComponent],
-  templateUrl: './distributionboard-connection-type.component.html',
-  styleUrl: './distributionboard-connection-type.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-db-connection-type',
+    imports: [CommonModule, FormsModule, ConnectionTypeComponent],
+    templateUrl: './distributionboard-connection-type.component.html',
+    styleUrl: './distributionboard-connection-type.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class DistributionboardConnectionTypeComponent {
   connectionType$ : Observable<ElectricalConnectionType | undefined>;

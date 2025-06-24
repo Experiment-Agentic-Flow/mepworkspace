@@ -149,8 +149,8 @@
     </div>
 
     <!-- right panel -->
-    <div class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 250px);">
-      <div class="card h-100 mw-100">
+    <div #rightPanelContainer class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 250px);">
+      <div class="card h-100">
 
         <div *ngIf="showEditVariablePanel" class="container">
           <edit-variable
@@ -168,16 +168,18 @@
           ></edit-variable>
         </div>
 
-        <div *ngIf="showCalculatorPanel" class="container">
-          <twineworkspace-takeoff-calculator  
+        <div *ngIf="showCalculatorPanel" class="container hidescrollbar">
+          <twineworkspace-takeoff-calculator
             #takeoffCalculator                    
             [isActive]="true"
             [showAddSubButtons]="false"
             [showPassControls]="false"
             [unitByCodeRepository]="unitByCodeRepository"
             [formula]="formulaForCalculator"
+            [containerHeight]="rightPanelHeight()"
+            [heightWithoutVariables]="160"
+            [titleHeight]="0"
           ></twineworkspace-takeoff-calculator>
-
         </div>
 
         <div *ngIf="! showEditVariablePanel && ! showCalculatorPanel" class="card h-100 mw-100">

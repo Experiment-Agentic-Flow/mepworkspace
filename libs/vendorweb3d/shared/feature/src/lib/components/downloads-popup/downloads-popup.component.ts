@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -34,6 +34,7 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
   @ViewChild('altchaWidget') altchaWidget: ElementRef;
+  @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -104,11 +105,13 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       ),
       map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
+
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
+    this.subscribeToRoutePopupDoNotShow();
     this.subscribeToDownloading();
     this.subscribeToFittingIssueRequest();
     this.fileDownloadService.openHistoryTab
@@ -188,8 +191,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  initiateFileDownload(fileId: string | undefined = undefined): void {
+   initiateFileDownload(fileId: string | undefined = undefined): void {
     this.selectedFileId = fileId;
+
     if (!this.hideRoutePopup) {
       this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
     } else {
@@ -276,7 +280,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.DownloadPopup,
-            this.altchaWidget
+            this.altchaWidget,
+            this.isBasicTreeStucture
           );
         }
       });
@@ -287,7 +292,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   private setupToastConfig(actionType: ActionType): void {
     const downloadCount = this.calculateDownloadFileCount();
-    this.toastConfig = this.toastControlService.getSuccessToastConfig(actionType, downloadCount, '700px', true);
+    this.toastConfig = this.toastControlService.getSuccessToastConfig(actionType, downloadCount, '720px', true);
   }
 
   private calculateDownloadFileCount(): number {
@@ -297,6 +302,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   private subscribeToHideRoutePopup(): void {
     this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
       this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
+  private subscribeToRoutePopupDoNotShow(): void {
+    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
+      this.hideRoutePopup = routePopupDoNotShow;
     });
   }
 
@@ -331,7 +342,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.toastConfig = this.toastControlService.getSuccessToastConfig(
       ActionType.Download,
       downloadCount,
-      '700px',
+      '720px',
       true
     );
     this.displayToastNotification();
@@ -345,7 +356,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
         if (downloadFilesData.filesIds.length) {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '700px');
+          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '720px');
           this.displayToastNotification();
         }
       });
@@ -358,7 +369,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('700px');
+        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('720px');
         this.displayToastNotification();
       });
   }
@@ -383,7 +394,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       .subscribe((downloadHistory) => {
         const mappedHistory = downloadHistory.items.map((download) => ({
           ...download,
-          id: download.productId + download.fileType,
+          id: download.productId + download.fileType + (download.applicationVersion ?? ''),
         }));
         this.updatedHistoryFilesCount = downloadHistory.items.filter((item) => item.isUpdateAvailable).length;
         this.historyFiles.push(...mappedHistory);
@@ -408,7 +419,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         this.toastConfig = this.toastControlService.getSuccessToastConfig(
           ActionType.ReportFittingIssue,
           null,
-          '700px',
+          '720px',
           true
         );
         this.displayToastNotification();

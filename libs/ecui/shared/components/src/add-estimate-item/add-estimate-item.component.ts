@@ -10,6 +10,7 @@ import {
 import {
   ItemDto,
   CostLibraryService,
+  CostLibraryItemService,
   CostLibraryDto,
   CostCenterDto,
   CostCenter,
@@ -212,6 +213,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   constructor(
     private costLibraryService: CostLibraryService,
+    private costLibraryItemService: CostLibraryItemService,
     private costTypeService: CosttypeService,
     private wbsLoadSave: WbsLoadSaveService,
     private userAppSettingManager: UserAppSettingManager,
@@ -828,8 +830,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   loadCostLibraryItemsFromService(afterLoad?: () => void) {
     this.loadingItems = true;
     this.initializeEmptyState();
-    this.costLibraryService
-      .getCostLibraryItems(this.selectedCostLibraryId)
+    this.costLibraryItemService.getItemsByLibraryId(this.selectedCostLibraryId)
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(
         (allCostLibraryItems) => {

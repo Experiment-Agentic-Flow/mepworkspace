@@ -1,4 +1,3 @@
-// This file was TOO long!!!
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,7 +10,6 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { EMPTY, of, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
-// Long path
 import {
   Variable,
   Formula,
@@ -124,7 +122,6 @@ import { DatabaseServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databa
 import { LabEqTradeServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
-//import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -152,7 +149,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
     get featureFlagData$() {
-      return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true, Twine_LaborRate: true });
+      return of({ Twine_LaborRateTables: true });
     },
     get flagsLoaded$() {
       return of(true);
@@ -274,6 +271,23 @@ export async function estCompBeforeEachAsync() {
   let takeoffCalculatorService: TakeoffCalculatorService;
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
+
+  let store = {};
+
+  const mockLocalStorage = {
+    getItem: (key: string): string => {
+      return key in store ? store[key] : null;
+    },
+    setItem: (key: string, value: string) => {
+      store[key] = `${value}`;
+    },
+    removeItem: (key: string) => delete store[key],
+    clear: () => {
+      store = {};
+    }      
+  } as unknown as Storage; // Avoid mocking unused methods
+
+  spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
 
   await TestBed.configureTestingModule({
     imports: [
@@ -447,6 +461,74 @@ describe('EstimateComponent', () => {
     component.initialize();
 
     expect(component.changeHelper.groups).toBeDefined();
+  });
+
+  describe('ngOnInit', () => {
+    it('should subscribe to MultiWindowService messages and handle AddNewEstimateItem event', () => {
+      // Setup
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      const itemsService = TestBed.inject(CostLibraryItemService);
+      const itemServiceSpy = spyOn(itemsService, 'getItemsByIds').and.returnValue(of([]));
+
+      const message = {
+        event: 'AddNewEstimateItem',
+        data: { 
+          costLibraryItemId: 'item1', 
+          costCenterId: 'center1', 
+          costLibraryId: 'library1' 
+        }
+      };
+      
+      messageSpy.and.returnValue(of(message));
+      
+      // Act
+      component.ngOnInit();
+      fixture.detectChanges();
+      
+      // Instead of directly checking the private method call, we verify the subscription was established
+      // by ensuring the message was processed
+      expect(multiWindowService.onMessage).toHaveBeenCalled();
+      expect(itemServiceSpy).toHaveBeenCalledWith(['item1']);
+    });
+    
+    it('should subscribe to MultiWindowService messages and handle graphicalTakeoffInitialized event', () => {
+      // Setup
+      const estimateDto = new MEPEstimateDto();
+      estimateDto.id = '1';
+      estimateDto.name = 'Test Estimate';
+
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      const estimateService = TestBed.inject(EstimateService);
+      const estimateServiceSpy = spyOn(estimateService, 'getById').and.returnValue(of(estimateDto));
+
+      const message = {
+        event: 'graphicalTakeoffInitialized',
+      };
+      
+      messageSpy.and.returnValue(of(message));
+      
+      // Mock the required methods
+      const setLocalStorageSpySetItem = spyOn(localStorage, 'setItem').and.callThrough();
+      const spreadSheetSelectedItemChangedSpy = spyOn(component, 'spreadSheetSelectedItemChanged');
+      
+      // Mock the active row
+      const mockRow = new ViewRow({});
+      const getActiveRowSpy = spyOn(component.viewState, 'getActiveRow').and.returnValue(mockRow);
+      
+      // Act
+      component.ngOnInit();
+      fixture.detectChanges();
+      
+      // Assert
+      expect(multiWindowService.onMessage).toHaveBeenCalled();
+      expect(getActiveRowSpy).toHaveBeenCalled();
+      expect(estimateServiceSpy).toHaveBeenCalled();
+      expect(spreadSheetSelectedItemChangedSpy).toHaveBeenCalledWith(mockRow, true);
+
+      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('estimateId', estimateDto.id);
+      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('1-parentTabId',multiWindowService.id);
+      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('estimate', JSON.stringify({ id: estimateDto.id, name: estimateDto.name}));
+    });
   });
 
   it('gotEstimate', fakeAsync(() => {

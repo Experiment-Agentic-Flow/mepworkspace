@@ -14,24 +14,23 @@ import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest,
 import { loader } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-protectivedevice-selector',
-  standalone: true,
-  imports: [CommonModule,
-    FormsModule,
-    MatSelectModule,
-    MatToolbarModule,
-    TranslocoDirective,
-    SelectorFilterComponent
-  ],
-  templateUrl: './protectivedevice-selector.component.html',
-  styleUrls: ['./protectivedevice-selector.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'pd',
-      loader: loader,
-}),
-  ]
+    selector: 'mep-protectivedevice-selector',
+    imports: [CommonModule,
+        FormsModule,
+        MatSelectModule,
+        MatToolbarModule,
+        TranslocoDirective,
+        SelectorFilterComponent
+    ],
+    templateUrl: './protectivedevice-selector.component.html',
+    styleUrls: ['./protectivedevice-selector.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'pd',
+            loader: loader,
+        }),
+    ]
 })
 export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   subscriptions: Subscription[] = []

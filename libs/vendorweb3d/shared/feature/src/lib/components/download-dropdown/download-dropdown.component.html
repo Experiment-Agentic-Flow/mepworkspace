@@ -1,0 +1,44 @@
+<div class="download-dropdown">
+  <!-- RFA Option (with toggle) -->
+  <ng-container *ngIf="onlyRFAOptionAvailable || isAllOptionAvailable">
+    <div class="toggle-switch-option">
+      <mep-toggle-button [buttons]="applicationVersionButtons" (selectedChange)="onApplicationVersionChanged($event)" />
+    </div>
+    <div class="dropdown-option fill" (click)="onActionClick(multiDownloadOptions.RFA, getApplicationVersion())">
+      <img
+        [src]="isDownload ? '/assets/images/icons/download-white-16.svg' : '/assets/images/icons/list-white-16.svg'"
+        alt="Action icon"
+      />
+      <div>RFA</div>
+    </div>
+  </ng-container>
+
+  <!-- Divider for All Option -->
+  <hr *ngIf="isAllOptionAvailable" />
+
+  <!-- ITM Option -->
+  <div
+    *ngIf="onlyITMOptionAvailable || isAllOptionAvailable"
+    class="dropdown-option fill"
+    (click)="onActionClick(multiDownloadOptions.ITM)"
+  >
+    <img
+      [src]="isDownload ? '/assets/images/icons/download-white-16.svg' : '/assets/images/icons/list-white-16.svg'"
+      alt="Action icon"
+    />
+    <div>ITM</div>
+  </div>
+
+  <!-- All Option -->
+  <!-- Ferguson requested to remove the "All" option from the dropdown because was confusing for users
+   We are keeping the code commented out for future reference, in case they want to reintroduce it later -->
+  <!-- <ng-container *ngIf="isAllOptionAvailable">
+    <hr />
+    <div
+      class="dropdown-option transparent download-all-dropdown-option"
+      (click)="onActionClick(multiDownloadOptions.ALL, getApplicationVersion())"
+    >
+      <div>{{ allActionText ?? 'All' }}</div>
+    </div>
+  </ng-container> -->
+</div>
