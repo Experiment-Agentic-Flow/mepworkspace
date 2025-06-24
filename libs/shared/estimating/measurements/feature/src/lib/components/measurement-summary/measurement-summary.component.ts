@@ -39,18 +39,17 @@ export type MeasurementRowData = {
 };
 
 @Component({
-  selector: 'mep-measurement-summary',
-  templateUrl: './measurement-summary.component.html',
-  styleUrl: './measurement-summary.component.scss',
-  standalone: true,
-  imports: [CommonModule, TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-measurement-summary',
+    templateUrl: './measurement-summary.component.html',
+    styleUrl: './measurement-summary.component.scss',
+    imports: [CommonModule, TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class MeasurementSummaryComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

@@ -13,12 +13,11 @@ import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-parallel-cables-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-parallel-cables.ui.html',
-  styleUrls: ['./cable-parallel-cables.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-cable-parallel-cables-ui',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-parallel-cables.ui.html',
+    styleUrls: ['./cable-parallel-cables.ui.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableParallelCablesUi implements OnInit {
   static validationGroup = 'ParallelCables';

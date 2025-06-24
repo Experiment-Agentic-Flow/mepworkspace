@@ -21,6 +21,7 @@ describe('Download Files Reducer', () => {
         downloadFiles: [],
         downloadCSV: null,
         routePopupDoNotShow: false,
+        applicationVersion: 2025,
       },
       action
     );
@@ -47,6 +48,8 @@ describe('Download Files Reducer', () => {
         },
         downloadFiles: null,
         downloadCSV: 'test.csv',
+        routePopupDoNotShow: false,
+        applicationVersion: 2025,
       };
 
       const action = DownloadFilesActions.updateDownloadsState({ restoredState });
@@ -91,8 +94,8 @@ describe('Download Files Reducer', () => {
   describe('Add Downloads', () => {
     it('should add product files to downloadsList', () => {
       const productFiles: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
       ];
 
       const action = DownloadFilesActions.addDownloads({
@@ -115,8 +118,8 @@ describe('Download Files Reducer', () => {
     it('should remove a product file from downloadsList', () => {
       const initialDownloadsList: ScreenDownloads = {
         items: [
-          { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-          { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+          { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+          { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
         ],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: 2,
@@ -131,13 +134,13 @@ describe('Download Files Reducer', () => {
       const newState = downloadFilesReducer(stateWithDownloads, action);
 
       expect(newState.downloadsList.items).toEqual([
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
       ]);
     });
 
     it('should not change downloadsList if the productFileId does not exist', () => {
       const initialDownloadsList: ScreenDownloads = {
-        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
+        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null }],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: null,
       };
@@ -157,7 +160,7 @@ describe('Download Files Reducer', () => {
   describe('Clear Downloads List', () => {
     it('should clear the downloadsList', () => {
       const initialDownloadsList: ScreenDownloads = {
-        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
+        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null }],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: null,
         testField: null,
@@ -324,6 +327,22 @@ describe('Download Files Reducer', () => {
 
       const newState = downloadFilesReducer(downloadFilesInitialState, action);
       expect(newState.routePopupDoNotShow).toEqual(false);
+    });
+  });
+
+  describe('Application Version', () => {
+    it('should update the state with the new applicationVersion value', () => {
+      const action = DownloadFilesActions.applicationVersion({ applicationVersion: 2024 });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState.applicationVersion).toEqual(2024);
+    });
+
+    it('should handle applicationVersion being set to its initial value', () => {
+      const action = DownloadFilesActions.applicationVersion({ applicationVersion: 2025 });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState.applicationVersion).toEqual(2025);
     });
   });
 });

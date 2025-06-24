@@ -13,11 +13,10 @@ import { DeviceCombinationEntityByLocationId } from 'libs/electricaldomain/commo
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 @Component({
-  selector: 'mep-db-noofways',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './distributionboard-noofways.component.html',
-  styleUrls: ['./distributionboard-noofways.component.scss'],
+    selector: 'mep-db-noofways',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './distributionboard-noofways.component.html',
+    styleUrls: ['./distributionboard-noofways.component.scss']
 })
 export class DistributionboardNoofwaysComponent {
   static validationGroup: string = CommonConstants.NoOfWays;

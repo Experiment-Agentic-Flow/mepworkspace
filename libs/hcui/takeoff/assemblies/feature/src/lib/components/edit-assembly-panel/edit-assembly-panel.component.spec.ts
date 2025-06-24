@@ -26,8 +26,10 @@ import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model'
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
-  selector: 'mep-wbs-select',
-  template: '' // Empty template or minimal implementation
+    selector: 'mep-wbs-select',
+    template: '' // Empty template or minimal implementation
+    ,
+    standalone: false
 })
 class MockWbsSelectComponent {
   @Input() useSuggestedTags: boolean = false;

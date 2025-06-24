@@ -336,7 +336,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
-        feature_ai_takeoff: computed(
+        feature_ai_takeoff: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoff'),
+        feature_ai_switches: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')()
         ),
         feature_ai_scales: computed(

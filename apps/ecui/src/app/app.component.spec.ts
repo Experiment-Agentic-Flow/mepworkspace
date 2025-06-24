@@ -135,7 +135,10 @@ const sharedEstimateServiceStub = {
 })
 class MepActiveUserStubComponent {}
 
-@Component({ selector: 'mep-parentnav', template: '' })
+@Component({
+    selector: 'mep-parentnav', template: '',
+    standalone: false
+})
 class MepParentNavStubComponent {
   @Input() menuData;
 }

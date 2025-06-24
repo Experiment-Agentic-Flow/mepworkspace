@@ -6,9 +6,10 @@ import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
 
 @Component({
-  selector: 'mep-default-popup',
-  templateUrl: './default-popup.component.html',
-  styleUrl: './default-popup.component.scss',
+    selector: 'mep-default-popup',
+    templateUrl: './default-popup.component.html',
+    styleUrl: './default-popup.component.scss',
+    standalone: false
 })
 export class DefaultPopupComponent implements OnInit, OnChanges {
   @Input() id: string;
