@@ -59,7 +59,7 @@ export const fittingIssuesReducer = createReducer(
     ...state,
     reportIssues: {
       loading: false,
-      items: [...action.reportIssues],
+      items: action.reportIssues ? [...action.reportIssues] : [],
     },
   })),
   on(fittingIssuesActions.loadReportIssuesFailure, (state) => {
