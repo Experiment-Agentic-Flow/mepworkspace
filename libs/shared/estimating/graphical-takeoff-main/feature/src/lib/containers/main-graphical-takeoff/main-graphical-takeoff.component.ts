@@ -385,7 +385,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(annotationLayersNavId);
         }
       },
-      { allowSignalWrites: true }
     );
   }
 
