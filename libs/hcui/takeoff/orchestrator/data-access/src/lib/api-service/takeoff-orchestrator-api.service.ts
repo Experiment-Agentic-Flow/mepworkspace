@@ -5,7 +5,6 @@ import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orches
 import { TakeoffOrchestratorPartialState } from '../+state/takeoff-orchestrator.reducer';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selectors';
 
 /**
@@ -51,15 +50,6 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
     this.transactionIdSignal = signal('');
 
     this.store.dispatch(stopSignalRHub(hub));
-  }
-
-  updateTakeoffByScaleChange(estimateId: string, newScale: Scale, drawingId: string, scaleMultiplierRatio: number) {
-    return this.takeoffOrchestratorFacade.updateTakeoffByScaleChange({
-      estimateId,
-      newScale,
-      drawingId,
-      scaleMultiplierRatio,
-    });
   }
 
   startDeleteTakeoff(deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) {

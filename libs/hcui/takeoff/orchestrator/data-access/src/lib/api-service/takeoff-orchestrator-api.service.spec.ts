@@ -88,27 +88,6 @@ describe('TakeoffOrchestratorApiService', () => {
     });
   });
 
-  describe('updateTakeoffByScaleChange', () => {
-    it('should call updateTakeoffByScaleChange() from the facade', () => {
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
-      const drawingId = 'drawingId';
-      const scaleMultiplierRatio = 1;
-      const newScale = <Scale>{
-        id: 'scaleId',
-      };
-      const estimateId = 'estimateId';
-
-      takeoffOrchestratorApi.updateTakeoffByScaleChange(estimateId, newScale, drawingId, scaleMultiplierRatio);
-
-      expect(takeoffOrchestratorFacadeStub.updateTakeoffByScaleChange).toHaveBeenCalledWith({
-        estimateId,
-        newScale,
-        drawingId,
-        scaleMultiplierRatio,
-      });
-    });
-  });
-
   describe('startDeleteTakeoff', () => {
     it('should call startDeleteTakeoff() from the facade', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
