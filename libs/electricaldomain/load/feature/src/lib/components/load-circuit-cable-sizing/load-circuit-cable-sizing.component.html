@@ -16,7 +16,7 @@
                                 [(ngModel)]="maxCableSizeDisplayValue" (selectionChange)="onUpdateMaxCableSize($event)">
                                 <mat-option class="dropdown-input-text dropdown-option-notick"
                                     *ngFor="let item of cableSizingOptions!.maxCableSize.availableOptions"
-                                    [value]="item.displayValue" [disabled]="!item.available || !isInputEnabledSignal()">
+                                    [value]="item.displayValue" [disabled]="!item.available">
                                     {{ item.displayValue }}
                                 </mat-option>
                             </mat-select>
