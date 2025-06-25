@@ -28,10 +28,10 @@
         <p class="description" [innerHTML]="t('description')"></p>
         <div class="model-field">
           <h3>{{ selectedModelInfo.name }}</h3>
-          <dx-tag-box [dataSource]="getActiveProperties()?.activeProperties" valueExpr="id" displayExpr="propertyName"
-            [value]="selectedProperties" itemTemplate="propertyListDropdown" tagTemplate="tag">
+          <dx-tag-box [dataSource]="activePropertiesForSelectedModel" valueExpr="id" displayExpr="propertyName"
+            [value]="selectedProperties" (onValueChanged)="propertySelected($event)" itemTemplate="propertyListDropdown" tagTemplate="tag">
             <div *dxTemplate="let selectedProperty of 'tag'">
-              <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName">
+              <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName" (clearButtonClicked)="onTagRemoval(selectedProperty.id)">
               </mep-chip>
             </div>
           
