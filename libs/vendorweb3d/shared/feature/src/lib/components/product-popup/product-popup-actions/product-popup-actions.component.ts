@@ -24,6 +24,7 @@ export class ProductPopupActionsComponent {
   };
 
   addToDownloadList(event: DownloadOptions): void {
+    this.isAddDownloadsExpanded = false;
     this.add.emit(event);
   }
 
