@@ -27,7 +27,7 @@ import {
   MultiDownloadOptions,
   PopupResponse,
   PopupType,
-  Product,
+  ProductDetails,
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -41,7 +41,7 @@ import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
 })
 export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild('altchaWidget') altchaWidget: ElementRef;
-  @Input() selectedProducts: Product[];
+  @Input() selectedProducts: ProductDetails[];
   @Input() totalResultCount: number;
   @Input() isMaxSelectionReached: boolean;
   @Input() isBasicTreeStucture: boolean;
@@ -149,7 +149,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   private populateSelectedFilesList(
-    product: Product[],
+    products: ProductDetails[],
     downloadOption: string,
     applicationVersion?: number
   ): ProductDetailsFile[] {
@@ -157,23 +157,23 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
     const result: ProductDetailsFile[] = [];
 
-    product.forEach((file) => {
-      if (downloadOption === MultiDownloadOptions.ALL) {
-        if (file.fileTypes.includes(ProductFileTypeEnum.RFA)) {
-          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA, applicationVersion));
-        }
-        if (file.fileTypes.includes(ProductFileTypeEnum.ITM)) {
-          result.push(this.createFileDetail(file, ProductFileTypeEnum.ITM));
-        }
-      } else {
-        file.fileTypes.forEach((fileType) => {
-          if (selectedFileTypes.has(fileType)) {
+    products.forEach((product) => {
+      product.files.forEach((file) => {
+        if (downloadOption === MultiDownloadOptions.ALL) {
+          if (file.fileType.includes(ProductFileTypeEnum.RFA)) {
+            result.push(this.createFileDetail(product, ProductFileTypeEnum.RFA, applicationVersion));
+          }
+          if (file.fileType.includes(ProductFileTypeEnum.ITM)) {
+            result.push(this.createFileDetail(product, ProductFileTypeEnum.ITM));
+          }
+        } else {
+          if (selectedFileTypes.has(file.fileType)) {
             result.push(
-              this.createFileDetail(file, fileType, fileType === ProductFileTypeEnum.RFA ? applicationVersion : null)
+              this.createFileDetail(product, file.fileType, file.fileType === ProductFileTypeEnum.RFA ? applicationVersion : null)
             );
           }
-        });
-      }
+        }
+      });
     });
 
     return result;
@@ -197,17 +197,17 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   private createFileDetail(
-    file: Product,
+    product: ProductDetails,
     fileType: string,
     applicationVersion: number | null = null
   ): ProductDetailsFile {
     return {
-      id: `${file.id}${fileType}${applicationVersion ?? ''}`,
-      fileName: file.description,
-      image: file.image,
+      id: `${product.id}${fileType}${applicationVersion ?? ''}`,
+      fileName: product.description,
+      image: product.files.find(f => f.fileType === fileType).image,
       fileType,
       applicationVersion,
-      productId: file.id,
+      productId: product.id,
     };
   }
 
@@ -260,15 +260,17 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       });
   }
 
-  private updateFileTypeAvailability(selectedProducts: Product[]): void {
+  private updateFileTypeAvailability(selectedProducts: ProductDetails[]): void {
     const result = selectedProducts.reduce(
       (acc, product) => {
-        if (product.fileTypes.includes(ProductFileTypeEnum.ITM)) {
-          acc.itmCount++;
-        }
-        if (product.fileTypes.includes(ProductFileTypeEnum.RFA)) {
-          acc.rfaCount++;
-        }
+        product.files.forEach((file) => {
+          if (file.fileType.includes(ProductFileTypeEnum.ITM)) {
+            acc.itmCount++;
+          }
+          if (file.fileType.includes(ProductFileTypeEnum.RFA)) {
+            acc.rfaCount++;
+          }
+        });
         return acc;
       },
       { itmCount: 0, rfaCount: 0 }

@@ -14,8 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Don't show again status not remembered [CONHI-58922](https://jira.trimble.tools/browse/CONHI-58922)
 - Status Request Update [CONHI-58065](https://jira.trimble.tools/browse/CONHI-58065)
 - Automatically scroll so that the same products are in view when switching between grid and list views [CONHI-53558](https://jira.trimble.tools/browse/CONHI-53558)
+- TM image is used for RFA [CONHI-58925](https://jira.trimble.tools/browse/CONHI-58925)
 
-## [2025.26.2] [06/23/2025] [PROD]
+## [2025.26.3] [06/24/2025] [PROD]
 - Show connector apps in all environments [CONHI-59191](https://jira.trimble.tools/browse/CONHI-59191)
 - Request form status pop-up [CONHI-55991](https://jira.trimble.tools/browse/CONHI-55991)
 - Checkbox issue for "Don't show this again" [CONHI-58187](https://jira.trimble.tools/browse/CONHI-58187)
