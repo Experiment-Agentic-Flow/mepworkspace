@@ -6,8 +6,6 @@ import {
   ISearchResultsPanelComponent,
   SearchComponentConfig,
   IResultFilterPanelComponent,
-  IAppliedResultFilterPanelComponent,
-  AppliedResultFilterComponentConfig,
   FilterComponentConfig,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { ResultsComponentConfig } from '@hcworkspace/shared/content/unified-search/ui';
@@ -56,11 +54,6 @@ export interface ContentSearchProviderConfig {
 
     resultFilterComponent?: {
       componentOverride?: Type<IResultFilterPanelComponent>;
-    };
-
-    appliedResultFilterComponent?: {
-      componentOverride?: Type<IAppliedResultFilterPanelComponent>;
-      componentConfig: AppliedResultFilterComponentConfig;
     };
   };
 }

@@ -6,11 +6,25 @@
   <hr />
 
   <h4>LiveCount Legacy API</h4>
+  <label>
+    <select [(ngModel)]="lcLegacyApiUrl">
+      @for (url of lcLegacyApiUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
   <button (click)="createJob()">Create job</button>
 
   <hr />
 
   <h4>LiveCount SignalR API</h4>
+  <label>
+    <select [(ngModel)]="lcSignalrUrl">
+      @for (url of lcSignalrUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
   <input type="text" [(ngModel)]="jobId" name="jobId" autocomplete="on" />
   <button [disabled]="!signalrApi.ready()" (click)="setJobActive()">Set active job</button>
 

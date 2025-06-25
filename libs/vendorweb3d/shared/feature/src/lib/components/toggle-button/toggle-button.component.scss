@@ -22,6 +22,10 @@
     background-color: $buildable-content-primary;
     color: $primaty-prog-white;
     padding: 4px 12px;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
   }
 
   .active {
