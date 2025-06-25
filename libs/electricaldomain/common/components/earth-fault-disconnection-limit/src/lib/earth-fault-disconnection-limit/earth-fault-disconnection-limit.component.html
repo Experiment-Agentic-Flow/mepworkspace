@@ -47,7 +47,7 @@
                         [disabled]="isAuto() || !isInputEnabled">
                         <mat-option class="dropdown-input-text dropdown-option-notick"
                             *ngFor="let item of earthFaultDisconnectionTimeOptions!.disconnectionTime.availableOptions"
-                            [value]="item.value" [disabled]="!item.available || !isInputEnabled">
+                            [value]="item.value" [disabled]="!item.available">
                             {{item.displayValue}}
                         </mat-option>
                     </mat-select>
