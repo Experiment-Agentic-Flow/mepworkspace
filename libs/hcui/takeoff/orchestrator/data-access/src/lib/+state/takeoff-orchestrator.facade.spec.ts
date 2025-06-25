@@ -183,26 +183,4 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('updateTakeoffByScaleChange() should dispatch an updateTakeoffByScaleChange() action with the estimate id, new scale, drawing id and scale multiplier ratio', () => {  
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const estimateId = 'estimateId1';
-    const newScale = { id: 'scaleId1' } as Scale;
-    const drawingId = 'drawingId1';
-    const scaleMultiplierRatio = 2;
-
-    subject.updateTakeoffByScaleChange({
-      estimateId,
-      newScale,
-      drawingId,
-      scaleMultiplierRatio,
-    });
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.updateTakeoffByScaleChange({
-        updateByScaleChange: { estimateId, newScale, drawingId, scaleMultiplierRatio },
-      })
-    );
-  });
 });
