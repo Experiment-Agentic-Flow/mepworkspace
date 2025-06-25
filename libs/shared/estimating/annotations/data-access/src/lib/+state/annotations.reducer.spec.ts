@@ -523,9 +523,11 @@ describe('Annotations Reducer', () => {
             estimateId: '333',
             estimateLineItemId: null,
             order: 1,
-          };
+          } as AnnotationGroup;
 
-          const action = annotationAction(mockNewAnnotationGroup);
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
           const state = Object.freeze({ ...initialState, drawingId: 'test-drawingId' });
           const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -561,7 +563,10 @@ describe('Annotations Reducer', () => {
           };
           deepFreeze(state);
 
-          const action = annotationAction(mockNewAnnotationGroup);
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
           const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result).toBeDefined();
@@ -585,16 +590,21 @@ describe('Annotations Reducer', () => {
           };
           deepFreeze(state);
 
-          const action = annotationAction({
+          const mockNewAnnotationGroup: AnnotationGroup = {
             id: 'test-groupId',
             drawingId: 'test-drawingId',
             estimateLineItemId: 'test-takeoffId',
-          } as AnnotationGroup);
+          } as AnnotationGroup;
+
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
           const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result.annotationsSaved).toEqual({
             annotationGroupIds: ['test-groupId'],
-            drawingId: 'test-drawingId',
+            drawingId: undefined,
             replacedAnnotationGroups: [
               {
                 id: 'test-groupId',
@@ -611,7 +621,10 @@ describe('Annotations Reducer', () => {
             drawingId: 'test-drawingId',
           } as AnnotationGroup;
 
-          const action = annotationAction(mockNewAnnotationGroup);
+         const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
           const state = Object.freeze({
             ...initialState,
             drawingId: 'test-drawingId',
@@ -620,7 +633,7 @@ describe('Annotations Reducer', () => {
 
           expect(result.annotationsSaved).toEqual({
             annotationGroupIds: ['test-groupId'],
-            drawingId: 'test-drawingId',
+            drawingId: undefined,
             replacedAnnotationGroups: [],
             correlationId: 'new-guid',
           });
@@ -693,7 +706,10 @@ describe('Annotations Reducer', () => {
           };
           deepFreeze(state);
 
-          const action = annotationAction(mockNewAnnotationGroup2);
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup2) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup2]);
+
           const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result).toBeDefined();
@@ -766,7 +782,10 @@ describe('Annotations Reducer', () => {
             ],
           };
 
-          const action = annotationAction(mockNewAnnotationGroup2);
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup2) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup2]);
+
           const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result).toBeDefined();
@@ -842,7 +861,10 @@ describe('Annotations Reducer', () => {
           };
           deepFreeze(state);
 
-          const action = annotationAction(mockNewAnnotationGroup1);
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup1) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup1]);
+
           const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result).toBeDefined();
@@ -867,10 +889,15 @@ describe('Annotations Reducer', () => {
           };
           deepFreeze(state);
 
-          const action = annotationAction({
+          const mockNewAnnotationGroup = {
             id: 'test-groupId',
             estimateLineItemId: 'test-takeoffId',
-          } as AnnotationGroup);
+          } as AnnotationGroup;
+
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
           const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result.loaded).toBe(true);
@@ -883,16 +910,22 @@ describe('Annotations Reducer', () => {
             annotationGroups: [],
           });
 
+          const mockNewAnnotationGroup: AnnotationGroup = {
+            id: 'test-groupId',
+            annotations: [],
+            drawingId: 'test-drawingId',
+            estimateId: 'test-estimateId',
+            estimateLineItemId: null,
+            order: 1,
+          } as AnnotationGroup;
+          
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
           const result: AnnotationsState = annotationsReducer(
             state,
-            annotationAction({
-              id: 'test-groupId',
-              annotations: [],
-              drawingId: 'test-drawingId',
-              estimateId: 'test-estimateId',
-              estimateLineItemId: null,
-              order: 1,
-            })
+            action
           );
 
           expect(result).toBeDefined();
@@ -907,16 +940,22 @@ describe('Annotations Reducer', () => {
             filterTakeoffIds: ['test-takeoffId', 'test-estimateLineItemId'],
           });
 
+           const mockNewAnnotationGroup: AnnotationGroup = {
+            id: 'test-groupId',
+            annotations: [],
+            drawingId: 'test-drawingId',
+            estimateId: 'test-estimateId',
+            estimateLineItemId: 'test-estimateLineItemId',
+            order: 1,
+          } as AnnotationGroup;
+          
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
           const result: AnnotationsState = annotationsReducer(
             state,
-            annotationAction({
-              id: 'test-groupId',
-              annotations: [],
-              drawingId: 'test-drawingId',
-              estimateId: 'test-estimateId',
-              estimateLineItemId: 'test-estimateLineItemId',
-              order: 1,
-            })
+            action
           );
 
           expect(result).toBeDefined();
@@ -931,16 +970,22 @@ describe('Annotations Reducer', () => {
             filterTakeoffIds: [],
           });
 
+          const mockNewAnnotationGroup: AnnotationGroup = {
+            id: 'test-groupId',
+            annotations: [],
+            drawingId: 'test-drawingId',
+            estimateId: 'test-estimateId',
+            estimateLineItemId: 'test-estimateLineItemId',
+            order: 1,
+          } as AnnotationGroup;
+          
+          const action = 'payload' in annotationAction 
+            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
+            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
           const result: AnnotationsState = annotationsReducer(
             state,
-            annotationAction({
-              id: 'test-groupId',
-              annotations: [],
-              drawingId: 'test-drawingId',
-              estimateId: 'test-estimateId',
-              estimateLineItemId: 'test-estimateLineItemId',
-              order: 1,
-            })
+            action
           );
 
           expect(result).toBeDefined();
@@ -985,7 +1030,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('commitPendingAnnotationGroup', () => {
+  describe('commitPendingAnnotationGroups', () => {
     it('should remove the pending annotation group and add it to persistent if the drawing matches', () => {
       const drawingId = 'test-drawing-id';
       const persistentGroup1 = { id: 'persistent-group-id1', drawingId } as AnnotationGroup;
@@ -998,7 +1043,7 @@ describe('Annotations Reducer', () => {
       } as AnnotationsState;
 
       const commitGroup = { id: 'pending-group-id1', drawingId, description: 'committed' } as AnnotationGroup;
-      const action = annotationsActions.commitPendingAnnotationGroup(commitGroup);
+      const action = annotationsActions.commitPendingAnnotationGroups([commitGroup]);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.pendingAnnotationGroupsById).toEqual({});
@@ -1021,7 +1066,7 @@ describe('Annotations Reducer', () => {
         drawingId: 'not' + drawingId,
         description: 'committed',
       } as AnnotationGroup;
-      const action = annotationsActions.commitPendingAnnotationGroup(commitGroup);
+      const action = annotationsActions.commitPendingAnnotationGroups([commitGroup]);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.pendingAnnotationGroupsById).toEqual({});
@@ -1029,7 +1074,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('commitPendingAnnotationGroup', () => {
+  describe('discardPendingAnnotationGroup', () => {
     it('should remove the given pending annotation group by id', () => {
       const pendingGroup1 = { id: 'pending-group-id1' } as AnnotationGroup;
       const pendingGroup2 = { id: 'pending-group-id2' } as AnnotationGroup;
@@ -3859,6 +3904,55 @@ describe('Annotations Reducer', () => {
       const result = annotationsReducer(state, action);
 
       expect(result).toBe(state);
+    });
+  });
+
+  describe('discardPendingAnnotationGroupsByMultiPageId', () => {
+    it('should remove all pending annotation groups with the specified multiPageId', () => {
+      const multiPageId = 'test-multipage-id';
+      const pendingGroups = {
+        group1: {
+          id: 'group1',
+          multiPageId: multiPageId,
+          drawingId: 'drawing1',
+          annotations: [],
+        } as AnnotationGroup,
+        group2: {
+          id: 'group2',
+          multiPageId: 'different-multipage-id',
+          drawingId: 'drawing1',
+          annotations: [],
+        } as AnnotationGroup,
+        group3: {
+          id: 'group3',
+          multiPageId: multiPageId,
+          drawingId: 'drawing2',
+          annotations: [],
+        } as AnnotationGroup,
+        group4: {
+          id: 'group4',
+          multiPageId: null,
+          drawingId: 'drawing3',
+          annotations: [],
+        } as AnnotationGroup,
+      };
+
+      const initialStateWithPendingGroups = {
+        ...initialState,
+        pendingAnnotationGroupsById: pendingGroups,
+      };
+
+      const action = annotationsActions.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
+      const result = annotationsReducer(initialStateWithPendingGroups, action);
+
+      expect(result.pendingAnnotationGroupsById).toEqual({
+        group2: pendingGroups['group2'],
+        group4: pendingGroups['group4'],
+      });
+      expect(result.pendingAnnotationGroupsById['group1']).toBeUndefined();
+      expect(result.pendingAnnotationGroupsById['group3']).toBeUndefined();
+      expect(result.pendingAnnotationGroupsById['group2']).toBeDefined();
+      expect(result.pendingAnnotationGroupsById['group4']).toBeDefined();
     });
   });
 

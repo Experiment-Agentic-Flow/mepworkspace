@@ -211,7 +211,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  commitPendingAnnotationGroup$ = createEffect(() =>
+  commitPendingAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.commitPendingAnnotationGroups),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
