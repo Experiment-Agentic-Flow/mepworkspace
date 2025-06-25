@@ -94,14 +94,12 @@ export class AppComponent implements OnInit {
   userName: string;
   userEmail: string;
   companyName: string;
-  closeTabs: string = 'closeTabs';
   private unsubscribe = new Subject<void>();
 
   titleBarItem: TitleBarItem;
   allTitleBarItems: TitleBarItem[];
 
   idleTimeout: number = 0;
-  browserRefresh = 'browserRefresh';
   knownWindowsList: KnownAppWindow[];
   estimateId: string;
   allEstimates: MEPEstimateDto[];
@@ -126,14 +124,11 @@ export class AppComponent implements OnInit {
   @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler(event: FocusEvent): void {
     this.saveAndClearTabMultiWindowService();
-    localStorage.setItem(this.closeTabs, 'true');
   }
 
   @HostListener('window:unload', ['$event'])
   unloadHandler(event: FocusEvent): void {
     this.saveAndClearTabMultiWindowService();
-    localStorage.removeItem(this.closeTabs);
-    localStorage.removeItem(this.browserRefresh);
   }
 
   private saveAndClearTabMultiWindowService() {
@@ -228,12 +223,6 @@ export class AppComponent implements OnInit {
       }
 
       if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
-    });
-
-    router.events.subscribe((event) => {
-      if (event instanceof NavigationStart) {
-        localStorage.setItem(this.browserRefresh, JSON.stringify(!router.navigated));
-      }
     });
   }
 

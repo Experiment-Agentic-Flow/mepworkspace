@@ -75,12 +75,66 @@ describe('Fitting Issues Reducer', () => {
   });
 
   describe('Load Report Issues', () => {
-    it('should update the state with the report issues', () => {
+    it('should set reportIssues.loading to true', () => {
+      const initialState = {
+        ...fittingIssuesInitialState,
+        reportIssues: {
+          items: [],
+          loading: false,
+        },
+      };
       const action = FittingIssuesActions.loadReportIssues();
+      const newState = fittingIssuesReducer(initialState, action);
+
+      expect(newState.reportIssues.loading).toBe(true);
+    });
+  });
+
+  describe('Load Report Issues Success', () => {
+    it('should set report issues data with items when provided', () => {
+      const items = [
+        {
+          id: 1,
+          description: 'Issue 1',
+          issueTypes: ['TypeA'],
+          manufacturer: 'ManufacturerA',
+          status: 'Open',
+          submissionDate: new Date('2024-01-01T00:00:00Z'),
+          userEmail: 'user1@example.com',
+        },
+        {
+          id: 2,
+          description: 'Issue 2',
+          issueTypes: ['TypeB'],
+          manufacturer: 'ManufacturerB',
+          status: 'Closed',
+          submissionDate: new Date('2024-01-02T00:00:00Z'),
+          userEmail: 'user2@example.com',
+        },
+      ];
+      const action = FittingIssuesActions.loadReportIssuesSuccess({
+        reportIssues: items,
+      });
 
       const newState = fittingIssuesReducer(fittingIssuesInitialState, action);
 
-      expect(newState.reportIssues.loading).toBeTruthy();
+      expect(newState.reportIssues).toEqual({
+        loading: false,
+        items,
+      });
+    });
+
+    it('should set report issues items to empty array if action.reportIssues is undefined', () => {
+      const action = FittingIssuesActions.loadReportIssuesSuccess({
+        reportIssues: undefined,
+      });
+
+      const newState = fittingIssuesReducer(fittingIssuesInitialState, action);
+
+      expect(newState.reportIssues).toEqual({
+        loading: false,
+        items: [],
+      });
     });
   });
 
@@ -89,9 +143,9 @@ describe('Fitting Issues Reducer', () => {
       const action = FittingIssuesActions.loadReportIssuesSuccess({
         reportIssues: [],
       });
-    
+
       const newState = fittingIssuesReducer(fittingIssuesInitialState, action);
-    
+
       expect(newState.reportIssues).toEqual({
         loading: false,
         items: [],
