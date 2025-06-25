@@ -59,7 +59,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
    @Input() set sortingMode(value: SingleMultipleOrNone) {
-    this.gridOptions.sorting = { mode: value };
+    this.gridOptions.sorting = { ...this.gridOptions.sorting, mode: value };
     this.resultsGrid?.dxGrid?.instance?.clearSorting();
   }
 

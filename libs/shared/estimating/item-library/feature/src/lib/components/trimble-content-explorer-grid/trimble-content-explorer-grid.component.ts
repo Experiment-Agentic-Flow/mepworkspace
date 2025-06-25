@@ -87,7 +87,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   @Input() set sortingMode(value: SingleMultipleOrNone) {
     if (this.gridOptions) {
-      this.gridOptions.sorting = { mode: value };
+      this.gridOptions.sorting = { ...this.gridOptions.sorting, mode: value };
       this.resultsGrid?.dxGrid?.instance?.clearSorting();
     }
   }
