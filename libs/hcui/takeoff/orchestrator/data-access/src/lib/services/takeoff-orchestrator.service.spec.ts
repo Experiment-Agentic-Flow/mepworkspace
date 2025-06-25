@@ -56,31 +56,67 @@ describe('TakeoffOrchestratorService', () => {
     expect(requestResult.request.body.annotationDomain).toEqual(annotation);
   });
 
-  it('should createAssemblyLineItemsAnnotations to save the EstimateLineItem with annotations', () => {
-    const lineItem = {
-      id: '100',
-      estimateId: '1888',
-    } as EstimateLineItem;
+  describe('createComponentLineItemsAnnotations', () => {
+    it('should createComponentLineItemsAnnotations to save the EstimateLineItems with annotations', () => {
+      const lineItems: EstimateLineItem[] = [
+        <EstimateLineItem>{
+          id: '100',
+          estimateId: '1888',
+        },
+        <EstimateLineItem>{
+          id: '200',
+          estimateId: '1888',
+        },
+      ];
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
 
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
-    const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+      subject.createComponentLineItemsAnnotations(lineItems, annotationGroups, 'transactionId').subscribe();
 
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const requestResult = httpTestingController.expectOne(config + '/component-line-items');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.componentViews).toEqual(lineItems);
+      expect(requestResult.request.body.annotationGroups).toEqual(annotationGroups);
+    });
+  });
 
-    subject.createAssemblyLineItemAnnotation(lineItem, annotation, 'transactionId').subscribe();
+  describe('createAssemblyLineItemsAnnotation', () => {
+    it('should createAssemblyLineItemsAnnotation to save the EstimateLineItem with annotation', () => {
+      const lineItem = {
+        id: '100',
+        estimateId: '1888',
+      } as EstimateLineItem;
 
-    const requestResult = httpTestingController.expectOne(config + '/assembly-line-item');
-    expect(requestResult.request.method).toEqual('POST');
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      } as AnnotationGroup;
 
-    expect(requestResult.request.body.correlationId).toBeDefined();
-    expect(requestResult.request.body.assemblyLineItemView).toEqual(lineItem);
-    expect(requestResult.request.body.annotationDomain).toEqual(annotation);
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.createAssemblyLineItemAnnotation(lineItem, annotation, 'transactionId').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/assembly-line-item');
+      expect(requestResult.request.method).toEqual('POST');
+
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.assemblyLineItemView).toEqual(lineItem);
+      expect(requestResult.request.body.annotationDomain).toEqual(annotation);
+    });
   });
 
   describe('unlinkAnnotation', () => {

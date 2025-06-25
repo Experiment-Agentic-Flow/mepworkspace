@@ -866,6 +866,63 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
+  describe('createComponentLineItemsAnnotations$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using createComponentLineItemsAnnotations() method', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
+      const annotations: AnnotationGroup[] = [
+        <any>{ id: 'annotationGroupId', drawingId: 'drawingId', estimateId: 'estimateId' },
+      ];
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.createComponentLineItemsAnnotations({
+          lineItems: lineItems,
+          annotationGroups: annotations,
+        }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'createComponentLineItemsAnnotations')
+        .mockReturnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.createComponentLineItemsAnnotations$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createComponentLineItemsAnnotations()', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
+      const annotations: AnnotationGroup[] = [
+        <any>{ id: 'annotationGroupId', drawingId: 'drawingId', estimateId: 'estimateId' },
+      ];
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.createComponentLineItemsAnnotations({
+          lineItems: lineItems,
+          annotationGroups: annotations,
+        }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      const errorMessage = <any>{ message: 'Server error' };
+      jest
+        .spyOn(takeoffOrchestratorService, 'createComponentLineItemsAnnotations')
+        .mockReturnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.createComponentLineItemsAnnotations$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.takeoffError({
+            takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage },
+          }),
+        })
+      );
+    });
+  });
+
   describe('createAssemblyLineItemAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using createAssemblyLineItemAnnotation() method', () => {
       const lineItem = { id: '1' } as EstimateLineItem;
@@ -1637,8 +1694,8 @@ describe('TakeoffOrchestratorEffects', () => {
       success: true,
       drawingId: 'drawingId',
       newScale: <Scale>{
-        id: 'scaleId'
-      }
+        id: 'scaleId',
+      },
     };
 
     const hub: any = {
@@ -1722,7 +1779,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
       hot('(abc|)', {
-        a: DrawingCommands.updateTakeoffByScaleChangeFailed({drawingId: updateErrorInformation.drawingId}),
+        a: DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId: updateErrorInformation.drawingId }),
         b: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
           errorMessage: updateErrorInformation.errorMessage,
         }),
@@ -1842,18 +1899,18 @@ describe('TakeoffOrchestratorEffects', () => {
         const updateInformation = {
           success: true,
           drawingId,
-          newScale
+          newScale,
         };
 
         actions$ = hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({ updateInformation })
+          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({ updateInformation }),
         });
 
         const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
         expect(effect.updateTakeoffByScaleChangeSuccess$).toBeObservable(
           hot('a', {
-            a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale })
+            a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale }),
           })
         );
       });

@@ -29,6 +29,15 @@ describe('TakeoffOrchestrator Actions', () => {
     ).toBe('[TakeoffOrchestrator] Create Line Items Annotations');
   });
 
+  it('should return createComponentLineItemsAnnotations action', () => {
+    expect(
+      TakeoffOrchestratorActions.createComponentLineItemsAnnotations({
+        annotationGroups: [{} as any],
+        lineItems: [{} as any],
+      }).type
+    ).toBe('[TakeoffOrchestrator] Create Component Line Items Annotations');
+  });
+
   it('should return createAssemblyLineItemAnnotation action', () => {
     expect(
       TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
