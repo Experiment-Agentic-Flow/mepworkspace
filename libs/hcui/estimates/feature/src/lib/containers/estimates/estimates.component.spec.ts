@@ -264,7 +264,7 @@ describe('EstimatesComponent', () => {
         .spyOn(activatedRouteStub, 'url', 'get')
         .mockReturnValue(of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[]));
 
-      jest.spyOn(projectsApiStub, 'selectProject');
+      jest.spyOn(projectsApiStub, 'setProjectWithoutAccess');
       jest.spyOn(projectsApiStub, 'allProjects$', 'get').mockReturnValue(
         of([
           { id: 'id1', name: 'name1' },
@@ -275,7 +275,7 @@ describe('EstimatesComponent', () => {
       const fixture = TestBed.createComponent(EstimatesComponent);
 
       fixture.detectChanges();
-      expect(projectsApiStub.selectProject).toHaveBeenCalledWith('test');
+      expect(projectsApiStub.setProjectWithoutAccess).toHaveBeenCalledWith('test');
     });
 
     [true, false].forEach((isOnManageEstimate) => {
