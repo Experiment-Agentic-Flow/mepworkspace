@@ -134,9 +134,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
           this.selectedListId.set(this.contentListFacade.selectedList()?.id);
           this.mepGrid?.dxGrid?.instance.cancelEditData();
           this.reloadGrid();
-        },
-        {
-          allowSignalWrites: true,
         }
       );
 
