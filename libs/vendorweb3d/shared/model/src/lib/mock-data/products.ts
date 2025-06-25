@@ -1,34 +1,3 @@
-import { Product } from '../models/product.model';
-
-export const MOCK_PRODUCTS: Product[] = Array.from({ length: 60 }, (_, index) => ({
-  id: index,
-  manufacturer: `manufacturer ${index + 1}`,
-  description: '',
-  productLine: '',
-  image: '',
-  path: '',
-  downloadPath: {
-    advanced: '',
-    basic: '',
-  },
-  isFergusonApproved: false,
-  fileTypes: ['itm'],
-}));
-
-export const PRODUCT_MOCK: Product = {
-  id: 1,
-  manufacturer: 'Material',
-  description: 'ABB',
-  productLine: 'Line',
-  image: '',
-  path: '',
-  downloadPath: {
-    advanced: '',
-    basic: '',
-  },
-  isFergusonApproved: false,
-  fileTypes: ['itm'],
-};
 
 export const PRODUCT_DETAILS_MOCK = {
   description: 'Test product',
@@ -62,7 +31,7 @@ export const PRODUCT_DETAILS_MOCK = {
 };
 
 export const PRODUCTS_OBJECT = {
-  items: MOCK_PRODUCTS,
+  items: PRODUCT_DETAILS_MOCK,
   searchWords: 'mock-search-key',
   startIndex: 0,
   recordCount: 100,
@@ -87,7 +56,7 @@ export const PRODUCTS_EMPTY_STATE = {
 };
 
 export const PRODUCTS_PAGINATED_OBJECT = {
-  items: MOCK_PRODUCTS,
+  items: [PRODUCT_DETAILS_MOCK],
   itemCount: 100,
   totalPages: 2,
   totalItems: 100,
