@@ -459,22 +459,27 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
     provideDrawingsConfig(() => {
       const featureFlagsApi = inject(FeatureFlagsApi);
-      const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange)();
-      if (isScaleChangeEnabled) {
-        const store = inject(Store);
-        return {
-          handleScaleChange: (scale, drawingId, estimateId, multiplier) => {
-            store.dispatch(
-              handleScaleChangeRequested({
-                newScale: scale,
-                drawingId: drawingId,
-                estimateId: estimateId,
-                scaleMultiplier: multiplier,
-              })
-            );
-          },
-        };
-      }
+      const store = inject(Store);
+      const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+
+      return {
+        get handleScaleChange() {
+          if (isScaleChangeEnabled()) {
+            return (scale, drawingId, estimateId, multiplier) => {
+              store.dispatch(
+                handleScaleChangeRequested({
+                  newScale: scale,
+                  drawingId: drawingId,
+                  estimateId: estimateId,
+                  scaleMultiplier: multiplier,
+                })
+              );
+            };
+          } else {
+            return undefined;
+          }
+        },
+      };
     }),
   ],
   imports: [
