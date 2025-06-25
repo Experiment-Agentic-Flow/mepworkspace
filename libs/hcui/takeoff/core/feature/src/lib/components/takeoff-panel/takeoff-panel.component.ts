@@ -43,6 +43,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   takeoffPanelForm: FormGroup;
   isFormInvalid = signal(false);
   isEditMode = false;
+  catalogType: string | null = null;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -83,6 +84,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
         this.isEditMode = takeoff.mode === TakeoffMode.Edit;
         this.takeoffPanelForm.markAsPristine();
         this.takeoffPanelForm.markAsUntouched();
+        this.catalogType = takeoff.catalog;
       });
 
     this.coreTakeoffFacade.takeoffError$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {

@@ -48,7 +48,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.Favorites"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.Favorites)"
-        [attr.data-product-id]="getProductId(toolbarOptions.Favorites)"
       >
         <i class="ticons ticons-star_border toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('favoritesTakeoff') }}</span>
@@ -62,7 +61,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.HVAC"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.HVAC)"
-        [attr.data-product-id]="getProductId(toolbarOptions.HVAC)"
       >
         <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/ductwork.svg"></svg-icon>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('ductwork') }}</span>
@@ -76,7 +74,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.Assemblies"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.Assemblies)"
-        [attr.data-product-id]="getProductId(toolbarOptions.Assemblies)"
       >
         <i class="ticons ticons-3D_group toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('assembliesTakeoff') }}</span>
@@ -89,7 +86,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.Designations"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.Designations)"
-        [attr.data-product-id]="getProductId(toolbarOptions.Designations)"
       >
         <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-designations_20.svg"></svg-icon>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('designationsTakeoff') }}</span>
@@ -102,7 +98,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.EstimateAssemblies"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.EstimateAssemblies)"
-        [attr.data-product-id]="getProductId(toolbarOptions.EstimateAssemblies)"
       >
         <i class="ticons ticons-3D_group toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('estimateAssembliesTakeoff') }}</span>
@@ -116,7 +111,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.Recommended"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.Recommended)"
-        [attr.data-product-id]="getProductId(toolbarOptions.Recommended)"
       >
       <i class="modus-icons toolbar-icon">stars</i>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('recommendedItems') }}</span>
@@ -130,7 +124,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.Search"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.Search)"
-        [attr.data-product-id]="getProductId(toolbarOptions.Search)"
       >
         <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
         <span class="custom-item-icon-text toolbar-tab-text"> {{ t('library') }}</span>
@@ -144,7 +137,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.CustomItem"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.CustomItem)"
-        [attr.data-product-id]="getProductId(toolbarOptions.CustomItem)"
       >
         <i class="ticons ticons-add toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text">
@@ -160,7 +152,6 @@
         [class.disabled]="isAddTakeoffDisabled"
         [class.active]="activeToolbarItem === toolbarOptions.AuditTrail"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.AuditTrail)"
-        [attr.data-product-id]="getProductId(toolbarOptions.AuditTrail)"
       >
         <i class="ticons ticons-history toolbar-icon"></i>
         <span class="audit-trail-icon-text toolbar-tab-text"> {{ t('auditTrail') }}</span></a
