@@ -43,8 +43,4 @@ export class TakeoffToolbarComponent {
   get toolbarOptions() {
     return ToolbarOptions;
   }
-
-  getProductId(option: string): string {
-    return option.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()) + 'Tab';
-  }
 }
