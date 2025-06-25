@@ -23,6 +23,7 @@ import {
   DEFAULT_RECORD_COUNT,
   DownloadFilesData,
   MAX_SELECTION_LIMIT,
+  MOCK_PRODUCTS,
   PopupType,
   PRODUCT_DETAILS_MOCK,
   ProductDetailsFile,
@@ -415,7 +416,7 @@ describe('SearchComponent', () => {
   });
 
   it('should not change product view if already in that view', () => {
-    const scrollSpy = jest.spyOn(component, 'scrollToLastViewedProduct');
+    const scrollSpy = jest.spyOn(component, 'scrollToProduct');
 
     component.productsViewType = ProductsViewTypes.GridView;
     component.toggleProductsView(ProductsViewTypes.GridView);
@@ -427,13 +428,43 @@ describe('SearchComponent', () => {
   });
 
   it('should scroll on product view change', () => {
-    const scrollSpy = jest.spyOn(component, 'scrollToLastViewedProduct');
+    const scrollSpy = jest.spyOn(component, 'scrollToProduct');
 
     component.toggleProductsView(ProductsViewTypes.ListView);
     expect(scrollSpy).toHaveBeenCalled();
 
     component.toggleProductsView(ProductsViewTypes.GridView);
     expect(scrollSpy).toHaveBeenCalled();
+  });
+
+  it('should scroll to last viewed product when no products are selected', () => {
+    const scrollSpy = jest.spyOn(component, 'scrollToProduct');
+    const lastViewedProductIdSpy = jest.spyOn(component, 'getLastViewedProductId');
+    const firstSelectedProductIdSpy = jest.spyOn(component, 'getFirstSelectedProductId');
+
+    component.items = MOCK_PRODUCTS;
+    component.selectedProducts = [];
+
+    component.toggleProductsView(ProductsViewTypes.ListView);
+
+    expect(lastViewedProductIdSpy).toHaveBeenCalled();
+    expect(firstSelectedProductIdSpy).not.toHaveBeenCalled();
+    expect(scrollSpy).toHaveBeenCalled();
+  });
+
+  it('should scroll to first selected product when a product is selected', () => {
+    const scrollSpy = jest.spyOn(component, 'scrollToProduct');
+    const lastViewedProductIdSpy = jest.spyOn(component, 'getLastViewedProductId');
+    const firstSelectedProductIdSpy = jest.spyOn(component, 'getFirstSelectedProductId');
+
+    component.items = MOCK_PRODUCTS;
+    component.selectedProducts = [MOCK_PRODUCTS[28], MOCK_PRODUCTS[16], MOCK_PRODUCTS[18]];
+
+    component.toggleProductsView(ProductsViewTypes.ListView);
+
+    expect(lastViewedProductIdSpy).not.toHaveBeenCalled();
+    expect(firstSelectedProductIdSpy).toHaveBeenCalled();
+    expect(scrollSpy).toHaveBeenCalledWith(MOCK_PRODUCTS[16].id);
   });
 
   it('should call selectProductsWithFiles when event value is "null" and not all items are selected', () => {
