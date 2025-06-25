@@ -42,6 +42,21 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/assembly-line-item`, request);
   }
 
+  createComponentLineItemsAnnotations(
+    lineItems: EstimateLineItem[],
+    annotationGroups: AnnotationGroup[],
+    transactionId: string
+  ) {
+    const request = {
+      correlationId: Guid.create().toString(),
+      componentViews: lineItems,
+      annotationGroups: annotationGroups,
+      transactionId: transactionId,
+    };
+
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/component-line-items`, request);
+  }
+
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string }, transactionId: string) {
     const request = {
       ...unlinkItem,
