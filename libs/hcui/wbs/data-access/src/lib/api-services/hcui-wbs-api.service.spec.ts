@@ -202,7 +202,8 @@ describe('HcuiWbsApiService', () => {
     });
 
     it('should not emit true if createNodeSuccess$ has not emitted', () => {
-      expect(service.createNodeSuccess()).toBe(false);
+      const subject = TestBed.inject(HcuiWbsApiService);
+      expect(subject.createNodeSuccess()).toBe(false);
     });
   });
 
