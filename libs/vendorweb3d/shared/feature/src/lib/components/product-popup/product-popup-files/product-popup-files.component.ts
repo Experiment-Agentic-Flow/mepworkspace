@@ -12,6 +12,8 @@ import {
 import {
   AltchaStatusConfig,
   DEFAULT_IMAGE,
+  DownloadOptions,
+  MultiDownloadOptions,
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -34,8 +36,8 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   }
   @Input() hasExtendedAccess: boolean;
   @Input() isAltchaStatusVisible: boolean;
-  @Output() download: EventEmitter<string> = new EventEmitter<string>();
-  @Output() add: EventEmitter<number> = new EventEmitter<number>();
+  @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId: number }>();
+  @Output() add = new EventEmitter<DownloadOptions>();
 
   dataSource: ProductDetailsFile[];
   icon: string;
@@ -43,15 +45,13 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   selectedFileId: number;
   altchaStatusConfig: AltchaStatusConfig = {
     top: '40px',
-    left: '-60px',
+    left: '-75px',
     width: '110px',
     arrowPosition: 'top',
   };
-
-  readonly fileTypeIconsMap = {
-    [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
-    [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
-  };
+  isDownloadExpanded = false;
+  isAddDownloadExpanded = false;
+  productFileType = ProductFileTypeEnum;
 
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
@@ -78,16 +78,37 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
     this.unsubscribe$.next();
   }
 
-  onLoad(event: RowClickEvent) {
-    this.selectedFileId = event.data.id;
-    this.download.emit(event.data.id);
+  onAddDownload(event: RowClickEvent) {
+    this.add.emit(this.getDownloadOptions(event));
   }
 
-  onAdd(event: RowClickEvent) {
-    this.add.emit(event.data.id);
+  onDownload(event: RowClickEvent) {
+    this.selectedFileId = event.data.id;
+    this.download.emit({ downloadOptions: this.getDownloadOptions(event), fileId: this.selectedFileId });
+  }
+
+  onAddDownloadOption(event: DownloadOptions) {
+    this.isAddDownloadExpanded = false;
+    this.add.emit(event);
+  }
+
+  onDownloadOption(event: DownloadOptions, fileId) {
+    this.selectedFileId = fileId;
+    this.isDownloadExpanded = false;
+    this.download.emit({ downloadOptions: event, fileId });
   }
 
   setFileImageLoadedState(id: string): void {
     this.productFilesImageLoadStateMap[id] = true;
+  }
+
+  private getDownloadOptions(event: RowClickEvent): DownloadOptions {
+    const file: ProductDetailsFile = event.data;
+    const downloadOptions: DownloadOptions = {
+      downloadOption: file.fileType === ProductFileTypeEnum.ITM ? MultiDownloadOptions.ITM : MultiDownloadOptions.RFA,
+      applicationVersion: file.fileType === ProductFileTypeEnum.ITM ? null : file.applicationVersion,
+    };
+
+    return downloadOptions;
   }
 }

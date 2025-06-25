@@ -3,8 +3,8 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/vendorweb3d/request-license/data-access/src",
   "prefix": "mep",
-  "tags": ["scope:vendorweb3d", "type:data-access"],
   "projectType": "library",
+  "tags": ["scope:vendorweb3d", "type:data-access"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -23,8 +23,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/vendorweb3d/request-license/data-access/jest.config.ts",
-        "tsConfig": "libs/vendorweb3d/request-license/data-access/tsconfig.spec.json"
+        "jestConfig": "libs/vendorweb3d/request-license/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/vendorweb3d-request-license-data-access"]
     }

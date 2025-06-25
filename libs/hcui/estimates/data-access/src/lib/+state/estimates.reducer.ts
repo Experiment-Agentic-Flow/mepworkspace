@@ -3,8 +3,8 @@ import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/
 import {
   EstimatesState,
   initialState,
-  reducer as sharedEstimatesReducer,
   EstimateActions as SharedEstimatesActions,
+  reducer as sharedEstimatesReducer,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -65,7 +65,6 @@ const estimatesReducer = createReducer(
     createEstimateInformation: action.createEstimateInformation,
     allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
     selectedEstimate: action.createEstimateInformation.estimate,
-    selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
   })),
@@ -113,11 +112,11 @@ const estimatesReducer = createReducer(
     isInvalidMcaaToken: false,
     createEstimateInformation: action.createEstimateInformation,
   })),
-  on(SharedEstimatesActions.selectEstimate, (state, action) => ({
+  on(SharedEstimatesActions.loadAndSelectEstimate, (state) => ({
     ...state,
     isInvalidMcaaToken: false,
   })),
-  on(SharedEstimatesActions.selectEstimateFailure, (state, action) => ({
+  on(SharedEstimatesActions.loadAndSelectEstimateFailure, (state) => ({
     ...state,
     isOnCopyEstimateWithTakeoff: false,
   }))

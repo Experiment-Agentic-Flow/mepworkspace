@@ -1,8 +1,7 @@
-import { Injectable, Inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { LabEqTradeDto, MockLabEqTradeDto } from '../models/dto/labeqtradedto';
-import { CrudService, CrudServiceStub } from '@hcworkspace/ecui/utils-common';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with LabEqTradeServiceStub (in this file, after this class)
@@ -12,9 +11,10 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 export class LabEqTradeService {
   LabEqTradess: Array<LabEqTradeDto> = [];
   private requestOptions = { headers: {} };
-  private baseUrl = this.config.laborEquipDatabasesURI + '/trade';
+  private baseUrl: string;    
 
   constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) {
+    this.baseUrl = this.config.laborEquipDatabasesURI + '/trade';
   }
 
   getAllTrades(): Observable<LabEqTradeDto[]> {
@@ -59,10 +59,4 @@ export class LabEqTradeService {
     const requestTarget = `${id}/hard`;
     return this.httpClient.delete<LabEqTradeDto>(this.baseUrl + '/' + requestTarget);
   }
-}
-
-export class LabEqTradeServiceStub {
-  static provide() { return { provide: LabEqTradeService, useFactory: () => new LabEqTradeServiceStub() } }
-
-  getAllTrades() { return of([]); }
 }

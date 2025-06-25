@@ -139,15 +139,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
-    this.runInitialization();
+    this.initializeGridWithEstimateData();
   }
 
-  private async runInitialization(): Promise<void> {
-    const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
-    this.selectedEstimateId = estimate.id;
+  private async initializeGridWithEstimateData(): Promise<void> {
+    const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+    this.selectedEstimateId = selectedEstimate.id;
     this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
-    await this.gridConfig.initializeConfigurations();
-    this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
+    await this.gridConfig.initializeConfigurations(selectedEstimate);
+    await this.initializeDataSourceAfterModelProcessing();
     this.setUpGridOptions();
     this.defaultView = {
       ...this.defaultView,
@@ -163,22 +163,41 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.setViewToggleButtonImage();
   }
 
+  /**
+   * Waits for connect models data to be processed before initializing the data source
+   * This ensures the grid has all required model data before displaying
+   * @returns Promise that resolves when data source is initialized
+   */
+  private async initializeDataSourceAfterModelProcessing(): Promise<void> {
+    // Create an observable that completes when connect models data is processed
+    const dataProcessed$ = this.quantityTakeoffManagerFacade.connectModelsDataProcessed$.pipe(
+      filter(processed => processed === true),
+      takeUntil(this.unsubscribe$)
+    );
+    
+    // Wait for the observable to emit using firstValueFrom
+    await firstValueFrom(dataProcessed$);
+    
+    // Initialize data source only after connect files data is processed
+    this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
+  }
+
   private initializeSubscriptions(): void {
     this.quantityTakeoffManagerFacade.activeProperties$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((activeProperties) => {
         if (activeProperties) {
-        // Process activeProperties and map to activePropertyDefinitionsWithIds
-        this.activePropertiesList = activeProperties;
-        this.gridConfig.activePropertiesList(this.activePropertiesList);
-        this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
-          ...propertyInfo,
-          activeProperties: propertyInfo.activeProperties.map((property) => ({
-            ...property,
-            id: `${property.propertyName},${property.pSetName}`,
-          })),
-        }));
-      }
+          // Process activeProperties and map to activePropertyDefinitionsWithIds
+          this.activePropertiesList = activeProperties;
+          this.gridConfig.activePropertiesList(this.activePropertiesList);
+          this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
+            ...propertyInfo,
+            activeProperties: propertyInfo.activeProperties.map((property) => ({
+              ...property,
+              id: `${property.propertyName},${property.pSetName}`,
+            })),
+          }));
+        }
       });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
@@ -369,7 +388,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        // When columns are added/removed/reordered through the Manage Properties feature, 
+        // When columns are added/removed/reordered through the Manage Properties feature,
         // this flag is set to true, and we need to apply those changes before continuing
         if (this.areManagePropertyChangesPending) {
           this.handleManagePropertiesChanges();
@@ -392,8 +411,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // This prevents resetting column configurations when the grid reloads due to other operations
           // like expanding/collapsing rows or toggling column visibility
           if (this.activeColumnsList.length === 0) {
-          this.updateActiveAndInactiveList();
-          this.updatePreviousActiveColumnsList(this.activeColumnsList);
+            this.updateActiveAndInactiveList();
+            this.updatePreviousActiveColumnsList(this.activeColumnsList);
           }
         }
       });
@@ -747,7 +766,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Find newly activated columns by comparing the new list with current visible columns
     const newlyActivatedColumns = activeColumnIds.filter((column) => !currentVisibleColumnNames.includes(column));
 
-    // To Do: Once HON-32052 is completed, 
+    // To Do: Once HON-32052 is completed,
     // add the newly activated columns to the grid config's active3DProperties list
     // to ensure that the grid config is in sync with the active columns list.
 
@@ -794,7 +813,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onManagePropertiesDialogClosed() {
     // Restore previous active columns list
     this.activeColumnsList = JSON.parse(JSON.stringify(this.previousActiveColumnsList));
-    
+
     // Restore previous inactive columns list
     this.inactiveColumnsList = JSON.parse(JSON.stringify(this.previousInactiveColumnsList));
   }
@@ -838,7 +857,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  private handlePropertiesColumnConfigurations(currentVisibleColumnsInTheGrid: string[], visibleActiveColumnsList: string[]) {
+  private handlePropertiesColumnConfigurations(
+    currentVisibleColumnsInTheGrid: string[],
+    visibleActiveColumnsList: string[]
+  ) {
     const propertiesToRemove = currentVisibleColumnsInTheGrid.filter(
       (columnName) => !visibleActiveColumnsList.includes(columnName) && is3DProperty(columnName)
     );
@@ -857,8 +879,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private handleColumnVisibilityAndOrder(visibleColumnList: string[]) {
     // set the column visibility as per the visible list
 
-    const allActiveColumns = [...this.activeColumnsList.map(col => col.id)];
-    
+    const allActiveColumns = [...this.activeColumnsList.map((col) => col.id)];
+
     // Once HON-32052 is completed, we can fetch the active columns from the grid config's getAllApplicableColumns method
     // instead of using the activeColumnsList property.
     allActiveColumns?.forEach((columnName) => {
@@ -902,7 +924,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private addColumnConfiguration(columnNames: string[]) {
     columnNames.forEach((columnName) => {
-      let column = this.gridConfig.getPropertiesColumnConfiguration(columnName);
+      // No need to calculate unitSuffix here; handled in gridConfig
+      const column = this.gridConfig.getPropertiesColumnConfiguration(columnName);
       if (this.mepGrid.dxGrid?.instance?.addColumn) {
         this.mepGrid.dxGrid.instance.addColumn(column);
       }
@@ -1036,18 +1059,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
 
     return psetDefinitionsForModel.pSetDefinitions.map((definition) =>
-      this.createPropertyInfoFromDefinition(definition, model.name)
+      this.createPropertyInfoFromDefinition(definition, model)
     );
   }
 
-  createPropertyInfoFromDefinition(definition: PsetDefinition, modelName?: string): PropertyInfo {
+  createPropertyInfoFromDefinition(definition: PsetDefinition, model?: Model3D): PropertyInfo {
     const id = `${definition.propertyName},${definition.pSetName}`;
     return {
       id: id,
       name: definition.propertyName,
       setName: definition.pSetName,
       type: definition.propertyType,
-      modelName: modelName ?? undefined,
+      modelName: model?.name ?? undefined,
+      modelId: model?.id ?? undefined,
     };
   }
 

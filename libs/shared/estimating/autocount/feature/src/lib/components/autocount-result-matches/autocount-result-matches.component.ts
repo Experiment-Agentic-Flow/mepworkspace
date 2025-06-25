@@ -7,14 +7,13 @@ import {
   PatternSearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { take } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 
 @Component({
   selector: 'mep-autocount-result-matches',
   templateUrl: './autocount-result-matches.component.html',
   styleUrls: ['./autocount-result-matches.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AutocountResultMatchesComponent implements OnChanges {
   @Input() searchId: string;
@@ -41,28 +40,28 @@ export class AutocountResultMatchesComponent implements OnChanges {
   }
 
   private addImages(matches: MatchExtended[]) {
-    this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
-      if (!selectedSearch) {
-        return;
-      }
+    const selectedSearch = this.autocountFacade.selectedSearch();
 
-      const patternSearchAreas = matches.map((match) => {
-        return {
-          patternHeight: match.height,
-          patternWidth: match.width,
-          patternX: match.centerX,
-          patternY: match.centerY,
-        } as PatternSearchArea;
-      });
+    if (!selectedSearch) {
+      return;
+    }
 
-      const matchResultPadding = 50;
-
-      this.autocountImageService
-        .getCroppedImageDataURLs(patternSearchAreas, selectedSearch.url, matchResultPadding, this.drawingRotation)
-        .then((item) => {
-          this.imgDataUrls = item;
-        });
+    const patternSearchAreas = matches.map((match) => {
+      return {
+        patternHeight: match.height,
+        patternWidth: match.width,
+        patternX: match.centerX,
+        patternY: match.centerY,
+      } as PatternSearchArea;
     });
+
+    const matchResultPadding = 50;
+
+    this.autocountImageService
+      .getCroppedImageDataURLs(patternSearchAreas, selectedSearch.url, matchResultPadding, this.drawingRotation)
+      .then((item) => {
+        this.imgDataUrls = item;
+      });
   }
 
   toggleSelected($event, index) {

@@ -309,11 +309,13 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const columnOptions = definitions.drawing;
 
-      expect(columnOptions.lookup).toEqual({
-        dataSource: mockDrawings,
-        valueExpr: 'id',
-        displayExpr: 'name',
-      });
+      expect(columnOptions.lookup.dataSource).toEqual(mockDrawings);
+      expect(columnOptions.lookup.valueExpr).toEqual('id');
+      expect(typeof columnOptions.lookup.displayExpr).toBe('function');
+
+      const sampleItem = { id: 'test', name: 'Test Drawing' };
+      expect(columnOptions.lookup.displayExpr(sampleItem)).toBe('Test Drawing');
+
       expect(columnOptions.caption).toBe('drawing');
       expect(columnOptions.allowFiltering).toBe(true);
       expect(columnOptions.allowSorting).toBe(true);
@@ -737,6 +739,69 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
       expect(result).toEqual('No drawing');
     });
+
+    it('should display the drawingName with numberText when the drawing has a numberText property', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+          numberText: 'A-101'
+        }
+      ];
+      const lineItem = {
+        origin: Origin.Manual,
+        drawingId: '1',
+      };
+      drawingsApi.allActiveDrawings = signal(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('A-101 - Drawing1');
+    });
+
+    it('should display just the drawingName when the drawing exists but has no numberText property', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+          numberText: null
+        }
+      ];
+      const lineItem = {
+        origin: Origin.Manual,
+        drawingId: '1',
+      };
+      drawingsApi.allActiveDrawings = signal(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('Drawing1');
+    });
+
+    it('should display just the drawingName when the drawing exists but has empty numberText', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+          numberText: ''
+        }
+      ];
+      const lineItem = {
+        origin: Origin.Manual,
+        drawingId: '1',
+      };
+      drawingsApi.allActiveDrawings = signal(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('Drawing1');
+    });
   });
 
   describe('length/count custom validation', () => {
@@ -914,4 +979,158 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       });
     });
   });
+  describe('drawing column lookup.displayExpr', () => {
+    let definitions: TakeoffAuditTrailGridColumnDefinition;
+    beforeEach(() => {
+      definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    });
+
+    it('should return "numberText - name" if numberText exists', () => {
+      const item = { id: '1', name: 'Test Drawing', numberText: 'A-101' };
+      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      expect(displayExprFunc(item)).toBe('A-101 - Test Drawing');
+    });
+
+    it('should return just name if numberText is empty string', () => {
+      const item = { id: '2', name: 'Drawing No Number', numberText: '' };
+      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      expect(displayExprFunc(item)).toBe('Drawing No Number');
+    });
+
+    it('should return just name if numberText is null', () => {
+      const item = { id: '3', name: 'Drawing Null', numberText: null };
+      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      expect(displayExprFunc(item)).toBe('Drawing Null');
+    });
+
+    it('should return just name if numberText is undefined', () => {
+      const item = { id: '4', name: 'Drawing Undefined' };
+      const displayExprFunc = definitions.drawing.lookup.displayExpr as (data: any) => string;
+      expect(displayExprFunc(item)).toBe('Drawing Undefined');
+    });
+  });
+  describe('updateWbsFilterDataSource', () => {
+    it('should return null when estimateWbsTreeList is empty', () => {
+      hcuiEstimatesApi.estimateWbsTreeList = signal([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.updateWbsFilterDataSource('any-tree-id');
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null when no matching tree is found', () => {
+      const wbsTreeList: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: '1232-1312-3123-4587',
+          name: 'WorkBreakdown2',
+        }
+      ];
+      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.updateWbsFilterDataSource('non-existent-id');
+
+      expect(result).toBeNull();
+    });
+
+    it('should return dataField and dataSource when matching tree is found', () => {
+      const treeId = '1232-1312-3123-4587';
+      const wbsTreeList: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: treeId,
+          name: 'WorkBreakdown2',
+        }
+      ];
+      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
+
+      const tagsList = [
+        { id: '1', nodeName: 'tag1', forestId: '485', treeId: treeId, quantity: 0 },
+        { id: '2', nodeName: 'tag2', forestId: '485', treeId: treeId, quantity: 0 },
+        { id: '3', nodeName: 'tag3', forestId: '485', treeId: 'other-tree-id', quantity: 0 },
+      ];
+      hcuiWbsApi.wbsNodesList = signal(tagsList);
+
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Blank');
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.updateWbsFilterDataSource(treeId);
+
+      expect(result).not.toBeNull();
+      expect(result.dataField).toEqual('workBreakdown2');
+      expect(result.dataSource).toEqual([
+        { nodeKey: -1, nodeValue: 'Blank' },
+        { nodeKey: 'tag1', nodeValue: 'tag1' },
+        { nodeKey: 'tag2', nodeValue: 'tag2' },
+      ]);
+    });
+  });
+
+  describe('getFilterTagsForTree', () => {
+    it('should return only blank tag when no tags exist for the tree', () => {
+      const tree = <WorkBreakdownTree>{
+        id: 'tree-with-no-tags',
+        name: 'EmptyTree'
+      };
+
+      hcuiWbsApi.wbsNodesList = signal([
+        { id: '1', nodeName: 'tag1', forestId: '485', treeId: 'different-tree-id', quantity: 0 },
+      ]);
+
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Blank');
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.getFilterTagsForTree(tree);
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toEqual({ nodeKey: -1, nodeValue: 'Blank' });
+    });
+
+    it('should return blank tag and all tree tags', () => {
+      const treeId = 'test-tree-id';
+      const tree = <WorkBreakdownTree>{
+        id: treeId,
+        name: 'TestTree'
+      };
+
+      const tagsList = [
+        { id: '1', nodeName: 'tagA', forestId: '485', treeId: treeId, quantity: 0 },
+        { id: '2', nodeName: 'tagB', forestId: '485', treeId: treeId, quantity: 0 },
+        { id: '3', nodeName: 'tagC', forestId: '485', treeId: treeId, quantity: 0 },
+      ];
+
+      hcuiWbsApi.wbsNodesList = signal(tagsList);
+
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Blank');
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.getFilterTagsForTree(tree);
+
+      expect(result.length).toBe(4);
+      expect(result[0]).toEqual({ nodeKey: -1, nodeValue: 'Blank' });
+      expect(result[1]).toEqual({ nodeKey: 'tagA', nodeValue: 'tagA' });
+      expect(result[2]).toEqual({ nodeKey: 'tagB', nodeValue: 'tagB' });
+      expect(result[3]).toEqual({ nodeKey: 'tagC', nodeValue: 'tagC' });
+    });
+
+    it('should translate the blank tag value correctly', () => {
+      const tree = <WorkBreakdownTree>{
+        id: 'test-tree-id',
+        name: 'TestTree'
+      };
+
+      hcuiWbsApi.wbsNodesList = signal([]);
+
+      const blankTranslation = '(Blank)';
+      jest.spyOn(translocoService, 'translate')
+        .mockReturnValue(blankTranslation);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.getFilterTagsForTree(tree);
+
+      expect(result[0]).toEqual({ nodeKey: -1, nodeValue: blankTranslation });
+      expect(translocoService.translate).toHaveBeenCalledWith('estimateTakeoffFeature.grid.blank');
+    });
+  });
+
 });

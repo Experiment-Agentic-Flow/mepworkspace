@@ -88,7 +88,6 @@ export class DrawingCompareSetupContainerComponent {
           this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(drawingCompareCanvasPanelId);
         }
       },
-      { allowSignalWrites: true }
     );
   }
 

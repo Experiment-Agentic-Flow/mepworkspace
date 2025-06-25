@@ -17,7 +17,7 @@
     >
       <div *dxTemplate="let item of 'item'">
         <div class="saved-overlay">
-          <div>{{ item.name }}</div>
+          <div>{{ item.numberText | drawingFullName: item.name }}</div>
           <div class="toggle-realign-buttons">
             <mep-toggle-button
               id="{{ 'savedOverlayToggle_' + item.id }}"

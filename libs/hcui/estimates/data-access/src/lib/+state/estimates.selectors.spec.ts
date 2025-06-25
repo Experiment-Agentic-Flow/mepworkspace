@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -40,7 +40,7 @@ describe('Hcui Estimates Selectors', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: DiscriminatorIndustry.Mechanical,
+      industry: Industry.Mechanical,
       status: DRAFT,
       contentLanguage: 'en',
       workBreakdownTreeList: workBreakdownTreeList,

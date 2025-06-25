@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { Actions, ofType } from '@ngrx/effects';
-import { combineLatest, take, switchMap, of, throwError, merge } from 'rxjs';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { Actions, ofType } from '@ngrx/effects';
+import { combineLatest, merge, of, switchMap, take, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +20,7 @@ export class CompanyWbsTagsResolver {
     combineLatest([
       this.wbsFacade.selectedCategory$,
       this.wbsFacade.allWbsReferenceData$,
-      this.wbsStateService.companySettings$
+      this.wbsStateService.companySettings$,
     ])
       .pipe(take(1))
       .subscribe(([categoryInfo, allWbsReferenceData, companySettings]) => {
@@ -34,7 +34,7 @@ export class CompanyWbsTagsResolver {
 
         if (
           (companySettings.region === 'US' || companySettings.region === 'CA') &&
-          categoryInfo.industry == DiscriminatorIndustry.Mechanical &&
+          categoryInfo.industry == Industry.Mechanical &&
           (categoryInfo.treeName === 'WorkBreakdown2' || categoryInfo.treeName === 'WorkBreakdown')
         ) {
           const systemWbsReferenceDataTree = allWbsReferenceData.find(
@@ -48,7 +48,7 @@ export class CompanyWbsTagsResolver {
             treeId: systemWbsReferenceDataTree.treeId,
             deletedNodes: false,
           });
-      }
+        }
 
         this.wbsFacade.loadNodes(treeInformationList);
       });

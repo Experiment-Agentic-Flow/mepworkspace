@@ -274,7 +274,9 @@ describe('WorkflowToolbarButtonsConfig', () => {
     });
 
     it('should have the correct tooltip', async () => {
-      expect(await firstValueFrom(config().drawingCompare.tooltipText$)).toBe('canvas.drawingCompare');
+      expect(await firstValueFrom(config().drawingCompare.tooltipText$)).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.drawingCompare'
+      );
     });
 
     it('should have correct icon', async () => {
@@ -345,7 +347,9 @@ describe('WorkflowToolbarButtonsConfig', () => {
     });
 
     it('should have the correct tooltip', async () => {
-      expect(await firstValueFrom(config().renameCurrentDrawing.tooltipText$)).toBe('canvas.renameDrawing');
+      expect(await firstValueFrom(config().renameCurrentDrawing.tooltipText$)).toBe(
+        'sharedGraphicalTakeoffFeature.canvas.renameDrawing'
+      );
     });
 
     it('should have correct icon', async () => {

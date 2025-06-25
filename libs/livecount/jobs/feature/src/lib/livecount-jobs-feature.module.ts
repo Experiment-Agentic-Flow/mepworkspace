@@ -13,6 +13,7 @@ import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/esti
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -61,6 +62,7 @@ export const jobsRoutes: Route[] = [
     SharedEstimatesDataAccessModule,
     SharedEstimatingEstimatesFeatureModule,
     SharedPlatformProjectsFeatureModule,
+    SharedEstimatesIndustriesDataAccessModule,
     StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer, { initialState: initialState }),
     EffectsModule.forFeature([EstimatesEffects]),
   ],

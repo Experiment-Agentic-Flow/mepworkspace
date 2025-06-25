@@ -1,16 +1,15 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { TranslocoService } from '@ngneat/transloco';
 import { fromEvent, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-
 @Component({
   selector: 'mep-annotation-adder-elevation',
   templateUrl: './annotation-adder-elevation.component.html',
   styleUrls: ['./annotation-adder-elevation.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AnnotationAdderElevationComponent implements AfterViewInit, OnDestroy {
   updateAdderElevationForm: FormGroup;
@@ -29,10 +28,10 @@ export class AnnotationAdderElevationComponent implements AfterViewInit, OnDestr
 
   constructor(
     private translocoService: TranslocoService,
-    private stateService: StateService,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi
   ) {
-    this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((settings) => {
+    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((settings) => {
       this.adderElevationMode = settings.verticalLength;
     });
 

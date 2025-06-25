@@ -4,67 +4,145 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+
+export enum QuantityTakeoffManagerActionTypes {
+  RowSelected = '[Quantity Takeoff Manager] Selected Row',
+  ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted',
+  LoadTakeoffManager = '[Quantity Takeoff Manager] Load Takeoff Manager',
+  TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
+  ResetIsTakeoffManagerLoaded = '[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded',
+  ItemDelete = '[Quantity Takeoff Manager] Delete Takeoff Item',
+  ItemDeleteSuccess = '[Quantity Takeoff Manager] Delete Takeoff Item Success',
+  ItemDeleteFailed = '[Quantity Takeoff Manager] Delete Takeoff Item Failed',
+  SetCurrentGridState = '[Quantity Takeoff Manager] Set Current Grid State',
+  SetGridEdited = '[Quantity Takeoff Manager] Set Grid Edited',
+  Set3DObjectsToHighlight = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
+  Clear3DObjectsToHighlight = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
+  RestoreQuantity = '[Quantity Takeoff] Quantity Reset',
+  RestoreQuantitySuccess = '[Quantity Takeoff] Quantity Reset Success',
+  SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
+  ClearDrawingSelected = '[Quantity Takeoff] Clear Drawing Selection',
+  ApplyActivatedProperties = '[Quantity Takeoff] Apply Activated Properties',
+  Set3DView = '[Quantity Takeoff Manager] Set 3D View',
+  LoadActiveProperties = '[Quantity Takeoff Manager] Load Active Properties',
+  LoadActivePropertiesSuccess = '[Quantity Takeoff Manager] Load Active Properties Success',
+  LoadActivePropertiesFailure = '[Quantity Takeoff Manager] Load Active Properties Failure',
+  DownloadConnectModels = '[Quantity Takeoff Manager] Download Connect Models',
+  DownloadConnectModelsSuccess = '[Quantity Takeoff Manager] Download Connect Models Success',
+  DownloadConnectModelsFailure = '[Quantity Takeoff Manager] Download Connect Models Failure',
+  ProcessConnectModelsDataSuccess = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Success',
+  ProcessConnectModelsDataFailure = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Failure',
+}
 
 export const rowSelected = createAction(
-  '[Quantity Takeoff Manager] Selected Row',
+  QuantityTakeoffManagerActionTypes.RowSelected,
   props<{ value: QuantityTakeoffItem }>()
 );
-export const resetQuantityTakeoffIdsAndIsTakeoffItemDeleted = createAction('[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted');
-export const loadTakeoffManager = createAction('[Quantity Takeoff Manager] Load Takeoff Manager');
-export const takeoffManagerLoadedSuccess = createAction('[Quantity Takeoff Manager] Takeoff Manager Loaded Success');
-export const resetIsTakeoffManagerLoaded = createAction('[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded');
-export const itemDelete = createAction('[Quantity Takeoff Manager] Delete Takeoff Item', props<{ id: string }>());
+export const resetQuantityTakeoffIdsAndIsTakeoffItemDeleted = createAction(
+  QuantityTakeoffManagerActionTypes.ResetQuantityTakeoffIdsAndIsTakeoffItemDeleted
+);
+export const loadTakeoffManager = createAction(
+  QuantityTakeoffManagerActionTypes.LoadTakeoffManager
+);
+export const takeoffManagerLoadedSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.TakeoffManagerLoadedSuccess
+);
+export const resetIsTakeoffManagerLoaded = createAction(
+  QuantityTakeoffManagerActionTypes.ResetIsTakeoffManagerLoaded
+);
+export const itemDelete = createAction(
+  QuantityTakeoffManagerActionTypes.ItemDelete, 
+  props<{ id: string }>()
+);
 export const itemDeleteSuccess = createAction(
-  '[Quantity Takeoff Manager] Delete Takeoff Item Success',
+  QuantityTakeoffManagerActionTypes.ItemDeleteSuccess,
   props<{ quantityTakeoffIds: string[] }>()
 );
-export const itemDeleteFailed = createAction('[Quantity Takeoff Manager] Delete Takeoff Item Failed');
+export const itemDeleteFailed = createAction(
+  QuantityTakeoffManagerActionTypes.ItemDeleteFailed
+);
 
 export const setCurrentGridState = createAction(
-  '[Quantity Takeoff Manager] Set Current Grid State',
+  QuantityTakeoffManagerActionTypes.SetCurrentGridState,
   props<{ gridState: any }>()
 );
-export const setGridEdited = createAction('[Quantity Takeoff Manager] Set Grid Edited', props<{ edited: boolean }>());
+export const setGridEdited = createAction(
+  QuantityTakeoffManagerActionTypes.SetGridEdited, 
+  props<{ edited: boolean }>()
+);
 
 export const set3DObjectsToHighlight = createAction(
-  '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
+  QuantityTakeoffManagerActionTypes.Set3DObjectsToHighlight,
   props<{ value: number[] }>()
 );
-export const clear3DObjectsToHighlight = createAction('[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted');
+export const clear3DObjectsToHighlight = createAction(
+  QuantityTakeoffManagerActionTypes.Clear3DObjectsToHighlight
+);
 
 export const restoreQuantity = createAction(
-  '[Quantity Takeoff] Quantity Reset',
+  QuantityTakeoffManagerActionTypes.RestoreQuantity,
   props<{ restoreRequest: RestoreTakeoffQuantity }>()
 );
 export const restoreQuantitySuccess = createAction(
-  '[Quantity Takeoff] Quantity Reset Success',
+  QuantityTakeoffManagerActionTypes.RestoreQuantitySuccess,
   props<{ restoreStatus: boolean }>()
 );
 export const setDrawingSelected = createAction(
-  '[Quantity Takeoff] Set Drawing Selection',
+  QuantityTakeoffManagerActionTypes.SetDrawingSelected,
   props<{ drawingSelected: boolean }>()
 );
 
-export const clearDrawingSelected = createAction('[Quantity Takeoff] Clear Drawing Selection');
+export const clearDrawingSelected = createAction(
+  QuantityTakeoffManagerActionTypes.ClearDrawingSelected
+);
 
-export const applyActivatedProperties = createAction('[Quantity Takeoff] Apply Activated Properties', props<{ applyActivatedProperties: ApplyActivatedProperties }>());
+export const applyActivatedProperties = createAction(
+  QuantityTakeoffManagerActionTypes.ApplyActivatedProperties, 
+  props<{ applyActivatedProperties: ApplyActivatedProperties }>()
+);
 
 export const set3DView = createAction(
-  '[Quantity Takeoff Manager] Set 3D View',
+  QuantityTakeoffManagerActionTypes.Set3DView,
   props<{ value: boolean }>()
 );
 
 export const loadActiveProperties = createAction(
-  '[Quantity Takeoff Manager] Load Active Properties',
+  QuantityTakeoffManagerActionTypes.LoadActiveProperties,
   props<{ estimateId: string }>()
 );
 
 export const loadActivePropertiesSuccess = createAction(
-  '[Quantity Takeoff Manager] Load Active Properties Success',
+  QuantityTakeoffManagerActionTypes.LoadActivePropertiesSuccess,
   props<{ activeProperties: any }>()
 );
 
 export const loadActivePropertiesFailure = createAction(
-  '[Quantity Takeoff Manager] Load Active Properties Failure',
+  QuantityTakeoffManagerActionTypes.LoadActivePropertiesFailure,
+  props<{ error: any }>()
+);
+
+export const processConnectModelsDataSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.ProcessConnectModelsDataSuccess,
+  props<{ result: boolean }>()
+);
+
+export const processConnectModelsDataFailure = createAction(
+  QuantityTakeoffManagerActionTypes.ProcessConnectModelsDataFailure,
+  props<{ error: any }>()
+);
+
+export const downloadConnectModels = createAction(
+  QuantityTakeoffManagerActionTypes.DownloadConnectModels,
+  props<{ jobModelsList: Model3D[] }>()
+)
+
+export const downloadConnectModelsSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.DownloadConnectModelsSuccess,
+  props<{ result: boolean, jobModelsList: Model3D[] }>()
+);
+
+export const downloadConnectModelsFailure = createAction(
+  QuantityTakeoffManagerActionTypes.DownloadConnectModelsFailure,
   props<{ error: any }>()
 );

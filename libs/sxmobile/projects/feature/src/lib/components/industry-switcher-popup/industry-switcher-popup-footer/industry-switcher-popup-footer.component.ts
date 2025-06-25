@@ -1,11 +1,12 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-industry-switcher-popup-footer',
-  templateUrl: './industry-switcher-popup-footer.component.html',
-  styleUrl: './industry-switcher-popup-footer.component.scss',
+    selector: 'mep-industry-switcher-popup-footer',
+    templateUrl: './industry-switcher-popup-footer.component.html',
+    styleUrl: './industry-switcher-popup-footer.component.scss',
+    standalone: false
 })
 export class IndustrySwitcherPopupFooterComponent {
   @Output() resultsShown = new EventEmitter<void>();

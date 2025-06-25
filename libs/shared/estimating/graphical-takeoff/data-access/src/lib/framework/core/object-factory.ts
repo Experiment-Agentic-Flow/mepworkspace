@@ -196,7 +196,7 @@ export class ObjectFactory {
     properties.left = left;
     properties.stroke = properties.vertexStroke;
     properties.label = this.getWorkspaceIndexedLabel(
-      this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
+      this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.rectangleWorkspaceLabel'),
       AnnotationGroupType.rectangularWorkspace
     );
 
@@ -238,7 +238,7 @@ export class ObjectFactory {
   buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
     const properties = this.buildPolygonProperties(options);
     properties.label = this.getWorkspaceIndexedLabel(
-      this.translocoService.translate('canvas.polygonWorkspaceLabel'),
+      this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.polygonWorkspaceLabel'),
       AnnotationGroupType.polygonWorkspace
     );
 

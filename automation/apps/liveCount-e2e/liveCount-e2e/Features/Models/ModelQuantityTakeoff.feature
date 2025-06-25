@@ -6,7 +6,7 @@ Takeoff Quantities Aggregation and Undo Functionality
 @LcProjects
 Scenario: Display of aggregated value when changing takeoff element level value
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   And added a model to a job and navigated to the added model
   When the estimator changes the takeoff element level value for a Takeoff Quantity
@@ -18,7 +18,7 @@ Examples:
 @LcProjects
 Scenario: Displaying both an undo icon and an asterisk symbol (*) of aggregated value
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   And added a model to a job and navigated to the added model
   When the estimator changes the takeoff element level value for a Takeoff Quantity
@@ -31,7 +31,7 @@ Examples:
 @LcProjects
 Scenario: Reverting changes using the undo icon
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   And added a model to a job and navigated to the added model
   When the estimator changes the takeoff element level value for a Takeoff Quantity
@@ -45,7 +45,7 @@ Examples:
 @LcProjects
 Scenario: Validate quantity conversions for Metric Jobs
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   When add Element test model file to a job and navigated to the added model
   And the estimator switches to the custom view
@@ -58,7 +58,7 @@ Examples:
 @LcProjects
 Scenario: Validate quantity conversions for Imperial Jobs
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   When add Element test model file to a job and navigated to the added model
   And the estimator switches to the custom view
@@ -71,7 +71,7 @@ Examples:
 @LcProjects
 Scenario: Validate quantity value conversions for Metric Jobs from Millimeters to Meters
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   When add Element test model file to a job and navigated to the added model
   And the estimator switches to the custom view
@@ -84,7 +84,7 @@ Examples:
 @LcProjects
 Scenario: Validate quantity value conversions for Metric Jobs from square meters should not be converted to any other unit
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   When add Element test model file to a job and navigated to the added model
   And the estimator switches to the custom view
@@ -97,7 +97,7 @@ Examples:
 @LcProjects
 Scenario: Validate quantity value conversions for Metric Jobs from cubic meters should not be converted to any other unit
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   When add Element test model file to a job and navigated to the added model
   And the estimator switches to the custom view
@@ -110,7 +110,7 @@ Examples:
 @LcProjects
 Scenario: Validate quantity value conversions for Imperial Jobs from Millimeters to Foot
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   When add Element test model file to a job and navigated to the added model
   And the estimator switches to the custom view
@@ -123,7 +123,7 @@ Examples:
 @LcProjects
 Scenario: Validate quantity value conversions for Imperial Jobs from Square meter to square Foot
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   When add Element test model file to a job and navigated to the added model
   And the estimator switches to the custom view
@@ -136,7 +136,7 @@ Examples:
 @LcProjects
 Scenario: Validate quantity value conversions for Imperial Jobs from Cubic meter to Cubic Foot
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   When add Element test model file to a job and navigated to the added model
   And the estimator switches to the custom view

@@ -351,6 +351,7 @@ export interface CableThermalPropertiesOptions {
   overrideCa?: NumberOptions;
   isInGround: boolean;
   calculatedCa?: number;
+  defaultTemperature?: number;
 }
 
 export interface NeutralSizeConductorOptions {

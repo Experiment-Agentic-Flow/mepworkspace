@@ -1,5 +1,5 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { WbsReferenceData } from '../models/wbsReferenceData';
@@ -22,7 +22,7 @@ export interface WbsState {
   additionalTreesToCreate: { treeId: string; treeName: string }[];
   isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
-  selectedCategory: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry };
+  selectedCategory: { id: string; name: string; treeName: string; forestId: string; industry: Industry };
 }
 
 export interface WbsPartialState {

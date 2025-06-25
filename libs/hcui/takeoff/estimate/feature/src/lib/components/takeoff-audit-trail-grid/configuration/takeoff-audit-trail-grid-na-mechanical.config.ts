@@ -61,32 +61,37 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
       {
-        key: Catalog.BuildingData,
-        translation: this.translocoService.translate(`source.${Catalog.BuildingData}`),
-      },
-      { key: Catalog.Custom,
-        translation: this.translocoService.translate(`source.EstimateItems`),
+        key: Catalog.AssemblyLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
       {
         key: Catalog.ItemLibrary,
-        translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        translation: this.translocoService.translate(`source.CustomLibrary`),
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
+      { key: Catalog.Custom,
+        translation: this.translocoService.translate(`source.EstimateItems`),
       },
       {
         key: Catalog.UpcCode,
         translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
       },
       {
-        key: Catalog.EstimateAssembly,
-        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
-      },
-      {
-        key: Catalog.CustomAssembly,
-        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`)
-      },
-      {
         key: Catalog.TopazComponent,
         translation: this.translocoService.translate(`source.${Catalog.TopazComponent}`),
       },
+      {
+        key: Catalog.Assemblies,
+        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      {
+        key: Catalog.Typical,
+        translation: this.translocoService.translate(`source.${Catalog.Typical}`),
+      },
+
     ];
     return sourceFilterValues;
   }

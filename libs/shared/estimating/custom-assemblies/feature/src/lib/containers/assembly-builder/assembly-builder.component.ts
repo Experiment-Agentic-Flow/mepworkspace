@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
@@ -29,6 +29,9 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 
 const ASSEMBLY_DETAIL_AREA_INDEX = 0;
 const CONTENT_SEARCH_AREA_INDEX = 1;
@@ -36,29 +39,28 @@ const MAX_AREA_SIZE = 100;
 const MIN_AREA_SIZE = 0;
 
 @Component({
-  selector: 'mep-assembly-builder',
-  templateUrl: './assembly-builder.component.html',
-  styleUrls: ['./assembly-builder.component.scss'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-    SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedUserInterfaceMepSpinnerModule,
-    AssemblyDetailsComponent,
-    AssemblyContentSearchComponent,
-    AngularSplitModule,
-    DxTemplateModule,
-    DxTooltipModule,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
-  ],
+    selector: 'mep-assembly-builder',
+    templateUrl: './assembly-builder.component.html',
+    styleUrls: ['./assembly-builder.component.scss'],
+    imports: [
+        CommonModule,
+        TranslocoDirective,
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        SharedUserInterfaceMepSpinnerModule,
+        AssemblyDetailsComponent,
+        AssemblyContentSearchComponent,
+        AngularSplitModule,
+        DxTemplateModule,
+        DxTooltipModule,
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+        { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    ]
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
@@ -69,7 +71,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
   trackingAssemblyName: string;
-  assemblyName: string;
+  assemblyName: string = null;
   assemblyItems: AssemblyItemUi[];
   saveButtonTooltipEntries: { key: string; value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
@@ -77,6 +79,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
+  hasItems = false;
+  takeoffType: AssemblyType
+  assemblyType: AssemblyType;
+
+  private readonly isTruEst_Designations: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Designations
+  );
 
   @Input() assemblyCategory: string;
 
@@ -90,7 +99,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     private toastService: ToastService,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
-    private contentListManagementApi: ContentListManagementApi
+    private contentListManagementApi: ContentListManagementApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.currentCustomerId = this.customerApi.selectedCustomerId();
   }
@@ -104,7 +114,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         if (assembly) {
           this.isNewAssembly = false;
         }
-        this.assemblyItems = items;
+        this.assemblyItems = items || [];
+        this.hasItems = items?.length > 0;
+
+        if (this.hasItems) {
+          this.takeoffType = this.getTakeoffTypeFromAssemblyItems(items);
+          this.assemblyType = this.takeoffType;
+        }
+        else{
+          this.takeoffType = assembly?.assemblyType;
+        }
+
         this.trackingAssemblyName = assembly?.description;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =
@@ -124,6 +144,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       this.trackingItems = trackingItems;
     });
   }
+
+  getTakeoffTypeFromAssemblyItems(items: AssemblyItemUi[]): AssemblyType {
+    if (!items || items?.length === 0) {
+      return undefined;
+    }
+    const takeoffTypes = items.map((item) => item.calculationBase);
+    const hasCount = takeoffTypes.includes(CalculationBaseType.Count);
+    const hasLength = takeoffTypes.includes(CalculationBaseType.Length);
+    return this.getTakeoffType(hasCount, hasLength);
+  }
+ 
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
@@ -157,21 +188,40 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.isAssemblyValid = e && this.isValidAssembly();
   }
 
-  onChangeAssemblyName(e) {
-    this.assemblyName = e;
-    this.isAssemblyValid = this.isValidAssembly();
+  onChangeAssemblyDetails(e) {
+    //To stop expression changed errors changing from null to undefined
+    if (!this.assemblyName && !e.assemblyName) {
+      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
+      this.isAssemblyValid = this.isValidAssembly();
+    } else {
+      this.assemblyName = e.assemblyName;
+      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
+      this.isAssemblyValid = this.isValidAssembly();
+    }
+  }
+
+  getTakeoffType(takeoffTypeCount: boolean, takeoffTypeLength: boolean): AssemblyType {
+    if (takeoffTypeCount && takeoffTypeLength) {
+      return AssemblyType.LengthAndCount;
+    } else if (takeoffTypeCount) {
+      return AssemblyType.Count;
+    } else if (takeoffTypeLength) {
+      return AssemblyType.Length;
+    } else {
+      return undefined;
+    }
   }
 
   private isValidAssembly(): boolean {
     this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
-    if (this.assemblyItems.length === 0) {
-      this.saveButtonTooltipEntries.push({ 
-        key: (this.assemblyCategory === AssemblyCategory.Designation)
-          ? 'disabledDesignationSaveButtonTooltip' 
-          : 'disabledSaveButtonTooltip',
-        value: undefined 
-      });
+    if (!this.hasItems && this.assemblyCategory !== AssemblyCategory.Designation) {
+      this.saveButtonTooltipEntries.push({key:'disabledSaveButtonTooltip', value: undefined });
+      return false;
+    }
+
+    if (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) {
+      this.saveButtonTooltipEntries.push({key:'disabledDesignationSaveButtonTooltip', value: undefined });
       return false;
     }
 
@@ -285,9 +335,15 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   private saveAssembly() {
     if (this.isNewAssembly) {
-      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems);
+      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems, this.assemblyType);
     } else {
-      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory);
+      if (this.isTruEst_Designations()) {
+        //the new orchestration for assemblies
+        this.assembliesFacade.updateAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
+      }
+      else{
+        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
+      }
     }
   }
 

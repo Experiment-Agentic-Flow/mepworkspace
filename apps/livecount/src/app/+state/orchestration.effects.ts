@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { LivecountJobsActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
 import {
   clearApplicationSettings,
@@ -15,7 +15,6 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   refreshDrawings,
-  updateCustomerForDrawingsOfEstimate,
   updateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -28,16 +27,15 @@ import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
 import * as OrchestrationActions from './orchestration.actions';
 
-
 @Injectable()
 export class OrchestrationEffects {
   constructor(
     private actions$: Actions,
     private estimatesFacade: EstimatesFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private licenseFacade: LicenseFacade,
     private livecountJobsFacade: LivecountJobsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
-    private router: Router,
+    private router: Router
   ) {}
 
   loadSettings$ = createEffect(() =>
@@ -70,8 +68,8 @@ export class OrchestrationEffects {
 
   selectEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimateSuccess, EstimateActions.selectNextEstimate),
-      mergeMap((action) => [
+      ofType(EstimateActions.loadAndSelectEstimateSuccess, EstimateActions.selectEstimate),
+      mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
       ])
@@ -91,8 +89,10 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.license$),
       mergeMap(([action, license]) => [
         LoginOrchestrationActions.sendGainsightInfo(),
-        FeatureFlagsActions.loadFeatureFlagsByGroups(
-          { groups: [action.applicationSettings.region, license?.accountId], applicationSpecificFeatureFlags: null }),
+        FeatureFlagsActions.loadFeatureFlagsByGroups({
+          groups: [action.applicationSettings.region, license?.accountId],
+          applicationSpecificFeatureFlags: null,
+        }),
         updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       ])
     )
@@ -102,16 +102,6 @@ export class OrchestrationEffects {
       ofType(FeatureFlagsActions.loadFeatureFlagsByGroupSuccess),
       map(() => {
         return OrchestrationActions.loginAndCustomerSetupDone();
-      })
-    )
-  );
-
-  selectNextEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.selectNextEstimate),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$),
-      map(([_action, selectedEstimate]) => {
-        return updateCustomerForDrawingsOfEstimate({ estimateId: selectedEstimate.id });
       })
     )
   );
@@ -130,18 +120,9 @@ export class OrchestrationEffects {
 
   createProjectFromJobCreation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(JobActions.manageJobWithNewProject),
+      ofType(LivecountJobsActions.manageJobWithNewProject),
       map((action) => {
         return LivecountProjectsActions.createProjectFromJobCreation(action.pendingJob.name);
-      })
-    )
-  );
-
-  failedCreateProjectFromJobCreation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.createProjectError),
-      map((action) => {
-        return JobActions.failedProjectCreationFromManageJob();
       })
     )
   );
@@ -149,7 +130,7 @@ export class OrchestrationEffects {
   createJobWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LivecountProjectsActions.createProjectFromJobCreationSuccess),
-      withLatestFrom(this.livecountJobsFacade.pendingJob$),
+      withLatestFrom(this.livecountJobsFacade.pendingJobToCreate$),
       mergeMap(([action, pendingJob]) => {
         const newPendingJob = { ...pendingJob };
         newPendingJob.projectId = action.payload.id;
@@ -165,16 +146,17 @@ export class OrchestrationEffects {
   openJobOnCreateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.createEstimateSuccess),
-      withLatestFrom(this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => ({
-        model3DAccess: featureFlags.LC_3dQuantityTakeoff
-      })))),
-      mergeMap(( [_, { model3DAccess }] ) => {
+      withLatestFrom(
+        this.featureFlagsApi.featureFlagData$.pipe(
+          map((featureFlags) => ({
+            model3DAccess: featureFlags.LC_3dQuantityTakeoff,
+          }))
+        )
+      ),
+      mergeMap(([_, { model3DAccess }]) => {
         const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
         this.router.navigate([routePath], { state: { waitForResolver: false } });
-        return [
-          LayersActions.initializeEstimateTree(),
-          AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        ];
+        return [LayersActions.initializeEstimateTree(), AnnotationsActions.updateCurrentAdderOrElevationValue(null)];
       })
     )
   );
@@ -183,7 +165,7 @@ export class OrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(EstimateActions.apiErrorEstimates),
-        tap(() => this.router.navigate([ ROUTE_PATHS.API_ERROR]))
+        tap(() => this.router.navigate([ROUTE_PATHS.API_ERROR]))
       ),
     { dispatch: false }
   );

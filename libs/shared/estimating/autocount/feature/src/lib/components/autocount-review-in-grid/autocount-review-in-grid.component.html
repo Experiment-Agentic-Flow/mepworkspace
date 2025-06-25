@@ -4,21 +4,18 @@
       <h4 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h4>
       <h5 id="autoCountSearchResultName">
         {{
-          (isAutomatedSearch$ | async)
+          isAutomatedSearch()
             ? t('automatedSearchLabel')
             : subSearchId
               ? t('secondarySearchLabel')
               : t('primarySearchLabel')
         }}
         <mep-autocount-editable-name
-          [search]="selectedSearch$ | async"
+          [search]="selectedSearch()"
           [primarySearchId]="primarySearchId"
           textStyle="h5text"
         ></mep-autocount-editable-name>
       </h5>
-      <h6 id="autoCountSearchResultDate" *ngIf="selectedSearchStartDate$ | async as startDate">
-        <strong>{{ startDate + 'Z' | date: dateTimeFormat }}</strong>
-      </h6>
     </div>
     <div *ngIf="!subSearchId" id="autoCountSearchResultEditSearch">
       <button
@@ -26,12 +23,12 @@
         data-product-id="autoCountSearchResultEditSearchButton"
         class="theme-button-outline"
         (click)="onEditSearch()"
-        [disabled]="isAutomatedSearch$ | async"
+        [disabled]="isAutomatedSearch()"
       >
         {{ t('editSearchButton') }}
       </button>
       <dx-tooltip
-        *ngIf="isAutomatedSearch$ | async"
+        *ngIf="isAutomatedSearch()"
         target="#autoCountSearchResultEditSearchButton"
         position="top"
         showEvent="dxhoverstart"
@@ -45,9 +42,9 @@
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches
       class="autocount-result-matches"
-      [searchId]="selectedSearchId$ | async"
+      [searchId]="selectedSearchId()"
       [subSearchId]="subSearchId"
-      [matches]="uncountedMatches$ | async"
+      [matches]="uncountedMatches()"
       [drawingRotation]="drawingRotation"
       (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
     ></mep-autocount-result-matches>

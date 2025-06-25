@@ -34,7 +34,7 @@ describe(BreadcrumbComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"]);
+    expect(helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"])).toEqual([]);
 
     let elem = helper.getById("bcrumb0");
     expect(elem.textContent).toBe(" Changed ");
@@ -44,7 +44,17 @@ describe(BreadcrumbComponent.name, () => {
 
     elem = helper.getById("bcrumb2");
     expect(elem.textContent).toBe("Item3");
+
+    expect(component.items.last().isItalic).toBe(false);    
   });
+
+  it('should create italic items', () => {
+    const bc = BreadcrumbItem.createItalicLabelItem('Italic Test');
+
+    expect(bc.isLabelItem).toBe(true);
+    expect(bc.isItalic).toBe(true);
+  });
+
 
   it('should navigate to the given url', () => {
     component.items = [BreadcrumbItem.createRouteItem('Item1', 'URL1'), BreadcrumbItem.createRouteItem('Item2', 'URL2'), BreadcrumbItem.createLabelItem('Item3')];

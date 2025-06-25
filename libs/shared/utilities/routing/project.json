@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/utilities/routing/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:util"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -14,7 +15,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/utilities/routing/tsconfig.spec.json",
         "jestConfig": "libs/shared/utilities/routing/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-routing"]
@@ -24,6 +24,5 @@
         "style": "scss"
       }
     }
-  },
-  "tags": ["scope:shared", "type:util"]
+  }
 }

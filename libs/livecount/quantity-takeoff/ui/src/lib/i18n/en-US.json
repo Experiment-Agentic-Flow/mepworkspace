@@ -8,10 +8,17 @@
     "cancel": "Cancel",
     "applyChanges": "Apply Changes",
     "questionMarkTooltipMessage": "Properties are displayed as columns in your takeoff. It is recommended to only activate properties that are necessary to reduce server load and improve performance.",
-    "hideColumn": "Hide Column",
+    "hideColumn": "Hide column",
     "summationTooltip": "Quantity-based value",
     "filterResultsHeader": "Filter results",
     "searchPlaceholder": "Search",
     "noItemsToDisplay": "There are no items to display. Clear the filters."
+  },
+  "filterDropdown": {
+    "selectAll": "Select All",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "models": "Models",
+    "all": "All"
   }
 }

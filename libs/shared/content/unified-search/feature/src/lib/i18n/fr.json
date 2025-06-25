@@ -28,7 +28,7 @@
       "selectedItemHasNoResults": {
         "title": "Aucun article trouvé",
         "message": "La catégorie de recherche sélectionnée n'a pas de résultats"
-      }          
+      }
     },
     "resultFilterPanel": {
       "applyFilters": "Appliquer les filtres",
@@ -38,9 +38,12 @@
       "seeMore": "Voir plus",
       "seeLess": "Voir moins"
     },
-    "appliedResultFilterPanel": {
-      "filtersApplied": "Filtres appliqués",
+    "appliedResultFilter": {
+       "filtersApplied": "Filtres appliqués",
       "clear": "Tout effacer"
+    },
+    "searchResultsTotalCount":{
+      "results": "résultat(s)"
     }
   }
 }

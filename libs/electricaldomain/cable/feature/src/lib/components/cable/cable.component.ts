@@ -22,30 +22,29 @@ import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/sr
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable',
-  imports: [CommonModule,
-    MatToolbarModule,
-    MatSidenavModule,
-    MatListModule,
-    RouterModule,
-    TranslocoDirective,
-    UiconfigDirective
-  ],
-  standalone: true,
-  templateUrl: './cable.component.html',
-  styleUrls: ['./cable.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'cable',
-      loader: loader,
-    }),
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-    }),
-    provideUiConfig(...providerUiConfig)
-  ]
+    selector: 'mep-cable',
+    imports: [CommonModule,
+        MatToolbarModule,
+        MatSidenavModule,
+        MatListModule,
+        RouterModule,
+        TranslocoDirective,
+        UiconfigDirective
+    ],
+    templateUrl: './cable.component.html',
+    styleUrls: ['./cable.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'cable',
+            loader: loader,
+        }),
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+        provideUiConfig(...providerUiConfig)
+    ]
 })
 
 export class CableComponent implements OnInit {

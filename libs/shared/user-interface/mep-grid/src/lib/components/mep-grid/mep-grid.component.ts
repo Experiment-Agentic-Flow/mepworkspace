@@ -319,7 +319,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-    
     if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
       this.totalItemsCount.set(event.component.getTotalSummaryValue('count'))
     }

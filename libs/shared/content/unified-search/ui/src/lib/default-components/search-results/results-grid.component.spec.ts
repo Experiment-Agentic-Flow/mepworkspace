@@ -312,6 +312,43 @@ describe('ResultsGridComponent', () => {
     });
   });
 
+  describe('Grid Options stateStoring', () => {
+    it('should be disabled when customSave is not defined', () => {
+      const fixture = TestBed.createComponent(ResultsGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+            stateStoring: { 
+              customSave: undefined
+            }
+        })
+      };
+      
+      component.ngOnInit();
+      
+      expect(component.gridOptions.stateStoring.enabled).toEqual(false);
+    });
+
+    it('should be enabled when customSave is defined', () => {
+      const fixture = TestBed.createComponent(ResultsGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+          stateStoring: { 
+            enabled: true,
+            customSave: jest.fn() 
+          }
+        })
+      };
+      
+      component.ngOnInit();
+      
+      expect(component.gridOptions.stateStoring.enabled).toEqual(true);
+    });
+  });
+
   describe('onRowDblClicked', () => {
     it('should emit on double click', () => {
       const spy = jest.spyOn(component.rowDblClicked, 'emit');

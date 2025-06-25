@@ -4,8 +4,7 @@ import * as fromProjects from './quick-list.reducer';
 import { Actions, ofType } from '@ngrx/effects';
 import { quickListQuery } from './quick-list.selectors';
 import * as QuickListActions from './quick-list.actions';
-import { ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
+import { ProductItem, CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
 
 @Injectable()
 export class SxmobileQuickListFacade {

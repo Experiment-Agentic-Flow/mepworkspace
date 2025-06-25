@@ -179,7 +179,7 @@ namespace hcui_e2e.Pages.Summary
 
     public bool IsMissingPriceViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingPriceViewButton, Times.TEN_SECONDS);
 
-    public void IsNetPriceSupplierPriced(string supplierPricedMessage) => ActionsHelper.IsElementVisible(By.CssSelector("div[title='" + supplierPricedMessage + "']"));
+    public void IsNotificationDisplayed(string supplierPricedMessage) => ActionsHelper.IsElementVisible(By.CssSelector("div[title='" + supplierPricedMessage + "']"));
 
     public bool IsNotificationIconEnabled() => ActionsHelper.IsElementEnabled(_byNotificationIcon, Times.TEN_SECONDS);
 

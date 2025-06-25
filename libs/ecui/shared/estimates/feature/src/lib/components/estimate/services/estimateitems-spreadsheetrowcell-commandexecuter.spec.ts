@@ -3,10 +3,10 @@ import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-a
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
+import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryById, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
-import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
@@ -142,6 +142,33 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.executeDelete(2)).toBeTruthy();
     });
 
+    it("should cellCanBeDeleted", () => {
+        let row: ViewRow;
+        let col: ColumnInfo;
+        
+        expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+
+        row = ViewRow.createPaddingRow();
+        expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+
+        row = ViewRow.createEmptyBottomRow();
+        expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+
+        row = new ViewRow();
+        expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+
+        row.dataItem = {};
+        expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+
+        let estimateItem = new EstimateItem("1", "2");
+        estimateItem.fieldChangeAllowed = () => { return true };
+        row.dataItem = estimateItem;
+        expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+
+        col = { fieldName: "test" } as ColumnInfo;
+        expect(subject.cellCanBeDeleted(row, col)).toBeTrue();
+    });
+
     it('transformForDelete', () => {
         let viewRec = new EstimateItemParentHeader(new Estimate('1', 'est'), '1');
         const wbsType = new WbsType('1', 'id', 'UniFormat', 'UniFormat');
@@ -185,6 +212,34 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.executeClipboardCut()).toBeFalsy();
 
     });
+
+    it("should cellCanBeCut", () => {
+        let row: ViewRow;
+        let col: ColumnInfo;
+        
+        expect(subject.cellCanBeCut(row, col)).toBeFalse();
+
+        row = ViewRow.createPaddingRow();
+        expect(subject.cellCanBeCut(row, col)).toBeFalse();
+
+        row = ViewRow.createEmptyBottomRow();
+        expect(subject.cellCanBeCut(row, col)).toBeFalse();
+
+        row = new ViewRow();
+        expect(subject.cellCanBeCut(row, col)).toBeFalse();
+
+        row.dataItem = {};
+        expect(subject.cellCanBeCut(row, col)).toBeFalse();
+
+        let estimateItem = new EstimateItem("1", "2");
+        estimateItem.fieldChangeAllowed = () => { return true };
+        row.dataItem = estimateItem;
+        expect(subject.cellCanBeCut(row, col)).toBeFalse();
+
+        col = { fieldName: "test" } as ColumnInfo;
+        expect(subject.cellCanBeCut(row, col)).toBeTrue();
+    });
+
 
     it('should query and execute ClipboardCopy', () => {
         let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: false, isRowSelection: false } as any);

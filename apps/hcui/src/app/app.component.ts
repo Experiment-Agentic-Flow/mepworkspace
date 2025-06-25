@@ -79,12 +79,6 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.navigationFacade.setUserSettings([
           {
-            id: 'graphicalTakeoffSettingsMenuLink',
-            link: '/settings',
-            description: this.translocoService.translate('settingsMenu.graphicalTakeoffSettings'),
-            isVisible: environment.features.settings,
-          },
-          {
             id: 'companySettingsMenuLink',
             link: '/companysettings',
             description: this.translocoService.translate('settingsMenu.companySettings'),
@@ -106,7 +100,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.renderer.listen('window', 'storage', (event) => {
       // This if is a workaround for the issue where the windows storage event is triggered to sync the WBS_FEATURE state
-      // of the primary drawing tab with WBS_FEATURE state of the split window tab that result with the deleting of the activeNodes 
+      // of the primary drawing tab with WBS_FEATURE state of the split window tab that result with the deleting of the activeNodes
       // in the WBS_FEATURE state of the split window tab because in the primary drawing the WBS_FEATURE state is null.
       // Task: HON-32246
       if (event.url) {

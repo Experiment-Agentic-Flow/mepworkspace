@@ -392,7 +392,7 @@ namespace hcui_e2e.Helpers.Summary
     {
       _summaryPage.VerifyGreenToastMessage(toastMessage.Message);
       _summaryPage.WaitForGreenToastMessageToBeInVisible();
-      _summaryPage.IsNetPriceSupplierPriced(userNotification.Notification);
+      _summaryPage.IsNotificationDisplayed(userNotification.Notification);
       if (alternates)
       {
         _summaryPage.IsAlternativeIconVisible();

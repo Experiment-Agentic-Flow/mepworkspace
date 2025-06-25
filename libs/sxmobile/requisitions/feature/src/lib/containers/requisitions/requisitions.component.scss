@@ -13,6 +13,13 @@
   .tab-content {
     overflow-y: auto;
     height: calc(100dvh - 242px);
+
+    .custom-card {
+      + .custom-card {
+        margin-top: 12px;
+        display: block;
+      }
+    }
   }
 
   .nav-tabs {

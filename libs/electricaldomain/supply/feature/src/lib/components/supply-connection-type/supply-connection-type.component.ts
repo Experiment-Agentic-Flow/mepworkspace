@@ -7,12 +7,11 @@ import { ConnectionTypeComponent } from 'connection-type';
 import { FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'mep-supply-connection-type',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ConnectionTypeComponent ],
-  templateUrl: './supply-connection-type.component.html',
-  styleUrl: './supply-connection-type.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-supply-connection-type',
+    imports: [CommonModule, FormsModule, ConnectionTypeComponent],
+    templateUrl: './supply-connection-type.component.html',
+    styleUrl: './supply-connection-type.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyConnectionTypeComponent {
   

@@ -1,8 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { LayerTemplatesGridColumnDefinition } from './layer-templates.column.definition';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('LayerTemplatesGridColumnDefinition', () => {
+  let industriesApi: IndustriesApi;
+
+  industriesApi = {
+    getIndustries: () => [
+      { type: Industry.Mechanical, name: 'Mechanical' },
+      { type: Industry.Electrical, name: 'Electrical' },
+      { type: Industry.GeneralConstruction, name: undefined },
+      { type: Industry.SheetMetal, name: undefined },
+    ],
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -14,7 +27,7 @@ describe('LayerTemplatesGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [LayerTemplatesGridColumnDefinition],
+      providers: [LayerTemplatesGridColumnDefinition, { provide: IndustriesApi, useFactory: () => industriesApi }],
     });
   });
 
@@ -129,6 +142,26 @@ describe('LayerTemplatesGridColumnDefinition', () => {
 
       const result = industriesColumn.sortingMethod(['test 4', 'test 5'], ['test 2', 'test 3']);
       expect(result).toBe(1);
+    });
+
+    it(`should set translated and joined with commas industries`, () => {
+      const definitions = TestBed.inject(LayerTemplatesGridColumnDefinition);
+
+      const translatedJoinedIndustries = definitions['industries'].calculateCellValue({
+        industries: [Industry.Electrical, Industry.Mechanical],
+      });
+
+      expect(translatedJoinedIndustries).toEqual('Electrical, Mechanical');
+    });
+
+    it(`should set industry key when no translation found and joined with commas industries`, () => {
+      const definitions = TestBed.inject(LayerTemplatesGridColumnDefinition);
+
+      const translatedJoinedIndustries = definitions['industries'].calculateCellValue({
+        industries: [Industry.GeneralConstruction, Industry.SheetMetal],
+      });
+
+      expect(translatedJoinedIndustries).toEqual('GeneralConstruction, SheetMetal');
     });
   });
 });

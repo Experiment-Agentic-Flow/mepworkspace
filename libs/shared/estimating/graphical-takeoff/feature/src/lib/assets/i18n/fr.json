@@ -54,7 +54,9 @@
       "placeholder": "Entrer la distance",
       "setScale": "Configurer l'échelle",
       "clear": "Supprimer"
-    }
+    },
+    "numberLabel": "Nombre",
+    "nameLabel": "Nom"
   },
   "linkedView": {
     "secondStepInstructions": {
@@ -73,5 +75,104 @@
   },
   "saveOverlayModal": {
     "title": "Superpositions enregistrées"
+  },
+  "takeoff": {
+    "rectangle": "Rectangle",
+    "circle": "Cercle",
+    "note": "Note",
+    "pan": "Poêle",
+    "select": "Sélectionner",
+    "zoomIn": "Agrandir",
+    "zoomOut": "Dézoomer",
+    "actualSize": "Taille actuelle",
+    "fitToWindow": "Ajuster à la fenêtre",
+    "polygon": "Polygone",
+    "area": "Zone",
+    "dimension": "Dimension",
+    "arrow": "Flèche",
+    "rectangleWorkspace": "Espace de travail rectangulaire",
+    "polygonWorkspace": "Espace de travail polygone",
+    "lineHighlighter": "Surligneur de ligne",
+    "freeHandHighlighter": "Surligneur à main levée",
+    "pen": "Stylo",
+    "linkedView": "Vue liée",
+    "count": "Compter",
+    "length": "Longueur",
+    "autoCount": "Comptage automatique",
+    "activatePolarMode": "Activer le mode polaire",
+    "deactivatePolarMode": "Désactiver le mode polaire",
+    "searchResults": "Résultats de recherche",
+    "activateCrosshair": "Montrer des traverses",
+    "deactivateCrosshair": "Masquer des traverses",
+    "hideAnnotations": "Masquer les annotations",
+    "showAnnotations": "Montrer des annotations",
+    "keyboardShortcuts": "Raccourcis clavier:",
+    "showOrHideHelpMenu": "Afficher / masquer ce menu d'aide",
+    "autoCountSearch": "Nouvelle recherche de comptage automatique",
+    "disconnect": "Mesure de longueur déconnectée",
+    "uncount": "Points non conçus",
+    "undo": "Annuler",
+    "copy": "Copie",
+    "paste": "Pâte",
+    "addToRun": "Ajouter à Run",
+    "previousDrawing": "Dessin précédent",
+    "nextDrawing": "Dessin suivant",
+    "previouslySelectedDrawing": "Dessin précédemment vu",
+    "nextSelectedDrawing": "Dessin visual par la suite",
+    "setActiveStyle": "Définir le style actif",
+    "setActiveLayer": "Définir le calque actif"
+  },
+  "canvas": {
+    "endRun": "Moyen détourné",
+    "cancelRun": "Annuler Run",
+    "perimeter": "Périmètre",
+    "area": "Zone",
+    "rectangleWorkspaceLabel": "Espace de travail",
+    "polygonWorkspaceLabel": "Espace de travail polygone",
+    "stickyNoteText": "Entrez votre note",
+    "drawingCompare": "Dessin Comparez",
+    "renameDrawing": "Renommer le dessin",
+    "measurementSummary": "Aperçu des mesures",
+    "addImage": "Ajouter une image",
+    "downloadActiveDrawing": "Télécharger le dessin actif",
+    "selection": {
+      "onlyPoints": "Seuls les points peuvent être sélectionnés",
+      "onlyPointsFromSameGroup": "Seuls les points de la même exécution ou du même groupe peuvent être sélectionnés"
+    },
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "Vous devez sélectionner un minimum de 2 points.",
+        "notSelectMultiPagePoints": "Vous ne devez pas inclure dans la sélection des points d'exécution de plusieurs pages.",
+        "copyNotSupportedForSelectedAnnotations": "La copie n'est pas prise en charge pour la ou les annotations sélectionnées",
+        "cannotPasteOnDrawingWithInvalidScale": "Ne peut pas coller sur un dessin avec une échelle non valide.",
+        "cannotPasteOnDrawingWithIsometricScale": "Ne peut pas coller cette annotation sur un dessin avec une échelle isométrique / pas à l'échelle.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Ne peut pas coller cette annotation sur un dessin à l'échelle."
+      }
+    },
+    "legend": {
+      "show": "Activer la légende du dessin",
+      "hide": "Désactiver la légende du dessin",
+      "header": {
+        "style": "Style",
+        "quantity": "Quantité",
+        "description": "Description",
+        "type": "Taper",
+        "estimator": "Estimateur"
+      },
+      "itemCount": "Compter",
+      "itemLength": "Longueur"
+    },
+    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation",
+    "showPointText": "Afficher le texte de puce",
+    "hidePointText": "Masquer le texte de puce",
+    "toast": {
+      "warning": {
+        "mustBeSameType": "Impossible de terminer la fusion. Sélectionnez le même type d'annotation pour terminer la fusion.",
+        "cannotBothBeLinked": "Impossible de terminer la fusion. Veuillez sélectionner une annotation dissociée du même type pour terminer la fusion.",
+        "cannotBeSelf": "Impossible de fusionner l'annotation avec elle-même. Veuillez sélectionner une annotation différente pour terminer la fusion.",
+        "splitCannotBeOtherAnnotation": "Veuillez sélectionner une section de l'annotation que vous essayez de fractionner",
+        "splitSelectADifferentPoint": "Pour terminer l'opération de division, veuillez sélectionner un autre point que celui utilisé pour initier l'opération de division"
+      }
+    }
   }
 }

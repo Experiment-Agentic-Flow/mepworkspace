@@ -1,9 +1,10 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { IndustryType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePattern, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
@@ -22,7 +23,7 @@ export interface PointStyle {
   selector: 'mep-new-style',
   templateUrl: './new-style.component.html',
   styleUrls: ['./new-style.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class NewStyleComponent implements OnInit {
   @Input() style: Style;
@@ -110,12 +111,13 @@ export class NewStyleComponent implements OnInit {
   private estimateId: string;
 
   constructor(
-    public formBuilder: FormBuilder,
-    private transloco: TranslocoService,
+    private industriesApi: IndustriesApi,
+    private linePatternOptions: LinePatternProvider,
+    private stateService: StateService,
     private stylesFacade: StylesFacade,
     private symbolPointsFacade: SymbolPointsFacade,
-    private stateService: StateService,
-    private linePatternOptions: LinePatternProvider
+    private transloco: TranslocoService,
+    public formBuilder: FormBuilder
   ) {
     //Join the default points styles with the selected symbol points, used on the template as the data source.
     this.pointStyles$ = this.symbolPointsFacade.allSelectedSymbolPoints$.pipe(
@@ -193,24 +195,10 @@ export class NewStyleComponent implements OnInit {
   }
 
   private getIndustriesData() {
-    return [
-      {
-        key: IndustryType.Mechanical,
-        value: this.transloco.translate(`${featureScopeName}.style.mechanical`),
-      },
-      {
-        key: IndustryType.Electrical,
-        value: this.transloco.translate(`${featureScopeName}.style.electrical`),
-      },
-      {
-        key: IndustryType.HVAC,
-        value: this.transloco.translate(`${featureScopeName}.style.hvac`),
-      },
-      {
-        key: IndustryType.ICT,
-        value: this.transloco.translate(`${featureScopeName}.style.ict`),
-      },
-    ];
+    return this.industriesApi.getIndustries().map((industry) => ({
+      key: industry.type,
+      value: industry.name,
+    }));
   }
 
   industriesValidator(control: AbstractControl) {

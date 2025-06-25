@@ -146,7 +146,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizes: ['1/4', '1/2'],
         componentProperties: {
           installationType: 'installation-type',
-        }
+        },
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -219,7 +219,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizes: ['1/4', '1/2'],
         componentProperties: {
           installationType: 'installation-type',
-        }
+        },
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -240,8 +240,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               drawingId: 'draw_123456',
               estimateId: 'est_1234',
               annotationProperties: {
-                annotationSourceName: 'recepticle'
-              }
+                annotationSourceName: 'recepticle',
+              },
             }),
           ],
           annotationGroup: <any>{
@@ -251,7 +251,92 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             sourceName: 'recepticle',
             estimateLineItemId: '123',
           },
-          inLinkingMode: false
+          inLinkingMode: false,
+        })
+      );
+    });
+
+    it('should dispatch the createAssemblyLineItemAnnotation action if the item is an assembly, auto fittings are enabled and the line item is length based', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+
+      stateService.currentAnnotation$ = of(<any>{
+        id: 'ann_12345',
+        estimateLineItemId: '123',
+        annotations: [{ id: '5678' }],
+        sourceName: 'recepticle',
+      });
+      stateService.selectedDrawing$ = of(<any>{
+        id: 'draw_123456',
+        name: 'test drawing',
+      });
+      stateService.selectedEstimateId$ = of('est_1234');
+
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'count',
+      });
+
+      autoFittings.isFittingGenerationEnabled$ = of(true);
+
+      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: 'copper',
+        isAssembly: true,
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        },
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createAssemblyLineItemAnnotation(<any>{
+          lineItem: expect.objectContaining(<any>{
+            id: '123456',
+            material: 'copper',
+            sizeString: '1/4',
+            sizes: ['1/4', '1/2'],
+            catalogNumber: 'catalog-number-1',
+            componentProperties: {
+              installationType: 'installation-type',
+            },
+            itemDescription: 'description',
+            annotationGroupId: 'ann_12345',
+            drawingId: 'draw_123456',
+            estimateId: 'est_1234',
+            annotationProperties: {
+              annotationSourceName: 'recepticle',
+            },
+          }),
+
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
+            description: 'description',
+            sourceName: 'recepticle',
+            estimateLineItemId: '123',
+          },
         })
       );
     });
@@ -304,7 +389,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizes: ['1/4', '1/2'],
         componentProperties: {
           installationType: 'installation-type',
-        }
+        },
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -318,7 +403,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               sizes: ['1/4', '1/2'],
               catalogNumber: 'catalog-number-1',
               componentProperties: {
-                installationType: 'installation-type'
+                installationType: 'installation-type',
               },
               itemDescription: 'description',
               annotationGroupId: 'ann_12345',
@@ -332,7 +417,86 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             description: 'description',
             estimateLineItemId: '123',
           },
-          inLinkingMode: false
+          inLinkingMode: false,
+        })
+      );
+    });
+
+    it('should dispatch the createAssemblyLineItemAnnotation action the item is an assembly, auto fittings are not enabled', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+
+      stateService.currentAnnotation$ = of(<any>{
+        id: 'ann_12345',
+        estimateLineItemId: '123',
+        annotations: [{ id: '5678' }],
+      });
+      stateService.selectedDrawing$ = of(<any>{
+        id: 'draw_123456',
+        name: 'test drawing',
+      });
+      stateService.selectedEstimateId$ = of('est_1234');
+
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'length',
+      });
+
+      autoFittings.isFittingGenerationEnabled$ = of(false);
+
+      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: 'copper',
+        isAssembly: true,
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        },
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createAssemblyLineItemAnnotation(<any>{
+          lineItem: expect.objectContaining(<any>{
+            id: '123456',
+            material: 'copper',
+            sizeString: '1/4',
+            sizes: ['1/4', '1/2'],
+            catalogNumber: 'catalog-number-1',
+            componentProperties: {
+              installationType: 'installation-type',
+            },
+            itemDescription: 'description',
+            annotationGroupId: 'ann_12345',
+            drawingId: 'draw_123456',
+            estimateId: 'est_1234',
+          }),
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
+            description: 'description',
+            estimateLineItemId: '123',
+          },
         })
       );
     });
@@ -403,11 +567,11 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           ],
           annotationGroup: <any>{
             id: 'ann_12345',
-            annotations: [{ id: '5678', takeoffId: '123456'  }],
+            annotations: [{ id: '5678', takeoffId: '123456' }],
             description: 'description',
             estimateLineItemId: '123456',
           },
-          inLinkingMode: true
+          inLinkingMode: true,
         })
       );
     });
@@ -475,7 +639,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizes: ['1/4', '1/2'],
         componentProperties: {
           installationType: 'installation-type',
-        }
+        },
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
       expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
@@ -520,7 +684,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             annotations: [{ id: '5678' }],
             description: 'description',
           },
-          inLinkingMode: false
+          inLinkingMode: false,
         })
       );
     });
@@ -601,7 +765,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizes: ['1/4', '1/2'],
         componentProperties: {
           installationType: 'installation-type',
-        }
+        },
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -629,7 +793,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             description: 'description',
             estimateLineItemId: '123',
           },
-          inLinkingMode: false
+          inLinkingMode: false,
         })
       );
 
@@ -687,7 +851,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         isAssembly: false,
         componentProperties: {
           installationType: 'installation-type',
-        }
+        },
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -754,7 +918,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         isAssembly: true,
         componentProperties: {
           installationType: 'installation-type',
-        }
+        },
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -859,7 +1023,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizes: ['1/4', '1/2'],
         componentProperties: {
           installationType: 'installation-type',
-        }
+        },
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -900,7 +1064,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               unitPrice: 4.7,
               children: null,
               annotationProperties: {
-                annotationSourceName: 'recepticle'
+                annotationSourceName: 'recepticle',
               },
               laborValues: undefined,
             },
@@ -949,43 +1113,43 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         })
       );
     });
-  });
 
-  describe('takeoffSuccess$', () => {
-    [
-      TakeoffOrchestratorAction.takeoffCreated,
-      EstimateTakeoffAction.createLineItemSuccess,
-      EstimateTakeoffAction.createAssemblySuccess,
-    ].forEach((successAction) => {
-      it('should dispatch the takeoffCommitSuccess when takeoff has been created successfully', () => {
-        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+    describe('takeoffSuccess$', () => {
+      [
+        TakeoffOrchestratorAction.takeoffCreated,
+        EstimateTakeoffAction.createLineItemSuccess,
+        EstimateTakeoffAction.createAssemblySuccess,
+      ].forEach((successAction) => {
+        it('should dispatch the takeoffCommitSuccess when takeoff has been created successfully', () => {
+          const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-        const emits = [];
-        effect.takeoffSuccess$.subscribe((action) => emits.push(action));
+          const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+          const emits = [];
+          effect.takeoffSuccess$.subscribe((action) => emits.push(action));
 
-        actions$.next(successAction);
+          actions$.next(successAction);
 
-        expect(emits[0]).toEqual(expect.objectContaining(CoreTakeoffAction.takeoffCommitSuccess()));
+          expect(emits[0]).toEqual(expect.objectContaining(CoreTakeoffAction.takeoffCommitSuccess()));
+        });
       });
     });
-  });
 
-  describe('takeoffError$', () => {
-    [
-      TakeoffOrchestratorAction.takeoffError,
-      EstimateTakeoffAction.estimateTakeoffError,
-      EstimateTakeoffAction.setIsLineItemDescriptionUniqueError,
-    ].forEach((errorAction) => {
-      it('should dispatch the takeoffCommitFailure action when an error occurs creating takeoff', () => {
-        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-        const emits = [];
-        effect.takeoffError$.subscribe((action) => emits.push(action));
+    describe('takeoffError$', () => {
+      [
+        TakeoffOrchestratorAction.takeoffError,
+        EstimateTakeoffAction.estimateTakeoffError,
+        EstimateTakeoffAction.setIsLineItemDescriptionUniqueError,
+      ].forEach((errorAction) => {
+        it('should dispatch the takeoffCommitFailure action when an error occurs creating takeoff', () => {
+          const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+          const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+          const emits = [];
+          effect.takeoffError$.subscribe((action) => emits.push(action));
 
-        actions$.next(errorAction);
+          actions$.next(errorAction);
 
-        expect(emits[0]).toEqual(expect.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
+          expect(emits[0]).toEqual(expect.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
+        });
       });
     });
   });

@@ -214,8 +214,8 @@ const reducer = createReducer(
         updateTotals(search);
       });
 
-      const selectedSearch = searchResults.find((search) => search.searchId === state.selectedSearchId);
-      const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, selectedSearch);
+      const { search, subSearch } = findSearch(searchResults, state.selectedSearchId);
+      const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, subSearch || search);
 
       let activeContext = state.activeContext;
       if (
@@ -232,7 +232,7 @@ const reducer = createReducer(
         activeDrawingSearches: searchResults,
         deletedSearchIds: [...toDeleteIds],
         isCountedUpdated: false,
-        selectedSearchId: selectedSearch?.searchId || null,
+        selectedSearchId: subSearch?.searchId || search?.searchId || null,
         selectedMatches,
       };
     }

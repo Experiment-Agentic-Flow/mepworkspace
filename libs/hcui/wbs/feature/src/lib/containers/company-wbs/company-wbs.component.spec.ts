@@ -1,18 +1,19 @@
-import { TestBed } from '@angular/core/testing';
-import { CompanyWbsComponent } from './company-wbs.component';
-import { MockService } from 'ng-mocks';
-import { CompanyCategoryGridConfig } from './configuration/company-category-grid-config';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
+import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, signal } from '@angular/core';
-import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
-import { BehaviorSubject, of } from 'rxjs';
-import { DiscriminatorIndustry, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { TestBed } from '@angular/core/testing';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CommonModule } from '@angular/common';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { WbsFacade, WbsStateService, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, of } from 'rxjs';
+import { CompanyWbsComponent } from './company-wbs.component';
+import { CompanyCategoryGridConfig } from './configuration/company-category-grid-config';
 
 describe('CompanyWbsComponent', () => {
   @Component({
@@ -20,7 +21,7 @@ describe('CompanyWbsComponent', () => {
     standalone: true,
   })
   class WbsCategoryGridComponentStub {}
-  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
   beforeEach(() => {
@@ -138,14 +139,14 @@ describe('CompanyWbsComponent', () => {
         forestId: 'forestId',
         id: 'treeId1',
         name: 'WorkBreakdown1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
       <WbsTreeResponse>{
         forestId: 'forestId',
         id: 'treeId2',
         name: 'WorkBreakdown2',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
     ];
@@ -198,57 +199,57 @@ describe('CompanyWbsComponent', () => {
   it('should sort wbs list by name and industry', () => {
     const component = TestBed.createComponent(CompanyWbsComponent).componentInstance;
 
-    const list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
+    const list: { id: string; name: string; treeName: string; industry: Industry }[] = [
       {
         id: '1',
         name: 'WorkBreakdown1',
         treeName: 'wbs3',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
       },
       {
         id: '2',
         name: 'WorkBreakdown1',
         treeName: 'wbs1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
       {
         id: '3',
         name: 'WorkBreakdown2',
         treeName: 'wbs2',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
       {
         id: '4',
         name: 'WorkBreakdown1',
         treeName: 'wbs4',
-        industry: DiscriminatorIndustry.HVAC,
+        industry: Industry.HVAC,
       },
     ];
 
-    const sortedList: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
+    const sortedList: { id: string; name: string; treeName: string; industry: Industry }[] = [
       {
         id: '2',
         name: 'WorkBreakdown1',
         treeName: 'wbs1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
       {
         id: '4',
         name: 'WorkBreakdown1',
         treeName: 'wbs4',
-        industry: DiscriminatorIndustry.HVAC,
+        industry: Industry.HVAC,
       },
       {
         id: '1',
         name: 'WorkBreakdown1',
         treeName: 'wbs3',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
       },
       {
         id: '3',
         name: 'WorkBreakdown2',
         treeName: 'wbs2',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
     ];
 
@@ -265,21 +266,21 @@ describe('CompanyWbsComponent', () => {
         forestId: 'forestId',
         id: 'treeId1',
         name: 'WorkBreakdown1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
       <WbsTreeResponse>{
         forestId: 'forestId',
         id: 'treeId2',
         name: 'WorkBreakdown2',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
       <WbsTreeResponse>{
         forestId: 'forestId',
         id: 'treeId3',
         name: 'WorkBreakdown3',
-        industry: DiscriminatorIndustry.HVAC,
+        industry: Industry.HVAC,
         region: region,
       },
     ];
@@ -306,30 +307,29 @@ describe('CompanyWbsComponent', () => {
 
     fixture.detectChanges();
 
-    const wbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[] =
-      [
-        {
-          id: companyCategories[1].id,
-          forestId: companyCategories[1].forestId,
-          name: 'Area',
-          treeName: companyCategories[1].name,
-          industry: companyCategories[1].industry,
-        },
-        {
-          id: companyCategories[2].id,
-          forestId: companyCategories[2].forestId,
-          name: 'Area',
-          treeName: companyCategories[2].name,
-          industry: companyCategories[2].industry,
-        },
-        {
-          id: companyCategories[0].id,
-          forestId: companyCategories[0].forestId,
-          name: 'Phase',
-          treeName: companyCategories[0].name,
-          industry: companyCategories[0].industry,
-        },
-      ];
+    const wbsList: { id: string; name: string; treeName: string; forestId: string; industry: Industry }[] = [
+      {
+        id: companyCategories[1].id,
+        forestId: companyCategories[1].forestId,
+        name: 'Area',
+        treeName: companyCategories[1].name,
+        industry: companyCategories[1].industry,
+      },
+      {
+        id: companyCategories[2].id,
+        forestId: companyCategories[2].forestId,
+        name: 'Area',
+        treeName: companyCategories[2].name,
+        industry: companyCategories[2].industry,
+      },
+      {
+        id: companyCategories[0].id,
+        forestId: companyCategories[0].forestId,
+        name: 'Phase',
+        treeName: companyCategories[0].name,
+        industry: companyCategories[0].industry,
+      },
+    ];
 
     expect(component.gridOptions).toBeDefined();
     expect(component.wbsList).toEqual(wbsList);
@@ -344,28 +344,28 @@ describe('CompanyWbsComponent', () => {
         forestId: 'forestId',
         id: 'treeId1',
         name: 'WorkBreakdown1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
       <WbsTreeResponse>{
         forestId: 'forestId',
         id: 'treeId2',
         name: 'WorkBreakdown2',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
       <WbsTreeResponse>{
         forestId: 'forestId',
         id: 'treeId3',
         name: 'WorkBreakdown3',
-        industry: DiscriminatorIndustry.HVAC,
+        industry: Industry.HVAC,
         region: region,
       },
       <WbsTreeResponse>{
         forestId: 'forestId',
         id: 'treeId0',
         name: 'WorkBreakdown',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
     ];
@@ -393,45 +393,44 @@ describe('CompanyWbsComponent', () => {
 
     fixture.detectChanges();
 
-    const wbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[] =
-      [
-        {
-          id: companyCategories[1].id,
-          forestId: companyCategories[1].forestId,
-          name: 'Area',
-          treeName: companyCategories[1].name,
-          industry: companyCategories[1].industry,
-        },
-        {
-          id: companyCategories[0].id,
-          forestId: companyCategories[0].forestId,
-          name: 'Phase',
-          treeName: companyCategories[0].name,
-          industry: companyCategories[0].industry,
-        },
-        {
-          id: companyCategories[2].id,
-          forestId: companyCategories[2].forestId,
-          name: 'System',
-          treeName: companyCategories[2].name,
-          industry: companyCategories[2].industry,
-        },
-        {
-          id: companyCategories[3].id,
-          forestId: companyCategories[3].forestId,
-          name: 'Work Breakdown',
-          treeName: companyCategories[3].name,
-          industry: companyCategories[3].industry,
-        },
-      ];
+    const wbsList: { id: string; name: string; treeName: string; forestId: string; industry: Industry }[] = [
+      {
+        id: companyCategories[1].id,
+        forestId: companyCategories[1].forestId,
+        name: 'Area',
+        treeName: companyCategories[1].name,
+        industry: companyCategories[1].industry,
+      },
+      {
+        id: companyCategories[0].id,
+        forestId: companyCategories[0].forestId,
+        name: 'Phase',
+        treeName: companyCategories[0].name,
+        industry: companyCategories[0].industry,
+      },
+      {
+        id: companyCategories[2].id,
+        forestId: companyCategories[2].forestId,
+        name: 'System',
+        treeName: companyCategories[2].name,
+        industry: companyCategories[2].industry,
+      },
+      {
+        id: companyCategories[3].id,
+        forestId: companyCategories[3].forestId,
+        name: 'Work Breakdown',
+        treeName: companyCategories[3].name,
+        industry: companyCategories[3].industry,
+      },
+    ];
 
     expect(component.gridOptions).toBeDefined();
     expect(component.wbsList).toEqual(wbsList);
     expect(component.gridOptions.dataSource).toBeDefined();
     expect(wbsFacade.getCompanyCategoriesWithoutTier).toHaveBeenCalledWith(region, [
-      DiscriminatorIndustry.Electrical,
-      DiscriminatorIndustry.Mechanical,
-      DiscriminatorIndustry.HVAC,
+      Industry.Electrical,
+      Industry.Mechanical,
+      Industry.HVAC,
     ]);
   });
 
@@ -449,7 +448,7 @@ describe('CompanyWbsComponent', () => {
         name: 'Area',
         treeName: 'wbs3',
         forestId: 'f1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       };
       component.openSelectedCategory(selectedCategory);
 
@@ -469,7 +468,7 @@ describe('CompanyWbsComponent', () => {
         name: 'Area',
         treeName: 'wbs3',
         forestId: 'f1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       };
       component.openSelectedCategory(selectedCategory);
 

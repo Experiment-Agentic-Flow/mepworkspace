@@ -169,6 +169,17 @@ export class MenuDefinition {
     };
   }
 
+  settings(): Menu {
+    return {
+      id: 'menuSettings',
+      text: this.translocoService.translate('leftNavigation.settings'),
+      link: '/settings',
+      icon: 'icon-settings.svg',
+      items: [],
+      dataProductId: 'settingsTab',
+    };
+  }
+
   labor(): Menu {
     return {
       id: 'menuLabor',
@@ -241,8 +252,8 @@ export class MenuDefinition {
       text: this.translocoService.translate('leftNavigation.closeout'),
       link: '/estimate-closeout',
       icon: 'icon-closeout.svg',
-      items: !this.quotesEnabled() 
-      ? [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()] 
+      items: !this.quotesEnabled()
+      ? [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()]
       : [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.quotes(), this.finalPricing()],
       dataProductId: 'closeoutTab',
     };

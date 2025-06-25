@@ -13,6 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   PointTexts,
   PolarSettings,
@@ -66,7 +67,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   crosshairLeft = '0px';
   crosshairTop = '0px';
   isCrosshairEnabled = computed(() => {
-    return this.stateService.canvasSettings().crossHairEnabled;
+    return this.sharedGraphicalTakeoffSettingsApi.canvasSettings().crossHairEnabled;
   });
 
   private unsubscribe$ = new Subject<void>();
@@ -78,15 +79,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private stateService: StateService,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     intervalUtils: IntervalUtils
   ) {
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
     });
 
-    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasSettings) => {
-      this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
-    });
+    this.sharedGraphicalTakeoffSettingsApi.canvasSettings$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((canvasSettings) => {
+        this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
+      });
 
     intervalUtils.intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
@@ -113,9 +117,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
         showAdderAndElevation: showVerticalLength,
-        perimeterText: this.translocoService.translate('canvas.perimeter'),
-        areaText: this.translocoService.translate('canvas.area'),
-        stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+        perimeterText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.perimeter'),
+        areaText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.area'),
+        stickyNoteText: this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.stickyNoteText'),
         maxZoomLevel: this.canvasMaxZoomLevel,
       });
 

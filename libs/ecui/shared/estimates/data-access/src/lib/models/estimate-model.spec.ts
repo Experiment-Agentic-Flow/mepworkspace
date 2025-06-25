@@ -52,7 +52,7 @@ describe('EstimateModel', () => {
   function testGetProps(item: AddEstimateTakeoffItem, isItem: boolean) {
     expect(item.id).toBeDefined();
     expect(item.code).toBeDefined();
-    if (isItem) expect(item.costs).toBeDefined();
+    if (isItem) expect(item.costItemsByCode).toBeDefined();
     expect(item.description).toBeDefined();
     expect(item.unit).toBeDefined();
     expect(item.workBreakDownIds).toBeDefined();
@@ -63,7 +63,7 @@ describe('EstimateModel', () => {
     item.code = item.code.toUpperCase();
     item.description = item.description.toUpperCase();
     item.workBreakDownIds = item.workBreakDownIds;
-    item.costs = item.costs;
+    item.costItemsByCode = item.costItemsByCode;
   }
 
   // TODO: Revise
@@ -91,8 +91,6 @@ describe('EstimateModel', () => {
 
     expect(addEstimateTakeoffItem).toBeDefined();
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBe(itemDto.code);
-    expect(addEstimateTakeoffItem.descValue).toBe(itemDto.description);
-
 
     testGetProps(addEstimateTakeoffItem, true);
 
@@ -188,7 +186,6 @@ describe('EstimateModel', () => {
     addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
     addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBeDefined();
-    expect(addEstimateTakeoffItem.descValue).toBeDefined();
 
     const estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate);
@@ -216,7 +213,6 @@ describe('EstimateModel', () => {
     expect(addEstimateTakeoffItem2.code).toEqual('');
     addEstimateTakeoffItem2.code = undefined;
     expect(addEstimateTakeoffItem2.keyFieldDisplayValue).toEqual('');
-    expect(addEstimateTakeoffItem2.descValue).toEqual('');
     expect(addEstimateTakeoffItem2.partNumber).toEqual('');
 
 
@@ -225,7 +221,6 @@ describe('EstimateModel', () => {
     addEstimateTakeoffItem.description = 'desc';
     addEstimateTakeoffItem.code = 'code';
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('code');
-    expect(addEstimateTakeoffItem.descValue).toEqual('desc');
   });
 
   it('createFromWbsItemDto', () => {
@@ -243,7 +238,7 @@ describe('EstimateModel', () => {
     bli.workBreakDownIds = { CSI: "1"};
     expect((Object.keys(bli.workBreakDownIds)).length).toBe(0);
 
-    bli.costs = { Labor: new CostDto()};
-    expect((Object.keys(bli.costs)).length).toBe(0);
+    bli.costItemsByCode = { Labor: new CostDto()};
+    expect((Object.keys(bli.costItemsByCode)).length).toBe(0);
   });
 });

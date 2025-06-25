@@ -51,11 +51,14 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private EstimateLineItemData _discountMultiplierCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[43];
     private EstimateLineItemData _discountMultiplierCompanyValueForTradeServiceItemInAuditTrail = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[79];
     private EstimateLineItemData _discountMultiplierCompanyValueForTradeServiceItemInSummary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[67];
+    private EstimateLineItemData _discountMultiplierTradeServiceItemInSummary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[71];
     private EstimateLineItemData _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[65];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[44];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItemWithNecaLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[46];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItemInAuditTrailForNECAEstimate = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[80];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItemInSummaryForNECAEstimate = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[68];
+    private EstimateLineItemData _laborForTradeServiceItemInSummary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[72];
+    private EstimateLineItemData _laborValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[84];
     private EstimateLineItemData _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[45];
     private EstimateLineItemData _netPriceValueForTradeServiceItemForTrimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[58];
     private EstimateLineItemData _NECANormalCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[30];
@@ -127,6 +130,15 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void GivenTheEstimatorAddsCompanyValueForNetPriceForATradeServiceItemSpecificToATrimbleAssembly()
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_netPriceValueForTradeServiceItemForTrimbleAssembly, "netPrice", index, true, true);
+    }
+
+    [Given(@"the estimator edits discount multiplier in Summary")]
+    public void GivenTheEstimatorEditsDiscountMultiplierInSummary()
+    {
+      _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
+      _summaryHelper.UpdateDiscountMultiplier(_discountMultiplierCompanyValueForTradeServiceItem.DiscountMultiplier, 1, false);
     }
 
     [When(@"the estimator searches and takes off in canvas the Trade Service item with company discount multiplier")]
@@ -281,6 +293,14 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _navigationMenuPage.ClickSummaryLink();
       _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInSummaryForNECAEstimate);
       _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInAuditTrailForNECAEstimate, true, true);
+    }
+
+    [Then(@"the edited discount multiplier value is used in Audit Trail for the retakeoff item")]
+    [Then(@"the edited NECA labor values are used in Audit Trail for the retakeoff item")]
+    public void ThenTheEditedDiscountMultiplierValueIsUsedInAuditTrailAndSummary()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 0 }, new List<int> { 1 });
     }
   }
 }

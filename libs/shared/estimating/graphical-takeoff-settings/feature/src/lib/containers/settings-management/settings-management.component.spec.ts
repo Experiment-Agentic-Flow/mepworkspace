@@ -46,13 +46,19 @@ describe('SettingsManagementComponent', () => {
     @Output() userSettingSavedEvent: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  @Component({ selector: 'mep-performance-settings', template: '' })
+  @Component({
+    selector: 'mep-performance-settings', template: '',
+    standalone: false
+})
   class MockPerformanceSettingsComponent {
     @Input() performanceSettingsViewModel;
     @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  @Component({ selector: 'mep-keyboard-shortcuts-management', template: '' })
+  @Component({
+    selector: 'mep-keyboard-shortcuts-management', template: '',
+    standalone: false
+})
   class MockKeyboardShortcutsManagementComponent {
     @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -368,13 +374,18 @@ describe('SettingsManagementComponent', () => {
   describe('onMaximumZoomLevelChanged()', () => {
     it('should update maxZoomLevel on canvas settings', () => {
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
-      const zoomLevel = 12.34;
+      const zoomLevel = '12.34' as any; // Simulating a string input for zoom level
 
       createComponent().onMaximumZoomLevelChanged(zoomLevel);
 
+      const canvasSettingsArg = (userSettingsApi.updateUserSettings as jest.Mock).mock.lastCall[1];
+      const maxZoomLevelArg = canvasSettingsArg.maxZoomLevel;
+
+      expect(typeof maxZoomLevelArg).toBe('number');
+      expect(maxZoomLevelArg).toBe(12.34);
       expectUpdateUserSettings('canvasSettings', {
         ...settingsData.canvasSettings,
-        maxZoomLevel: zoomLevel,
+        maxZoomLevel: 12.34,
       });
     });
   });

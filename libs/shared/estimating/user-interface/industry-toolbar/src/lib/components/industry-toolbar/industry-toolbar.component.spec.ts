@@ -1,7 +1,7 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { IndustryToolbarComponent } from './industry-toolbar.component';
 
@@ -44,24 +44,20 @@ describe('IndustryToolbarComponent', () => {
   describe('ngOnInit', () => {
     it('should set activeIndustryTab to the selected industry if selectedIndustry is defined', () => {
       initComponent();
-      component.industries = [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.Mechanical,
-        DiscriminatorIndustry.HVAC,
-      ];
-      component.selectedIndustry = DiscriminatorIndustry.Mechanical;
+      component.industries = [Industry.Electrical, Industry.Mechanical, Industry.HVAC];
+      component.selectedIndustry = Industry.Mechanical;
 
       component.ngOnInit();
 
-      expect(component.activeIndustryTab).toEqual(DiscriminatorIndustry.Mechanical);
+      expect(component.activeIndustryTab).toEqual(Industry.Mechanical);
     });
   });
 
   describe('Toolbar industry items', () => {
     it('should set the first preferred industry as active toolbar item', () => {
       initComponent();
-      const preferredIndustry = DiscriminatorIndustry.Electrical;
-      fixture.componentInstance.industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+      const preferredIndustry = Industry.Electrical;
+      fixture.componentInstance.industries = [Industry.Electrical, Industry.Mechanical];
       fixture.componentInstance.activeIndustryTab = preferredIndustry;
       fixture.detectChanges();
 
@@ -72,17 +68,17 @@ describe('IndustryToolbarComponent', () => {
   });
 
   describe('discriminatorIndustries', () => {
-    it('should return a list with DiscriminatorIndustry items ', () => {
+    it('should return a list with Industry items ', () => {
       initComponent();
 
-      expect(component.discriminatorIndustries).toEqual(DiscriminatorIndustry);
+      expect(component.discriminatorIndustries).toEqual(Industry);
     });
   });
 
   describe('onToolbarItemClick', () => {
     it('should not do anything if the user clicks on the same industry tab that was previously selected ', () => {
       initComponent();
-      const selectedIndustry = DiscriminatorIndustry.Electrical;
+      const selectedIndustry = Industry.Electrical;
       component.activeIndustryTab = selectedIndustry;
 
       jest.spyOn(component.industryTabClicked, 'emit');
@@ -94,9 +90,9 @@ describe('IndustryToolbarComponent', () => {
     });
 
     [
-      { initialValue: DiscriminatorIndustry.HVAC, newValue: DiscriminatorIndustry.Electrical },
-      { initialValue: DiscriminatorIndustry.HVAC, newValue: DiscriminatorIndustry.Mechanical },
-      { initialValue: DiscriminatorIndustry.Electrical, newValue: DiscriminatorIndustry.HVAC },
+      { initialValue: Industry.HVAC, newValue: Industry.Electrical },
+      { initialValue: Industry.HVAC, newValue: Industry.Mechanical },
+      { initialValue: Industry.Electrical, newValue: Industry.HVAC },
     ].forEach((testCase) => {
       it(`should set activeIndustryTab to ${testCase.newValue}`, () => {
         initComponent();
@@ -116,7 +112,7 @@ describe('IndustryToolbarComponent', () => {
   describe('getImageSource', () => {
     it('should return the corresponding image name for an industry', () => {
       initComponent();
-      const industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+      const industries = [Industry.Electrical, Industry.Mechanical];
 
       industries.forEach((industry) => {
         const imageSource = component.getImageSource(industry);

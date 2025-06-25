@@ -1,13 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
@@ -16,11 +16,10 @@ import { AutocountImageService } from '../../application-services/autocount-imag
 import { SymbolRequest, SymbolRequestService } from '../../application-services/symbol-request.service';
 
 @Component({
-  selector: 'mep-ai-symbol-request',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, NgSelectModule],
-  templateUrl: './ai-symbol-request.component.html',
-  styleUrl: './ai-symbol-request.component.scss',
+    selector: 'mep-ai-symbol-request',
+    imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, NgSelectModule],
+    templateUrl: './ai-symbol-request.component.html',
+    styleUrl: './ai-symbol-request.component.scss'
 })
 export class AiSymbolRequestComponent {
   imgDataURL: string;
@@ -28,8 +27,8 @@ export class AiSymbolRequestComponent {
     const industry = this.estimatesApi.selectedEstimateIndustry();
 
     switch (industry) {
-      case DiscriminatorIndustry.Electrical:
-      case DiscriminatorIndustry.ICT:
+      case Industry.Electrical:
+      case Industry.ICT:
         return [
           {
             name: 'Conduits and Raceways',
@@ -66,8 +65,8 @@ export class AiSymbolRequestComponent {
             label: this.transloco.translate('autoCount.aiSymbolRequest.Communications'),
           },
         ].sort((a, b) => a.label.localeCompare(b.label));
-      case DiscriminatorIndustry.Mechanical:
-      case DiscriminatorIndustry.SheetMetal:
+      case Industry.Mechanical:
+      case Industry.SheetMetal:
         return [
           { name: 'HVAC Systems', label: this.transloco.translate('autoCount.aiSymbolRequest.HVACSystems') },
           { name: 'Ductwork', label: this.transloco.translate('autoCount.aiSymbolRequest.Ductwork') },
@@ -110,8 +109,8 @@ export class AiSymbolRequestComponent {
             label: this.transloco.translate('autoCount.aiSymbolRequest.TanksAndStorage'),
           },
         ].sort((a, b) => a.label.localeCompare(b.label));
-      case DiscriminatorIndustry.SpecialtyConstruction:
-      case DiscriminatorIndustry.GeneralConstruction:
+      case Industry.SpecialtyConstruction:
+      case Industry.GeneralConstruction:
         return [
           { name: 'Foundations', label: this.transloco.translate('autoCount.aiSymbolRequest.Foundations') },
           { name: 'Walls', label: this.transloco.translate('autoCount.aiSymbolRequest.Walls') },

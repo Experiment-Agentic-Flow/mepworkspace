@@ -4,8 +4,7 @@ import { HttpClientModule } from '@angular/common/http';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
-import { of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
 import { CostLibrariesFacade } from './costlibraries.facade';
@@ -72,7 +71,7 @@ describe(CostLibrariesFacade.name, () => {
      * The initially generated facade::loadAll() returns empty array
      */
     xit('loadAll() should return empty list', async () => {
-      let list = await readFirst(facade.allCostlibraries$);
+      let list = await firstValueFrom(facade.allCostlibraries$);
 
       if (list) {
         expect(list.length).toBe(0);
@@ -81,7 +80,7 @@ describe(CostLibrariesFacade.name, () => {
       facade.loadAll();
       // Or use this not to have HttpErrorResponse
       //store.dispatch(new CostLibrariesLoaded([]));
-      list = await readFirst(facade.allCostlibraries$);
+      list = await firstValueFrom(facade.allCostlibraries$);
 
       if (list) {
         expect(list.length).toBe(0);
@@ -93,8 +92,8 @@ describe(CostLibrariesFacade.name, () => {
      * Use `CostlibrariesLoaded` to manually submit list for state management
      */
     it('allCostlibraries$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allCostlibraries$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allCostlibraries$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       if (list) {
         expect(list.length).toBe(0);
@@ -103,8 +102,8 @@ describe(CostLibrariesFacade.name, () => {
 
       store.dispatch(new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
 
-      list = await readFirst(facade.allCostlibraries$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allCostlibraries$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       if (list) {
         expect(list.length).toBe(2);
@@ -116,8 +115,8 @@ describe(CostLibrariesFacade.name, () => {
      * Use `CostLibrariesLoaded` to manually submit list for state management
      */
     it('allEstimates$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allCostlibraries$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allCostlibraries$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       if (list) {
         expect(list.length).toBe(0);
@@ -126,8 +125,8 @@ describe(CostLibrariesFacade.name, () => {
 
       store.dispatch(new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
 
-      list = await readFirst(facade.allCostlibraries$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allCostlibraries$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       if (list) {
         expect(list.length).toBe(2);
@@ -136,7 +135,7 @@ describe(CostLibrariesFacade.name, () => {
     });
 
     it('updatedLibrary$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.updatedLibrary$);
+      let list = await firstValueFrom(facade.updatedLibrary$);
 
       if (list) {
         expect(list.length).toBe(0);
@@ -144,7 +143,7 @@ describe(CostLibrariesFacade.name, () => {
 
       store.dispatch(new CostLibraryUpdated([createCostlibraries('AAA')]));
 
-      list = await readFirst(facade.updatedLibrary$);
+      list = await firstValueFrom(facade.updatedLibrary$);
 
       if (list) {
         expect(list.length).toBeGreaterThan(0);
@@ -203,24 +202,3 @@ describe(CostLibrariesFacade.name, () => {
     });
   });
 });
-
-export class CostLibrariesFacadeStub {
-  static provide() {
-    return { provide: CostLibrariesFacade, useFactory: () => new CostLibrariesFacadeStub() };
-  }
-
-  // TODO: Finish
-  get allCostlibraries$() {
-    return of([]);
-  }
-  get costlibrariesWithCostCenters$() {
-    return of([]);
-  }
-  get loadError$() {
-    return of([]);
-  }
-  updateCostLibrary() {}
-  deleteCostLibrary() {}
-  loadAll() {}
-  costLibrariesWithCostCenters() {}
-}
