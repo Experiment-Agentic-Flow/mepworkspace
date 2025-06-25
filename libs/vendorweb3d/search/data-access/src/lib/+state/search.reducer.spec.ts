@@ -2,11 +2,10 @@ import { Action } from '@ngrx/store';
 import { initialState, searchReducer, Vendorweb3dSearchState } from './search.reducer';
 import * as SearchActions from './search.actions';
 import {
-  MOCK_PRODUCTS,
   PRODUCTS_EMPTY_STATE,
   PRODUCTS_PAGINATED_OBJECT,
-  PRODUCT_MOCK,
-  Product,
+  PRODUCT_DETAILS_MOCK,
+  ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   MOCK_TREE_DATA_RESPONSE,
@@ -155,14 +154,14 @@ describe('Search Reducer', () => {
       });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.products.items).toEqual(MOCK_PRODUCTS);
+      expect(newState.products.items).toEqual([PRODUCT_DETAILS_MOCK]);
     });
 
     it('should update the state with the loaded products using next mode', () => {
       const initialStateNew: Vendorweb3dSearchState = {
         ...initialState,
         products: {
-          items: [PRODUCT_MOCK],
+          items: [PRODUCT_DETAILS_MOCK],
           itemCount: null,
           totalPages: null,
           totalItems: null,
@@ -185,7 +184,7 @@ describe('Search Reducer', () => {
       });
 
       const newState = searchReducer(initialStateNew, action);
-      expect(newState.products.items).toEqual([PRODUCT_MOCK, ...MOCK_PRODUCTS]);
+      expect(newState.products.items).toEqual([PRODUCT_DETAILS_MOCK, ...[PRODUCT_DETAILS_MOCK]]);
     });
 
     it('should handle empty array value using new mode', () => {
@@ -324,15 +323,15 @@ describe('Search Reducer', () => {
 
   describe('Select Products With Files', () => {
     it('should add selected products to selectedProductsWithFiles list', () => {
-      const action = SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS });
+      const action = SearchActions.selectProductsWithFiles({ productFiles: [PRODUCT_DETAILS_MOCK] });
 
       const result = searchReducer(initialState, action);
 
-      expect(result.selectedProductsWithFiles).toEqual(MOCK_PRODUCTS);
+      expect(result.selectedProductsWithFiles).toEqual([PRODUCT_DETAILS_MOCK]);
     });
 
     it('should remove product from selectedProductsWithFiles list', () => {
-      const selectedProductsWithFiles: Product[] = [
+      const selectedProductsWithFiles: ProductDetails[] = [
         {
           id: 1,
           manufacturer: `manufacturer1`,
@@ -345,7 +344,15 @@ describe('Search Reducer', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+             {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            },
+          ],
         },
         {
           id: 2,
@@ -359,9 +366,18 @@ describe('Search Reducer', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+             {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
       ];
+
       const stateWithDownloads = {
         ...initialState,
         selectedProductsWithFiles,
@@ -384,7 +400,15 @@ describe('Search Reducer', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+             {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
       ]);
     });
