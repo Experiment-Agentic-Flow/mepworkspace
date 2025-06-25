@@ -23,7 +23,8 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
       return this.userName
         .split(' ')
         .map((name) => name[0])
-        .join('');
+        .join('')
+        .slice(0, 2);
     }
   }
 
