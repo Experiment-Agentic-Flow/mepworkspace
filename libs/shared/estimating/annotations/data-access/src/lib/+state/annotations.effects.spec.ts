@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEvents, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationFilterState,
@@ -1385,6 +1385,43 @@ describe('AnnotationsEffects', () => {
       expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedToSaveAnnotations');
       expect(emittedAction).toEqual(AnnotationsActions.commitPendingAnnotationGroupsError('annotations-saved-failed'));
     }));
+
+    it('should dispatch linkedAnnotationGroupsPersistenceRequiresHandling when group has estimateLineItemId', async () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'test-id',
+        drawingId: 'test-drawing',
+        estimateId: 'test-estimate',
+        estimateLineItemId: 'test-line-item-id', // This triggers the special handling
+        annotations: [<any>{ id: 'test-annotation' }],
+        order: 1,
+        user: {
+          id: 'test-user',
+          name: 'Test User',
+        },
+      };
+
+      const expectedPayload: AnnotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        actionType: ActionType.createGroup,
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+        takeoffIdsToDelete: [],
+      };
+
+      stateService = TestBed.inject(StateService);
+      stateService.userId$ = of('test-user');
+      stateService.userName$ = of('Test User');
+
+      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]) });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      
+      expect(annotationsEffects.commitPendingAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling(expectedPayload) })
+      );
+      expect(annotationsService.saveAnnotationGroups).not.toHaveBeenCalled();
+      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+    });
   });
 
   describe('updateAnnotationGroup$', () => {
