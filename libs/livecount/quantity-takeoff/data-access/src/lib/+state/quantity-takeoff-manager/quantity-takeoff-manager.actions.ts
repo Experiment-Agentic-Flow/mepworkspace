@@ -1,6 +1,5 @@
 import { createAction, props } from '@ngrx/store';
 import {
-  ApplyActivatedProperties,
   QuantityTakeoffItem,
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -23,7 +22,6 @@ export enum QuantityTakeoffManagerActionTypes {
   RestoreQuantitySuccess = '[Quantity Takeoff] Quantity Reset Success',
   SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
   ClearDrawingSelected = '[Quantity Takeoff] Clear Drawing Selection',
-  ApplyActivatedProperties = '[Quantity Takeoff] Apply Activated Properties',
   Set3DView = '[Quantity Takeoff Manager] Set 3D View',
   LoadActiveProperties = '[Quantity Takeoff Manager] Load Active Properties',
   LoadActivePropertiesSuccess = '[Quantity Takeoff Manager] Load Active Properties Success',
@@ -95,11 +93,6 @@ export const setDrawingSelected = createAction(
 
 export const clearDrawingSelected = createAction(
   QuantityTakeoffManagerActionTypes.ClearDrawingSelected
-);
-
-export const applyActivatedProperties = createAction(
-  QuantityTakeoffManagerActionTypes.ApplyActivatedProperties, 
-  props<{ applyActivatedProperties: ApplyActivatedProperties }>()
 );
 
 export const set3DView = createAction(

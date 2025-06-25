@@ -148,6 +148,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private async initializeGridWithEstimateData(): Promise<void> {
     const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = selectedEstimate.id;
+    // We are loading active properties here to ensure that the grid has the latest properties available
+    // but in the future, we should consider loading them from the store
+    // to avoid unnecessary API calls
     this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
     await this.gridConfig.initializeConfigurations(selectedEstimate);
     await this.initializeDataSourceAfterModelProcessing();
@@ -186,6 +189,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private initializeSubscriptions(): void {
+    // Subscribe to active properties and update grid configuration
+    // This will ensure that the grid reflects the latest active properties
     this.quantityTakeoffManagerFacade.activeProperties$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((activeProperties) => {
@@ -193,13 +198,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // Process activeProperties and map to activePropertyDefinitionsWithIds
           this.activePropertiesList = activeProperties;
           this.gridConfig.activePropertiesList(this.activePropertiesList);
-          this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
-            ...propertyInfo,
-            activeProperties: propertyInfo.activeProperties.map((property) => ({
-              ...property,
-              id: `${property.propertyName},${property.pSetName}`,
-            })),
-          }));
+          // this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
+          //   ...propertyInfo,
+          //   activeProperties: propertyInfo.activeProperties.map((property) => ({
+          //     ...property,
+          //     id: `${property.propertyName},${property.pSetName}`,
+          //   })),
+          // }));
         }
       });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
@@ -374,14 +379,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe(({ models, response }) => {
-        this.inactiveColumnsList = models.reduce(
-          (propertyInfoArray, model) => [
-            ...propertyInfoArray,
-            ...this.convertModelPSetDefinitionsToPropertyInfos(response, model),
-          ],
-          []
-        );
-        this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
+        if (this.activeColumnsList.length == 0 && this.inactiveColumnsList.length == 0) {
+          // Only update columns if they are not already set
+          const { activeColumns, inactiveColumns } = this.generateActiveInactiveColumns(models, response);
+          this.activeColumnsList = activeColumns;
+          this.inactiveColumnsList = inactiveColumns;
+
+          // Update previous columns lists
+          this.updatePreviousActiveColumnsList(this.activeColumnsList);
+          this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
+        }
       });
   }
 
@@ -422,12 +429,111 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // Only initialize columns on first load when the list is empty
           // This prevents resetting column configurations when the grid reloads due to other operations
           // like expanding/collapsing rows or toggling column visibility
-          if (this.activeColumnsList.length === 0) {
-            this.updateActiveAndInactiveList();
-            this.updatePreviousActiveColumnsList(this.activeColumnsList);
-          }
+          // if (this.activeColumnsList.length === 0) {
+          //   this.updateActiveAndInactiveList();
+          //   this.updatePreviousActiveColumnsList(this.activeColumnsList);
+          // }
         }
       });
+  }
+
+  /**
+   * Generates active and inactive column lists
+   * @param models Array of 3D models
+   * @param response PSet definitions response
+   * @returns Object containing active and inactive columns
+   */
+  private generateActiveInactiveColumns(
+    models: Model3D[],
+    response: ConnectFilePsetDefinition[]
+  ): {
+    activeColumns: PropertyInfo[];
+    inactiveColumns: PropertyInfo[];
+  } {
+    // Initialize with empty arrays for active and inactive columns
+    let activeColumns: PropertyInfo[] = [];
+    let inactiveColumns: PropertyInfo[] = [];
+
+    // 1. Extract default columns from grid configuration
+    activeColumns = this.extractActiveDefaultColumns();
+
+    // 2. Classify model properties into active and inactive columns
+    const modelResults = this.classifyModelProperties(models, response);
+
+    // Add model-specific properties after default columns
+    activeColumns.push(...modelResults.activeColumns);
+    inactiveColumns = modelResults.inactiveColumns;
+
+    return { activeColumns, inactiveColumns };
+  }
+
+  /**
+   * Extracts active default columns from the grid configuration
+   * @returns Array of PropertyInfo objects for default columns
+   */
+  private extractActiveDefaultColumns(): PropertyInfo[] {
+    const activeColumns: PropertyInfo[] = [];
+    const defaultColumns = this.gridConfig.getGridColumns();
+
+    // Add non-3D default columns to activeColumns first
+    defaultColumns.forEach((column: MEPColumnOptions) => {
+      // Skip 3D properties as they will be handled separately
+      if (!is3DProperty(column.dataField)) {
+        if (column.name === 'count') {
+          activeColumns.push(this.createPropertyInfo(column.caption, column.name, PropertyType.Number));
+        } else {
+          activeColumns.push(this.createPropertyInfo(column.caption, column.name));
+        }
+      }
+    });
+
+    return activeColumns;
+  }
+
+  /**
+   * Classifies model properties into active and inactive columns
+   * @param models Array of 3D models
+   * @param response PSet definitions response
+   * @returns Object containing active and inactive column arrays
+   */
+  private classifyModelProperties(
+    models: Model3D[],
+    response: ConnectFilePsetDefinition[]
+  ): {
+    activeColumns: PropertyInfo[];
+    inactiveColumns: PropertyInfo[];
+  } {
+    return models.reduce(
+      (result, model) => {
+        // Generate active columns from model's active properties
+        const modelActiveColumns =
+          model.activeProperties?.map((pSetDefinition) => {
+            const propertyInfo = this.createPropertyInfoFromDefinition(pSetDefinition, model);
+
+            // Hide ProductName properties
+            if (pSetDefinition.propertyName === ProductPsetProperties.ProductName) {
+              propertyInfo.isHidden = true;
+            }
+
+            return propertyInfo;
+          }) || [];
+
+        // Generate inactive columns from PSet definitions
+        let modelInactiveColumns = this.convertModelPSetDefinitionsToPropertyInfos(response, model);
+
+        // Filter out properties that already exist in active columns
+        modelInactiveColumns = modelInactiveColumns.filter(
+          (inactiveCol) => !modelActiveColumns.some((activeCol) => activeCol.id === inactiveCol.id)
+        );
+
+        // Append to result arrays
+        result.inactiveColumns.push(...modelInactiveColumns);
+        result.activeColumns.push(...modelActiveColumns);
+
+        return result;
+      },
+      { activeColumns: [], inactiveColumns: [] }
+    );
   }
 
   private fetchTakeoffItemDetails() {
@@ -747,97 +853,73 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Converts newly activated 3D properties to PsetDefinitions grouped by model ID
-   * @param newlyActivatedColumnIds Array of column IDs for newly activated properties
-   * @param activeColumnsList Complete list of active columns with property metadata
-   * @returns Record mapping model IDs to their respective PsetDefinition arrays
+   * Converts 3D properties to ActivePropertiesInfo objects
+   * @param active3DProperties Array of PropertyInfo objects for 3D properties
+   * @returns Array of ActivePropertiesInfo objects
    */
-  private convertActivated3DPropertiesToPsetDefinitionsByModel(
-    newlyActivatedColumnIds: string[],
-    activeColumnsList: PropertyInfo[]
-  ): Record<string, PsetDefinition[]> {
-    const pSetsByModel: Record<string, PsetDefinition[]> = {};
+  private convertActivated3DPropertiesToActivePropertiesInfo(
+    active3DProperties: PropertyInfo[]
+  ): ActivePropertiesInfo[] {
+    // Group properties by model ID using a temporary object
+    const modelPropertiesMap: Record<string, PsetDefinition[]> = {};
 
-    newlyActivatedColumnIds
-      .filter((column) => is3DProperty(column))
-      .forEach((column) => {
-        const [propertyName, pSetName] = column.split(',');
-        const columnInfo = activeColumnsList.find((col) => col.id === column);
+    active3DProperties.forEach((property) => {
+      if (property.modelId) {
+        const [propertyName, pSetName] = property.id.split(',');
 
-        if (columnInfo?.modelId) {
-          // Initialize array for this model if it doesn't exist
-          if (!pSetsByModel[columnInfo.modelId]) {
-            pSetsByModel[columnInfo.modelId] = [];
-          }
-
-          // Add the PsetDefinition to the appropriate model group
-          pSetsByModel[columnInfo.modelId].push({
-            propertyName,
-            pSetName,
-            propertyType: columnInfo.type,
-          });
+        // Initialize array for this model if it doesn't exist
+        if (!modelPropertiesMap[property.modelId]) {
+          modelPropertiesMap[property.modelId] = [];
         }
-      });
 
-    return pSetsByModel;
+        // Add the PsetDefinition to the appropriate model group
+        modelPropertiesMap[property.modelId].push({
+          propertyName,
+          pSetName,
+          propertyType: property.type,
+        });
+      }
+    });
+
+    // Convert the temporary object to an array of ActivePropertiesInfo objects
+    return Object.entries(modelPropertiesMap).map(([modelId, properties]) => ({
+      jobModelId: modelId,
+      activeProperties: properties,
+    }));
   }
 
   /**
-   * Creates model update requests for property sets grouped by model
-   * @param psetsByModel Dictionary of property sets organized by model ID
+   * Creates model update requests for ActivePropertiesInfo objects
+   * @param activePropertiesInfoList Array of ActivePropertiesInfo objects
    * @returns Array of update requests for each model
    */
-  private createModelUpdateRequests(psetsByModel: Record<string, PsetDefinition[]>): Update3DModelRequest[] {
+  private createModelUpdateRequests(activePropertiesInfoList: ActivePropertiesInfo[]): Update3DModelRequest[] {
     const ACTIVE_PROPERTIES_KEY: keyof Model3D = 'activeProperties';
 
-    return Object.entries(psetsByModel).map(([modelId, psets]) => ({
-      id: modelId,
+    return activePropertiesInfoList.map((info) => ({
+      id: info.jobModelId,
       fieldName: ACTIVE_PROPERTIES_KEY,
-      updatedValue: psets,
+      updatedValue: info.activeProperties,
     }));
   }
 
   onColumnConfigurationApplied(updatedActiveColumns: PropertyInfo[]) {
-    // Get the existing active columns list from previous state
-    // This is used to compare with the new active columns list to find newly activated columns
-    const existingActiveColumnsList = this.previousActiveColumnsList.map((col) => col.id);
-
     // Update the active columns list with the new active columns
     this.activeColumnsList = updatedActiveColumns.slice();
-    const activeColumnIds = this.activeColumnsList.map((col) => col.id);
 
-    // Filter newly activated columns that are not already in the existing active columns list
-    // and are 3D properties
-    const newlyActivatedColumns = activeColumnIds.filter(
-      (column) => !existingActiveColumnsList.includes(column) && is3DProperty(column)
-    );
+    // Get the list of active 3D properties from the updated active columns
+    const active3DProperties = this.activeColumnsList.filter((column) => is3DProperty(column.id));
 
-    // If there are newly activated columns, prepare and send the update request
-    if (newlyActivatedColumns.length > 0) {
-      const pSetsByModel = this.convertActivated3DPropertiesToPsetDefinitionsByModel(
-        newlyActivatedColumns,
-        this.activeColumnsList
-      );
+    if (active3DProperties.length > 0) {
+      const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
+      this.gridConfig.activePropertiesList(pSetsByModel);
 
       // Create the update request array
-      // Create the update request array using the utility function
       const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
 
-      // Dispatch action to update models with newly activated properties
+      // Dispatch action to update models with the new active properties
       this.modelsApi.updateModels(update3DModelRequests);
     }
-
-    // To Do: Once HON-32052 is completed,
-    // add the newly activated columns to the grid config's active3DProperties list
-    // to ensure that the grid config is in sync with the active columns list.
-
-    // Dispatch action to apply activated 3D properties if any were activated
-    // if (activatedPsetDefinitions.length > 0) {
-    //   this.quantityTakeoffManagerFacade.applyActivatedProperties({
-    //     estimateId: this.selectedEstimateId,
-    //     activatedProperties: activatedPsetDefinitions,
-    //   });
-    // }
 
     if (this.isManagePropertyChangesValid()) {
       this.updatePreviousActiveColumnsList(this.activeColumnsList);
@@ -933,7 +1015,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private handleColumnVisibilityAndOrder(visibleActiveColumnList: string[]) {
     // set the column visibility as per the visible list
-
     const allActiveColumns = [...this.activeColumnsList.map((col) => col.id)];
 
     // Once HON-32052 is completed, we can fetch the active columns from the grid config's getAllApplicableColumns method
