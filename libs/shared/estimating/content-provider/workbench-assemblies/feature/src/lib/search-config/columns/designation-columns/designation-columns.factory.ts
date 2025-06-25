@@ -11,9 +11,11 @@ export class DesignationColumnsFactory {
   private columns = [
     createColumnOptions({
       dataField: 'name',
+      width: '80%',
     }),
     createColumnOptions({
       dataField: 'assemblyType',
+      width: '20%',
       customizeText: (data) => {
         let translatedValue: string;
 
