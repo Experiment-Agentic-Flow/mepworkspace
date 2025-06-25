@@ -1260,8 +1260,8 @@ describe('AnnotationsEffects', () => {
     });
   });
 
-  describe('commitPendingAnnotationGroup$', () => {
-    it('should call saveAnnotationGroups() and dispatch commitPendingAnnotationGroupSuccess action when service result is valid', async () => {
+  describe('commitPendingAnnotationGroups$', () => {
+    it('should call saveAnnotationGroups() and dispatch commitPendingAnnotationGroupsSuccess action when service result is valid', async () => {
       const annotationGroup: AnnotationGroup = {
         id: 'id',
         drawingId: 'drawingId',
@@ -1284,15 +1284,15 @@ describe('AnnotationsEffects', () => {
         } as AnnotationGroupSaveObject,
       ];
 
-      actions$ = of(AnnotationsActions.commitPendingAnnotationGroup(annotationGroup));
+      actions$ = of(AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]));
       annotationsService = TestBed.inject(AnnotationsService);
       jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      const result = await firstValueFrom(annotationsEffects.commitPendingAnnotationGroup$);
+      const result = await firstValueFrom(annotationsEffects.commitPendingAnnotationGroups$);
       expect(result.type).toEqual(AnnotationsActions.commitPendingAnnotationGroupsSuccess.type);
-      expect((result as any).group).toEqual(expected);
+      expect((result as any).groups).toEqual([expected]);
       expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroupSaveObjects);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
@@ -1319,14 +1319,14 @@ describe('AnnotationsEffects', () => {
       stateService.userId$ = of('abc42');
       stateService.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroup(annotationGroup) });
+      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]) });
       annotationsService = TestBed.inject(AnnotationsService);
       jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.commitPendingAnnotationGroup$).toBeObservable(
-        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupsSuccess(expected) })
+      expect(annotationsEffects.commitPendingAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupsSuccess([expected]) })
       );
     });
 
@@ -1348,18 +1348,18 @@ describe('AnnotationsEffects', () => {
       stateService.userId$ = of('abc42');
       stateService.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroup(annotationGroup) });
+      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]) });
       annotationsService = TestBed.inject(AnnotationsService);
       jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.commitPendingAnnotationGroup$).toBeObservable(
-        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupsSuccess(annotationGroup) })
+      expect(annotationsEffects.commitPendingAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupsSuccess([annotationGroup]) })
       );
     });
 
-    it('should call saveAnnotationGroups() and dispatch commitPendingAnnotationGroupError when the service errors', fakeAsync(() => {
+    it('should call saveAnnotationGroups() and dispatch commitPendingAnnotationGroupsError when the service errors', fakeAsync(() => {
       const actionsSubject = new ReplaySubject<any>(1);
       actions$ = actionsSubject.asObservable();
 
@@ -1375,11 +1375,11 @@ describe('AnnotationsEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       let emittedAction;
-      annotationsEffects.commitPendingAnnotationGroup$.subscribe((action) => {
+      annotationsEffects.commitPendingAnnotationGroups$.subscribe((action) => {
         emittedAction = action;
       });
 
-      actionsSubject.next(AnnotationsActions.commitPendingAnnotationGroup(annotationGroup));
+      actionsSubject.next(AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]));
 
       tick(8000);
       expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedToSaveAnnotations');
@@ -2538,6 +2538,139 @@ describe('AnnotationsEffects', () => {
 
       selectedEstimateId$.next('estimate-id2');
       expect(store.dispatch).toHaveBeenCalledTimes(3);
+    });
+  });
+  describe('commitPendingAnnotationGroupById$', () => {
+    it('should call patch function and dispatch commitPendingAnnotationGroups when pending group exists', async () => {
+      const groupId = 'test-group-id';
+      const pendingGroup: AnnotationGroup = {
+        id: groupId,
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        annotations: [<any>{ id: 'test-annotation' }],
+        order: 1,
+      };
+
+      const patchFn = jest.fn((group: AnnotationGroup) => {
+        group.estimateLineItemId = 'new-line-item';
+      });
+
+      annotationsFacade.pendingAnnotationGroupsById$ = of({
+        [groupId]: pendingGroup,
+      });
+
+      actions$ = of(AnnotationsActions.commitPendingAnnotationGroupById(groupId, patchFn));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      const result = await firstValueFrom(annotationsEffects.commitPendingAnnotationGroupById$);
+
+      expect(patchFn).toHaveBeenCalled();
+      expect(result.type).toEqual(AnnotationsActions.commitPendingAnnotationGroups.type);
+      expect((result as any).groups.length).toEqual(1);
+      const patchedGroup = (result as any).groups[0];
+      expect(patchedGroup).not.toBe(pendingGroup);
+      expect(patchedGroup.id).toEqual(groupId);
+      expect(patchedGroup.estimateLineItemId).toEqual('new-line-item');
+    });
+
+    it('should return EMPTY when pending group does not exist', () => {
+      const groupId = 'non-existent-group-id';
+      const patchFn = jest.fn();
+
+      annotationsFacade.pendingAnnotationGroupsById$ = of({});
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroupById(groupId, patchFn) });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.commitPendingAnnotationGroupById$).toBeObservable(hot('-'));
+      expect(patchFn).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('commitPendingAnnotationGroupsByMultiPageId$', () => {
+    it('should dispatch commitPendingAnnotationGroups with filtered groups when groups with matching multiPageId exist', async () => {
+      const multiPageId = 'test-multipage-id';
+      const pendingGroups: { [id: string]: AnnotationGroup } = {
+        group1: {
+          id: 'group1',
+          drawingId: 'drawing1',
+          estimateId: 'estimate1',
+          estimateLineItemId: '',
+          multiPageId: multiPageId,
+          annotations: [<any>{ id: 'annotation1' }],
+          order: 1,
+        },
+        group2: {
+          id: 'group2',
+          drawingId: 'drawing1',
+          estimateId: 'estimate1',
+          estimateLineItemId: '',
+          multiPageId: 'different-multipage-id',
+          annotations: [<any>{ id: 'annotation2' }],
+          order: 2,
+        },
+        group3: {
+          id: 'group3',
+          drawingId: 'drawing2',
+          estimateId: 'estimate1',
+          estimateLineItemId: '',
+          multiPageId: multiPageId,
+          annotations: [<any>{ id: 'annotation3' }],
+          order: 3,
+        },
+      };
+      const expectedGroups = [pendingGroups['group1'], pendingGroups['group3']];
+
+      annotationsFacade.pendingAnnotationGroupsById$ = of(pendingGroups);
+      actions$ = of(AnnotationsActions.commitPendingAnnotationGroupsByMultiPageId(multiPageId));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      const result = await firstValueFrom(annotationsEffects.commitPendingAnnotationGroupsByMultiPageId$);
+
+      expect(result.type).toEqual(AnnotationsActions.commitPendingAnnotationGroups.type);
+      expect(result.groups).toEqual(expectedGroups);
+      expect(result.groups.length).toEqual(2);
+      expect(result.groups.every((group) => group.multiPageId === multiPageId)).toBe(true);
+    });
+    it('should return EMPTY when no groups with matching multiPageId exist', () => {
+      const multiPageId = 'non-existent-multipage-id';
+      const pendingGroups: { [id: string]: AnnotationGroup } = {
+        group1: {
+          id: 'group1',
+          drawingId: 'drawing1',
+          estimateId: 'estimate1',
+          multiPageId: 'different-id-1',
+          estimateLineItemId: '',
+          annotations: [<any>{ id: 'annotation1' }],
+          order: 1,
+        },
+        group2: {
+          id: 'group2',
+          drawingId: 'drawing1',
+          estimateId: 'estimate1',
+          multiPageId: 'different-id-2',
+          estimateLineItemId: '',
+          annotations: [<any>{ id: 'annotation2' }],
+          order: 2,
+        },
+      };
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      annotationsFacade.pendingAnnotationGroupsById$ = of(pendingGroups);
+
+      actions$ = of(AnnotationsActions.commitPendingAnnotationGroupsByMultiPageId(multiPageId));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      const subscription = annotationsEffects.commitPendingAnnotationGroupsByMultiPageId$.subscribe();
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to find pending annotation group by multi page id: ${multiPageId}`
+      );
+      subscription.unsubscribe();
+      consoleErrorSpy.mockRestore();
     });
   });
 });
