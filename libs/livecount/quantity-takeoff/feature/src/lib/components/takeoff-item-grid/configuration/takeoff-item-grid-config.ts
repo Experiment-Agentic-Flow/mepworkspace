@@ -51,6 +51,10 @@ export class TakeoffItemGridConfig {
     this.active3DPropertiesList = value || [];
   }
 
+  getActive3DPropertiesList(): ActivePropertiesInfo[] { 
+    return this.active3DPropertiesList || [];
+  }
+
   private fieldsToProject: (keyof ConnectFileItem)[] = [];
 
   constructor(
