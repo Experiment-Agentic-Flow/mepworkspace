@@ -16,7 +16,6 @@ import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/s
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   PopupType,
-  Product,
   ProductDetails,
   SearchViewModes,
   DEFAULT_RECORD_COUNT,
@@ -71,9 +70,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   filtersState: FiltersState;
   transformedFilters: FilterParam[] = [];
-  items: Product[] = [];
+  items: ProductDetails[] = [];
   filtersData: Filters;
-  selectedProducts: Product[] = [];
+  selectedProducts: ProductDetails[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
@@ -385,7 +384,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.downloadNotificationsService.destroy();
   }
 
-  fetchAndShowProductDetails(product: Product): void {
+  fetchAndShowProductDetails(product: ProductDetails): void {
     const productId = product.id;
     this.productFacade.loadProductDetails(productId);
 
@@ -424,7 +423,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  productSelected(event: { product: Product; isShiftPressed: boolean }, index: number): void {
+  productSelected(event: { product: ProductDetails; isShiftPressed: boolean }, index: number): void {
     if (this.previousSelectedIndex[this.pageNumber] !== undefined && event.isShiftPressed) {
       let productsAffectedByExtendedSelection;
       if (index > this.previousSelectedIndex[this.pageNumber]) {
@@ -456,7 +455,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.previousSelectedIndex[this.pageNumber] = index;
   }
 
-  productSelectRemoved(event: { product: Product; isShiftPressed: boolean }, index: number): void {
+  productSelectRemoved(event: { product: ProductDetails; isShiftPressed: boolean }, index: number): void {
     if (this.previousSelectedIndex[this.pageNumber] !== undefined && event.isShiftPressed) {
       let productsAffectedByExtendedSelection;
 
@@ -493,7 +492,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  trackProducts(product: Product): number {
+  trackProducts(product: ProductDetails): number {
     return product.id;
   }
 
