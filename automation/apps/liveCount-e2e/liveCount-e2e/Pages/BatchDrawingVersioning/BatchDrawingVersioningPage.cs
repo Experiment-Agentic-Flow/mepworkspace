@@ -13,12 +13,12 @@ namespace liveCount_e2e.Pages.BatchDrawingVersioning
     #region By Locators
 
     private By _byCopyannotationsToNewVersionsButton = By.Id("version-drawings-copy-annotations");
-    private By _byCurrentVersions = By.CssSelector("[aria-colindex=\"1\"] [data-test-row=\"0\"][data-test-field=\"name\"]");
+    private By _byCurrentVersions = By.CssSelector("#version-drawings-selection-grid .dx-datagrid-rowsview tr.dx-data-row td.read-only-cell");
     private By _byDrawingVersioningSuccessSnackBar = By.Id("drawingVersioningSuccessSnackbar");
     private By _byDrawingVersioningSucessSnackBarMessage = By.CssSelector(".snackbar-content");
     private By _byLinkDrawingButton = By.Id("linkDrawingButton");
     private By _byLinkedDrawings = By.Id("linkedDrawings");
-    private By _byNewVersions = By.CssSelector("[aria-colindex=\"2\"] [data-test-row=\"0\"][data-test-field=\"name\"]");
+    private By _byNewVersions = By.CssSelector("tr.dx-row.dx-data-row[aria-rowindex='1'] > td[aria-colindex='2'] > div.dx-template-wrapper");
     private By _byUnlinkDrawingButton = By.Id("unlinkDrawingButton");
     private By _byVersionDrawingsContinueButton = By.Id("version-drawings-continue");
 

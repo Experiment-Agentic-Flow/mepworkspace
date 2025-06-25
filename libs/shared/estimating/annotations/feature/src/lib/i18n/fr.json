@@ -92,7 +92,6 @@
     "selectSingleAnnotationGroup": "Plusieurs groupes d'annotations ont été sélectionnés. Sélectionnez un seul groupe d'annotations pour voir son style, son calque et ses propriétés."
   },
   "canvas": {
-    "calibratedScaleName": "Calibré",
     "flyout": {
       "totalCount": "Nombre total",
       "totalSegments": "Total de segments",

@@ -13,7 +13,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { AttachPoint } from '../models/attach-point';
 import DataSerializer from './data-serializer';
 import { ObjectFactory } from './object-factory';
-import PendingSelectionManager from './pending-selection.manager';
+import { PendingSelectionManager } from './pending-selection.manager';
 import Selector from './selector';
 import Utilities from './utilities';
 
@@ -75,7 +75,9 @@ export class AnnotationMergeProcessor {
     const isSameGroup = secondSelections.every((selection) => 'groupId' in selection && selection.groupId === groupId);
 
     if (!isSameGroup) {
-      this.toastService.warning(this.translocoService.translate('canvas.selection.onlyPointsFromSameGroup'));
+      this.toastService.warning(
+        this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.selection.onlyPointsFromSameGroup')
+      );
     }
 
     return isSameGroup;
@@ -96,17 +98,23 @@ export class AnnotationMergeProcessor {
     }
 
     if (startGroup[0].groupId === endGroup[0].groupId) {
-      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.cannotBeSelf'));
+      this.toastService.warning(
+        this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.toast.warning.cannotBeSelf')
+      );
       return false;
     }
 
     if (!this.areGroupTypesCompatible(startGroup[0].groupType, endGroup[0].groupType)) {
-      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.mustBeSameType'));
+      this.toastService.warning(
+        this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.toast.warning.mustBeSameType')
+      );
       return false;
     }
 
     if (startGroup[0].takeoffId && endGroup[0].takeoffId) {
-      this.toastService.warning(this.translocoService.translate('canvas.toast.warning.cannotBothBeLinked'));
+      this.toastService.warning(
+        this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.toast.warning.cannotBothBeLinked')
+      );
       return false;
     }
 

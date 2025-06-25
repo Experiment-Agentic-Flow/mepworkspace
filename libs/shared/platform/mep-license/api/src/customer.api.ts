@@ -5,5 +5,6 @@ import { Signal } from '@angular/core';
  */
 export abstract class CustomerApi {
   readonly customer: Signal<Customer>;
+  readonly customerSelected: Signal<boolean>;
   readonly selectedCustomerId: Signal<string>;
 }

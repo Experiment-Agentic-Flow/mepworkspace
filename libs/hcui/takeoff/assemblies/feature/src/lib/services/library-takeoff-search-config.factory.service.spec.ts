@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -36,7 +36,7 @@ describe('LibraryTakeoffSearchConfigFactoryService ', () => {
 
   beforeEach(() => {
     estimatesApi = MockService(EstimatesApi, {
-      selectedEstimate$: new BehaviorSubject({ industry: DiscriminatorIndustry.Electrical } as any),
+      selectedEstimate$: new BehaviorSubject({ industry: Industry.Electrical } as any),
     });
 
     const itemLibraryApi = MockService(ItemLibrarySearchConfigFactory, {
@@ -72,13 +72,13 @@ describe('LibraryTakeoffSearchConfigFactoryService ', () => {
         topazProvider: TopazComponentProvider.ElectricalUK,
         laborUnits: LaborUnits.TrimbleLabor,
         region: 'UK' as Region,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
       {
         topazProvider: TopazComponentProvider.MechanicalUK,
         laborUnits: LaborUnits.TrimbleLabor,
         region: 'UK' as Region,
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
       },
     ].forEach((testCase) => {
       it(`should provide Item Library configuration and Trimble Library Configuration for UK ${testCase.industry} when the license is UK, the UK Discovery flag is enabled and the estimate industry is ${testCase.industry}`, () => {
@@ -107,13 +107,13 @@ describe('LibraryTakeoffSearchConfigFactoryService ', () => {
         topazProvider: TopazComponentProvider.ElectricalNA,
         laborUnits: LaborUnits.TrimbleLabor,
         region: 'US' as Region,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
       },
       {
         topazProvider: TopazComponentProvider.MechanicalNA,
         laborUnits: LaborUnits.TrimbleLabor,
         region: 'US' as Region,
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
       },
     ].forEach((testCase) => {
       it(`should provide Item Library configuration and Trimble Library Configuration for US ${testCase.industry} and the estimate industry is ${testCase.industry}`, () => {

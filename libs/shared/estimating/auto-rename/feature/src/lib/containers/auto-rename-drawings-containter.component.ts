@@ -75,7 +75,6 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
           this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoRenameCanvasPanelId);
         }
       },
-      { allowSignalWrites: true }
     );
   }
 

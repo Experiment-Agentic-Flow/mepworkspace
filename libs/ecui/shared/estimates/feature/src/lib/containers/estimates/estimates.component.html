@@ -5,8 +5,8 @@
     </combo-title>
   </div>
   <div class="flexRowFill flexRowContainer m-3" style="background-color: white">
-    <div [ngClass]="{ 'row align-items-center justify-content-between ml-3 mr-4 mt-4 mb-2' : router.url.includes('projects') }">
-      <div id="project-folder-table" *ngIf="router.url.includes('projects')" class="col useEllipses">
+    <div [ngClass]="{ 'row align-items-center justify-content-between ml-3 mr-4 mt-4 mb-2' : isProjectsPage }">
+      <div id="project-folder-table" *ngIf="isProjectsPage" class="col useEllipses">
         <breadcrumb [items]="breadcrumbItems"></breadcrumb>
       </div>
 
@@ -24,13 +24,19 @@
             ></searchbar>
           </div>
  
-          <primary-button class="col-auto" id='add-estimate' *ngIf="!projectId"
-            height="40px" text="{{'estimates.createButton' | transloco}}" (onButton)="navigateToCreate()">
-          </primary-button>
-          <bs-dropdown id='add-estimate1' *ngIf="projectId" [items]="addMenuItems"
-            height="40px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" menuWidth="100%"
-            text="{{'estimates.addEstimate.text' | transloco}}" toolTipTextForButton="{{'estimates.addEstimate.text' | transloco}}">
-          </bs-dropdown>
+          @if (!viewingProjectSpecificEstimates) 
+          {
+            <primary-button class="col-auto" id='add-estimate'
+              height="40px" text="{{'estimates.createButton' | transloco}}" (onButton)="navigateToCreate()">
+            </primary-button>
+          }
+          @else 
+          {
+            <bs-dropdown id='add-estimate1' [items]="addMenuItems"
+              height="40px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" menuWidth="100%"
+              text="{{'estimates.addEstimate.text' | transloco}}" toolTipTextForButton="{{'estimates.addEstimate.text' | transloco}}">
+            </bs-dropdown>
+          }
         </div>
       </div>
     </div>
@@ -79,33 +85,26 @@
             (onSortBy)="resortedRows()"
             [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
         </div>
-
-<!--  
-        <div id="header3" class="col-2 column-header-cell centerVertical" style="cursor: pointer" tabindex="0"
-          (keyup)="onKeyUpColumnHeader($event, 'modifiedDate')" (click)="sort('modifiedDate')">
-          {{'lastModified' | transloco}}
-          <i *ngIf="showSortIcon('modifiedDate')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0"
-            id="arrow3"></i>
-        </div> 
--->
-
-      <div id="header4" class="col-3 column-header-cell centerVertical" style="cursor: pointer" *ngIf="!projectId">
-        <sorting-column-header *ngIf="!projectId"
-            fieldName="projectName" 
-            dataType="{{columnHeadersLogic.dataTypeEnum.String}}"
-            [isCssMedium]="true" 
-            label="{{'projects.createProject.projectName' | transloco}}" 
-            (onSortBy)="resortedRows()"
-            [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
-      </div>
-
+      
+        @if (!viewingProjectSpecificEstimates)
+        {
+          <div id="header4" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
+            <sorting-column-header
+                fieldName="projectName" 
+                dataType="{{columnHeadersLogic.dataTypeEnum.String}}"
+                [isCssMedium]="true" 
+                label="{{'projects.createProject.projectName' | transloco}}" 
+                (onSortBy)="resortedRows()"
+                [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
+          </div>
+        }
       </div>
         <div class="col-auto">
         <div class="column-header-cell" style="width: 40px">&nbsp;</div>
       </div>
       </div>
       <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence no need for virtualization -->
-      <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" *ngIf="estimatesLoaded">
+      <div class="container" [style.height]="'calc(100vh - 180px)'" style="overflow:auto;" *ngIf="estimatesLoaded">
         <div *ngFor="let est of displayedEstimates | nonDeleted" id="estimate-row" class="row est-row est-table-row centerVertical"
           [ngClass]="{ 'focused' : est.focused }">
           <!-- TODO: Use a unique estimate icon-->
@@ -127,8 +126,19 @@
               <div id="last-modified-estimate" class="col-2 est-cell useEllipses" (click)="navigateToEstimate(est.id)">
                 {{ est.modifiedDate | formatDate}}
               </div>
-              <div class="col-3 est-cell useEllipses" *ngIf="!projectId" (click)="navigateToEstimate(est.id)">
-                {{est.projectName}}</div>
+
+              @if (!viewingProjectSpecificEstimates)
+              {
+                <div [ngClass]="[est.loadingProjectName ? 'project-name-loading' : '', 'col-3', 'est-cell', 'useEllipses']" (click)="navigateToEstimate(est.id)">
+                  <div class="row centerVertical">
+                    @if (est.notInvitedToProject)
+                    {
+                      <img class="col-auto ml-1 mr-1" src="/assets/estimation/images/not-invited-project.svg">
+                    }
+                    <div class="col" [title]="getEstimateDisplayProjectName(est)">{{getEstimateDisplayProjectName(est)}}</div>
+                  </div>
+                </div>
+              }
             </div>
           </div>
           <div class="col-auto more-menu" style="width: 40px;">
@@ -140,10 +150,15 @@
   </div>
 </div>
 
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk($event)" (cancelClicked)="confirmCancel()"
-  [isBubbleErrorToolTip]="true" [isInputLabel]="confirmWhat === 'duplicate'">
+<bs-confirm-modal #confirmDeleteModal [id]="'bs-confirm'" (okClicked)="confirmDelete($event)"
+  [isBubbleErrorToolTip]="true">
 </bs-confirm-modal>
-<twineworkspace-spinner [loading]="!estimatesLoaded || loadingProjects || duplicatingEstimate || deletingEstimate || navigatingToEstimate || navigatingToCreate"></twineworkspace-spinner>
+
+<bs-simple-modal
+  #nowhereToMoveToModal
+  [id]="'nowhereToMoveToModal'"
+>
+</bs-simple-modal>
 
 <twineworkspace-bs-component-modal [id]="'import-modal'" #importModal [style]="importModalStyle">
   <import-estimate #importPopup (close)="closeImportModal($event)">
@@ -154,3 +169,5 @@
   <duplicate-estimate #duplicatePopup (close)="closeDuplicateModal($event)">
   </duplicate-estimate>
 </twineworkspace-bs-component-modal>
+
+<twineworkspace-spinner [loading]="!estimatesLoaded || duplicatingEstimate || deletingEstimate || navigatingToEstimate || navigatingToCreate || movingEstimateToProject"></twineworkspace-spinner>

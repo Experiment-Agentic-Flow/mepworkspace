@@ -54,7 +54,9 @@
       "placeholder": "Afstand invoeren",
       "setScale": "Schaal instellen ",
       "clear": "Wissen"
-    }
+    },
+    "numberLabel": "Nummer",
+    "nameLabel": "Naam"
   },
   "linkedView": {
     "secondStepInstructions": {
@@ -73,5 +75,104 @@
   },
   "saveOverlayModal": {
     "title": "Opgeslagen overlays"
+  },
+  "takeoff": {
+    "rectangle": "Rechthoek",
+    "circle": "Cirkel",
+    "note": "Opmerking",
+    "pan": "Pannen",
+    "select": "Selecteren",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "actualSize": "Daadwerkelijke grootte",
+    "fitToWindow": "Aanpassen aan venster",
+    "polygon": "Veelhoek",
+    "area": "Gebied",
+    "dimension": "Afmeting",
+    "arrow": "Pijl",
+    "rectangleWorkspace": "Rechthoekige werkruimte",
+    "polygonWorkspace": "Veelhoekige werkruimte",
+    "lineHighlighter": "Lijn markeerstift",
+    "freeHandHighlighter": "Vrije hand markeerstift",
+    "pen": "Pen",
+    "linkedView": "Gelinkte weergave",
+    "count": "Aantal",
+    "length": "Lengte",
+    "autoCount": "Auto Count",
+    "activatePolarMode": "Polaire modus activeren",
+    "deactivatePolarMode": "Polaire modus deactiveren",
+    "searchResults": "Zoekresultaten",
+    "activateCrosshair": "Kruisdraden tonen",
+    "deactivateCrosshair": "Kruisdraden verbergen",
+    "hideAnnotations": "Verberg annotaties",
+    "showAnnotations": "Toon annotaties",
+    "keyboardShortcuts": "Sneltoetsen",
+    "showOrHideHelpMenu": "Toon / verbergen dit helpmenu",
+    "autoCountSearch": "Nieuwe zoekopdracht",
+    "disconnect": "Niet-verbonden lengtemeting",
+    "uncount": "Ongetelde punten",
+    "undo": "Ongedaan maken",
+    "copy": "Kopiëren",
+    "paste": "Plakken",
+    "addToRun": "Aan run toevoegen",
+    "previousDrawing": "Vorige tekening",
+    "nextDrawing": "Volgende tekening",
+    "previouslySelectedDrawing": "Eerder bekeken tekening",
+    "nextSelectedDrawing": "Vervolgens bekeken tekening",
+    "setActiveStyle": "Actieve stijl instellen",
+    "setActiveLayer": "Actieve laag instellen"
+  },
+  "canvas": {
+    "endRun": "Run eindigen",
+    "cancelRun": "Run annuleren",
+    "perimeter": "Omtrek",
+    "area": "Gebied",
+    "rectangleWorkspaceLabel": "Werkruimte",
+    "polygonWorkspaceLabel": "Veelhoekige werkruimte",
+    "stickyNoteText": "Voer uw opmerking in",
+    "drawingCompare": "Tekeningen vergelijken",
+    "renameDrawing": "Tekening hernoemen",
+    "measurementSummary": "Hoeveelhedensamenvatting",
+    "addImage": "Afbeelding toevoegen",
+    "downloadActiveDrawing": "Actieve tekening downloaden",
+    "selection": {
+      "onlyPoints": "Alleen punten kunnen worden geselecteerd",
+      "onlyPointsFromSameGroup": "Alleen punten uit dezelfde run of groep kunnen worden geselecteerd"
+    },
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "U moet minimaal 2 punten selecteren.",
+        "notSelectMultiPagePoints": "U kunt geen multi-pagina punten toevoegen aan de selectie.",
+        "copyNotSupportedForSelectedAnnotations": "Kopiëren wordt niet ondersteund voor de geselecteerde annotatie(s).",
+        "cannotPasteOnDrawingWithInvalidScale": "Kan niet op een tekening plakken met een ongeldige schaal.",
+        "cannotPasteOnDrawingWithIsometricScale": "Kan deze annotatie niet op een tekening plakken met een isometrische schaal / niet op schaal.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Kan deze annotatie niet plakken op een geschaalde tekening."
+      }
+    },
+    "legend": {
+      "show": "Tekeninglegende activeren",
+      "hide": "Tekeninglegende deactiveren",
+      "header": {
+        "style": "Stijl",
+        "quantity": "Hoeveelheid",
+        "description": "Beschrijving",
+        "type": "Type",
+        "estimator": "Calculator"
+      },
+      "itemCount": "Aantal",
+      "itemLength": "Lengte"
+    },
+    "toggleAddersAndElevations": "Verhogingen of hoogtes inschakelen",
+    "showPointText": "Punttekst tonen",
+    "hidePointText": "Punttekst verbergen",
+    "toast": {
+      "warning": {
+        "mustBeSameType": "Het samenvoegen kan niet worden voltooid. Selecteer hetzelfde annotatietype om het samenvoegen te voltooien.",
+        "cannotBothBeLinked": "Het samenvoegen kan niet worden voltooid. Selecteer een niet-gelinkte annotatie van hetzelfde type om het samenvoegen te voltooien.",
+        "cannotBeSelf": "Annotatie kan niet met zichzelf worden samengevoegd. Selecteer een andere annotatie om het samenvoegen te voltooien.",
+        "splitCannotBeOtherAnnotation": "Selecteer een gedeelte van de annotatie die u probeert te splitsen",
+        "splitSelectADifferentPoint": "Om het splitsen te voltooien, selecteer een ander punt dan dat is gebruikt tijdens het initiëren van het splitsen"
+      }
+    }
   }
 }

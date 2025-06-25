@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 import { SupplyDataAccessConfig } from '../config/supply.config';
 import { SupplyEffects } from './supply.effects';
 import { SupplyFacade } from './supply.facade';
@@ -55,7 +55,7 @@ describe('SupplyFacade', () => {
     });
 
     it('isloaded$ should have false as initial value', async () => {
-      let isLoaded = await readFirst(facade.isLoaded$);
+      let isLoaded = await firstValueFrom(facade.isLoaded$);
       expect(isLoaded).toBe(false);
     });
   });

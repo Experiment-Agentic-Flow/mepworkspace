@@ -15,7 +15,6 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasToolSource,
@@ -25,7 +24,7 @@ import {
 import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
+import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
@@ -86,19 +85,18 @@ export class AutoCountContainerComponent implements OnDestroy {
     })
   );
 
-  readonly autoTakeoffSearchResultsCount$ = this.autocountFacade.activeDrawingSearches$.pipe(
-    map((activeDrawingSearches) => {
-      if (!activeDrawingSearches) {
-        return 0;
-      }
+  readonly autoTakeoffSearchResultsCount = computed(() => {
+    const activeDrawingSearches = this.autocountFacade.activeDrawingSearches();
 
-      const autoMatchesCount = activeDrawingSearches.reduce((count, autoCountSearch) => {
-        return autoCountSearch.isAutomated ? count + autoCountSearch.matches.length : count;
-      }, 0);
-      return autoMatchesCount;
-    }),
-    distinctUntilChanged()
-  );
+    if (!activeDrawingSearches) {
+      return 0;
+    }
+
+    const autoMatchesCount = activeDrawingSearches.reduce((count, autoCountSearch) => {
+      return autoCountSearch.isAutomated ? count + autoCountSearch.matches.length : count;
+    }, 0);
+    return autoMatchesCount;
+  });
 
   readonly autoTakeoffReviewConfig$: Observable<FeatureSnackbarConfig> = combineLatest([
     this.autocountContextType$,
@@ -118,10 +116,6 @@ export class AutoCountContainerComponent implements OnDestroy {
     })
   );
 
-  autoCountSnackbarConfig: SnackbarConfig;
-  activeDrawing: Drawing = null;
-  selectedSearchId: string;
-  activeDrawingSearches: SearchResult[] = [];
   allCountableAnnotations: Annotation[] = [];
 
   constructor(
@@ -132,18 +126,6 @@ export class AutoCountContainerComponent implements OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     private annotationObjectInfo: AnnotationObjectInfo
   ) {
-    this.drawingsApi.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((drawing) => {
-      this.activeDrawing = drawing;
-    });
-
-    this.autocountFacade.selectedSearchId$.pipe(takeUntilDestroyed()).subscribe((selectedSearchId) => {
-      this.selectedSearchId = selectedSearchId;
-    });
-
-    this.autocountFacade.activeDrawingSearches$.pipe(takeUntilDestroyed()).subscribe((searches) => {
-      this.activeDrawingSearches = searches;
-    });
-
     this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
     });
@@ -155,16 +137,13 @@ export class AutoCountContainerComponent implements OnDestroy {
     });
 
     combineLatest([
-      this.autocountFacade.activeDrawingSearches$,
       this.autocountFacade.isCountedUpdated$,
       this.sharedGraphicalTakeoffApi.loadedDrawingId$,
       this.annotationsFacade.annotationGroups$,
     ])
       .pipe(takeUntilDestroyed())
-      .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingId, annotationGroups]) => {
-        this.activeDrawingSearches = activeDrawingSearches;
-
-        const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
+      .subscribe(([isCountedUpdated, loadedDrawingId, annotationGroups]) => {
+        const isActiveDrawingLoaded = this.drawingsApi.selectedDrawing()?.id === loadedDrawingId;
 
         if (isActiveDrawingLoaded) {
           const allCountableAnnotations = this.annotationObjectInfo.getCountableAnnotationsForGroups(annotationGroups);
@@ -270,23 +249,29 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   private async updateCounted(countableAnnotations: CountTakeoffAnnotation[]) {
-    if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
+    if (!this.autocountFacade.activeDrawingSearches()?.some((search) => search.isDone)) {
       return;
     }
+
+    const activeDrawing = this.drawingsApi.selectedDrawing();
+
     //check if search results belong to the active drawing. It is enough to check the first one
-    if (this.activeDrawing?.pngPath !== this.activeDrawingSearches[0].url) {
+    if (activeDrawing?.pngPath !== this.autocountFacade.activeDrawingSearches()[0].url) {
       return;
     }
 
     const counts = await this.sharedGraphicalTakeoffApi.getExistingCounts(countableAnnotations);
-    this.autocountFacade.updateCounts(this.activeDrawing?.pngPath, counts);
+    this.autocountFacade.updateCounts(activeDrawing?.pngPath, counts);
   }
 
   private reviewAutoCountSearchResult(searchId: string, subSearchId?: string) {
     this.sharedGraphicalTakeoffApi.cancelRun(false);
     this.autocountFacade.setSelectedSearchId(subSearchId || searchId);
-    this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
-    this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
+
+    const activeDrawing = this.drawingsApi.selectedDrawing();
+
+    this.autoCountReviewInGridComponent.init(searchId, subSearchId, activeDrawing.rotation);
+    this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, activeDrawing?.rotation);
 
     this.autocountFacade.review();
   }
@@ -302,8 +287,6 @@ export class AutoCountContainerComponent implements OnDestroy {
 
   private handleAutoCountContextChange() {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
-      this.autoCountSnackbarConfig = null;
-
       const activeCanvasToolName = this.sharedGraphicalTakeoffApi.canvasTool()?.name;
       if (
         activeCanvasToolName === patternSearchToolName ||
@@ -353,8 +336,9 @@ export class AutoCountContainerComponent implements OnDestroy {
         }
         case AutocountContextType.DefiningPrimarySearch:
         case AutocountContextType.DefiningSecondarySearch: {
-          const url = this.activeDrawing?.pngPath;
-          this.autoCountSearchPopupComponent.init(url, context.area, this.activeDrawing?.rotation);
+          const activeDrawing = this.drawingsApi.selectedDrawing();
+          const url = activeDrawing?.pngPath;
+          this.autoCountSearchPopupComponent.init(url, context.area, activeDrawing?.rotation);
           break;
         }
         case AutocountContextType.EditingSearch: {
@@ -385,24 +369,22 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   private handleAutoCountToolCancelled() {
-    const isAutoCountCanvasToolActive$ = this.sharedGraphicalTakeoffApi.canvasTool$.pipe(
-      map((tool) => tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch)
-    );
+    effect(() => {
+      const tool = this.sharedGraphicalTakeoffApi.canvasTool();
+      const isAutoCountCanvasToolActive =
+        tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch;
 
-    isAutoCountCanvasToolActive$
-      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe))
-      .subscribe((isAutoCountCanvasToolActive) => {
-        if (!isAutoCountCanvasToolActive) {
-          this.autocountFacade.activeContext$.pipe(take(1)).subscribe((context) => {
-            if (
-              context.type === AutocountContextType.DrawingPrimarySearch ||
-              context.type === AutocountContextType.DrawingSecondarySearch
-            ) {
-              this.autocountFacade.closeContext();
-            }
-          });
+      if (!isAutoCountCanvasToolActive) {
+        const context = this.autocountFacade.activeContext();
+
+        if (
+          context.type === AutocountContextType.DrawingPrimarySearch ||
+          context.type === AutocountContextType.DrawingSecondarySearch
+        ) {
+          this.autocountFacade.closeContext();
         }
-      });
+      }
+    });
   }
 
   private handleMissedSymbolsToolCancelled() {
@@ -435,7 +417,6 @@ export class AutoCountContainerComponent implements OnDestroy {
           this.autocountFacade.loadSearchResults(url);
         }
       },
-      { allowSignalWrites: true }
     );
 
     let reloadTimeoutId = -1;
@@ -475,7 +456,10 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   private initEditAutoCountSearchPopup() {
-    const searchResult = this.activeDrawingSearches.find((item) => item.searchId === this.selectedSearchId);
+    const selectedSearchId = this.autocountFacade.selectedSearchId();
+    const searchResult = this.autocountFacade
+      .activeDrawingSearches()
+      .find((item) => item.searchId === selectedSearchId);
     const match = this.getMatchWithHighestConfidence(searchResult);
     const area: PatternSearchArea = {
       patternHeight: match.height,
@@ -483,12 +467,8 @@ export class AutoCountContainerComponent implements OnDestroy {
       patternX: match.centerX,
       patternY: match.centerY,
     };
-    this.autoCountSearchPopupComponent.init(
-      this.activeDrawing?.pngPath,
-      area,
-      this.activeDrawing?.rotation,
-      searchResult
-    );
+    const activeDrawing = this.drawingsApi.selectedDrawing();
+    this.autoCountSearchPopupComponent.init(activeDrawing?.pngPath, area, activeDrawing?.rotation, searchResult);
   }
 
   private getMatchWithHighestConfidence(searchResult: SearchResult) {

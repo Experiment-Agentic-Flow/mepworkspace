@@ -97,10 +97,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
   }
 
-  updateScale(drawingId, scaleMultiplier) {
-    this.takeoffOrchestratorFacade.updateScale(drawingId, scaleMultiplier);
-  }
-
   updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds) {
     return this.annotationsFacade.updateDescriptionsByTakeoffIds([actionPayload]);
   }

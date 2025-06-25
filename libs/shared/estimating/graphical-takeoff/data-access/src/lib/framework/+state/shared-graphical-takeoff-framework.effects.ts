@@ -1,11 +1,16 @@
 import { effect, Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ExportService, StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import {
+  KeyboardShortcutTriggerOption,
+  verticalLength,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -22,6 +27,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
 import ActiveCanvas from './active-canvas';
+
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
@@ -35,7 +41,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly exportService: ExportService,
     private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private readonly stateService: StateService,
+    private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private readonly translocoService: TranslocoService,
     private readonly toastService: MepToastService
   ) {
@@ -184,23 +190,45 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  uncountAnnotation$ = createEffect(
+  overrideUncountAnnotation$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.uncountAnnotation),
+        ofType(SharedGraphicalTakeoffActions.overrideUncountAnnotation),
         tap((_) => {
-          UncountUtils.isUncountedIsActive = true;
+          UncountUtils.override = true;
         })
       ),
     { dispatch: false }
   );
 
-  disconnect$ = createEffect(
+  toggleUncountAnnotation$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.disconnect),
+        ofType(SharedGraphicalTakeoffActions.toggleUncountAnnotation),
         tap((_) => {
-          DisconnectUtils.isDisconnectIsActive = true;
+          UncountUtils.toggle = !UncountUtils.toggle;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  overrideDisconnect$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.overrideDisconnect),
+        tap((_) => {
+          DisconnectUtils.override = true;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  toggleDisconnect$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.toggleDisconnect),
+        tap((_) => {
+          DisconnectUtils.toggle = !DisconnectUtils.toggle;
         })
       ),
     { dispatch: false }
@@ -241,7 +269,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       this.actions$.pipe(
         ofType(AnnotationsActions.updateCurrentAdderOrElevationValue),
         withLatestFrom(
-          this.stateService.canvasSettings$,
+          this.sharedGraphicalTakeoffSettingsApi.canvasSettings$,
           this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$
         ),
         filter(([, , isInitializedCanvasManager]) => isInitializedCanvasManager),

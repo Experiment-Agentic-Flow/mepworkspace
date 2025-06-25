@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   AnnotationGroup,
   CountTakeoffAnnotation,
@@ -25,7 +25,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
   source: SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE,
   events: {
     Init: emptyProps(),
-    'Migrate Company Styles': props<{ jobId: string; industry: DiscriminatorIndustry }>(),
+    'Migrate Company Styles': props<{ jobId: string; industry: Industry }>(),
     'Migrate Company Styles Success': emptyProps(),
     'Migrate Company Styles Failure': emptyProps(),
     'Restore Annotation Group In Canvas': props<{ groupId: string }>(),
@@ -58,9 +58,11 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Toggle Is Canvas Viewport Set': props<{ isSet: boolean }>(),
     'Open Layer Selector': emptyProps(),
     'Open Style Selector': emptyProps(),
-    'Uncount Annotation': emptyProps(),
+    'Toggle Uncount Annotation': emptyProps(),
+    'Override Uncount Annotation': emptyProps(),
+    'Toggle Disconnect': emptyProps(),
+    'Override Disconnect': emptyProps(),
     'Request Iso Input': props<{ group: AnnotationGroup<LengthTakeoffAnnotation> }>(),
-    Disconnect: emptyProps(),
     'Toggle Polar Override': emptyProps(),
     'Toggle Adders And Elevations': emptyProps(),
     'Set Loaded Drawing': props<{ drawing: Drawing }>(),

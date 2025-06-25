@@ -1,38 +1,41 @@
-import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import { Observable, combineLatest, of } from 'rxjs';
-import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
+import { Component, Inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import {
+  WbsCategoryGridComponent,
+  WbsGridColumnDefinition,
+  featureScopeFactory,
+  featureScopeName,
+} from '@hcworkspace/shared/estimating/wbs/feature';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Router } from '@angular/router';
+import { Observable, combineLatest, of } from 'rxjs';
+import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
 
 @Component({
-  selector: 'mep-estimate-wbs',
-  templateUrl: './estimate-wbs.component.html',
-  styleUrls: ['./estimate-wbs.component.scss'],
-  standalone: true,
-  imports: [CommonModule, WbsCategoryGridComponent],
-  providers: [
-    EstimateCategoryGridConfig,
-    WbsGridColumnDefinition,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-estimate-wbs',
+    templateUrl: './estimate-wbs.component.html',
+    styleUrls: ['./estimate-wbs.component.scss'],
+    imports: [CommonModule, WbsCategoryGridComponent],
+    providers: [
+        EstimateCategoryGridConfig,
+        WbsGridColumnDefinition,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class EstimateWbsComponent {
   gridOptions: MEPGridOptions;
-  wbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[];
+  wbsList: { id: string; name: string; treeName: string; forestId: string; industry: Industry }[];
   selectedEstimate: Estimate;
 
   translationScope: ProviderScope;
@@ -40,7 +43,7 @@ export class EstimateWbsComponent {
   wbsInfoMessage: string;
   wbsInfoMessageBoldPart: string;
   wbsInfoMessageSuffix: string;
-  
+
   constructor(
     private wbsStateService: WbsStateService,
     private wbsFacade: WbsFacade,
@@ -78,7 +81,7 @@ export class EstimateWbsComponent {
             data: this.wbsList,
           }),
         });
-        
+
         this.addWbsInfoMessage();
       });
   }
@@ -100,13 +103,13 @@ export class EstimateWbsComponent {
     name: string;
     treeName: string;
     forestId: string;
-    industry: DiscriminatorIndustry;
+    industry: Industry;
   }) {
     this.wbsFacade.setSelectedCategory(wbsCategory);
     this.router.navigate(['/estimatewbs/', wbsCategory.name]);
   }
 
-  sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {
+  sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: Industry }[]) {
     list.sort((a, b) => {
       if (a.name === b.name) {
         return a.industry.localeCompare(b.industry);

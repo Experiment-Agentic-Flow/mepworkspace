@@ -1,9 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { IndustryType, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { StylesOverviewGridColumnDefinition } from './styles-overview-grid-column-definition';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 
 describe('StylesOverviewGridColumnDefinition', () => {
+  let industriesApi: IndustriesApi;
+
+  industriesApi = {
+    getIndustries: () => [
+      { type: Industry.Mechanical, name: 'Mechanical' },
+      { type: Industry.Electrical, name: 'Electrical' },
+      { type: Industry.GeneralConstruction, name: undefined },
+      { type: Industry.SheetMetal, name: undefined },
+    ],
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -11,13 +24,11 @@ describe('StylesOverviewGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        StylesOverviewGridColumnDefinition,
-      ],
+      providers: [StylesOverviewGridColumnDefinition, { provide: IndustriesApi, useFactory: () => industriesApi }],
     });
   });
 
@@ -107,18 +118,22 @@ describe('StylesOverviewGridColumnDefinition', () => {
 
     it(`should set translated and joined with commas industries`, () => {
       const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
-      const transloco = TestBed.inject(TranslocoService);
-
-      transloco.translate = jest.fn()
-        .mockReturnValue('translate')
-        .mockReturnValueOnce('Electrical')
-        .mockReturnValueOnce('Mechanical');
 
       const translatedJoinedIndustries = definitions['industries'].calculateCellValue({
-        industries: [IndustryType.Electrical, IndustryType.Mechanical],
+        industries: [Industry.Electrical, Industry.Mechanical],
       });
 
       expect(translatedJoinedIndustries).toEqual('Electrical, Mechanical');
+    });
+
+    it(`should set industry key when no translation found and joined with commas industries`, () => {
+      const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
+
+      const translatedJoinedIndustries = definitions['industries'].calculateCellValue({
+        industries: [Industry.GeneralConstruction, Industry.SheetMetal],
+      });
+
+      expect(translatedJoinedIndustries).toEqual('GeneralConstruction, SheetMetal');
     });
   });
 });

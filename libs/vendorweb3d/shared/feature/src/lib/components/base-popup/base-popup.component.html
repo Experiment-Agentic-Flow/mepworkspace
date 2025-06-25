@@ -6,7 +6,6 @@
   [(visible)]="visible"
   [hideOnOutsideClick]="true"
   [dragEnabled]="false"
-  (onShown)="onPopupShown()"
   (onHidden)="onPopupHidden()"
 >
   <div class="title" [ngClass]="popupConfig.titleClass" *dxTemplate="let data of 'title'">

@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { of } from "rxjs"
 import { FormulaEngineConfig } from '../config/formula-engine.config';
 import { FormulaEngineService } from "./formula-engine.service"
 import { 
@@ -117,13 +116,3 @@ describe(FormulaEngineService.name, () => {
         expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/getunitofmeasures`);
     })
 });
-
-export class FormulaEngineServiceStub {
-    static provide() { return { provide: FormulaEngineService, useFactory: () => new FormulaEngineServiceStub() } }
-    evaluateFormula() { return of(undefined) }
-    evaluateFormulas() { return of([]) }
-    validateFormula() { return of(undefined) }
-    validateFormulas() { return of(undefined) }
-    getHealth() { return of({version: "0.0", buildVersion: "0.0"}) }
-    getUnitOfMeasures() { return of([]) }
-}

@@ -1,4 +1,5 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { fakeAsync, TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -8,16 +9,15 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationMergeProcessor } from './annotation-merge.processor';
 import DataSerializer from './data-serializer';
 import { ObjectFactory } from './object-factory';
-import PendingSelectionManager from './pending-selection.manager';
+import { PendingSelectionManager } from './pending-selection.manager';
 import Selector from './selector';
 import Utilities from './utilities';
-import { signal } from '@angular/core';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -142,7 +142,9 @@ describe('AnnotationMergeProcessor', () => {
       ]);
 
       expect(result).toEqual(false);
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.selection.onlyPointsFromSameGroup');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.selection.onlyPointsFromSameGroup'
+      );
     });
 
     it('should return true if the selections are in the same group', () => {
@@ -165,7 +167,7 @@ describe('AnnotationMergeProcessor', () => {
 
       boolSignal.set(false);
 
-      TestBed.flushEffects();
+      TestBed.tick();
 
       expect(annotationMergeProcessor.annotationsSelectedSubscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
@@ -225,7 +227,9 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test1' }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBeSelf');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.toast.warning.cannotBeSelf'
+      );
     });
 
     it('should create warning toast and return false if verifying pointGroup against connectedLine', () => {
@@ -236,7 +240,9 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', groupType: AnnotationGroupType.lengthTakeoff }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.mustBeSameType');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.toast.warning.mustBeSameType'
+      );
       expect(mergeValid).toEqual(false);
     });
 
@@ -260,7 +266,9 @@ describe('AnnotationMergeProcessor', () => {
         [{ id: 'group2', groupId: 'test2', takeoffId: '2' }]
       );
 
-      expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBothBeLinked');
+      expect(toastService.warning).toHaveBeenCalledWith(
+        'sharedGraphicalTakeoffFeature.canvas.toast.warning.cannotBothBeLinked'
+      );
     });
 
     it('should return false if the first group selected does not support the merge', () => {

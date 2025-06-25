@@ -4,16 +4,16 @@
   "sourceRoot": "libs/shared/testing/devextreme/test-double/util/src",
   "projectType": "library",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:util"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/testing/devextreme/test-double/util/src/test.ts",
-        "tsConfig": "libs/shared/testing/devextreme/test-double/util/tsconfig.spec.json",
         "jestConfig": "libs/shared/testing/devextreme/test-double/util/jest.config.ts",
         "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-testing-devextreme-test-double-util"]    
+      "outputs": ["{workspaceRoot}/testreports/shared-testing-devextreme-test-double-util"]
     },
     "lint": {
       "executor": "@nx/jest:jest",
@@ -24,6 +24,5 @@
         ]
       }
     }
-  },
-  "tags": ["scope:shared", "type:util"]
+  }
 }

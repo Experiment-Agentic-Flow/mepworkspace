@@ -272,7 +272,7 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should create estimate with onOk()', () => {
-    const estimateFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade = TestBed.inject(EstimatesFacade);
     const createDto = new CreateMEPEstimateDto('userName', 'name');
     createDto.initPayload(1000, 'sqft');
     const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto as any);

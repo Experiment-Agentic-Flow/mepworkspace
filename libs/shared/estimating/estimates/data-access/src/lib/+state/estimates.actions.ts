@@ -1,4 +1,4 @@
-import { Estimate, EstimateInfo, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -30,28 +30,18 @@ export const createEstimateSuccess = createAction(
 
 export const createEstimateFailure = createAction('[Estimates] Create Estimate Failure', props<{ error: any }>());
 
-export const selectEstimate = createAction('[Estimates] Select Estimate', props<{ id: string }>());
+export const selectEstimate = createAction('[Estimates] Select Estimate', props<{ estimate: Estimate }>());
 
-export const selectEstimateSuccess = createAction(
-  '[Estimates] Select Estimate Success',
+export const loadAndSelectEstimate = createAction('[Estimates] Load And Select Estimate', props<{ id: string }>());
+
+export const loadAndSelectEstimateSuccess = createAction(
+  '[Estimates] Load And Select Estimate Success',
   props<{ estimate: Estimate }>()
 );
 
-export const selectEstimateFailure = createAction('[Estimates] Select Estimate Failure', props<{ error: any }>());
-
-export const selectNextEstimate = createAction('[Estimates] Select Next Estimate');
-
-export const applyPendingChangesForSelectedEstimate = createAction(
-  '[Estimates] Apply Pending Changes For Selected Estimate'
-);
-
-export const applyPendingChangesForSelectedEstimateSuccess = createAction(
-  '[Estimates] Apply Pending Changes For Selected Estimate Success',
-  props<{ estimate: Estimate }>()
-);
-
-export const applyPendingChangesForSelectedEstimateFailure = createAction(
-  '[Estimates] Apply Pending Changes For Selected Estimate Failure'
+export const loadAndSelectEstimateFailure = createAction(
+  '[Estimates] Load And Select Estimate Failure',
+  props<{ error: any }>()
 );
 
 export const deleteEstimate = createAction('[Estimates] Delete Estimate', props<{ id: string }>());
@@ -62,37 +52,24 @@ export const deleteEstimateFailure = createAction('[Estimates] Delete Estimate F
 
 export const updateEstimate = createAction('[Estimates] Update Estimate', props<{ updatedEstimate: Estimate }>());
 
-export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ estimate: Estimate }>());
+export const updateSelectedEstimate = createAction(
+  '[Estimates] Update Selected Estimate',
+  props<{ estimate: Estimate }>()
+);
 
-export const editEstimateSuccess = createAction(
-  '[Estimates] Edit Estimate Success',
+export const updateSelectedEstimateSuccess = createAction(
+  '[Estimates] Update Selected Estimate Success',
   props<{ estimate: Estimate; showSuccessToast: boolean }>()
 );
 
-export const editEstimateFailure = createAction('[Estimates] Edit Estimate Failure', props<{ error: any }>());
-
-export const setNextEstimate = createAction(
-  '[Estimates] Set Next Estimate',
-  props<{ estimate: EstimateWithCustomerId }>()
-);
-
-export const selectPhysicalDrawing = createAction(
-  '[Estimates] Select Physical Drawing',
-  props<{ drawingId: string }>()
+export const updateSelectedEstimateFailure = createAction(
+  '[Estimates] Update Selected Estimate Failure',
+  props<{ error: any }>()
 );
 
 export const clearSelectedEstimate = createAction('[Estimates] Clear Selected Estimate');
-
-export const setNextSubJob = createAction(
-  '[Estimates] Set Next Sub Job',
-  props<{ estimateId: string; subJob: SubJob }>()
-);
 
 export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ subJob: SubJob }>());
 
 export const clearSelectedSubJob = createAction('[Estimates] Clear Selected Sub Job');
 
-export const updateEstimateItemsScale = createAction(
-  '[Estimates] Update Estimate Items Scale',
-  props<{ drawingId: string; scaleMultiplierRatio: number }>()
-);

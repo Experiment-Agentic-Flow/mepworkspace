@@ -4,7 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/shared/reports/data-access/src",
   "prefix": "mep",
-  "tags": ["scope:hcui", "type:data-access"], 
+  "tags": ["scope:hcui", "type:data-access"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,8 +17,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "options": {        
-        "tsConfig": "libs/hcui/shared/reports/data-access/tsconfig.spec.json",
+      "options": {
         "jestConfig": "libs/hcui/shared/reports/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-shared-reports-data-access"]

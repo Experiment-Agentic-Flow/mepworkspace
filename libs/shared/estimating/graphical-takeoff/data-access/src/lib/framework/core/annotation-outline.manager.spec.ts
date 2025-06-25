@@ -4,18 +4,22 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StateService } from '../../application-services/state.service';
 import AnnotationOutlineBuilder from './annotation-outline.builder';
 import AnnotationOutlineManager from './annotation-outline.manager';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { signal } from '@angular/core';
 
 describe('AnnotationOutlineManager', () => {
   let annotationOutlineManager: AnnotationOutlineManager;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationOutlineBuilder: AnnotationOutlineBuilder;
+  let mockGraphicalTakeoffSettingsSubject: BehaviorSubject<any>;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let stateService: StateService;
   let spyResults;
 
@@ -32,17 +36,23 @@ describe('AnnotationOutlineManager', () => {
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
-    annotationObjectInfo.getAbsoluteCoords = jest.fn().mockReturnValue(
-      spyResults.annotationObjectInfo.getAbsoluteCoords
-    );
+    annotationObjectInfo.getAbsoluteCoords = jest
+      .fn()
+      .mockReturnValue(spyResults.annotationObjectInfo.getAbsoluteCoords);
 
     annotationOutlineBuilder = MockService(AnnotationOutlineBuilder);
     spyOnAllFunctions(annotationOutlineBuilder);
     annotationOutlineBuilder.build = jest.fn().mockImplementation(() => spyResults.annotationOutlineBuilder.build);
-
-    stateService = MockService(StateService, {
-      canvasSettings$: new BehaviorSubject({ showOutline: true } as CanvasSettings),
+    mockGraphicalTakeoffSettingsSubject = new BehaviorSubject<any>({ showOutline: true });
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings$() {
+        return mockGraphicalTakeoffSettingsSubject.asObservable();
+      },
+      get graphicalTakeoffSettings() {
+        return signal({});
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
@@ -60,6 +70,7 @@ describe('AnnotationOutlineManager', () => {
           provide: StateService,
           useValue: stateService,
         },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
       ],
     }).inject(AnnotationOutlineManager);
   });
@@ -75,10 +86,12 @@ describe('AnnotationOutlineManager', () => {
       annotationOutlineManager.create(null);
       expect(annotationOutlineBuilder.build).not.toHaveBeenCalled();
     });
-
+    //
     it('should not create outline if user settings showOutline is false', () => {
       const canvas = ActiveCanvas.canvas;
-      (stateService.canvasSettings$ as BehaviorSubject<any>).next({ showOutline: false });
+      mockGraphicalTakeoffSettingsSubject.next({
+        showOutline: false,
+      });
 
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
       annotationOutlineManager.create([connectedLine]);
@@ -86,7 +99,9 @@ describe('AnnotationOutlineManager', () => {
     });
 
     it('should create outline for circles of connectedLine', function () {
-      (stateService.canvasSettings$ as BehaviorSubject<any>).next({ showOutline: true });
+      mockGraphicalTakeoffSettingsSubject.next({
+        showOutline: true,
+      });
       const canvas = ActiveCanvas.canvas;
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2, 'gid', { canvas });
 
@@ -150,8 +165,11 @@ describe('AnnotationOutlineManager', () => {
       } as fabric.AnnotationOutline);
 
       annotationOutlineManager.create([connectedLine]);
-      expect(annotationOutlineBuilder.buildOutlineForAnnotation).toHaveBeenCalledExactlyOnceWith(connectedLine[4], canvas);
-      expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(2)
+      expect(annotationOutlineBuilder.buildOutlineForAnnotation).toHaveBeenCalledExactlyOnceWith(
+        connectedLine[4],
+        canvas
+      );
+      expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(2);
     });
   });
 

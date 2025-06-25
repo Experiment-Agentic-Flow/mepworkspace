@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -18,7 +18,7 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
   styleUrls: ['./drawing-tab.component.scss'],
   standalone: false
 })
-export class DrawingTabComponent {
+export class DrawingTabComponent implements OnDestroy {
   @ViewChild('toggleButton') toggleButton: ElementRef;
   @ViewChild('dropdownContent') dropdownContent: ElementRef;
   @ViewChild(CdkVirtualScrollViewport, { static: false }) cdkVirtualScrollViewport: CdkVirtualScrollViewport;
@@ -40,11 +40,31 @@ export class DrawingTabComponent {
       if (!drawingsListFilterText) {
         return currentActiveDrawings;
       }
+      const searchText = drawingsListFilterText.toLowerCase().trim();
+      return currentActiveDrawings.filter((drawing) => {
+        // Search in individual properties
+        if (drawing.name.toLowerCase().includes(searchText) ||
+            (drawing.numberText && drawing.numberText.toLowerCase().includes(searchText))) {
+          return true;
+        }
 
-      return currentActiveDrawings.filter((drawing) =>
-        drawing.name.toLowerCase().includes(drawingsListFilterText.toLowerCase())
-        || drawing.numberText?.toLowerCase().includes(drawingsListFilterText.toLowerCase())
-      );
+        // Searching with the pattern "{numberText} - {name}"
+        if (searchText.includes("-")) {
+          const parts = searchText.split("-").map(part => part.trim());
+
+          if (parts.length >= 2 && drawing.numberText) {
+            const numberPart = parts[0];
+            const namePart = parts.slice(1).join("-");
+
+            if (drawing.numberText.toLowerCase().includes(numberPart) &&
+                drawing.name.toLowerCase().includes(namePart)) {
+              return true;
+            }
+          }
+        }
+
+        return false;
+      });
     })
   );
 

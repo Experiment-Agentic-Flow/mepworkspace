@@ -33,7 +33,7 @@ describe(ModelsEffects.name, () => {
     projectId: 'projectId',
     customerId: 'customerId',
     connectFileId: 'connectFileId',
-    groupProperties: [],
+    groupingDefinition: [],
     itemTypes: [],
     modelProperties: [],
     versionId: '1',
@@ -50,9 +50,7 @@ describe(ModelsEffects.name, () => {
     connectFileId: 'connectFileId',
     itemTypes: ['other', 'beam', 'column'],
     modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-    groupProperties: ['Class,Tekla Common'],
-    quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
-    isMetricJob: true,
+    groupingDefinition: ['Class,Tekla Common'],
   };
   const applicationId = 'test-application-id';
   const customerId = 'customerId';
@@ -92,7 +90,7 @@ describe(ModelsEffects.name, () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupProperties: [],
+          groupingDefinition: [],
           itemTypes: [],
           modelProperties: [],
           customerId: 'CustomerId',
@@ -122,12 +120,27 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('add3DModelAndTakeoffItems$', () => {
-    it('should dispatch addModelSuccess', () => {
+    it('should dispatch addModelSuccess with isSuccess=true when response is not null', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(true));
+      const addModelResponse: Model3D = { 
+        ...addModel, 
+        fileDownloadUrl: 'https://example.com/model-download',
+      };
+      const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
       actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.addModelSuccess({ isSuccess: true, model: addModel }),
+        a: ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }),
+      });
+      expect(effects.add3DModelAndTakeoffItems$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch addModelSuccess with isSuccess=false when response is null', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(null));
+      actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.addModelSuccess({ isSuccess: false, model: null }),
       });
       expect(effects.add3DModelAndTakeoffItems$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -137,7 +150,7 @@ describe(ModelsEffects.name, () => {
       actions = hot('a', { a: ModelsActions.addModel({ model: addModel }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'addModel').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
@@ -386,7 +399,9 @@ describe(ModelsEffects.name, () => {
 
       actions = hot('-a-|', { a: ModelsActions.updateTemplate({ template }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.updateTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }),
+        a: ModelsActions.updateTemplateSuccess({
+          template: mapSettingsGroupToTemplate(response),
+        }),
       });
 
       expect(effects.updateTemplate$).toBeObservable(expected);

@@ -219,7 +219,7 @@ export class SpreadsheetClipboard {
     entry.value =  value;
     entry.objectValue = undefined;
     entry.textValue = textValue;
-    if (entry.value === undefined)
+    if (entry.value == undefined)
       entry.value = DataTypeUtils.defaultValueFromDataType(dataType);
       
     return entry;

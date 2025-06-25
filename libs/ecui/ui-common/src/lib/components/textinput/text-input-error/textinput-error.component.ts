@@ -1,7 +1,6 @@
 import { Component, Input, ViewChild, ElementRef } from "@angular/core"
 import { TranslocoService } from "@ngneat/transloco";
 import { TextInputLogic } from "../logic/text-input-logic";
-import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
 
 @Component({
   selector: "text-input-error",
@@ -12,7 +11,6 @@ import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
   standalone: false
 })
 export class TextInputErrorComponent {
-  @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;
   @ViewChild('bubbleErrorTooltipElement') bubbleErrorTooltipElement: ElementRef;
   @Input() id: string;
   @Input() textInput: TextInputLogic;
@@ -26,36 +24,6 @@ export class TextInputErrorComponent {
   @Input() topPosition: string;
 
   constructor(private translation: TranslocoService) { }
-
-  get errorMessage(): string {
-    let message = "default";
-    let code: string;
-    let args: object | string[];
-
-    if (this.textInput !== undefined) {
-      code = this.textInput.errorCode;
-      if (code) {
-        args = this.textInput.errorArgs;
-      }
-    } else {
-      code = this.code;
-      if (code) {
-        args = this.args;
-      }
-    }
-
-    if (this.errorMessageGetter)
-      message = this.errorMessageGetter(code, args);
-    else // fallback
-      message = code + (args ? " " + args.toString() : "");
-
-    return message;
-  }
-
-  errorMessageGetter = (code: string, args: object | string[] = []) => {
-    const message = this.errorMessagesComponent.get(code, args);
-    return message;
-  };
 
   get translationErrorMessage(): string {
     let code: string;

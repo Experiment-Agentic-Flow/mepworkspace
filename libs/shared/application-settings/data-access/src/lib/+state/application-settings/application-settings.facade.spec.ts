@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry, RegionalSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { RegionalSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -138,7 +139,7 @@ describe('ApplicationSettingsFacade', () => {
     jest.spyOn(store, 'dispatch');
     const applicationSettings: ApplicationSettings = <any>{
       region: 'UK',
-      industry: DiscriminatorIndustry.Mechanical,
+      industry: Industry.Mechanical,
       tenant: '9999',
       regionSettings: <USSettings>{},
       isEditMode: false,

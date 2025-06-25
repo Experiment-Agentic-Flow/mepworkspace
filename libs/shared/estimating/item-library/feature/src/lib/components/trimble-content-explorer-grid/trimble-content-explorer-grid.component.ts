@@ -47,20 +47,19 @@ import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-gri
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 @Component({
-  selector: 'mep-trimble-content-explorer-grid',
-  standalone: true,
-  imports: [
-    CommonModule,
-    SharedContentUnifiedSearchUiModule,
-    SharedUserInterfaceMepGridModule,
-    DxDataGridModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
-    DataLoadErrorComponent
-  ],
-  templateUrl: './trimble-content-explorer-grid.component.html',
-  styleUrl: './trimble-content-explorer-grid.component.scss',
-  providers: [TrimbleContentExplorerGridColumnDefinition],
+    selector: 'mep-trimble-content-explorer-grid',
+    imports: [
+        CommonModule,
+        SharedContentUnifiedSearchUiModule,
+        SharedUserInterfaceMepGridModule,
+        DxDataGridModule,
+        TranslocoModule,
+        TranslocoLocaleModule,
+        DataLoadErrorComponent
+    ],
+    templateUrl: './trimble-content-explorer-grid.component.html',
+    styleUrl: './trimble-content-explorer-grid.component.scss',
+    providers: [TrimbleContentExplorerGridColumnDefinition]
 })
 export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
@@ -241,7 +240,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       allowSearch: true,
       visible: this.enableColumnFilter,
     };
-    this.gridOptions.stateStoring = { enabled: false };
+    if (!this.gridOptions.stateStoring.customSave) this.gridOptions.stateStoring = { enabled: false }; 
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.dataSource = this.gridDataSource;
     this.gridOptions.loadPanel = { enabled: false };

@@ -2,12 +2,6 @@ import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {
-  it('should return takeoffOrchestratorConnected action', () => {
-    expect(TakeoffOrchestratorActions.takeoffOrchestratorConnected().type).toBe(
-      '[TakeoffOrchestrator] Takeoff Orchestrator Connected'
-    );
-  });
-
   it('should return takeoffOrchestratorDisconnected action', () => {
     expect(TakeoffOrchestratorActions.takeoffOrchestratorDisconnected().type).toBe(
       '[TakeoffOrchestrator] Takeoff Orchestrator Disconnected'
@@ -33,6 +27,15 @@ describe('TakeoffOrchestrator Actions', () => {
         lineItems: [{} as any],
       }).type
     ).toBe('[TakeoffOrchestrator] Create Line Items Annotations');
+  });
+
+  it('should return createAssemblyLineItemAnnotation action', () => {
+    expect(
+      TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
+        annotationGroup: {} as any,
+        lineItem: {} as any,
+      }).type
+    ).toBe('[TakeoffOrchestrator] Create Assembly Line Item Annotation');
   });
 
   it('should return unlinkLineItemAnnotation action', () => {
@@ -157,12 +160,6 @@ describe('TakeoffOrchestrator Actions', () => {
     });
   });
 
-  it('should return updateScale action', () => {
-    expect(TakeoffOrchestratorActions.updateScale({ drawingId: '', scaleMultiplierRatio: 1 }).type).toBe(
-      '[TakeoffOrchestrator] Update Estimate Line Items Scale'
-    );
-  });
-
   it('should return updateScaleSuccess action', () => {
     expect(TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: '' }).type).toBe(
       '[TakeoffOrchestrator] Update Estimate Line Items Scale Success'
@@ -203,7 +200,12 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return updateTakeoffByScaleChange action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChange({
-        updateByScaleChange: { newScale: <any>{ id: 'scaleId' }, drawingId: '1234', scaleMultiplierRatio: 1 },
+        updateByScaleChange: {
+          estimateId: 'estiamteId',
+          newScale: <any>{ id: 'scaleId' },
+          drawingId: '1234',
+          scaleMultiplierRatio: 1,
+        },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change');
   });
@@ -283,7 +285,7 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return updateTakeoffByScaleChangeSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
-        updateInformation: { drawingId: '1234' },
+        updateInformation: { drawingId: '1234', newScale: <any>{ id: 'scaleId' } },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Success');
   });

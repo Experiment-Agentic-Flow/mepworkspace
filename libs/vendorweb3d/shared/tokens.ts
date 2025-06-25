@@ -29,6 +29,7 @@ export const CONTENT_BASE_URI = new InjectionToken<string>('CONTENT_BASE_URI', {
     const uriFactory = inject(OVERRIDDEN_TRIMBLE_CLOUD_API_URI_FACTORY);
     let buildingDataApiURI = uriFactory(inject(ENVIRONMENT_TYPE));
 
+    //return 'https://localhost:31798'; // uncomment this line to use localhost for testing
     return `${serviceHostOverrideURI || buildingDataApiURI}/construction-content/industry-data-link/v1`;
   },
 });

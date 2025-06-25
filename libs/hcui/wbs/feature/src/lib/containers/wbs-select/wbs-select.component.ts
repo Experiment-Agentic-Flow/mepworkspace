@@ -7,11 +7,10 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { FormGroup } from '@angular/forms';
 
 @Component({
-  selector: 'mep-wbs-select',
-  standalone: true,
-  imports: [CommonModule, TranslocoModule, WbsTagSelectComponent],
-  templateUrl: './wbs-select.component.html',
-  styleUrl: './wbs-select.component.scss',
+    selector: 'mep-wbs-select',
+    imports: [CommonModule, TranslocoModule, WbsTagSelectComponent],
+    templateUrl: './wbs-select.component.html',
+    styleUrl: './wbs-select.component.scss'
 })
 export class WbsSelectComponent {
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
