@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Status Request Update [CONHI-58065](https://jira.trimble.tools/browse/CONHI-58065)
 - Automatically scroll so that the same products are in view when switching between grid and list views [CONHI-53558](https://jira.trimble.tools/browse/CONHI-53558)
 - Update empty download list message [CONHI-58604](https://jira.trimble.tools/browse/CONHI-58604)
-- ITM image is used for RFA [CONHI-58925](https://jira.trimble.tools/browse/CONHI-58925)
+- Fix issue related to ITM image used also for RFA [CONHI-58925](https://jira.trimble.tools/browse/CONHI-58925)
 
 ## [2025.26.3] [06/24/2025] [PROD]
 - Show connector apps in all environments [CONHI-59191](https://jira.trimble.tools/browse/CONHI-59191)
