@@ -44,7 +44,7 @@ describe('EstimateGridComponent', () => {
       providers: [
         { provide: MepDialogService, useValue: dialogService },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi }
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });

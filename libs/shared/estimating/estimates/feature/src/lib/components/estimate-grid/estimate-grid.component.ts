@@ -7,7 +7,6 @@ import {
   OnDestroy,
   output,
   Output,
-  signal,
   SimpleChanges,
   TemplateRef,
   ViewChild,
