@@ -16,6 +16,10 @@
         <span class="file-details">{{fileDetails}}</span>
       </div>
     </div>
-    <mep-report-fitting-issues-popup-form [reportFittingIssueProductInfo]="reportFittingIssueProductInfo" (cancel)="close()"></mep-report-fitting-issues-popup-form>
+    <mep-report-fitting-issues-popup-form 
+      [reportFittingIssueProductInfo]="reportFittingIssueProductInfo"
+      [applicationVersion]="reportFittingIssueProductInfo.applicationVersion"
+      (cancel)="close()">
+    </mep-report-fitting-issues-popup-form>
   </div>
 </mep-base-popup>
