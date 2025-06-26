@@ -1,38 +1,36 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Helpers.Typicals;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.NavigationMenu;
-using hcui_e2e.Pages.Summary;
 using hcui_e2e.Pages.Typicals;
 using hcui_e2e.Pages.WBS;
 using hcui_e2e.Steps.CloseoutSteps;
 using hcui_e2e.Steps.TakeOffSteps;
-using hcui_e2e.Steps.TakeoffSteps;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using System.Collections;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
-using hcui_e2e.Helpers.GraphicalTakeOffHelper;
-using MEP.automation.graphicalTakeoff.Helper;
-using hcui_e2e.Pages.Closeout;
-using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.graphicalTakeoff.Pages;
 
 namespace hcui_e2e.Steps.TypicalsSteps
 {
@@ -78,8 +76,9 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private PointCoords[] selectPointCoords3 = { new(950, 600) };
     private PointCoords[] selectPointCoords4 = { new(950, 400) };
     private int[] xyCoords = { 0, 0, 348, 0 };
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
 
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper, Spinners spinner, TypicalsHelper typicalsHelper, TypicalsPage typicalsPage, WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage, AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CanvasAnnotationHelper canvasAnnotationHelper, GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage)
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper, Spinners spinner, TypicalsHelper typicalsHelper, TypicalsPage typicalsPage, WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage, AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CanvasAnnotationHelper canvasAnnotationHelper, GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage, CanvasContextMenuHelper canvasContextMenuHelper)
     {
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -89,7 +88,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsPage = typicalsPage;
       _waitHelper = waitHelper;
       _spinner = spinner;
-      _commonHelper= commonHelper;
+      _commonHelper = commonHelper;
       _wbsPage = wbsPage;
       _estimateWbsHelper = estimateWbsHelper;
       _navigationMenuPage = navigationMenuPage;
@@ -108,6 +107,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _finalPricingPage = finalPricingPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -855,6 +855,30 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
+
+    [When("the estimator updates the count annotation in canvas")]
+    public void WhenTheEstimatorUpdatesTheCountAnnotationInCanvas()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(207, 200);
+      PointCoords[] xyPointCoordsSelect = { new(207, 200) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
+      _waitHelper.PowerNap("Large");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(507, 500, "addToRun");
+    }
+
+    [Then("the typical values should be changed in the audit trail grid after updated count annotation")]
+    public void ThenTheTypicalValuesShouldBeChangedInTheAuditTrailGridAfterUpdatedCountAnnotation()
+    {
+      
+    }
+
+    [Then("items should be updated in edit typical dialog")]
+    public void ThenItemsShouldBeUpdatedInEditTypicalDialog()
+    {
+      
+    }
+
 
   }
 }
