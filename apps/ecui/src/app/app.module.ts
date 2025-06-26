@@ -175,6 +175,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { TermsStateService } from './module-services/terms-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -359,6 +360,7 @@ const env = browserWindow['__environment'] || {};
     TranslocoLocaleModule,
     WjGridModule,
     WjInputModule,    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
+    StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects, CompanySetupEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,

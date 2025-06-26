@@ -6,31 +6,61 @@ export const COMPANY_SETUP_FEATURE_KEY = 'companySetup';
 export type ImportStatus = 'In Progress' | 'Completed' | '';
 
 export interface CompanySetupState {
-  importStatus: ImportStatus;
+  costLibraryImportStatus: ImportStatus;
+  unitsImportStatus?: ImportStatus;
   importCompleted: boolean;
   showSpinner: boolean;
 }
 
 export const initialCompanySetupState: CompanySetupState = {
-  importStatus: '',
+  costLibraryImportStatus: '',
+  unitsImportStatus: '',
   importCompleted: false, 
   showSpinner: false
 };
 
 export const companySetupReducer = createReducer(
   initialCompanySetupState,
-  on(CompanySetupActions.importInProgress, () => ({
-    importStatus: 'In Progress' as ImportStatus,
+  on(CompanySetupActions.importInProgress, (state) => ({
+    ...state,
+    costLibraryImportStatus: 'In Progress' as ImportStatus,
     importCompleted: false,
     showSpinner: true
   })),
-  on(CompanySetupActions.pollImportStatus, () => ({
-    importStatus: 'In Progress' as ImportStatus,
+  on(CompanySetupActions.pollImportStatusCostLibrary, (state) => ({
+    ...state,
+    costLibraryImportStatus: 'In Progress' as ImportStatus,
     importCompleted: false,
     showSpinner: true
   })),
-  on(CompanySetupActions.importCompleted, () => ({
-    importStatus: 'Completed' as ImportStatus,
+  on(CompanySetupActions.pollImportStatusUnits, (state) => ({
+    ...state,
+    unitsImportStatus: 'In Progress' as ImportStatus,
+    importCompleted: false,
+    showSpinner: true
+  })),
+  on(CompanySetupActions.costLibraryImportCompleted, (state) => {
+    const bothCompleted = state.unitsImportStatus === 'Completed';
+    return {
+      ...state,
+      costLibraryImportStatus: 'Completed' as ImportStatus,
+      importCompleted: bothCompleted,
+      showSpinner: !bothCompleted
+    };
+  }),
+  on(CompanySetupActions.unitsImportCompleted, (state) => {
+    const bothCompleted = state.costLibraryImportStatus === 'Completed';
+    return {
+      ...state,
+      unitsImportStatus: 'Completed' as ImportStatus,
+      importCompleted: bothCompleted,
+      showSpinner: !bothCompleted
+    };
+  }),
+  on(CompanySetupActions.importCompleted, (state) => ({
+    ...state,
+    costLibraryImportStatus: 'Completed' as ImportStatus,
+    unitsImportStatus: 'Completed' as ImportStatus,
     importCompleted: true,
     showSpinner: false
   })),

@@ -2,7 +2,8 @@ import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testin
 import { AppComponent } from './app.component';
 import { Component, Input } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, BehaviorSubject } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { provideHttpClient } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
@@ -40,6 +41,7 @@ import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { environment } from '../environments/environment';
 import LocalStore from 'devextreme/data/local_store';
+import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 
 const featureMenuItems: any = [
   {
@@ -79,6 +81,14 @@ const featureMenuItems: any = [
 
 const appSettingsFacade = <any>{
   loadUserAppSettings: () => {},
+};
+
+const spinnerStateSubject = new BehaviorSubject<boolean>(false);
+
+const companySetupFacadeStub = <any>{
+  get selectShowSpinner$() {
+    return spinnerStateSubject.asObservable();
+  },
 };
 
 const customerFacadeStub = {
@@ -246,6 +256,7 @@ describe('AppComponent', () => {
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: UtilityService, useFactory: () => MockService(UtilityService, utilityServiceStub) },
+        { provide: CompanySetupFacade, useFactory: () => companySetupFacadeStub },
         {
           provide: SharedEstimateService,
           useFactory: () => MockService(SharedEstimateService, sharedEstimateServiceStub),
@@ -281,6 +292,11 @@ describe('AppComponent', () => {
     locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
 
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    // Reset the spinner state between tests
+    spinnerStateSubject.next(false);
   });
 
   it('should create the app', () => {
@@ -1013,6 +1029,96 @@ describe('AppComponent', () => {
       // Assert
       expect(result).toBeFalsy();
       expect(locationSpy).toHaveBeenCalled();
+    });
+  });
+  describe('importInProgress$', () => {
+    it('should initialize with the value from companySetupFacade.selectShowSpinner$', () => {
+      // Arrange - Set initial spinner state to true
+      spinnerStateSubject.next(true);
+      
+      // Act
+      fixture = TestBed.createComponent(AppComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      // Assert
+      let actualValue: boolean | undefined;
+      component.importInProgress$.pipe(take(1)).subscribe(value => {
+        actualValue = value;
+      });
+      expect(actualValue).toBe(true);
+    });
+    
+    it('should reflect changes from companySetupFacade.selectShowSpinner$', () => {
+      // Arrange - Start with false
+      spinnerStateSubject.next(false);
+      
+      // Act
+      fixture = TestBed.createComponent(AppComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      // Assert - Initial value
+      let initialValue: boolean | undefined;
+      component.importInProgress$.pipe(take(1)).subscribe(value => {
+        initialValue = value;
+      });
+      expect(initialValue).toBe(false);
+      
+      // Act - Change the value
+      spinnerStateSubject.next(true);
+      
+      // Assert - Updated value
+      let updatedValue: boolean | undefined;
+      component.importInProgress$.pipe(take(1)).subscribe(value => {
+        updatedValue = value;
+      });
+      expect(updatedValue).toBe(true);
+    });
+  });
+  describe('isCustomerPage', () => {
+    it('should be initialized as false', () => {
+      // Act
+      fixture = TestBed.createComponent(AppComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      // Assert
+      expect(component.isCustomerPage).toBe(false);
+    });
+    
+    it('should be set to true when navigating to customers route', () => {
+      // Arrange
+      const router = TestBed.inject(Router);
+      const navigationEndEvent = new NavigationEnd(1, `/${ROUTE_PATHS.CUSTOMERS}`, `/${ROUTE_PATHS.CUSTOMERS}`);
+      
+      // Act
+      const eventsPipe = spyOn(router.events, 'pipe').and.returnValue(of(navigationEndEvent));
+      
+      fixture = TestBed.createComponent(AppComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      // Assert
+      expect(eventsPipe).toHaveBeenCalled();
+      expect(component.isCustomerPage).toBe(true);
+    });
+    
+    it('should remain false when navigating to other pages', () => {
+      // Arrange
+      const router = TestBed.inject(Router);
+      const navigationEndEvent = new NavigationEnd(1, '/estimates', '/estimates');
+      
+      // Act
+      const eventsPipe = spyOn(router.events, 'pipe').and.returnValue(of(navigationEndEvent));
+      
+      fixture = TestBed.createComponent(AppComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      // Assert
+      expect(eventsPipe).toHaveBeenCalled();
+      expect(component.isCustomerPage).toBe(false);
     });
   });
 });
