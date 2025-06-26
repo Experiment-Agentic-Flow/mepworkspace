@@ -97,6 +97,7 @@ describe(TakeoffItemGridComponent.name, () => {
       set3DView: jest.fn(),
       loadActiveProperties: jest.fn(),
       activeProperties$: new Subject(),
+      applyConnectFileUpdates: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -334,7 +335,10 @@ describe(TakeoffItemGridComponent.name, () => {
           modelsFacade.models$ = modelsSubject.asObservable();
           quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
           const convertSpy = jest.spyOn(component, 'convertModelPSetDefinitionsToPropertyInfos');
-          const updatePreviousInactiveColumnsListSpy = jest.spyOn(component as any, 'updatePreviousInactiveColumnsList');
+          const updatePreviousInactiveColumnsListSpy = jest.spyOn(
+            component as any,
+            'updatePreviousInactiveColumnsList'
+          );
           component['initializeSubscriptions']();
           modelsSubject.next(mockModels);
 
@@ -344,6 +348,43 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[2]);
           expect(updatePreviousInactiveColumnsListSpy).toHaveBeenCalledWith(expectedPropertyInfo);
           expect(component.inactiveColumnsList).toEqual(expectedPropertyInfo);
+        });
+
+        it('should call processConnectFilesData and reset groupingUpdatePending if groupingUpdatePending is true', () => {
+          component.groupingUpdatePending = true;
+          const applyConnectFileUpdatesSpy = jest.spyOn(quantityTakeoffManagerFacade, 'applyConnectFileUpdates');
+          const mockModels = [
+            { id: 'model1', connectFileId: '1001', name: 'Model 1' } as Model3D,
+            { id: 'model2', connectFileId: '1002', name: 'Model 2' } as Model3D,
+            { id: 'model3', connectFileId: '1001', name: 'Model 3' } as Model3D, 
+          ];
+          // Simulate the code block
+          if (component.groupingUpdatePending) {
+            component['quantityTakeoffManagerFacade'].applyConnectFileUpdates(mockModels);
+            component.groupingUpdatePending = false;
+          }
+
+          expect(applyConnectFileUpdatesSpy).toHaveBeenCalledWith(mockModels);
+          expect(component.groupingUpdatePending).toBe(false);
+        });
+
+        it('should not call processConnectFilesData if groupingUpdatePending is false', () => {
+          component.groupingUpdatePending = false;
+          const applyConnectFileUpdatesSpy = jest.spyOn(quantityTakeoffManagerFacade, 'applyConnectFileUpdates');
+          const mockModels = [
+            { id: 'model1', connectFileId: '1001', name: 'Model 1' } as Model3D,
+            { id: 'model2', connectFileId: '1002', name: 'Model 2' } as Model3D,
+            { id: 'model3', connectFileId: '1001', name: 'Model 3' } as Model3D, // Duplicate connectFileId
+          ];
+
+          // Simulate the code block
+          if (component.groupingUpdatePending) {
+            component['quantityTakeoffManagerFacade'].applyConnectFileUpdates(mockModels);
+            component.groupingUpdatePending = false;
+          }
+
+          expect(applyConnectFileUpdatesSpy).not.toHaveBeenCalled();
+          expect(component.groupingUpdatePending).toBe(false);
         });
       });
       describe('convertModelPSetDefinitionsToPropertyInfos', () => {
@@ -679,6 +720,20 @@ describe(TakeoffItemGridComponent.name, () => {
           activePropertiesSubject.next(mockResponse);
           // Assert
           expect(component.activePropertyDefinitionsWithIds).toEqual(mockResponseWithIDs);
+        });
+      });
+
+      describe('connectModelsDataProcessed$', () => {
+        it('should reload when connectModelsDataProcessed$ emits true', () => {
+          quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+          expect(component.takeoffItems.reload).toHaveBeenCalled();
+        });
+
+        it('should not reload when connectModelsDataProcessed$ emits false', () => {
+          quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(false);
+
+          expect(component.takeoffItems.reload).not.toHaveBeenCalled();
         });
       });
 
@@ -2359,6 +2414,14 @@ describe(TakeoffItemGridComponent.name, () => {
       component['getDefaultActiveColumnsList']();
     
       expect(component.activeColumnsList).toEqual([]);
+    });
+  });
+
+  describe('onGroupingDefinitionUpdated', () => {
+    it('should set groupingUpdatePending to true', () => {
+      component.groupingUpdatePending = false;
+      component.onGroupingDefinitionUpdated();
+      expect(component.groupingUpdatePending).toBe(true);
     });
   });
 

@@ -116,7 +116,7 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(
         QuantityTakeoffManagerAction.downloadConnectModelsSuccess,
-        QuantityTakeoffManagerAction.processConnectFileData
+        QuantityTakeoffManagerAction.applyConnectFileUpdates
       ),
       switchMap((action) => {
         const jobModelsList = (action as any).jobModelsList;
