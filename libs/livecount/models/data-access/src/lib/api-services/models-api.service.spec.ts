@@ -43,4 +43,14 @@ describe('ModelsApiService', () => {
       done();
     });
   });
+
+  it('should call updateModel on the facade', () => {
+    const update3DModelRequest = { id: '1', fieldName: 'groupingDefinition', updatedValue: 'NewValue' };
+    spyOn(facadeMock, 'updateModel');
+
+    service.updateModel(update3DModelRequest);
+
+    expect(facadeMock.updateModel).toHaveBeenCalledWith(update3DModelRequest);
+  });
+
 });

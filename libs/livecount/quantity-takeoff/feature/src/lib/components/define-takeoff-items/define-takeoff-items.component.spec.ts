@@ -171,4 +171,67 @@ describe('DefineTakeoffItemsComponent', () => {
 
     expect(unsubscribeSpy).toHaveBeenCalled();
   });
+
+  it('should check if an option is selected', () => {
+    component.selectedProperties = ['tag1', 'tag2'];
+    expect(component.isOptionSelected('tag1')).toBe(true);
+    expect(component.isOptionSelected('tag3')).toBe(false);
+  });
+
+  it('should remove tag from selectedProperties on onTagRemoval', () => {
+    component.selectedProperties = ['tag1', 'tag2', 'tag3'];
+    const tagToRemove = 'tag2';
+
+    component.onTagRemoval(tagToRemove);
+
+    expect(component.selectedProperties).toEqual(['tag1', 'tag3']);
+  });
+
+  describe('propertySelected', () => {
+    it('should add new selections to selectedProperties on propertySelected', () => {
+    component.selectedProperties = ['tag1'];
+    const newSelection = { value: ['tag2', 'tag3'] };
+
+    component.propertySelected(newSelection);
+
+    expect(component.selectedProperties).toEqual(['tag1', 'tag2', 'tag3']);
+  });
+
+  it('should not add already selected options in propertySelected', () => {
+    component.selectedProperties = ['tag1', 'tag2'];
+    const newSelection = { value: ['tag2', 'tag3'] };
+
+    component.propertySelected(newSelection);
+
+    expect(component.selectedProperties).toEqual(['tag1', 'tag2', 'tag3']);
+  });
+  });
+
+  describe('onClickApplyButton', () => {
+      it('should not apply if selectedModelInfo or selectedProperties are not set', () => {
+    component.selectedModelInfo = null;
+    component.selectedProperties = [];
+
+    const result = component.onClickApplyButton();
+
+    expect(result).toBeUndefined();
+  });
+
+  it('should call updateModel with correct parameters on onClickApplyButton', () => {
+    component.selectedModelInfo = { id: '12345', name: 'Test Model' };
+    component.selectedProperties = ['tag1', 'tag2'];
+
+    const update3DModelRequest = {
+      id: '12345',
+      fieldName: 'groupingDefinition',
+      updatedValue: JSON.stringify(component.selectedProperties),
+    };
+
+    const updateModelSpy = jest.spyOn((component as any).modelsApi, 'updateModel');
+
+    component.onClickApplyButton();
+
+    expect(updateModelSpy).toHaveBeenCalledWith(update3DModelRequest);
+  });
+  });
 });

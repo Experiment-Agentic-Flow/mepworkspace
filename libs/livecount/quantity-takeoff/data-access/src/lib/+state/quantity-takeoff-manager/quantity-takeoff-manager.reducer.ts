@@ -122,5 +122,9 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.processConnectModelsDataFailure, (state) => ({
     ...state,
     connectModelsDataProcessed: false,
-  }))
+  })),
+  on(quantityTakeoffManagerAction.processConnectFileData, (state) => ({
+  ...state,
+  connectModelsDataProcessed: false,
+})),
 );

@@ -95,3 +95,16 @@
   padding: 0px 2px;
   margin-left: 6px;
 }
+
+.tag-box-error {
+  border: 2px solid #e53935 !important;
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.tag-box-warning {
+  color: #e53935;
+  font-size: 13px;
+  margin-top: 4px;
+  margin-left: 2px;
+}

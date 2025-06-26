@@ -35,7 +35,9 @@
 
 <ng-template #defineTakeoffItemsButton>
   <mep-define-takeoff-items
-    [activePropertiesList]="activePropertyDefinitionsWithIds">
+    [activePropertiesList]="activePropertyDefinitionsWithIds"
+    (groupingApplied)="onGroupingApplied()"
+    >
   </mep-define-takeoff-items>
 </ng-template>
 
