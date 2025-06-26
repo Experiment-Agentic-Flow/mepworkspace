@@ -47,9 +47,9 @@ export const addModelSuccess = createAction(
 export const addModelError = createAction(ModelsActionTypes.addModelError, props<{ error: any }>());
 export const updateModels = createAction(
   ModelsActionTypes.updateModels,
-  props<{ update3DModelRequest: Update3DModelRequest[] }>()
+  props<{ update3DModelsRequest: Update3DModelRequest[] }>()
 );
-export const updateModelSuccess = createAction(
+export const updateModelsSuccess = createAction(
   ModelsActionTypes.updateModelsSuccess,
   props<{ update3DModelsRequest: Update3DModelRequest[] }>()
 );
