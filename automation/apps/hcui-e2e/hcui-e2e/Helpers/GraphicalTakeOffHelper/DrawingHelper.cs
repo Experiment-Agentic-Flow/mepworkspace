@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.GraphicalTakeOff;
 using MEP.automation.core.Helpers;
+using Xunit;
 
 namespace hcui_e2e.Helpers.DrawingHelper
 {
@@ -32,6 +33,11 @@ namespace hcui_e2e.Helpers.DrawingHelper
       _drawingsPage.MoveDownCanvasScaleDropdown();
       _waitHelper.PowerNap();
       _drawingsPage.ClickSpecficCanvasScaleInDropdown(drawingScale);
+    }
+
+    public void AssertNumberOfDrawings(string expectedNumberOfDrawings)
+    {
+      Assert.Equal(expectedNumberOfDrawings, _drawingsPage.ReturnTextforNumberOfDrawings());
     }
   }
 }

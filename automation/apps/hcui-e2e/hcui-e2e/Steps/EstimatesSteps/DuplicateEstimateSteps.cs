@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.DrawingHelper;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Model;
@@ -9,6 +10,7 @@ using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -22,6 +24,7 @@ public class DuplicateEstimateSteps
 {
   private CommonHelper _commonHelper;
   private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
+  private DrawingHelper _drawingHelper;
   private EstimateHelper _estimateHelper;
   private EstimatesPage _estimatesPage;
   private EstimateWBSHelper _estimateWbsHelper;
@@ -29,6 +32,7 @@ public class DuplicateEstimateSteps
   private GeneralExpensesPage _generalExpensesPage;
   private IndirectLaborHelper _indirectLaborHelper;
   private LaborPage _laborPage;
+  private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
   private NavigationMenuPage _navigationMenuPage;
   private ProjectHelper _projectHelper;
   private RentalEquipmentHelper _rentalEquipmentHelper;
@@ -41,10 +45,13 @@ public class DuplicateEstimateSteps
   private List<CloseoutLineItemData> closeoutRentalEquipmentList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
   private List<CloseoutLineItemData> closeoutSubContractorsList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
   private int index = 1;
+  private string expectedNumberOfDrawings = "2 Drawings";
 
-  public DuplicateEstimateSteps(CommonHelper commonHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
+  public DuplicateEstimateSteps(CommonHelper commonHelper, DrawingHelper drawingHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, LeftHandNavigationPanelPage leftHandNavigationPanelPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
   {
+    
     _commonHelper = commonHelper;
+    _drawingHelper = drawingHelper;
     _estimatesPage = estimatesPage;
     _estimateHelper = estimateHelper;
     _estimateWbsHelper = estimateWbsHelper;
@@ -52,6 +59,7 @@ public class DuplicateEstimateSteps
     _generalExpensesPage = generalExpensesPage;
     _indirectLaborHelper = indirectLaborHelper;
     _laborPage = laborPage;
+    _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
     _navigationMenuPage = navigationMenuPage;
     _projectHelper = projectHelper;
     _rentalEquipmentHelper = rentalEquipmentHelper;
@@ -83,6 +91,12 @@ public class DuplicateEstimateSteps
   public void GivenTheEstimatorAddsNewEstimateLevelWbsTagInAreaCategory()
   {
     _estimateWbsHelper.AddWBSTag("Area 2", 0);
+  }
+
+  [Given(@"the estimator creates an estimate with multiple drawings")]
+  public void GivenTheEstimatorCreatesAnEstimateWithMultipleDrawings()
+  {
+    _commonHelper.CommonStepsToUploadMultipleDrawingsAndSetScale();
   }
 
   [When(@"the estimator duplicates the estimate")]
@@ -168,4 +182,14 @@ public class DuplicateEstimateSteps
     _estimateWbsHelper.AssertTagDisplayedInCategory("Area 1");
     _projectHelper.DeleteAllProjects();
   }
+
+  [Then(@"the data for drawings is displayed correctly in the duplicated estimate")]
+  public void ThenTheDataForDrawingsIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  {
+    _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _leftHandNavigationPanelPage.ClickDrawingsLink();
+    _drawingHelper.AssertNumberOfDrawings(expectedNumberOfDrawings);
+    _projectHelper.DeleteAllProjects();
+  }
+
 }
