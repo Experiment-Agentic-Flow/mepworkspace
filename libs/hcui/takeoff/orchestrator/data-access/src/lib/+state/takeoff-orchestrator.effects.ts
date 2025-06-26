@@ -256,34 +256,6 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
-  //the response from createLineItemsAnnotations is done using SignalR, so no action is dispatched as part of this effect
-  //the SignalR flow for createLineItemsAnnotations response is implemented in takeoff-orchestrator data-access library
-  createLineItemsAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.createLineItemsAnnotations),
-      switchMap((action) =>
-        this.takeoffOrchestratorService
-          .createLineItemsAnotations(
-            action.lineItems,
-            action.annotationGroup,
-            this.takeoffOrchestratorApi.transactionIdSignal()
-          )
-          .pipe(
-            switchMap(() => {
-              return EMPTY;
-            }),
-            catchError((error) => {
-              return of(
-                TakeoffOrchestratorActions.takeoffError({
-                  takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
-                })
-              );
-            })
-          )
-      )
-    )
-  );
-
   createComponentLineItemsAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.createComponentLineItemsAnnotations),

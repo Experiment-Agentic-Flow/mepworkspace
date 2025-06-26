@@ -47,7 +47,6 @@ export abstract class StateService {
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
 
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
-  abstract createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
   abstract unlinkLineItemAnnotation(unlinkItem: {
     estimateLineItemId: string;
     estimateId: string;

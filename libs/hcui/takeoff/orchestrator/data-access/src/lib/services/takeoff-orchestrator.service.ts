@@ -16,17 +16,6 @@ export class TakeoffOrchestratorService {
     private httpClient: HttpClient
   ) {}
 
-  createLineItemsAnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup, transactionId: string) {
-    const request = {
-      correlationId: Guid.create().toString(),
-      estimateLineItemViews: lineItems,
-      annotationDomain: annotationGroup,
-      transactionId: transactionId,
-    };
-
-    return this.httpClient.post<any>(this.takeoffOrchestratorURI, request);
-  }
-
   createAssemblyLineItemAnnotation(
     lineItem: EstimateLineItem,
     annotationGroup: AnnotationGroup,

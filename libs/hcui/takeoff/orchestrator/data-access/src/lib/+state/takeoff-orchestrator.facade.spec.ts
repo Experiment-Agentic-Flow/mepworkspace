@@ -15,24 +15,6 @@ describe('Service: TakeoffOrchestrator', () => {
     });
   });
 
-  it('createLineItemsAnnotations() should dispatch an createLineItemsAnnotations() action with the line items and annotation group', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const lineItems = [{ id: '123' } as EstimateLineItem];
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
-
-    subject.createLineItemsAnnotations(lineItems, annotation);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.createLineItemsAnnotations({ lineItems: lineItems, annotationGroup: annotation })
-    );
-  });
-
   it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item id, estimate id and annotation group id', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jest.fn();
