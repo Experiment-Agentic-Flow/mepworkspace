@@ -1,56 +1,55 @@
-<div data-product-id="assemblyTakeoffPanel">
-  <mep-takeoff-panel
-    id="assemblyTakeoffPanel"
-    data-test="assemblyTakeoffPanel"
-    [title]="(assemblyCategory !== 'designation' ? 'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' : 'assembliesTakeoffFeature.takeoffPanel.takeoffDesignation') | transloco"
-    (committed)="onTakeoffCommitted()"
-    [panelWidth]="'574'"
-  >
-    <div *mepFormTemplate="let form of 'details'">
-    <mep-assembly-takeoff-detail
-      [takeoffForm]="form"
-      [assemblyCategory]="assemblyCategory"
-    ></mep-assembly-takeoff-detail>
+<mep-takeoff-panel
+  id="assemblyTakeoffPanel"
+  data-test="assemblyTakeoffPanel"
+  data-product-id="assemblyTakeoffPanel"
+  [title]="(assemblyCategory !== 'designation' ? 'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' : 'assembliesTakeoffFeature.takeoffPanel.takeoffDesignation') | transloco"
+  (committed)="onTakeoffCommitted()"
+  [panelWidth]="'574'"
+>
+  <div *mepFormTemplate="let form of 'details'">
+  <mep-assembly-takeoff-detail
+    [takeoffForm]="form"
+    [assemblyCategory]="assemblyCategory"
+  ></mep-assembly-takeoff-detail>
 
-      <div class="panel-bottom-spacing"></div>
-      @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
-        <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
-      } @else {
-        <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
-      }
+    <div class="panel-bottom-spacing"></div>
+    @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
+      <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
+    } @else {
+      <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
+    }
 
-      <div id="assemblyItemsSection">
-        <mep-accordion
-          id="assemblyItemsAccordion"
-          [heading]="'assembliesTakeoffFeature.assemblyItems.header' | transloco"
-          [storageKey]="assemblyTakeoffPanelStorageKey"
-        >
-          <ng-template #sectionContents>
-            <div class="assembly-items-container">
-              <mep-assembly-items
-              (addItemClicked)="onAddAssemblyItemClicked()"
-              [assemblyCategory]="assemblyCategory"
-            ></mep-assembly-items>
-            </div>
-          </ng-template>
-        </mep-accordion>
-      </div>
-      @if (assemblyCategory !== 'designation') {
-        <div class="panel-bottom-spacing"></div>
-        <mep-takeoff-pricing-and-labor
-          [currency]="currency()"
-          [showPriceQuantity]="false"
-          [showLaborQuantity]="false"
-          [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
-          [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
-        ></mep-takeoff-pricing-and-labor>
-        <div class="panel-bottom-spacing"></div>
-      }
-
+    <div id="assemblyItemsSection">
+      <mep-accordion
+        id="assemblyItemsAccordion"
+        [heading]="'assembliesTakeoffFeature.assemblyItems.header' | transloco"
+        [storageKey]="assemblyTakeoffPanelStorageKey"
+      >
+        <ng-template #sectionContents>
+          <div class="assembly-items-container">
+            <mep-assembly-items
+            (addItemClicked)="onAddAssemblyItemClicked()"
+            [assemblyCategory]="assemblyCategory"
+          ></mep-assembly-items>
+          </div>
+        </ng-template>
+      </mep-accordion>
     </div>
+    @if (assemblyCategory !== 'designation') {
+      <div class="panel-bottom-spacing"></div>
+      <mep-takeoff-pricing-and-labor
+        [currency]="currency()"
+        [showPriceQuantity]="false"
+        [showLaborQuantity]="false"
+        [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
+        [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
+      ></mep-takeoff-pricing-and-labor>
+      <div class="panel-bottom-spacing"></div>
+    }
 
-  </mep-takeoff-panel>
-</div>
+  </div>
+
+</mep-takeoff-panel>
 
 <mep-assembly-item-search
   *ngIf="isAssemblyItemSearchVisible"
