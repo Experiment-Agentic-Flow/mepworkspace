@@ -43,15 +43,17 @@ export const lcLegacyApiUrls = [
 
 export const lcLegacyApiUrl = signal(lcLegacyApiUrls[0]);
 
-export const lcInternalApiUrls = [
-  'https://localhost:11412/lcproxy/internal',
-  'https://dev-services.mepdevelopment.com/lcproxy/internal',
-  // 'https://stg-services.mepdevelopment.com/lcproxy/internal',
-  // 'https://services.trimbleplatform.com/lcproxy/internal',
-  // 'https://euservices.trimbleplatform.com/lcproxy/internal',
+export const lcInternalJobsV1ApiUrls = [
+  'https://localhost:11412/lcproxy/internal/v1/jobs',
+  'https://cloud.dev.api.trimblecloud.com/estimation-mep/jobs/v1',
+  'https://dev-services.mepdevelopment.com/lcproxy/internal/v1/jobs',
+  //'https://cloud.stage.api.trimblecloud.com/estimation-mep/jobs/v1',
+  //'https://stg-services.mepdevelopment.com/lcproxy/internal/v1/jobs',
+  //'https://services.trimbleplatform.com/lcproxy/internal/v1/jobs',
+  // 'https://euservices.trimbleplatform.com/lcproxy/internal/v1/jobs',
 ];
 
-export const lcInternalApiUrl = signal(lcInternalApiUrls[1]);
+export const lcInternalJobsV1ApiUrl = signal(lcInternalJobsV1ApiUrls[1]);
 
 export const mepAuthenticationUrl = signal('https://dev-services.trimbleplatform.ninja/authentications');
 
@@ -59,4 +61,5 @@ export const tidUrl = signal('https://stage.id.trimblecloud.com');
 
 export const studioTidClientId = signal('fb11e674-3481-4b84-b32d-bceb867744f6');
 export const studioTidClientName = signal('mep-workspace-livecount-studio-localhost');
+export const lcInternalJobsV1DevScopeName = signal('internal-jobs-dev');
 export const studioMepAuthProductId = signal('7b0a25ec-f470-475b-8139-50f5e4861269');
