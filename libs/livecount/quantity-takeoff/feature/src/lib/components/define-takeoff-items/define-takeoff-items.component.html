@@ -27,21 +27,25 @@
       <div class="define-takeoff-items-content">
         <p class="description" [innerHTML]="t('description')"></p>
         <div class="model-field">
-          <h3>{{ selectedModelInfo.name }}</h3>
-          <dx-tag-box [dataSource]="activePropertiesForSelectedModel" valueExpr="id" displayExpr="propertyName"
-            [value]="selectedProperties" (onValueChanged)="propertySelected($event)" itemTemplate="propertyListDropdown" tagTemplate="tag">
-            <div *dxTemplate="let selectedProperty of 'tag'">
-              <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName" (clearButtonClicked)="onTagRemoval(selectedProperty.id)">
-              </mep-chip>
-            </div>
+          <h3>{{ selectedModelInfo?.name }}</h3>
           
-            <div class="property-name" *dxTemplate="let item of 'propertyListDropdown'">
-              <span>{{ item.propertyName }}</span>
-              <span *ngIf="item.pSetName" class="setname-style hover-only">
-                {{ item.pSetName }}
-              </span>
-            </div>
-          </dx-tag-box>
+            <dx-tag-box [ngClass]="{'tag-box-error': !selectedProperties?.length}" [dataSource]="activePropertiesForSelectedModel" valueExpr="id" displayExpr="propertyName"
+              [(value)]="selectedProperties" itemTemplate="propertyListDropdown" tagTemplate="tag">
+              <div *dxTemplate="let selectedProperty of 'tag'">
+                <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName" (clearButtonClicked)="onTagRemoval(selectedProperty.id)">
+                </mep-chip>
+              </div>
+              <div class="property-name" *dxTemplate="let item of 'propertyListDropdown'">
+                <span [class.disabled-option]="isOptionSelected(item.id)">{{ item.propertyName }}</span>
+                <span *ngIf="item.pSetName" class="setname-style hover-only">
+                  {{ item.pSetName }}
+                </span>
+              </div>
+            </dx-tag-box>
+          
+          <div *ngIf="!selectedProperties?.length" class="tag-box-warning">
+            {{ t('warningMessage')}}
+          </div>
         </div>
       </div>
       <div class="define-takeoff-items-footer">
@@ -53,7 +57,7 @@
         >
           {{ t('cancel') }}
         </button>
-        <button id="submitButton" type="submit" class="theme-button-primary submit-button">
+        <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="onClickApplyButton()">
           {{ t('applyChanges') }}
         </button>
       </div>

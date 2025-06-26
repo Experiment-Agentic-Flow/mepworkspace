@@ -122,6 +122,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   show3DView: any = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
+  groupingApplied: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -198,13 +199,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // Process activeProperties and map to activePropertyDefinitionsWithIds
           this.activePropertiesList = activeProperties;
           this.gridConfig.activePropertiesList(this.activePropertiesList);
-          // this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
-          //   ...propertyInfo,
-          //   activeProperties: propertyInfo.activeProperties.map((property) => ({
-          //     ...property,
-          //     id: `${property.propertyName},${property.pSetName}`,
-          //   })),
-          // }));
+        }
+      });
+    this.quantityTakeoffManagerFacade.connectModelsDataProcessed$
+      .pipe(
+        filter((processed) => processed === true),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        if (this.takeoffItems) {
+          this.takeoffItems.reload();
         }
       });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
@@ -388,6 +392,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // Update previous columns lists
           this.updatePreviousActiveColumnsList(this.activeColumnsList);
           this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
+        }
+        if (this.groupingApplied) {
+          this.quantityTakeoffManagerFacade.processConnectFilesData(models);
+          this.groupingApplied = false;
         }
       });
   }
@@ -1241,6 +1249,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (this.mepGrid && this.mepGrid.dxGrid) {
       this.mepGrid.dxGrid.instance.repaint();
     }
+  }
+
+  onGroupingApplied() {
+    this.groupingApplied = true
   }
 }
 

@@ -31,6 +31,7 @@ export enum QuantityTakeoffManagerActionTypes {
   DownloadConnectModelsFailure = '[Quantity Takeoff Manager] Download Connect Models Failure',
   ProcessConnectModelsDataSuccess = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Success',
   ProcessConnectModelsDataFailure = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Failure',
+  ProcessConnectFileData = '[Quantity Takeoff Manager] Process Connect File Data',
 }
 
 export const rowSelected = createAction(
@@ -138,4 +139,9 @@ export const downloadConnectModelsSuccess = createAction(
 export const downloadConnectModelsFailure = createAction(
   QuantityTakeoffManagerActionTypes.DownloadConnectModelsFailure,
   props<{ error: any }>()
+);
+
+export const processConnectFileData = createAction(
+  QuantityTakeoffManagerActionTypes.ProcessConnectFileData,
+  props<{ jobModelsList: Model3D[] }>()
 );
