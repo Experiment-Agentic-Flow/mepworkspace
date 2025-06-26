@@ -22,7 +22,7 @@ import { componentSpecificLoader } from 'libs/electricaldomain/common/components
 export class SpecificPhaseComponent {
   @Input({ required: true }) specificPhase!: SpecificPhase;
   @Input({ required: true }) specificPhaseOptions!: Array<SelectionOption<SpecificPhase>>;
-  @Input() isInputEnabledSignal: Signal<boolean> | undefined;
+  @Input() isInputEnabledValue: boolean | undefined;
 
   @Output() outSpecificPhase: EventEmitter<SpecificPhase> = new EventEmitter<SpecificPhase>();
 
@@ -31,6 +31,6 @@ export class SpecificPhaseComponent {
   }
 
   get isInputEnabled(): boolean {
-    return !this.isInputEnabledSignal ? true : this.isInputEnabledSignal();
+    return this.isInputEnabledValue != undefined ? this.isInputEnabledValue : true;
   }
 }
