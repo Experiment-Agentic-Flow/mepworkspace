@@ -18,8 +18,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-interface/mep-tree/jest.config.ts",
-        "tsConfig": "libs/shared/user-interface/mep-tree/tsconfig.spec.json"
+        "jestConfig": "libs/shared/user-interface/mep-tree/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-tree"]
     }

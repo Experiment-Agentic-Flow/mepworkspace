@@ -13,11 +13,10 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 
 @Component({
-  selector: 'mep-db-circuitlist',
-  standalone: true,
-  imports: [CommonModule, TranslocoDirective, UiconfigDirective],
-  templateUrl: './distributionboard-circuitlist.component.html',
-  styleUrls: ['./distributionboard-circuitlist.component.scss'],
+    selector: 'mep-db-circuitlist',
+    imports: [CommonModule, TranslocoDirective, UiconfigDirective],
+    templateUrl: './distributionboard-circuitlist.component.html',
+    styleUrls: ['./distributionboard-circuitlist.component.scss']
 })
 export class DistributionboardCircuitlistComponent implements OnInit {
   SpecificPhase = SpecificPhase;

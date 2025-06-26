@@ -8,12 +8,11 @@ import { TranslocoDirective } from '@ngneat/transloco';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-sheathed-cpc',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-sheathed-cpc.component.html',
-  styleUrls: ['./cable-sheathed-cpc.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-sheathed-cpc',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-sheathed-cpc.component.html',
+    styleUrls: ['./cable-sheathed-cpc.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableSheathedCpcComponent {
 

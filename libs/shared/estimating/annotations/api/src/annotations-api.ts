@@ -165,4 +165,9 @@ export abstract class AnnotationsApi {
   abstract toggleAnnotationDetailsPanel(): void;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
+
+  abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
+
+  abstract commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
+  abstract discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
 }

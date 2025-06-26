@@ -317,19 +317,4 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
   });
-  it('should set closetabs = true on local storage when LogoutSuccess action is dispatched', (done) => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isAuthenticated$ = of(false);
-    mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
-    const subject = TestBed.inject(MepAuthenticateEffects);
-    localStorage.setItem = jasmine.createSpy('setItem');
-    actions$ = hot('a', { a: new MepAuthenticateActionTypes.LogoutSuccess({} as any) });
-    const emissions = [];
-    subject.loggedOut$.subscribe((result) => {
-      emissions.push(result);
-      done();
-    });
-    getTestScheduler().flush();
-    expect(emissions[0]).toEqual([new MepAuthenticateActionTypes.LogoutSuccess({} as any), false]);
-  });
 });

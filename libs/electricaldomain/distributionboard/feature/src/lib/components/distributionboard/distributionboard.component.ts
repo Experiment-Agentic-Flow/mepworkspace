@@ -20,30 +20,29 @@ import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/li
 defineCustomElements();
 
 @Component({
-  selector: 'mep-distributionboard',
-  standalone: true,
-  imports: [CommonModule,
-    MatToolbarModule,
-    MatSidenavModule,
-    MatListModule,
-    RouterModule,
-    TranslocoDirective,
-    UiconfigDirective
-  ],
-  templateUrl: './distributionboard.component.html',
-  styleUrls: ['./distributionboard.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'distributionboard',
-      loader: loader,
-    }),
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-    }),
-    provideUiConfig(...providerUiConfig)
-  ]
+    selector: 'mep-distributionboard',
+    imports: [CommonModule,
+        MatToolbarModule,
+        MatSidenavModule,
+        MatListModule,
+        RouterModule,
+        TranslocoDirective,
+        UiconfigDirective
+    ],
+    templateUrl: './distributionboard.component.html',
+    styleUrls: ['./distributionboard.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'distributionboard',
+            loader: loader,
+        }),
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+        provideUiConfig(...providerUiConfig)
+    ]
 })
 export class DistributionBoardComponent {
 

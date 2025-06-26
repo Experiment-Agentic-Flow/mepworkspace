@@ -331,7 +331,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
     private translocoService: TranslocoService,
-    public snackbarService: DrawingCanvasSnackbarService
+    public snackbarService: DrawingCanvasSnackbarService,
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -385,7 +385,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(annotationLayersNavId);
         }
       },
-      { allowSignalWrites: true }
     );
   }
 
@@ -493,20 +492,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((userName) => (this.userName = userName));
     this.authenticateApi.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
-
-    this.annotationsFacade.isAnnotationScaleUpdated$
-      .pipe(
-        takeUntil(this.unsubscribe),
-        filter((updateStatus) => !!updateStatus)
-      )
-      .subscribe(() => {
-        if (this.scaleMultiplier != null && this.activeDrawing?.id !== null) {
-          this.scaleChanged.emit({
-            activeDrawing: this.activeDrawing,
-            scaleMultiplier: this.scaleMultiplier,
-          });
-        }
-      });
 
     this.handleSymbolPointToolCancelled();
 
@@ -644,7 +629,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.scaleMultiplier = scaleMultiplier;
     }
-    this.drawingsApi.requestScaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
+    
+    this.drawingsApi.scaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
+    
+
     this.isScaleSet = true;
   };
 

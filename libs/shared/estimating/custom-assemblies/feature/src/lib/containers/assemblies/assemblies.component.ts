@@ -15,24 +15,23 @@ import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
-  selector: 'mep-assemblies',
-  templateUrl: './assemblies.component.html',
-  styleUrls: ['./assemblies.component.scss'],
-  standalone: true,
-  imports: [
-    SharedContentListManagementFeatureModule,
-    AssembliesGridComponent,
-    AngularSplitModule,
-    TranslocoDirective
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
-  ],
+    selector: 'mep-assemblies',
+    templateUrl: './assemblies.component.html',
+    styleUrls: ['./assemblies.component.scss'],
+    imports: [
+        SharedContentListManagementFeatureModule,
+        AssembliesGridComponent,
+        AngularSplitModule,
+        TranslocoDirective
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+        { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    ]
 })
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
