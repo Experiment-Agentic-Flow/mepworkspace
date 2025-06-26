@@ -31,9 +31,6 @@ import { BehaviorSubject, Subject, of } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../estimate-flags';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -69,43 +66,14 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   private readonly selectedRowsBehavior = new BehaviorSubject<Estimate[]>([]);
   readonly unsubscribe$ = new Subject<void>();
   readonly isCopyButtonEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_CopyEstimateWithTakeoff);
-  private createEstimateButtonDataProductId = signal<string>('createEstimateFromAllEstimatesButton');
-  private duplicateEstimateButtonDataProductId = signal<string>('duplicateEstimateButton');
-  private CREATE_ESTIMATE_BUTTON = {
-  PROJECT_SELECTED: 'createEstimateFromProjectEstimatesButton',
-  NO_PROJECT_SELECTED: 'createEstimateFromAllEstimatesButton'
-  };
-
-  private DUPLICATE_ESTIMATE_BUTTON = {
-    PROJECT_SELECTED: 'duplicateEstimateFromProjectEstimatesButton',
-    NO_PROJECT_SELECTED: 'duplicateEstimateFromAllEstimatesButton'
-  };
 
   constructor(
     private dialogService: MepDialogService,
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi,
-    private projectsFacade: ProjectsFacade
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.setToolbarItems();
-
-    this.projectsFacade.selectedProjectId$.pipe(
-    takeUntilDestroyed()
-    ).subscribe(projectId => {
-      const isProjectSelected = Boolean(projectId && projectId !== NO_PROJECT);
-      
-    const createButton = isProjectSelected
-      ? this.CREATE_ESTIMATE_BUTTON.PROJECT_SELECTED
-      : this.CREATE_ESTIMATE_BUTTON.NO_PROJECT_SELECTED;
-    
-    const duplicateButton = isProjectSelected
-      ? this.DUPLICATE_ESTIMATE_BUTTON.PROJECT_SELECTED
-      : this.DUPLICATE_ESTIMATE_BUTTON.NO_PROJECT_SELECTED;
-      
-      this.createEstimateButtonDataProductId.set(createButton);
-      this.duplicateEstimateButtonDataProductId.set(duplicateButton);
-    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -156,7 +124,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         hideItem$: this.hideCopyEstimateWithTakeoffButton$,
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimateWithTakeoff',
-        dataProductId: this.duplicateEstimateButtonDataProductId(),
+        dataProductId: 'duplicateEstimateButton',
         tooltipText$: this.copyTooltip(),
         templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon',
         itemClicked: (action: MEPToolbarItem) => {
@@ -198,7 +166,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         hideItem$: this.hideCreateEstimateButton$,
         disableItem$: of(false),
         id: 'createEstimate',
-        dataProductId: this.createEstimateButtonDataProductId(),
+        dataProductId: 'createEstimateButton',
         text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
