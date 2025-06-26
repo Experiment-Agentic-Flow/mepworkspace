@@ -28,11 +28,7 @@ export class LoadCircuitCableSizingComponent implements OnInit {
   cableSizing: CableSizing | undefined;
   cableSizingOptions: CableSizingOptions | undefined;
 
-  isInputEnabledSignal: Signal<Boolean>;
-
-  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
-    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
-    
+  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {  
     this.initialize();
   }
 
