@@ -38,7 +38,7 @@ export class LoadLoadingComponent implements OnInit {
   readonly powerFactorInputName: string = 'powerFactor';
   readonly thirdHarmonicInputName: string = 'thirdHarmonic';
 
-   isInputEnabledSignal: Signal<Boolean>;
+   isInputEnabledSignal: Signal<boolean>;
 
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;

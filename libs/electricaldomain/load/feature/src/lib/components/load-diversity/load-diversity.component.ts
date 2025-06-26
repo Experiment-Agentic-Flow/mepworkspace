@@ -33,7 +33,7 @@ export class LoadDiversityComponent implements OnInit {
 
   private _diversityFactor: number | null = null;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
 
   diversity: Diversity | undefined;
   diversityOptions: DiversityOptions | undefined;

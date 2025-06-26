@@ -44,7 +44,7 @@ export class LoadTypeComponent implements OnInit {
 
   REGULATION = Regulation;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
