@@ -1,55 +1,52 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../../../transloco.scope';
-import { filter, Subject, takeUntil } from 'rxjs';
-import { AddModelDialogService } from '../../../services/add-model-dialog.service';
+import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Component({
   selector: 'mep-select-model-item-types',
   templateUrl: './select-model-item-types.component.html',
   styleUrls: ['./select-model-item-types.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class SelectModelItemTypesComponent implements OnInit, OnDestroy {
-  @Output() close = new EventEmitter();
-  @Output() continue = new EventEmitter();
-  description: string;
-  itemTypes: ItemType[] = this.addModelDialogService.itemTypes;
-  selectedItemTypes: ItemType[] = [];
-  unsubscribe$ = new Subject<void>();
+export class SelectModelItemTypesComponent implements OnInit {
+  @Output() selectionChange = new EventEmitter<ItemType[]>();
 
-  constructor(private translocoService: TranslocoService, private addModelDialogService: AddModelDialogService) {
-    this.description = this.translocoService.translate(`${featureScopeName}.newModelList.selectItemTypes.description`);
-  }
+  itemTypes: ItemType[] = [];
+  selectedItemTypes: ItemType[] = [];
+  selectAllChecked = true;
+
+  constructor(private readonly quantityTakeoffService: QuantityTakeoffService) {}
 
   ngOnInit() {
-    this.addModelDialogService.selectedItemTypes$.pipe(
-      takeUntil(this.unsubscribe$),
-    ).subscribe((selectedItemTypes) => {
-      this.selectedItemTypes = selectedItemTypes;
-    });
+    this.itemTypes = this.quantityTakeoffService.getItemTypes();
+    this.selectedItemTypes = [...this.itemTypes];
+    this.selectAllChecked = true;
+
+    this.emitSelectionChange();
   }
 
-  itemTypeSelectionChanged(itemType: ItemType, event) {
-    if (event.target.checked && this.selectedItemTypes.findIndex(item => item.id == itemType.id) === -1) {
+  isItemTypeSelected(itemType: ItemType): boolean {
+    return this.selectedItemTypes.some((t) => t.id === itemType.id);
+  }
+
+  onItemTypeSelectionChanged(itemType: ItemType, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    if (checked && !this.selectedItemTypes.find((t) => t.id === itemType.id)) {
       this.selectedItemTypes.push(itemType);
-    } else if (!event.target.checked) {
-      this.selectedItemTypes = this.selectedItemTypes.filter((type) => type.id !== itemType.id);
+    } else if (!checked) {
+      this.selectedItemTypes = this.selectedItemTypes.filter((t) => t.id !== itemType.id);
     }
-    this.addModelDialogService.setSelectedItemTypes(this.selectedItemTypes);
+    this.emitSelectionChange();
   }
 
-  cancelSelectModelModal() {
-    this.close.emit();
+  onSelectAllChanged(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.selectAllChecked = checked;
+    this.selectedItemTypes = checked ? [...this.itemTypes] : [];
+    this.emitSelectionChange();
   }
 
-  onContinueToSelectProperties() {
-    this.continue.emit();
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
+  private emitSelectionChange(): void {
+    this.selectionChange.emit(this.selectedItemTypes);
   }
 }

@@ -168,6 +168,7 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
     modelProcessingConfigMap[model.id] = {
       connectFileId: model.connectFileId,
       groupingDefinition: model.groupingDefinition || [],
+      selectedItemTypes: model.selectedItemTypes || [],
     };
   });
 
@@ -188,16 +189,18 @@ function processAllModels(
 
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
-    const { connectFileId, groupingDefinition } = modelProcessingConfigMap[modelId];
+    const { connectFileId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = connectFilesData[connectFileId];
 
     if (!items?.length) return;
+
+    const filteredItem = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
 
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
 
     // Group items and add to collection - pass the modelId to assign it to each item
-    const groupedItems = connectFileProcessor.groupItemsWithAggregation(items, groupByFields, modelId);
+    const groupedItems = connectFileProcessor.groupItemsWithAggregation(filteredItem, groupByFields, modelId);
 
     allItems = allItems.concat(groupedItems);
   });

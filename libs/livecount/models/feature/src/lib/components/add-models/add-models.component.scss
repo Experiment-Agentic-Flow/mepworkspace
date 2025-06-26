@@ -38,11 +38,11 @@
   }
 
   .showPanel {
-    visibility:visible;
+    visibility: visible;
   }
   .hidePanel {
-    visibility:hidden;
-    display: none;   
+    visibility: hidden;
+    display: none;
   }
 
   .add-models-label-shared {
@@ -72,10 +72,10 @@
     padding-left: 3px;
     padding-right: 3px;
     padding-top: 4.5px;
-  
+
     .colored-chip {
       padding-bottom: 1px;
-  
+
       .clear-chip-btn {
         margin: auto;
       }
@@ -85,13 +85,13 @@
   .template-container {
     padding: 20px 20px 0 20px;
   }
-  .template-label{
+  .template-label {
     font-family: $sans-serif;
     font-weight: $font-weight-bold;
     font-size: $font-size-small;
     line-height: 18px;
     letter-spacing: 0.15px;
-    color:  $col_gray_8;
+    color: $col_gray_8;
     margin: 0;
   }
 
@@ -102,7 +102,7 @@
     padding-left: 3px;
   }
 
-  .add-model-templates-count{
+  .add-model-templates-count {
     font-size: $font-size-regular;
     font-weight: $font-weight-regular;
   }
@@ -175,3 +175,82 @@
   margin: 0;
 }
 
+// .select-model-item-type {
+//   display: flex;
+// }
+
+// .select-model-header,
+// .select-item-types-header {
+//   display: flex; /* Ensures both children inside are treated as flex items */
+//   gap: 5px;
+// }
+.select-model-item-type {
+  display: flex;
+  width: 100%;
+  min-height: 500px;
+  position: relative;
+  transition: all 0.3s ease-in-out;
+
+  .select-model-header {
+    flex: 1;
+    transition: all 0.3s ease-in-out;
+    max-width: 100%;
+  }
+
+  .select-item-types-header {
+    flex: 0;
+    max-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+    overflow: hidden;
+  }
+
+  // Handle all transitions when model is selected
+  &.has-model {
+    gap: 24px;
+
+    .select-model-header {
+      max-width: calc(100% - 224px); // 200px + 24px gap
+    }
+
+    .select-item-types-header {
+      flex: 0 0 200px;
+      max-width: 200px;
+      opacity: 1;
+      visibility: visible;
+      border-left: 1px solid #e0e0e0;
+      padding-left: 24px;
+    }
+  }
+}
+
+// Ensure the DevExtreme grid takes full width initially
+::ng-deep .dx-datagrid {
+  width: 100% !important;
+
+  .dx-datagrid-rowsview {
+    width: 100% !important;
+  }
+
+  .dx-datagrid-table {
+    width: 100% !important;
+  }
+}
+
+// Ensure proper spacing in the popup
+::ng-deep .add-model-dialog {
+  .dx-popup-content {
+    padding: 20px;
+  }
+}
+
+// Add button container styles
+// .button-container {
+//   display: flex;
+//   justify-content: flex-end;
+//   gap: 12px;
+//   margin-top: 16px;
+//   padding-top: 16px;
+//   border-top: 1px solid #e0e0e0;
+// }

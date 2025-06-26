@@ -1,38 +1,20 @@
-<div id="selectItemTypesContainer" *transloco="let t; read: 'modelsFeature'">
-  <ng-container>
-    <div>
-      <div id="selectItemTypesDescription">
-        <label [innerHtml]="description"></label>
-      </div>
-      <div id="item-types-container">
-        <dx-scroll-view>
-          <div id="item-Types" *ngFor="let itemType of itemTypes">
-            <label class="add-models-label-shared">
-              <input
-                class="add-models-checkbox-shared"
-                type="checkbox"
-                [checked]="selectedItemTypes.includes(itemType)"
-                (change)="itemTypeSelectionChanged(itemType, $event)"
-              />
-              {{ itemType.name }}
-            </label>
-          </div>
-        </dx-scroll-view>
-      </div>
-      <div class="buttons-section">
-        <button id="add-model-cancel" class="theme-button-outline" (click)="cancelSelectModelModal()">
-          {{ t('newModelList.cancel') }}
-        </button>
-        <button
-          id="continue-confirm"
-          class="theme-button-primary btn-primary"
-          [disabled]="selectedItemTypes.length < 1"
-          (click)="onContinueToSelectProperties()"
-          *ngIf="activeTabId === addFromFileTabId"
-        >
-          {{ t('newModelList.continue') }}
-        </button>
-      </div>
+<div id="selectModelContainer" *transloco="let t; read: 'quantityTakeoffFeature'">
+  <div class="import-types-panel">
+    <div class="import-types-header">{{ t('importModel.importItemTypes') }}</div>
+    <label id="all-models-label">
+      <input type="checkbox" [checked]="selectAllChecked" (change)="onSelectAllChanged($event)" />
+      <span>{{ t('importModel.selectAll') }}</span>
+    </label>
+    <div class="import-types-list">
+      <label class="model-item-label" *ngFor="let itemType of itemTypes">
+        <input
+          type="checkbox"
+          class="model-item-checkbox"
+          [checked]="isItemTypeSelected(itemType)"
+          (change)="onItemTypeSelectionChanged(itemType, $event)"
+        />
+        <span>{{ itemType.name }}</span>
+      </label>
     </div>
-  </ng-container>
+  </div>
 </div>
