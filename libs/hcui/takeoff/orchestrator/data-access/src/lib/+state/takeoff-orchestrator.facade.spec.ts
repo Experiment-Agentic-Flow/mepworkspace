@@ -7,7 +7,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 describe('Service: TakeoffOrchestrator', () => {
   beforeEach(() => {
