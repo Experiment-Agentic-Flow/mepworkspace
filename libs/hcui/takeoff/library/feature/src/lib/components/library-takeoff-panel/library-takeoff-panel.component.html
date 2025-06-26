@@ -1,23 +1,24 @@
-<mep-takeoff-panel
-  id="libraryTakeoffPanel"
-  data-test="libraryTakeoffPanel"
-  data-product-id="libraryTakeoffPanel"
-  [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-  (committed)="onTakeoffCommitted()"
->
-  <div *mepFormTemplate="let form of 'details'">
-    <mep-library-takeoff-detail [takeoffForm]="form"></mep-library-takeoff-detail>
-    <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
+<div data-product-id="libraryTakeoffPanel">
+  <mep-takeoff-panel
+    id="libraryTakeoffPanel"
+    data-test="libraryTakeoffPanel"
+    [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
+    (committed)="onTakeoffCommitted()"
+  >
+    <div *mepFormTemplate="let form of 'details'">
+      <mep-library-takeoff-detail [takeoffForm]="form"></mep-library-takeoff-detail>
+      <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
 
-    <div class="panel-bottom-spacing"></div>
-    @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
-      <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
-    } @else {
-      <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
-    }
+      <div class="panel-bottom-spacing"></div>
+      @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
+        <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
+      } @else {
+        <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
+      }
 
-    <div class="panel-bottom-spacing"></div>
-    <mep-takeoff-pricing-and-labor [currency]="currency$ | async"></mep-takeoff-pricing-and-labor>
-    <div class="panel-bottom-spacing"></div>
-  </div>
-</mep-takeoff-panel>
+      <div class="panel-bottom-spacing"></div>
+      <mep-takeoff-pricing-and-labor [currency]="currency$ | async"></mep-takeoff-pricing-and-labor>
+      <div class="panel-bottom-spacing"></div>
+    </div>
+  </mep-takeoff-panel>
+</div>
