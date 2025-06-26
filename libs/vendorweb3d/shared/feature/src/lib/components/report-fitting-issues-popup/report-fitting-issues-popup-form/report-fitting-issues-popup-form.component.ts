@@ -59,7 +59,10 @@ export class ReportFittingIssuesPopupFormComponent implements OnInit {
     })
     formData.append('Description', description);
     formData.append('Challenge', challenge);
-    formData.append('ApplicationVersion', this.applicationVersion.toString());
+
+    if(this.applicationVersion) {
+      formData.append('ApplicationVersion', this.applicationVersion.toString());
+    }
 
     if (this.selectedFile) {
       formData.append('Attachment', this.selectedFile, this.selectedFile.name);
