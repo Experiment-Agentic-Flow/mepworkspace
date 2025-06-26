@@ -1,6 +1,6 @@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Component, Inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, Inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,
@@ -46,6 +46,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
+  private readonly isOrderingDisabled = signal(false);
 
   displayListNameToolbarItem: MEPToolbarItem = {
     location: 'before',
@@ -123,9 +124,20 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
         this.assembliesFacade.assemblies$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblies) => {
           this.sortedAssemblies = assemblies;
+          this.isOrderingDisabled.set(this.sortedAssemblies.length < 2);
           this.hasAssemblies = assemblies.length > 0;
           this.gridOptions.dataSource = this.sortedAssemblies;
         });
+
+        this.gridOptions.toolbarOptions.reorderItems = {
+          ...this.gridOptions.toolbarOptions.reorderItems,
+          isDisabled: computed(() => this.isOrderingDisabled()),
+          disabledText: computed(() => {
+            if (this.isOrderingDisabled()) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
+            }
+          }),
+        };
 
         this.assembliesFacade.selectedAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAssembly) => {
           this.selectedAssembly = selectedAssembly; // Can be null
