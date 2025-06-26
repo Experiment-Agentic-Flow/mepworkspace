@@ -30,7 +30,7 @@ describe('CompanySetupService', () => {
     const expectedUrl = `${environment.costLibraryURI}/companysetup`;
 
     it('should make a POST request to the correct endpoint', () => {
-      service.importCompanyDataAndCheckStatus().subscribe();
+      service.importCostLibraryCompanyDataAndCheckStatus().subscribe();
       
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
@@ -42,7 +42,7 @@ describe('CompanySetupService', () => {
       const errorMessage = 'Error importing company data';
       const errorStatus = 500;
       
-      service.importCompanyDataAndCheckStatus().subscribe({
+      service.importCostLibraryCompanyDataAndCheckStatus().subscribe({
         next: () => fail('Expected an error, not a successful response'),
         error: (error: HttpErrorResponse) => {
           expect(error.status).toBe(errorStatus);

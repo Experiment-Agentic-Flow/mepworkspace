@@ -17,7 +17,17 @@ export class CompanySetupService {
    * 
    * @returns Observable<string> with the current status from the backend
    */
-  public importCompanyDataAndCheckStatus(): Observable<string> {
+  public importCostLibraryCompanyDataAndCheckStatus(): Observable<string> {
     return this.httpClient.post<string>(`${environment.costLibraryURI}/companysetup`, {});
+  }
+
+
+   /**
+   * Calls the backend API endpoint that both initiates and checks the import process
+   * 
+   * @returns Observable<string> with the current status from the backend
+   */
+  public importUnitsCompanyDataAndCheckStatus(): Observable<string> {
+    return this.httpClient.post<string>(`${environment.unitURI}/companysetup`, {});
   }
 }
