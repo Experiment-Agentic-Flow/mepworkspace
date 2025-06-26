@@ -9,8 +9,18 @@
     display: flex;
     align-items: baseline;
 
-    .filters-applied {
-      flex: 1;
+    .search-results-info {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+
+      & i.ticons-info_outline {
+        font-size: 20px;
+
+        &:before {
+          vertical-align: middle;
+        }
+      }
     }
 
     > * {

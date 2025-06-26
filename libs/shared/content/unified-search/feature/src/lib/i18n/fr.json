@@ -44,6 +44,9 @@
     },
     "searchResultsTotalCount":{
       "results": "résultat(s)"
+    },
+    "sorting":{
+      "sortingDisabled": "Appliquez des filtres pour réduire vos résultats à moins de {{pageSize}}, afin de pouvoir les trier."
     }
   }
 }

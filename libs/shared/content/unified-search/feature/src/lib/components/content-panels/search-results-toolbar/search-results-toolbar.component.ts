@@ -4,7 +4,7 @@ import {
   ResultFilterFacade,
   ResultFilterCategory,
 } from '@hcworkspace/shared/content/unified-search/data-access';
-import { map, Observable, Subject, takeUntil } from 'rxjs';
+import { map, Observable, Subject, takeUntil, withLatestFrom } from 'rxjs';
 import { AppliedResultFilter } from '@hcworkspace/shared/content/unified-search/ui';
 
 @Component({
@@ -18,6 +18,8 @@ export class SearchResultsToobarComponent implements OnInit, OnDestroy {
   showAppliedResultFilters$: Observable<boolean>;
   resultsTotalCount: number = 0;
   appliedResultFilters: Array<AppliedResultFilter> = [];
+  showSortingModeInfo$: Observable<boolean>;
+  pageSize$: Observable<number>;
 
   constructor(
     private searchFacade: SearchFacade,
@@ -33,11 +35,18 @@ export class SearchResultsToobarComponent implements OnInit, OnDestroy {
       map((filterCategories) => filterCategories?.length > 0)
     );
 
+    this.pageSize$ = this.searchFacade.pageSize$;
+
     this.resultFilterFacade.selectedFilterCategories$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedFilterCategories) => {
         this.appliedFilters(selectedFilterCategories);
       });
+
+    this.showSortingModeInfo$ = this.searchFacade.totalResultsCount$.pipe(
+      withLatestFrom(this.searchFacade.pageSize$),
+      map(([totalResultsCount, pageSize]) => totalResultsCount > pageSize)
+    );
   }
 
   onFilterSelected(id: string) {

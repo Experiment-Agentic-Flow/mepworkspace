@@ -7,7 +7,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SearchResultsToobarComponent } from './search-results-toolbar.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('SearchResultsToobarComponent', () => {
   let fixture: ComponentFixture<SearchResultsToobarComponent>;
@@ -21,6 +21,7 @@ describe('SearchResultsToobarComponent', () => {
 
     const searchFacadeStub = MockService(SearchFacade, {
       totalResultsCount$: EMPTY,
+      pageSize$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -29,7 +30,7 @@ describe('SearchResultsToobarComponent', () => {
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
   }));
 
@@ -49,7 +50,35 @@ describe('SearchResultsToobarComponent', () => {
     expect(fixture.componentInstance.resultsTotalCount).toEqual(2);
   });
 
-  it('should show applied result filter categories', () => {
+  it('should show sorting mode is disabled', () => {
+    const searchFacade = TestBed.inject(SearchFacade);
+    searchFacade.totalResultsCount$ = of(10);
+    searchFacade.pageSize$ = of(5);
+
+    fixture = TestBed.createComponent(SearchResultsToobarComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.showSortingModeInfo$.subscribe((showSortingModeInfo) => {
+      expect(showSortingModeInfo).toBeTrue();
+    });
+  });
+
+  it('should show applied result filters', () => {
+    const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+    resultFilterFacade.selectedFilterCategories$ = of([
+      { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['manufacturer1'] },
+      { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+    ]);
+
+    fixture = TestBed.createComponent(SearchResultsToobarComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.showAppliedResultFilters$.subscribe((showAppliedResultFilters) => {
+      expect(showAppliedResultFilters).toBeTrue();
+    });
+  });
+
+  it('should set applied result filter categories', () => {
     const resultFilterFacade = TestBed.inject(ResultFilterFacade);
     resultFilterFacade.selectedFilterCategories$ = of([
       { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['manufacturer1'] },
