@@ -397,4 +397,64 @@ describe('ConnectFileProcessor', () => {
       expect(parseCountValueMethod([])).toBe(0);
     });
   });
+
+  describe('filterItemsByType', () => {
+    const items: ConnectFileItem[] = [
+      {
+        id: '1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref1',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+      {
+        id: '2',
+        itemType: QuantityTakeoffItemType.sectionType,
+        referenceId: 'ref2',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+      {
+        id: '3',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref3',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+    ];
+
+    it('should return all items when selectedItemTypes is empty', () => {
+      const result = processor.filterItemsByType(items, []);
+      expect(result).toEqual(items);
+    });
+
+    it('should return all items when selectedItemTypes is null', () => {
+      const result = processor.filterItemsByType(items, null);
+      expect(result).toEqual(items);
+    });
+
+    it('should filter items by single item type', () => {
+      const result = processor.filterItemsByType(items, [QuantityTakeoffItemType.objectType]);
+      expect(result.length).toBe(2);
+      expect(result.every((item) => item.itemType === QuantityTakeoffItemType.objectType)).toBe(true);
+    });
+
+    it('should filter items by multiple item types', () => {
+      const result = processor.filterItemsByType(items, [
+        QuantityTakeoffItemType.objectType,
+        QuantityTakeoffItemType.sectionType,
+      ]);
+      expect(result.length).toBe(3);
+      expect(
+        result.every((item) =>
+          [QuantityTakeoffItemType.objectType, QuantityTakeoffItemType.sectionType].includes(item.itemType)
+        )
+      ).toBe(true);
+    });
+
+    it('should return empty array when no items match selected types', () => {
+      const result = processor.filterItemsByType(items, ['nonexistentType']);
+      expect(result.length).toBe(0);
+    });
+  });
 });

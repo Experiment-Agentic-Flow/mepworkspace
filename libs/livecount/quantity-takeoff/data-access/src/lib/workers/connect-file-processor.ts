@@ -133,6 +133,18 @@ export class ConnectFileProcessor {
   }
 
   /**
+   * Filters items by selected item types
+   * @param items The items to filter
+   * @param selectedItemTypes Array of item types to filter by
+   * @returns Filtered items based on selected item types
+   */
+  filterItemsByType(items: ConnectFileItem[], selectedItemTypes: string[]): ConnectFileItem[] {
+    return selectedItemTypes && selectedItemTypes.length > 0
+      ? items.filter((item) => selectedItemTypes.includes(item.itemType))
+      : items;
+  }
+
+  /**
    * Safely parse a count value that might be a number or string
    * @param countValue The value to parse
    * @returns A numeric value, or 0 if parsing failed

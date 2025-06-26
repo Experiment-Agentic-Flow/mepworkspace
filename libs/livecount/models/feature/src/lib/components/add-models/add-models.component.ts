@@ -2,6 +2,8 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@ang
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
+import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { distinctUntilChanged, filter, firstValueFrom, map, Subject, take, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -20,10 +22,11 @@ import { featureScopeName } from '../../transloco.scope';
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
   providers: [AddModelDialogService],
-  standalone: false
+  standalone: false,
 })
 export class AddModelsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
+  selectedItemTypes: ItemType[] = [];
   isMetricJob: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -34,6 +37,7 @@ export class AddModelsComponent implements OnDestroy {
     selectedEstimateId: string;
     selectedProjectId: string;
     selectedCustomerId: string;
+    selectedItemTypes: ItemType[];
   };
   selectedTemplate?: Template;
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
@@ -47,15 +51,12 @@ export class AddModelsComponent implements OnDestroy {
   public templateOptions = TemplateOptions;
   private unsubscribe$ = new Subject<void>();
   templateEdited: boolean = false;
-
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private dialog: DialogService,
-    private addModelDialogService: AddModelDialogService,
-    private readonly mepToastService: MepToastService,
-    private readonly translocoService: TranslocoService,
+    private addModelDialogService: AddModelDialogService
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -66,7 +67,6 @@ export class AddModelsComponent implements OnDestroy {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       });
   }
-
   continueToAddItemTypes(selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -77,10 +77,20 @@ export class AddModelsComponent implements OnDestroy {
     selectedProjectId: string;
     selectedCustomerId: string;
   }) {
-    this.selectedModelDetails = selectedModelDetails;
     this.moveToNextStep();
   }
 
+  hasModelSelected = false;
+  canAddModel = false;
+
+  onItemTypesSelected(itemTypes: ItemType[]): void {
+    this.selectedItemTypes = itemTypes;
+    this.checkCanAddModel();
+  }
+
+  private checkCanAddModel(): void {
+    this.canAddModel = this.hasModelSelected && this.selectedItemTypes.length > 0;
+  }
   async onAddModel(selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -91,9 +101,23 @@ export class AddModelsComponent implements OnDestroy {
     selectedProjectId: string;
     selectedCustomerId: string;
   }): Promise<void> {
-    this.selectedModelDetails = selectedModelDetails;
-    this.emitClose();
-    this.processModel();
+    // Save model details
+    this.selectedModelDetails = {
+      ...selectedModelDetails,
+      selectedItemTypes: this.selectedItemTypes,
+    };
+
+    // Show item types panel
+    this.hasModelSelected = true;
+
+    // Check if we can enable the add button
+    this.checkCanAddModel();
+
+    // Process only if both model and item types are selected
+    if (this.canAddModel) {
+      await this.processModel();
+      this.emitClose();
+    }
   }
 
   async addModel(): Promise<void> {
@@ -125,9 +149,9 @@ export class AddModelsComponent implements OnDestroy {
       groupProperties: selectedData.selectedToiBuilderProperties,
     };
   }
-
   async processModel(): Promise<void> {
     const selectedData = this.addModelDialogService.getCurrentSelectedData();
+
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -148,7 +172,9 @@ export class AddModelsComponent implements OnDestroy {
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
-                itemTypes: selectedData.selectedItemTypes,
+                selectedItemTypes: this.selectedModelDetails.selectedItemTypes.map((item) =>
+                  typeof item === 'string' ? item : item.id
+                ), // Use only selected item types
                 modelProperties: selectedData.selectedProperties,
               };
               this.modelsFacade.addModel(model);

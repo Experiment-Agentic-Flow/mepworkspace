@@ -86,5 +86,9 @@
     "label": "Takeoff Items"
   },
   "varies": "Varies",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "importModel": {
+    "importItemTypes": "Import item types",
+    "selectAll": "Select all"
+  }
 }

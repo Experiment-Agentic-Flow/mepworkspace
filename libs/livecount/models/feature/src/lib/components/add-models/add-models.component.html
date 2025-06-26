@@ -2,7 +2,7 @@
   *transloco="let t; read: 'modelsFeature'"
   id="addModelsModalId"
   [visible]="true"
-  [width]="'800px'"
+  [width]="'1000px'"
   [height]="'auto'"
   [dragEnabled]="false"
   [showCloseButton]="isSelectItemTypesModalVisible ? true : false"
@@ -11,59 +11,19 @@
   title="{{ t('newModelList.addModel') }}"
   [wrapperAttr]="{ class: 'add-model-dialog' }"
   (visibleChange)="close.emit()"
->
-  <mep-select-model
-    *ngIf="currentStep === addModelSteps.ModelSelection"
-    (close)="emitClose()"
-    (continue)="onAddModel($event)"
-  ></mep-select-model>
-  <ng-container *ngIf="currentStep !== addModelSteps.ModelSelection">
-    <modus-button
-      *ngIf="currentStep > addModelSteps.ItemTypeSelection"
-      id="go-back"
-      class="back-button"
-      size="small"
-      button-style="borderless"
-      color="primary"
-      left-icon="chevron_left"
-      aria-label="chevron_left"
-      (buttonClick)="moveToPreviousStep()"
-    >
-      {{ t('newModelList.goBack') }}
-    </modus-button>
-    <div id="selectItemTypesTitle" class="stepper-layout">
-      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.ItemTypeSelection }"
-        ><span class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span
-      >
-      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.PropertiesSelection }"
-        ><span class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span
-      >
-      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.QuantityMappings }"
-        ><span class="stepper-number mr-2">3</span><span>{{ t('newModelList.mapQuantities.title') }}</span></span
-      >
-      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.TOIBuilder }"
-        ><span class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span
-      >
+>  <div class="select-model-item-type" [class.has-model]="hasModelSelected">
+    <div class="select-model-header">
+      <mep-select-model 
+        [isAddModelDisabled]="!canAddModel" 
+        (close)="emitClose()" 
+        (continue)="onAddModel($event)">
+      </mep-select-model>
     </div>
-    <mep-add-model-template *ngIf="isTemplateFlagEnabled()" [enableTemplate]="currentStep === addModelSteps.ItemTypeSelection"></mep-add-model-template>
-    <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
-      <mep-select-model-item-types (close)="emitClose()" (continue)="moveToNextStep()"></mep-select-model-item-types>
+    <div class="select-item-types-header">
+      <mep-select-model-item-types 
+        *ngIf="hasModelSelected" 
+        (selectionChange)="onItemTypesSelected($event)">
+      </mep-select-model-item-types>
     </div>
-    <div [ngClass]="[currentStep === addModelSteps.PropertiesSelection ? 'showPanel' : 'hidePanel']">
-      <mep-select-model-properties-grid
-        [isVisible]="currentStep === addModelSteps.PropertiesSelection"
-        (close)="emitClose()"
-        (continue)="moveToNextStep()"
-      ></mep-select-model-properties-grid>
-    </div>
-    <div [ngClass]="[currentStep === addModelSteps.QuantityMappings ? 'showPanel' : 'hidePanel']">
-      <mep-map-quantities (close)="emitClose()" (continue)="moveToNextStep()"></mep-map-quantities>
-    </div>
-    <div [ngClass]="[currentStep === addModelSteps.TOIBuilder ? 'showPanel' : 'hidePanel']">
-      <mep-select-toi-builder-properties
-        (close)="emitClose()"
-        (continue)="addModel()"
-      ></mep-select-toi-builder-properties>
-    </div>
-  </ng-container>
+  </div>
 </dx-popup>
