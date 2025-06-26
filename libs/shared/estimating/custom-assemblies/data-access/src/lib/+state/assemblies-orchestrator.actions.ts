@@ -9,17 +9,18 @@ import {
   CreateAssemblyRequest,
   ItemsResponse,
   AssemblyItemUpdate,
+  AssemblyOrchestrationRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
 export const orchestrateUpdateAssembly = createAction(
   '[Assemblies Orchestrator] Update Assembly',
-  props<{ assembly: Assembly }>()
+  props<{ assemblyRequest: AssemblyOrchestrationRequest }>()
 );
 
 export const startUpdateAssembly = createAction(
   '[Assemblies Orchestrator] Start Update Assembly',
-  props<{ name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string, assemblyType: AssemblyType }>()
+  props<{ assemblyRequest: AssemblyOrchestrationRequest }>()
 );
 
 export const updateAssemblyStarted = createAction(
@@ -33,6 +34,6 @@ export const updateAssemblySuccess = createAction(
 
 export const updateAssemblyFailed = createAction(
   '[Assemblies Orchestrator] Update Assembly Failed',
-  props<{ errorMessage: string }>()
+  props<{ errorMessage: string, transactionId: string }>()
 );
 
