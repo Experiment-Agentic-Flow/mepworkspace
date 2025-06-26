@@ -125,3 +125,10 @@
 .webkit-fill-available {
     width: -webkit-fill-available;
 }
+
+.noParallelSupplies.disabled {
+  background: #f5f5f5; // light grey
+  opacity: 0.7;
+  pointer-events: none; // disables all interaction
+  filter: grayscale(0.5);
+}

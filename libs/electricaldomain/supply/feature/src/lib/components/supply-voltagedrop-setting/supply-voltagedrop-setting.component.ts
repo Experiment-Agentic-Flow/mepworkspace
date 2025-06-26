@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTableModule } from '@angular/material/table';
@@ -51,6 +51,8 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   nom1pVoltage$: Observable<number| undefined>;
   subscriptions: Array<Subscription> = [] ;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   @Output() changeIsValidVoltageLimitPercent = new EventEmitter();
   suppressUDErrorMessage : boolean = false;
 
@@ -87,6 +89,7 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     this.otherVoltage = 0;
     this.voltageDropChips = null;
     this.nom1pVoltage$ = supplyFacade.nominalSinglePhaseVoltage$;
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
 
     this.initializeFormating();
 

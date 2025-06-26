@@ -3,6 +3,7 @@
         *ngIf="specificPhase.val !== undefined && specificPhase.opts !== undefined && specificPhase.opts.available">
         <mep-electricaldomain-specific-phase [specificPhase]="specificPhase.val"
             [specificPhaseOptions]="specificPhase.opts.availableOptions"
+            [isInputEnabledSignal]="isInputEnabledSignal"
             (outSpecificPhase)="onClickSpecificPhase($event)">
         </mep-electricaldomain-specific-phase>
     </ng-container>
