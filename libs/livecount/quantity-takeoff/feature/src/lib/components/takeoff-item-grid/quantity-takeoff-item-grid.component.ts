@@ -122,7 +122,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   show3DView: any = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
-  groupingApplied: boolean = false;
+  groupingUpdatePending: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -393,9 +393,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.updatePreviousActiveColumnsList(this.activeColumnsList);
           this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
         }
-        if (this.groupingApplied) {
-          this.quantityTakeoffManagerFacade.processConnectFilesData(models);
-          this.groupingApplied = false;
+        if (this.groupingUpdatePending) {
+          this.quantityTakeoffManagerFacade.applyConnectFileUpdates(models);
+          this.groupingUpdatePending = false;
         }
       });
   }
@@ -1251,8 +1251,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  onGroupingApplied() {
-    this.groupingApplied = true
+  onGroupingDefinitionUpdated() {
+    this.groupingUpdatePending = true
   }
 }
 

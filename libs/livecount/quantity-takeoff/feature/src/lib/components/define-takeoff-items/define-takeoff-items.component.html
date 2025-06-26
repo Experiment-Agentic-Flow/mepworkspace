@@ -29,21 +29,21 @@
         <div class="model-field">
           <h3>{{ selectedModelInfo?.name }}</h3>
           
-            <dx-tag-box [ngClass]="{'tag-box-error': !selectedProperties?.length}" [dataSource]="activePropertiesForSelectedModel" valueExpr="id" displayExpr="propertyName"
-              [(value)]="selectedProperties" itemTemplate="propertyListDropdown" tagTemplate="tag">
+            <dx-tag-box [ngClass]="{'tag-box-error': !selectedGroupingPropertyIds?.length}" [dataSource]="selectedModelActiveProperties" valueExpr="id" displayExpr="propertyName"
+              [(value)]="selectedGroupingPropertyIds" itemTemplate="propertyListDropdown" tagTemplate="tag">
               <div *dxTemplate="let selectedProperty of 'tag'">
                 <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName" (clearButtonClicked)="onTagRemoval(selectedProperty.id)">
                 </mep-chip>
               </div>
               <div class="property-name" *dxTemplate="let item of 'propertyListDropdown'">
-                <span [class.disabled-option]="isOptionSelected(item.id)">{{ item.propertyName }}</span>
+                <span>{{ item.propertyName }}</span>
                 <span *ngIf="item.pSetName" class="setname-style hover-only">
                   {{ item.pSetName }}
                 </span>
               </div>
             </dx-tag-box>
           
-          <div *ngIf="!selectedProperties?.length" class="tag-box-warning">
+          <div *ngIf="!selectedGroupingPropertyIds?.length" class="tag-box-warning">
             {{ t('warningMessage')}}
           </div>
         </div>

@@ -1,6 +1,6 @@
-import { Component, ViewChild, TemplateRef, Input, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { distinctUntilChanged, Observable, Subject, takeUntil } from 'rxjs';
-import { Model3D, ActivePropertiesInfo, ProductPsetProperties, AdditionalPsets, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { Component, Output, EventEmitter } from '@angular/core';
+import { Observable, Subject, takeUntil } from 'rxjs';
+import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { TakeoffItemGridConfig } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -14,50 +14,39 @@ export class DefineTakeoffItemsComponent {
   private unsubscribe$ = new Subject<void>();
   showDefineTakeoffItemsModal = false;
   models$: Observable<Model3D[]>;
-  @Input() activePropertiesList: ActivePropertiesInfo[] = [];
-  @Output() groupingApplied = new EventEmitter();
-  selectedProperties: string[] = [];
+  @Output() groupingDefinitionUpdated = new EventEmitter();
+  selectedGroupingPropertyIds: string[] = [];
   selectedModelInfo: { id: string; name: string };
-  activePropertiesForSelectedModel: PsetDefinition[] = [];
-  originalSelectedProperties: string[];
+  selectedModelActiveProperties: PsetDefinition[] = [];
+  initialGroupingPropertyIds: string[];
 
   constructor(
     private modelsApi: ModelsApi,
-    private cdr: ChangeDetectorRef,
     private gridConfig: TakeoffItemGridConfig
   ) {}
 
   ngOnInit(): void {
-    this.modelsApi.models$
-      .pipe(
-      //   distinctUntilChanged((prev, curr) => {
-      //   const isEqual = JSON.stringify(prev) === JSON.stringify(curr);
-      //   console.log('distinctUntilChanged:', { prev, curr, isEqual });
-      //   return isEqual;
-      // }),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((models) => {
-        if (models.length > 0) {
-          this.selectedProperties = models[0].groupingDefinition;
-          this.originalSelectedProperties = [...this.selectedProperties];
-          this.selectedModelInfo = { id: models[0].id, name: models[0].name };
-        }
-      });
+    this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+      if (models.length > 0) {
+        this.selectedGroupingPropertyIds = models[0].groupingDefinition;
+        this.initialGroupingPropertyIds = [...this.selectedGroupingPropertyIds];
+        this.selectedModelInfo = { id: models[0].id, name: models[0].name };
+      }
+    });
   }
 
   openDefineTakeoffItemsModal() {
-    const processedActive3DPropertiesList =
+    const activePropertiesWithGeneratedIds =
       this.gridConfig.getActive3DPropertiesList()?.map((info) => ({
         ...info,
         activeProperties:
           info.activeProperties?.map((prop) => ({
             ...prop,
             id: prop.id ? prop.id : `${prop.propertyName},${prop.pSetName}`,
-          })) || [],
-      })) || [];
-    this.activePropertiesForSelectedModel =
-      processedActive3DPropertiesList.find((info) => info.jobModelId === this.selectedModelInfo?.id)
+          })),
+      }));
+    this.selectedModelActiveProperties =
+      activePropertiesWithGeneratedIds.find((info) => info.jobModelId === this.selectedModelInfo?.id)
         ?.activeProperties || [];
     this.showDefineTakeoffItemsModal = true;
   }
@@ -67,22 +56,11 @@ export class DefineTakeoffItemsComponent {
   }
 
   onTagRemoval(id: string) {
-    this.selectedProperties = this.selectedProperties.filter((item) => String(item) !== String(id));
-    this.cdr.detectChanges();
-  }
-
-  isOptionSelected(optionId: string): boolean {
-    return this.selectedProperties.includes(optionId);
+    this.selectedGroupingPropertyIds = this.selectedGroupingPropertyIds.filter((item) => String(item) !== String(id));
   }
 
   onClickApplyButton() {
-    if (!this.selectedModelInfo?.id || !this.selectedProperties?.length) {
-      // Optionally handle error or validation
-      return;
-    }
-    const original = this.originalSelectedProperties ?? [];
-    const current = this.selectedProperties ?? [];
-    const isChanged = original.length !== current.length || original.some((val, idx) => val !== current[idx]);
+    const isChanged = this.initialGroupingPropertyIds.length !== this.selectedGroupingPropertyIds.length || this.initialGroupingPropertyIds.some((val, idx) => val !== this.selectedGroupingPropertyIds[idx]);
 
     if (!isChanged) {
       // No changes, do not update
@@ -92,10 +70,10 @@ export class DefineTakeoffItemsComponent {
     const modelUpdateRequest: Update3DModelRequest = {
       id: this.selectedModelInfo.id,
       fieldName: 'groupingDefinition',
-      updatedValue: this.selectedProperties,
+      updatedValue: this.selectedGroupingPropertyIds,
     };
     this.modelsApi.updateModels([modelUpdateRequest]);
-    this.groupingApplied.emit();
+    this.groupingDefinitionUpdated.emit();
     this.closeDefineTakeoffItemsModal();
   }
 

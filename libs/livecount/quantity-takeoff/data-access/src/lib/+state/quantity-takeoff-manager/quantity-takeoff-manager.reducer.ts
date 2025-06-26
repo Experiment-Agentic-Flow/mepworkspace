@@ -123,8 +123,8 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     connectModelsDataProcessed: false,
   })),
-  on(quantityTakeoffManagerAction.processConnectFileData, (state) => ({
-  ...state,
-  connectModelsDataProcessed: false,
-})),
+  on(quantityTakeoffManagerAction.applyConnectFileUpdates, (state) => ({
+    ...state,
+    connectModelsDataProcessed: false,
+  }))
 );
