@@ -105,7 +105,8 @@ describe('AssembliesOrchestratorEffects', () => {
   describe('createAssemblyHub$', () => {
     it('should create the assembly hub', () => {
       const userId = 'userId';
-      const assemblyId = '1234567';      
+      const assemblyId = '1234567'; 
+      const transactionId = '1098765';     
       authenticateApi.userId$ = of(userId);
 
       jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
@@ -116,16 +117,16 @@ describe('AssembliesOrchestratorEffects', () => {
       }) as any);
 
       const expectedHub = {
-        url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+        url: `${assembliesSagaHubStub.url}?userId=${userId}&transactionId=${transactionId}`,
         hubName: assembliesSagaHubStub.hubName,
         automaticReconnect: true,
-
       };
 
       actions$ = hot('a|', { a: AssembliesOrchestratorActions.startUpdateAssembly(
         { 
           assemblyRequest: <any> {
             assemblyId: assemblyId,
+            transactionId:  transactionId,
           }
         }) 
       }) as any;
@@ -252,7 +253,8 @@ describe('AssembliesOrchestratorEffects', () => {
       subject.orchestrateUpdateAssembly$.subscribe((result) => emits.push(result));
       
       expect(emits).toEqual([AssembliesOrchestratorActions.updateAssemblyStarted()]);
-      expect(serviceSpy).toHaveBeenCalledWith("1234567",  {
+      expect(serviceSpy).toHaveBeenCalledWith({
+        transactionId: '1098765',
         description: "Test 1234",
         listId: '123',
         assemblyCategory: AssemblyCategory.Designation,
@@ -278,7 +280,7 @@ describe('AssembliesOrchestratorEffects', () => {
 
     it('should return a failed action if calling the service fails', async() => {
       const serviceSpy = jest.spyOn(assembliesService, 'orchestrateUpdateAssembly')
-      .mockImplementation(() => throwError('Failed to update assembly'));
+      .mockImplementation(() => throwError({message:'Test Error'}));
       const guid = Guid.create()
       jest.spyOn(Guid, 'create').mockReturnValue(guid);
       
@@ -289,8 +291,9 @@ describe('AssembliesOrchestratorEffects', () => {
       const emits = []; 
       subject.orchestrateUpdateAssembly$.subscribe((result) => emits.push(result));
       
-      expect(emits).toEqual([AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Failed to update assembly', transactionId: '1234567'})]);
-      expect(serviceSpy).toHaveBeenCalledWith("1234567",  {
+      expect(emits).toEqual([AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Test Error', transactionId: '1098765'})]);
+      expect(serviceSpy).toHaveBeenCalledWith({
+        transactionId: '1098765',
         description: "Test 1234",
         listId: '123',
         assemblyCategory: AssemblyCategory.Designation,
@@ -343,6 +346,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const modifiedDate = new Date();
       const correlationId = Guid.create().toString();
       const assemblyType = AssemblyType.LengthAndCount;
+      const transactionId = '1098765';
       const itemsResponse = {
         createdItems: [{id: 'item1', description: 'Item 1'}],
       };
@@ -359,6 +363,7 @@ describe('AssembliesOrchestratorEffects', () => {
               modifiedDate,
               assemblyType,
               itemsResponse,
+              transactionId
             });
           } else {
             return EMPTY;
@@ -400,7 +405,8 @@ describe('AssembliesOrchestratorEffects', () => {
             created: createdDate, 
             modified: modifiedDate,
           },
-          itemsResponse: <any>itemsResponse
+          itemsResponse: <any>itemsResponse,
+          transactionId: transactionId
         }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
@@ -420,6 +426,7 @@ describe('AssembliesOrchestratorEffects', () => {
       const modifiedDate = new Date();
       const correlationId = Guid.create().toString();
       const assemblyType = AssemblyType.LengthAndCount;
+      const transactionId = '1098765';
       const itemsResponse = {
         createdItems: [{id: 'item1', description: 'Item 1'}],
       };
@@ -436,6 +443,7 @@ describe('AssembliesOrchestratorEffects', () => {
               modifiedDate,
               assemblyType,
               itemsResponse,
+              transactionId
             });
           } else {
             return EMPTY;
@@ -477,7 +485,8 @@ describe('AssembliesOrchestratorEffects', () => {
             created: createdDate, 
             modified: modifiedDate,
           },
-          itemsResponse: <any>itemsResponse
+          itemsResponse: <any>itemsResponse,
+          transactionId: transactionId
         }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
@@ -485,13 +494,17 @@ describe('AssembliesOrchestratorEffects', () => {
        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.successSaveAssembly');
     });
 
-    it('should start hub, handle "UpdateAssemblyFailed" event and dispatch updateAssemblyFailed action', () => {
+    it('should start hub, handle "UpdateAssemblyAndTakeoffError" event and dispatch updateAssemblyFailed action', () => {
           const userId = 'userId';
           const assemblyId = '1234567';
+          const transactionId = '1098765';
           const hub: any = {
             on: jest.fn((eventName) => {
-              if (eventName === 'UpdateAssemblyFailed') {
-                return of({});
+              if (eventName === 'UpdateAssemblyAndTakeoffError') {
+                return of({
+                  transactionId,
+                  errorMessage: 'Error test',
+                });
               } else {
                 return EMPTY;
               }
@@ -513,14 +526,14 @@ describe('AssembliesOrchestratorEffects', () => {
           actions$ = hot('a|', {
             a: signalrHubUnstarted({  
               hubName: assembliesSagaHubStub.hubName,
-              url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`, }),
+              url: `${assembliesSagaHubStub.url}?userId=${userId}&transactionId=${transactionId}`, }),
           });
 
           const subject = TestBed.inject(AssembliesOrchestratorEffects);
 
           expect(subject.listenToUpdateAssemblyEvents$).toBeObservable(
             hot('(ab|)', {
-              a: AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Failed to update assembly', transactionId: undefined}),          
+              a: AssembliesOrchestratorActions.updateAssemblyFailed({errorMessage: 'Error test', transactionId: transactionId}),          
               b: expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
             })
           );
@@ -534,18 +547,19 @@ describe('AssembliesOrchestratorEffects', () => {
     it('should stop the signalR hub', () => {
       const userId = 'userId';
       const assemblyId = '1234567';
+      const transactionId = '1098765';
       const selectedAssembly = { id: '1234567', description: 'Assembly' } as Assembly;
       assembliesFacade.selectedAssembly$ = of(selectedAssembly);
       authenticateApi.userId$ = of(userId);
 
       const expectedHub = {
-        url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+        url: `${assembliesSagaHubStub.url}?userId=${userId}&transactionId=${transactionId}`,
         hubName: assembliesSagaHubStub.hubName,
         automaticReconnect: true,
       };
 
       actions$ = hot('a|', { 
-        a: AssembliesOrchestratorActions.updateAssemblySuccess({assembly: selectedAssembly, itemsResponse: { createdItems: [] } }) 
+        a: AssembliesOrchestratorActions.updateAssemblySuccess({assembly: selectedAssembly, itemsResponse: { createdItems: [] }, transactionId: '1098765' }), 
       });
 
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
@@ -564,17 +578,18 @@ describe('AssembliesOrchestratorEffects', () => {
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
       const userId = 'userId';
       const assemblyId = '1234567';
+      const transactionId = '1098765';
       const selectedAssembly = { id: '1234567', description: 'Assembly' } as Assembly;
       assembliesFacade.selectedAssembly$ = of(selectedAssembly);
       authenticateApi.userId$ = of(userId);
       
       const expectedHub = {
-        url: `${assembliesSagaHubStub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+        url: `${assembliesSagaHubStub.url}?userId=${userId}&transactionId=${transactionId}`,
         hubName: assembliesSagaHubStub.hubName,
         automaticReconnect: true,
       };
 
-      const action = AssembliesOrchestratorActions.updateAssemblyFailed({ errorMessage: 'Assembly invalid', transactionId: '1234567' }); 
+      const action = AssembliesOrchestratorActions.updateAssemblyFailed({ errorMessage: 'Assembly invalid', transactionId: '1098765' }); 
       actions$ = of(action);
       
       const subject = TestBed.inject(AssembliesOrchestratorEffects);
