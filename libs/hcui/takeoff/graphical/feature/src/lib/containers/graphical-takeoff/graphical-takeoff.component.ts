@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, signal, Signal, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -17,7 +17,6 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -32,13 +31,13 @@ import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/e
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -89,8 +88,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
-
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -115,7 +112,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private drawingsApi: DrawingsApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -145,24 +141,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             this.deleteLinkedAnnotationGroup(groupToDelete.estimateLineItemId, groupToDelete.id);
           }
         });
-      });
-
-    this.drawingsApi.scaleChangeRequested$
-      .pipe(
-        filter((scaleChange) => !!scaleChange),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
-        if (this.isScaleChangeEnabled()) {
-          this.takeoffOrchestratorApi.updateTakeoffByScaleChange(
-            drawing.estimateId,
-            scale,
-            drawing.id,
-            scaleMultiplier
-          );
-        } else {
-          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
-        }
       });
 
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
@@ -565,15 +543,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   get isNoDrawing() {
     return !this.activeDrawing?.isDigitalDrawing;
-  }
-
-  onScaleChanged = (scaleData) =>
-    this.updateEstimateItemsForScaleChange(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
-
-  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.stateService.updateScale(drawingId, scaleMultiplier);
-    }
   }
 
   onAnnotationLinkBtnClicked() {

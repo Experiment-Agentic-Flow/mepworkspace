@@ -11,17 +11,16 @@ import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib
 defineCustomElements()
 
 @Component({
-  standalone: true,
-  imports: [CommonModule, FormsModule,MatToolbarModule, TranslocoDirective],
-  templateUrl: './page-not-found.component.html',
-  styleUrl: './page-not-found.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-}),
-  ]
+    imports: [CommonModule, FormsModule, MatToolbarModule, TranslocoDirective],
+    templateUrl: './page-not-found.component.html',
+    styleUrl: './page-not-found.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+    ]
 })
 export class PageNotFoundComponent {
 

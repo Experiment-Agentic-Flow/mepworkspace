@@ -128,11 +128,12 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  private mapItemToAssembly(item: { id: string; description: string }): LengthCountAssemblyDetail {
+  private mapItemToAssembly(item: { id: string; description: string; assemblyType: string }): LengthCountAssemblyDetail {
     let mappedData = <LengthCountAssemblyDetail>{};
 
     mappedData.assemblyId = item.id;
     mappedData.name = item.description;
+    mappedData.assemblyType = item.assemblyType;
 
     return mappedData;
   }

@@ -219,7 +219,7 @@ describe('TreeViewComponent', () => {
     it('should set activeSchedulePath and initialPathSegments - basicPath', () => {
       component.isBasicTreeStucture = true;
 
-      const expectedInitialPath = MOCKED_SCHEDULE.schedulePath.replace('.\\', '').split('\\').slice(2, 4);
+      const expectedInitialPath = MOCKED_SCHEDULE.schedulePath.replace('.\\', '').split('\\').filter((_, idx) => [0, 2, 3].includes(idx));
       const params = { showCategories: true, mode: SearchViewModes.TreeView };
       route.queryParams = of(params);
       searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);

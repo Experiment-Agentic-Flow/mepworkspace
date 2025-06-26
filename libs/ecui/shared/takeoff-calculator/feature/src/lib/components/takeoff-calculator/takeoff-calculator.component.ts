@@ -769,15 +769,23 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.initialPassIndex = -1;
 
-      if (subtract) {
-        this.subtractFromQuantity.emit(valuesAndResults);
-      } else if (update) {
+      if (update) {
         this.updateQuantity.emit(valuesAndResults);
       } else {
-        this.addToQuantity.emit(valuesAndResults);
+        if (!valuesAndResults.results.any((r) => r.value != 0)) {
+          const key = "passes." + (subtract ? "nothingtoSubtract" : "nothingtoAdd");  
+          this.showSnackBar(key, undefined, SnackbarEntryMessageType.Warning);
+          return;
+        }
+        
+        if (subtract) {
+          this.subtractFromQuantity.emit(valuesAndResults);
+        } else {
+          this.addToQuantity.emit(valuesAndResults);
+        }
       }
 
-      this.showSuccessSnackBar(snackBarMessageKey, snackBarMessageArg);
+      this.showSnackBar(snackBarMessageKey, snackBarMessageArg);
 
       this.initializeTakeoffVariables(this.variablesList);
       
@@ -804,9 +812,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.snackbarService.show("takeoffCalc", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
   }
 
-  showSuccessSnackBar(messageKey: string, value: any) {
+  showSnackBar(messageKey: string, value: any, messageType = SnackbarEntryMessageType.Success) {
     const message = this.translation.translate(messageKey, { value: value });
-    this.snackbarService.show("takeoffCalc", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
+    this.snackbarService.show("takeoffCalc", messageType, message, SnackbarEntryActionType.None);
   }  
 
   onReplacePassClicked() {
@@ -821,7 +829,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.replacePass.emit(valuesAndResults);
 
-      this.showSuccessSnackBar("passes.replacePassSnackbar", passNumber.toString());
+      this.showSnackBar("passes.replacePassSnackbar", passNumber.toString());
     }
   }
 
@@ -836,7 +844,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.removePass.emit(valuesAndResults);
 
-      this.showSuccessSnackBar("passes.removePassSnackbar", passNumber.toString());
+      this.showSnackBar("passes.removePassSnackbar", passNumber.toString());
     }
   }
 

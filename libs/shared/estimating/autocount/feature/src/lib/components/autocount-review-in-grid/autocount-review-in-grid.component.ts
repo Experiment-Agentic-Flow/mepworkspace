@@ -4,8 +4,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Match, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService } from '@ngneat/transloco';
-import { format } from 'date-fns';
 import { Subject } from 'rxjs';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 
@@ -26,16 +24,6 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
 
   readonly selectedSearchId = this.autocountFacade.selectedSearchId;
   readonly selectedSearch = this.autocountFacade.selectedSearch;
-  readonly selectedSearchStartDate = computed(() => {
-    const date = this.selectedSearch()?.startDate ? new Date(this.selectedSearch().startDate + 'Z') : null;
-
-    if (!date || isNaN(date.getTime())) {
-      return '';
-    }
-
-    const dateTimeFormat = this.translocoService.translate('dateTimeFormat');
-    return format(date, dateTimeFormat);
-  });
   readonly isAutomatedSearch = computed(() => Boolean(this.selectedSearch()?.isAutomated));
   readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
   readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
@@ -46,8 +34,7 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
 
   constructor(
     private autocountFacade: AutocountFacade,
-    private mepDialogService: MepDialogService,
-    private translocoService: TranslocoService
+    private mepDialogService: MepDialogService
   ) {}
 
   init(searchId: string, subSearchId?: string, rotation: number = 0) {

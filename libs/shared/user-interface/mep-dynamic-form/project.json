@@ -1,8 +1,15 @@
 {
   "name": "shared-user-interface-mep-dynamic-form",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/mep-dynamic-form/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:ui"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -16,7 +23,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/user-interface/mep-dynamic-form/tsconfig.spec.json",
         "jestConfig": "libs/shared/user-interface/mep-dynamic-form/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-dynamic-form"],
@@ -27,12 +33,5 @@
         }
       }
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:ui"]
+  }
 }
-

@@ -8,7 +8,10 @@ import { CanComponentDeactivate, canDeactivate } from './can-deactivate.guard';
 })
 class FakeWithoutCanDeactivateComponent {}
 
-@Component({ template: '' })
+@Component({
+    template: '',
+    standalone: false
+})
 class FakeWithCanDeactivateComponent {
   canDeactivate() {
     return true;

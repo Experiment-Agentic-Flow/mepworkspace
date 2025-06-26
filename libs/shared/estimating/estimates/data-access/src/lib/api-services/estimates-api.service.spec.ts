@@ -201,18 +201,4 @@ describe('EstimatesApiService', () => {
       expect(selectedEstimateProjectId).toEqual('project-id');
     });
   });
-
-  describe('updateEstimateItemsScale', () => {
-    it('should dispatch the updateEstimateItemsScale action', () => {
-      const drawingId = 'drawing-123';
-      const scaleMultiplierRatio = 2.5;
-      const storeSpy = jest.spyOn(storeMock, 'dispatch');
-
-      subject.updateEstimateItemsScale(drawingId, scaleMultiplierRatio);
-
-      expect(storeSpy).toHaveBeenCalledWith(
-        EstimateActions.updateEstimateItemsScale({ drawingId, scaleMultiplierRatio })
-      );
-    });
-  });
 });
