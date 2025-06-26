@@ -7,10 +7,10 @@
   [panelWidth]="'574'"
 >
   <div *mepFormTemplate="let form of 'details'">
-  <mep-assembly-takeoff-detail
-    [takeoffForm]="form"
-    [assemblyCategory]="assemblyCategory"
-  ></mep-assembly-takeoff-detail>
+    <mep-assembly-takeoff-detail
+      [takeoffForm]="form"
+      [assemblyCategory]="assemblyCategory"
+    ></mep-assembly-takeoff-detail>
 
     <div class="panel-bottom-spacing"></div>
     @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
@@ -46,7 +46,6 @@
       ></mep-takeoff-pricing-and-labor>
       <div class="panel-bottom-spacing"></div>
     }
-
   </div>
 
 </mep-takeoff-panel>
