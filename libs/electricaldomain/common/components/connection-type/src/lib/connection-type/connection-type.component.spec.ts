@@ -40,19 +40,19 @@ describe('ConnectionTypeComponent', () => {
   });
 
   it('should return false if isInputEnabledSignal is undefined', () => {
-    component.isInputEnabledSignal = undefined;
+    component.isInputEnabledValue = undefined;
 
     expect(component.isInputEnabled).toBe(true);
   });
 
   it('should return true if isInputEnabledSignal returns true', () => {
-    component.isInputEnabledSignal = signal(true);
+    component.isInputEnabledValue = true;
 
     expect(component.isInputEnabled).toBe(true);
   });
 
   it('should return false if isInputEnabledSignal returns false', () => {
-    component.isInputEnabledSignal = signal(false);
+    component.isInputEnabledValue = false;
     
     expect(component.isInputEnabled).toBe(false);
   });
