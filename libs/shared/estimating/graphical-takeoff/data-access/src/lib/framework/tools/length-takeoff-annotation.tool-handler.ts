@@ -388,9 +388,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         //update the first point with the continued run calculated length and count if this is a continued run
         firstCircle.multiDrawingLink.allCounts = drawingCounts;
         firstCircle.supportHover = true;
-        if (!args.continueRun) {
-          this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
-        }
       }
 
       if (args.continueRun) {
@@ -433,14 +430,13 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       }
 
       this.utilities.setObjectsSelectionBehavior(this.objectsToSave);
-
       this.dataSerializer.saveObjects([...this.objectsToSave], {
         isNew: !tool.addToGroupId,
         isAddition: Boolean(tool.addToGroupId),
         unCount: false,
         notify: args.notify,
         context: null,
-        runEnded: true,
+        runEnded: !args.continueRun, // Set runEnded=true only when we're not continuing on another drawing
         actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
       });
 

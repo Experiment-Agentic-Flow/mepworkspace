@@ -244,7 +244,7 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
 
     if (runInfo?.isNew) {
-      this.annotationsApi.deleteAnnotationGroupById(runInfo.groupId);
+      this.annotationsApi.discardPendingAnnotationGroupsByMultiPageId(runInfo.multiPageId);
     }
     this.clearMultiPageRunInfo();
     this.annotationsApi.resetCurrentAnnotationGroup();
