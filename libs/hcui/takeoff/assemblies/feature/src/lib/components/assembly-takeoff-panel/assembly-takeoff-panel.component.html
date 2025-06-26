@@ -1,12 +1,13 @@
 <mep-takeoff-panel
   id="assemblyTakeoffPanel"
   data-test="assemblyTakeoffPanel"
+  data-product-id="assemblyTakeoffPanel"
   [title]="(assemblyCategory !== 'designation' ? 'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' : 'assembliesTakeoffFeature.takeoffPanel.takeoffDesignation') | transloco"
   (committed)="onTakeoffCommitted()"
   [panelWidth]="'574'"
 >
   <div *mepFormTemplate="let form of 'details'">
-    <mep-assembly-takeoff-detail 
+    <mep-assembly-takeoff-detail
       [takeoffForm]="form"
       [assemblyCategory]="assemblyCategory"
     ></mep-assembly-takeoff-detail>
@@ -26,7 +27,7 @@
       >
         <ng-template #sectionContents>
           <div class="assembly-items-container">
-            <mep-assembly-items 
+            <mep-assembly-items
             (addItemClicked)="onAddAssemblyItemClicked()"
             [assemblyCategory]="assemblyCategory"
           ></mep-assembly-items>
@@ -45,7 +46,7 @@
       ></mep-takeoff-pricing-and-labor>
       <div class="panel-bottom-spacing"></div>
     }
-   
+
   </div>
 </mep-takeoff-panel>
 
