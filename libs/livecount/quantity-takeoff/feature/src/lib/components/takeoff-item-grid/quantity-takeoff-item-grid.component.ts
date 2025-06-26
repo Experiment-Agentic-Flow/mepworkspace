@@ -473,7 +473,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
    */
   private extractActiveDefaultColumns(): PropertyInfo[] {
     const activeColumns: PropertyInfo[] = [];
-    const defaultColumns = this.gridConfig.getGridColumns();
+    const defaultColumns = this.gridConfig.getAllApplicableColumns();
 
     // Add non-3D default columns to activeColumns first
     defaultColumns.forEach((column: MEPColumnOptions) => {
@@ -1101,7 +1101,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private getDefaultActiveColumnsList() {
-    const defaultColumns = this.gridConfig.getGridColumns();
+    const defaultColumns = this.gridConfig.getAllApplicableColumns();
 
     this.activeColumnsList = defaultColumns.reduce((activeColumnsList: PropertyInfo[], column: MEPColumnOptions) => {
       activeColumnsList.push(...this.mapColumnToPropertyInfo(column));

@@ -104,24 +104,12 @@ export class TakeoffItemGridConfig {
   }
 
   getGridColumns(): MEPColumnOptions[] {
-    const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
-      if (propItem?.activeProperties?.length) {
-        return [
-          ...result,
-          ...propItem.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
-          ),
-        ];
-      }
-      return result;
-    }, []);
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
       this.takeoffItemGridColumnDefinition.count,
-      ...active3DProperties,
     ];
   }
 
@@ -145,9 +133,7 @@ export class TakeoffItemGridConfig {
 
   getFieldsToProject(): (keyof ConnectFileItem)[] | undefined {
     // If fieldsToProject is empty, return undefined
-    return this.fieldsToProject.length > 0
-        ? this.fieldsToProject
-        : undefined;
+    return this.fieldsToProject.length > 0 ? this.fieldsToProject : undefined;
   }
 
   /**
@@ -274,9 +260,27 @@ export class TakeoffItemGridConfig {
     }
   }
 
-  getAllApplicableColumns() {
+  getAllApplicableColumns(): MEPColumnOptions[] {
     //All Applicable Columns other than Row selector
-    return [...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)];
+    const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
+      if (propItem?.activeProperties?.length) {
+        return [
+          ...result,
+          ...propItem.activeProperties.map((prop) =>
+            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
+          ),
+        ];
+      }
+      return result;
+    }, []);
+    return [
+      this.takeoffItemGridColumnDefinition.itemDescription,
+      this.takeoffItemGridColumnDefinition.itemType,
+      this.takeoffItemGridColumnDefinition.origin,
+      this.takeoffItemGridColumnDefinition.documentName,
+      this.takeoffItemGridColumnDefinition.count,
+      ...active3DProperties,
+    ];
   }
 }
 
