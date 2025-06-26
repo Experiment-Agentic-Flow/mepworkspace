@@ -131,7 +131,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
         this.gridOptions.toolbarOptions.reorderItems = {
           ...this.gridOptions.toolbarOptions.reorderItems,
-          isDisabled: computed(() => this.isOrderingDisabled()),
+          isDisabled: this.isOrderingDisabled,
           disabledText: computed(() => {
             if (this.isOrderingDisabled()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
