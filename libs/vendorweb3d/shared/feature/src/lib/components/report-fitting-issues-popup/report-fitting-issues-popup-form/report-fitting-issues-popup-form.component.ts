@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, input, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ChallengeService, Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
@@ -9,9 +9,10 @@ import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vend
   styleUrl: './report-fitting-issues-popup-form.component.scss',
   standalone: false,
 })
-export class ReportFittingIssuesPopupFormComponent {
+export class ReportFittingIssuesPopupFormComponent implements OnInit {
   @ViewChild('fileInput') fileInput: ElementRef;
   @Input() reportFittingIssueProductInfo: ReportFittingIssueProductInfo;
+  @Input() applicationVersion: number;
   @Output() cancel = new EventEmitter<void>();
 
   reportFittingIssueForm: FormGroup;
@@ -58,6 +59,7 @@ export class ReportFittingIssuesPopupFormComponent {
     })
     formData.append('Description', description);
     formData.append('Challenge', challenge);
+    formData.append('ApplicationVersion', this.applicationVersion.toString());
 
     if (this.selectedFile) {
       formData.append('Attachment', this.selectedFile, this.selectedFile.name);
