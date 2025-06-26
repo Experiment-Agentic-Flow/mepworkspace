@@ -123,7 +123,7 @@ export class ImageAnnotationProcessor {
   private commitPendingAnnotationGroup(groupId: string, connectFileId: string, cachedImg: HTMLImageElement) {
     this.fabricExtensionsConnectImageCache.storeImageInCache(connectFileId, cachedImg);
 
-    this.annotationsFacade.commitPendingAnnotationGroup(groupId, (pendingGroup) => {
+    this.annotationsFacade.commitPendingAnnotationGroupById(groupId, (pendingGroup) => {
       const group = pendingGroup as AnnotationGroup<ImageAnnotation>;
       group.annotations[0].connectFileId = connectFileId;
     });
