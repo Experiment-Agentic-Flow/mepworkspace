@@ -23,39 +23,6 @@ describe('TakeoffOrchestratorService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should createLineItemsAnnotations to save the EstimateLineItem with annotations', () => {
-    const lineItems: EstimateLineItem[] = [
-      <EstimateLineItem>{
-        id: '100',
-        estimateId: '1888',
-      },
-      <EstimateLineItem>{
-        id: '200',
-        estimateId: '1888',
-      },
-    ];
-
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
-
-    const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-
-    subject.createLineItemsAnotations(lineItems, annotation, 'transactionId').subscribe();
-
-    const requestResult = httpTestingController.expectOne(config);
-    expect(requestResult.request.method).toEqual('POST');
-
-    expect(requestResult.request.body.correlationId).toBeDefined();
-    expect(requestResult.request.body.estimateLineItemViews).toEqual(lineItems);
-    expect(requestResult.request.body.annotationDomain).toEqual(annotation);
-  });
-
   describe('createComponentLineItemsAnnotations', () => {
     it('should createComponentLineItemsAnnotations to save the EstimateLineItems with annotations', () => {
       const lineItems: EstimateLineItem[] = [

@@ -73,7 +73,7 @@ export class GenerateLineItemOrchestratorEffects {
               } as EstimateLineItem;
 
               //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,
-              //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
+              //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
               if (
                 isAutoFittingsEnabled &&
                 estimateLineItem.annotationGroupId &&

@@ -118,7 +118,6 @@ describe('EstimateTakeoffStateService', () => {
       get isUnlinkedSuccessfully$() {
         return EMPTY;
       },
-      createLineItemsAnnotations() {},
       unlinkLineItemAnnotation() {},
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
@@ -530,21 +529,6 @@ describe('EstimateTakeoffStateService', () => {
     service.userName$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
-  });
-
-  it('should call createLineItemsAnnotations on the TakeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    jest.spyOn(takeoffOrchestratorFacade, 'createLineItemsAnnotations');
-    const lineItems: EstimateLineItem[] = [<any>{ itemDescription: 'Bend 1' }, <any>{ itemDescription: 'Bend 2' }];
-    const annotationGroup = <AnnotationGroup>{
-      id: '1',
-      annotations: [<Annotation>{ id: '111', type: 'circle' }],
-    };
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.createLineItemsAnnotations(lineItems, annotationGroup);
-
-    expect(takeoffOrchestratorFacade.createLineItemsAnnotations).toHaveBeenCalledWith(lineItems, annotationGroup);
   });
 
   it('should set selectedProject$ with the selectedProject$ from ProjectsFacade', () => {

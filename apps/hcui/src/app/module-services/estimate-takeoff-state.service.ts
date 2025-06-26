@@ -165,10 +165,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.wbsFacade.loadNodes(treesInformation);
   }
 
-  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.takeoffOrchestratorFacade.createLineItemsAnnotations(lineItems, annotationGroup);
-  }
-
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
