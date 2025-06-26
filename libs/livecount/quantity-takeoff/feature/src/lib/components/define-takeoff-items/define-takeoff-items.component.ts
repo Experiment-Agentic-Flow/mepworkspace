@@ -3,6 +3,7 @@ import { distinctUntilChanged, Observable, Subject, takeUntil } from 'rxjs';
 import { Model3D, ActivePropertiesInfo, ProductPsetProperties, AdditionalPsets, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { TakeoffItemGridConfig } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
+import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 @Component({
   selector: 'mep-define-takeoff-items',
   templateUrl: './define-takeoff-items.component.html',
@@ -17,7 +18,7 @@ export class DefineTakeoffItemsComponent {
   @Output() groupingApplied = new EventEmitter();
   selectedProperties: string[] = [];
   selectedModelInfo: { id: string; name: string };
-  activePropertiesForSelectedModel: any[] = [];
+  activePropertiesForSelectedModel: PsetDefinition[] = [];
   originalSelectedProperties: string[];
 
   constructor(
@@ -39,15 +40,13 @@ export class DefineTakeoffItemsComponent {
       .subscribe((models) => {
         if (models.length > 0) {
           this.selectedProperties = models[0].groupingDefinition;
-          console.log('Selected Propertiessssssssssssssssssssssssss:', this.selectedProperties);
           this.originalSelectedProperties = [...this.selectedProperties];
           this.selectedModelInfo = { id: models[0].id, name: models[0].name };
         }
       });
-    this.updateActivePropertiesForSelectedModel();
   }
 
-  updateActivePropertiesForSelectedModel(): void {
+  openDefineTakeoffItemsModal() {
     const processedActive3DPropertiesList =
       this.gridConfig.getActive3DPropertiesList()?.map((info) => ({
         ...info,
@@ -60,12 +59,7 @@ export class DefineTakeoffItemsComponent {
     this.activePropertiesForSelectedModel =
       processedActive3DPropertiesList.find((info) => info.jobModelId === this.selectedModelInfo?.id)
         ?.activeProperties || [];
-  }
-
-  openDefineTakeoffItemsModal() {
-    this.selectedProperties = [...this.selectedProperties];
     this.showDefineTakeoffItemsModal = true;
-    this.cdr.detectChanges();
   }
 
   closeDefineTakeoffItemsModal() {
