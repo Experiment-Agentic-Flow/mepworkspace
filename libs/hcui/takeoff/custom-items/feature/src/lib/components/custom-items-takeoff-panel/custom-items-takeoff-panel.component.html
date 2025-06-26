@@ -1,26 +1,27 @@
-<mep-takeoff-panel
-  id="customItemTakeoffPanel"
-  data-product-id="customItemTakeoffPanel"
-  [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-  (committed)="onTakeoffCommitted()"
->
-  <div *mepFormTemplate="let form of 'details'">
-    <mep-custom-items-takeoff-detail
-      [takeoffForm]="form"
-      data-test="customItemTakeoffDetail"
-    ></mep-custom-items-takeoff-detail>
-    <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
+<div data-product-id="customItemTakeoffPanel">
+  <mep-takeoff-panel
+    id="customItemTakeoffPanel"
+    [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
+    (committed)="onTakeoffCommitted()"
+  >
+    <div *mepFormTemplate="let form of 'details'">
+      <mep-custom-items-takeoff-detail
+        [takeoffForm]="form"
+        data-test="customItemTakeoffDetail"
+      ></mep-custom-items-takeoff-detail>
+      <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
 
-    <div class="panel-bottom-spacing"></div>
+      <div class="panel-bottom-spacing"></div>
 
-    @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
-      <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
-    } @else {
-      <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
-    }
+      @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
+        <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
+      } @else {
+        <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
+      }
 
-    <div class="panel-bottom-spacing"></div>
-    <mep-takeoff-pricing-and-labor [currency]="currency()"></mep-takeoff-pricing-and-labor>
-    <div class="panel-bottom-spacing"></div>
-  </div>
-</mep-takeoff-panel>
+      <div class="panel-bottom-spacing"></div>
+      <mep-takeoff-pricing-and-labor [currency]="currency()"></mep-takeoff-pricing-and-labor>
+      <div class="panel-bottom-spacing"></div>
+    </div>
+  </mep-takeoff-panel>
+</div>
