@@ -87,7 +87,7 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
       'drawingsFeature.batchDrawingVersioning.linkedDrawingsEmptyText'
     );
     this.gridOptions.showColumnHeaders = false; // we draw our own header so the search panel can be between header and grid
-    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.visible = false;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.height = '100%';
     this.gridOptions.onCellHoverChanged = this.onCellHoverChanged.bind(this);
