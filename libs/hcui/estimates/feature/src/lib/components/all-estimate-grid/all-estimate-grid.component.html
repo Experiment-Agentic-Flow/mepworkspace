@@ -30,6 +30,13 @@
       [projectId]="projectId"
     ></mep-manage-estimate>
 
+     <mep-copy-estimate
+      copyEstimateComponent
+      (close)="onCloseCopyEstimatePopup()"
+      [isPopUpVisible]="isCopyEstimatePopUpVisible"
+      [duplicateEstimate]="duplicateEstimate"
+      ></mep-copy-estimate>
+
     @if (isInvalidMcaaSnackbarVisible()) {
       <mep-snackbar
         [config]="invalidMcaaSnackbarConfig"
