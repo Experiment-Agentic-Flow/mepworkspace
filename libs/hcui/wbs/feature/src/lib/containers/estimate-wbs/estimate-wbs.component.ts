@@ -19,20 +19,19 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
 
 @Component({
-  selector: 'mep-estimate-wbs',
-  templateUrl: './estimate-wbs.component.html',
-  styleUrls: ['./estimate-wbs.component.scss'],
-  standalone: true,
-  imports: [CommonModule, WbsCategoryGridComponent],
-  providers: [
-    EstimateCategoryGridConfig,
-    WbsGridColumnDefinition,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-estimate-wbs',
+    templateUrl: './estimate-wbs.component.html',
+    styleUrls: ['./estimate-wbs.component.scss'],
+    imports: [CommonModule, WbsCategoryGridComponent],
+    providers: [
+        EstimateCategoryGridConfig,
+        WbsGridColumnDefinition,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class EstimateWbsComponent {
   gridOptions: MEPGridOptions;

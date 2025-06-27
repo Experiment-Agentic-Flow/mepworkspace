@@ -4,6 +4,8 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/estimates/feature/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:feature"],
+  "generators": {},
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -15,7 +17,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hcui/estimates/feature/src/test.ts",
-        "tsConfig": "libs/hcui/estimates/feature/tsconfig.spec.json",
         "jestConfig": "libs/hcui/estimates/feature/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
@@ -24,7 +25,5 @@
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-estimates-feature"]
     }
-  },
-  "generators": {},
-  "tags": ["scope:hcui", "type:feature"]
+  }
 }

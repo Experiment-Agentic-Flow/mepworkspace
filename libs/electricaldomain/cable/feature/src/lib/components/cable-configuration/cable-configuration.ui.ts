@@ -9,11 +9,10 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { CableConduittrunkingMaterialComponent } from '../cable-conduittrunking-material/cable-conduittrunking-material.component';
 
 @Component({
-  selector: 'mep-cable-configuration-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective, CableConduittrunkingMaterialComponent],
-  templateUrl: './cable-configuration.ui.html',
-  styleUrls: ['./cable-configuration.ui.scss'],
+    selector: 'mep-cable-configuration-ui',
+    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective, CableConduittrunkingMaterialComponent],
+    templateUrl: './cable-configuration.ui.html',
+    styleUrls: ['./cable-configuration.ui.scss']
 })
 export class CableConfigurationUi {
 

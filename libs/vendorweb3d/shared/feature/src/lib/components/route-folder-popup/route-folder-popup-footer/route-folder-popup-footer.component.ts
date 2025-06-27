@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ValueChangedEvent } from 'devextreme/ui/check_box';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { PopupControlService } from '../../../services/popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';

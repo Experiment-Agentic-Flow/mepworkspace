@@ -787,9 +787,10 @@ export class DrawingsEffects implements OnInitEffects {
           scaleMultiplier !== Infinity;
         if (isUpdateAnnotationValid) {
           this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
-          return of(
-            DrawingsEvents.scaleChanged({ drawingId: drawing.id, scaleMultiplierRatio: scaleMultiplier })
-          );
+
+          // TO DO:
+          // After TruEst_DEV_ScaleChange is deleted, the DrawingsEvents.scaleChanged action need to be removed.
+          return of(DrawingsEvents.scaleChanged({ drawingId: drawing.id, scaleMultiplierRatio: scaleMultiplier }));
         }
       })
     )

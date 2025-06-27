@@ -152,7 +152,8 @@
         "production": {
           "buildTarget": "analytics-portal:build:production"
         }
-      }
+      },
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -165,7 +166,6 @@
       "options": {
         "jestConfig": "apps/analytics-portal/jest.config.ts",
         "polyfills": "apps/analytics-portal/src/polyfills.ts",
-        "tsConfig": "apps/analytics-portal/tsconfig.spec.json",
         "codeCoverage": true,
         "codeCoverageExclude": [
           "apps/analytics-portal/src/app/services/error.service.ts",

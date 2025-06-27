@@ -3,6 +3,7 @@ import {
   Assembly,
   AssemblyItemUi,
   AssemblyItemUpdate,
+  AssemblyOrchestrationRequest,
   ContentList,
   CreateAssemblyRequest,
   ListCategories,
@@ -33,9 +34,8 @@ export class AssembliesFacade {
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
-  updatedAssemblyCategory$ = this.store.select(assembliesQuery.getUpdatedAssemblyCategory);
-  updatedAssemblyName$ = this.store.select(assembliesQuery.getUpdatedAssemblyName);
-  updatedAssemblyType$ = this.store.select(assembliesQuery.getUpdatedAssemblyType);
+  assemblyOrchestrationRequest$ = this.store.select(assembliesQuery.getAssemblyOrchestrationRequest);
+  
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -73,8 +73,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems, assemblyType, assemblyCategory }));
   }
 
-  updateAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string, assemblyType: AssemblyType) {
-    this.store.dispatch(AssembliesOrchestratorActions.startUpdateAssembly({ name, assemblyItems, assemblyCategory, assemblyType }));
+  updateAssembly(assemblyRequest: AssemblyOrchestrationRequest) {
+    this.store.dispatch(AssembliesOrchestratorActions.startUpdateAssembly({ assemblyRequest }));
   }
 
   saveNewAssembly(name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[], assemblyType: AssemblyType) {

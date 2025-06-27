@@ -3,15 +3,14 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/utilities/region/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:util"],
   "projectType": "library",
+  "tags": ["scope:shared", "type:util"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-region"],
       "options": {
-        "jestConfig": "libs/shared/utilities/region/jest.config.ts",
-        "tsConfig": "libs/shared/utilities/region/tsconfig.spec.json"
+        "jestConfig": "libs/shared/utilities/region/jest.config.ts"
       },
       "configurations": {
         "ci": {

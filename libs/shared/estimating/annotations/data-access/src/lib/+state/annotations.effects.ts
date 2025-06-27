@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEvents, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationFilterState,
@@ -211,41 +211,91 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  commitPendingAnnotationGroup$ = createEffect(() =>
+  commitPendingAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.commitPendingAnnotationGroup),
+      ofType(AnnotationActions.commitPendingAnnotationGroups),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
       // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
       concatMap(([action, userId, userName]) => {
-        const group = { ...action.group };
-        if (!group.user) {
-          group.user = {
-            id: userId,
-            name: userName,
-          };
-        }
+        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
+        action.groups.forEach((annotationGroup) => {
+          const group = { ...annotationGroup };
+          if (!group.user) {
+            group.user = {
+              id: userId,
+              name: userName,
+            };
+          }
 
-        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
-          {
+          annotationGroupSaveObjects.push({
             annotationGroup: group,
             actionType: undefined,
             crudOperation: CrudOperation.save,
-          },
-        ];
+          });
+        });
+        
+        if (annotationGroupSaveObjects.some((group) => group.annotationGroup.estimateLineItemId)) {
+          const payload: AnnotationGroupPersistenceData = {
+            groupsToCreate: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
+            actionType: ActionType.createGroup,
+            groupsToUpdate: [],
+            groupIdsToDelete: [],
+            takeoffIdsToDelete: [],
+          };
+          return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
+        } else {
+          return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
+            retryRequestWithIncrementalDelay(5, 500),
+            map((_) => {
+              this.stateService.notifyActiveAnnotationsUpdated();
+              return AnnotationActions.commitPendingAnnotationGroupsSuccess(
+                annotationGroupSaveObjects.map((obj) => obj.annotationGroup)
+              );
+            }),
+            catchError((error) => {
+              this.toastService.error(
+                this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
+              );
+              return of(AnnotationActions.commitPendingAnnotationGroupsError(error));
+            })
+          );
+        }
+      })
+    )
+  );
 
-        return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
-          retryRequestWithIncrementalDelay(5, 500),
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.commitPendingAnnotationGroupSuccess(group);
-          }),
-          catchError((error) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
-            );
-            return of(AnnotationActions.commitPendingAnnotationGroupError(error));
-          })
-        );
+  commitPendingAnnotationGroupById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.commitPendingAnnotationGroupById),
+      withLatestFrom(this.annotationsFacade.pendingAnnotationGroupsById$),
+      concatMap(([action, pendingGroupsById]) => {
+        const pendingGroup = pendingGroupsById[action.groupId];
+        if (!pendingGroup) {
+          console.error(`Failed to find pending annotation group by id: ${action.groupId}`);
+          return EMPTY;
+        }
+
+        const group: AnnotationGroup = cloneDeep(pendingGroup);
+        action.patch(group);
+
+        return of(AnnotationActions.commitPendingAnnotationGroups([group]));
+      })
+    )
+  );
+
+  commitPendingAnnotationGroupsByMultiPageId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.commitPendingAnnotationGroupsByMultiPageId),
+      withLatestFrom(this.annotationsFacade.pendingAnnotationGroupsById$),
+      concatMap(([action, pendingGroupsById]) => {
+        const pendingGroups = Object.values(pendingGroupsById);
+        const pendingMultiPageRunGroups = pendingGroups?.filter((group) => group.multiPageId === action.multiPageId);
+        if (pendingMultiPageRunGroups?.length === 0) {
+          console.error(`Failed to find pending annotation group by multi page id: ${action.multiPageId}`);
+          return EMPTY;
+        }
+
+        return of(AnnotationActions.commitPendingAnnotationGroups(pendingMultiPageRunGroups));
       })
     )
   );

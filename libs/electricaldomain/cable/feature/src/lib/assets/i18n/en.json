@@ -53,6 +53,7 @@
         "trunking": "Trunking",
         "30mARCD": "30 mA RCD is required",
         "configuration": "Configuration",
+        "search": "Search...",
         "errors": {
             "cableLength": "Cable length should be between {{min}} m and {{max}} m",
             "overriddenDesignAllowance": "Overridden design allowance should be between {{min}} m and {{max}} m.",

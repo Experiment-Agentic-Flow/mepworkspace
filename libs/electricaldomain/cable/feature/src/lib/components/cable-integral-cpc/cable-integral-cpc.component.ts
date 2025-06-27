@@ -8,12 +8,11 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-integral-cpc',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-integral-cpc.component.html',
-  styleUrls: ['./cable-integral-cpc.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-integral-cpc',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-integral-cpc.component.html',
+    styleUrls: ['./cable-integral-cpc.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableIntegralCpcComponent {
   integralCpc$: Observable<GenericCpcConductor | undefined>;
