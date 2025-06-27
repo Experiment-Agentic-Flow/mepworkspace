@@ -25,6 +25,7 @@ import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Guid } from 'guid-typescript';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -703,74 +704,137 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onSaveAssembly', () => {
-    [
-      { methodName: 'updateAssembly', hasFlag: true },
-      { methodName: 'saveAssembly', hasFlag: false },
-    ].forEach((testCase) => {
-      it(`should call ${testCase.methodName} with pending data if isTruEst_Designations is ${testCase.hasFlag} `, async () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          if (flag === 'TruEst_Designations') {
-            return signal(testCase.hasFlag);
-          }
-        });
-        const assembly = { description: 'AssemblyName' } as Assembly;
-        const assemblyItems = [
-          {
-            id: '1',
-            quantity: 2,
-            source: ItemSourceType.Topaz,
-            sourceId: '23',
-            labor: 1,
-            price: 3,
-            size: '1/2',
-            itemDescription: 'description',
-            calculationBase: CalculationBaseType.Count,
-          } as AssemblyItemUi,
-        ];
+    it(`should call saveAssembly with pending data if isTruEst_Designations is false `, async () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Designations') {
+          return signal(false);
+        }
+      });
+      const assembly = { description: 'AssemblyName' } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
 
-        assembliesFacade.selectedAssembly$ = of(assembly);
-        assembliesFacade.assemblyItems$ = of(assemblyItems);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
 
-        const saveMethod = testCase.methodName.toString();
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
 
-        const saveAssemblySpy = jest.spyOn(assembliesFacade, <any>saveMethod);
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
 
-        const toastService: ToastService = TestBed.inject(ToastService);
-        toastService.error = jest.fn();
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
 
-        //configure datagrid mock
-        const dataGrid = {
-          hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
-          saveEditData: jest.fn().mockResolvedValue(undefined),
-        } as any;
+      initComponent();
 
-        initComponent();
-
-        component.assemblyCategory = AssemblyCategory.Designation;
-        component.assemblyType = AssemblyType.LengthAndCount;
-        component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
-        component.assemblyDetails = <any>{
-          assemblyDetailsGrid: {
-            mepGrid: {
-              dxGrid: {
-                instance: dataGrid,
-              },
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.LengthAndCount;
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
             },
           },
-        };
+        },
+      };
 
-        await component.onSaveAssembly();
+      await component.onSaveAssembly();
 
-        expect(dataGrid.hasEditData).toHaveBeenCalled();
-        expect(dataGrid.saveEditData).toHaveBeenCalled();
-        expect(toastService.error).toBeCalledTimes(0);
-        expect(saveAssemblySpy).toHaveBeenCalledWith(
-          assembly.description,
-          assemblyItems,
-          AssemblyCategory.Designation,
-          AssemblyType.LengthAndCount
-        );
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(
+        assembly.description,
+        assemblyItems,
+        AssemblyCategory.Designation,
+        AssemblyType.LengthAndCount
+      );
+    });
+
+    it(`should call updateAssembly with pending data if isTruEst_Designations is true `, async () => {
+      const guid = Guid.create();
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Designations') {
+          return signal(true);
+        }
       });
+
+      const assembly = { description: 'AssemblyName', id: '1234567' } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'updateAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
+
+      initComponent();
+
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.LengthAndCount;
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      const expectedAssembly = {
+        name: assembly.description,
+        assemblyItems: assemblyItems,
+        assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.LengthAndCount,
+        transactionId: guid.toString(),
+        assemblyId: '1234567',
+      };
+
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(expectedAssembly);
     });
 
     it('should call saveAssembly with pending data', async () => {

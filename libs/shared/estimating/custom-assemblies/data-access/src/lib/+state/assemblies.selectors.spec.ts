@@ -166,29 +166,11 @@ describe('Assemblies Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
-   it("getUpdatedAssemblyName should return the 'updated assembly name'", () => {
-    const expected = "Test Assembly Name";
-    storeState.assemblies.updatedAssemblyName = expected;
+   it("getAssemblyOrchestrationRequest should return the assembly Orchestration Request", () => {
+    const expected = <any>{assemblyId: "12345"};
+    storeState.assemblies.assemblyOrchestrationRequest = expected;
 
-    const result = assembliesQuery.getUpdatedAssemblyName(storeState);
-
-    expect(result).toEqual(expected);
-  });
-
-  it("getUpdatedAssemblyCategory should return the 'updated assembly category'", () => {
-    const expected = AssemblyCategory.Designation;
-    storeState.assemblies.updatedAssemblyCategory = expected;
-
-    const result = assembliesQuery.getUpdatedAssemblyCategory(storeState);
-
-    expect(result).toEqual(expected);
-  });
-
-  it("getUpdatedAssemblyType should return the 'updated assembly type'", () => {
-    const expected = AssemblyType.LengthAndCount;
-    storeState.assemblies.updatedAssemblyType = expected;
-
-    const result = assembliesQuery.getUpdatedAssemblyType(storeState);
+    const result = assembliesQuery.getAssemblyOrchestrationRequest(storeState);
 
     expect(result).toEqual(expected);
   });
