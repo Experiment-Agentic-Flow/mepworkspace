@@ -255,26 +255,20 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.setPendingAnnotationGroups([group]));
   }
 
-  /**
-   * Commits (saves) a previously set pending annotation group to the server.
-   */
-  commitPendingAnnotationGroup(groupId: string, patch: (group: AnnotationGroup) => void) {
-    this.pendingAnnotationGroupsById$.pipe(take(1)).subscribe((pendingGroupsById) => {
-      const pendingGroup = pendingGroupsById[groupId];
-      if (!pendingGroup) {
-        console.error(`Failed to find pending annotation group by id: ${groupId}`);
-        return;
-      }
-
-      const group: AnnotationGroup = cloneDeep(pendingGroup);
-      patch(group);
-
-      this.store.dispatch(AnnotationActions.commitPendingAnnotationGroup(group));
-    });
+  commitPendingAnnotationGroupById(groupId: string, patch: (group: AnnotationGroup) => void) {
+    this.store.dispatch(AnnotationActions.commitPendingAnnotationGroupById(groupId, patch));
+  }
+  
+  commitPendingAnnotationGroupsByMultiPageId(multiPageId: string) {
+    this.store.dispatch(AnnotationActions.commitPendingAnnotationGroupsByMultiPageId(multiPageId));
   }
 
   discardPendingAnnotationGroup(groupId: string) {
     this.store.dispatch(AnnotationActions.discardPendingAnnotationGroup(groupId));
+  }
+
+  discardPendingAnnotationGroupsByMultiPageId(multiPageId: string) {
+    this.store.dispatch(AnnotationActions.discardPendingAnnotationGroupsByMultiPageId(multiPageId));
   }
 
   splitSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {

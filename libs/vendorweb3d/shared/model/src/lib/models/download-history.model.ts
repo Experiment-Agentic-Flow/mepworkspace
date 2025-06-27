@@ -2,7 +2,7 @@ export interface DownloadHistory {
   id?: string;
   productId: number;
   fileType: string;
-  applicationVersion: number | null;
+  applicationVersion?: number;
   image: string;
   fileName: string;
   downloadedAt: string;

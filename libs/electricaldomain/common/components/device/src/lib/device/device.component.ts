@@ -12,23 +12,22 @@ import { UiConfigReaderService } from '../../../../../directives/src/lib/service
 import { UiconfigDirective } from '../../../../../directives/src/lib/uiconfig/uiconfig.directive';
 
 @Component({
-  selector: 'mep-electricaldomain-device',
-  standalone: true,
-  imports: [CommonModule,
-    FormsModule,
-    TranslocoDirective,
-    UiconfigDirective
-  ],
-  templateUrl: './device.component.html',
-  styleUrl: './device.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: componentSpecificLoader,
-    }),
-    provideUiConfig(...providerUiConfig)
-  ]
+    selector: 'mep-electricaldomain-device',
+    imports: [CommonModule,
+        FormsModule,
+        TranslocoDirective,
+        UiconfigDirective
+    ],
+    templateUrl: './device.component.html',
+    styleUrl: './device.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: componentSpecificLoader,
+        }),
+        provideUiConfig(...providerUiConfig)
+    ]
 })
 export class DeviceComponent implements OnInit {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
