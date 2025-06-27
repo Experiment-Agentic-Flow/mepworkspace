@@ -360,11 +360,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
   catalogFilterExpression(value) {
     if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
       return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
-    } else if (value === Catalog.AssemblyLibrary || value === 'Designation') {
+    } else if (value === Catalog.AssemblyLibrary || value === AssemblyCategory.Designation) {
       return [
         ['Catalog', '=', Catalog.AssemblyLibrary],
         'and',
-        ['AssemblyCategory', value === 'Designation' ? '=' : '<>', AssemblyCategory.Designation],
+        ['AssemblyCategory', value === AssemblyCategory.Designation ? '=' : '<>', AssemblyCategory.Designation],
       ];
     } else if (value === Catalog.Luckins) {
       return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];

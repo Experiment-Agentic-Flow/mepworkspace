@@ -40,8 +40,8 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
     } else if (lineItem.catalog === Catalog.ItemLibrary) {
       return 'CustomLibrary';
     } else if (lineItem.catalog === Catalog.AssemblyLibrary) {
-      if( lineItem.assemblyCategory === AssemblyCategory.Designation) {
-        return 'Designation';
+      if (lineItem.assemblyCategory === AssemblyCategory.Designation) {
+        return AssemblyCategory.Designation;
       }
 
       return lineItem.catalog;

@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
@@ -69,7 +69,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
         translation: this.translocoService.translate(`source.CustomLibrary`),
       },
       {
-        key: 'Designation',
+        key: AssemblyCategory.Designation,
         translation: this.translocoService.translate(`source.Designation`),
       },
       {
