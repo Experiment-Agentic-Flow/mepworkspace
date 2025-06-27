@@ -7,7 +7,10 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
-import { CloseoutQuote } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { signal } from '@angular/core';
+import CustomStore from 'devextreme/data/custom_store';
 
 describe('EstimateCloseoutQuotesComponent', () => {
 
@@ -32,6 +35,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
         }
       },
     } as any);
+
+    const customStoreProviderService = MockService(CustomStoreProviderService);
+
+    const estimateApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal('estimateId'),
+    });
    
     TestBed.configureTestingModule({
       declarations: [
@@ -50,7 +59,19 @@ describe('EstimateCloseoutQuotesComponent', () => {
       providers: [     
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
+        { provide: CustomStoreProviderService, useFactory: () => customStoreProviderService },
+        { provide: EstimatesApi, useFactory: () => estimateApi },
       ],
+    })
+    .overrideComponent(EstimateCloseoutQuotesComponent, {
+      set: {
+        providers: [
+          {
+            provide: CustomStoreProviderService,
+            useFactory: () => customStoreProviderService,
+          },
+        ],
+      },
     }).compileComponents();
   });
 
@@ -67,6 +88,24 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  describe('Grid datasource', () => {
+    it('should set the dataSource to a CustomStore configured with the current estimateId', () => {  
+      const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+      let capturedEstimateIdValue: string;
+      jest.spyOn(customStoreProviderService, 'createCustomStore').mockImplementation((estimateId: string) => {
+        capturedEstimateIdValue = estimateId;
+        return new CustomStore();
+      });
+      
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
+      expect(capturedEstimateIdValue).toEqual('estimateId');
+      expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
+    });
   });
 
   describe('ngOnInit', () => {
@@ -98,8 +137,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
     it('should populate the new row with default data', async () => {
       const defaultNewRow = {
+        id: null,
+        estimateId: 'estimateId',
         description: '',
-        supplier: '',
+        supplier: null,
         cost: null,
         costAdjPercent: null,
         costAdjAmount: null,
