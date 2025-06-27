@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, of, timer } from 'rxjs';
-import { catchError, filter, map, switchMap, takeUntil } from 'rxjs/operators';
+import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
 import * as CompanySetupActions from './company-setup.actions';
 import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupService } from '../../services/company-setup/company-setup.service';
@@ -45,19 +45,15 @@ export class CompanySetupEffects {
 
             // Check cost library status 
             if (costLibrary === 'Completed') {
-              console.log('Cost Library import completed immediately');
               actions.push(CompanySetupActions.costLibraryImportCompleted());
             } else {
-              console.log('Starting Cost Library import polling');
               actions.push(CompanySetupActions.pollCostLibraryStatus());
             }
             
             // Check units status
             if (units === 'Completed') {
-              console.log('Units import completed immediately');
               actions.push(CompanySetupActions.unitsImportCompleted());
             } else {
-              console.log('Starting Units import polling');
               actions.push(CompanySetupActions.pollUnitsStatus());
             }
             
@@ -84,15 +80,12 @@ export class CompanySetupEffects {
       ofType(CompanySetupActions.pollCostLibraryStatus),
       switchMap(() => {
         const pollInterval = 12000;
-        console.log('Polling for Cost Library import status every 12 seconds');
         return timer(0, pollInterval).pipe(
           switchMap(() => this.companySetupService.importCostLibraryCompanyDataAndCheckStatus()),
           map(status => {
             if (status === 'Completed') {
-              console.log('Cost Library import completed');
               return CompanySetupActions.costLibraryImportCompleted();
             }
-            console.log('Current status for Cost Library import:', status);
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
           takeUntil(this.actions$.pipe(
@@ -138,7 +131,6 @@ export class CompanySetupEffects {
       switchMap(() => {
         const maxDuration = 1200000;
         return timer(maxDuration).pipe(map(() => {
-          console.warn('Import polling timed out after 120 seconds');
           return CompanySetupActions.importCompleted();
         })) 
       }),
