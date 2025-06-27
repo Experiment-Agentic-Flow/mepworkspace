@@ -18,7 +18,7 @@
 ::ng-deep #duplicateEstimatePopupContent {
   .form-group {
     position: relative;
-    margin: 8px 16px 0 16px;
+    margin: $spacing-02 $spacing-03 0 $spacing-03;
 
     & .theme-input-label {
       margin-bottom: $spacing-01;

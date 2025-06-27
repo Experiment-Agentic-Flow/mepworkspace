@@ -83,13 +83,12 @@ describe('CopyEstimateComponent', () => {
     // Arrange
     fixture.componentRef.setInput('duplicateEstimate',  { id: '456', name: 'Another Estimate' } as EstimateInfo);
 
-
     // Act
     component.onShowing();
 
     // Assert
-    expect(component.getControlValue('id')).toBe('456');
-    expect(component.getControlValue('estimateName')).toBe('Another Estimate');
+    expect(component.duplicateEstimateForm.get('id').value).toBe('456');
+    expect(component.duplicateEstimateForm.get('estimateName').value).toBe('Another Estimate');
   });
 
   it('should focus on estimate name input when shown', () => {
@@ -130,7 +129,7 @@ describe('CopyEstimateComponent', () => {
   it('should not close popup when copy fails', () => {
     // Arrange
     jest.spyOn(component, 'closePopUp');
-    
+
     fixture.componentRef.setInput('isPopUpVisible', true);
     // Act
     isCopyEstimateWithTakeoffSuccessSubject.next(false);
