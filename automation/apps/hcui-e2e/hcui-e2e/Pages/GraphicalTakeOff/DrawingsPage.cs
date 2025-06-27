@@ -33,6 +33,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     public void MoveDownCanvasScaleDropdown() => ActionsHelper.MoveToLastElement(_bySelectCanvasScaleFromList);
 
     public void ClickSpecficCanvasScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_bySelectCanvasScaleFromList, drawingScale);
+
     public string ReturnTextforNumberOfDrawings() => ActionsHelper.ReturnText(_byNumberOfDrawings);
 
     #endregion Methods
