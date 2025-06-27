@@ -6,4 +6,16 @@
       <b>{{ selectedItemsCount() }}</b> / {{ totalItemsCount() }} {{ t('selectedItemsCount') }}
     </span>
   }
+  <!--
+    TODO: Style the button according to task AC
+  -->
+  @if (selectedItemsCount() > 0) {
+    <button
+      type="button"
+      class="btn-text-primary btn-clear-selection"
+      (click)="onClearSelection()"
+    >
+      {{ t('clearSelection') }}
+    </button>
+  }
 </div>

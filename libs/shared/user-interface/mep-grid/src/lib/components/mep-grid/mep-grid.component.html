@@ -90,6 +90,7 @@
 <ng-template #itemsCountTemplate>
   <mep-grid-items-count-template
     [totalItemsCount]="totalItemsCount()"
-    [selectedItemsCount]="selectedItemsCount()">
+    [selectedItemsCount]="selectedItemsCount()"
+    (clearSelection)="onClearGridSelection()">
   </mep-grid-items-count-template>
 </ng-template>
