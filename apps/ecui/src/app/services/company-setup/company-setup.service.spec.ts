@@ -25,8 +25,8 @@ describe('CompanySetupService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('importCompanyDataAndCheckStatus', () => {
-    const mockResponse = 'Import in progress';
+  describe('importCostLibraryCompanyDataAndCheckStatus', () => {
+    const mockResponse = 'In progress';
     const expectedUrl = `${environment.costLibraryURI}/companysetup`;
 
     it('should make a POST request to the correct endpoint', () => {
@@ -43,6 +43,40 @@ describe('CompanySetupService', () => {
       const errorStatus = 500;
       
       service.importCostLibraryCompanyDataAndCheckStatus().subscribe({
+        next: () => fail('Expected an error, not a successful response'),
+        error: (error: HttpErrorResponse) => {
+          expect(error.status).toBe(errorStatus);
+          expect(error.statusText).toBe('Server Error');
+          expect(error.error).toBe(errorMessage);
+        }
+      });
+      
+      const req = httpMock.expectOne(expectedUrl);
+      req.flush(errorMessage, {
+        status: errorStatus,
+        statusText: 'Server Error'
+      });
+    });
+  });
+
+   describe('importUnitsCompanyDataAndCheckStatus', () => {
+    const mockResponse = 'In progress';
+    const expectedUrl = `${environment.unitURI}/companysetup`;
+
+    it('should make a POST request to the correct endpoint', () => {
+      service.importUnitsCompanyDataAndCheckStatus().subscribe();
+      
+      const req = httpMock.expectOne(expectedUrl);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({});
+      req.flush(mockResponse);
+    });
+
+    it('should handle HTTP errors', () => {
+      const errorMessage = 'Error importing company data';
+      const errorStatus = 500;
+      
+      service.importUnitsCompanyDataAndCheckStatus().subscribe({
         next: () => fail('Expected an error, not a successful response'),
         error: (error: HttpErrorResponse) => {
           expect(error.status).toBe(errorStatus);

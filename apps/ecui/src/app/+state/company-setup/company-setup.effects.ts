@@ -24,7 +24,7 @@ export class CompanySetupEffects {
     )
   );
 
-  // Effect that handles starting the import
+  // Start the import
   startImport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CompanySetupActions.importInProgress),
@@ -35,31 +35,30 @@ export class CompanySetupEffects {
           units: this.companySetupService.importUnitsCompanyDataAndCheckStatus()
         }).pipe(
           map(({ costLibrary, units }) => {
-            // An array to collect actions based on import status
             const actions = [];
             
-            // If both imports are completed immediately, add importCompleted action
+            // If both imports are completed 
             if (costLibrary === 'Completed' && units === 'Completed') {
               actions.push(CompanySetupActions.importCompleted());
               return actions;
             }
 
-            // Check cost library status and add appropriate action
+            // Check cost library status 
             if (costLibrary === 'Completed') {
               console.log('Cost Library import completed immediately');
               actions.push(CompanySetupActions.costLibraryImportCompleted());
             } else {
               console.log('Starting Cost Library import polling');
-              actions.push(CompanySetupActions.pollImportStatusCostLibrary());
+              actions.push(CompanySetupActions.pollCostLibraryStatus());
             }
             
-            // Check units status and add appropriate action
+            // Check units status
             if (units === 'Completed') {
               console.log('Units import completed immediately');
               actions.push(CompanySetupActions.unitsImportCompleted());
             } else {
               console.log('Starting Units import polling');
-              actions.push(CompanySetupActions.pollImportStatusUnits());
+              actions.push(CompanySetupActions.pollUnitsStatus());
             }
             
             return actions;
@@ -82,15 +81,12 @@ export class CompanySetupEffects {
   // Poll for Cost Library import status
   pollImportStatusCostLibrary$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CompanySetupActions.pollImportStatusCostLibrary),
+      ofType(CompanySetupActions.pollCostLibraryStatus),
       switchMap(() => {
         const pollInterval = 12000;
         console.log('Polling for Cost Library import status every 12 seconds');
         return timer(0, pollInterval).pipe(
           switchMap(() => this.companySetupService.importCostLibraryCompanyDataAndCheckStatus()),
-          // Continue until status is "Completed"
-          filter(status => status === 'Completed' || status === 'In progress'),
-          // Map to appropriate actions
           map(status => {
             if (status === 'Completed') {
               console.log('Cost Library import completed');
@@ -99,7 +95,6 @@ export class CompanySetupEffects {
             console.log('Current status for Cost Library import:', status);
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
-          // Complete the observable once "Completed" is received
           takeUntil(this.actions$.pipe(
             ofType(CompanySetupActions.costLibraryImportCompleted)
           )),
@@ -112,24 +107,17 @@ export class CompanySetupEffects {
   // Poll for Units import status
   pollImportStatusUnits$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CompanySetupActions.pollImportStatusUnits),
+      ofType(CompanySetupActions.pollUnitsStatus),
       switchMap(() => {
         const pollInterval = 12000;
-        console.log('Polling for Units import status every 12 seconds');
         return timer(0, pollInterval).pipe(
           switchMap(() => this.companySetupService.importUnitsCompanyDataAndCheckStatus()),
-          // Continue until status is "Completed"
-          filter(status => status === 'Completed' || status === 'In progress'),
-          // Map to appropriate actions
           map(status => {
             if (status === 'Completed') {
-              console.log('Units import completed');
               return CompanySetupActions.unitsImportCompleted();
             }
-            console.log('Current status for Cost Library import:', status);
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
-          // Complete the observable once "Completed" is received
           takeUntil(this.actions$.pipe(
             ofType(CompanySetupActions.unitsImportCompleted)
           )),
@@ -144,12 +132,15 @@ export class CompanySetupEffects {
   timeoutImport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        CompanySetupActions.pollImportStatusCostLibrary, 
-        CompanySetupActions.pollImportStatusUnits
+        CompanySetupActions.pollCostLibraryStatus, 
+        CompanySetupActions.pollUnitsStatus
       ),
       switchMap(() => {
-        const maxDuration = 120000;
-        return timer(maxDuration).pipe(map(() => CompanySetupActions.importCompleted()));
+        const maxDuration = 1200000;
+        return timer(maxDuration).pipe(map(() => {
+          console.warn('Import polling timed out after 120 seconds');
+          return CompanySetupActions.importCompleted();
+        })) 
       }),
       takeUntil(this.actions$.pipe(ofType(CompanySetupActions.importCompleted)))
     )
