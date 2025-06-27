@@ -19,7 +19,9 @@
     "drawing": "Dessin",
     "user": "Utilisateur",
     "downloadMeasurementSummary": "Télécharger aperçu des mesures",
-    "noDataWithFilters": "Aucun élément à afficher. Supprimez les filtres."
+    "noDataWithFilters": "Aucun élément à afficher. Supprimez les filtres.",
+    "currentDrawing": "Dessin actuel",
+    "allDrawings": "Tous les dessins"
   },
   "contextMenu": {
     "findOnDrawing": "Trouver sur dessin"
