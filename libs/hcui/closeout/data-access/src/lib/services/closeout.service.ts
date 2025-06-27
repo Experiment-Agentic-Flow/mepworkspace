@@ -5,7 +5,9 @@ import {
   LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   FinalPricingPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel,
   BreakdownPayloadModel,
-  BreakdownsPayload
+  BreakdownsPayload,
+  CloseoutQuote,
+  CloseoutQuoteResponse
 } from '../models/index';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
@@ -71,6 +73,16 @@ export class CloseoutService {
     return this.httpClient.post<ContractPayloadModel>(this.closeoutBaseUri + '/subcontractor', labor);
   }
   //END SUBCONTRACTORS
+
+  //BEGIN QUOTES
+  getQuotes(estimateId): Observable<CloseoutQuoteResponse[]> {
+    return this.httpClient.get<CloseoutQuoteResponse[]>(this.closeoutBaseUri + '/quotes/' + estimateId);
+  }
+  
+  createQuote(quote: CloseoutQuote): Observable<CloseoutQuoteResponse> {
+    return this.httpClient.post<CloseoutQuoteResponse>(this.closeoutBaseUri + '/quotes', quote);
+  }
+  //END QUOTES
 
   //BEGIN FINAL PRICING
   getFinalPricing(estimateId): Observable<FinalPricingPayloadModel> {
