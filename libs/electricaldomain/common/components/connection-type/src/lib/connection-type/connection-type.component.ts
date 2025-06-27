@@ -22,10 +22,15 @@ export class ConnectionTypeComponent {
 
   @Input({ required: true }) connectionType!: ElectricalConnectionType;
   @Input({ required: true }) connectionTypeOptions!: Array<SelectionOption<ElectricalConnectionType>>;
+  @Input() isInputEnabledValue: boolean | undefined;
 
   @Output() outConnectionType: EventEmitter<ElectricalConnectionType> = new EventEmitter<ElectricalConnectionType>();
 
   onClickConnectionType(connectionType: ElectricalConnectionType): void {
     this.outConnectionType.emit(connectionType);
+  }
+  
+  get isInputEnabled(): boolean {
+    return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
   }
 }
