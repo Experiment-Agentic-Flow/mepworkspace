@@ -17,7 +17,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { act } from '@ngrx/effects';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;

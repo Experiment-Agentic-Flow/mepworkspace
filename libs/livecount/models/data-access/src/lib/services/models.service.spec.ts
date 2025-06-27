@@ -180,7 +180,7 @@ describe('ModelsService', () => {
   });
 
   describe('updateModels', () => {
-    it('should call the update Models PATCH API with an array of updateRequests and Base Url should be appended with "/Connect3DModel/3DModel"', () => {
+    it('should call the update Models PATCH API with an UpdateModelRequestCollection object and Base Url should be appended with "/Connect3DModel/3DModel"', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       const update3DModelRequests: Update3DModelRequest[] = [
         {
@@ -202,7 +202,10 @@ describe('ModelsService', () => {
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel/3DModel`);
 
       expect(request.request.method).toEqual('PATCH');
-      expect(request.request.body).toEqual(update3DModelRequests);
+      // Verify the request body is now wrapped in an UpdateModelRequestCollection object
+      expect(request.request.body).toEqual({
+        updates: update3DModelRequests
+      });
     });
   });
 });
