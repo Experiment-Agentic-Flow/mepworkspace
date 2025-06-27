@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -37,6 +37,8 @@ export class LoadLoadingComponent implements OnInit {
   readonly powerFactorInputName: string = 'powerFactor';
   readonly thirdHarmonicInputName: string = 'thirdHarmonic';
 
+   isInputEnabledSignal: Signal<Boolean>;
+
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;
   isValidThirdHarmonic: boolean;
@@ -58,6 +60,8 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidThirdHarmonic = true;
     this.isValidTruePower = true;
     this.truePowerPlaceholder = this.translocoService.translate("load.loading.truePower");
+
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
 
     this.initializeFormating();
     
