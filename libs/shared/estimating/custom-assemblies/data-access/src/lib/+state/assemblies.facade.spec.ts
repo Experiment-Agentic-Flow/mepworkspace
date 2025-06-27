@@ -373,10 +373,19 @@ describe('AssembliesFacade', () => {
       const assemblyCategory = AssemblyCategory.Designation;
       const assemblyType = AssemblyType.LengthAndCount;
 
-      subject.updateAssembly(name, assemblyItems, assemblyCategory, assemblyType);
+      const assemblyRequest = {
+        transactionId: 'test-transaction-id',
+        assemblyId: 'test-assembly-id',
+        name,
+        assemblyItems,
+        assemblyCategory,
+        assemblyType,
+      }
+
+      subject.updateAssembly(assemblyRequest);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesOrchestratorActions.startUpdateAssembly({name, assemblyItems, assemblyCategory, assemblyType })
+        AssembliesOrchestratorActions.startUpdateAssembly({assemblyRequest})
       );
     });
   });
@@ -413,47 +422,17 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-   it('updatedAssemblyCategory$ should return the updated assemblyCategory', () => {
-    const expected = AssemblyCategory.Designation;
+   it('assemblyOrchestrationRequest$ should return the assemblyOrchestrationRequest', () => {
+    const expected = {assemblyId: '12345'};
     jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getUpdatedAssemblyCategory) {
+      if (selector === assembliesQuery.getAssemblyOrchestrationRequest) {
         return of(expected);
       }
     });
     const subject = TestBed.inject(AssembliesFacade);
 
     const emits = [];
-    subject.updatedAssemblyCategory$.subscribe((category) => emits.push(category));
-    expect(emits[0]).toEqual(expected);
-  });
-
-  it('updatedAssemblyName$ should return the updated assembly name', () => {
-    const expected = 'Test Assembly';
-    jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getUpdatedAssemblyName) {
-        return of(expected);
-      }
-    });
-    const subject = TestBed.inject(AssembliesFacade);
-
-    const emits = [];
-    subject.updatedAssemblyName$.subscribe((name) => emits.push(name));
-
-    expect(emits[0]).toEqual(expected);
-  });
-
-   it('updatedAssemblyType$ should return the updated assembly type', () => {
-    const expected = AssemblyType.LengthAndCount;
-    jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getUpdatedAssemblyType) {
-        return of(expected);
-      }
-    });
-    const subject = TestBed.inject(AssembliesFacade);
-
-    const emits = [];
-    subject.updatedAssemblyType$.subscribe((type) => emits.push(type));
-    
+    subject.assemblyOrchestrationRequest$.subscribe((category) => emits.push(category));
     expect(emits[0]).toEqual(expected);
   });
 

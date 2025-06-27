@@ -8,6 +8,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { ColumnFactory } from './columns/column.factory';
 import { featureScopeName } from '../transloco.scope';
+import { DesignationColumnsFactory } from './columns/designation-columns/designation-columns.factory';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesSearchConfigFactory {
@@ -18,6 +19,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
     private factory: AssemblyLibrarySearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
+    private designationColumnFactory: DesignationColumnsFactory
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -53,7 +55,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
       this.translocoService.selectTranslate('designationProviderName', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextMessage', {}, this.translationScope).pipe(take(1)),
-      this.columnFactory.getDesignationColumns(),
+      this.designationColumnFactory.getColumns(),
     ]).pipe(
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
         const config = {

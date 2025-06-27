@@ -1,9 +1,12 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Observable, Subject, of } from 'rxjs';
 import { map, first } from 'rxjs/operators';
 import { UnitService } from './units.service';
 import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { UnitBase, UnitDto, UnitOfMeasureAndMetadata, UnitTypeDto, UnitWithCode } from '../..';
+import { UnitDto } from '../models/dto/unit-dto';
+import { UnitBase, UnitWithCode } from '../models/unitwithcode';
+import { UnitTypeDto } from '../models/dto/unittype';
+import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -11,14 +14,17 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root'
 })
 export class UnitRepository {
+  private _unitService = inject(UnitService);
+  private translation = inject(TranslocoService);
+
   private static _keyField = FieldPath.nameof<UnitWithCode>('code');
   private _repositoryByKey: RepositoryByKey<UnitWithCode>;
   private _getFormulaSubject: Subject<UnitWithCode>;
   private _unitTypeDisplayNameNumber: string;
   private translationLanguageChanged: TranslationLanguageChanged;
 
-  constructor(private _unitService: UnitService, private translation: TranslocoService) {
-    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+  constructor() {
+    this.translationLanguageChanged = new TranslationLanguageChanged(this.translation, () => this.languageChanged());
     this.languageChanged();
   }
 
@@ -167,9 +173,15 @@ export class UnitRepository {
       const unitWithCodeFrom = this._repositoryByKey.getByKey(fromUnit);
       const unitWithCodeTo = this._repositoryByKey.getByKey(toUnit);
 
+      console.log(`Converting ${value} from ${fromUnit} to ${toUnit}`);
+      console.log(`From unit:`, unitWithCodeFrom);
+      console.log(`To unit:`, unitWithCodeTo);
+
       if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
+        console.log(`Units are convertible.`);
         result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
       } else {
+        console.warn(`Units are not convertible: ${fromUnit} to ${toUnit}`);
         // TODO: display an error to the user
         result = undefined;
       }
