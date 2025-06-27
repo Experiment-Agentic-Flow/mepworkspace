@@ -152,13 +152,13 @@ describe('AssembliesEffects', () => {
       const response = cold('a', { a: [item] });
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'Designation' }),
+        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: AssemblyCategory.Designation }),
       }) as any;
 
       expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
         expect(subject.loadAssemblyItems$).toBeObservable(
           hot('-a', {
-            a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: [item], assemblyCategory: 'Designation' }),
+            a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: [item], assemblyCategory: AssemblyCategory.Designation }),
           })
         );
         expect(serviceSpy).toHaveBeenCalled();
@@ -177,7 +177,7 @@ describe('AssembliesEffects', () => {
       const response = cold('#', null, errorResponse);
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'Designation' }),
+        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: AssemblyCategory.Designation }),
       }) as any;
 
       expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {

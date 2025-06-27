@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -116,7 +116,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
         translation: translocoService.translate(`source.CustomLibrary`),
       },
       {
-        key: 'Designation',
+        key: AssemblyCategory.Designation,
         translation: translocoService.translate('source.Designation'),
       },
       {

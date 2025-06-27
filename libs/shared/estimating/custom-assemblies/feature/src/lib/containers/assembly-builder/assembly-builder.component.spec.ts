@@ -926,7 +926,7 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
-      component.assemblyCategory = 'Designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
       component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyName = 'Dummy name';
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
@@ -947,7 +947,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(toastService.error).toBeCalledTimes(0);
       expect(saveNewAssemblySpy).toHaveBeenCalledWith(
         'Dummy name',
-        'Designation',
+        AssemblyCategory.Designation,
         assemblyItems,
         AssemblyType.LengthAndCount
       );
@@ -1090,7 +1090,7 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
-      component.assemblyCategory = 'Designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
       component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
@@ -1110,7 +1110,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(toastService.error).toBeCalledTimes(0);
       expect(saveNewAssemblySpy).toHaveBeenCalledWith(
         undefined,
-        'Designation',
+        AssemblyCategory.Designation,
         assemblyItems,
         AssemblyType.LengthAndCount
       );
@@ -1165,7 +1165,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.selectedAssembly$ = of(assembly);
 
       initComponent();
-      component.assemblyCategory = 'Designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       const dataGrid = {
         hasEditData: jest.fn().mockReturnValue(false),
