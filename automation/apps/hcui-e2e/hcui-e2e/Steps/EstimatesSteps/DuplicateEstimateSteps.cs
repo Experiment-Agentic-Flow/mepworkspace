@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
@@ -22,6 +23,7 @@ namespace hcui_e2e.Steps.EstimatesSteps;
 [Binding]
 public class DuplicateEstimateSteps
 {
+  private AssertHelper _assertHelper;
   private CommonHelper _commonHelper;
   private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
   private DrawingHelper _drawingHelper;
@@ -47,9 +49,9 @@ public class DuplicateEstimateSteps
   private int index = 1;
   private string expectedNumberOfDrawings = "2 Drawings";
 
-  public DuplicateEstimateSteps(CommonHelper commonHelper, DrawingHelper drawingHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, LeftHandNavigationPanelPage leftHandNavigationPanelPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
+  public DuplicateEstimateSteps(AssertHelper assertHelper, CommonHelper commonHelper, DrawingHelper drawingHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, LeftHandNavigationPanelPage leftHandNavigationPanelPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
   {
-    
+    _assertHelper = assertHelper;
     _commonHelper = commonHelper;
     _drawingHelper = drawingHelper;
     _estimatesPage = estimatesPage;
@@ -188,7 +190,7 @@ public class DuplicateEstimateSteps
   {
     _estimatesPage.DoubleClickFirstEstimateDisplayed();
     _leftHandNavigationPanelPage.ClickDrawingsLink();
-    _drawingHelper.AssertNumberOfDrawings(expectedNumberOfDrawings);
+    _assertHelper.AssertNumberOfDrawings(expectedNumberOfDrawings);
     _projectHelper.DeleteAllProjects();
   }
 

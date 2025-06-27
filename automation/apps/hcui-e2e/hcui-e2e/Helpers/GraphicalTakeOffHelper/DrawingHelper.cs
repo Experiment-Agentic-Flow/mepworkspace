@@ -34,10 +34,5 @@ namespace hcui_e2e.Helpers.DrawingHelper
       _waitHelper.PowerNap();
       _drawingsPage.ClickSpecficCanvasScaleInDropdown(drawingScale);
     }
-
-    public void AssertNumberOfDrawings(string expectedNumberOfDrawings)
-    {
-      Assert.Equal(expectedNumberOfDrawings, _drawingsPage.ReturnTextforNumberOfDrawings());
-    }
   }
 }
