@@ -10,7 +10,8 @@
             
                 @let isNoInParallelVaid = isNoParallelSuppliesValid(noParallelSupplies, noParallelSuppliesOptions);
             
-                <div class="parallel-supplies-input-section-container" [ngClass]="{'error': !isNoInParallelVaid}">
+                <div class="parallel-supplies-input-section-container" 
+                [ngClass]="{'error': !isNoInParallelVaid, 'disabled': !isInputEnabledSignal()}">
                 
                     <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
                         (buttonClick)="onRemoveParallelSupply(noParallelSupplies, noParallelSuppliesOptions)"
