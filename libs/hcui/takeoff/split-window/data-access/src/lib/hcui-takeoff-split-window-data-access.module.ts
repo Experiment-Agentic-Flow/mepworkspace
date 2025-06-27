@@ -18,7 +18,6 @@ import { SplitWindowDrawingTakeoffOrchestratorEffects } from './+state/split-win
 import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { SplitWindowDrawingUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-update.orchestrator.effects';
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
-import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-orchestration/split-window-audit-trail.orchestrator.effects';
 import { SplitWindowDrawingDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-delete.orchestrator.effects';
 import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-update-by-scale-change.orchestrator.effects';
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
@@ -40,7 +39,6 @@ import { SplitWindowDrawingCommandsEffects } from './+state/consumers/consume-sp
       SplitWindowUpdateOrchestratorEffects,
       SplitWindowDrawingUpdateOrchestratorEffects,
       SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
-      SplitWindowAuditTrailOrchestratorEffects,
       SplitWindowDrawingDeleteOrchestratorEffects,
       SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects,
       SplitWindowDrawingCommandsEffects

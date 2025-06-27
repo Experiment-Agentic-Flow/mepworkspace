@@ -8,13 +8,13 @@ import {
   ConfirmDownloadPopupDescription,
   DownloadScreenType,
   DownloadState,
+  MultiDownloadOptions,
   PopupResponse,
   PopupType,
-  Product,
-  PRODUCT_MOCK,
+  PRODUCT_DETAILS_MOCK,
+  ProductDetails,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
@@ -76,7 +76,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
     fixture = TestBed.createComponent(MultiDownloadToolbarComponent);
     component = fixture.componentInstance;
-    component.selectedProducts = [PRODUCT_MOCK];
+    component.selectedProducts = [PRODUCT_DETAILS_MOCK];
     downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
@@ -89,15 +89,16 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   it('should call addDownloads and clearSelectedProductsWithFiles when addToDownloads is invoked', () => {
-    component.addToDownloads(MultiDownloadOptions.RFA);
+    component.addToDownloads({ downloadOption: MultiDownloadOptions.RFA, applicationVersion: 2024 });
 
     expect(component.downloadOption).toBe(MultiDownloadOptions.RFA);
+    expect(component.applicationVersion).toBe(2024);
     expect(component.isAddDownloadsExpanded).toBe(false);
     expect(searchFacade.clearSelectedProductsWithFiles).toHaveBeenCalled();
   });
 
   it('should set onlyITMOptionAvailable when all products have only ITM files', () => {
-    const selectedProducts: Product[] = [
+    const selectedProducts: ProductDetails[] = [
       {
         id: 1,
         manufacturer: 'Material',
@@ -110,7 +111,15 @@ describe('MultiDownloadToolbarComponent', () => {
           basic: '',
         },
         isFergusonApproved: false,
-        fileTypes: [ProductFileTypeEnum.ITM],
+        material: 'Test material',
+        files: [
+          {
+            fileName: 'file1',
+            image: 'image1',
+            fileType: ProductFileTypeEnum.ITM,
+            applicationVersion: null,
+          }
+        ],
       },
     ];
 
@@ -124,7 +133,7 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   it('should set onlyRFAOptionAvailable when all products have only RFA files', () => {
-    const selectedProducts: Product[] = [
+    const selectedProducts: ProductDetails[] = [
       {
         id: 1,
         manufacturer: 'Material',
@@ -137,7 +146,15 @@ describe('MultiDownloadToolbarComponent', () => {
           basic: '',
         },
         isFergusonApproved: false,
-        fileTypes: [ProductFileTypeEnum.RFA],
+        material: 'Test material',
+        files: [
+          {
+            fileName: 'file1',
+            image: 'image1',
+            fileType: ProductFileTypeEnum.RFA,
+            applicationVersion: null,
+          }
+        ],
       },
     ];
 
@@ -151,7 +168,7 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   it('should set isAllOptionAvailable when products have mixed ITM and RFA files', () => {
-    const selectedProducts: Product[] = [
+    const selectedProducts: ProductDetails[] = [
       {
         id: 1,
         manufacturer: 'Material',
@@ -164,7 +181,15 @@ describe('MultiDownloadToolbarComponent', () => {
           basic: '',
         },
         isFergusonApproved: false,
-        fileTypes: [ProductFileTypeEnum.RFA],
+        material: 'Test material',
+        files: [
+          {
+            fileName: 'file1',
+            image: 'image1',
+            fileType: ProductFileTypeEnum.RFA,
+            applicationVersion: null,
+          }
+        ],
       },
       {
         id: 1,
@@ -178,7 +203,15 @@ describe('MultiDownloadToolbarComponent', () => {
           basic: '',
         },
         isFergusonApproved: false,
-        fileTypes: [ProductFileTypeEnum.ITM],
+        material: 'Test material',
+        files: [
+          {
+            fileName: 'file1',
+            image: 'image1',
+            fileType: ProductFileTypeEnum.ITM,
+            applicationVersion: null,
+          }
+        ],
       },
     ];
 
@@ -192,7 +225,7 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   it('should call stopDownloading when cancelDownloading is invoked', () => {
-    component.selectedProducts = [PRODUCT_MOCK];
+    component.selectedProducts = [PRODUCT_DETAILS_MOCK];
     component.cancelDownloading();
     expect(downloadFilesService.stopDownloading).toHaveBeenCalled();
   });
@@ -210,8 +243,25 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   it('should add files to download list', () => {
-    component.addToDownloads(MultiDownloadOptions.ITM);
-    const productFiles = [{ productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' }];
+    component.addToDownloads({ downloadOption: MultiDownloadOptions.ITM, applicationVersion: null });
+    const productFiles = [
+      { 
+        productId: 1, 
+        id: '1itm', 
+        fileType: 'itm', 
+        applicationVersion: null, 
+        fileName: 'Test product', 
+        image: 'image1'
+      },
+      { 
+        productId: 1, 
+        id: '1itm', 
+        fileType: 'itm', 
+        applicationVersion: null, 
+        fileName: 'Test product', 
+        image: 'image1'
+      }
+    ];
     expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(productFiles, DownloadScreenType.ProductView);
   });
 
@@ -229,8 +279,24 @@ describe('MultiDownloadToolbarComponent', () => {
     component.ngOnInit();
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
-    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
-      [{ productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' }],
+    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(      [
+        { 
+          productId: 1,
+          id: '1itm', 
+          fileType: 'itm', 
+          applicationVersion: null, 
+          fileName: 'Test product', 
+          image: 'image1' 
+        },
+        { 
+          productId: 1,
+          id: '1itm', 
+          fileType: 'itm', 
+          applicationVersion: null, 
+          fileName: 'Test product', 
+          image: 'image1' 
+        }
+      ],
       DownloadScreenType.ProductView,
       component.altchaWidget,
       false
@@ -261,10 +327,11 @@ describe('MultiDownloadToolbarComponent', () => {
         'showRouteFolderPopup'
       );
 
-      await component.download(MultiDownloadOptions.ALL);
+      await component.download({ downloadOption: MultiDownloadOptions.ALL, applicationVersion: 2024 });
 
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
+      expect(component.applicationVersion).toBe(2024);
       expect(showRouteFolderPopupSpy).toHaveBeenCalled();
     });
 
@@ -286,7 +353,15 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['rfa'],
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'rfa',
+              applicationVersion: null,
+            }
+          ],
         },
         {
           id: 2,
@@ -300,7 +375,15 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
         {
           id: 3,
@@ -314,11 +397,19 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
       ];
 
-      await component.download(MultiDownloadOptions.RFA);
+      await component.download({ downloadOption: MultiDownloadOptions.RFA, applicationVersion: 2024 });
 
       downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
@@ -328,13 +419,14 @@ describe('MultiDownloadToolbarComponent', () => {
       });
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.RFA);
+      expect(component.applicationVersion).toBe(2024);
     });
 
     it('should set filesCount based on downloadOption (ITM case)', async () => {
       component.itmSelectedCount = 5;
       component.rfaSelectedCount = 10;
 
-      await component.download(ProductFileTypeEnum.ITM);
+      await component.download({ downloadOption: MultiDownloadOptions.ITM, applicationVersion: null });
 
       expect(component.itmSelectedCount).toBe(5);
     });
@@ -343,7 +435,7 @@ describe('MultiDownloadToolbarComponent', () => {
       component.itmSelectedCount = 5;
       component.rfaSelectedCount = 10;
 
-      await component.download(ProductFileTypeEnum.RFA);
+      await component.download({ downloadOption: MultiDownloadOptions.RFA, applicationVersion: 2025 });
 
       expect(component.rfaSelectedCount).toBe(10);
     });
@@ -366,7 +458,7 @@ describe('MultiDownloadToolbarComponent', () => {
         },
       });
 
-      component.download(MultiDownloadOptions.ALL);
+      component.download({ downloadOption: MultiDownloadOptions.ALL, applicationVersion: 2024 });
       component.onAltchaComplete(mockEvent);
 
       expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
@@ -399,7 +491,6 @@ describe('MultiDownloadToolbarComponent', () => {
     it('should add rfa and itm files when downloadOption is ALL', () => {
       const products = [
         {
-          fileTypes: ['rfa', 'itm'],
           id: 1,
           manufacturer: 'Material',
           description: 'ABB',
@@ -411,9 +502,27 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'ABB',
+              image: 'image2',
+              fileType: 'rfa',
+              applicationVersion: 2024,
+              productId: 1,
+              id: '1rfa2024',
+            },
+            {
+              fileName: 'ABB',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+              id: '1itm',
+              productId: 1,
+            }
+          ],
         },
         {
-          fileTypes: ['rfa'],
           id: 2,
           manufacturer: 'Material',
           description: 'ABB',
@@ -425,20 +534,30 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'ABB',
+              image: 'image2',
+              fileType: 'rfa',
+              applicationVersion: null,
+              productId: 2,
+              id: '2rfa2024',
+            }
+          ],
         },
       ];
-      const result = component['populateSelectedFilesList'](products, MultiDownloadOptions.ALL);
+      const result = component['populateSelectedFilesList'](products, MultiDownloadOptions.ALL, 2024);
       expect(result).toEqual([
-        { productId: 1, id: '1rfa', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: '' },
-        { productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' },
-        { productId: 2, id: '2rfa', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: '' },
+        { productId: 1, id: '1rfa2024', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: 'image2' },
+        { productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: 'image1' },
+        { productId: 2, id: '2rfa2024', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: 'image2' },
       ]);
     });
 
     it('should add only itm files when downloadOption is ITM', () => {
       const products = [
         {
-          fileTypes: ['rfa', 'itm'],
           id: 1,
           manufacturer: 'Material',
           description: 'ABB',
@@ -450,9 +569,19 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
+          material: 'Test material',
+          files: [
+             {
+              fileName: 'ABB',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+              id: '1itm',
+              productId: 1,
+            }
+          ],
         },
         {
-          fileTypes: ['itm'],
           id: 2,
           manufacturer: 'Material',
           description: 'ABB',
@@ -464,19 +593,29 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
+          material: 'Test material',
+          files: [
+             {
+              fileName: 'ABB',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+              id: '2itm',
+              productId: 2,
+            },
+          ],
         },
       ];
       const result = component['populateSelectedFilesList'](products, MultiDownloadOptions.ITM);
       expect(result).toEqual([
-        { productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' },
-        { productId: 2, id: '2itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: '' },
+        { productId: 1, id: '1itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: 'image1' },
+        { productId: 2, id: '2itm', fileType: 'itm', applicationVersion: null, fileName: 'ABB', image: 'image1' },
       ]);
     });
 
     it('should add only rfa files when downloadOption is RFA', () => {
       const products = [
         {
-          fileTypes: ['rfa', 'itm'],
           id: 1,
           manufacturer: 'Material',
           description: 'ABB',
@@ -488,9 +627,19 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'ABB',
+              image: 'image2',
+              fileType: 'rfa',
+              applicationVersion: null,
+              id: '1rfa2024',
+              productId: 1,
+            }
+          ],
         },
         {
-          fileTypes: ['rfa'],
           id: 2,
           manufacturer: 'Material',
           description: 'ABB',
@@ -502,12 +651,23 @@ describe('MultiDownloadToolbarComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'ABB',
+              image: 'image2',
+              fileType: 'rfa',
+              applicationVersion: null,
+              id: '2rfa2024',
+              productId: 2,
+            }
+          ],
         },
       ];
-      const result = component['populateSelectedFilesList'](products, MultiDownloadOptions.RFA);
+      const result = component['populateSelectedFilesList'](products, MultiDownloadOptions.RFA, 2024);
       expect(result).toEqual([
-        { productId: 1, id: '1rfa', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: '' },
-        { productId: 2, id: '2rfa', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: '' },
+        { productId: 1, id: '1rfa2024', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: 'image2' },
+        { productId: 2, id: '2rfa2024', fileType: 'rfa', applicationVersion: 2024, fileName: 'ABB', image: 'image2' },
       ]);
     });
   });

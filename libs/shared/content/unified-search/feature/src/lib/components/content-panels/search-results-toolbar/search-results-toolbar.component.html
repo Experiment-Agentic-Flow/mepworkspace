@@ -1,0 +1,14 @@
+<div class="search-results-toolbar">
+  <div class="items">
+    <div class="search-results-total-count">
+      <mep-search-results-total-count [resultsTotalCount]="resultsTotalCount"></mep-search-results-total-count>
+    </div>
+    <div class="search-results-filters-applied" *ngIf="showAppliedResultFilters$ | async">
+      <mep-applied-result-filter
+        [appliedResultFilters]="appliedResultFilters"
+        (filterSelected)="onFilterSelected($event)"
+        (clearAllFilters)="onClearAllFilters()">
+      </mep-applied-result-filter>
+    </div>
+  </div>
+</div>

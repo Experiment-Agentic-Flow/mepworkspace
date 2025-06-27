@@ -1,17 +1,5 @@
 import { DownloadPath } from './download-file.model';
 
-export interface Product {
-  id: number;
-  manufacturer: string;
-  productLine: string;
-  description: string;
-  image: string;
-  path: string;
-  downloadPath: DownloadPath;
-  isFergusonApproved: boolean;
-  fileTypes: string[];
-}
-
 export interface ProductDetails {
   description: string;
   files: ProductDetailsFile[];
@@ -31,6 +19,5 @@ export interface ProductDetailsFile {
   fileName: string;
   image: string;
   fileType: string;
-  applicationVersion: number | null;
-  sizeInBytes?: number;
+  applicationVersion?: number;
 }

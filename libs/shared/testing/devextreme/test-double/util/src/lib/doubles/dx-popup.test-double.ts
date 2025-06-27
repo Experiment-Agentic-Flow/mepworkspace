@@ -60,7 +60,10 @@ export class DxPopupTestDoubleComponent {
   @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
 }
 
-@Component({ selector: 'dxo-position', template: '' })
+@Component({
+    selector: 'dxo-position', template: '',
+    standalone: false
+})
 export class DxoPositionTestDoubleComponent {
   @Input() of;
 }
