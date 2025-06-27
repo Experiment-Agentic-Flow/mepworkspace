@@ -146,6 +146,25 @@ describe('CloseoutService', () => {
     });
   });
 
+  // QUOTES
+  describe('getQuotes()', () => {
+    it('should get quotes', () => {
+      closeoutService.getQuotes('estimateId').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/quotes/estimateId");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('createQuote()', () => {
+    it('should create the quote', () => {
+      closeoutService.createQuote({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/quotes");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
   // FINAL PRICING
   describe('getFinalPricing()', () => {
     it('should get final pricing', () => {
