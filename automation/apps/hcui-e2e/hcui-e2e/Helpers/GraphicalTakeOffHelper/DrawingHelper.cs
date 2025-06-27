@@ -1,6 +1,5 @@
 using hcui_e2e.Pages.GraphicalTakeOff;
 using MEP.automation.core.Helpers;
-using Xunit;
 
 namespace hcui_e2e.Helpers.DrawingHelper
 {
