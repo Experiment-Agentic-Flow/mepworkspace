@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserSettingsComponent } from './user-settings.component';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 
@@ -12,8 +12,12 @@ describe('UserSettingsComponent', () => {
   let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
+    const mockSessionToken = {
+      jwt: 'mock-jwt-token',
+    };
+
     const mepAuthenticateFacadeMock = {
-      userName$: of('Sean Roanan'),
+      sessionToken$: of(mockSessionToken),
       userEmail$: of('sean.roanan@example.com'),
       validAuthentication$: of(true),
       logout: jest.fn(),
@@ -43,8 +47,29 @@ describe('UserSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should return correct user initials', () => {
-    component.userName = 'Sean Roanan';
+  it('should set userDetails from sessionToken$', () => {
+    const mockDecodedjwt = {
+      given_name: 'Sean',
+      family_name: 'Roanan',
+      name: 'Sean Roanan',
+    };
+    const tokenParserService = TestBed.inject(TokenParserService);
+    jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(mockDecodedjwt);
+
+    component.ngOnInit();
+    expect(tokenParserService.decodeJwtClaims).toHaveBeenCalledWith('mock-jwt-token');
+    expect(component.userDetails.given_name).toBe('Sean');
+    expect(component.userDetails.family_name).toBe('Roanan');
+    expect(component.userDetails.name).toBe('Sean Roanan');
+  });
+
+  it.each([
+    { given_name: 'Sean', family_name: 'Roanan' },
+    { given_name: 'Sean Alexander', family_name: 'Roanan' },
+    { given_name: 'Sean', family_name: 'Roanan River' },
+    { given_name: 'Sean Alexander', family_name: 'Roanan River' },
+  ])('should return correct user initials', ({ given_name, family_name }) => {
+    component.userDetails = { given_name, family_name };
     fixture.detectChanges();
     expect(component.userNameInitials).toBe('SR');
   });
@@ -55,10 +80,6 @@ describe('UserSettingsComponent', () => {
     expect(component.isVisible).toBe(true);
     component.toggle();
     expect(component.isVisible).toBe(false);
-  });
-
-  it('should set userName from userName$ observable', () => {
-    expect(component.userName).toBe('Sean Roanan');
   });
 
   it('should call logout method from facade', () => {
