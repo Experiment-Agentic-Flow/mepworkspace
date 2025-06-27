@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MockService } from 'ng-mocks';
@@ -127,10 +127,10 @@ describe('SourceCellTemplateComponent', () => {
 
       const soruceText = fixture.componentInstance.getSourceText(<EstimateLineItem>{
         catalog: Catalog.AssemblyLibrary,
-        assemblyCategory: 'Designation',
+        assemblyCategory: AssemblyCategory.Designation,
       });
 
-      expect(soruceText).toEqual('Designation');
+      expect(soruceText).toEqual(AssemblyCategory.Designation);
     });
 
      it('should return AssemblyLibrary when catalog is AssemblyLibrary and AssemblyCategory is not a Designation', () => {

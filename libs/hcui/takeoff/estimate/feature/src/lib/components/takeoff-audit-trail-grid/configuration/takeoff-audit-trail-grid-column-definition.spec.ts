@@ -391,7 +391,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     it('should apply with Catalog=AssemblyLibrary and AssemblyCategory=Designation on Designation filtering', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      const result = definitions.catalogFilterExpression('Designation');
+      const result = definitions.catalogFilterExpression(AssemblyCategory.Designation);
 
       expect(result).toEqual([
         ['Catalog', '=', Catalog.AssemblyLibrary],
