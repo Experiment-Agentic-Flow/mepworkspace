@@ -157,5 +157,20 @@ export const downloadFilesReducer = createReducer(
   on(downloadFilesActions.applicationVersion, (state, { applicationVersion }) => ({
     ...state,
     applicationVersion,
+  })),
+  on(downloadFilesActions.fetchLatestProductImageSuccess, (state, { productDetails }) => (
+    {
+    ...state,
+    downloadsList: {
+      ...state.downloadsList,
+      items: state.downloadsList.items.map((item) =>
+        item.productId === productDetails.id
+          ? { ...item, image: productDetails.files.find((file) => file.fileType === item.fileType)?.image }
+          : item
+      ),
+    },
+  })),
+  on(downloadFilesActions.fetchLatestProductImageFailure, (state) => ({
+    ...state,
   }))
 );
