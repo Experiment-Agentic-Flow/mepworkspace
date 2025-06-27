@@ -1,4 +1,4 @@
-import { Component, input, inject } from '@angular/core';
+import { Component, input, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 
@@ -11,5 +11,10 @@ import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 export class GridItemsCountTemplateComponent {
   readonly totalItemsCount = input<number>(0);
   readonly selectedItemsCount = input<number>(0);
+  readonly clearSelection = output<void>();
   private translocoService = inject(TranslocoService);
+
+  onClearSelection(): void {
+    this.clearSelection.emit();
+  }
 }

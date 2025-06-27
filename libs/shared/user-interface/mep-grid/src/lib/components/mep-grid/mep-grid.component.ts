@@ -374,6 +374,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.onContextMenuPreparing.emit(e);
   }
 
+  onClearGridSelection() {
+    this.selectedItemsCount.set(0);
+    this.isRowSelected = false;
+    this.dxGrid.instance.clearSelection();
+  }
+
   @HostListener('window:resize', ['$event'])
   onResize(e) {
     this.renderedGridHeight = this.dxGridElementRef.nativeElement.offsetHeight;
