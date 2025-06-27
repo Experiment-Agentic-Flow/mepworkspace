@@ -17,7 +17,7 @@
   [shading]="false"
 >
   <div class="user-profile-content">
-    <div class="user-name">{{ userName }}</div>
+    <div class="user-name">{{ userDetails?.name }}</div>
     <div class="user-email">{{ userEmail$ | async }}</div>
     <dx-button
     *ngIf="hasExtendedAccess"
