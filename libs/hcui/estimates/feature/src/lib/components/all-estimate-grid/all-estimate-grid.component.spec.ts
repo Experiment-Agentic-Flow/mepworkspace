@@ -22,6 +22,7 @@ import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.comp
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { CopyEstimateComponent } from '../copy-estimate/copy-estimate.component';
+import { provideNgReflectAttributes } from '@angular/core';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -125,6 +126,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: Router, useValue: router },
+        provideNgReflectAttributes()
       ],
     }).compileComponents();
   });

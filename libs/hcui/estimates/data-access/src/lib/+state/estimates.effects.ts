@@ -396,13 +396,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   private createEstimateToCopy(selectedEstimate: HcuiEstimate, transactionId: string): EstimateToCreate {
     return {
       transactionId: transactionId,
-      estimateViewModel: {
-        id: selectedEstimate.id,
-        name: selectedEstimate.name,
-        region: selectedEstimate.region,
-        industry: selectedEstimate.industry,
-        workBreakdownTreeList: selectedEstimate.workBreakdownTreeList,
-      } as HcuiEstimate,
+      estimateViewModel: selectedEstimate,
       projectInfo: { projectName: selectedEstimate.projectName, projectId: selectedEstimate.projectId },
       generateNewProject: false,
       customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,

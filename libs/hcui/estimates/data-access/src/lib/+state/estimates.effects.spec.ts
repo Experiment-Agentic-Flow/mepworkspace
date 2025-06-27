@@ -1,6 +1,9 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
@@ -8,14 +11,19 @@ import {
   COPYJOB_SAGA_HUB_HOST_URI_BASE,
   ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE,
 } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
+import { Guid } from 'guid-typescript';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { ISignalRHub, signalrConnected, signalrError, signalrHubUnstarted } from 'ngrx-signalr-core';
@@ -24,14 +32,6 @@ import { HcuiEstimateDataService } from '../services/estimate-data.service';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { Guid } from 'guid-typescript';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -964,6 +964,10 @@ describe('HcuiEstimatesEffects', () => {
         industry: Industry.Electrical,
         region: 'US',
         workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+        physicalDrawings: [
+          { id: 'drawing-1', name: 'Drawing 1' },
+          { id: 'drawing-2', name: 'Drawing 2' },
+        ],
       } as HcuiEstimate;
       const userId = 'userId';
       const transactionId = 'transactionId';
@@ -992,6 +996,7 @@ describe('HcuiEstimatesEffects', () => {
           industry: estimate.industry,
           region: estimate.region,
           workBreakdownTreeList: estimate.workBreakdownTreeList,
+          physicalDrawings: estimate.physicalDrawings,
         } as HcuiEstimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,

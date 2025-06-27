@@ -88,8 +88,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
-
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,

@@ -9,6 +9,7 @@ const getDownloadHistoryList = createSelector(getDownloadFilesState, (state) => 
 const getDownloadFiles = createSelector(getDownloadFilesState, (state) => state.downloadFiles);
 const getDownloadCSV = createSelector(getDownloadFilesState, (state) => state.downloadCSV);
 const getRoutePopupDoNotShow = createSelector(getDownloadFilesState, (state) => state.routePopupDoNotShow);
+const getApplicationVersion = createSelector(getDownloadFilesState, (state) => state.applicationVersion);
 
 export const getDownloadHistoryLoading = createSelector(
   getDownloadFilesState,
@@ -21,5 +22,6 @@ export const downloadFilesQuery = {
   getDownloadFiles,
   getDownloadCSV,
   getDownloadHistoryLoading,
-  getRoutePopupDoNotShow
+  getRoutePopupDoNotShow,
+  getApplicationVersion,
 };

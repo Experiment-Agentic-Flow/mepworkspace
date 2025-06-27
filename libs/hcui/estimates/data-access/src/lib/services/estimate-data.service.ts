@@ -1,12 +1,12 @@
 import { inject, Injectable } from '@angular/core';
+import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
+import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../estimates-flags';
-import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { Observable } from 'rxjs';
-import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Guid } from 'guid-typescript';
+import { Observable } from 'rxjs';
+import { FeatureFlags } from '../estimates-flags';
 @Injectable({
   providedIn: 'root',
 })
@@ -32,10 +32,11 @@ export class HcuiEstimateDataService extends EstimateDataService {
       templateEstimateId: estimate.id,
       newEstimate: {
         name: estimate.name,
-        workBreakdownTreeList: estimate.workBreakdownTreeList,
         region: estimate.region,
         industry: estimate.industry,
       } as HcuiEstimate,
+      workBreakdownTreeList: estimate.workBreakdownTreeList,
+      physicalDrawings: estimate.physicalDrawings,
       customerForestId: customerForestId,
       options: {
         withTakeoffs: true,

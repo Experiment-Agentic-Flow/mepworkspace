@@ -18,7 +18,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hcui/takeoff/split-window/feature/src/test.ts",
-        "tsConfig": "libs/hcui/takeoff/split-window/feature/tsconfig.spec.json",
         "jestConfig": "libs/hcui/takeoff/split-window/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-split-window-feature"]

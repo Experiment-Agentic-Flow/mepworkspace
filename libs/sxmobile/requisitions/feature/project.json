@@ -14,14 +14,16 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/sxmobile/requisitions/feature/**/*.ts", "libs/sxmobile/requisitions/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/sxmobile/requisitions/feature/**/*.ts",
+          "libs/sxmobile/requisitions/feature/**/*.html"
+        ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sxmobile/requisitions/feature/jest.config.ts",
-        "tsConfig": "libs/sxmobile/requisitions/feature/tsconfig.spec.json"
+        "jestConfig": "libs/sxmobile/requisitions/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile-requisitions-feature"]
     }

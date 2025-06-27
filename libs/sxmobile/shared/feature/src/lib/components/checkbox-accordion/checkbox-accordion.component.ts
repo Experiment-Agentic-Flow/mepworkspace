@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FacetsItem, FilterConfig } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
-  selector: 'mep-checkbox-accordion',
-  templateUrl: './checkbox-accordion.component.html',
-  styleUrl: './checkbox-accordion.component.scss',
+    selector: 'mep-checkbox-accordion',
+    templateUrl: './checkbox-accordion.component.html',
+    styleUrl: './checkbox-accordion.component.scss',
+    standalone: false
 })
 export class CheckboxAccordionComponent {
   allSelected: boolean = true;

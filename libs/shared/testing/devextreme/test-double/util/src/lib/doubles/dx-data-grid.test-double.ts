@@ -88,19 +88,28 @@ export class DxDataGridTestDoubleComponent {
   constructor() {}
 }
 
-@Component({ selector: 'dxo-header-filter', template: '' })
+@Component({
+    selector: 'dxo-header-filter', template: '',
+    standalone: false
+})
 export class DxoHeaderFilterTestDoubleComponent {
   @Input() visible;
   @Input() allowSearch;
 }
 
-@Component({ selector: 'dxo-load-panel', template: '' })
+@Component({
+    selector: 'dxo-load-panel', template: '',
+    standalone: false
+})
 export class DxoLoadPanelTestDoubleComponent {
   @Input() enabled;
   @Input() text;
 }
 
-@Component({ selector: 'dxo-pager', template: '' })
+@Component({
+    selector: 'dxo-pager', template: '',
+    standalone: false
+})
 export class DxoPagerTestDoubleComponent {
   @Input() showNavigationButtons;
   @Input() showInfo;
@@ -108,33 +117,48 @@ export class DxoPagerTestDoubleComponent {
   @Input() visible;
 }
 
-@Component({ selector: 'dxo-search-panel', template: '' })
+@Component({
+    selector: 'dxo-search-panel', template: '',
+    standalone: false
+})
 export class DxoSearchPanelTestDoubleComponent {
   @Input() visible;
   @Input() width;
   @Input() placeholder;
 }
 
-@Component({ selector: 'dxo-filter-panel', template: '' })
+@Component({
+    selector: 'dxo-filter-panel', template: '',
+    standalone: false
+})
 export class DxoFilterPanelTestDoubleComponent {
   @Input() visible;
   @Input() applyFilter;
 }
 
-@Component({ selector: 'dxo-filter-row', template: '' })
+@Component({
+    selector: 'dxo-filter-row', template: '',
+    standalone: false
+})
 export class DxoFilterRowTestDoubleComponent {
   @Input() visible;
   @Input() applyFilter;
 }
 
-@Component({ selector: 'dxo-paging', template: '' })
+@Component({
+    selector: 'dxo-paging', template: '',
+    standalone: false
+})
 export class DxoPagingTestDoubleComponent {
   @Input() enabled;
   @Input() pageSize;
   @Input() pageIndex;
 }
 
-@Component({ selector: 'dxo-editing', template: '' })
+@Component({
+    selector: 'dxo-editing', template: '',
+    standalone: false
+})
 export class DxoEditingTestDoubleComponent {
   @Input() allowUpdating;
   @Input() allowDeleting;
@@ -144,12 +168,18 @@ export class DxoEditingTestDoubleComponent {
   @Input() confirmDelete;
 }
 
-@Component({ selector: 'dxo-texts', template: '' })
+@Component({
+    selector: 'dxo-texts', template: '',
+    standalone: false
+})
 export class DxoTextsTestDoubleComponent {
   @Input() confirmDeleteMessage;
 }
 
-@Component({ selector: 'dxi-column', template: '' })
+@Component({
+    selector: 'dxi-column', template: '',
+    standalone: false
+})
 export class DxiColumnTestDoubleComponent {
   @Input() visible;
   @Input() setCellValue;
@@ -181,19 +211,28 @@ export class DxiColumnTestDoubleComponent {
   @Input() customizeText;
 }
 
-@Component({ selector: 'dxo-selection', template: '' })
+@Component({
+    selector: 'dxo-selection', template: '',
+    standalone: false
+})
 export class DxoSelectionTestDoubleComponent {
   @Input() mode;
   @Input() showCheckBoxesMode;
 }
 
-@Component({ selector: 'dxo-column-chooser', template: '' })
+@Component({
+    selector: 'dxo-column-chooser', template: '',
+    standalone: false
+})
 export class DxoColumnChooserTestDoubleComponent {
   @Input() mode;
   @Input() enabled;
 }
 
-@Component({ selector: 'dxo-export', template: '' })
+@Component({
+    selector: 'dxo-export', template: '',
+    standalone: false
+})
 export class DxoExportTestDoubleComponent {
   @Input() enabled;
   @Input() fileName;
@@ -201,7 +240,10 @@ export class DxoExportTestDoubleComponent {
   @Input() customizeExcelCell;
 }
 
-@Component({ selector: 'dxo-grouping', template: '' })
+@Component({
+    selector: 'dxo-grouping', template: '',
+    standalone: false
+})
 export class DxoGroupingTestDoubleComponent {
   @Input() contextMenuEnabled;
   @Input() autoExpandAll;
@@ -209,17 +251,26 @@ export class DxoGroupingTestDoubleComponent {
   @Input() allowCollapsing;
 }
 
-@Component({ selector: 'dxo-group-panel', template: '' })
+@Component({
+    selector: 'dxo-group-panel', template: '',
+    standalone: false
+})
 export class DxoGroupPanelTestDoubleComponent {
   @Input() visible;
 }
 
-@Component({ selector: 'dxo-summary', template: '' })
+@Component({
+    selector: 'dxo-summary', template: '',
+    standalone: false
+})
 export class DxoSummaryTestDoubleComponent {
   @Input() calculateCustomSummary;
 }
 
-@Component({ selector: 'dxi-group-item', template: '' })
+@Component({
+    selector: 'dxi-group-item', template: '',
+    standalone: false
+})
 export class DxiGroupItemTestDoubleComponent {
   @Input() column;
   @Input() summaryType;
@@ -230,33 +281,48 @@ export class DxiGroupItemTestDoubleComponent {
   @Input() name;
 }
 
-@Component({ selector: 'dxi-sort-by-group-summary-info', template: '' })
+@Component({
+    selector: 'dxi-sort-by-group-summary-info', template: '',
+    standalone: false
+})
 export class DxiSortByGroupSummaryInfoTestDoubleComponent {
   @Input() summaryItem;
   @Input() sortOrder;
   @Input() groupColumn;
 }
 
-@Component({ selector: 'dxo-format', template: '' })
+@Component({
+    selector: 'dxo-format', template: '',
+    standalone: false
+})
 export class DxoFormatTestDoubleComponent {
   @Input() type;
   @Input() precision;
 }
 
-@Component({ selector: 'dxo-scrolling', template: '' })
+@Component({
+    selector: 'dxo-scrolling', template: '',
+    standalone: false
+})
 export class DxoScrollingTestDoubleComponent {
   @Input() mode;
   @Input() useNative;
   @Input() showScrollbar;
 }
 
-@Component({ selector: 'dxo-sorting', template: '' })
+@Component({
+    selector: 'dxo-sorting', template: '',
+    standalone: false
+})
 export class DxoSortingTestDoubleComponent {
   @Input() mode;
   @Input() showSortIndexes: any;
 }
 
-@Component({ selector: 'dxo-state-storing', template: '' })
+@Component({
+    selector: 'dxo-state-storing', template: '',
+    standalone: false
+})
 export class DxoStateStoringTestDoubleComponent {
   @Input() enabled;
   @Input() customLoad;
