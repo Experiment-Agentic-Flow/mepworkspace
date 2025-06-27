@@ -807,65 +807,6 @@ describe('TakeoffOrchestratorEffects', () => {
     );
   });
 
-  describe('createLineItemsAnnotations$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using createLineItemsAnnotations() method', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      };
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.createLineItemsAnnotations({
-          lineItems: lineItems,
-          annotationGroup: annotation as AnnotationGroup,
-        }),
-      });
-
-      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = jest
-        .spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations')
-        .mockReturnValue(of(<any>{}));
-
-      const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-      expect(effect.createLineItemsAnnotations$).toBeObservable(cold(''));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createLineItemsAnotations()', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      };
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.createLineItemsAnnotations({
-          lineItems: lineItems,
-          annotationGroup: annotation as AnnotationGroup,
-        }),
-      });
-
-      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-
-      const errorMessage = <any>{ message: 'Server error' };
-      jest.spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').mockReturnValue(throwError(errorMessage));
-
-      const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-      expect(effect.createLineItemsAnnotations$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorActions.takeoffError({
-            takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage },
-          }),
-        })
-      );
-    });
-  });
-
   describe('createComponentLineItemsAnnotations$', () => {
     it('should trigger the saga orchestration workflow by performing a request using createComponentLineItemsAnnotations() method', () => {
       const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
