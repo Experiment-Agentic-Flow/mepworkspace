@@ -31,6 +31,8 @@ describe('Fitting Issues Reducer', () => {
         reportFittingIssueProductInfo: {
           productId: null,
           fileType: null,
+          fileName: null,
+          applicationVersion: null,
         },
         reportFittingIssue: REPORT_FITTING_ISSUE_EMPTY_STATE,
       };
@@ -178,12 +180,16 @@ describe('Fitting Issues Reducer', () => {
       const action = FittingIssuesActions.reportFittingIssueProductInfo({
         productId: 2,
         fileType: 'itm',
+        fileName: 'test',
+        applicationVersion: null,
       });
       const newState = fittingIssuesReducer(fittingIssuesInitialState, action);
 
       expect(newState.reportFittingIssueProductInfo).toEqual({
         productId: 2,
         fileType: 'itm',
+        fileName: 'test',
+        applicationVersion: null,
       });
     });
   });

@@ -65,6 +65,8 @@ namespace MEP.automation.project.Pages
 
     public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(_byButtonCreateProject);
 
+    public void ClearProjectName() => ActionsHelper.Clear(_byName);
+   
     public void ClickCancelButton() => ActionsHelper.Click(_byButtonCancel);
 
     public void ClickCreateButton() => ActionsHelper.Click(_byButtonCreate);
@@ -93,12 +95,8 @@ namespace MEP.automation.project.Pages
 
     public void EditInviteEmail(string email) => ActionsHelper.SendKeys(_byInviteEmailInput, email + Keys.Enter);
 
-    public void EditProjectName(string projectName)
-    {
-      ActionsHelper.Clear(_byName);
-      ActionsHelper.SendKeys(_byName, projectName);
-    }
-
+    public void EditProjectName(string projectName) => ActionsHelper.SendKeys(_byName, projectName);
+    
     public void EnterAccountId(string accountId, bool edit = false)
     {
       if (edit) ActionsHelper.Clear(_byAccountId);
