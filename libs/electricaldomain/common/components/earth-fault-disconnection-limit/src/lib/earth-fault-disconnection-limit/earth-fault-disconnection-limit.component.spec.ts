@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EarthFaultDisconnectionLimitComponent } from './earth-fault-disconnection-limit.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { signal } from '@angular/core';
 
 describe('EarthFaultDisconnectionLimitComponent', () => {
   let component: EarthFaultDisconnectionLimitComponent;

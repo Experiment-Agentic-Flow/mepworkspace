@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectionTypeComponent } from './connection-type.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ElectricalConnectionType } from '../../../../../data-access/src/lib/common.models';
-import { signal } from '@angular/core';
 
 describe('ConnectionTypeComponent', () => {
   let component: ConnectionTypeComponent;
@@ -46,7 +45,7 @@ describe('ConnectionTypeComponent', () => {
   });
 
   it('should return true if isInputEnabledSignal returns true', () => {
-    component.isInputEnabledValue = true;
+    component.isInputEnabledValue = true;  
 
     expect(component.isInputEnabled).toBe(true);
   });
