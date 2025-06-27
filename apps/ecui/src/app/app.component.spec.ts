@@ -950,7 +950,6 @@ describe('AppComponent', () => {
   });
 
    describe('isSharedPage', () => {
-
     beforeEach(() => {
       component.estimateURL = '/estimates';
       component.drawingsURL = '/drawings';
@@ -1031,9 +1030,9 @@ describe('AppComponent', () => {
       expect(locationSpy).toHaveBeenCalled();
     });
   });
+
   describe('importInProgress$', () => {
     it('should initialize with the value from companySetupFacade.selectShowSpinner$', () => {
-      // Arrange - Set initial spinner state to true
       spinnerStateSubject.next(true);
       
       // Act
@@ -1050,7 +1049,6 @@ describe('AppComponent', () => {
     });
     
     it('should reflect changes from companySetupFacade.selectShowSpinner$', () => {
-      // Arrange - Start with false
       spinnerStateSubject.next(false);
       
       // Act
@@ -1076,7 +1074,8 @@ describe('AppComponent', () => {
       expect(updatedValue).toBe(true);
     });
   });
-  describe('isCustomerPage', () => {
+
+  describe('isCustomersPage', () => {
     it('should be initialized as false', () => {
       // Act
       fixture = TestBed.createComponent(AppComponent);
@@ -1084,7 +1083,7 @@ describe('AppComponent', () => {
       fixture.detectChanges();
       
       // Assert
-      expect(component.isCustomerPage).toBe(false);
+      expect(component.isCustomersPage).toBe(false);
     });
     
     it('should be set to true when navigating to customers route', () => {
@@ -1101,7 +1100,7 @@ describe('AppComponent', () => {
       
       // Assert
       expect(eventsPipe).toHaveBeenCalled();
-      expect(component.isCustomerPage).toBe(true);
+      expect(component.isCustomersPage).toBe(true);
     });
     
     it('should remain false when navigating to other pages', () => {
@@ -1118,7 +1117,7 @@ describe('AppComponent', () => {
       
       // Assert
       expect(eventsPipe).toHaveBeenCalled();
-      expect(component.isCustomerPage).toBe(false);
+      expect(component.isCustomersPage).toBe(false);
     });
   });
 });

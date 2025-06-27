@@ -153,9 +153,10 @@
     </div>
   </div>
 </div>
+<!-- Spinner should be invisible on shared (customers) pages as it will overlap with the shared spinner  -->
 <twineworkspace-spinner
   [loading]="
-    !isCustomerPage && (
+    !isCustomersPage && (
       (importInProgress$ | async) ||
       (!isSignOut &&
       ((customerLoaded$ | async) === false) &&
