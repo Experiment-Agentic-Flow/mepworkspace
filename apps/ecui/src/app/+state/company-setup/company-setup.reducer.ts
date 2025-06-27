@@ -27,13 +27,13 @@ export const companySetupReducer = createReducer(
     importCompleted: false,
     showSpinner: true
   })),
-  on(CompanySetupActions.pollImportStatusCostLibrary, (state) => ({
+  on(CompanySetupActions.pollCostLibraryStatus, (state) => ({
     ...state,
     costLibraryImportStatus: 'In Progress' as ImportStatus,
     importCompleted: false,
     showSpinner: true
   })),
-  on(CompanySetupActions.pollImportStatusUnits, (state) => ({
+  on(CompanySetupActions.pollUnitsStatus, (state) => ({
     ...state,
     unitsImportStatus: 'In Progress' as ImportStatus,
     importCompleted: false,

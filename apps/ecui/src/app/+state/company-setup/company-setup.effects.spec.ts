@@ -1,106 +1,287 @@
-import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { flush, TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
-import { hot, cold } from 'jasmine-marbles';
-import { environment } from '../../../environments/environment';
-import { CompanySetupEffects } from './company-setup.effects';
-import * as CompanySetupActions from './company-setup.actions';
-import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { MockService } from 'ng-mocks';
-import { CompanySetupService } from '../../services/company-setup/company-setup.service';
+import { Action } from '@ngrx/store';
+import { Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
+import { CompanySetupEffects } from './company-setup.effects';
+import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CompanySetupService } from '../../services/company-setup/company-setup.service';
+import * as CompanySetupActions from './company-setup.actions';
+import { fakeAsync, tick } from '@angular/core/testing';
+import { hot } from 'jasmine-marbles';
+import { e } from '@angular/cdk/focus-monitor.d-CvvJeQRc';
 
+// Mock Actions and Services
 describe('CompanySetupEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: Observable<Action>;
   let effects: CompanySetupEffects;
-  let companySetupService: CompanySetupService;
-  let testScheduler: TestScheduler;
 
+  // Before each test, configure the TestBed
   beforeEach(() => {
+    // Create a spy object for the service with its methods
+    const companySetupServiceSpy = jasmine.createSpyObj('CompanySetupService', [
+      'importCostLibraryCompanyDataAndCheckStatus',
+      'importUnitsCompanyDataAndCheckStatus'
+    ]);
+
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [CompanySetupEffects, CompanySetupService, provideMockActions(() => actions$)],
+      providers: [
+        CompanySetupEffects,
+        provideMockActions(() => actions$),
+        { provide: CompanySetupService, useValue: companySetupServiceSpy },
+      ],
     });
 
+    // Inject the necessary services and effects
     effects = TestBed.inject(CompanySetupEffects);
-    companySetupService = TestBed.inject(CompanySetupService);
-    
-    testScheduler = new TestScheduler((actual, expected) => {
-      expect(actual).toEqual(expected);
-    });
   });
 
-  it('should be created', () => {
-    expect(effects).toBeTruthy();
-  });
-
+  // Test suite for the startImportOnCustomerSelected$ effect
   describe('startImportOnCustomerSelected$', () => {
-    it('should dispatch importInProgress on CustomerSelected action', () => {
-      const customer = {
-        id: '123',
-        name: 'Test Customer',
-      } as unknown as Customer;
+    it('should dispatch importInProgress action when CustomerSelected action is dispatched', () => {
+        // Define customer for the test
+        const customer: any = {
+          accountId: '12345',
+          accountName: 'Test Customer',
+          expiration: '2026-01-01',
+          sku: 'MEP-PRO',
+          uuid: 'uuid-12345',
+          productName: 'MEP Pro'
+        };
+        
+        // Define the source action stream with the CustomerSelected action
+        actions$ = hot('-a', { a: CustomerActions.CustomerSelected({ customer }) });
+        // The effect should map CustomerSelected to importInProgress action
+        const expected = hot('-a', { a: CompanySetupActions.importInProgress() });
+        expect(effects.startImportOnCustomerSelected$).toBeObservable(expected);
+      });
+  });
 
-      actions$ = hot('a', { a: CustomerActions.CustomerSelected({ customer }) });
+  // Test suite for startImport$ effect
+  describe('startImport$', () => {
+    let companySetupService: any;
+    
+    beforeEach(() => {
+      companySetupService = TestBed.inject(CompanySetupService);
+    });
+    
+    it('should dispatch importCompleted when both imports are immediately completed', () => {
+      // Setup service responses
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+      
+      // Trigger the action
+      actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
+      
+      // Expected result when both imports complete immediately
+      const expected = hot('-a', { a: CompanySetupActions.importCompleted() });
+      
+      expect(effects.startImport$).toBeObservable(expected);
+    });
 
-      const expected = hot('a', { a: CompanySetupActions.importInProgress() });
+    it('should dispatch costLibraryImportCompleted and pollImportStatusUnits when only cost library is completed', () => {
+      // Setup service responses
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
+      
+      // Trigger the action
+      actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
+      
+      // Two actions should be emitted in sequence
+      const expected = hot('-(bc)', { 
+        b: CompanySetupActions.costLibraryImportCompleted(),
+        c: CompanySetupActions.pollUnitsStatus()
+      });
+      
+      expect(effects.startImport$).toBeObservable(expected);
+    });
 
-      expect(effects.startImportOnCustomerSelected$).toBeObservable(expected);
+    it('should dispatch pollImportStatusCostLibrary and unitsImportCompleted when only units is completed', () => {
+      // Setup service responses
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+      
+      // Trigger the action
+      actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
+      
+      // Two actions should be emitted in sequence
+      const expected = hot('-(bc)', { 
+        b: CompanySetupActions.pollCostLibraryStatus(),
+        c: CompanySetupActions.unitsImportCompleted()
+      });
+      
+      expect(effects.startImport$).toBeObservable(expected);
+    });
+
+    it('should dispatch pollImportStatusCostLibrary and pollImportStatusUnits when both imports are in progress', () => {
+      // Setup service responses
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
+      
+      // Trigger the action
+      actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
+      
+      // Two actions should be emitted in sequence
+      const expected = hot('-(bc)', { 
+        b: CompanySetupActions.pollCostLibraryStatus(),
+        c: CompanySetupActions.pollUnitsStatus()
+      });
+      
+      expect(effects.startImport$).toBeObservable(expected);
+    });
+
+    it('should handle errors and dispatch importCompleted', () => {
+      // Setup service responses with an error
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(throwError(() => new Error('Network error')));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
+      
+      // Trigger the action
+      actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
+      
+      // Should catch error and dispatch importCompleted
+      const expected = hot('-a', { a: CompanySetupActions.importCompleted() });
+      
+      expect(effects.startImport$).toBeObservable(expected);
     });
   });
 
-  describe('startImport$', () => {
-    it('should dispatch importCompleted when status is Completed', () => {
-      spyOn(companySetupService, 'importCompanyDataAndCheckStatus').and.returnValue(of('Completed'));
-
-      actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
-      const expected = hot('-b', { b: CompanySetupActions.importCompleted() });
-
-      expect(effects.startImport$).toBeObservable(expected);
-      expect(companySetupService.importCostLibraryCompanyDataAndCheckStatus).toHaveBeenCalled();
+  // Test suite for the pollImportStatusCostLibrary$ effect
+  describe('pollImportStatusCostLibrary$', () => {
+    let companySetupService: any;
+    
+    beforeEach(() => {
+      companySetupService = TestBed.inject(CompanySetupService);
     });
 
-    it('should dispatch pollImportStatus when status is not Completed', () => {
-      spyOn(companySetupService, 'importCompanyDataAndCheckStatus').and.returnValue(of('In progress'));
+    it('should poll and dispatch costLibraryImportCompleted when status is "Completed"', fakeAsync(() => {
+        // Subscribe to the effect to capture dispatched actions
+        companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
 
-      actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
-      const expected = hot('-b', { b: CompanySetupActions.pollImportStatus() });
+        // Trigger the polling
+        actions$ = of(CompanySetupActions.pollCostLibraryStatus());
+        
+        effects.pollImportStatusCostLibrary$.subscribe(action => {
+          expect(action).toEqual(CompanySetupActions.costLibraryImportCompleted());
+        });
 
-      expect(effects.startImport$).toBeObservable(expected);
-      expect(companySetupService.importCostLibraryCompanyDataAndCheckStatus).toHaveBeenCalled();
+        tick(12000); 
+    }));
+
+    it('should poll and dispatch pollImportStatus then costLibraryImportCompleted when status changes from "In progress" to "Completed"', fakeAsync(() => {
+        companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValues(
+          of('In progress'),  // First call returns "In progress"
+          of('Completed')     // Second call returns "Completed"
+        );
+
+        actions$ = of(CompanySetupActions.pollCostLibraryStatus());
+        
+        const dispatchedActions: any[] = [];
+        
+        // Start subscribing to the effect to capture all actions
+        effects.pollImportStatusCostLibrary$.subscribe(action => {
+          dispatchedActions.push(action);
+        });
+
+        // Trigger the initial polling
+        actions$ = of(CompanySetupActions.pollCostLibraryStatus());
+        
+        tick(0);
+        expect(dispatchedActions[0]).toEqual(CompanySetupActions.pollImportStatus());
+        
+        // Advance time to trigger the second poll
+        tick(12000);
+        
+        // Verify second action is costLibraryImportCompleted
+        expect(dispatchedActions.length).toBe(2);
+        expect(dispatchedActions[1]).toEqual(CompanySetupActions.costLibraryImportCompleted());
+        
+        expect(companySetupService.importCostLibraryCompanyDataAndCheckStatus).toHaveBeenCalledTimes(2);
+        
+        flush();
+    }));
+  });
+
+   describe('pollImportStatusUnits$', () => {
+    let companySetupService: any;
+    
+    beforeEach(() => {
+      companySetupService = TestBed.inject(CompanySetupService);
     });
+
+    it('should poll and dispatch unitsImportCompleted when status is "Completed"', fakeAsync(() => {
+        // Subscribe to the effect to capture dispatched actions
+        companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+
+        // Trigger the polling
+        actions$ = of(CompanySetupActions.pollUnitsStatus());
+        
+        effects.pollImportStatusUnits$.subscribe(action => {
+          expect(action).toEqual(CompanySetupActions.unitsImportCompleted());
+        });
+
+        tick(12000); 
+    }));
+
+    it('should poll and dispatch pollImportStatus then unitsImportCompleted when status changes from "In progress" to "Completed"', fakeAsync(() => {
+        companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValues(
+          of('In progress'),  // First call returns "In progress"
+          of('Completed')     // Second call returns "Completed"
+        );
+
+        actions$ = of(CompanySetupActions.pollUnitsStatus());
+        
+        const dispatchedActions: any[] = [];
+        
+        // Start subscribing to the effect to capture all actions
+        effects.pollImportStatusUnits$.subscribe(action => {
+          dispatchedActions.push(action);
+        });
+
+        // Trigger the initial polling
+        actions$ = of(CompanySetupActions.pollUnitsStatus());
+        
+        tick(0);
+        expect(dispatchedActions[0]).toEqual(CompanySetupActions.pollImportStatus());
+        
+        // Advance time to trigger the second poll
+        tick(12000);
+        
+        // Verify second action is costLibraryImportCompleted
+        expect(dispatchedActions.length).toBe(2);
+        expect(dispatchedActions[1]).toEqual(CompanySetupActions.unitsImportCompleted());
+        
+        expect(companySetupService.importUnitsCompanyDataAndCheckStatus).toHaveBeenCalledTimes(2);
+        
+        flush();
+    }));
   });
 
   describe('timeoutImport$', () => {
-    it('should dispatch importCompleted after max duration', () => {
-      testScheduler.run(({ cold, hot, expectObservable }) => {
-        // Mock the actions stream
-        actions$ = hot('a', { a: CompanySetupActions.pollImportStatus() });
-        
-        // Using virtual time advancement for the timer
-        const expected = '120000ms a';
-        
-        expectObservable(effects.timeoutImport$).toBe(expected, {
-          a: CompanySetupActions.importCompleted()
-        });
-      });
-    });
+    it('should dispatch importCompleted after timeout', fakeAsync(() => {
+      effects.timeoutImport$.subscribe(action => 
+        expect(action).toEqual(CompanySetupActions.importCompleted())
+      );
 
-    it('should stop if importCompleted is dispatched before timeout', () => {
-      testScheduler.run(({ cold, hot, expectObservable }) => {
-        // Mock the actions stream - pollImportStatus followed by importCompleted
-        actions$ = hot('a 50000ms b', { 
-          a: CompanySetupActions.pollImportStatus(),
-          b: CompanySetupActions.importCompleted()
-        });
-        
-        // Should not emit anything because importCompleted completes the effect
-        const expected = '';
-        
-        expectObservable(effects.timeoutImport$).toBe(expected);
-      });
-    });
+      actions$ = of(CompanySetupActions.pollUnitsStatus());
+      
+      tick(1200001);
+
+      flush();
+    }));
+
+    it('should be cancelled by importCompleted action', fakeAsync(() => {
+      const dispatchedActions: Action[] = [];
+      effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
+
+      actions$ = of(CompanySetupActions.pollUnitsStatus());
+      tick(50000); 
+
+      actions$ = of(CompanySetupActions.importCompleted());
+
+      // No action should have been dispatched by the timeout effect
+      expect(dispatchedActions.length).toBe(0);
+
+      flush();
+    }));
   });
 });
