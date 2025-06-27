@@ -32,7 +32,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -207,8 +207,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        if (this.takeoffItems) {
+        if (this.takeoffItems && this.groupingUpdatePending) {
           this.takeoffItems.reload();
+          this.groupingUpdatePending = false;
+          this.mepGrid.dxGrid.instance.instance().endCustomLoading();
         }
       });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
@@ -375,6 +377,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((models) => models.length > 0),
+        tap((models) => {
+          if (this.groupingUpdatePending) {
+            this.quantityTakeoffManagerFacade.applyConnectFileUpdates(models);
+          }
+        }),
         switchMap((models) => {
           const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
           return this.quantityTakeoffService
@@ -392,10 +399,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // Update previous columns lists
           this.updatePreviousActiveColumnsList(this.activeColumnsList);
           this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
-        }
-        if (this.groupingUpdatePending) {
-          this.quantityTakeoffManagerFacade.applyConnectFileUpdates(models);
-          this.groupingUpdatePending = false;
         }
       });
   }
@@ -1252,7 +1255,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   onGroupingDefinitionUpdated() {
-    this.groupingUpdatePending = true
+    this.groupingUpdatePending = true;
+    this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
   }
 }
 
