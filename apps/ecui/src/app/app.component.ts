@@ -59,7 +59,7 @@ export class AppComponent implements OnInit {
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   importInProgress$ = this.companySetupFacade.selectShowSpinner$; 
   isSignOut = false;
-  isCustomerPage = false;
+  isCustomersPage = false;
 
   eulaURL = '/eula/download';
   labEqDatabaseURL = '/labor/tables';
@@ -190,7 +190,7 @@ export class AppComponent implements OnInit {
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
       
       // Check if current route is the customer page (shared page with independent spinner)
-      this.isCustomerPage = event.url.includes(`/${ROUTE_PATHS.CUSTOMERS}`);
+      this.isCustomersPage = event.url.includes(`/${ROUTE_PATHS.CUSTOMERS}`);
 
       if (event.url.includes(this.drawingsURL)) {
         this.estimateId = event.url.split('=')[1];
