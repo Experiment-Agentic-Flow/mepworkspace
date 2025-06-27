@@ -1,7 +1,6 @@
 import { Component, ElementRef, input, Input, output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
@@ -39,26 +38,21 @@ export class CopyEstimateComponent {
     private formBuilder: FormBuilder,
     private estimateFacade: HcuiEstimatesFacade
   ) {
-    this.estimateFacade.isCopyEstimateWithTakeoffSuccess$.pipe(takeUntilDestroyed()).subscribe((isActionResultSuccessfull) => {
-      this.isPopUpVisible= !isActionResultSuccessfull;
-      if (isActionResultSuccessfull) {
-        this.closePopUp();
-      }
-    });
+    this.estimateFacade.isCopyEstimateWithTakeoffSuccess$
+      .pipe(takeUntilDestroyed())
+      .subscribe((isActionResultSuccessfull) => {
+        this.isPopUpVisible = !isActionResultSuccessfull;
+        if (isActionResultSuccessfull) {
+          this.closePopUp();
+        }
+      });
 
     this.buildForm();
   }
 
-  buildForm() {
-    this.duplicateEstimateForm = this.formBuilder.group({
-      id: [],
-      estimateName: ['', [this.whitespaceValidator]],
-    });
-  }
-
   closePopUp() {
     this.close.emit(false);
-    this.isPopUpVisible= false;
+    this.isPopUpVisible = false;
   }
 
   onShowing() {
@@ -77,34 +71,37 @@ export class CopyEstimateComponent {
     return this.duplicateEstimateForm?.controls.estimateName.errors?.whitespace;
   }
 
-  whitespaceValidator(control: AbstractControl) {
-    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
-    return isWhitespace ? { whitespace: true } : null;
-  }
-
-  mapViewModelToFormFields() {
-    this.setControlValue('estimateName', this.duplicateEstimate().name);
-    this.setControlValue('id', this.duplicateEstimate().id);
-  }
-
-  trimString(input: string): string {
-    return input ? input.trim() : '';
-  }
-
-  getControlValue(controlName: string): any {
-    return this.duplicateEstimateForm.get(controlName).value;
-  }
-
-  setControlValue(controlName: string, value: any) {
-    this.duplicateEstimateForm.get(controlName).setValue(value);
-  }
-
   onSubmit(): void {
     if (this.duplicateEstimateForm.invalid) {
       return;
     }
 
-    const estimateName = this.trimString(this.getControlValue('estimateName'));
+    const estimateName = this.trimString(this.duplicateEstimateForm.get('estimateName').value);
     this.estimateFacade.setIsOnCopyEstimateWithTakeoff(true, estimateName);
+  }
+
+  private buildForm() {
+    this.duplicateEstimateForm = this.formBuilder.group({
+      id: [],
+      estimateName: ['', [this.whitespaceValidator]],
+    });
+  }
+
+  private whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+    return isWhitespace ? { whitespace: true } : null;
+  }
+
+  private mapViewModelToFormFields() {
+    this.setControlValue('estimateName', this.duplicateEstimate().name);
+    this.setControlValue('id', this.duplicateEstimate().id);
+  }
+
+  private trimString(input: string): string {
+    return input ? input.trim() : '';
+  }
+
+  private setControlValue(controlName: string, value: any) {
+    this.duplicateEstimateForm.get(controlName).setValue(value);
   }
 }

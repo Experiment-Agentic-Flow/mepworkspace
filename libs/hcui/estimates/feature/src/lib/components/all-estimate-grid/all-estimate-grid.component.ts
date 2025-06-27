@@ -55,7 +55,7 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
     return invalid;
   });
 
-  isCopyEstimatePopUpVisible: boolean = false;
+  isCopyEstimatePopUpVisible = false;
   duplicateEstimate: EstimateInfo;
 
   constructor(
