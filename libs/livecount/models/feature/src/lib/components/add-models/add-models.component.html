@@ -2,7 +2,7 @@
   *transloco="let t; read: 'modelsFeature'"
   id="addModelsModalId"
   [visible]="true"
-  [width]="'1000px'"
+  [width]="'1020px'"
   [height]="'auto'"
   [dragEnabled]="false"
   [showCloseButton]="isSelectItemTypesModalVisible ? true : false"
@@ -11,19 +11,25 @@
   title="{{ t('newModelList.addModel') }}"
   [wrapperAttr]="{ class: 'add-model-dialog' }"
   (visibleChange)="close.emit()"
->  <div class="select-model-item-type" [class.has-model]="hasModelSelected">
+>  <div class="select-model-item-type" [class.has-selection]="hasModelSelected">
     <div class="select-model-header">
-      <mep-select-model 
-        [isAddModelDisabled]="!canAddModel" 
-        (close)="emitClose()" 
-        (continue)="onAddModel($event)">
-      </mep-select-model>
+      <mep-select-model (modelSelected)="onModelSelected($event)"> </mep-select-model>
     </div>
     <div class="select-item-types-header">
-      <mep-select-model-item-types 
-        *ngIf="hasModelSelected" 
-        (selectionChange)="onItemTypesSelected($event)">
-      </mep-select-model-item-types>
+      <mep-select-model-item-types *ngIf="hasModelSelected" (selectionChange)="onItemTypesSelected($event)"> </mep-select-model-item-types>
     </div>
+  </div>
+  <div class="continue-buttons">
+    <button id="select-model-cancel" class="theme-button-outline" (click)="emitClose()">
+      {{ t('newModelList.cancel') }}
+    </button>
+    <button
+      id="add-model-confirm"
+      class="theme-button-primary btn-primary"
+      [disabled]="!hasModelSelected || !selectedItemTypes.length"
+      (click)="onAddModel()"
+    >
+      {{ t('newModelList.addModelBtn') }}
+    </button>
   </div>
 </dx-popup>

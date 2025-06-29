@@ -136,6 +136,7 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
+        selectedItemTypes: [],
       };
 
       component.addModel();
@@ -151,6 +152,7 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
+        selectedItemTypes: [],
       };
       await component.addModel();
 
@@ -173,6 +175,7 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
+        selectedItemTypes: [],
       };
       processModelSpy = jest.spyOn(component, 'processModel');
     });
@@ -493,7 +496,6 @@ describe(AddModelsComponent.name, () => {
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
     });
   });
-
   describe('onAddModel()', () => {
     let processModelSpy: jest.SpyInstance;
     let emitCloseSpy: jest.SpyInstance;
@@ -508,8 +510,8 @@ describe(AddModelsComponent.name, () => {
       selectedEstimateId: 'test_estimate_id',
       selectedProjectId: 'test_project_id',
       selectedCustomerId: 'test_customer_id',
+      selectedItemTypes: [],
     };
-
     beforeEach(() => {
       createComponent();
       processModelSpy = jest.spyOn(component, 'processModel').mockImplementation();
@@ -517,21 +519,203 @@ describe(AddModelsComponent.name, () => {
     });
 
     it('should assign the provided model details to selectedModelDetails', async () => {
-      await component.onAddModel(mockModelDetails);
+      await component.onAddModel();
       
       expect(component.selectedModelDetails).toEqual(mockModelDetails);
     });
 
     it('should emit close event', async () => {
-      await component.onAddModel(mockModelDetails);
+      await component.onAddModel();
       
       expect(emitCloseSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call processModel', async () => {
-      await component.onAddModel(mockModelDetails);
+      await component.onAddModel();
       
       expect(processModelSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('onItemTypesSelected', () => {
+    const mockItemTypes = [
+      { id: 'type1', name: 'Type 1' } as ItemType,
+      { id: 'type2', name: 'Type 2' } as ItemType
+    ];
+
+    beforeEach(() => {
+      createComponent();
+      // Initialize selectedModelDetails to test updateModelWithItemTypes
+      component.selectedModelDetails = {
+        allFilesPromises: [],
+        selectedEstimateId: 'test-estimate',
+        selectedProjectId: 'test-project',
+        selectedCustomerId: 'test-customer',
+        selectedItemTypes: []
+      };
+    });
+
+    it('should initialize with default values', () => {
+      expect(component.hasSelectedItemTypes).toBeFalse();
+      expect(component.selectedItemTypes).toEqual([]);
+    });
+
+    it('should set hasSelectedItemTypes to true when called', () => {
+      component.onItemTypesSelected(mockItemTypes);
+      expect(component.hasSelectedItemTypes).toBeTrue();
+    });
+
+    it('should update selectedItemTypes with provided items', () => {
+      component.onItemTypesSelected(mockItemTypes);
+      expect(component.selectedItemTypes).toEqual(mockItemTypes);
+    });
+
+    it('should update selectedModelDetails through updateModelWithItemTypes', () => {
+      // Act
+      component.onItemTypesSelected(mockItemTypes);
+
+      // Assert
+      expect(component.selectedModelDetails.selectedItemTypes).toEqual(mockItemTypes);
+    });
+
+    it('should handle empty array input', () => {
+      component.onItemTypesSelected([]);
+      
+      expect(component.hasSelectedItemTypes).toBeTrue();
+      expect(component.selectedItemTypes).toEqual([]);
+      expect(component.selectedModelDetails.selectedItemTypes).toEqual([]);
+    });
+
+    describe('when selectedModelDetails is undefined', () => {
+      beforeEach(() => {
+        component.selectedModelDetails = undefined;
+      });
+
+      it('should not throw error when updating selectedItemTypes', () => {
+        expect(() => {
+          component.onItemTypesSelected(mockItemTypes);
+        }).not.toThrow();
+
+        expect(component.hasSelectedItemTypes).toBeTrue();
+        expect(component.selectedItemTypes).toEqual(mockItemTypes);
+      });
+    });
+
+    describe('updateModelWithItemTypes behavior', () => {
+      it('should only update when selectedModelDetails exists', () => {
+        // Setup initial state
+        const initialItems = [{ id: 'initial', name: 'Initial' } as ItemType];
+        component.selectedModelDetails.selectedItemTypes = initialItems;
+        
+        // Update with new items
+        component.onItemTypesSelected(mockItemTypes);
+        
+        // Verify update
+        expect(component.selectedModelDetails.selectedItemTypes).toEqual(mockItemTypes);
+        expect(component.selectedModelDetails.selectedItemTypes).not.toEqual(initialItems);
+      });
+
+      it('should preserve other selectedModelDetails properties while updating itemTypes', () => {
+        // Setup initial state with all properties
+        const initialState = {
+          allFilesPromises: [Promise.resolve({
+            blob: new Blob(),
+            fileName: 'test.txt',
+            connectFileId: 'test-id'
+          })],
+          selectedEstimateId: 'estimate-id',
+          selectedProjectId: 'project-id',
+          selectedCustomerId: 'customer-id',
+          selectedItemTypes: []
+        };
+        component.selectedModelDetails = { ...initialState };
+
+        // Act
+        component.onItemTypesSelected(mockItemTypes);
+
+        // Assert - check all properties except selectedItemTypes remain unchanged
+        expect(component.selectedModelDetails.allFilesPromises).toEqual(initialState.allFilesPromises);
+        expect(component.selectedModelDetails.selectedEstimateId).toBe(initialState.selectedEstimateId);
+        expect(component.selectedModelDetails.selectedProjectId).toBe(initialState.selectedProjectId);
+        expect(component.selectedModelDetails.selectedCustomerId).toBe(initialState.selectedCustomerId);
+        // Verify only selectedItemTypes was updated
+        expect(component.selectedModelDetails.selectedItemTypes).toEqual(mockItemTypes);
+      });
+    });
+  });
+
+describe('onModelSelected', () => {
+    const mockItemTypes = [
+      { id: 'type1', name: 'Type 1' } as ItemType,
+      { id: 'type2', name: 'Type 2' } as ItemType
+    ];
+
+    const mockModelDetails = {
+      allFilesPromises: [Promise.resolve({
+        blob: new Blob(['test content'], { type: 'text/plain' }),
+        fileName: 'test_file.rvt',
+        connectFileId: 'test_connect_id'
+      })],
+      selectedEstimateId: 'test_estimate_id',
+      selectedProjectId: 'test_project_id',
+      selectedCustomerId: 'test_customer_id',
+      isFileSelected: true
+    };
+
+    beforeEach(() => {
+      createComponent();
+      component.selectedItemTypes = mockItemTypes;
+    });
+
+    it('should set hasModelSelected based on isFileSelected', () => {
+      // Test when isFileSelected is true
+      component.onModelSelected({ ...mockModelDetails, isFileSelected: true });
+      expect(component.hasModelSelected).toBeTrue();
+
+      // Test when isFileSelected is false
+      component.onModelSelected({ ...mockModelDetails, isFileSelected: false });
+      expect(component.hasModelSelected).toBeFalse();
+    });
+
+    it('should update selectedModelDetails when isFileSelected is true', () => {
+      component.onModelSelected({ ...mockModelDetails, isFileSelected: true });
+
+      expect(component.selectedModelDetails).toEqual({
+        ...mockModelDetails,
+        selectedItemTypes: mockItemTypes
+      });
+    });
+
+    it('should not update selectedModelDetails when isFileSelected is false', () => {
+      const previousModelDetails = {
+        allFilesPromises: [],
+        selectedEstimateId: 'previous_id',
+        selectedProjectId: 'previous_project',
+        selectedCustomerId: 'previous_customer',
+        selectedItemTypes: []
+      };
+      component.selectedModelDetails = { ...previousModelDetails };
+
+      component.onModelSelected({ ...mockModelDetails, isFileSelected: false });
+
+      expect(component.selectedModelDetails).toEqual(previousModelDetails);
+    });
+
+    it('should preserve existing selectedItemTypes when updating selectedModelDetails', () => {
+      const existingItemTypes = [{ id: 'existing', name: 'Existing Type' } as ItemType];
+      component.selectedItemTypes = existingItemTypes;
+
+      component.onModelSelected({ ...mockModelDetails, isFileSelected: true });
+
+      expect(component.selectedModelDetails.selectedItemTypes).toEqual(existingItemTypes);
+    });
+
+    it('should handle undefined selectedItemTypes', () => {
+      component.selectedItemTypes = undefined;
+
+      component.onModelSelected({ ...mockModelDetails, isFileSelected: true });
+
+      expect(component.selectedModelDetails.selectedItemTypes).toEqual(undefined);
     });
   });
 });

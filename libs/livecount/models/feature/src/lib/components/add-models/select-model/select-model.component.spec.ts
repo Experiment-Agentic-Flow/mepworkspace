@@ -77,14 +77,10 @@ describe('SelectModelComponent', () => {
       ],
     }).compileComponents();
   });
-
   function createComponent() {
     fixture = TestBed.createComponent(SelectModelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
-    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
-    jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
   }
 
   it('should create', () => {
@@ -375,18 +371,8 @@ describe('SelectModelComponent', () => {
       });
     });
   });
-
-  describe('cancelAddModelsModal', () => {
-    it('should close the Add Models modal', () => {
-      createComponent();
-      component.cancelAddModelsModal();
-
-      expect(component.close.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('onAddModel', () => {
-    it('should load file thumbnail from Trimble Connect and add model', fakeAsync(() => {
+  describe('onFileSelectionChanged', () => {
+    it('should load file thumbnail and emit model selection details when file is selected', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
         {
           id: 'folder_root_Id',
@@ -411,26 +397,35 @@ describe('SelectModelComponent', () => {
       stateService.filesAndFolders$ = of(filesAndFolders);
       createComponent();
 
+      // Spy on modelSelected output
+      jest.spyOn(component.modelSelected, 'emit');
+
       component.onFileSelectionChanged([{ id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem]);
-      component.onAddModel();
 
-      component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
-        expect(selFileIds).toEqual(['file_Id']);
-      });
-
-      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledTimes(1);
+      // Verify the modelSelected event was emitted with correct data
+      expect(component.modelSelected.emit).toHaveBeenCalledWith(expect.objectContaining({
+        selectedCustomerId: 'customerId',
+        selectedEstimateId: 'selected_estimate_Id',
+        selectedProjectId: 'selected_project_Id',
+        isFileSelected: true
+      }));
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
-      expect(component.continue.emit).toHaveBeenCalled();
       expect(modelsFacade.loadModelProperties).toHaveBeenCalledWith('file_Id');
     }));
-  });
 
-  describe('cancelAddModelsModal', () => {
-    it('should close the Add Models modal', () => {
+    it('should emit model selection with no files when deselected', () => {
       createComponent();
-      component.cancelAddModelsModal();
+      jest.spyOn(component.modelSelected, 'emit');
 
-      expect(component.close.emit).toHaveBeenCalled();
+      component.onFileSelectionChanged([]);
+
+      expect(component.modelSelected.emit).toHaveBeenCalledWith(expect.objectContaining({
+        allFilesPromises: [],
+        selectedCustomerId: 'customerId',
+        selectedEstimateId: 'selected_estimate_Id',
+        selectedProjectId: 'selected_project_Id',
+        isFileSelected: false
+      }));
     });
   });
 });
