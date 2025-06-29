@@ -3,9 +3,8 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { distinctUntilChanged, filter, firstValueFrom, map, Subject, take, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, map, Subject, take, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -13,9 +12,6 @@ import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-add-models',
@@ -27,6 +23,7 @@ import { featureScopeName } from '../../transloco.scope';
 export class AddModelsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
   selectedItemTypes: ItemType[] = [];
+
   isMetricJob: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -81,17 +78,17 @@ export class AddModelsComponent implements OnDestroy {
   }
 
   hasModelSelected = false;
-  canAddModel = false;
-
-  onItemTypesSelected(itemTypes: ItemType[]): void {
-    this.selectedItemTypes = itemTypes;
-    this.checkCanAddModel();
+  hasSelectedItemTypes = false;
+  private updateModelWithItemTypes(): void {
+    if (this.selectedModelDetails) {
+      this.selectedModelDetails = {
+        ...this.selectedModelDetails,
+        selectedItemTypes: this.selectedItemTypes,
+      };
+    }
   }
 
-  private checkCanAddModel(): void {
-    this.canAddModel = this.hasModelSelected && this.selectedItemTypes.length > 0;
-  }
-  async onAddModel(selectedModelDetails: {
+  onModelSelected(modelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
       fileName: string;
@@ -100,24 +97,27 @@ export class AddModelsComponent implements OnDestroy {
     selectedEstimateId: string;
     selectedProjectId: string;
     selectedCustomerId: string;
-  }): Promise<void> {
-    // Save model details
-    this.selectedModelDetails = {
-      ...selectedModelDetails,
-      selectedItemTypes: this.selectedItemTypes,
-    };
+    isFileSelected: boolean;
+  }): void {
+    this.hasModelSelected = modelDetails.isFileSelected;
 
-    // Show item types panel
-    this.hasModelSelected = true;
-
-    // Check if we can enable the add button
-    this.checkCanAddModel();
-
-    // Process only if both model and item types are selected
-    if (this.canAddModel) {
-      await this.processModel();
-      this.emitClose();
+    if (modelDetails.isFileSelected) {
+      this.selectedModelDetails = {
+        ...modelDetails,
+        selectedItemTypes: this.selectedItemTypes,
+      };
     }
+  }
+
+  onItemTypesSelected(itemTypes: ItemType[]): void {
+    this.hasSelectedItemTypes = true;
+    this.selectedItemTypes = itemTypes;
+    this.updateModelWithItemTypes();
+  }
+
+  async onAddModel(): Promise<void> {
+    this.processModel();
+    this.emitClose();
   }
 
   async addModel(): Promise<void> {
@@ -174,7 +174,7 @@ export class AddModelsComponent implements OnDestroy {
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
                 selectedItemTypes: this.selectedModelDetails.selectedItemTypes.map((item) =>
                   typeof item === 'string' ? item : item.id
-                ), // Use only selected item types
+                ), // Use only selected item typesDial.
                 modelProperties: selectedData.selectedProperties,
               };
               this.modelsFacade.addModel(model);

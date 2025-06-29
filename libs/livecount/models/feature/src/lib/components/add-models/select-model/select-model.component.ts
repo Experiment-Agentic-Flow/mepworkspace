@@ -2,7 +2,12 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { BehaviorSubject, combineLatest, concat, Observable, of } from 'rxjs';
 import { catchError, filter, map, shareReplay, take, withLatestFrom } from 'rxjs/operators';
-import { ConnectFileOrFolderItem, FILE_TYPE, FileOrFolderSelectionDisabledInfo, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileOrFolderItem,
+  FILE_TYPE,
+  FileOrFolderSelectionDisabledInfo,
+  FOLDER_TYPE,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import { MODEL_3D_ACCEPTED_FILE_EXTENSIONS } from '@hcworkspace/livecount/models/model';
@@ -19,11 +24,10 @@ import { FileProcessingStatus, ProcessedStatusCode } from '@hcworkspace/shared/p
   selector: 'mep-select-model',
   templateUrl: './select-model.component.html',
   styleUrls: ['./select-model.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SelectModelComponent {
-  @Output() close = new EventEmitter();
-  @Output() continue = new EventEmitter<{
+  @Output() modelSelected = new EventEmitter<{
     allFilesPromises: Promise<{
       blob: Blob;
       fileName: string;
@@ -32,6 +36,7 @@ export class SelectModelComponent {
     selectedEstimateId: string;
     selectedProjectId: string;
     selectedCustomerId: string;
+    isFileSelected: boolean; 
   }>();
 
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
@@ -43,15 +48,20 @@ export class SelectModelComponent {
   selectedCustomerId: string;
   rootFolderId: string;
   fileName: string;
-  private readonly modelSelectionDisabledFileTooltip =
-    this.translocoService.translate(`${featureScopeName}.modelSelectionDisabledFileTooltip`);
+  private readonly modelSelectionDisabledFileTooltip = this.translocoService.translate(
+    `${featureScopeName}.modelSelectionDisabledFileTooltip`
+  );
 
   readonly modelsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
     this.stateService.selectedProject$,
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
-      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined, []);
+      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
+        filesAndFolders,
+        undefined,
+        []
+      );
 
       const rootFolder = <ConnectFileOrFolderItem>{
         id: selectedProject.rootId,
@@ -67,14 +77,14 @@ export class SelectModelComponent {
 
       const itemsFilteredByExtension = fileOrFolderItems.reduce((acc, fileOrFolder) => {
         if (fileOrFolder.type === FOLDER_TYPE) {
-          acc.push(fileOrFolder)
+          acc.push(fileOrFolder);
         } else {
           const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
-          if(MODEL_3D_ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile)) {
+          if (MODEL_3D_ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile)) {
             acc.push({
               ...fileOrFolder,
-              selectionDisabled$: this.initializeSelectionDisabledObservable(fileOrFolder)
-            })
+              selectionDisabled$: this.initializeSelectionDisabledObservable(fileOrFolder),
+            });
           }
         }
         return acc;
@@ -109,13 +119,14 @@ export class SelectModelComponent {
     });
   }
 
-  private initializeSelectionDisabledObservable(fileOrFolder: ConnectFileOrFolderItem): Observable<FileOrFolderSelectionDisabledInfo> {
+  private initializeSelectionDisabledObservable(
+    fileOrFolder: ConnectFileOrFolderItem
+  ): Observable<FileOrFolderSelectionDisabledInfo> {
     return concat(
       of({ disabled: true }),
-      this.projectsApi.getFileProcessingStatus(fileOrFolder.id, 'trb')
-      .pipe(
+      this.projectsApi.getFileProcessingStatus(fileOrFolder.id, 'trb').pipe(
         catchError(() => of({ fileId: fileOrFolder.id, status: -1 } as FileProcessingStatus)),
-        map(fileStatusInfo => {
+        map((fileStatusInfo) => {
           const shouldDisable = fileStatusInfo.status !== ProcessedStatusCode;
 
           return {
@@ -126,41 +137,47 @@ export class SelectModelComponent {
       )
     ).pipe(shareReplay(1));
   }
-
   onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {
     const selectedFileIds = files.filter((file) => file.type === FILE_TYPE).map((file) => file.id);
     this.selectedFileIds$.next(selectedFileIds);
-  }
 
-  cancelAddModelsModal() {
-    this.close.emit();
-  }
-
-  onAddModel() {
-    let allFilesPromises;
-    this.modelsFilesOrFolders$
-      .pipe(
-        withLatestFrom(this.selectedFileIds$),
-        map(([modelsFilesOrFolders, selectedFileIds]) => {
-          return modelsFilesOrFolders.filter((file) => selectedFileIds.includes(file.id));
-        }),
-        take(1),
-        filter((files) => files.length > 0)
-      )
-      .subscribe((selectedFiles) => {
-        allFilesPromises = selectedFiles.map((file) => {
-          this.modelsFacade.loadModelProperties(file.id);
-          const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => {
-            return { blob, fileName: file.name, connectFileId: file.id };
+    // When files are selected, prepare and emit the model details
+    if (selectedFileIds.length > 0) {
+      let allFilesPromises;
+      this.modelsFilesOrFolders$
+        .pipe(
+          withLatestFrom(this.selectedFileIds$),
+          map(([modelsFilesOrFolders, selectedFileIds]) => {
+            return modelsFilesOrFolders.filter((file) => selectedFileIds.includes(file.id));
+          }),
+          take(1),
+          filter((files) => files.length > 0)
+        )
+        .subscribe((selectedFiles) => {
+          allFilesPromises = selectedFiles.map((file) => {
+            this.modelsFacade.loadModelProperties(file.id);
+            const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => {
+              return { blob, fileName: file.name, connectFileId: file.id };
+            });
+            return filePromise;
           });
-          return filePromise;
+          this.emitModelSelection(allFilesPromises);
         });
-      });
-    this.continue.emit({
-      allFilesPromises: allFilesPromises,
+    } else {
+      this.emitModelSelection([]);
+    }
+  }
+
+  private emitModelSelection(allFilesPromises: Promise<{ blob: Blob; fileName: string; connectFileId: string; }>[]) {
+    this.modelSelected.emit({
+      allFilesPromises,
       selectedCustomerId: this.selectedCustomerId,
       selectedEstimateId: this.selectedEstimateId,
       selectedProjectId: this.selectedProjectId,
+      isFileSelected: allFilesPromises.length > 0
     });
   }
+
+  // These methods are no longer needed since we're handling selection in onFileSelectionChanged
+  // and the buttons have been moved to the parent component
 }

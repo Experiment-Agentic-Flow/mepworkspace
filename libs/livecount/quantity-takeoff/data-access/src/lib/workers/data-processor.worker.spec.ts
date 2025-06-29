@@ -7,9 +7,6 @@ import {
   DataProcessorMessage,
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ModelProcessingConfigMap, ConnectFileDataMap } from '../models/data-processor';
-import { DEFAULT_PRODUCT_NAME_FIELD } from '../constants/constants';
-import { QuantityTakeoffItemType } from '../models/quantity-takeoff-item-type'; // Adjust the path if needed
 
 
 // Mock the entire worker file so we can control `self` and its interactions
@@ -25,8 +22,6 @@ async function simulateWorkerMessage(message: DataProcessorMessage) {
 }
 
 describe('Data Processor Worker', () => {
-  let connectFileProcessor: ConnectFileProcessor;
-
   beforeEach(() => {
     // Reset the `self` mocks and message handler before each test
     // This is crucial for isolated tests
@@ -64,8 +59,6 @@ describe('Data Processor Worker', () => {
         messageHandler = handler;
       }
     });
-
-    connectFileProcessor = new ConnectFileProcessor();
   });
 
   afterEach(() => {

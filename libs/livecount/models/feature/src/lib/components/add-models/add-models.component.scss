@@ -175,82 +175,49 @@
   margin: 0;
 }
 
-// .select-model-item-type {
-//   display: flex;
-// }
-
-// .select-model-header,
-// .select-item-types-header {
-//   display: flex; /* Ensures both children inside are treated as flex items */
-//   gap: 5px;
-// }
 .select-model-item-type {
   display: flex;
   width: 100%;
   min-height: 500px;
   position: relative;
-  transition: all 0.3s ease-in-out;
 
   .select-model-header {
-    flex: 1;
-    transition: all 0.3s ease-in-out;
-    max-width: 100%;
+    background: white;
+    border-radius: 4px;
+    width: auto; // Let content determine width
+    flex: 1; // Take remaining space
   }
-
   .select-item-types-header {
-    flex: 0;
-    max-width: 0;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease-in-out;
+    background: white;
+    border-radius: 4px;
+    width: 0;
     overflow: hidden;
-  }
-
-  // Handle all transitions when model is selected
-  &.has-model {
-    gap: 24px;
-
-    .select-model-header {
-      max-width: calc(100% - 224px); // 200px + 24px gap
-    }
-
-    .select-item-types-header {
-      flex: 0 0 200px;
-      max-width: 200px;
+    opacity: 0;
+    flex-shrink: 0;
+    
+    &:not(:empty) {
+      width: 164px !important;
+      min-width: 164px !important;
+      max-width: 164px !important;
+      flex: 0 0 164px !important;
       opacity: 1;
-      visibility: visible;
-      border-left: 1px solid #e0e0e0;
-      padding-left: 24px;
+    }
+  }
+  &.has-selection {
+    .select-model-header {
+      width: 830px !important;
+      min-width: 830px !important;
+      max-width: 830px !important;
+      flex: 0 0 830px !important;
     }
   }
 }
 
-// Ensure the DevExtreme grid takes full width initially
-::ng-deep .dx-datagrid {
-  width: 100% !important;
-
-  .dx-datagrid-rowsview {
-    width: 100% !important;
+.continue-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: $spacing-02;
+    margin-top: $spacing-03;
+    margin-right: 20px;
   }
-
-  .dx-datagrid-table {
-    width: 100% !important;
-  }
-}
-
-// Ensure proper spacing in the popup
-::ng-deep .add-model-dialog {
-  .dx-popup-content {
-    padding: 20px;
-  }
-}
-
-// Add button container styles
-// .button-container {
-//   display: flex;
-//   justify-content: flex-end;
-//   gap: 12px;
-//   margin-top: 16px;
-//   padding-top: 16px;
-//   border-top: 1px solid #e0e0e0;
-// }
