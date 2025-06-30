@@ -13,6 +13,7 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ContentListToolbarItem, ContentListToolbarItemType } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
     selector: 'mep-assemblies',
@@ -41,6 +42,19 @@ export class AssembliesComponent {
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
   categories = ['Estimating:Assemblies'];
+  addButtonList: ContentListToolbarItem[] = [
+    {
+      id: 'addList',
+      text: 'Create list',
+      useDefaultBehaviour: true,
+      itemType: ContentListToolbarItemType.add,
+    },
+    {
+      id: 'addListFromSchedules',
+      text: 'Create designation list from schedules',   
+      useDefaultBehaviour: false 
+    }
+  ];
 
   @Input() assemblyCategory: string;
 
@@ -83,5 +97,14 @@ export class AssembliesComponent {
       return;
     }
     this.assembliesFacade.moveAssembly(e.event.itemData.id, undefined, undefined, e.destinationList.id);
+  }
+
+  onAddButtonListItemClicked(event) {
+    if (event.id === 'addList') {
+      console.log('Add Assembly button clicked');
+    } else if (event.id === 'addDesignationButton') {
+      
+      
+    }
   }
 }

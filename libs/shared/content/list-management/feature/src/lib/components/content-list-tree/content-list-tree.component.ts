@@ -20,11 +20,12 @@ import {
   ContentListItemFacade,
   ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListToolbarItem, ContentListToolbarItemType, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   MEPToolbarItem,
+  defaultAddDropDownButtonItem,
   getAddToolbarItem,
   getDefaultCustomButtonToolbarItem,
   getDeleteToolbarItem,
@@ -48,6 +49,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
+  @Input() addButtonList: ContentListToolbarItem[] = [];
 
   // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
   // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
@@ -56,6 +58,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
+  @Output() addButtonListItemClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
@@ -396,18 +399,43 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
           this.isEditModeEnabled = true;
           this.isManageListPopUpVisible = true;
         },
-      }),
-      getAddToolbarItem({
-        id: 'addListButton',
-        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: computed(() => this.isListReadOnly() || this.isListManagementDisabledSignal()),
-        tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.isEditModeEnabled = false;
-          this.isManageListPopUpVisible = true;
-        },
-      }),
+      }),     
     ] as MEPToolbarItem[];
+
+    const dropDownItems = this.addButtonList.map((item) => ({
+      id: item.id,
+      text: item.text,
+      itemClicked: (action) => {
+        if (item.useDefaultBehaviour) {
+          if (item.itemType === ContentListToolbarItemType.add) {
+            this.isEditModeEnabled = false;
+            this.isManageListPopUpVisible = true;
+          }
+        }
+        this.addButtonListItemClicked.emit(action);
+      }
+    }));
+
+    if (this.addButtonList.length > 0) {
+      this.toolbarItems.push({
+        ...defaultAddDropDownButtonItem,
+        id: 'addListDropDownButton',
+        items: dropDownItems
+      });   
+    } else {
+      this.toolbarItems.push(
+        getAddToolbarItem({
+          id: 'addListButton',
+          text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
+          isDisabled: computed(() => this.isListReadOnly() || this.isListManagementDisabledSignal()),
+          tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)),
+          itemClicked: (action: MEPToolbarItem) => {
+            this.isEditModeEnabled = false;
+            this.isManageListPopUpVisible = true;
+          },
+        }),
+      )
+    }
   }
 
   // Convert to using pure signal over observable > signal

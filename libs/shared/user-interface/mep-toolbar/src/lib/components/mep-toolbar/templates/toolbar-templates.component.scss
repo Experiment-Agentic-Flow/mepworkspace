@@ -54,6 +54,26 @@
   }
 }
 
+#AddDropDownMenu { 
+  border-radius: 0;
+  padding: 4px 0;
+  margin: 4px 0;
+
+  box-shadow: 0 0 4px rgba(54, 53, 69, 0.4);
+
+  &:lang(de) {
+    min-width: 150px;
+  }
+
+  & .dropdown-item {
+    font-size: 12px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+  }
+}
+
 #DropDownMenu {
   width: 93px;
   min-width: 93px;
@@ -74,6 +94,11 @@
     align-items: center;
     padding-left: 16px;
   }
+}
+
+.add-dropdown-button{
+  font-size: 22px;
+
 }
 
 .menu-toggle-arrow {
