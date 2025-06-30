@@ -19,8 +19,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-recommended-feature"],
       "options": {
-        "jestConfig": "libs/hcui/takeoff/recommended/feature/jest.config.ts",
-        "tsConfig": "libs/hcui/takeoff/recommended/feature/tsconfig.spec.json"
+        "jestConfig": "libs/hcui/takeoff/recommended/feature/jest.config.ts"
       }
     }
   }

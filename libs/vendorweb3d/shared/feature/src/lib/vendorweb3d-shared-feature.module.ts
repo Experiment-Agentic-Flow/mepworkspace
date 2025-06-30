@@ -9,6 +9,7 @@ import {
   DxCheckBoxModule,
   DxDataGridModule,
   DxDropDownButtonModule,
+  DxDropDownBoxModule,
   DxPopupModule,
   DxLoadIndicatorModule,
   DxTextBoxModule,
@@ -33,10 +34,10 @@ import { DownloadsPopupActionsComponent } from './components/downloads-popup/dow
 import { ToastComponent } from './components/toast/toast.component';
 import { DownloadsFilesComponent } from './components/downloads-popup/downloads-files/downloads-files.component';
 import { RouteFolderPopupComponent } from './components/route-folder-popup/route-folder-popup.component';
-import { 
+import {
   RouteFolderPopupTitleComponent
  } from './components/route-folder-popup/route-folder-popup-title/route-folder-popup-title.component';
-import { 
+import {
   RouteFolderPopupFooterComponent
  } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
@@ -52,41 +53,42 @@ import { ImageFallbackDirective } from './directives/image-fallback.directive';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 import { FileReplacementPopupComponent } from './components/file-replacement-popup/file-replacement-popup.component';
-import { 
+import {
   FileReplacementPopupTitleComponent
  } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
-import { 
+import {
   FileReplacementPopupActionsComponent
  } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
 import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-breadcrumb.component';
 import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
 import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.component';
 import { ConfirmDownloadPopupComponent } from './components/confirm-download-popup/confirm-download-popup.component';
-import { 
+import {
   ConfirmDownloadPopupActionsComponent
  } from './components/confirm-download-popup/confirm-download-popup-actions/confirm-download-popup-actions.component';
-import { 
+import {
   ConfirmDownloadPopupTitleComponent
  } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
 import { AltchaStatusComponent } from './components/altcha-status/altcha-status.component';
 import { ReportFittingIssuesPopupComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup.component';
-import { 
-  ReportFittingIssuesPopupTitleComponent 
+import {
+  ReportFittingIssuesPopupTitleComponent
 } from './components/report-fitting-issues-popup/report-fitting-issues-popup-title/report-fitting-issues-popup-title.component';
-import { 
-  ReportFittingIssuesPopupFormComponent 
+import {
+  ReportFittingIssuesPopupFormComponent
 } from './components/report-fitting-issues-popup/report-fitting-issues-popup-form/report-fitting-issues-popup-form.component';
 import { RequestStatusPopupComponent } from './components/request-status-popup/request-status-popup.component';
-import { 
+import {
   RequestStatusPopupTitleComponent
  } from './components/request-status-popup/request-status-popup-title/request-status-popup-title.component';
-import { 
+import {
   RequestStatusPopupGridComponent
  } from './components/request-status-popup/request-status-popup-grid/request-status-popup-grid.component';
 import { FittingIssueStatusIconPipe } from './pipes/fitting-issue-status-icon.pipe';
 import { FittingIssueStatusClassPipe } from './pipes/fitting-issue-status-class.pipe';
 import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
+import { DownloadDropdownComponent } from './components/download-dropdown/download-dropdown.component';
 
 @NgModule({
   imports: [
@@ -114,7 +116,8 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     DxTooltipModule,
     DxTagBoxModule,
     DxTextAreaModule,
-    DxDateRangeBoxModule
+    DxDateRangeBoxModule,
+    DxDropDownBoxModule,
   ],
   declarations: [
     ProductTileComponent,
@@ -161,6 +164,7 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     RequestStatusPopupTitleComponent,
     RequestStatusPopupGridComponent,
     ToggleButtonComponent,
+    DownloadDropdownComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -191,6 +195,7 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     RequestStatusPopupGridComponent,
     ReportFittingIssuesPopupComponent,
     ToggleButtonComponent,
+    DownloadDropdownComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

@@ -179,14 +179,14 @@ describe('AssembliesService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
-      const updateRequest: UpdateAssemblyRequest = {
+      const updateRequest = <any>{
         assemblyId: '1345679',
         listId: 'dummyListId',
         description: 'dummyDescription',
       };
 
       const result = [];
-      assembliesService.orchestrateUpdateAssembly('1345679', updateRequest).subscribe((res) => result.push(res));
+      assembliesService.orchestrateUpdateAssembly(updateRequest).subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://assemblies.service/assemblyorchestrator/UpdateAssembly');
       request.flush('');

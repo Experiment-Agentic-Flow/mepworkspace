@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
@@ -12,31 +12,31 @@ import { VoltageDrop, VoltageDropOptions } from 'libs/electricaldomain/load/data
 import { loader } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-load-voltage-drop-limit',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatChipsModule,
-    MatInputModule,
-    TranslocoDirective
-  ],
-  providers: [
-    provideTranslocoScope({
-      scope: 'load',
-      loader: loader,
-}),
-  ]
-,
-  templateUrl: './load-voltage-drop-limit.component.html',
-  styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-voltage-drop-limit',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatChipsModule,
+        MatInputModule,
+        TranslocoDirective
+    ],
+    providers: [
+        provideTranslocoScope({
+            scope: 'load',
+            loader: loader,
+        }),
+    ],
+    templateUrl: './load-voltage-drop-limit.component.html',
+    styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadVoltageDropLimitComponent implements OnInit {
   static validationGroup = 'VoltageDropLimit';
 
   readonly limitPercentageInputName: string = 'limitPercentage';
   readonly localMinVoltageInputName: string = 'localMinVoltage';
+
+  isInputEnabledSignal: Signal<Boolean>;
   
   voltageDrop: VoltageDrop | null = null;
   voltageDropOptions: VoltageDropOptions | null = null;
@@ -51,6 +51,7 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   constructor(
     private loadFacade: LoadFacade,
     translocoService: TranslocoService) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.initialize();
 
     loadFacade.voltageDrop$.pipe(takeUntilDestroyed()).subscribe(voltageDrop => {

@@ -73,7 +73,3 @@ export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ s
 
 export const clearSelectedSubJob = createAction('[Estimates] Clear Selected Sub Job');
 
-export const updateEstimateItemsScale = createAction(
-  '[Estimates] Update Estimate Items Scale',
-  props<{ drawingId: string; scaleMultiplierRatio: number }>()
-);
