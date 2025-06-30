@@ -3,8 +3,14 @@
     <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-content-list-tree class="content-list-tree" [categories]="categories" [customDataTestField]="'list-description'"
-          (dropElementToList)="onDropElementToList($event)"></mep-content-list-tree>
+          <mep-content-list-tree 
+            class="content-list-tree" 
+            [categories]="categories" 
+            [customDataTestField]="'list-description'"
+            (dropElementToList)="onDropElementToList($event)"
+            [addButtonList]="addButtonList"
+            (addButtonListItemClicked)="onAddButtonListItemClicked($event)"
+          ></mep-content-list-tree>
         </as-split-area>
       </as-split>
     </as-split-area>

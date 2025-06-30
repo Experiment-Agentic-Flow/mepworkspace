@@ -211,6 +211,31 @@
   </div>
 </div>
 
+<div *dxTemplate="let action of 'addDropDownButtonAction'" id="addDropDownButtonContainer">
+  <button
+    *ngIf="!(action.hideItem$ | async)"
+    [disabled]="action.disableItem$ | async"
+    class="btn btn-primary ticons ticons-add action-icon icon-large add-dropdown-button"
+    id="{{ action.id }}"
+    [attr.data-product-id]="action.dataProductId"
+    type="button"
+    data-toggle="dropdown"
+    data-dismiss="selected"
+    lang="{{ browserLang }}"
+  >
+  </button>
+
+  <div id="AddDropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
+    <a
+      *ngFor="let item of action.items"
+      id="{{ item.id }}"
+      class="dropdown-item"
+      (click)="onItemClicked(item.text, item)"
+      >{{ item.text }}</a
+    >
+  </div>
+</div>
+
 <div *dxTemplate="let action of 'linkAction'">
   <div class="linkContainer" *ngIf="!(action.hideItem$ | async)">
     <a
