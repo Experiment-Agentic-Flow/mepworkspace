@@ -2,7 +2,7 @@
     <mep-electricaldomain-connection-type *ngIf="connType.val !== undefined && connType.opts !== undefined && connType.opts.available" 
         [connectionType]="connType.val"
         [connectionTypeOptions]="connType.opts.availableOptions"
-        [isInputEnabledSignal]="isInputEnabledSignal" 
+        [isInputEnabledValue]="isInputEnabledSignal()" 
         (outConnectionType)="onClickConnectionType($event)">
     </mep-electricaldomain-connection-type>
 </ng-container>
