@@ -215,7 +215,7 @@
   <button
     *ngIf="!(action.hideItem$ | async)"
     [disabled]="action.disableItem$ | async"
-    class="btn btn-primary ticons ticons-add action-icon icon-large add-dropdown-button"
+    class="add-dropdown-button btn btn-primary ticons ticons-add action-icon icon-large"
     id="{{ action.id }}"
     [attr.data-product-id]="action.dataProductId"
     type="button"
