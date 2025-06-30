@@ -370,6 +370,26 @@ describe('Download Files Reducer', () => {
       expect(newState.downloadsList.items[1].image).toEqual('');
     });
 
+    it('should not update the state if not match filetype', () => {
+      const initialDownloadsList: ScreenDownloads = {
+        items: [
+          { id: '1', fileName: 'file1', fileType: '', image: '', productId: 1 },
+          { id: '2', fileName: 'file2', fileType: '', image: '', productId: 2 },
+        ],
+        screenType: DownloadScreenType.ProductPopup,
+        addedItemsCount: 2,
+      };
+      const stateWithDownloads = {
+        ...downloadFilesInitialState,
+        downloadsList: initialDownloadsList,
+      };
+
+      const action = DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails: PRODUCT_DETAILS_MOCK });
+
+      const newState = downloadFilesReducer(stateWithDownloads, action);
+      expect(newState).toEqual(stateWithDownloads);
+    });
+
     it('should not change state on error', () => {
       const errorMessage = 'Error loading product image';
       const action = DownloadFilesActions.fetchLatestProductImageFailure({ errorMessage });
