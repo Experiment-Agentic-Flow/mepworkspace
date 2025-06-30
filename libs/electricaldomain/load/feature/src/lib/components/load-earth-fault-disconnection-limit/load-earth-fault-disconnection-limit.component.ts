@@ -8,15 +8,14 @@ import { LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+stat
 import { setDisconnectionTime, setMaxDisconnectionTimeMode } from '../../../../../../load/data-access/src/lib/+state/load.actions';
 
 @Component({
-  selector: 'mep-load-earth-fault-disconnection-limit',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    EarthFaultDisconnectionLimitComponent,
-  ],
-  templateUrl: './load-earth-fault-disconnection-limit.component.html',
-  styleUrls: ['./load-earth-fault-disconnection-limit.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-earth-fault-disconnection-limit',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        EarthFaultDisconnectionLimitComponent,
+    ],
+    templateUrl: './load-earth-fault-disconnection-limit.component.html',
+    styleUrls: ['./load-earth-fault-disconnection-limit.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadEarthFaultDisconnectionLimitComponent implements OnInit {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;

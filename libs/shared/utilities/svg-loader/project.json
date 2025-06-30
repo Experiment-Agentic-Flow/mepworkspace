@@ -4,29 +4,25 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/utilities/svg-loader/src",
   "prefix": "mep",
-  "targets": {
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/shared/utilities/svg-loader/**/*.ts",
-          "libs/shared/utilities/svg-loader/**/*.html"
-        ]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "tsConfig": "libs/shared/utilities/svg-loader/tsconfig.spec.json",
-        "jestConfig": "libs/shared/utilities/svg-loader/jest.config.ts"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-utilities-svg-loader"]
-    }
-  },
+  "tags": ["scope:shared", "type:util"],
   "generators": {
     "@nrwl/angular:component": {
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:util"]
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/utilities/svg-loader/**/*.ts", "libs/shared/utilities/svg-loader/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/utilities/svg-loader/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-svg-loader"]
+    }
+  }
 }

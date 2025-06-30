@@ -11,18 +11,17 @@ import { CableSizing, CableSizingOptions, LoadEntity } from 'libs/electricaldoma
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-load-circuit-cable-sizing',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatInputModule,
-    MatSelectModule,
-    TranslocoDirective
-  ],
-  templateUrl: './load-circuit-cable-sizing.component.html',
-  styleUrls: ['./load-circuit-cable-sizing.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-circuit-cable-sizing',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatInputModule,
+        MatSelectModule,
+        TranslocoDirective
+    ],
+    templateUrl: './load-circuit-cable-sizing.component.html',
+    styleUrls: ['./load-circuit-cable-sizing.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadCircuitCableSizingComponent implements OnInit {
   cableSizing: CableSizing | undefined;

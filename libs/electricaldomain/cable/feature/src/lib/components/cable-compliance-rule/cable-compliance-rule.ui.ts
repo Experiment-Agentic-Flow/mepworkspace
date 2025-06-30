@@ -10,12 +10,11 @@ import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-compliance-rule-ui',
-  standalone: true,
-  imports: [CommonModule, MatChipsModule, MatIconModule, TranslocoDirective],
-  templateUrl: './cable-compliance-rule.ui.html',
-  styleUrls: ['./cable-compliance-rule.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-compliance-rule-ui',
+    imports: [CommonModule, MatChipsModule, MatIconModule, TranslocoDirective],
+    templateUrl: './cable-compliance-rule.ui.html',
+    styleUrls: ['./cable-compliance-rule.ui.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableComplianceRuleUi {
 
