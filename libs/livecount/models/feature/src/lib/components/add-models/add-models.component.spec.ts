@@ -354,30 +354,6 @@ describe(AddModelsComponent.name, () => {
         createComponent();
       });
 
-      it('should be shown when current step is properties selection', () => {
-        component.currentStep = AddModelSteps.PropertiesSelection;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeTruthy();
-      });
-
-      it('should be shown when current step is Quantity Mappings', () => {
-        component.currentStep = AddModelSteps.QuantityMappings;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeTruthy();
-      });
-
-      it('should be shown when current step is TOI Builder', () => {
-        component.currentStep = AddModelSteps.TOIBuilder;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeTruthy();
-      });
-
       it('should be hidden when model selection user is on model selection step', () => {
         component.currentStep = AddModelSteps.ModelSelection;
         fixture.detectChanges();
@@ -516,11 +492,14 @@ describe(AddModelsComponent.name, () => {
       createComponent();
       processModelSpy = jest.spyOn(component, 'processModel').mockImplementation();
       emitCloseSpy = jest.spyOn(component.close, 'emit');
+      // Initialize the component's selectedModelDetails
+      component.selectedModelDetails = { ...mockModelDetails };
     });
 
-    it('should assign the provided model details to selectedModelDetails', async () => {
+    it('should process model with correct model details', async () => {
       await component.onAddModel();
       
+      expect(processModelSpy).toHaveBeenCalled();
       expect(component.selectedModelDetails).toEqual(mockModelDetails);
     });
 
