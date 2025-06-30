@@ -12,9 +12,9 @@ export interface Model3D {
   createdDate: string;
   status: string;
   versionId?: string;
-  groupingDefinition?: string[];
+  groupingDefinition: string[];
   itemTypes: string[];
-  activeProperties?: PsetDefinition[];
+  activeProperties: PsetDefinition[];
   fileDownloadUrl?: string;
 }
 
