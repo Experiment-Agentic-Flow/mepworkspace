@@ -332,6 +332,7 @@ const env = browserWindow['__environment'] || {};
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ connectInZone: true }), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     AppRoutingModule,
@@ -359,8 +360,8 @@ const env = browserWindow['__environment'] || {};
     TranslocoModule,
     TranslocoLocaleModule,
     WjGridModule,
-    WjInputModule,    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
-    StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
+    WjInputModule,
+    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
     EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects, CompanySetupEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
@@ -374,6 +375,7 @@ const env = browserWindow['__environment'] || {};
   ],
   bootstrap: [AppComponent],
 })
+
 export class AppModule {
   constructor(service: TranslocoService) {
     let cultureLanguage = getBrowserCultureLang();

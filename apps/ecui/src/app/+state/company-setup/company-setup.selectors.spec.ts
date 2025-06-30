@@ -1,3 +1,4 @@
+import { ImportStatus } from '../../models/import-status.enum';
 import { COMPANY_SETUP_FEATURE_KEY, CompanySetupState } from './company-setup.reducer';
 import * as CompanySetupSelectors from './company-setup.selectors';
 
@@ -11,8 +12,8 @@ describe('Company Setup Selectors', () => {
   beforeEach(() => {
     state = {
       [COMPANY_SETUP_FEATURE_KEY]: {
-        costLibraryImportStatus: 'Completed',
-        unitsImportStatus: 'Completed',
+        costLibraryImportStatus: ImportStatus.COMPLETED,
+        unitsImportStatus: ImportStatus.COMPLETED,
         importCompleted: true,
         showSpinner: false
       }
@@ -22,7 +23,6 @@ describe('Company Setup Selectors', () => {
   describe('selectShowSpinner', () => {
     it('should return showSpinner value', () => {
       const result = CompanySetupSelectors.selectShowSpinner(state);
-
       expect(result).toBe(false);
     });
 

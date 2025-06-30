@@ -5,6 +5,7 @@ import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
 import * as CompanySetupActions from './company-setup.actions';
 import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupService } from '../../services/company-setup/company-setup.service';
+import { ImportStatus } from '../../models/import-status.enum';
 
 @Injectable()
 export class CompanySetupEffects {
@@ -38,20 +39,20 @@ export class CompanySetupEffects {
             const actions = [];
             
             // If both imports are completed 
-            if (costLibrary === 'Completed' && units === 'Completed') {
+            if (costLibrary === ImportStatus.COMPLETED && units === ImportStatus.COMPLETED) {
               actions.push(CompanySetupActions.importCompleted());
               return actions;
             }
 
             // Check cost library status 
-            if (costLibrary === 'Completed') {
+            if (costLibrary === ImportStatus.COMPLETED) {
               actions.push(CompanySetupActions.costLibraryImportCompleted());
             } else {
               actions.push(CompanySetupActions.pollCostLibraryStatus());
             }
             
             // Check units status
-            if (units === 'Completed') {
+            if (units === ImportStatus.COMPLETED) {
               actions.push(CompanySetupActions.unitsImportCompleted());
             } else {
               actions.push(CompanySetupActions.pollUnitsStatus());
@@ -83,7 +84,7 @@ export class CompanySetupEffects {
         return timer(0, pollInterval).pipe(
           switchMap(() => this.companySetupService.importCostLibraryCompanyDataAndCheckStatus()),
           map(status => {
-            if (status === 'Completed') {
+            if (status === ImportStatus.COMPLETED) {
               return CompanySetupActions.costLibraryImportCompleted();
             }
             return CompanySetupActions.pollImportStatus(); // Continue polling
@@ -106,7 +107,7 @@ export class CompanySetupEffects {
         return timer(0, pollInterval).pipe(
           switchMap(() => this.companySetupService.importUnitsCompanyDataAndCheckStatus()),
           map(status => {
-            if (status === 'Completed') {
+            if (status === ImportStatus.COMPLETED) {
               return CompanySetupActions.unitsImportCompleted();
             }
             return CompanySetupActions.pollImportStatus(); // Continue polling
@@ -129,12 +130,12 @@ export class CompanySetupEffects {
         CompanySetupActions.pollUnitsStatus
       ),
       switchMap(() => {
-        const maxDuration = 1200000;
-        return timer(maxDuration).pipe(map(() => {
-          return CompanySetupActions.importCompleted();
-        })) 
-      }),
-      takeUntil(this.actions$.pipe(ofType(CompanySetupActions.importCompleted)))
+        const maxDuration = 120000;
+        return timer(maxDuration).pipe(
+          map(() => CompanySetupActions.importCompleted()),
+          takeUntil(this.actions$.pipe(ofType(CompanySetupActions.importCompleted)))
+        );
+      })
     )
   );
 }
