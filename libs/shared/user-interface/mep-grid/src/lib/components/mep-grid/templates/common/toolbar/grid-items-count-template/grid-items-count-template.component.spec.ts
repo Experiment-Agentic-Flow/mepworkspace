@@ -63,4 +63,14 @@ describe('GridItemsCountTemplateComponent', () => {
     const spanElement = fixture.debugElement.query(By.css('.item-count-display span')).nativeElement;
     expect(spanElement.textContent).toContain('10 / 100 selected');
   });
+
+  it('should emit clearSelection event when onClearSelection is called', () => {
+  createComponent({ totalItemsCount: 100, selectedItemsCount: 10 });
+  
+  const clearSelectionSpy = jest.spyOn(component.clearSelection, 'emit');
+  
+  component.onClearSelection();
+  
+  expect(clearSelectionSpy).toHaveBeenCalled();
+  });
 });
