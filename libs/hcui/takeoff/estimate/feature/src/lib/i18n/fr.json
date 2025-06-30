@@ -27,7 +27,10 @@
   "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
   "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
-  "takeoff": "Saisie",
+  "takeoff": "Prélèvement",
+  "search": "Recherche",
+  "auditTrail": "Historique d'audit",
+  "maximizeAuditTrail": "Maximiser la piste d'audit",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Référence catalogue",

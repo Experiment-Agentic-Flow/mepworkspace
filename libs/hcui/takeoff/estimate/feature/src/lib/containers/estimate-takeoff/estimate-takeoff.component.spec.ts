@@ -11,19 +11,27 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
-import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
+import { AdaptiveTakeoffContainerComponent } from '../../components/adaptive-takeoff-container/adaptive-takeoff-container.component';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
+import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
   let component: EstimateTakeoffComponent;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let splitWindowDrawingFacadeMock: Partial<SplitWindowDrawingFacade>;
 
   let router;
   const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
+  const isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
   beforeEach(async () => {
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffStarted$: of() });
+    
+    splitWindowDrawingFacadeMock = {
+      isWindowDrawingDetached$: isWindowDrawingDetached$.asObservable(),
+      selectAnnotationByEstimateLineItemId: jest.fn()
+    };
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
@@ -41,12 +49,13 @@ describe('EstimateTakeoffComponent', () => {
       ],
       declarations: [
         EstimateTakeoffComponent,
-        MockComponent(TakeoffContainerComponent),
+        MockComponent(AdaptiveTakeoffContainerComponent),
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacadeMock }
       ],
     })
       .overrideComponent(EstimateTakeoffComponent, {
@@ -128,25 +137,43 @@ describe('EstimateTakeoffComponent', () => {
 
   describe('routing', () => {
     it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
-      component.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
+      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
       fixture.detectChanges();
 
       const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
       routerEvent$.next(navigationSkippedEvent);
 
-      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
       expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
     });
+  });
 
-    it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
-      component.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
+  describe('Split window mode', () => {
+    it('should set isSplitWindowMode$ to true', () => {
+      isWindowDrawingDetached$.next(true);
       fixture.detectChanges();
-
-      const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
-      routerEvent$.next(navigationSkippedEvent);
-
-      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
-      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+      
+      let splitMode: boolean;
+      component.isSplitWindowMode$.subscribe(mode => splitMode = mode);
+      
+      expect(splitMode).toBe(true);
+    });
+    
+    it('should forward item ID to splitWindowDrawingFacade when onSelectItemIdFromAuditTrail is called', () => {
+      const testId = 'test-item-123';
+      component.onSelectItemIdFromAuditTrail(testId);
+      
+      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledWith(testId);
+    });
+    
+    it('should allow programmatic toggling of separate windows mode', () => {
+      component.toggleSeparateWindowsMode(false);
+      let splitMode: boolean;
+      component.isSplitWindowMode$.subscribe(mode => splitMode = mode);
+      
+      expect(splitMode).toBe(false);
+      
+      component.toggleSeparateWindowsMode(true);
+      expect(splitMode).toBe(true);
     });
   });
 });

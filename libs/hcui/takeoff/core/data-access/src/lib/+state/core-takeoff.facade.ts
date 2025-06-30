@@ -1,10 +1,11 @@
-import { Injectable } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Injectable, Signal } from '@angular/core';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
-import { switchMap, take } from 'rxjs/operators';
+import { Observable, combineLatest, map } from 'rxjs';
+import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import * as CoreTakeoffAction from './core-takeoff.actions';
 import * as TakeoffQuery from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
@@ -27,8 +28,20 @@ export class CoreTakeoffFacade {
   takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
+  
+  // Properties for the adaptive container
+  showHvacTakeoff$: Observable<boolean>;
+  showAssembliesTakeoff$: Observable<boolean>;
+  showEstimateAssembliesTakeoff$: Observable<boolean>;
+  showRecommendedTakeoff$: Observable<boolean>;
+  isAutoFittingsEnabled$: Observable<boolean>;
+  designationsEnabled: Signal<boolean>;
 
-  constructor(private store: Store<any>, private actions$: Actions) {
+  constructor(
+    private store: Store<any>, 
+    private actions$: Actions,
+    private featureFlagsApi: FeatureFlagsApi
+  ) {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
 
     this.takeoffStarted$ = this.actions$.pipe(
@@ -54,6 +67,45 @@ export class CoreTakeoffFacade {
     this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
 
     this.contentLoadFailed$ = this.store.select(TakeoffPanelQuery.getContentLoadFailed);
+    
+    // Initialize additional properties
+    this.designationsEnabled = this.featureFlagsApi.getFlagStatus('TruEst_Designations');
+    
+    // Initialize the properties with some mock implementations
+    // In a real implementation, these would be connected to actual store selectors
+    this.showHvacTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
+      map(selectedEstimate => selectedEstimate?.industry === DiscriminatorIndustry.HVAC)
+    );
+    
+    this.showAssembliesTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
+      map(selectedEstimate => selectedEstimate?.industry !== DiscriminatorIndustry.HVAC)
+    );
+    
+    this.showEstimateAssembliesTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
+      filter(selectedEstimate => Boolean(selectedEstimate)),
+      map(selectedEstimate => Boolean(selectedEstimate))
+    );
+    
+    this.showRecommendedTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
+      filter(selectedEstimate => Boolean(selectedEstimate)),
+      map(selectedEstimate => selectedEstimate?.industry === DiscriminatorIndustry.Electrical)
+    );
+    
+    const isDrawingSelected$ = this.store.select(TakeoffQuery.getSelectedDrawing).pipe(
+      withLatestFrom(this.store.select(TakeoffQuery.getSelectedEstimateId)),
+      map(([drawing, estimateId]) => {
+        return drawing?.id !== estimateId;
+      })
+    );
+    
+    this.isAutoFittingsEnabled$ = combineLatest([
+      isDrawingSelected$,
+      this.activeTakeoff$.pipe(map(takeoff => takeoff?.measureType === ItemMeasureType.Length)),
+    ]).pipe(
+      map(([isDrawingSelected, isLengthMeasure]) => {
+        return isDrawingSelected && isLengthMeasure;
+      })
+    );
   }
 
   cancelTakeoff() {

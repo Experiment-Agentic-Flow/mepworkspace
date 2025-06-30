@@ -17,3 +17,8 @@ export const getTakeoff = createSelector(getCoreTakeoffState, (state: CoreTakeof
     pricing: state.pricing,
   } as ActiveTakeoff;
 });
+
+// Core selectors used by the CoreTakeoffFacade for managing takeoff state and features
+export const getSelectedEstimate = (state: any) => state.coreTakeoff?.selectedEstimate;
+export const getSelectedDrawing = (state: any) => state.coreTakeoff?.selectedDrawing;
+export const getSelectedEstimateId = (state: any) => state.coreTakeoff?.selectedEstimateId;
