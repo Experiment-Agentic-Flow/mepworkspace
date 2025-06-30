@@ -43,6 +43,7 @@ import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffContainerComponent } from './components/takeoff-container/takeoff-container.component';
+import { AdaptiveTakeoffContainerComponent } from './components/adaptive-takeoff-container/adaptive-takeoff-container.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { CountLengthCellTemplateComponent } from './components/templates/count-length-cell-template/count-length-cell-template.component';
@@ -60,6 +61,7 @@ import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeo
 import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeoff-audit-trail-typical-detail-grid/takeoff-audit-trail-typical-detail-grid.component';
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
+import { AngularSplitModule } from 'angular-split';
 
 @NgModule({
   imports: [
@@ -109,7 +111,8 @@ import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-chang
     TakeoffDuplicateMultipleItemsComponent,
     TakeoffChangeWorkBreakdownsComponent,
     WbsTagSelectCellTemplateComponent,
-    MepNoDataPlaceholderComponent
+    MepNoDataPlaceholderComponent,
+    AngularSplitModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -124,6 +127,7 @@ import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-chang
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
+    AdaptiveTakeoffContainerComponent,
     UnableToEditAssemblyPopup,
     TakeoffAuditTrailMasterDetailFactoryComponent,
     TakeoffAuditTrailAssemblyDetailGridComponent,
@@ -141,6 +145,7 @@ import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-chang
     TakeoffAuditTrailComponent,
     TakeoffReplaceItemComponent,
     TakeoffContainerComponent,
+    AdaptiveTakeoffContainerComponent,
     EstimateTakeoffComponent,
   ],
 })

@@ -1,16 +1,18 @@
-import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnDestroy, OnInit, inject, Signal, computed } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, filter, take, takeUntil, withLatestFrom, map } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
+import { AdaptiveTakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -29,6 +31,20 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
+  // Check if the MD-Split-Audit feature flag is enabled
+  private readonly isSplitAuditEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('MD-Split-Audit');
+  
+  // Always in separate windows mode in this component
+  private separateWindowsMode = toSignal(new BehaviorSubject<boolean>(true).asObservable(), { initialValue: true });
+  
+  // Computed signal that determines whether to use split view based on feature flag
+  private readonly shouldUseSplitView = computed(() => 
+    this.separateWindowsMode() && this.isSplitAuditEnabled()
+  );
+  
+  // Convert computed signal to observable for compatibility
+  isSplitWindowMode$: Observable<boolean> = toObservable(this.shouldUseSplitView);
+
   constructor(
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
     private stateService: PrimaryDrawingStateService,
@@ -36,7 +52,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateTakeoffApi: EstimateTakeoffApi,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
