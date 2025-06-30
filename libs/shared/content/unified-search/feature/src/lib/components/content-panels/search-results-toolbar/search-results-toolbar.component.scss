@@ -11,14 +11,14 @@
 
     .search-results-info {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
 
       & i.ticons-info_outline {
         font-size: 20px;
 
         &:before {
-          vertical-align: middle;
+          vertical-align: top;
         }
       }
     }
