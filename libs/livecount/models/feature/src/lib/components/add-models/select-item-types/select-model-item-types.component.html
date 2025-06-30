@@ -1,9 +1,9 @@
 <div id="selectModelContainer" *transloco="let t; read: 'quantityTakeoffFeature'">
   <div class="import-types-panel">
-    <div class="import-types-header">{{ t('importModel.importItemTypes') }}</div>
+    <div class="import-types-header">{{ t('itemTypes.importItemTypesHeader') }}</div>
     <label id="all-models-label">
       <input type="checkbox" [checked]="selectAllChecked" (change)="onSelectAllChanged($event)" />
-      <span>{{ t('importModel.selectAll') }}</span>
+      <span>{{ t('itemTypes.selectAllCheckbox') }}</span>
     </label>
     <div class="import-types-list">
       <label class="model-item-label" *ngFor="let itemType of itemTypes">

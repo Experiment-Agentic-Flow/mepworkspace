@@ -7,6 +7,8 @@
     "count": "Aantal"
   },
   "itemTypes": {
+    "importItemTypesHeader": "Itemtypen importeren",
+    "selectAllCheckbox": "Alles selecteren",
     "other": "Overig",
     "beam": "Balk",
     "column": "Kolom",
@@ -86,9 +88,5 @@
     "label": "Takeoff Items"
   },
   "varies": "Varieert",
-  "cancel": "Annuleren",
-  "importModel": {
-    "importItemTypes": "Itemtypen importeren",
-    "selectAll": "Alles selecteren"
-  }
+  "cancel": "Annuleren"
 }
