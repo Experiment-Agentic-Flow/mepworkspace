@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
@@ -32,12 +32,15 @@ export class LoadDiversityComponent implements OnInit {
 
   private _diversityFactor: number | null = null;
 
+  isInputEnabledSignal: Signal<Boolean>;
+
   diversity: Diversity | undefined;
   diversityOptions: DiversityOptions | undefined;
 
   isValidDiversityFactor: boolean = true;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.initialize();
   }
 
