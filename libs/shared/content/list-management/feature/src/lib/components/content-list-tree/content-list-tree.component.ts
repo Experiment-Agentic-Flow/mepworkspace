@@ -402,7 +402,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       }),     
     ] as MEPToolbarItem[];
 
-    const dropDownItems = this.addButtonList.map((item) => ({
+    const dropDownItems = this.addButtonList?.map((item) => ({
       id: item.id,
       text: item.text,
       itemClicked: (action) => {
@@ -416,7 +416,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       }
     }));
 
-    if (this.addButtonList.length > 0) {
+    if (this.addButtonList?.length > 0) {
       this.toolbarItems.push({
         ...defaultAddDropDownButtonItem,
         id: 'addListDropDownButton',

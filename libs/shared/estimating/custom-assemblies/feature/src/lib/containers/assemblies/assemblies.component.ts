@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Signal } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
@@ -14,6 +14,8 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ContentListToolbarItem, ContentListToolbarItemType } from '@hcworkspace/shared/content/list-management/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from 'libs/shared/estimating/custom-assemblies/custom-assemblies-flags';
 
 @Component({
     selector: 'mep-assemblies',
@@ -42,26 +44,17 @@ export class AssembliesComponent {
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
   categories = ['Estimating:Assemblies'];
-  addButtonList: ContentListToolbarItem[] = [
-    {
-      id: 'addList',
-      text: 'Create list',
-      useDefaultBehaviour: true,
-      itemType: ContentListToolbarItemType.add,
-    },
-    {
-      id: 'addListFromSchedules',
-      text: 'Create designation list from schedules',   
-      useDefaultBehaviour: false 
-    }
-  ];
+  addButtonList: ContentListToolbarItem[] = [];
 
   @Input() assemblyCategory: string;
+
+  readonly designationsAutoCreateEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations_AutoCreate);
 
   constructor(
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
     private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
       this.contentListManagementApi.showOrderedContent();
       this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
@@ -79,6 +72,23 @@ export class AssembliesComponent {
         this.selectedList = list;
       });
     });
+
+    if (this.designationsAutoCreateEnabled()){
+      this.addButtonList = [
+        {
+          id: 'addList',
+          text: 'Create list',
+          useDefaultBehaviour: true,
+          itemType: ContentListToolbarItemType.add,
+        },
+        {
+          id: 'addListFromSchedules',
+          text: 'Create designation list from schedules',   
+          useDefaultBehaviour: false 
+        }
+      ];
+    }
+   
   }
 
   ngOnInit() {
