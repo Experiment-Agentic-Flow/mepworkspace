@@ -8,7 +8,6 @@ import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { EnvironmentsService } from '../../services/environments/environments.service';
 
 describe('GeneralPageHeaderComponent', () => {
   let component: GeneralPageHeaderComponent;
@@ -37,10 +36,6 @@ describe('GeneralPageHeaderComponent', () => {
       navigate: jest.fn(),
     };
 
-    const mockEnvironmentService = {
-      isNotProduction: jest.fn()
-    };
-
     await TestBed.configureTestingModule({
       declarations: [GeneralPageHeaderComponent],
       providers: [
@@ -49,7 +44,6 @@ describe('GeneralPageHeaderComponent', () => {
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
-        { provide: EnvironmentsService, useValue: mockEnvironmentService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

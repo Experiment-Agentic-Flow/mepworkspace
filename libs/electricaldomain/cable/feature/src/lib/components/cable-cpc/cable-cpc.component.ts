@@ -14,21 +14,20 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-  selector: 'mep-cable-cpc',
-  standalone: true,
-  imports: [CommonModule,
-    TranslocoDirective,
-    FormsModule,
-    CableSheathedCpcComponent,
-    CableArmouredCpcComponent,
-    CableIntegralCpcComponent,
-    CableSeparateCpcComponent,
-    CableMetallicConduitCpcComponent,
-    CableMetallicTrunkingCpcComponent,
-    CableEarthCpcComponent
-  ],
-  templateUrl: './cable-cpc.component.html',
-  styleUrls: ['./cable-cpc.component.scss']
+    selector: 'mep-cable-cpc',
+    imports: [CommonModule,
+        TranslocoDirective,
+        FormsModule,
+        CableSheathedCpcComponent,
+        CableArmouredCpcComponent,
+        CableIntegralCpcComponent,
+        CableSeparateCpcComponent,
+        CableMetallicConduitCpcComponent,
+        CableMetallicTrunkingCpcComponent,
+        CableEarthCpcComponent
+    ],
+    templateUrl: './cable-cpc.component.html',
+    styleUrls: ['./cable-cpc.component.scss']
 })
 export class CableCpcComponent {
 

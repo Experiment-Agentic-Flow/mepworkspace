@@ -27,6 +27,7 @@ describe('ProductPopupActionsComponent', () => {
 
     component.addToDownloadList({} as DownloadOptions)
 
+    expect(component.isAddDownloadsExpanded).toBe(false);
     expect(component.add.emit).toHaveBeenCalled();
   });
 
@@ -35,6 +36,7 @@ describe('ProductPopupActionsComponent', () => {
 
     component.downloadFiles({} as DownloadOptions);
 
+    expect(component.isDownloadExpanded).toBe(false);
     expect(component.download.emit).toHaveBeenCalled();
   });
 });

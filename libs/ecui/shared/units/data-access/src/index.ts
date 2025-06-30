@@ -6,8 +6,6 @@ export * from './lib/models/dto/unitOfMeasureAndMetadata';
 export * from './lib/models/dto/unitsystem';
 export * from './lib/services/units.service';
 export * from './lib/services/unit-repository';
-export * from './lib/services/unitsystem.service';
-export * from './lib/services/unittype.service';
 export * from './lib/+state/units.actions';
 export * from './lib/+state/units.effects';
 export * from './lib/+state/units.facade';

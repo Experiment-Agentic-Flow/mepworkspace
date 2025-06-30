@@ -1,5 +1,4 @@
 export * from './lib/clipboard-instruction/clipboard-instruction.component';
-export * from './lib/common/window-provider';
 export * from './lib/components/test-grid.component';
 export * from './lib/insert-column/insert-column.component';
 export * from './lib/column-popup.component';

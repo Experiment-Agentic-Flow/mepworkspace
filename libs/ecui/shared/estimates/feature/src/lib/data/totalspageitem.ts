@@ -179,7 +179,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
         return TotalsPageItem.defaultObjectKeys();
     }
 
-    static deepCopy<T>(source: T): T {
+    static deepCopy(source: any): any {
         return Array.isArray(source)
         ? source.map(item => this.deepCopy(item))
         : source instanceof Date
@@ -190,7 +190,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
            o[prop] = this.deepCopy(source[prop]);
            return o;
            }, Object.create(Object.getPrototypeOf(source)))
-        : source as T;
+        : source;
     }
 
     public clone(copyTo?: TotalsPageItem): TotalsPageItem {

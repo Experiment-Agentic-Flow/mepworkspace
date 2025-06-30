@@ -9,25 +9,24 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
-  selector: 'mep-assembly-details',
-  templateUrl: './assembly-details.component.html',
-  styleUrls: ['./assembly-details.component.scss'],
-  standalone: true,
-  imports: [
-    TranslocoDirective,
-    FormsModule,
-    CommonModule,
-    ReactiveFormsModule,
-    SharedLegacyUiModule,
-    AssemblyDetailsGridComponent,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    }
-  ]
+    selector: 'mep-assembly-details',
+    templateUrl: './assembly-details.component.html',
+    styleUrls: ['./assembly-details.component.scss'],
+    imports: [
+        TranslocoDirective,
+        FormsModule,
+        CommonModule,
+        ReactiveFormsModule,
+        SharedLegacyUiModule,
+        AssemblyDetailsGridComponent,
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        }
+    ]
 })
 export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();

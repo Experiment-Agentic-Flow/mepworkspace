@@ -13,18 +13,17 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-takeoff-change-work-breakdowns',
-  standalone: true,
-  imports: [
-    WbsSelectComponent,
-    DxPopupModule,
-    TranslocoModule,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedDrawingsFeatureModule,
-    ReactiveFormsModule,
-  ],
-  templateUrl: './takeoff-change-work-breakdowns.component.html',
-  styleUrl: './takeoff-change-work-breakdowns.component.scss',
+    selector: 'mep-takeoff-change-work-breakdowns',
+    imports: [
+        WbsSelectComponent,
+        DxPopupModule,
+        TranslocoModule,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedDrawingsFeatureModule,
+        ReactiveFormsModule,
+    ],
+    templateUrl: './takeoff-change-work-breakdowns.component.html',
+    styleUrl: './takeoff-change-work-breakdowns.component.scss'
 })
 export class TakeoffChangeWorkBreakdownsComponent {
   @ViewChild(WbsSelectComponent) wbsSelectComponent: WbsSelectComponent;
@@ -63,7 +62,6 @@ export class TakeoffChangeWorkBreakdownsComponent {
         }
       },
 
-      { allowSignalWrites: true }
     );
   }
   private trackFormWbsChanges(): void {

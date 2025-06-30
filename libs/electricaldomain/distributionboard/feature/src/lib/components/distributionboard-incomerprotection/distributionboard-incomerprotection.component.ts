@@ -13,11 +13,10 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 @Component({
-  selector: 'mep-distributionboard-incomerprotection',
-  templateUrl: './distributionboard-incomerprotection.component.html',
-  styleUrls: ['./distributionboard-incomerprotection.component.scss'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, UiconfigDirective, ProtectionComponent],
+    selector: 'mep-distributionboard-incomerprotection',
+    templateUrl: './distributionboard-incomerprotection.component.html',
+    styleUrls: ['./distributionboard-incomerprotection.component.scss'],
+    imports: [CommonModule, FormsModule, UiconfigDirective, ProtectionComponent]
 })
 export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDestroy {
   projectId: string;

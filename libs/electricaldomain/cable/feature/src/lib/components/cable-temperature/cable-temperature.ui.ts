@@ -15,12 +15,11 @@ import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-temperature-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './cable-temperature.ui.html',
-  styleUrls: ['./cable-temperature.ui.scss'],
+    selector: 'mep-cable-temperature-ui',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './cable-temperature.ui.html',
+    styleUrls: ['./cable-temperature.ui.scss']
 })
 export class CableTemperatureUi implements OnInit {
   static validationGroup = 'Temperature';

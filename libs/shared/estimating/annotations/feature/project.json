@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/annotations/feature/src",
   "prefix": "mep",
+  "tags": ["scope:estimating", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -18,7 +24,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/estimating/annotations/feature/tsconfig.spec.json",
         "jestConfig": "libs/shared/estimating/annotations/feature/jest.config.ts",
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
@@ -33,11 +38,5 @@
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotations-feature"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:estimating", "type:feature"]
+  }
 }

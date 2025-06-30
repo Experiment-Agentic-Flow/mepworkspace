@@ -9,12 +9,11 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 defineCustomElements()
 
 @Component({
-  selector: "mep-electricaldomain-override-button",
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatTooltipModule, MatIconModule],
-  templateUrl: './override-buttons.component.html',
-  styleUrls: ['./override-buttons.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: "mep-electricaldomain-override-button",
+    imports: [CommonModule, FormsModule, MatTooltipModule, MatIconModule],
+    templateUrl: './override-buttons.component.html',
+    styleUrls: ['./override-buttons.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
 export class OverrideButtonsComponent {

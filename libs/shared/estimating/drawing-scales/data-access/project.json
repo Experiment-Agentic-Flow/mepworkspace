@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/drawing-scales/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:estimating", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,16 +23,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/estimating/drawing-scales/data-access/tsconfig.spec.json",
         "jestConfig": "libs/shared/estimating/drawing-scales/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-drawing-scales-data-access"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:estimating", "type:data-access"]
+  }
 }

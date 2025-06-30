@@ -24,25 +24,24 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 
 
 @Component({
-  selector: 'mep-assembly-content-search',
-  templateUrl: './assembly-content-search.component.html',
-  styleUrls: ['./assembly-content-search.component.scss'],
-  standalone: true,
-  imports: [
-    TranslocoDirective, 
-    AngularSvgIconModule, 
-    DxToolbarModule, 
-    SharedContentUnifiedSearchFeatureModule,
-  ],
-  providers: [
-    MepToastService,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-    AssembliesContentSearchConfigFactoryService
-  ],
+    selector: 'mep-assembly-content-search',
+    templateUrl: './assembly-content-search.component.html',
+    styleUrls: ['./assembly-content-search.component.scss'],
+    imports: [
+        TranslocoDirective,
+        AngularSvgIconModule,
+        DxToolbarModule,
+        SharedContentUnifiedSearchFeatureModule,
+    ],
+    providers: [
+        MepToastService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+        AssembliesContentSearchConfigFactoryService
+    ]
 })
 export class AssemblyContentSearchComponent implements OnInit {
   libraryContentSearchOptions = new ContentSearchOptions();
