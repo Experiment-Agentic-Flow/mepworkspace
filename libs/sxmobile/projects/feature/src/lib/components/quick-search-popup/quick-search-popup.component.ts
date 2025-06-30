@@ -8,9 +8,10 @@ import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 @Component({
-  selector: 'mep-quick-search-popup',
-  templateUrl: './quick-search-popup.component.html',
-  styleUrl: './quick-search-popup.component.scss',
+    selector: 'mep-quick-search-popup',
+    templateUrl: './quick-search-popup.component.html',
+    styleUrl: './quick-search-popup.component.scss',
+    standalone: false
 })
 export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   @Input() searchString: string;

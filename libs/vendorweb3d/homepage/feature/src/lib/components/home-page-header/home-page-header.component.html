@@ -1,7 +1,7 @@
 <header class="home-page-header container-fluid">
   <div class="row">
     <div class="container-fluid controls-wrapper d-flex">
-      <ng-container *ngIf="hasExtendedAccess && isNotProduction">
+      <ng-container *ngIf="hasExtendedAccess">
         <mep-navbar-icon></mep-navbar-icon>
       </ng-container>
       <div class="list-icon" (click)="hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">

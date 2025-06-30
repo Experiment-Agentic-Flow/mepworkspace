@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/application-settings/feature/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,7 +23,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/application-settings/feature/tsconfig.spec.json",
         "jestConfig": "libs/shared/application-settings/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-application-settings-feature"],
@@ -28,11 +33,5 @@
         }
       }
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:feature"]
+  }
 }

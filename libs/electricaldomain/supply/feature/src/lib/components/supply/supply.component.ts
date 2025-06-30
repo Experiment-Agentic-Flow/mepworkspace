@@ -21,33 +21,32 @@ import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/s
 defineCustomElements();
 
 @Component({
-  selector: 'mep-supply',
-  templateUrl: './supply.component.html',
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterModule,
-    MatToolbarModule,
-    MatSidenavModule,
-    MatListModule,
-    MatProgressSpinnerModule,
-    TranslocoDirective,
-    UiconfigDirective
-  ],
-  styleUrls: ['./supply.component.scss'],
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'supply',
-      loader: loader,
-    }),
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-    }),
-    provideUiConfig(...providerUiConfig)
-  ]
+    selector: 'mep-supply',
+    templateUrl: './supply.component.html',
+    imports: [
+        CommonModule,
+        FormsModule,
+        RouterModule,
+        MatToolbarModule,
+        MatSidenavModule,
+        MatListModule,
+        MatProgressSpinnerModule,
+        TranslocoDirective,
+        UiconfigDirective
+    ],
+    styleUrls: ['./supply.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'supply',
+            loader: loader,
+        }),
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+        provideUiConfig(...providerUiConfig)
+    ]
 })
 export class SupplyComponent implements OnInit {
 

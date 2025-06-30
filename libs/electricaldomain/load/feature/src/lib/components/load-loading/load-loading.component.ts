@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,24 +11,23 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 import { loader } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-load-loading',
-  standalone: true,
-  templateUrl: './load-loading.component.html',
-  styleUrls: ['./load-loading.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  imports: [
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatTooltipModule,
-    ReactiveFormsModule,
-    TranslocoDirective
-  ],
-  providers: [
-    provideTranslocoScope({
-      scope: 'load',
-      loader: loader,
-}),
-  ]
+    selector: 'mep-load-loading',
+    templateUrl: './load-loading.component.html',
+    styleUrls: ['./load-loading.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    imports: [
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatTooltipModule,
+        ReactiveFormsModule,
+        TranslocoDirective
+    ],
+    providers: [
+        provideTranslocoScope({
+            scope: 'load',
+            loader: loader,
+        }),
+    ]
 })
 export class LoadLoadingComponent implements OnInit {
   static validationGroup = 'Loading';
@@ -37,6 +36,8 @@ export class LoadLoadingComponent implements OnInit {
   readonly truePowerInputName: string = 'truePower';
   readonly powerFactorInputName: string = 'powerFactor';
   readonly thirdHarmonicInputName: string = 'thirdHarmonic';
+
+   isInputEnabledSignal: Signal<Boolean>;
 
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;
@@ -59,6 +60,8 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidThirdHarmonic = true;
     this.isValidTruePower = true;
     this.truePowerPlaceholder = this.translocoService.translate("load.loading.truePower");
+
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
 
     this.initializeFormating();
     

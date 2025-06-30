@@ -29,9 +29,10 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-assemblies-flags';
+import { Guid } from 'guid-typescript';
 
 const ASSEMBLY_DETAIL_AREA_INDEX = 0;
 const CONTENT_SEARCH_AREA_INDEX = 1;
@@ -39,29 +40,28 @@ const MAX_AREA_SIZE = 100;
 const MIN_AREA_SIZE = 0;
 
 @Component({
-  selector: 'mep-assembly-builder',
-  templateUrl: './assembly-builder.component.html',
-  styleUrls: ['./assembly-builder.component.scss'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-    SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedUserInterfaceMepSpinnerModule,
-    AssemblyDetailsComponent,
-    AssemblyContentSearchComponent,
-    AngularSplitModule,
-    DxTemplateModule,
-    DxTooltipModule,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
-  ],
+    selector: 'mep-assembly-builder',
+    templateUrl: './assembly-builder.component.html',
+    styleUrls: ['./assembly-builder.component.scss'],
+    imports: [
+        CommonModule,
+        TranslocoDirective,
+        SharedUserInterfaceMepNavigationBreadcrumbsModule,
+        SharedUserInterfaceMepSpinnerModule,
+        AssemblyDetailsComponent,
+        AssemblyContentSearchComponent,
+        AngularSplitModule,
+        DxTemplateModule,
+        DxTooltipModule,
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+        { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    ]
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
@@ -83,6 +83,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   hasItems = false;
   takeoffType: AssemblyType
   assemblyType: AssemblyType;
+  selectedAssemblyId: string;
+  transactionId: string = Guid.create().toString();
 
   private readonly isTruEst_Designations: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations
@@ -112,6 +114,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
+        this.selectedAssemblyId = assembly?.id;
         if (assembly) {
           this.isNewAssembly = false;
         }
@@ -340,7 +343,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     } else {
       if (this.isTruEst_Designations()) {
         //the new orchestration for assemblies
-        this.assembliesFacade.updateAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
+        this.assembliesFacade.updateAssembly({
+          transactionId: this.transactionId,
+          assemblyId: this.selectedAssemblyId,
+          name: this.assemblyName,
+          assemblyItems: this.assemblyItems,
+          assemblyCategory: this.assemblyCategory,
+          assemblyType: this.assemblyType
+        });
       }
       else{
         this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);

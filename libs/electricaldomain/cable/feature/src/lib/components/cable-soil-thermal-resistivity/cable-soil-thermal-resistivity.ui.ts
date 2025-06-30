@@ -12,12 +12,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
 
 @Component({
-  selector: 'mep-cable-soil-thermal-resistivity-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule,MatSelectModule, OverrideButtonsComponent, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './cable-soil-thermal-resistivity.ui.html',
-  styleUrls: ['./cable-soil-thermal-resistivity.ui.scss'],
+    selector: 'mep-cable-soil-thermal-resistivity-ui',
+    imports: [CommonModule, FormsModule, MatSelectModule, OverrideButtonsComponent, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './cable-soil-thermal-resistivity.ui.html',
+    styleUrls: ['./cable-soil-thermal-resistivity.ui.scss']
 })
 export class CableSoilThermalResistivityUi implements OnInit {
   inGroudProperties$: Observable<InGroundProperties | undefined>;

@@ -14,8 +14,8 @@ describe('Download Files Selectors', () => {
 
   const MOCK_DOWNLOAD_LIST: ScreenDownloads = {
     items: [
-      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+      { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
     ],
     screenType: null,
     addedItemsCount: null,
@@ -29,6 +29,7 @@ describe('Download Files Selectors', () => {
         downloadFiles: MOCK_DOWNLOAD_FILES,
         downloadCSV: '',
         routePopupDoNotShow: false,
+        applicationVersion: 2025,
       },
     };
   });
@@ -41,6 +42,7 @@ describe('Download Files Selectors', () => {
         downloadFiles: MOCK_DOWNLOAD_FILES,
         downloadCSV: '',
         routePopupDoNotShow: false,
+        applicationVersion: 2025,
       };
       const state = {
         [DOWNLOAD_FILES_FEATURE_KEY]: mockDownloadFilesState,
@@ -133,6 +135,24 @@ describe('Download Files Selectors', () => {
         },
       };
       const result = downloadFilesQuery.getRoutePopupDoNotShow(storeState);
+      expect(result).toEqual(undefined);
+    });
+  });
+
+  describe('getApplicationVersion', () => {
+    it('should return the current application version', () => {
+      const result = downloadFilesQuery.getApplicationVersion(storeState);
+      expect(result).toEqual(2025);
+    });
+
+    it('should handle undefined applicationVersion', () => {
+      storeState = {
+        downloadFiles: {
+          ...storeState.downloadFiles,
+          applicationVersion: undefined,
+        },
+      };
+      const result = downloadFilesQuery.getApplicationVersion(storeState);
       expect(result).toEqual(undefined);
     });
   });

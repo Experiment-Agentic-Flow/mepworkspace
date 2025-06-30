@@ -20,8 +20,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/vendorweb3d/support/feature/jest.config.ts",
-        "tsConfig": "libs/vendorweb3d/support/feature/tsconfig.spec.json"
+        "jestConfig": "libs/vendorweb3d/support/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/vendorweb3d-support-feature"]
     }
