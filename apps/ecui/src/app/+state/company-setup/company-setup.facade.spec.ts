@@ -9,7 +9,8 @@ describe('CompanySetupFacade', () => {
   let store: MockStore;
   const initialState = {
     [COMPANY_SETUP_FEATURE_KEY]: {
-      importStatus: '',
+      costLibraryImportStatus: '',
+      unitsImportStatus: '',
       importCompleted: false,
       showSpinner: false
     }
@@ -25,6 +26,10 @@ describe('CompanySetupFacade', () => {
 
     companySetupFacade = TestBed.inject(CompanySetupFacade);
     store = TestBed.inject(MockStore);
+  });
+  
+  afterEach(() => {
+    store.resetSelectors();
   });
 
   it('should be created', () => {
