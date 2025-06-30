@@ -1,7 +1,8 @@
 import { flush, TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError, concat, timer } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { CompanySetupEffects } from './company-setup.effects';
 import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupService } from '../../services/company-setup/company-setup.service';
@@ -255,33 +256,41 @@ describe('CompanySetupEffects', () => {
     }));
   });
 
-  fdescribe('timeoutImport$', () => {
+  describe('timeoutImport$', () => {
     it('should dispatch importCompleted after timeout', fakeAsync(() => {
       const dispatchedActions: Action[] = [];
-      
-      effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
 
-      actions$ = of(CompanySetupActions.pollUnitsStatus());
+      // Set up actions$ before subscribing to the effect
+      actions$ = of(CompanySetupActions.pollCostLibraryStatus());
       
-      //Extra time to ensure the timeout is triggered
+      // Subscribe to the effect to capture actions
+      effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
+      
+      // Simulate waiting for the timeout to occur
       tick(121000);
 
+      // Verify that importCompleted was dispatched
       expect(dispatchedActions.length).toBe(1);
+      expect(dispatchedActions[0]).toEqual(CompanySetupActions.importCompleted());
 
       flush();
     }));
 
     it('should be cancelled by importCompleted action', fakeAsync(() => {
       const dispatchedActions: Action[] = [];
+      
+      actions$ = concat(
+        of(CompanySetupActions.pollCostLibraryStatus()),
+        timer(50000).pipe(
+          map(() => CompanySetupActions.importCompleted())
+        )
+      );
+      
+      // Subscribe to the effect
       effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
-
-      actions$ = of(CompanySetupActions.pollUnitsStatus());
-      tick(50000); 
-
-      actions$ = of(CompanySetupActions.importCompleted());
-
-      tick(1); 
-      // No action should have been dispatched by the timeout effect
+      
+      tick(60000);
+      
       expect(dispatchedActions.length).toBe(0);
 
       flush();
