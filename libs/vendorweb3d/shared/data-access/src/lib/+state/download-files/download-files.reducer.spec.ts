@@ -8,6 +8,8 @@ import {
   DOWNLOAD_LIST_EMPTY_STATE,
   DownloadScreenType,
   ScreenDownloads,
+  ProductDetails,
+  PRODUCT_DETAILS_MOCK,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { downloadFilesReducer, downloadFilesInitialState } from './download-files.reducer';
 
@@ -343,6 +345,37 @@ describe('Download Files Reducer', () => {
 
       const newState = downloadFilesReducer(downloadFilesInitialState, action);
       expect(newState.applicationVersion).toEqual(2025);
+    });
+  });
+
+  describe('fetchLatestProductImage', () => {
+    it('should update the state with the latest product image', () => {
+      const initialDownloadsList: ScreenDownloads = {
+        items: [
+          { id: '1', fileName: 'file1', fileType: 'itm', image: '', productId: 1 },
+          { id: '2', fileName: 'file2', fileType: 'rfa', image: '', productId: 2 },
+        ],
+        screenType: DownloadScreenType.ProductPopup,
+        addedItemsCount: 2,
+      };
+      const stateWithDownloads = {
+        ...downloadFilesInitialState,
+        downloadsList: initialDownloadsList,
+      };
+
+      const action = DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails: PRODUCT_DETAILS_MOCK });
+
+      const newState = downloadFilesReducer(stateWithDownloads, action);
+      expect(newState.downloadsList.items[0].image).toEqual('image1');
+      expect(newState.downloadsList.items[1].image).toEqual('');
+    });
+
+    it('should not change state on error', () => {
+      const errorMessage = 'Error loading product image';
+      const action = DownloadFilesActions.fetchLatestProductImageFailure({ errorMessage });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState).toEqual(downloadFilesInitialState);
     });
   });
 });

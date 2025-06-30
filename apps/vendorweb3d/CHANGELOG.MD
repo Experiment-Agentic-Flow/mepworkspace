@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fix issue related to ITM image used also for RFA [CONHI-58925](https://jira.trimble.tools/browse/CONHI-58925)
 - Fix issue related to profile picture initials incorrectly loading with 3 or more names [CONHI-59322](https://jira.trimble.tools/browse/CONHI-59322)
 - Add previous and next page buttons to download and history tables [CONHI-59490](https://jira.trimble.tools/browse/CONHI-59490)
+- Fetch the latest product image if current url is expired [CONHI-55474](https://jira.trimble.tools/browse/CONHI-55474)
 
 ## [2025.26.4] [06/27/2025] [PROD]
 - Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)

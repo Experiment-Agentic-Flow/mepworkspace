@@ -12,7 +12,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import dxCheckBox from 'devextreme/ui/check_box';
 import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { ToastControlService } from '../../../services/toast-control/toast-control.service';
-import { Vendorweb3dDownloadFilesFacade } from 'libs/vendorweb3d/shared/data-access/src/lib/+state/download-files/download-files.facade';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-downloads-files',
