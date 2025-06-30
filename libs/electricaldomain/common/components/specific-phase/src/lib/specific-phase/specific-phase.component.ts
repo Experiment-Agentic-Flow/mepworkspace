@@ -6,18 +6,17 @@ import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
 import { componentSpecificLoader } from 'libs/electricaldomain/common/components/transloco.scope';
 
 @Component({
-  selector: 'mep-electricaldomain-specific-phase',
-  standalone: true,
-  imports: [CommonModule, MatChipsModule, TranslocoDirective],
-  templateUrl: './specific-phase.component.html',
-  styleUrl: './specific-phase.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: componentSpecificLoader,
-}),
-  ]
+    selector: 'mep-electricaldomain-specific-phase',
+    imports: [CommonModule, MatChipsModule, TranslocoDirective],
+    templateUrl: './specific-phase.component.html',
+    styleUrl: './specific-phase.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: componentSpecificLoader,
+        }),
+    ]
 })
 export class SpecificPhaseComponent {
   @Input({ required: true }) specificPhase!: SpecificPhase;

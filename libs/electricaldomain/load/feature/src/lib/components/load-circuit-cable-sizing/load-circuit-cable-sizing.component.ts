@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
@@ -11,24 +11,23 @@ import { CableSizing, CableSizingOptions, LoadEntity } from 'libs/electricaldoma
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-load-circuit-cable-sizing',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatInputModule,
-    MatSelectModule,
-    TranslocoDirective
-  ],
-  templateUrl: './load-circuit-cable-sizing.component.html',
-  styleUrls: ['./load-circuit-cable-sizing.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-circuit-cable-sizing',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatInputModule,
+        MatSelectModule,
+        TranslocoDirective
+    ],
+    templateUrl: './load-circuit-cable-sizing.component.html',
+    styleUrls: ['./load-circuit-cable-sizing.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadCircuitCableSizingComponent implements OnInit {
   cableSizing: CableSizing | undefined;
   cableSizingOptions: CableSizingOptions | undefined;
 
-  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {  
     this.initialize();
   }
 

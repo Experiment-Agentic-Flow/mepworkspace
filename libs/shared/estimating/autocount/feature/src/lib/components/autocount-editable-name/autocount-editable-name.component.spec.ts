@@ -4,19 +4,14 @@ import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { SearchResultService } from '../../application-services/search-result.service';
 import { AutoCountEditableNameComponent } from './autocount-editable-name.component';
 
 describe('AutoCountEditableNameComponent', () => {
   let autocountFacade: AutocountFacade;
-  let searchResultService: SearchResultService;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
-
-    searchResultService = MockService(SearchResultService);
-    spyOnAllFunctions(searchResultService);
 
     await TestBed.configureTestingModule({
       declarations: [],
@@ -32,7 +27,6 @@ describe('AutoCountEditableNameComponent', () => {
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: SearchResultService, useValue: searchResultService },
       ],
     }).compileComponents();
   });
@@ -67,31 +61,6 @@ describe('AutoCountEditableNameComponent', () => {
       createComponent({ search: undefined, primarySearchId: undefined });
 
       expect(component.searchName()).toEqual(undefined);
-    });
-  });
-
-  describe('previewValue', () => {
-    it('should be edited input value > existing search name > fallback name from date', () => {
-      jest.spyOn(searchResultService, 'getSearchTitle').mockImplementation((search) => {
-        return search.name || search.startDate || 'fallback name';
-      });
-
-      createComponent({ search: undefined, primarySearchId: undefined });
-      expect(component.previewValue()).toEqual('fallback name');
-
-      fixture.componentRef.setInput('search', { name: 'Test Name', startDate: '2024' } as SearchResult);
-      fixture.detectChanges();
-      expect(component.previewValue()).toEqual('Test Name');
-
-      component.inputValue.set('Edited Test Name 1');
-      expect(component.previewValue()).toEqual('Edited Test Name 1');
-
-      fixture.componentRef.setInput('search', { name: undefined, startDate: '2025' } as SearchResult);
-      fixture.detectChanges();
-      expect(component.previewValue()).toEqual('2025');
-
-      component.inputValue.set('Edited Test Name 2');
-      expect(component.previewValue()).toEqual('Edited Test Name 2');
     });
   });
 

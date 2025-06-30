@@ -14,21 +14,20 @@ import { SupplyVoltageComponent } from '../supply-voltage/supply-voltage.compone
 import { SupplyVoltagedropSettingComponent } from '../supply-voltagedrop-setting/supply-voltagedrop-setting.component';
 
 @Component({
-  selector: 'mep-supply-connection-voltage',
-  templateUrl: './supply-connection-voltage.component.html',
-  styleUrls: ['./supply-connection-voltage.component.scss'],
-  standalone: true,
-  imports: [CommonModule,
-    FormsModule,
-    MatChipsModule,
-    SupplyConnectionTypeComponent,
-    SupplySpecificPhaseComponent,
-    SupplyVoltageComponent,
-    SupplyPhaseConductorSizingComponent,
-    SupplyVoltagedropSettingComponent,
-    SupplyParallelSuppliesComponent,
-    TranslocoDirective
-  ]
+    selector: 'mep-supply-connection-voltage',
+    templateUrl: './supply-connection-voltage.component.html',
+    styleUrls: ['./supply-connection-voltage.component.scss'],
+    imports: [CommonModule,
+        FormsModule,
+        MatChipsModule,
+        SupplyConnectionTypeComponent,
+        SupplySpecificPhaseComponent,
+        SupplyVoltageComponent,
+        SupplyPhaseConductorSizingComponent,
+        SupplyVoltagedropSettingComponent,
+        SupplyParallelSuppliesComponent,
+        TranslocoDirective
+    ]
 })
 
 export class SupplyConnectionVoltageComponent implements OnInit {

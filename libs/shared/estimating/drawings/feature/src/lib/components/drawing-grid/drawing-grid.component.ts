@@ -21,7 +21,6 @@ import {
   SharedGraphicalTakeoffApi,
   SharedGraphicalTakeoffFeatures,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -158,7 +157,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private versionDrawingsFacade: VersionDrawingsFacade,
     private authenticateApi: AuthenticateApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private readonly projectsApi: ProjectsApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,

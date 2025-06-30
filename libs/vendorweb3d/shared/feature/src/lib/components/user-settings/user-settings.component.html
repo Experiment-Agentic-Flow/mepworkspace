@@ -13,13 +13,14 @@
   [showTitle]="false"
   [wrapperAttr]="{ class: 'user-profile-popup' }"
   [width]="210"
-  [height]="154"
+  [height]="hasExtendedAccess ? 154 : 105"
   [shading]="false"
 >
   <div class="user-profile-content">
     <div class="user-name">{{ userName }}</div>
     <div class="user-email">{{ userEmail$ | async }}</div>
     <dx-button
+    *ngIf="hasExtendedAccess"
       icon="/assets/images/icons/white-flag-icon.svg"
       text="Request Status"
       stylingMode="text"

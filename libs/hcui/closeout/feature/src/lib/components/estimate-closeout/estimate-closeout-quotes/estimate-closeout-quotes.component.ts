@@ -3,12 +3,14 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { CloseoutQuote } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
   templateUrl: './estimate-closeout-quotes.component.html',
   styleUrls: ['./estimate-closeout-quotes.component.scss'],
+  providers: [CustomStoreProviderService],
   standalone: false,
 })
 export class EstimateCloseoutQuotesComponent implements OnInit {
@@ -16,10 +18,13 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   gridOptions: MEPGridOptions;
 
   constructor(
+    private customStoreProviderService: CustomStoreProviderService,
+    private estimatesApi: EstimatesApi,
     private gridConfig: EstimateCloseoutQuotesGridConfig,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     this.gridOptions = this.gridConfig.options;
+    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
   }
 
   ngOnInit() {
@@ -58,8 +63,10 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
 
     this.gridOptions.onInitNewRow = (e) => {
       e.data = {
+        id: null,
+        estimateId: this.estimatesApi.selectedEstimateId(),
         description: '',
-        supplier: '',
+        supplier: null,
         cost: null,
         costAdjPercent: null,
         costAdjAmount: null,

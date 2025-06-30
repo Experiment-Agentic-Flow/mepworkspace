@@ -4,6 +4,7 @@
   "sourceRoot": "libs/shared/estimating/content-provider/trimble-library/feature/src",
   "projectType": "library",
   "prefix": "mep",
+  "tags": ["scope:estimating", "type:feature"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -22,11 +23,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/content-provider/trimble-library/feature/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/content-provider/trimble-library/feature/tsconfig.spec.json"
+        "jestConfig": "libs/shared/estimating/content-provider/trimble-library/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-trimble-library-feature"]
     }
-  },
-  "tags": ["scope:estimating", "type:feature"]
+  }
 }

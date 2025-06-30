@@ -9,12 +9,11 @@ import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
-  selector: 'mep-cable-grouped-cables',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-grouped-cables.component.html',
-  styleUrls: ['./cable-grouped-cables.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-grouped-cables',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-grouped-cables.component.html',
+    styleUrls: ['./cable-grouped-cables.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableGroupedCablesComponent implements OnInit {
   static validationGroup = 'GroupedCables';

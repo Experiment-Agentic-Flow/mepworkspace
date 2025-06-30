@@ -8,4 +8,5 @@ export interface UpdateAssemblyRequest {
   correlationId?: string;
   assemblyId: string;
   assemblyType?: string; // Optional, can be used to specify the type of assembly
+  transactionId: string;
 }

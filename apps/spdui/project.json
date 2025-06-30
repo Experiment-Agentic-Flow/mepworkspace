@@ -170,7 +170,8 @@
         "prod-eu": {
           "buildTarget": "spdui:build:prod-eu"
         }
-      }
+      },
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -181,8 +182,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "apps/spdui/jest.config.ts",
-        "tsConfig": "apps/spdui/tsconfig.spec.json"
+        "jestConfig": "apps/spdui/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/spdui"]
     },

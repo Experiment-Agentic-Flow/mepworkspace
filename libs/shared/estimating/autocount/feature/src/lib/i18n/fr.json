@@ -145,7 +145,8 @@
     "symbolSubmissionSuccess": "Votre symbole a été soumis à vérification. Merci !",
     "symbolSubmissionFailed": "Votre demande de symbole n'a pas pu être soumise. Veuillez réessayer."
   },
-  "editableSearchName": {
+  "editable": {
+    "placeholderName": "Entrer une description",
     "editButtonTooltip": "Modifier le nom"
   }
 }

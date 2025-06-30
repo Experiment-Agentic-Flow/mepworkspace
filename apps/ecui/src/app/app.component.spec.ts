@@ -135,7 +135,10 @@ const sharedEstimateServiceStub = {
 })
 class MepActiveUserStubComponent {}
 
-@Component({ selector: 'mep-parentnav', template: '' })
+@Component({
+    selector: 'mep-parentnav', template: '',
+    standalone: false
+})
 class MepParentNavStubComponent {
   @Input() menuData;
 }
@@ -387,27 +390,6 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     expect(aptrinsicSpyOn).not.toHaveBeenCalled();
-  });
-
-  it('should check addEventListener', () => {
-    window.dispatchEvent(
-      new StorageEvent('storage', {
-        key: 'closeTabs',
-        newValue: 'true',
-      })
-    );
-
-    let se = document.createEvent('StorageEvent');
-    se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
-    window.dispatchEvent(se);
-    //localStorage.setItem = jasmine.createSpy('setItem');
-    //spyOn(localStorage, 'getItem').and.returnValue('browserRefresh');
-    component.closeTabs = 'closeTabs';
-    spyOn(window, 'addEventListener').and.returnValue(
-      se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)
-    );
-    fixture.detectChanges();
-    expect(localStorage).toBeDefined();
   });
 
   it('should check constructor calls', async () => {

@@ -1,4 +1,4 @@
-import { ProductDetailsFile } from './product.model';
+import { ProductDetailsFile } from './product-details.model';
 
 export interface FileDownload {
   fileType: string;

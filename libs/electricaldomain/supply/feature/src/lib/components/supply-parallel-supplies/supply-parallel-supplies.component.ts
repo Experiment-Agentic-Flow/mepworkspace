@@ -15,12 +15,11 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 defineCustomElements();
 
 @Component({
-  selector: 'mep-supply-parallel-supplies',
-  templateUrl: './supply-parallel-supplies.component.html',
-  styleUrls: ['./supply-parallel-supplies.component.scss'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-supply-parallel-supplies',
+    templateUrl: './supply-parallel-supplies.component.html',
+    styleUrls: ['./supply-parallel-supplies.component.scss'],
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyParallelSuppliesComponent {
   static validationGroup = 'ParallelSupplies';
