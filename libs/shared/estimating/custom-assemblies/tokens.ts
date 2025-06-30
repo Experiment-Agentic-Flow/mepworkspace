@@ -39,8 +39,8 @@ export const ASSEMBLIES_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: s
     const serviceHostOverrideURI = inject(ASSEMBLY_HOST_URI_OVERRIDE);
 
     return {
-      hubName: 'assemblyHub',
-      url: `${serviceHostOverrideURI || platformServicesURI}/assemblyservices/assemblyHub`,
+      hubName: 'assemblyHubv2',
+      url: `${serviceHostOverrideURI || platformServicesURI}/assemblyservices/assemblyHubv2`,
     };
   },
 });
