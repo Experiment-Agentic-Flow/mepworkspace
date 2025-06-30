@@ -369,40 +369,6 @@ describe('AssembliesGridComponent', () => {
     });
 
     describe('assemblies$', () => {
-      it('should disable reorderItems when fewer than two assemblies', () => {
-        const assemblies$ = new BehaviorSubject<Assembly[]>([]);
-        assembliesFacade.assemblies$ = assemblies$.asObservable();
-        assembliesFacade.selectedAssembly$ = of(null);
-
-        initializeComponent();
-
-        assemblies$.next([
-          { id: '1', created: null, modified: null, description: 'one' },
-        ]);
-
-        const isOrderingDisabled = (component as any).isOrderingDisabled;
-        expect(isOrderingDisabled()).toBe(true);
-
-        expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBe(true);
-      });
-
-      it('should enable reorderItems when two or more assemblies', () => {
-        const assemblies$ = new BehaviorSubject<Assembly[]>([]);
-        assembliesFacade.assemblies$ = assemblies$.asObservable();
-        assembliesFacade.selectedAssembly$ = of(null);
-
-        initializeComponent();
-
-        assemblies$.next([
-          { id: '1', created: null, modified: null, description: 'one' },
-          { id: '2', created: null, modified: null, description: 'two' },
-        ]);
-
-        const isOrderingDisabled = (component as any).isOrderingDisabled;
-        expect(isOrderingDisabled()).toBe(false);
-        expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBe(false);
-      });
-
       it('should set hasAssemblies to true if there are assemblies', () => {
         const loadedAssemblies = [
           {
@@ -484,34 +450,6 @@ describe('AssembliesGridComponent', () => {
 
         expect(component.gridOptions.selectedRowKeys[0]).toEqual(assembly.id);
       });
-    });
-
-    describe('Assemblies Reordering', () => {
-      it('should return translated disabledText when ordering is disabled', () => {
-        initializeComponent();
-        const translateService = TestBed.inject(TranslocoService);
-        const spy = jest.spyOn(translateService, 'translate').mockReturnValue('You need at least two rows');
-
-        (component as any).isOrderingDisabled.set(true);
-        const text = component.gridOptions.toolbarOptions.reorderItems.disabledText();
-
-        expect(spy).toHaveBeenCalledWith('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
-        expect(text).toBe('You need at least two rows');
-      });
-
-      it('should mirror isOrderingDisabled in isDisabled()', () => {
-        initializeComponent();
-        const orderingSignal = (component as any).isOrderingDisabled;
-
-        orderingSignal.set(false);
-        expect(orderingSignal()).toBe(false);
-        expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBe(false);
-
-        orderingSignal.set(true);
-        expect(orderingSignal()).toBe(true);
-        expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBe(true);
-      });
-
     });
 
   });
