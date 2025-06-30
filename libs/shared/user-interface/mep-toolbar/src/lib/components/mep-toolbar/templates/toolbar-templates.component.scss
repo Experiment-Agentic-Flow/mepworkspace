@@ -97,8 +97,10 @@
 }
 
 .add-dropdown-button{
-  font-size: 22px;
-
+  color: white;
+  &:hover {
+    background-color: $col_blue_light !important;
+  }
 }
 
 .menu-toggle-arrow {
