@@ -7,6 +7,8 @@
     "count": "Nombre"
   },
   "itemTypes": {
+    "importItemTypesHeader": "Importer les types d'éléments",
+    "selectAllCheckbox": "Sélectionner tout",
     "other": "Autre",
     "beam": "Faisceau",
     "column": "Colonne",
@@ -87,9 +89,5 @@
     "label": "Takeoff Items"
   },
   "varies": "Varie",
-  "cancel": "Annuler",
-  "importModel": {
-    "importItemTypes": "Importer les types d'éléments",
-    "selectAll": "Sélectionner tout"
-  }
+  "cancel": "Annuler"
 }

@@ -7,6 +7,8 @@
     "count": "Count"
   },
   "itemTypes": {
+    "importItemTypesHeader": "Import item types",
+    "selectAllCheckbox": "Select all",
     "other": "Other",
     "beam": "Beam",
     "column": "Column",
@@ -86,9 +88,5 @@
     "label": "Takeoff Items"
   },
   "varies": "Varies",
-  "cancel": "Cancel",
-  "importModel": {
-    "importItemTypes": "Import item types",
-    "selectAll": "Select all"
-  }
+  "cancel": "Cancel"
 }
