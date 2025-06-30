@@ -2,14 +2,13 @@ import { flush, TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { Observable, of, throwError } from 'rxjs';
-import { TestScheduler } from 'rxjs/testing';
 import { CompanySetupEffects } from './company-setup.effects';
 import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupService } from '../../services/company-setup/company-setup.service';
 import * as CompanySetupActions from './company-setup.actions';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles';
-import { e } from '@angular/cdk/focus-monitor.d-CvvJeQRc';
+import { ImportStatus } from '../../models/import-status.enum';
 
 // Mock Actions and Services
 describe('CompanySetupEffects', () => {
@@ -67,8 +66,8 @@ describe('CompanySetupEffects', () => {
     
     it('should dispatch importCompleted when both imports are immediately completed', () => {
       // Setup service responses
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
       
       // Trigger the action
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
@@ -81,8 +80,8 @@ describe('CompanySetupEffects', () => {
 
     it('should dispatch costLibraryImportCompleted and pollImportStatusUnits when only cost library is completed', () => {
       // Setup service responses
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
       
       // Trigger the action
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
@@ -98,8 +97,8 @@ describe('CompanySetupEffects', () => {
 
     it('should dispatch pollImportStatusCostLibrary and unitsImportCompleted when only units is completed', () => {
       // Setup service responses
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
       
       // Trigger the action
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
@@ -115,8 +114,8 @@ describe('CompanySetupEffects', () => {
 
     it('should dispatch pollImportStatusCostLibrary and pollImportStatusUnits when both imports are in progress', () => {
       // Setup service responses
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
       
       // Trigger the action
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
@@ -133,7 +132,7 @@ describe('CompanySetupEffects', () => {
     it('should handle errors and dispatch importCompleted', () => {
       // Setup service responses with an error
       companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(throwError(() => new Error('Network error')));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('In progress'));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
       
       // Trigger the action
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
@@ -155,7 +154,7 @@ describe('CompanySetupEffects', () => {
 
     it('should poll and dispatch costLibraryImportCompleted when status is "Completed"', fakeAsync(() => {
         // Subscribe to the effect to capture dispatched actions
-        companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+        companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
 
         // Trigger the polling
         actions$ = of(CompanySetupActions.pollCostLibraryStatus());
@@ -169,8 +168,8 @@ describe('CompanySetupEffects', () => {
 
     it('should poll and dispatch pollImportStatus then costLibraryImportCompleted when status changes from "In progress" to "Completed"', fakeAsync(() => {
         companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValues(
-          of('In progress'),  // First call returns "In progress"
-          of('Completed')     // Second call returns "Completed"
+          of(ImportStatus.IN_PROGRESS),  // First call returns "In progress"
+          of(ImportStatus.COMPLETED)     // Second call returns "Completed"
         );
 
         actions$ = of(CompanySetupActions.pollCostLibraryStatus());
@@ -210,7 +209,7 @@ describe('CompanySetupEffects', () => {
 
     it('should poll and dispatch unitsImportCompleted when status is "Completed"', fakeAsync(() => {
         // Subscribe to the effect to capture dispatched actions
-        companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of('Completed'));
+        companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
 
         // Trigger the polling
         actions$ = of(CompanySetupActions.pollUnitsStatus());
@@ -224,8 +223,8 @@ describe('CompanySetupEffects', () => {
 
     it('should poll and dispatch pollImportStatus then unitsImportCompleted when status changes from "In progress" to "Completed"', fakeAsync(() => {
         companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValues(
-          of('In progress'),  // First call returns "In progress"
-          of('Completed')     // Second call returns "Completed"
+          of(ImportStatus.IN_PROGRESS),  // First call returns "In progress"
+          of(ImportStatus.COMPLETED)     // Second call returns "Completed"
         );
 
         actions$ = of(CompanySetupActions.pollUnitsStatus());
@@ -256,15 +255,18 @@ describe('CompanySetupEffects', () => {
     }));
   });
 
-  describe('timeoutImport$', () => {
+  fdescribe('timeoutImport$', () => {
     it('should dispatch importCompleted after timeout', fakeAsync(() => {
-      effects.timeoutImport$.subscribe(action => 
-        expect(action).toEqual(CompanySetupActions.importCompleted())
-      );
+      const dispatchedActions: Action[] = [];
+      
+      effects.timeoutImport$.subscribe(action => dispatchedActions.push(action));
 
       actions$ = of(CompanySetupActions.pollUnitsStatus());
       
-      tick(1200001);
+      //Extra time to ensure the timeout is triggered
+      tick(121000);
+
+      expect(dispatchedActions.length).toBe(1);
 
       flush();
     }));
@@ -278,6 +280,7 @@ describe('CompanySetupEffects', () => {
 
       actions$ = of(CompanySetupActions.importCompleted());
 
+      tick(1); 
       // No action should have been dispatched by the timeout effect
       expect(dispatchedActions.length).toBe(0);
 

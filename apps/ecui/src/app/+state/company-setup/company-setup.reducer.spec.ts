@@ -1,5 +1,6 @@
 import { companySetupReducer, initialCompanySetupState, CompanySetupState } from './company-setup.reducer';
 import * as CompanySetupActions from './company-setup.actions';
+import { ImportStatus } from '../../models/import-status.enum';
 
 describe('Company Setup Reducer', () => {
   describe('undefined action', () => {
@@ -17,7 +18,7 @@ describe('Company Setup Reducer', () => {
       const action = CompanySetupActions.importInProgress();
       const result = companySetupReducer(initialState, action);
 
-      expect(result.costLibraryImportStatus).toBe('In Progress');
+      expect(result.costLibraryImportStatus).toBe(ImportStatus.IN_PROGRESS);
       expect(result.importCompleted).toBe(false);
       expect(result.showSpinner).toBe(true);
     });
@@ -29,7 +30,7 @@ describe('Company Setup Reducer', () => {
       const action = CompanySetupActions.pollCostLibraryStatus();
       const result = companySetupReducer(initialState, action);
 
-      expect(result.costLibraryImportStatus).toBe('In Progress');
+      expect(result.costLibraryImportStatus).toBe(ImportStatus.IN_PROGRESS);
       expect(result.importCompleted).toBe(false);
       expect(result.showSpinner).toBe(true);
     });
@@ -41,7 +42,7 @@ describe('Company Setup Reducer', () => {
       const action = CompanySetupActions.pollUnitsStatus();
       const result = companySetupReducer(initialState, action);
 
-      expect(result.unitsImportStatus).toBe('In Progress');
+      expect(result.unitsImportStatus).toBe(ImportStatus.IN_PROGRESS);
       expect(result.importCompleted).toBe(false);
       expect(result.showSpinner).toBe(true);
     });
@@ -51,12 +52,12 @@ describe('Company Setup Reducer', () => {
     it('should set costLibraryImportStatus to Completed with spinner still active when units import is not completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        unitsImportStatus: 'In Progress'
+        unitsImportStatus: ImportStatus.IN_PROGRESS
       };
       const action = CompanySetupActions.costLibraryImportCompleted();
       const result = companySetupReducer(initialState, action);
 
-      expect(result.costLibraryImportStatus).toBe('Completed');
+      expect(result.costLibraryImportStatus).toBe(ImportStatus.COMPLETED);
       expect(result.importCompleted).toBe(false);
       expect(result.showSpinner).toBe(true);
     });
@@ -64,12 +65,12 @@ describe('Company Setup Reducer', () => {
     it('should set costLibraryImportStatus to Completed and mark import as completed when units import is already completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        unitsImportStatus: 'Completed'
+        unitsImportStatus: ImportStatus.COMPLETED
       };
       const action = CompanySetupActions.costLibraryImportCompleted();
       const result = companySetupReducer(initialState, action);
 
-      expect(result.costLibraryImportStatus).toBe('Completed');
+      expect(result.costLibraryImportStatus).toBe(ImportStatus.COMPLETED);
       expect(result.importCompleted).toBe(true);
       expect(result.showSpinner).toBe(false);
     });
@@ -79,12 +80,12 @@ describe('Company Setup Reducer', () => {
     it('should set unitsImportStatus to Completed with spinner still active when cost library import is not completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        costLibraryImportStatus: 'In Progress'
+        costLibraryImportStatus: ImportStatus.IN_PROGRESS
       };
       const action = CompanySetupActions.unitsImportCompleted();
       const result = companySetupReducer(initialState, action);
 
-      expect(result.unitsImportStatus).toBe('Completed');
+      expect(result.unitsImportStatus).toBe(ImportStatus.COMPLETED);
       expect(result.importCompleted).toBe(false);
       expect(result.showSpinner).toBe(true);
     });
@@ -92,12 +93,12 @@ describe('Company Setup Reducer', () => {
     it('should set unitsImportStatus to Completed and mark import as completed when cost library import is already completed', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        costLibraryImportStatus: 'Completed'
+        costLibraryImportStatus: ImportStatus.COMPLETED
       };
       const action = CompanySetupActions.unitsImportCompleted();
       const result = companySetupReducer(initialState, action);
 
-      expect(result.unitsImportStatus).toBe('Completed');
+      expect(result.unitsImportStatus).toBe(ImportStatus.COMPLETED);
       expect(result.importCompleted).toBe(true);
       expect(result.showSpinner).toBe(false);
     });
@@ -107,15 +108,15 @@ describe('Company Setup Reducer', () => {
     it('should mark both imports as completed and disable spinner', () => {
       const initialState: CompanySetupState = {
         ...initialCompanySetupState,
-        costLibraryImportStatus: 'In Progress',
-        unitsImportStatus: 'In Progress',
+        costLibraryImportStatus: ImportStatus.IN_PROGRESS,
+        unitsImportStatus: ImportStatus.IN_PROGRESS,
         showSpinner: true
       };
       const action = CompanySetupActions.importCompleted();
       const result = companySetupReducer(initialState, action);
 
-      expect(result.costLibraryImportStatus).toBe('Completed');
-      expect(result.unitsImportStatus).toBe('Completed');
+      expect(result.costLibraryImportStatus).toBe(ImportStatus.COMPLETED);
+      expect(result.unitsImportStatus).toBe(ImportStatus.COMPLETED);
       expect(result.importCompleted).toBe(true);
       expect(result.showSpinner).toBe(false);
     });
