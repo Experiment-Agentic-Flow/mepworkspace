@@ -5,6 +5,8 @@ import {
   DownloadFile,
   DownloadHistory,
   Paginated,
+  ProductDetails,
+  ProductDetailsFile,
   ScreenDownloads,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { uniqBy } from 'lodash';
@@ -66,6 +68,15 @@ const emptyStateCopy: Vendorweb3dDownloadFilesState = {
   downloadCSV: null,
   routePopupDoNotShow: false,
   applicationVersion: DEFAULT_APPLICATION_VERSION,
+};
+
+const updateProductFiles = (item: ProductDetailsFile, productDetails: ProductDetails) => {
+  if (item.productId === productDetails.id) {
+    const image = productDetails.files.find((file) => file.fileType === item.fileType)?.image || item.image;
+    return { ...item, image };
+  }
+
+  return item;
 };
 
 export const downloadFilesReducer = createReducer(
@@ -158,16 +169,11 @@ export const downloadFilesReducer = createReducer(
     ...state,
     applicationVersion,
   })),
-  on(downloadFilesActions.fetchLatestProductImageSuccess, (state, { productDetails }) => (
-    {
+  on(downloadFilesActions.fetchLatestProductImageSuccess, (state, { productDetails }) => ({
     ...state,
     downloadsList: {
       ...state.downloadsList,
-      items: state.downloadsList.items.map((item) =>
-        item.productId === productDetails.id
-          ? { ...item, image: productDetails.files.find((file) => file.fileType === item.fileType)?.image }
-          : item
-      ),
+      items: state.downloadsList.items.map((item) => updateProductFiles(item, productDetails)),
     },
   })),
   on(downloadFilesActions.fetchLatestProductImageFailure, (state) => ({
