@@ -13,18 +13,17 @@ import { Diversity, DiversityOptions, LoadEntity } from 'libs/electricaldomain/l
 import { setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
 
 @Component({
-  selector: 'mep-load-diversity',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatChipsModule,
-    MatInputModule,
-    TranslocoDirective
-  ],
-  templateUrl: './load-diversity.component.html',
-  styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-diversity',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatChipsModule,
+        MatInputModule,
+        TranslocoDirective
+    ],
+    templateUrl: './load-diversity.component.html',
+    styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadDiversityComponent implements OnInit {
   static validationGroup = 'Diversity';

@@ -25,7 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCustomLayer = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'LCN Auto Layer')]");
     private By _byCustomLayerNoStyle = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'LCN Auto Layer No Style')]");
     private By _byDefaultStyleComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
-    private By _byDefaultStyleDropdown = By.CssSelector("[aria-label=\"Select\"]");
+    private By _byDefaultStyleDropdown = By.Id("default-style-selector");
     private By _byDefaultStyleOption = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byDeleteLayerButton = By.Id("deleteButton");
     private By _byEditedCustomLayer = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'EDITED - LCN Auto Layer')]");

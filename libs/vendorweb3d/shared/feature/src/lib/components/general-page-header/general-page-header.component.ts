@@ -6,7 +6,6 @@ import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { EnvironmentsService } from '../../services/environments/environments.service';
 
 @Component({
   selector: 'mep-general-page-header',
@@ -18,7 +17,6 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
-  isNotProduction: boolean;
   downloadListLength: number;
 
   constructor(
@@ -26,13 +24,11 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
     private authenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private router: Router,
-    private environmentsService: EnvironmentsService
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     this.checkUserAccess();
-    this.isNotProduction = this.environmentsService.isNotProduction();
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.items.length;
     });

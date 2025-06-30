@@ -7,12 +7,11 @@ import { ConnectionTypeComponent } from 'connection-type';
 import { FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'mep-load-connection-type',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ConnectionTypeComponent],
-  templateUrl: './load-connection-type.component.html',
-  styleUrl: './load-connection-type.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-load-connection-type',
+    imports: [CommonModule, FormsModule, ConnectionTypeComponent],
+    templateUrl: './load-connection-type.component.html',
+    styleUrl: './load-connection-type.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class LoadConnectionTypeComponent {
   connectionType$ : Observable<ElectricalConnectionType | undefined>;

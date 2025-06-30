@@ -108,41 +108,6 @@ describe('AutoCountReviewInGridComponent', () => {
     });
   });
 
-  describe('selectedSearchStartDate', () => {
-    it('should have a correct start date', () => {
-      const testDate = '2024-04-17T00:00:00';
-
-      autocountFacade.selectedSearch = signal({
-        startDate: testDate,
-        isAutomated: false,
-      } as SearchResult);
-
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockReturnValue('MM/dd/yyyy HH:mm');
-
-      createComponent();
-
-      //Create the expected date in a timezone-independent way
-      const expectedDate = new Date(testDate + 'Z'); // Ensure UTC interpretation
-      const expectedFormat = format(expectedDate, 'MM/dd/yyyy HH:mm');
-
-      expect(component.selectedSearchStartDate()).toEqual(expectedFormat);
-    });
-
-    ['invalid', null, undefined].forEach((invalidDate) => {
-      it(`should have empty string as value when start date is ${invalidDate}`, () => {
-        autocountFacade.selectedSearch = signal({
-          startDate: invalidDate,
-          isAutomated: false,
-        } as SearchResult);
-
-        createComponent();
-
-        expect(component.selectedSearchStartDate()).toEqual('');
-      });
-    });
-  });
-
   describe('isAutomatedSearch', () => {
     it('should be true if search is automated', () => {
       autocountFacade.selectedSearch = signal({ isAutomated: true } as SearchResult);

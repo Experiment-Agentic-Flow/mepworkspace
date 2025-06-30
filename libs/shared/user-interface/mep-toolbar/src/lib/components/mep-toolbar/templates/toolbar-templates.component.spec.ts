@@ -8,6 +8,7 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ToolbarTemplatesComponent } from './toolbar-templates.component';
+import { provideNgReflectAttributes } from '@angular/core';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
@@ -46,6 +47,7 @@ describe('ToolbarTemplatesComponent', () => {
         }),
       ],
       declarations: [ToolbarTemplatesComponent, WrapperComponent],
+      providers: [provideNgReflectAttributes()],
     }).compileComponents();
   });
 

@@ -9,11 +9,10 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 
 @Component({
-  selector: 'mep-cable-grouped-spacing',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-grouped-spacing.component.html',
-  styleUrls: ['./cable-grouped-spacing.component.scss'],
+    selector: 'mep-cable-grouped-spacing',
+    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-grouped-spacing.component.html',
+    styleUrls: ['./cable-grouped-spacing.component.scss']
 })
 export class CableGroupedSpacingComponent implements OnInit {
   static validationGroup = 'GroupedSpacing';

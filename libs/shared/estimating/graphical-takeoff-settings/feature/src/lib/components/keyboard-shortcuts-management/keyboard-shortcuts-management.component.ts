@@ -299,10 +299,6 @@ export class KeyboardShortcutsManagementComponent {
         const upperCasePart = part.trim();
         if (upperCasePart === 'Control') {
           return 'ctrl';
-        } else if (upperCasePart === 'Pageup') {
-          return 'pageup';
-        } else if (upperCasePart === 'Pagedown') {
-          return 'pagedown';
         }
         return part.charAt(0).toLowerCase() + part.slice(1);
       })
@@ -316,12 +312,6 @@ export class KeyboardShortcutsManagementComponent {
         const lowerCasePart = part.trim().toLowerCase();
         if (lowerCasePart === 'ctrl') {
           return 'Control';
-        } else if (lowerCasePart === 'pageup') {
-          return 'Pageup';
-        } else if (lowerCasePart === 'pagedown') {
-          return 'Pagedown';
-        } else if (lowerCasePart === 'alt') {
-          return 'Alt';
         }
         return part.charAt(0).toUpperCase() + part.slice(1);
       })

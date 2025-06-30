@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,32 +11,31 @@ import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDis
 import { loader } from '../transloco.scope';
 
 @Component({
-  selector: 'mep-earth-fault-disconnection-limit',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatChipsModule,
-    MatIconModule,
-    MatInputModule,
-    MatSelectModule,
-    MatTooltipModule,
-    TranslocoDirective
-  ],
-  templateUrl: './earth-fault-disconnection-limit.component.html',
-  styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-}),
-  ]
+    selector: 'mep-earth-fault-disconnection-limit',
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatChipsModule,
+        MatIconModule,
+        MatInputModule,
+        MatSelectModule,
+        MatTooltipModule,
+        TranslocoDirective
+    ],
+    templateUrl: './earth-fault-disconnection-limit.component.html',
+    styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+    ]
 })
 export class EarthFaultDisconnectionLimitComponent implements OnInit {
   @Input() earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   @Input() earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
   @Input() showEarthFaultTable: boolean | undefined;
-  @Input() isInputEnabledSignal: Signal<boolean> | undefined;
+  @Input() isInputEnabledValue: boolean | undefined;
 
   @Output() updateMaxDisconnectionTimeMode = new EventEmitter();
   @Output() updateDisconnectionTime = new EventEmitter();
@@ -90,8 +89,9 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
     return this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Fixed;
   }
 
+
   get isInputEnabled(): boolean {
-    return !this.isInputEnabledSignal ? true : this.isInputEnabledSignal();
+    return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
   }
 
   //
