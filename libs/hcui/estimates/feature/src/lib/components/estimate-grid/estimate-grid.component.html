@@ -1,46 +1,48 @@
-<ng-container>
-  <mep-estimate-grid
-    [dataSource]="allEstimates"
-    [gridOptions]="gridOptions"
-    [hideCreateEstimateButton]="hideCreateEstimateButton"
-    [hideEditEstimateButton]="hideEditEstimateButton"
-    [hideCopyEstimateWithTakeoffButton]="hideCopyEstimateWithTakeoffButton"
-    (rowDoubleClickEvent)="onRowDblClick($event)"
-    (createEstimateEvent)="onCreateEstimate()"
-    (editEstimateEvent)="onEditEstimate($event)"
-    (copyEstimateWithTakeoffEvent)="onCopyEstimateWithTakeoff($event)"
-    [mepSpinner]="isBusy()"
-    mepSpinnerSize="large"
-    mepSpinnerPosition="centre"
-  >
-    <mep-manage-estimate
-      manageEstimateComponent
-      (close)="onClosePopup()"
-      [isPopUpVisible]="isManageEstimatePopUpVisible"
-      [estimateViewModel]="estimateViewModel"
-      [isNewEstimate]="isNewEstimate"
-      [projectId]="projectId"
-      [isProjectSelectionEnabled]="!isNewEstimate"
-    ></mep-manage-estimate>
+<div data-product-id="estimatesFromProject">
+  <ng-container>
+    <mep-estimate-grid
+      [dataSource]="allEstimates"
+      [gridOptions]="gridOptions"
+      [hideCreateEstimateButton]="hideCreateEstimateButton"
+      [hideEditEstimateButton]="hideEditEstimateButton"
+      [hideCopyEstimateWithTakeoffButton]="hideCopyEstimateWithTakeoffButton"
+      (rowDoubleClickEvent)="onRowDblClick($event)"
+      (createEstimateEvent)="onCreateEstimate()"
+      (editEstimateEvent)="onEditEstimate($event)"
+      (copyEstimateWithTakeoffEvent)="onCopyEstimateWithTakeoff($event)"
+      [mepSpinner]="isBusy()"
+      mepSpinnerSize="large"
+      mepSpinnerPosition="centre"
+    >
+      <mep-manage-estimate
+        manageEstimateComponent
+        (close)="onClosePopup()"
+        [isPopUpVisible]="isManageEstimatePopUpVisible"
+        [estimateViewModel]="estimateViewModel"
+        [isNewEstimate]="isNewEstimate"
+        [projectId]="projectId"
+        [isProjectSelectionEnabled]="!isNewEstimate"
+      ></mep-manage-estimate>
 
-    <ng-template #displayMessage *ngIf="noValidGuidForQueryParamId">
-      <ng-container *transloco="let t; read: 'mepEstimates.estimates'">
-        <div class="centeredMessageCardContainer">
-          <div class="centeredSadFaceMessageCard">
-            <div class="centeredMessage">
-              {{ t('grid.externalInvokeNoValidGuidMessage') }}
+      <ng-template #displayMessage *ngIf="noValidGuidForQueryParamId">
+        <ng-container *transloco="let t; read: 'mepEstimates.estimates'">
+          <div class="centeredMessageCardContainer">
+            <div class="centeredSadFaceMessageCard">
+              <div class="centeredMessage">
+                {{ t('grid.externalInvokeNoValidGuidMessage') }}
+              </div>
             </div>
           </div>
-        </div>
-      </ng-container>
-    </ng-template>
-  </mep-estimate-grid>
+        </ng-container>
+      </ng-template>
+    </mep-estimate-grid>
 
-  @if (isInvalidMcaaSnackbarVisible()) {
-    <mep-snackbar
-      [config]="invalidMcaaSnackbarConfig"
-      (snackbarOk)="onSnackbarAddMcaaTokenClicked()"
-      (snackbarClose)="onInvalidMcaaSnackbarCloseClicked()"
-    ></mep-snackbar>
-  }
-</ng-container>
+    @if (isInvalidMcaaSnackbarVisible()) {
+      <mep-snackbar
+        [config]="invalidMcaaSnackbarConfig"
+        (snackbarOk)="onSnackbarAddMcaaTokenClicked()"
+        (snackbarClose)="onInvalidMcaaSnackbarCloseClicked()"
+      ></mep-snackbar>
+    }
+  </ng-container>
+</div>
