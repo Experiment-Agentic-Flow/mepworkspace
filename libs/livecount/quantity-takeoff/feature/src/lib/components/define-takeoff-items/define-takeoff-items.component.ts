@@ -28,7 +28,7 @@ export class DefineTakeoffItemsComponent {
   ngOnInit(): void {
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       if (models.length > 0) {
-        this.selectedGroupingPropertyIds = models[0].groupingDefinition;
+        this.selectedGroupingPropertyIds = models[0].groupingDefinition ?? [];
         this.initialGroupingPropertyIds = [...this.selectedGroupingPropertyIds];
         this.selectedModelInfo = { id: models[0].id, name: models[0].name };
       }

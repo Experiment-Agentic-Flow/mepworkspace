@@ -15,7 +15,7 @@ import {
   takeoffManagerLoadedSuccess,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
@@ -96,6 +96,14 @@ describe('TakeoffItemGridConfig', () => {
       expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
     });
 
+    it('should pass empty array if no activeProperties are provided', () => {
+      // Arrange
+      const service = TestBed.inject(TakeoffItemGridConfig);
+      service.activePropertiesList(undefined);
+
+      expect((service as any).active3DPropertiesList).toEqual([]);
+    });
+
     it('should not call getPropertiesColumnConfigurations when activeProperties is undefined or empty', () => {
       const service = TestBed.inject(TakeoffItemGridConfig);
       service['active3DPropertiesList'] = [
@@ -116,6 +124,25 @@ describe('TakeoffItemGridConfig', () => {
       service.getAllApplicableColumns();
 
       expect(getPropertiesColumnConfigurationsSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getActive3DPropertiesList', () => {
+    it('should return the active3DPropertiesList if set', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const mockList: ActivePropertiesInfo[] = [
+        { jobModelId: '1', activeProperties: [{ id: 'a', propertyName: 'p', pSetName: 's', propertyType: PropertyType.Number }] }
+      ];
+      config.activePropertiesList(mockList);
+      expect(config.getActive3DPropertiesList()).toBe(mockList);
+    });
+
+    it('should return an empty array if active3DPropertiesList is not set', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+
+      config.activePropertiesList(undefined);
+
+      expect(config.getActive3DPropertiesList()).toEqual([]);
     });
   });
 
