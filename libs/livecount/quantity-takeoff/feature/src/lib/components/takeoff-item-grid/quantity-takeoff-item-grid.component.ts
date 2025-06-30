@@ -520,12 +520,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         const modelActiveColumns =
           model.activeProperties?.map((pSetDefinition) => {
             const propertyInfo = this.createPropertyInfoFromDefinition(pSetDefinition, model);
-
-            // Hide ProductName properties
-            if (pSetDefinition.propertyName === ProductPsetProperties.ProductName) {
-              propertyInfo.isHidden = true;
-            }
-
+            propertyInfo.isHidden = true;
             return propertyInfo;
           }) || [];
 
@@ -1103,52 +1098,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         });
       this.activeColumnsListChange$.next(activeColumnsInView);
     }
-  }
-
-  updateActiveAndInactiveList() {
-    // For now, Getting only the default active columns list.
-    // In future, we will get the active columns for the Job Models from the Selected Properties data.
-    this.getDefaultActiveColumnsList();
-  }
-
-  private getDefaultActiveColumnsList() {
-    const defaultColumns = this.gridConfig.getAllApplicableColumns();
-
-    this.activeColumnsList = defaultColumns.reduce((activeColumnsList: PropertyInfo[], column: MEPColumnOptions) => {
-      activeColumnsList.push(...this.mapColumnToPropertyInfo(column));
-      return activeColumnsList;
-    }, []);
-  }
-
-  private mapColumnToPropertyInfo(column: MEPColumnOptions): PropertyInfo[] {
-    if (column.name === 'count') {
-      return [this.createPropertyInfo(column.caption, column.name, PropertyType.Number)];
-    }
-
-    if (is3DProperty(column.dataField)) {
-      return [...this.get3DPropertyInfos(column)];
-    }
-
-    return [this.createPropertyInfo(column.caption, column.name)];
-  }
-
-  private get3DPropertyInfos(column: MEPColumnOptions): PropertyInfo[] {
-    // Find the index of the relevant propInfo in activePropertiesList based on the column argument
-    const propInfoIndex = this.activePropertiesList?.findIndex((propInfo) =>
-      propInfo.activeProperties?.some((item) => item.propertyName === column.caption)
-    );
-    if (propInfoIndex === -1 || propInfoIndex === undefined) {
-      return [];
-    }
-    const propInfo = this.activePropertiesList[propInfoIndex];
-    const matchingProperties = propInfo.activeProperties.filter((item) => item.propertyName === column.caption);
-    return matchingProperties.map((item) => {
-      const propertyInfo = this.createPropertyInfoFromDefinition(item);
-      if (column.caption === ProductPsetProperties.ProductName) {
-        propertyInfo['isHidden'] = true;
-      }
-      return propertyInfo;
-    });
   }
 
   private createPropertyInfo(name: string, id: string, type?: PropertyType): PropertyInfo {

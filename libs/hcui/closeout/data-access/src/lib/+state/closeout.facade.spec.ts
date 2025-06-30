@@ -4,20 +4,22 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { hot } from 'jest-marbles';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { BreakdownsPayload, ContractPayloadModel, SubContractorGroup } from '../models';
+import { BreakdownsPayload, CloseoutQuote, ContractPayloadModel, SubContractorGroup } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
 import { closeoutReducer, CloseoutState, initialCloseoutState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 interface TestSchema {
   closeouts: CloseoutState;
 }
 
 describe('CloseoutFacade', () => {
+  let actions$: ReplaySubject<any>;
   let facade: CloseoutFacade;
   let store: Store<TestSchema>;
 
@@ -27,7 +29,7 @@ describe('CloseoutFacade', () => {
         HttpClientTestingModule,
         StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
       ],
-      providers: [CloseoutFacade, { provide: CloseoutService, useValue: {} }],
+      providers: [CloseoutFacade, { provide: CloseoutService, useValue: {} }, provideMockActions(() => actions$)],
     })
     class CustomFeatureModule {}
 
@@ -37,6 +39,8 @@ describe('CloseoutFacade', () => {
     class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule] });
 
+    jest.clearAllMocks();
+    actions$ = new ReplaySubject(1);
     store = TestBed.inject(Store);
     facade = TestBed.inject(CloseoutFacade);
   });
@@ -140,6 +144,77 @@ describe('CloseoutFacade', () => {
     const spy = jest.spyOn(store, 'dispatch');
     facade.saveGeneralExpense(mock);
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.CreateGeneralExpensePayloadModel(mock));
+  });
+
+  //Quotes
+  describe('loadQuotes', () => {
+    it('should dispatch an action containing the estimateId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.loadQuotes('estimateId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(CloseoutActions.loadQuotes({ estimateId: 'estimateId' }));
+    });
+
+    it('should expose a success stream that emits the quotes that have successfully loaded', () => {
+      const emits = [];
+      const loadedQuotes = [{ description: 'quote-1' }, { description: 'quote-2'}] as CloseoutQuote[];
+      facade.quoteLoadedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutActions.loadQuotesSuccess({ quotes: loadedQuotes }));
+
+      // Assert
+      expect(emits[0]).toEqual(loadedQuotes);
+    });
+
+    it('should expose a failure stream that emits an error that failed to be created', () => {
+      const emits = [];
+      facade.quoteLoadedFailure$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutActions.loadQuotesFailure({ error: 'error' }));
+
+      // Assert
+      expect(emits[0]).toEqual('error');
+    });
+  });
+
+  describe('quoteCreated', () => {
+    it('should dispatch an action containing the quote', () => {
+      jest.spyOn(store, 'dispatch');
+      const newQuote = { description: 'quote' } as CloseoutQuote;
+
+      // Act
+      facade.quoteCreated(newQuote);
+
+      // Assert
+      expect(store.dispatch).toHaveBeenCalledWith(CloseoutActions.quoteCreated({ quote: newQuote }));
+    });
+
+    it('should expose a success stream that emits the quote that was successfully created', () => {
+      const emits = [];
+      const createdQuote = { description: 'quote' } as CloseoutQuote;
+      facade.quoteCreatedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutActions.quoteCreatedSuccess({ quote: createdQuote }));
+
+      // Assert
+      expect(emits[0]).toEqual(createdQuote);
+    });
+
+    it('should expose a failure stream that emits an error that failed to be created', () => {
+      const emits = [];
+      const failedQuote = { description: 'failed-quote' } as CloseoutQuote;
+      facade.quoteCreatedFailure$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutActions.quoteCreatedFailure({ quote: failedQuote }));
+
+      // Assert
+      expect(emits[0]).toEqual(failedQuote);
+    });
   });
 
   // Subcontractors

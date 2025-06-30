@@ -250,9 +250,6 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       //update the first point with the continued run calculated length and count if this is a continued run
       this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
       this.objectsToSave[0].supportHover = true;
-      if (!args.continueRun) {
-        this.sharedGraphicalTakeoffFacade.clearMultiPageRunInfo();
-      }
     }
 
     if (args.continueRun) {
@@ -307,7 +304,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       unCount: false,
       notify: true,
       context: null,
-      runEnded: true,
+      runEnded: !args.continueRun,  // Set runEnded=true only when we're not continuing on another drawing
       actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
     });
     this.resetToolState();

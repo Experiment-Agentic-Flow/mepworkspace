@@ -54,8 +54,8 @@ export class AssembliesOrchestratorEffects {
   createAssemblyHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(startUpdateAssembly),
-      withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
-      map(([action,userId, selectAssembly]) => this.createSignalRHubConfig(userId, selectAssembly.id)),
+      withLatestFrom(this.authenticateApi.userId$),
+      map(([action,userId]) => this.createSignalRHubConfig(userId, action.assemblyRequest.transactionId)),
     )
   );
 
@@ -63,37 +63,37 @@ export class AssembliesOrchestratorEffects {
     this.actionsHub$.pipe(
       ofType(signalrConnected),
       filter((action) => action.hubName == this.assembliesSagaHub.hubName),
-      withLatestFrom(this.assembliesFacade.selectedAssembly$),
-      map(([_, selectedAssembly]) => orchestrateUpdateAssembly({assembly: selectedAssembly}))
+      withLatestFrom(this.assembliesFacade.assemblyOrchestrationRequest$),
+      map(([_, assemblyRequest]) => orchestrateUpdateAssembly({assemblyRequest: assemblyRequest}))
     )
   );
 
   orchestrateUpdateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(orchestrateUpdateAssembly),
-      withLatestFrom(this.assembliesFacade.selectedList$, this.assembliesFacade.assemblyItems$, 
-        this.assembliesFacade.updatedAssemblyName$, this.assembliesFacade.updatedAssemblyCategory$, 
-        this.assembliesFacade.trackingAssemblyItems$, this.assembliesFacade.updatedAssemblyType$),
-      switchMap(([action, selectedList, assemblyItems, updatedAssemblyName, updatedAssemblyCategory, trackingAssemblyItems, updatedAssemblyType]) => {
-        let itemRequests = AssembliesHelper.computeItemRequests(assemblyItems, trackingAssemblyItems);
+      withLatestFrom(this.assembliesFacade.selectedList$,         
+        this.assembliesFacade.trackingAssemblyItems$),
+      switchMap(([action, selectedList, trackingAssemblyItems,]) => {
+        let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyRequest.assemblyItems, trackingAssemblyItems);
 
         const updateAssemblyRequest: UpdateAssemblyRequest = {
-          description: updatedAssemblyName,
+          transactionId: action.assemblyRequest.transactionId,
+          description: action.assemblyRequest.name,
           listId: selectedList.id,
-          assemblyCategory: updatedAssemblyCategory,
+          assemblyCategory: action.assemblyRequest.assemblyCategory,
           items: itemRequests,
-          assemblyId: action.assembly.id,
+          assemblyId: action.assemblyRequest.assemblyId,
           correlationId: Guid.create().toString(),
-          assemblyType: updatedAssemblyType
+          assemblyType: action.assemblyRequest.assemblyType,
         };
 
-        return this.assembliesService.orchestrateUpdateAssembly(action.assembly.id, updateAssemblyRequest)
+        return this.assembliesService.orchestrateUpdateAssembly(updateAssemblyRequest)
           .pipe(
             map(_ => {
               return updateAssemblyStarted();
             }),
             catchError((error) => {
-              return of(updateAssemblyFailed({ errorMessage: error.message || 'Failed to update assembly' }));
+              return of(updateAssemblyFailed({ errorMessage: error.message,  transactionId: action.assemblyRequest.transactionId }));
             })
           );
       })
@@ -106,7 +106,7 @@ export class AssembliesOrchestratorEffects {
       filter((action) => action.hubName === this.assembliesSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onUpdateAssemblySuccess$ = hub
-          .on<{ correlationId, assemblyId, description, assemblyCategory, assemblyType, createdDate, modifiedDate, itemsResponse }>('UpdateAssemblyAndTakeoffStateSuccess')
+          .on<{ correlationId, assemblyId, description, assemblyCategory, assemblyType, createdDate, modifiedDate, itemsResponse, transactionId }>('UpdateAssemblyAndTakeoffStateSuccess')
           .pipe(
             map((result) => {
               result.assemblyCategory === 'Designation'
@@ -125,14 +125,14 @@ export class AssembliesOrchestratorEffects {
                 modified: result.modifiedDate,
               };
                 
-              return updateAssemblySuccess({assembly, itemsResponse: result.itemsResponse});
+              return updateAssemblySuccess({assembly, itemsResponse: result.itemsResponse, transactionId: result.transactionId });
             })
           );
         const onUpdateAssemblyError$ = hub
-          .on<{ assembly?: Assembly; errorMessage?: string }>('UpdateAssemblyFailed')
+          .on<{ assembly?: Assembly; errorMessage?: string, transactionId: string }>('UpdateAssemblyAndTakeoffError')
           .pipe(
             map((result) => {
-              return updateAssemblyFailed({errorMessage: result.errorMessage || 'Failed to update assembly'});
+              return updateAssemblyFailed({errorMessage: result.errorMessage, transactionId: result.transactionId});
             })
           );
        
@@ -148,10 +148,10 @@ export class AssembliesOrchestratorEffects {
   updateAssemblySuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(updateAssemblySuccess),
-      withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
-      mergeMap(([action, userId, selectedAssembly]) => {
+      withLatestFrom(this.authenticateApi.userId$),
+      mergeMap(([action, userId]) => {
         const hub = {
-          url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${selectedAssembly.id}`,
+          url: `${this.assembliesSagaHub.url}?userId=${userId}&transactionId=${action.transactionId}`,
           hubName: this.assembliesSagaHub.hubName,
           automaticReconnect: true,
         };
@@ -166,12 +166,12 @@ export class AssembliesOrchestratorEffects {
   updateAssemblyFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(updateAssemblyFailed),
-      withLatestFrom(this.authenticateApi.userId$, this.assembliesFacade.selectedAssembly$),
-      mergeMap(([action, userId, selectedAssembly]) => {
+      withLatestFrom(this.authenticateApi.userId$),
+      mergeMap(([action, userId]) => {
         this.toastService.error(`Failed to update assembly: ${action.errorMessage}`);
 
         const hub = {
-          url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${selectedAssembly.id}`,
+          url: `${this.assembliesSagaHub.url}?userId=${userId}&transactionId=${action.transactionId}`,
           hubName: this.assembliesSagaHub.hubName,
           automaticReconnect: true,
         };
@@ -183,9 +183,9 @@ export class AssembliesOrchestratorEffects {
   );
  
 
-  private createSignalRHubConfig(userId: string, assemblyId: string): HubAction {
+  private createSignalRHubConfig(userId: string, transactionId: string): HubAction {
     const hubName = this.assembliesSagaHub.hubName;
-    const hubUrl = `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${assemblyId}`;
+    const hubUrl = `${this.assembliesSagaHub.url}?userId=${userId}&transactionId=${transactionId}`;
 
     let hub = ngrxSignalr.findHub({
       hubName: hubName,
@@ -194,7 +194,7 @@ export class AssembliesOrchestratorEffects {
 
      if(!hub){
       return ngrxSignalr.createSignalRHub({
-        url: `${this.assembliesSagaHub.url}?userId=${userId}&assemblyId=${assemblyId}`,
+        url: `${this.assembliesSagaHub.url}?userId=${userId}&transactionId=${transactionId}`,
         hubName: this.assembliesSagaHub.hubName,
         automaticReconnect: true,
       });

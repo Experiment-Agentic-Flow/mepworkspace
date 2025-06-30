@@ -5,3 +5,7 @@ export interface Update3DModelRequest<T = string | string[] | PsetDefinition[]> 
   fieldName: string;
   updatedValue: T;
 }
+
+export interface Update3DModelRequestCollection {
+  updates: Update3DModelRequest[];
+}

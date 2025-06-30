@@ -261,7 +261,6 @@ export class TakeoffItemGridConfig {
   }
 
   getAllApplicableColumns(): MEPColumnOptions[] {
-    //All Applicable Columns other than Row selector
     const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
       if (propItem?.activeProperties?.length) {
         return [

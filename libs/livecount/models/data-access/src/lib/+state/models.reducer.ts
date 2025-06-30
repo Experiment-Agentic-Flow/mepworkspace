@@ -80,7 +80,7 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
   })),
-  on(ModelsActions.updateModelSuccess, (state, action) => {
+  on(ModelsActions.updateModelsSuccess, (state, action) => {
     let updatedModelsList = [...state.modelsList];
 
     // Process each update request in the array

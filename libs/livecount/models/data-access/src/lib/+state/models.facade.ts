@@ -62,8 +62,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.addModel({ model }));
   }
 
-  updateModels(update3DModelRequest: Update3DModelRequest[]) {
-    this.store.dispatch(ModelsActions.updateModels({ update3DModelRequest }));
+  updateModels(update3DModelsRequest: Update3DModelRequest[]) {
+    this.store.dispatch(ModelsActions.updateModels({ update3DModelsRequest: update3DModelsRequest }));
   }
 
   selectedModel(connectFileId: string) {

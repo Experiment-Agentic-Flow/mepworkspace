@@ -60,7 +60,6 @@ export class LoginOrchestrationEffects {
       ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        localStorage.removeItem('closeTabs');
         return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
       })
     )
@@ -110,18 +109,6 @@ export class LoginOrchestrationEffects {
       ofType(LicenseActions.loadLicenseSuccess),
       map(() => OrchestrationActions.sendGainsightInfo())
     )
-  );
-
-  loggedOut$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.LogoutSuccess),
-        withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
-        tap(([__, _]) => {
-          localStorage.setItem('closeTabs', 'true');
-        })
-      ),
-    { dispatch: false }
   );
 
   sendGainSightInfo$ = createEffect(
