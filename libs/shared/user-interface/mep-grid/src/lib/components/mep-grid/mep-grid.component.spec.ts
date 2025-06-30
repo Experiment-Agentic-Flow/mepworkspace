@@ -1278,13 +1278,39 @@ describe('MEPGridComponent', () => {
         expect(reorderItems.isDisabled()).toBeTruthy();
       });
 
+      it('should disable the toolbar item when there are less than 2 items', () => {
+        component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: [],
+        });
+
+        expect(reorderItems.isDisabled()).toBeTruthy();
+      });
+
       describe('Tooltip', () => {
+        it('should display less than 2 disabled text when grid has less than 2 items', () => {
+          component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
+          fixture.detectChanges();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
+        });
+
         it('should display default disabled text when reordering was disabled by the consumer and no disabled text was provided', () => {
           component.gridOptions.toolbarOptions.reorderItems = {
             isVisible: signal(true),
             isDisabled: signal(true),
             disabledText: null,
           };
+          component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }];
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1299,6 +1325,7 @@ describe('MEPGridComponent', () => {
             isDisabled: signal(true),
             disabledText: signal('disabledText'),
           };
+          component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }];
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1314,6 +1341,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
             showOnlyOnInitialLoad: true,
           };
+          component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }];
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1338,6 +1366,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
             showOnlyOnInitialLoad: true,
           };
+          component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }];
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1347,6 +1376,7 @@ describe('MEPGridComponent', () => {
         });
 
         it('should show default text when the toolbar item is active', () => {
+          component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }];
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];

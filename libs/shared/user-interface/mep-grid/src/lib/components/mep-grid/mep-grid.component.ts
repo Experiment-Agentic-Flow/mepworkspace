@@ -478,26 +478,34 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', this.gridOptions.selection.showRowSelector);
 
+    const ds = this.gridOptions.dataSource;
+    const hasLessThanTwoItems = (Array.isArray(ds) ? ds.length : 0) < 2;
+
     gridToolbarItems.unshift(
       getDefaultCustomButtonToolbarItem({
         id: reorderItemsId,
         location: 'before',
         isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
-        isDisabled: this.isRowOrderingDisabled,
+        isDisabled: computed(() => {
+          return this.isRowOrderingDisabled() || hasLessThanTwoItems;
+        }),
         tooltip: computed(() => {
-          if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
-            return (
-              this.gridOptions.toolbarOptions.reorderItems.disabledText?.() ||
-              this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
-            );
+          if (hasLessThanTwoItems) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
           } else {
-            if (this.isGridEmpty()) {
-              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
-            } else if (this.mepGridRowEditingService.isNewRowActive()) {
-              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
+            if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
+              return (
+                this.gridOptions.toolbarOptions.reorderItems.disabledText?.() ||
+                this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
+              );
+            } else {
+              if (this.isGridEmpty()) {
+                return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+              } else if (this.mepGridRowEditingService.isNewRowActive()) {
+                return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
+              }
+              return this.translocoService.translate('mepGrid.toolbar.reorderItems');
             }
-
-            return this.translocoService.translate('mepGrid.toolbar.reorderItems');
           }
         }),
         imageSrc: 'assets/shared/images/content-ordering.svg',
