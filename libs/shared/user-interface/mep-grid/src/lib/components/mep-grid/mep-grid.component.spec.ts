@@ -2806,5 +2806,22 @@ describe('MEPGridComponent', () => {
 
       expect(component.selectedItemsCount()).toBe(0);
     });
+
+    it('should clear selection when onClearGridSelection is called', () => {
+      fixture.detectChanges();
+      component.selectedItemsCount.set(5);
+      component.isRowSelected = true;
+      component.dxGrid = {
+        instance: {
+          clearSelection: jest.fn()
+        }
+      } as any;
+
+      component.onClearGridSelection();
+
+      expect(component.selectedItemsCount()).toBe(0);
+      expect(component.isRowSelected).toBeFalse();
+      expect(component.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
+    });
   });
 });
