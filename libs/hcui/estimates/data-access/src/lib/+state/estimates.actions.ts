@@ -69,7 +69,7 @@ export const setIsOnManageEstimate = createAction(
 
 export const setIsOnCopyEstimateWithTakeoff = createAction(
   '[Estimates] Set isOnCopyEstimateWithTakeoff',
-  props<{ isOnCopyEstimateWithTakeoff: boolean }>()
+  props<{ isOnCopyEstimateWithTakeoff: boolean, estimateName: string }>()
 );
 
 export const setIsInvalidMcaaToken = createAction(
@@ -80,4 +80,12 @@ export const setIsInvalidMcaaToken = createAction(
 export const createEstimateByOrchestrator = createAction('[Estimates] Create Estimate By Orchestrator');
 
 export const copyEstimateWithTakeoff = createAction('[Estimates] Copy Estimate With Takeoff');
+
+export const validateMCAAToken = createAction(
+  '[Estimates] Validate MCAA Token ',
+);
+
+export const validateMCAATokenSuccess = createAction(
+  '[Estimates] Validate MCAA Token Success',
+);
 
