@@ -59,8 +59,8 @@ export class DateTimeInputComponent implements OnInit, OnChanges {
     }
 
     valueChanged() {
-        let newDateTimeISO = this.dateTimeValueInOut?.toISOString();
-        if (this.dateTimeValueInitialISO && newDateTimeISO != this.dateTimeValueInitialISO) {
+        let newDateTimeISO = this.dateTimeValueInOut ? this.dateTimeValueInOut.toISOString() : "";
+        if (newDateTimeISO != (this.dateTimeValueInitialISO ?? "")) {
             this.dateTimeValueInitialISO = newDateTimeISO;
             this.dateTimeValue = this.dateTimeValueInOut;
             this.dateTimeValueChanged.emit(this.dateTimeValue);

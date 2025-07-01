@@ -9,8 +9,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
-  MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
   MEPEstimateCustomPayload,
+  MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateRow } from './estimate-row';
 import { EstimatesComponent } from './estimates.component';
@@ -362,7 +362,10 @@ describe('EstimatesComponent', () => {
     const dto = new EstimateRow();
     dto.id = '1';
     dto.name = 'Test Estimate';
-    dto.customPayload = '{"projectSize":"3000","unitId":"m2"}';
+    const payload = new MEPEstimateCustomPayload();    
+    payload.estimate.projectSize = 3000;
+    payload.estimate.projectUnit = 'm2';
+    dto.customPayload = payload.toString();
     component.estimates = [dto];
   }
 
@@ -572,9 +575,13 @@ describe('EstimatesComponent', () => {
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
 
-    const payload = new MEPEstimateCustomPayload(10000, 'sqft');
-    payload.attributeWbsTypeIds = [estWt.id];
-    payload.alternateWbsTypeIds = [estWt.id];
+    const payload = new MEPEstimateCustomPayload();
+
+    payload.estimate.projectSize = 10000;
+    payload.estimate.projectUnit = 'sqft';
+    payload.wbs.attributeWbsTypeIds = [estWt.id];
+    payload.wbs.alternateWbsTypeIds = [estWt.id];
+
     dup.customPayload = component.estimates[0].customPayload = payload.toString();
 
     const wtSvc = TestBed.inject(WbsTypeService);

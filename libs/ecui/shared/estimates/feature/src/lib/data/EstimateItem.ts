@@ -2152,18 +2152,27 @@ export class EstimateItem extends EstimateItemBase {
     return estimateItemTo.setFieldValue(fieldName, value);
   }
 
-  public static orderOverride(dataItem: EstimateItem, fieldName: string, dataType: DataType, value: any): number {
+  public static orderOverride(dataItem: object, fieldName: string, dataType: DataType, value: any): number {
     let cmp = 0;
+    const estimateItem = dataItem as EstimateItem;
     if (EstimateItem.isWbsItemFieldName(fieldName)) {
-      const wf = dataItem.getWbsItemAndFieldName(fieldName);
-      if (wf && (!wf.wbsItem || wf.wbsItem.isUnassignedWbsItem)) cmp = 1; // send unassigned items to bottom
+      const wf = estimateItem.getWbsItemAndFieldName(fieldName);
+      if (wf && (!wf.wbsItem || wf.wbsItem.isUnassignedWbsItem)) {
+        cmp = 1; // send unassigned items to bottom
+      }
     } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof('conversionUnit'))) {
-      const cf = dataItem.getCostItemAndFieldName(fieldName);
-      if (cf && (!cf.costItem || cf.costItem.conversionUnit == undefined)) cmp = 1; // send unassigned items to bottom
+      const cf = estimateItem.getCostItemAndFieldName(fieldName);
+      if (cf && (!cf.costItem || cf.costItem.conversionUnit == undefined)) {
+        cmp = 1; // send unassigned items to bottom
+      }
     } else if (fieldName == EstimateItem.nameof('formulaName')) {
-      if (!dataItem.formulaName) cmp = 1; // send unassigned items to bottom
+      if (!estimateItem.formulaName) {
+        cmp = 1; // send unassigned items to bottom
+      }
     } else if (dataType == DataType.String) {
-      if (!value) cmp = 1; // send unassigned items to bottom
+      if (!value) {
+        cmp = 1; // send unassigned items to bottom
+      }
     }
 
     return cmp;
@@ -2412,7 +2421,11 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     let quantity = adjusted ? this._takeoffQuantityAdjusted : this._takeoffQuantity;
 
     if (this.groupType === ViewRecGroupType.GrandTotal) {
-      if (this.estimate && this.estimate.info) quantity = this.estimate.info.projectSize;
+      const estinfoSize = this.estimate?.estimateInfo.sections.estimate.projectSize;
+
+      if (estinfoSize != undefined) {
+        quantity = estinfoSize;
+      }
     } else if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
       const wbsItem = this.getSortWbsItem();
 
@@ -2456,7 +2469,10 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     let unit = this._takeoffUnit;
 
     if (this.groupType === ViewRecGroupType.GrandTotal) {
-      if (this.estimate && this.estimate.info) unit = this.estimate.info.projectUnit;
+      const estinfoUnit = this.estimate?.estimateInfo.sections.estimate.projectUnit;
+      if (estinfoUnit != undefined) {
+        unit = estinfoUnit;
+      }
     } else if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
       const wbsItem = this.getSortWbsItem();
 

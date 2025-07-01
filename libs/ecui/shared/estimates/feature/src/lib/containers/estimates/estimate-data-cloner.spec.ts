@@ -38,8 +38,10 @@ describe(EstDataCloner.name, () => {
         const sysWt1 = createWt('SysWt1', eid, ++wtIdBase, WbsTypeClients.system, true);
         allRootWbsTypes = [sysWt1];
 
-        const payload = new MEPEstimateCustomPayload(10000, 'sqft');
-        payload.alternateWbsTypeIds = [sysWt1.id];
+        const payload = new MEPEstimateCustomPayload();
+        payload.estimate.projectSize = 10000;
+        payload.estimate.projectUnit = 'sqft';
+        payload.wbs.alternateWbsTypeIds = [sysWt1.id];
         mepEst.customPayload = payload.toString();
 
         const wbs4a = createWbs(sysWt1.id);
@@ -65,9 +67,11 @@ describe(EstDataCloner.name, () => {
         const sysWt1 = createWt('SysWt1', eid, ++wtIdBase, WbsTypeClients.system, true);
         allRootWbsTypes = [estWt1, estWt2, estWt3, sysWt1];
 
-        let payload = new MEPEstimateCustomPayload(10000, 'sqft');
-        payload.attributeWbsTypeIds = [estWt1.id, sysWt1.id];
-        payload.alternateWbsTypeIds = [estWt1.id];  // Switch between above to test
+        let payload = new MEPEstimateCustomPayload();
+        payload.estimate.projectSize = 10000;
+        payload.estimate.projectUnit = 'sqft';
+        payload.wbs.attributeWbsTypeIds = [estWt1.id, sysWt1.id];
+        payload.wbs.alternateWbsTypeIds = [estWt1.id];  // Switch between above to test
 
         newEst.customPayload = mepEst.customPayload = payload.toString();
         
@@ -148,9 +152,9 @@ describe(EstDataCloner.name, () => {
         subject.duplicate();
 
         // 1 sys attr and no alter
-        payload = MEPEstimateCustomPayload.fromString(newEst.customPayload);
-        expect(payload.attributeWbsTypeIds.length).toBe(1);
-        expect(payload.alternateWbsTypeIds.length).toBe(0);
+        payload = JSON.parse(newEst.customPayload);
+        expect(payload.wbs.attributeWbsTypeIds.length).toBe(1);
+        expect(payload.wbs.alternateWbsTypeIds.length).toBe(0);
     });
 
     function createWt(name: string, eid: string, id: number, wbsTypeClient: WbsTypeClients, setRoot: boolean): WbsTypeDto {

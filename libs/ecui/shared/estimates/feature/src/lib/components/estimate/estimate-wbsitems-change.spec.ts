@@ -16,7 +16,7 @@ import { WbsType as SystemWbsType, WbsItem as SystemWbsItem } from '@hcworkspace
 describe('EstimateWbsItemsChange', () => {
   let subject: EstimateWbsItemsChange;
   let estimate = new Estimate('@test', 'test estimate');
-  let estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+  let estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
   EstimateDataSource.buildMockEstimate(estimate, 10);
   let translation = { translate: (key) => { return key; } } as TranslocoService;
   let changeHelper = new EstimateChangeHelper(translation);
@@ -52,7 +52,7 @@ describe('EstimateWbsItemsChange', () => {
     subject.deleteWbsItemFromEstimate(estimate, "12345678");
     expect(estimate.wbsItems.length).toBe(1);
 
-    subject.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    subject.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
 
     subject.deleteWbsItemFromEstimate(estimate, "567");
     expect(estimate.wbsItems.length).toBe(0);
@@ -80,7 +80,7 @@ describe('EstimateWbsItemsChange', () => {
     estimate.estimateItems.add(estimateItem);
     estimateItem.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem);
 
-    subject.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    subject.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
 
     subject.deleteWbsItemFromEstimate(estimate, "parent_id");
     expect(estimate.wbsItems.length).toBe(0);

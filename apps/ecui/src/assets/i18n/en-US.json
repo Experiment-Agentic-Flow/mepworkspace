@@ -1395,6 +1395,42 @@
     }
   },
 
+  "estimateInfo": {
+    "dropList": {
+      "bidStatus": {
+        "cancelled": "Cancelled",
+        "lost": "Lost",
+        "submitted": "Submitted",
+        "won": "Won"
+      },
+      "estimateStatus": {
+        "approved": "Approved",
+        "cancelled": "Cancelled",
+        "draft": "Draft",
+        "pending": "Pending",
+        "submitted": "Submitted",
+        "workInProgress": "Work In Progress"
+      },
+      "estimateType": {
+        "civil": "Civil",
+        "commercial": "Commercial",
+        "government": "Government",
+        "industrial": "Industrial",
+        "institutional": "Institutional",
+        "other": "Other",
+        "residential": "Residential"
+      }        
+    },
+    "tabName": {
+      "estimate": "Estimate",  
+      "client": "Client",  
+      "custom": "Custom"  
+    },
+    "errorMessage": {
+      "updateFailedSectionFieldName": "Update to \"{{section}} {{fieldDisplayName}}\" failed."
+    }
+  },
+
   "fieldDisplayNames": {
     "labEqRateTable": {
       "totalRate": "Totals - [[baseRateColumnName]]",
@@ -1450,63 +1486,43 @@
       "name": "Name"
     },
     "estimateInfo": {
-      "dropLists": {
-        "bidStatus": {
-          "cancelled": "Cancelled",
-          "lost": "Lost",
-          "submitted": "Submitted",
-          "won": "Won"
-        },
-        "estimateStatus": {
-          "approved": "Approved",
-          "cancelled": "Cancelled",
-          "draft": "Draft",
-          "pending": "Pending",
-          "submitted": "Submitted",
-          "workInProgress": "Work In Progress"
-        },
-        "estimateType": {
-          "commercial": "Commercial",
-          "residential": "Residential",
-          "industrial": "Industrial",
-          "government": "Government",
-          "other": "Other"
-        }        
-      },
-      "tabNames": {
+      "section": {
         "estimate": "Estimate",  
         "client": "Client",  
-        "custom": "Custom"  
+        "wbs": "WBS",
+        "misc": "Miscellaneous"
+      },      
+      "estimate" :  {
+        "projectSize": "Project Size",
+        "projectUnit": "Project Unit",
+        "projectCode": "Project Code",
+        "projectDuration": "Project Duration",
+        "estimateType": "Estimate Type",
+        "estimateStatus": "Estimate Status",
+        "estimator": "Estimator",
+        "startDate": "Start Date",
+        "bidDueDate": "Bid Due Date and Time",
+        "bidStatus": "Bid Status"
       },
-      "tabs": {
-        "estimate": {
-          "name": "Name",
-          "projectSize": "Project Size",
-          "projectUnit": "Project Unit",
-          "projectCode": "Project Code",
-          "projectDuration": "Project Duration",
-          "estimateType": "Estimate Type",
-          "estimateStatus": "Estimate Status",
-          "estimator": "Estimator",
-          "startDate": "Start Date",
-          "bidDueDate": "Bid Due Date and Time",
-          "bidStatus": "Bid Status"
-        },
-        "client": {
-          "name": "Name",
-          "contact": "Contact",
-          "address1": "Address 1",
-          "address2": "Address 2",
-          "city": "City",
-          "stateOrProvince": "State or Province",
-          "postalCode": "ZIP/Postal Code",
-          "country": "Country",
-          "phoneNumber": "Phone Number",
-          "emailAddress": "Email Address",
-          "websiteAddress": "Website Address",
-          "faxNumber": "Fax Number"
-        }
-      }
+      "client": {
+        "name": "Name",
+        "contact": "Contact",
+        "address1": "Address 1",
+        "address2": "Address 2",
+        "city": "City",
+        "stateOrProvince": "State or Province",
+        "postalCode": "ZIP/Postal Code",
+        "country": "Country",
+        "phoneNumber": "Phone Number",
+        "emailAddress": "Email Address",
+        "websiteAddress": "Website Address",
+        "faxNumber": "Fax Number"
+      },
+      "wbs" :  {
+        "attributeWbsTypeIds": "Add Items WBS Attributes",
+        "alternateWbsTypeIds": "Alternate WBS",
+        "alternateBaseEstimateName": "Alternate Base Estimate Name"
+      }      
     },
     "estimateItem": {
       "id": "Id",
@@ -2028,6 +2044,10 @@
     "updatingItem": "Failed to update item",
     "creatingItem": "Failed to create item",
     "deletingItem": "Failed to delete item",
+    "updatingItems": "Failed to update items",
+    "creatingItems": "Failed to create items",
+    "deletingItems": "Failed to delete items",
+    "createUpdateDeleteItems": "Failed to create, update, and or delete items",
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",

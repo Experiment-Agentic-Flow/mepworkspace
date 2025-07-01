@@ -33,6 +33,8 @@ import {
   SharedEstimateService,
   EstimateItemsFacade,
   AddEstimateTakeoffItem,
+  MEPEstimate,
+  MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -371,7 +373,7 @@ export function setupGrid(component: EstimateComponent) {
   // REQUIRED or VS will have null grid wrapper
   component.spreadsheet.initializeGrid();
 
-  component.gotEstimate(estimate.id);
+  component.loadEstimateFromId(estimate.id);
 }
 
 export function setupRows(numRows: number, component: EstimateComponent) {
@@ -435,8 +437,8 @@ describe('EstimateComponent', () => {
     expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
     expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
 
-    component.mepEst = new MEPEstimateDto();
-    component.mepEst.projectId = '1';
+    component.estimate = new Estimate("1");
+    component.estimate.projectId = '1';
     component.initialize();
     expect(component.estimate).toBeDefined();
 
@@ -446,7 +448,7 @@ describe('EstimateComponent', () => {
     expect(component.changeHelper.groups).toBeDefined();
   });
 
-  it('gotEstimate', fakeAsync(() => {
+  it('loadEstimateFromId', fakeAsync(() => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Material';
     ctMat.code = 'Material';
@@ -458,23 +460,25 @@ describe('EstimateComponent', () => {
     const wbsSrv = TestBed.inject(WbsLoadSaveService);
     const spy2 = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([]) as any);
 
-    const estimate = new MEPEstimateDto();
-    estimate.id = '1';
-    estimate.name = 'test';
-    estimate.createdDate = new Date();
-    estimate.modifiedDate = null;
-    estimate.customPayload = '{"projectSize":"3000","unitId":"m2"}';
+    const mepEstimateDto = new MEPEstimateDto();
+    mepEstimateDto.id = '1';
+    mepEstimateDto.name = 'test';
+    mepEstimateDto.createdDate = new Date();
+    mepEstimateDto.modifiedDate = null;
+
+    const payload = new MEPEstimateCustomPayload();
+    payload.estimate.projectSize = 3000;
+    payload.estimate.projectUnit = 'm2';
+    mepEstimateDto.customPayload = payload.toString();
 
     const esSvc = TestBed.inject(EstimateService);
-    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate) as any);
+    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(mepEstimateDto) as any);
 
-    const ci1 = new CostItem(estimate.id, '1');
+    const ci1 = new CostItem(mepEstimateDto.id, '1');
 
-    const item = new EstimateItem(estimate.id, '1');
+    const item = new EstimateItem(mepEstimateDto.id, '1');
     item.costs = {};
     item.costs[ctMat.code] = ci1;
-    // For bad item
-    //JSON.stringify('itemDescription');
 
     let result: EstimateItem[] = [];
     result = new Array<EstimateItem>();
@@ -486,7 +490,7 @@ describe('EstimateComponent', () => {
     // ugghhh
     component.viewState.noWaitForGrid = true;
 
-    component.gotEstimate(estimate.id);
+    component.loadEstimateFromId(mepEstimateDto.id);
     tick(1000);
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
@@ -495,11 +499,11 @@ describe('EstimateComponent', () => {
 
     expect(component.estimateIsLoading).toBeFalsy();
     expect(component.estimate).toBeDefined();
-    expect(component.estimate.id).toBe(estimate.id);
+    expect(component.estimate.id).toBe(mepEstimateDto.id);
     expect(component.estimate.name).toBe('test');
 
-    expect(component.estimate.info).toBeDefined();
-    expect(component.estimate.info.projectUnit).toBe('m2');
+    expect(component.estimate.estimateInfo).toBeDefined();
+    expect(component.estimate.estimateInfo.sections.estimate.projectUnit).toBe('m2');
   }));
 
   it('doProcessAddedEstimateItems', () => {
@@ -515,9 +519,8 @@ describe('EstimateComponent', () => {
     const result: any = {};
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
-    //const spy = spyOn(eiSvc, 'batchaddOldTakeoffService').and.returnValue(of() as any);
 
-    component.gotEstimate('1');
+    component.loadEstimateFromId('1');
 
     const estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, 'ei1')];
 
@@ -585,7 +588,7 @@ describe('EstimateComponent', () => {
 
   it('should display add item modal popup', () => {
     // Show w/ attributeWbsTypeIds
-    component.estimate.info.attributeWbsTypeIds = ['wt1'];
+    component.estimate.estimateInfo.sections.wbs.attributeWbsTypeIds = ['wt1'];
     const spy1 = spyOn(component.estimateAddItemPopup, 'show');
     component.showEstimateAddItemPopup();
     fixture.detectChanges();
@@ -603,7 +606,7 @@ describe('EstimateComponent', () => {
     component.closeEstimateAddItemPopup({ takeoffItems: []}, false);
 
     // Show w/o attributeWbsTypeIds
-    component.estimate.info.attributeWbsTypeIds = undefined;
+    component.estimate.estimateInfo.sections.wbs.attributeWbsTypeIds = undefined;
     component.showEstimateAddItemPopup();
     expect(component.attributeWbsTypeIds.length).toBe(0);
 
@@ -1145,7 +1148,7 @@ describe('EstimateComponent', () => {
     component.estimate = new Estimate('test', 'test');
     component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', '111', [wbsType]));
     component.estimate.wbsTypes.add(wbsType);
-    component.estimate.info.alternateWbsTypeIds = ['wt1'];
+    component.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = ['wt1'];
     component.editingWbsInEstimateWbsHierarchyId = 'id';
 
     component.onCloseWbsItemsTable({ code: '1', id: '1', isOnline: true, name: 'wbs edited', wbsTypes: [{ id: "3", isOnline: true, name: "name"}] });
@@ -1164,7 +1167,7 @@ describe('EstimateComponent', () => {
     expect(component.estimateItemFieldInfoDisplayCategories.length).toBeGreaterThan(0);
     expect(component.wbsCreateCaller).toBe(data.caller);
 
-    component.estimate.info.alternateWbsTypeIds = ['2'];
+    component.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = ['2'];
 
     // const stub1 = TestBed.inject(WbsHierarchyNotifier);
     // stub1.itemsUpdated.emit({ wbsHierarchyId: wt1.id, changeType: ChangeType.Delete });
@@ -1621,13 +1624,14 @@ describe('EstimateComponent', () => {
     const sendMessageSpy = spyOn(component, 'sendMultiWindowMessage');
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
-    const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+    const mockEstimateDto = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+    const mockEstimate = new MEPEstimate(mockEstimateDto);
 
-    component.mepEst = mockEstimate;
+    component.estimate.mepEstimate = mockEstimate;
     component.updateEstimate(mockData);
 
-    expect(sendMessageSpy).toHaveBeenCalledWith('updateEstimate', { estimate: component.mepEst });
-    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
+    expect(sendMessageSpy).toHaveBeenCalledWith('updateEstimate', { estimate: component.estimate.mepEstimate.mepEstimateDto });
+    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimateDto);
   });
 
   it('should update canvas tab opening status based on the estimates store', () => {

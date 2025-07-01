@@ -8,7 +8,7 @@ import { EstimateValidator } from '../../create/create-estimate.component';
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
-import { Estimate, EstInfo } from "../../../data/Estimate";
+import { Estimate, EstimateInfo } from "../../../data/Estimate";
 import { EstimateInfoData } from "./estimate-info-data";
 
 @Component({
@@ -19,7 +19,8 @@ import { EstimateInfoData } from "./estimate-info-data";
 })
 export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecked {
     @Input() estimate: Estimate;
-    @Output() updated = new EventEmitter<{fieldName: string, oldValue: any}>();
+    @Output() estimateUpdated = new EventEmitter<{fieldName: string, oldValue: any}>();
+    @Output() estimateInfoUpdated = new EventEmitter<{fieldName: string, oldValue: any}>();
     @ViewChild('estimateNameInput') estimateNameInput: TextInputComponent;
 
     consts = {
@@ -65,12 +66,13 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     }
 
     ngOnInit() {
-        this.estimateInfoData = new EstimateInfoData(this.translation, this.estimate, this.updated)
+        this.estimateInfoData = new EstimateInfoData(this.translation, this.estimate.estimateInfo, this.estimateInfoUpdated);
 
         this.setValues();
 
+        this.estimateInfoData.buildTabs();
         this.unitRepository.getUnits().subscribe(units => {
-            this.estimateInfoData.buildTabs(units);
+            this.estimateInfoData.setupUnits(units);
         });
 
         this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
@@ -91,10 +93,12 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     }
 
     languageChanged() {
-        this.estimateTabLabel = this.translation.translate("fieldDisplayNames.estimateInfo.tabNames.estimate");
-        this.clientTabLabel = this.translation.translate("fieldDisplayNames.estimateInfo.tabNames.client");
-        this.customTabLabel = this.translation.translate("fieldDisplayNames.estimateInfo.tabNames.custom");
-        this.estimateInfoData.languageChanged();
+        this.estimateTabLabel = this.translation.translate("estimateInfo.tabName.estimate");
+        this.clientTabLabel = this.translation.translate("estimateInfo.tabName.client");
+        this.customTabLabel = this.translation.translate("estimateInfo.tabName.custom");
+        if (this.estimateInfoData) {
+            this.estimateInfoData.languageChanged();
+        }
     }
 
     ngOnDestroy() {
@@ -126,7 +130,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
         if (this.nameLogic.hasChanges) {
             const data = {fieldName: 'name', oldValue: this.estimate.name};
             this.estimate.name = this.nameLogic.value;
-            this.updated.emit(data);
+            this.estimateUpdated.emit(data);
         }
     }
 

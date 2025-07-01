@@ -9,7 +9,6 @@ import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-
 import {
   MEPEstimateDto,
   EstimatesFacade,
-  MEPEstimateCustomPayload,
   CreateMEPEstimateDto,
   EstimateItemService,
   EstimateTotalsService,
@@ -777,18 +776,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   private duplicateEstimate(projectId: string) {
-    let payload: MEPEstimateCustomPayload;
-
-    if (this.duplicatingEstimate.sourceEstimate.customPayload) {
-      // Call it just to fix wrong data
-      // TODO: Delete when all has right data
-      payload = MEPEstimateCustomPayload.fromString(this.duplicatingEstimate.sourceEstimate.customPayload);
-    }
-
     const createDto = new CreateMEPEstimateDto(this.userName, this.duplicatingEstimate.name, projectId);
-    if (payload) {
-      createDto.customPayload = payload.toString();
-    }
+    createDto.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
+
     // If really needed, use duplicate API
     this.estimatesFacade.createEstimate(createDto);
   }

@@ -71,9 +71,6 @@ describe('TakeoffQuantityChange', () => {
        
     translation = { translate: (key) => { return key; } } as TranslocoService;
     let pass = new Pass(PassType.Add, 1);
-    let mepest = new MEPEstimateDto();
-    mepest.id = "1";
-
     estimate = new Estimate("1", "estimateName");
     estimateItem = new EstimateItem(estimate, 'id1');
     estimateItem.takeoffQuantity = 70;
@@ -83,7 +80,7 @@ describe('TakeoffQuantityChange', () => {
     pass.values = [ new PassValue("name", "ft", estimateItem.takeoffQuantity, "valname", "drawingid", "annotationid")];
     estimateItem.passesByNumber[Pass.composePassNumberFieldName(pass.passNumber)] = pass;
 
-    estimateDataAccess = new EstimateDataAccess(mepest, estimate, undefined, undefined, undefined);
+    estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
     viewState = new ViewState();
     //viewState.initialize(new FlexGridUpdatableWrapper(new FlexGrid(null), new ViewState()));
     viewState.columns[0] = new ViewColumnInfo('', '', DataType.Boolean);

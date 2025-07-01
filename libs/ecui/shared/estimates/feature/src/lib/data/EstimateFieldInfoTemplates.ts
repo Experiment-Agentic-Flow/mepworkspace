@@ -15,14 +15,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TotalsPageRowItem } from './totalspagerowitem';
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from './totalspageitem';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { Estimate, EstInfo } from "./Estimate";
-
-// just to deal with a problem that shows up a run-time
-// class FieldHelper {
-//     static nameof = (name: keyof FieldHelper) => name;
-//     public costItemsByCode: object; //TODO: find a better solution
-//     public wbsItemsByCode: object;  //TODO: find a better solution
-// }
+import { Estimate, EstimateInfo, EstimateInfoSections } from "./Estimate";
+import { EstimateInfoSectionEstimate } from "@hcworkspace/ecui/shared/estimates/data-access";
 
 export enum DefaultFormat {
 
@@ -79,6 +73,8 @@ enum DefaultWidth {
 
 
 export class EstimateFieldInfoTemplates {
+    static estimateInfoEstimateSectionPath = Estimate.nameof("estimateInfo") + "." + EstimateInfo.nameof("sections") + "." + FieldPath.nameof<EstimateInfoSections>("estimate");
+
     static templateFieldsEstimateItems: TemplateFieldInfo[] = [
 
         //Passing translation string as Field display name for ticket - MEPTW-1781
@@ -240,10 +236,8 @@ export class EstimateFieldInfoTemplates {
             prefix += "wbsItem.";
         } else if (typeId === TypeId.Estimate) {
             prefix += "estimate.";
-            if (fieldName.startsWith(Estimate.nameof("info") + ".")) {
-              const infoFieldName = FieldPath.getObjectPathAsPartArray(fieldName)[1] as string;
-              transLocoKey = "info_" + infoFieldName;
-            }
+        } else if (typeId === TypeId.EstimateInfo) {
+            prefix += "estimateInfo.";
         }
 
         let fieldDisplayName = fieldName;
@@ -376,7 +370,7 @@ export class EstimateFieldInfoTemplates {
 
     static templateFieldsEstimate: TemplateFieldInfo[] = [
       { fieldInfo: { fieldDisplayName: "Estimate Name", fieldName: Estimate.nameof("name"), dataType: DataType.String, /*wordWrap: false, */ format: "N0", width: DefaultWidth.name, align: "right", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined }, templateTableTypeId: "", templateTestProperty: "" },
-      { fieldInfo: { fieldDisplayName: "Project Size", fieldName: Estimate.nameof("info") + "." + EstInfo.nameof("projectSize"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
-      { fieldInfo: { fieldDisplayName: "Project Unit", fieldName: Estimate.nameof("info") + "." + EstInfo.nameof("projectUnit"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: EstimateItemDto.constraints.takeoffUnit.minLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Project Size", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Project Unit", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: EstimateItemDto.constraints.takeoffUnit.minLength  }, templateTableTypeId: "", templateTestProperty: "" },
     ];
   }

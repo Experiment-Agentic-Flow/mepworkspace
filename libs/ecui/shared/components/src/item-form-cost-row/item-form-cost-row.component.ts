@@ -254,7 +254,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     if (isJcc) {
                         this.setupJobCostCategory(logic);
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("unit")) {
-                        logic.setUpUnits(this.itemRow.collections.units);
+                        logic.setupByCodeAutoComplete(this.itemRow.collections.units);
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("conversionUnit")) {
                       this.setUpProdUnits(logic);
                     } else if (entry.fieldName === FieldPath.nameof<EstimateCostItem>("costAdjustmentMethod")) {
@@ -546,7 +546,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
     setUpAdjustmentMethods(logic: DataEntryLogic) {
       const costItem: EstimateCostItem = this.costItem as unknown as EstimateCostItem;
-      if (logic && logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
+      if (logic && logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox && logic.dataEntryInfo.valueToTextMap) {
         logic.comboBoxSource = logic.dataEntryInfo.valueToTextMap.map(vtt => { return { id: vtt.value.toString(), name: vtt.text}});
         logic.comboBoxSelectedId = costItem?.costAdjustmentMethod ? costItem.costAdjustmentMethod.toString() : AdjustmentMethod.Multiply.toString();
       }

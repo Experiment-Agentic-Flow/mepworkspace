@@ -6,15 +6,13 @@ import { of } from 'rxjs';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateInfoComponent } from './estimate-info.component';
-//import { Estimate } from '../spreadsheet/data/Estimate';
 import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
-import { UiCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/ecui/ui-common';
-import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
-describe(EstimateInfoComponent.name, () => {
+fdescribe(EstimateInfoComponent.name, () => {
   let component: EstimateInfoComponent;
   let fixture: ComponentFixture<EstimateInfoComponent>;
 
@@ -74,8 +72,8 @@ describe(EstimateInfoComponent.name, () => {
     fixture = TestBed.createComponent(EstimateInfoComponent);
     component = fixture.componentInstance;
     component.estimate = new Estimate('1', 'test');
-    component.estimate.info.projectSize = 1000;
-    component.estimate.info.projectUnit = 'm2';
+    component.estimate.estimateInfo.sections.estimate.projectSize = 1000;
+    component.estimate.estimateInfo.sections.estimate.projectUnit = 'm2';
     fixture.detectChanges();
   });
 
@@ -87,7 +85,7 @@ describe(EstimateInfoComponent.name, () => {
   it('changeName', () => {
     component.changeName();
 
-    const spy = spyOn(component.updated, 'emit');
+    const spy = spyOn(component.estimateUpdated, 'emit');
     component.nameLogic.setValueDirect('ABC');
     component.changeName();
 

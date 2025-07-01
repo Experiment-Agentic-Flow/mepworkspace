@@ -39,6 +39,7 @@ import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/featu
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
+import { HttpErrorResponse } from '@angular/common/http';
 
 export class EstimateViewRecManager implements ViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -59,7 +60,7 @@ export class EstimateViewRecManager implements ViewRecManager {
   public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, changeMethod: ChangeMethod) => boolean;
   public recordTypeIdGetter: (dataItem: object) => string;
   public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
-  public orderOverride: (dataItem: object, fieldNme: string, datType: DataType, value: any) => number;
+  public orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
   public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, completed?: (count: number, changeType: ChangeType) => void) => void;
@@ -260,7 +261,7 @@ export class EstimateViewRecManager implements ViewRecManager {
             else if (fieldName === FieldPath.nameof<WbsItem>("isAlternateChildrenExclusive") && (wbsItem.isLowestLevel || wbsItem.isUnassignedWbsItem))
                 text = "";
             else if (fieldName === FieldPath.nameof<WbsItem>("name") && wbsItem.isUnassignedWbsItem)
-                text = wbsItem.estimate.info.alternateBaseEstimateName;
+                text = wbsItem.estimate.estimateInfo.sections.wbs.alternateBaseEstimateName;
         } else {
             if (fieldName === FieldPath.nameof<WbsItem>("name") && wbsItem.isUnassignedWbsItem) {
                 text = wbsItem.estimate.unassignedWbsItemName;        
@@ -1071,10 +1072,20 @@ export class EstimateViewRecManager implements ViewRecManager {
   }
 }
 
-@Injectable({ providedIn: "root" })
-export class EstimateItemNotifier {
-  itemsUpdated = new EventEmitter<string[]>();
-  itemsDeleted = new EventEmitter<EstimateItem[]>();  
-}
+// @Injectable({ providedIn: "root" })
+// export class EstimateItemNotifier {
+//   itemsUpdated = new EventEmitter<string[]>();
+//   itemsDeleted = new EventEmitter<EstimateItem[]>();  
+// }
 
+
+@Injectable({ providedIn: "root" })
+export class EstimateChangeNotifier {
+  public readonly itemsAdded$ = new Subject<TrackableChangeAddRecord[]>();
+  public readonly itemsAddFailed$ = new Subject<{trackableChanges: TrackableChangeAddRecord[], error: HttpErrorResponse}>();
+  public readonly itemsUpdated$ = new Subject<TrackableChangeUpdate[]>();
+  public readonly itemsUpdateFailed$ = new Subject<{trackableChanges: TrackableChangeUpdate[], error: HttpErrorResponse}>();
+  public readonly itemsDeleted$ = new Subject<TrackableChangeDeleteRecord[]>();
+  public readonly itemsDeleteFailed$ = new Subject<{trackableChanges: TrackableChangeDeleteRecord[], error: HttpErrorResponse}>();
+}
 

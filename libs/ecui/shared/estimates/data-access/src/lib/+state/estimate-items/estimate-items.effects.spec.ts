@@ -31,6 +31,9 @@ describe('EstimateItemsEffects', () => {
       return of();
     },
     getByEstimateId() {},
+    addEstimateItems() {
+      return of();
+    }
   };
 
   beforeEach(() => {

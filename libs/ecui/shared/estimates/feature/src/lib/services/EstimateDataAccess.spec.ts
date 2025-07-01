@@ -45,13 +45,14 @@ describe(EstimateDataAccess.name, () => {
     beforeEach(() => {
         mepEst.estimatorName = 'John Smith';
         mepEst.createdDate = mepEst.modifiedDate = new Date();
+        estimate.setMepEstimateDto(mepEst);
     });
 
     it('updateEstimate', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, undefined);
+        let subject = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
         subject.updateEstimate();
 
-        subject = new EstimateDataAccess(mepEst, estimate, esSvc, undefined, undefined, undefined);
+        subject = new EstimateDataAccess(estimate, esSvc, undefined, undefined, undefined, undefined);
         subject.updateEstimate();
 
         const spy = spyOn(esSvc, 'update').and.returnValue(throwError('error') as any);
@@ -60,7 +61,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should add TotalsPageItem', () => {
-        let subject = new EstimateDataAccess(undefined, estimate, undefined, undefined, totalSvc, undefined);
+        let subject = new EstimateDataAccess(estimate, undefined, undefined, totalSvc, undefined, undefined);
         expect(subject).toBeDefined();
         expect(subject.estimateTotalsService).toBeDefined();
 
@@ -77,7 +78,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should update TotalsPageItem', () => {
-        let subject = new EstimateDataAccess(undefined, undefined, undefined, undefined, totalSvc, undefined);
+        let subject = new EstimateDataAccess(undefined, undefined, undefined, totalSvc, undefined, undefined);
         let trackableChangeUpdate = new TrackableChangeUpdate("subtotal3", "subtotal3", TotalsPageItem.typeId, "name");
         
         expect(subject).toBeDefined();
@@ -105,7 +106,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should delete TotalsPageItem', () => {
-        let subject = new EstimateDataAccess(undefined, estimate, undefined, undefined, totalSvc, undefined);
+        let subject = new EstimateDataAccess(estimate, undefined, undefined, totalSvc, undefined, undefined);
         expect(subject).toBeDefined();
 
         const totalsPageItem = new TotalsPageItem(estimate, 'subtotal3', 'Total', 1, 0, 0, ['subtotal']);
@@ -121,7 +122,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should add WbsItemIntersects', () => {
-        let subject = new EstimateDataAccess(undefined, estimate, undefined, undefined, undefined, wbsLoadSave);
+        let subject = new EstimateDataAccess(estimate, undefined, undefined, undefined, wbsLoadSave, undefined);
         expect(subject).toBeDefined();
         expect(subject.wbsLoadSave).toBeDefined();
 
@@ -138,7 +139,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should update WbsItemIntersects', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, wbsLoadSave);
+        let subject = new EstimateDataAccess(estimate, undefined, undefined, undefined, wbsLoadSave, undefined);
         let trackableChangeUpdate = new TrackableChangeUpdate("wbsId", "wbsId", WbsItem.typeId, "name");
         
         expect(subject).toBeDefined();
@@ -149,13 +150,13 @@ describe(EstimateDataAccess.name, () => {
         spyOn(wbsLoadSave, 'addOrUpdateWbsEstimateIntersects').and.returnValue(throwError('error') as any);
         subject.updateItem(TypeId.WbsItem, wbsItem, "name", trackableChangeUpdate, ChangeMethod.RowUpdate);
 
-        subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, undefined);
+        subject = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
         subject.updateItem(TypeId.WbsItem, wbsItem, "name", trackableChangeUpdate, ChangeMethod.RowUpdate);
 
         trackableChangeUpdate = new TrackableChangeUpdate("wbsId", "wbsId", WbsItem.typeId, "name");
 
         //spyOn(totalsPageRowItem.estimate.totalsPageItems.getAll(),"find").and.returnValue(totalsPageItem);
-        subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, undefined);
+        subject = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
         subject.updateItem(TypeId.WbsItem, wbsItem, "name", trackableChangeUpdate, ChangeMethod.CellEdit);
 
         // else path
@@ -163,7 +164,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should delete WbsItemIntersects', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, wbsLoadSave);
+        let subject = new EstimateDataAccess(estimate, undefined, undefined, undefined, wbsLoadSave, undefined);
         expect(subject).toBeDefined();
 
         const wbsItem = new WbsItem(estimate, 'wbsId', 'wbsCode', 'wbsName');
@@ -172,7 +173,7 @@ describe(EstimateDataAccess.name, () => {
         spyOn(wbsLoadSave, 'deleteWbsEstimateIntersects').and.returnValue(throwError('error') as any);
         subject.deleteItem(TypeId.WbsItem, wbsItem, ChangeMethod.RowDelete);
 
-        subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, undefined);
+        subject = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
         subject.deleteItem(TypeId.WbsItem, wbsItem, ChangeMethod.RowDelete);
         // else path
         subject.deleteItem(TypeId.CostCenter, wbsItem, ChangeMethod.RowDelete);
@@ -180,7 +181,7 @@ describe(EstimateDataAccess.name, () => {
 
 
     it('should batch delete', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, esSvc, eiSvc, totalSvc, wbsLoadSave);
+        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, undefined);
         expect(subject).toBeDefined();
 
         // Test handing empty batch
@@ -211,7 +212,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should batch delete - service errors', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, esSvc, eiSvc, totalSvc, wbsLoadSave);
+        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, undefined);
         expect(subject).toBeDefined();
 
         // esSvc error
@@ -241,7 +242,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should batch add', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, esSvc, eiSvc, undefined, undefined);
+        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, undefined, undefined, undefined);
         expect(subject).toBeDefined();
 
         // Test handing empty batch
@@ -271,7 +272,7 @@ describe(EstimateDataAccess.name, () => {
         subject.addItem(TypeId.WbsItem, new WbsItem(estimate, "wbsitem"), ChangeMethod.RowAdd);
         subject.batchAddEnd(() => {});
 
-        subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, totalSvc, wbsLoadSave);
+        subject = new EstimateDataAccess(estimate, undefined, undefined, totalSvc, wbsLoadSave, undefined);
 
         subject.batchAddBegin();
         subject.addItem(TypeId.TotalsPageItem, new TotalsPageItem(estimate, "subtotal3", "Total", 1, 0, 0, ["subtotal"]), ChangeMethod.RowAdd);
@@ -292,7 +293,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should batch add - service errors', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, undefined, eiSvc, undefined, undefined);
+        let subject = new EstimateDataAccess(estimate, undefined, eiSvc, undefined, undefined, undefined);
         expect(subject).toBeDefined();
 
         // eiSvc error
@@ -306,7 +307,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should batch update', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, esSvc, eiSvc, totalSvc, wbsLoadSave);
+        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, undefined);
         let trackableChangeUpdate = new TrackableChangeUpdate("item", "item", EstimateItem.typeId, "description");
         let trackableChangeUpdateT = new TrackableChangeUpdate("item", "item", TotalsPageItem.typeId, "name");
         let trackableChangeUpdateW = new TrackableChangeUpdate("item", "item", WbsItem.typeId, "name");
@@ -349,7 +350,7 @@ describe(EstimateDataAccess.name, () => {
     });
 
     it('should batch update - service errors', () => {
-        let subject = new EstimateDataAccess(mepEst, estimate, undefined, eiSvc, undefined, undefined);
+        let subject = new EstimateDataAccess(estimate, undefined, eiSvc, undefined, undefined, undefined);
         let trackableChangeUpdate = new TrackableChangeUpdate("item", "item", EstimateItem.typeId, "description");
         expect(subject).toBeDefined();
 
@@ -370,7 +371,7 @@ describe(EstimateDataAccess.name, () => {
 
     // I am not sure what this is for, it used to use a local copy of trackableChangeUpdate
     xit('Coverage', () => {
-        const subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, undefined);
+        const subject = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
         let trackableChangeUpdate = new TrackableChangeUpdate('1', '1', TypeId.EstimateItem, 'field');
         trackableChangeUpdate.baseItemId = '1';
         trackableChangeUpdate.fromValues = { costItemsByCode: {}, wbsItemsByCode: {} };

@@ -65,7 +65,7 @@ describe('EstimateWbsComponent', () => {
     fixture.detectChanges();
     component.estimate = new Estimate('3', 'test');
     component.estimate.projectId = '1';
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
   });
 
   it('should create', () => {
@@ -104,7 +104,7 @@ describe('EstimateWbsComponent', () => {
     const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
     const spy = spyOn(wbsLoadSave, 'deleteWbsHierarchy');
 
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
 
     component.moreClicked('undefined', undefined);
     expect(spy).not.toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe('EstimateWbsComponent', () => {
     estimate = new Estimate('21', 'test 1');
     EstimateDataSource.buildMockEstimate(estimate, 10);
     component.estimate = estimate;
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
 
     const wbsTypes = estimate.wbsTypes.getAll();
 
@@ -143,7 +143,7 @@ describe('EstimateWbsComponent', () => {
     const wbsHierarchy = new WbsHierarchy(estimate.id, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
 
     component.deleteLowestWbsTypeId = wbsHierarchy.wbsTypes.last().id;
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
     component.wbsHierarchyToDelete = wbsHierarchy;
 
     const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
@@ -163,7 +163,7 @@ describe('EstimateWbsComponent', () => {
     component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
 
     component.deleteLowestWbsTypeId = wbsTypes[0].id;
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
 
     const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
     const spy = spyOn(wbsLoadSave, 'deleteWbsHierarchy');
@@ -175,7 +175,7 @@ describe('EstimateWbsComponent', () => {
   it('Else part for Wbs type was deleted', () => {
     estimate = new Estimate('@test1', 'test estimate 1');
     component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "3", "")]);
-    const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
     component.wbsHierarchyWasDeleted(estimate, component.wbsHierarchyToDelete, estimateDataAccess);
   });
 

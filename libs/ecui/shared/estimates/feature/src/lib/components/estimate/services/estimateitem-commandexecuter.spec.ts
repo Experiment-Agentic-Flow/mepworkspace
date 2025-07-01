@@ -152,13 +152,12 @@ describe('EstimateItemCommandExecuter', () => {
     viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
 
     let recs = [];
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
 
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined)
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
 
     subject.viewState.viewRecManager = vrm;
@@ -194,12 +193,11 @@ describe('EstimateItemCommandExecuter', () => {
     const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
     viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
     let recs = [];
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined)
     vrm.calculateTotalsPage = () => { };
 
     subject.viewState.viewRecManager = vrm;
@@ -260,12 +258,11 @@ describe('EstimateItemCommandExecuter', () => {
     const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
     viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
     let recs = [];
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined)
     vrm.calculateTotalsPage = () => { };
 
     subject.viewState.viewRecManager = vrm;
@@ -346,7 +343,6 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   it("should query and execute ChooseBox", () => {
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     const adapter = adapters.find(a =>a.id == "chooseBox");
     let wbsHierarchyVM = WbsHierarchyVM.createSimpleHierarchy("wbstest", 1);
@@ -378,7 +374,7 @@ describe('EstimateItemCommandExecuter', () => {
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.estimate = estimate;
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined)
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
 
     subject.viewState.viewRecManager = vrm;
@@ -399,7 +395,6 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   it("should query and execute ChooseCrew", () => {
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     const adapter = adapters.find(a =>a.id == "chooseCrew");
     let costType = new CostType(estimate, "costtypeId1", "Labor", "labor");
@@ -424,7 +419,7 @@ describe('EstimateItemCommandExecuter', () => {
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.estimate = estimate;
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined)
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
 
     subject.viewState.viewRecManager = vrm;
