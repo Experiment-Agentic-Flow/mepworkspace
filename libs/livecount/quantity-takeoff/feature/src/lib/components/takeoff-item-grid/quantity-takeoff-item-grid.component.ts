@@ -122,7 +122,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   show3DView: any = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
-  groupingUpdatePending: boolean = false;
+  groupingDefinitionsChanged: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -198,7 +198,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         if (activeProperties) {
           // Process activeProperties and map to activePropertyDefinitionsWithIds
           this.activePropertiesList = activeProperties;
-          this.gridConfig.activePropertiesList(this.activePropertiesList);
+          this.gridConfig.setActiveProperties(this.activePropertiesList);
         }
       });
     this.quantityTakeoffManagerFacade.connectModelsDataProcessed$
@@ -207,9 +207,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        if (this.takeoffItems && this.groupingUpdatePending) {
+        if (this.takeoffItems && this.groupingDefinitionsChanged) {
           this.takeoffItems.reload();
-          this.groupingUpdatePending = false;
+          this.groupingDefinitionsChanged = false;
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
         }
       });
@@ -378,8 +378,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$),
         filter((models) => models.length > 0),
         tap((models) => {
-          if (this.groupingUpdatePending) {
-            this.quantityTakeoffManagerFacade.applyConnectFileUpdates(models);
+          if (this.groupingDefinitionsChanged) {
+            this.quantityTakeoffManagerFacade.processModelUpdates(models);
           }
         }),
         switchMap((models) => {
@@ -437,13 +437,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
-          // Only initialize columns on first load when the list is empty
-          // This prevents resetting column configurations when the grid reloads due to other operations
-          // like expanding/collapsing rows or toggling column visibility
-          // if (this.activeColumnsList.length === 0) {
-          //   this.updateActiveAndInactiveList();
-          //   this.updatePreviousActiveColumnsList(this.activeColumnsList);
-          // }
         }
       });
   }
@@ -918,7 +911,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     if (active3DProperties.length > 0) {
       const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
-      this.gridConfig.activePropertiesList(pSetsByModel);
+      this.gridConfig.setActiveProperties(pSetsByModel);
 
       // Create the update request array
       const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
@@ -1204,7 +1197,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   onGroupingDefinitionUpdated() {
-    this.groupingUpdatePending = true;
+    this.groupingDefinitionsChanged = true;
     this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
   }
 }

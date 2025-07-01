@@ -73,7 +73,7 @@ describe(TakeoffItemGridComponent.name, () => {
       getAllApplicableColumns: jest.fn().mockImplementation(() => []),
       getCustomCellDisplayValue: jest.fn(),
       getGridColumns: jest.fn(),
-      activePropertiesList: jest.fn(),
+      setActiveProperties: jest.fn(),
       validEditOperations: [
         ValidEditOperations.filtering,
         ValidEditOperations.orderChange,
@@ -100,7 +100,7 @@ describe(TakeoffItemGridComponent.name, () => {
       set3DView: jest.fn(),
       loadActiveProperties: jest.fn(),
       activeProperties$: new Subject(),
-      applyConnectFileUpdates: jest.fn(),
+      processModelUpdates: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -433,22 +433,22 @@ describe(TakeoffItemGridComponent.name, () => {
           component['initializeSubscriptions']();
         });
 
-        it('should call applyConnectFileUpdates with models if groupingUpdatePending is true', () => {
-          component.groupingUpdatePending = true;
+        it('should call processModelUpdates with models if groupingDefinitionsChanged is true', () => {
+          component.groupingDefinitionsChanged = true;
           const models = [{ id: 'model1' }, { id: 'model2' }];
 
           modelsSubject.next(models);
 
-          expect(quantityTakeoffManagerFacade.applyConnectFileUpdates).toHaveBeenCalledWith(models);
+          expect(quantityTakeoffManagerFacade.processModelUpdates).toHaveBeenCalledWith(models);
         });
 
-        it('should not call applyConnectFileUpdates if groupingUpdatePending is false', () => {
-          component.groupingUpdatePending = false;
+        it('should not call processModelUpdates if groupingDefinitionsChanged is false', () => {
+          component.groupingDefinitionsChanged = false;
           const models = [{ id: 'model1' }, { id: 'model2' }];
 
           modelsSubject.next(models);
 
-          expect(quantityTakeoffManagerFacade.applyConnectFileUpdates).not.toHaveBeenCalled();
+          expect(quantityTakeoffManagerFacade.processModelUpdates).not.toHaveBeenCalled();
         });
       });
 
@@ -772,7 +772,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           // Assert
           expect(component.activePropertiesList).toEqual(mockResponse);
-          expect(gridConfig.activePropertiesList).toHaveBeenCalledWith(mockResponse);
+          expect(gridConfig.setActiveProperties).toHaveBeenCalledWith(mockResponse);
         });
         it('should not update activePropertiesList if activeProperties$ emits null', () => {
           // Arrange
@@ -784,13 +784,13 @@ describe(TakeoffItemGridComponent.name, () => {
 
           // Assert
           expect(component.activePropertiesList).toEqual([]);
-          expect(gridConfig.activePropertiesList).not.toHaveBeenCalled();
+          expect(gridConfig.setActiveProperties).not.toHaveBeenCalled();
         });
       });
 
       describe('connectModelsDataProcessed$', () => {
         it('should reload when connectModelsDataProcessed$ emits true', () => {
-          component.groupingUpdatePending = true;
+          component.groupingDefinitionsChanged = true;
           component.takeoffItems = { reload: jest.fn() } as any;
           const reloadSpy = jest.spyOn(component.takeoffItems, 'reload');
 
@@ -801,7 +801,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should not reload when connectModelsDataProcessed$ emits false', () => {
-          component.groupingUpdatePending = false;
+          component.groupingDefinitionsChanged = false;
           component.takeoffItems = { reload: jest.fn() } as any;
           
           quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(false);
@@ -2064,7 +2064,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
             // Verify 3D properties handling
             expect(convertSpy).toHaveBeenCalledWith([updatedActiveColumns[2], updatedActiveColumns[3]]);
-            expect((component as any).gridConfig.activePropertiesList).toHaveBeenCalled();
+            expect((component as any).gridConfig.setActiveProperties).toHaveBeenCalled();
             expect(createRequestsSpy).toHaveBeenCalled();
             expect(updateModelsSpy).toHaveBeenCalled();
 
@@ -2873,9 +2873,9 @@ describe(TakeoffItemGridComponent.name, () => {
   });
 
   describe('onGroupingDefinitionUpdated', () => {
-    it('should set groupingUpdatePending to true and call beginCustomLoading on the grid instance when onGroupingDefinitionUpdated is called', () => {
+    it('should set groupingDefinitionsChanged to true and call beginCustomLoading on the grid instance when onGroupingDefinitionUpdated is called', () => {
       // Arrange: mock the grid instance and its methods
-      component.groupingUpdatePending = false;
+      component.groupingDefinitionsChanged = false;
       const beginCustomLoadingMock = jest.fn();
       const instanceMock = jest.fn(() => ({
         beginCustomLoading: beginCustomLoadingMock,
@@ -2894,7 +2894,7 @@ describe(TakeoffItemGridComponent.name, () => {
       // Assert
       expect(instanceMock).toHaveBeenCalled();
       expect(beginCustomLoadingMock).toHaveBeenCalledWith('');
-      expect(component.groupingUpdatePending).toBe(true);
+      expect(component.groupingDefinitionsChanged).toBe(true);
     });
   });
   describe('convertActivated3DPropertiesToActivePropertiesInfo', () => {
