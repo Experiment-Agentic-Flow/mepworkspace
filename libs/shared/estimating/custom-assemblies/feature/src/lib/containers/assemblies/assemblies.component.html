@@ -8,8 +8,8 @@
             [categories]="categories" 
             [customDataTestField]="'list-description'"
             (dropElementToList)="onDropElementToList($event)"
-            [addButtonList]="addButtonList"
-            (addButtonListItemClicked)="onAddButtonListItemClicked($event)"
+            [customAddActions]="customAddActions"
+            (customAddActionClicked)="onCustomAddActionClicked($event)"
           ></mep-content-list-tree>
         </as-split-area>
       </as-split>
@@ -22,3 +22,21 @@
     </as-split-area>
   </as-split>
 </div>
+
+<dx-popup
+  [(visible)]="showDesignationsAutoCreate"
+  [showCloseButton]="false"
+  [hideOnOutsideClick]="false"
+  [showTitle]="false"
+  [wrapperAttr]="{ class: 'user-profile-popup' }"
+  [width]="'95%'"
+  [height]="'95%'"
+  [shading]="false"
+>
+  <div *dxTemplate="let data of 'content'">
+    <mep-designations-auto-create></mep-designations-auto-create>
+  </div>
+ 
+ 
+</dx-popup>
+

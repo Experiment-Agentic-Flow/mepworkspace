@@ -13,9 +13,11 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ContentListToolbarItem, ContentListToolbarItemType } from '@hcworkspace/shared/content/list-management/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from 'libs/shared/estimating/custom-assemblies/custom-assemblies-flags';
+import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
+import { DxPopupModule } from 'devextreme-angular';
+import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
     selector: 'mep-assemblies',
@@ -25,7 +27,9 @@ import { FeatureFlags } from 'libs/shared/estimating/custom-assemblies/custom-as
         SharedContentListManagementFeatureModule,
         AssembliesGridComponent,
         AngularSplitModule,
-        TranslocoDirective
+        TranslocoDirective,
+        DesignationsAutoCreateComponent,
+        DxPopupModule,
     ],
     providers: [
         {
@@ -44,7 +48,8 @@ export class AssembliesComponent {
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
   categories = ['Estimating:Assemblies'];
-  addButtonList: ContentListToolbarItem[] = [];
+  customAddActions: DropDownButtonItem[] = [];
+  showDesignationsAutoCreate: boolean = false;
 
   @Input() assemblyCategory: string;
 
@@ -74,21 +79,13 @@ export class AssembliesComponent {
     });
 
     if (this.designationsAutoCreateEnabled()){
-      this.addButtonList = [
-        {
-          id: 'addList',
-          text: 'Create list',
-          useDefaultBehaviour: true,
-          itemType: ContentListToolbarItemType.add,
-        },
+      this.customAddActions = [
         {
           id: 'addListFromSchedules',
-          text: 'Create designation list from schedules',   
-          useDefaultBehaviour: false 
-        }
+          text: 'Create designation list from schedules',       
+        },
       ];
     }
-   
   }
 
   ngOnInit() {
@@ -109,12 +106,9 @@ export class AssembliesComponent {
     this.assembliesFacade.moveAssembly(e.event.itemData.id, undefined, undefined, e.destinationList.id);
   }
 
-  onAddButtonListItemClicked(event) {
-    if (event.id === 'addList') {
-      console.log('Add Assembly button clicked');
-    } else if (event.id === 'addDesignationButton') {
-      
-      
+  onCustomAddActionClicked(event) {
+    if (event.id === 'addListFromSchedules') {
+      this.showDesignationsAutoCreate = true;
     }
   }
 }
