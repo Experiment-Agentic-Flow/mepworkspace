@@ -42,7 +42,7 @@ describe('EstimateCloseoutComponent', () => {
     });
     spyOnAllFunctions(reportsApi);
 
-    const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
 
@@ -58,7 +58,6 @@ describe('EstimateCloseoutComponent', () => {
       selectedEstimateId$: EMPTY,
       currency$: EMPTY,
     });
-   
 
     routerEvents = new Subject<NavigationEnd>();
     router = MockService(Router, {
@@ -321,14 +320,26 @@ describe('EstimateCloseoutComponent', () => {
     });
   });
 
-  it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
-    const model = { id: '1', footerProjectTotal: 10 } as FinalPricingPayloadModel;
-    closeoutFacade.finalPricing$ = of(model);
+  ['WorkBreakdown4', 'WorkBreakdown2'].forEach((element) => {
+    it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
+      const model = { id: '1', footerProjectTotal: 10 } as FinalPricingPayloadModel;
+      closeoutFacade.finalPricing$ = of(model);
+      const wbsCategory = element;
+      initComponent();
+
+      component.generateQuotation(wbsCategory);
+
+      expect(router.navigate).toHaveBeenCalledWith(['/quotation'], { queryParams: { type: wbsCategory } });
+      expect(reportsApi.setCloseoutFinalPrice).toHaveBeenCalledWith(10);
+    });
+  });
+
+  it('supportedQuotationCategories should be initialized with WorkBreakdown4 and WorkBreakdown2 with corresponding productIds', () => {
     initComponent();
 
-    component.generateQuotation();
-
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/quotation');
-    expect(reportsApi.setCloseoutFinalPrice).toHaveBeenCalledWith(10);
+    expect(component.supportedQuotationCategories).toEqual([
+      { wbsCategory: 'WorkBreakdown4', productId: 'finalPricingGenerateQuotationByAreaButton' },
+      { wbsCategory: 'WorkBreakdown2', productId: 'finalPricingGenerateQuotationBySystemButton' },
+    ]);
   });
 });
