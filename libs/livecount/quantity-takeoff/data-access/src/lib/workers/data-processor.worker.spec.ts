@@ -223,7 +223,7 @@ describe('Data Processor Worker', () => {
 
       // Spy on the methods of the *actual* instance used by the worker
       // This is crucial if `ConnectFileProcessor` is directly instantiated within the worker.
-      jest.spyOn(ConnectFileProcessor.prototype, 'convertGroupAndAggregateItems').mockReturnValue([]);
+      jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup').mockReturnValue([]);
       jest
         .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
         .mockReturnValue({ parentItems: [], childItems: [] });
@@ -315,7 +315,7 @@ describe('Data Processor Worker', () => {
       ];
 
       // Mock the behavior of convertGroupAndAggregateItems and segregateItemsByParentId
-      (ConnectFileProcessor.prototype.convertGroupAndAggregateItems as jest.Mock).mockImplementation(
+      (ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup as jest.Mock).mockImplementation(
         (items, groupByFields, modelId) => {
           if (modelId === 'model1') {
             return [{ id: 'grouped1', 'Product Name,Product': 'A', Product: 'Category A', modelId: 'model1' }];
@@ -469,7 +469,7 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      expect(ConnectFileProcessor.prototype.convertGroupAndAggregateItems).not.toHaveBeenCalled();
+      expect(ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup).not.toHaveBeenCalled();
       expect(ConnectFileProcessor.prototype.segregateItemsByParentId).not.toHaveBeenCalled();
       expect(postMessageSpy).toHaveBeenCalledTimes(1);
     });
@@ -479,7 +479,7 @@ describe('Data Processor Worker', () => {
       postMessageSpy.mockClear();
 
       // Spy on groupItemsWithAggregation
-      const groupSpy = jest.spyOn(ConnectFileProcessor.prototype, 'convertGroupAndAggregateItems').mockReturnValue([]);
+      const groupSpy = jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup').mockReturnValue([]);
       jest
         .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
         .mockReturnValue({ parentItems: [], childItems: [] });
@@ -548,7 +548,7 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      (ConnectFileProcessor.prototype.convertGroupAndAggregateItems as jest.Mock).mockReturnValue([
+      (ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup as jest.Mock).mockReturnValue([
         { id: 'grouped1', modelId: 'model1' },
       ]);
 
