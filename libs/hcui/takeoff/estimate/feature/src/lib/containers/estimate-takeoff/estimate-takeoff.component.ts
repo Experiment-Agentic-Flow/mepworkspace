@@ -7,7 +7,7 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
-import { AdaptiveTakeoffContainerComponent } from '../../components/adaptive-takeoff-container/adaptive-takeoff-container.component';
+import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -26,7 +26,7 @@ enum TakeoffViewType {
   standalone: false
 })
 export class EstimateTakeoffComponent implements OnInit, OnDestroy {
-  @ViewChild(AdaptiveTakeoffContainerComponent) takeoffContainer: AdaptiveTakeoffContainerComponent;
+  @ViewChild(AdaptiveLayoutTakeoffContainerComponent) takeoffContainer: AdaptiveLayoutTakeoffContainerComponent;
 
   isDestroyed$ = new Subject<void>();
 
@@ -36,19 +36,12 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   // Flag that determines whether the application is in separate windows mode
   private separateWindowsModeSubject = new BehaviorSubject<boolean>(false);
   
-  // Get the feature flag status as a signal
-  private readonly isSplitAuditEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.MD_Split_Audit);
+  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility);
   
-  // Convert separate windows mode to a signal
-  private readonly separateWindowsMode = toSignal(this.separateWindowsModeSubject.asObservable(), { initialValue: false });
-  
-  // Computed signal that combines both conditions
-  private readonly shouldUseSplitView = computed(() => 
-    this.separateWindowsMode() && this.isSplitAuditEnabled()
+  private readonly shouldUseSplitAuditTrailLayout = computed(() => 
+   this.isSplitAuditTrailEnabled()
   );
-  
-  // Convert the computed signal to an observable for backward compatibility
-  isSplitWindowMode$: Observable<boolean> = toObservable(this.shouldUseSplitView);
+  isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
 
   constructor(
     private router: Router,

@@ -11,7 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
-import { AdaptiveTakeoffContainerComponent } from '../../components/adaptive-takeoff-container/adaptive-takeoff-container.component';
+import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 
@@ -49,7 +49,7 @@ describe('EstimateTakeoffComponent', () => {
       ],
       declarations: [
         EstimateTakeoffComponent,
-        MockComponent(AdaptiveTakeoffContainerComponent),
+        MockComponent(AdaptiveLayoutTakeoffContainerComponent),
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
@@ -148,12 +148,12 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('Split window mode', () => {
-    it('should set isSplitWindowMode$ to true', () => {
+    it('should set isSplitAuditTrailMode$ to true', () => {
       isWindowDrawingDetached$.next(true);
       fixture.detectChanges();
       
       let splitMode: boolean;
-      component.isSplitWindowMode$.subscribe(mode => splitMode = mode);
+      component.isSplitAuditTrailMode$.subscribe(mode => splitMode = mode);
       
       expect(splitMode).toBe(true);
     });
@@ -168,7 +168,7 @@ describe('EstimateTakeoffComponent', () => {
     it('should allow programmatic toggling of separate windows mode', () => {
       component.toggleSeparateWindowsMode(false);
       let splitMode: boolean;
-      component.isSplitWindowMode$.subscribe(mode => splitMode = mode);
+      component.isSplitAuditTrailMode$.subscribe(mode => splitMode = mode);
       
       expect(splitMode).toBe(false);
       

@@ -1,5 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
-import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
@@ -29,7 +30,7 @@ export class CoreTakeoffFacade {
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
   
-  // Properties for the adaptive container
+  // Properties for the adaptive layout container
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
@@ -71,14 +72,12 @@ export class CoreTakeoffFacade {
     // Initialize additional properties
     this.designationsEnabled = this.featureFlagsApi.getFlagStatus('TruEst_Designations');
     
-    // Initialize the properties with some mock implementations
-    // In a real implementation, these would be connected to actual store selectors
     this.showHvacTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
-      map(selectedEstimate => selectedEstimate?.industry === DiscriminatorIndustry.HVAC)
+      map(selectedEstimate => selectedEstimate?.industry === Industry.HVAC)
     );
     
     this.showAssembliesTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
-      map(selectedEstimate => selectedEstimate?.industry !== DiscriminatorIndustry.HVAC)
+      map(selectedEstimate => selectedEstimate?.industry !== Industry.HVAC)
     );
     
     this.showEstimateAssembliesTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
@@ -88,7 +87,7 @@ export class CoreTakeoffFacade {
     
     this.showRecommendedTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
       filter(selectedEstimate => Boolean(selectedEstimate)),
-      map(selectedEstimate => selectedEstimate?.industry === DiscriminatorIndustry.Electrical)
+      map(selectedEstimate => selectedEstimate?.industry === Industry.Electrical)
     );
     
     const isDrawingSelected$ = this.store.select(TakeoffQuery.getSelectedDrawing).pipe(
