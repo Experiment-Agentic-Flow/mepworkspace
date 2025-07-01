@@ -29,7 +29,7 @@
         <ul class="dropdown-menu" aria-labelledby="generateQuotationButton">
           @for (item of supportedQuotationCategories; track $index) {
             <li>
-              <button class="dropdown-item" type="button" (click)="generateQuotation(item.wbsCategory)">
+              <button class="dropdown-item" type="button" [attr.data-product-id]="item.productId" (click)="generateQuotation(item.wbsCategory)">
                 {{ t('finalPricingTab.quotationCategory.' + item.wbsCategory) }}
               </button>
             </li>

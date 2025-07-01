@@ -489,8 +489,8 @@
       "estimateExportButton": "Download Estimate",
       "estimateGenerateQuotationButton": "Generate Quotation",
       "quotationCategory": {
-        "WorkBreakdown4": "Quotation By Area EN-GB",
-        "WorkBreakdown2": "Quotation per System EN-GB"
+        "WorkBreakdown4": "Quotation By Area",
+        "WorkBreakdown2": "Quotation By System"
       }
     },
     "grid": {

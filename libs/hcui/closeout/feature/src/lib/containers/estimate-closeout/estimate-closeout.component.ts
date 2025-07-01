@@ -36,7 +36,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
   selectedEstimateId: string;
-  supportedQuotationCategories: BreakdownType[] = [BreakdownType.WorkBreakdown4, BreakdownType.WorkBreakdown2];
+  supportedQuotationCategories: { wbsCategory: BreakdownType; productId: string }[];
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -62,6 +62,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private hcuiEstimateExportApi: HcuiEstimateExportApi
   ) {
+    this.initializeSupportedQuotationCategories();
+
     this.router.events
       .pipe(
         takeWhile(() => this.alive),
@@ -72,6 +74,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
   }
+
   ngOnInit(): void {
     this.estimatesApi.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
@@ -178,5 +181,12 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         [aptrinsicEvents.Value]: e.value,
       });
     }
+  }
+
+  private initializeSupportedQuotationCategories() {
+    this.supportedQuotationCategories = [
+      { wbsCategory: BreakdownType.WorkBreakdown4, productId: 'finalPricingGenerateQuotationByAreaButton' },
+      { wbsCategory: BreakdownType.WorkBreakdown2, productId: 'finalPricingGenerateQuotationBySystemButton' },
+    ];
   }
 }
