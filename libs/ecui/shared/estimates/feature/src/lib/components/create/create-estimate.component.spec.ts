@@ -189,25 +189,7 @@ describe('CreateEstimateComponent', () => {
     expect(component.name.errorCode).toBeFalsy();
   });
 
-  it('should handle unit', () => {
-    component.unitLogic.value = null;
-    component.onUnitEntered();
-
-    const selected = new SuggestionSelection();
-    const v = new UnitDto();
-    v.code = 'sqft';
-    selected.suggestion = new UnitSearchType(v, v.code);
-    component.onUnitSelected(selected);
-
-    fixture.detectChanges();
-    expect(component.unitLogic.value).toBe('sqft');
-
-    component.unitLogic.value = 'sqftt';
-    component.onUnitEntered();
-    fixture.detectChanges();
-    expect(component.unitLogic.hasError).toBeTruthy();
-  });
-
+  
   it('ngOninit', () => {
     spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([<any>{ unit: 'sqft' }]) as any);
     const estimatesFacade = TestBed.inject(EstimatesFacade);

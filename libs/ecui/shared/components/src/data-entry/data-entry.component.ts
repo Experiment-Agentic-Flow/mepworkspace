@@ -13,6 +13,7 @@ import { DataEntryLogic } from "./data-entry-logic";
 export class DataEntryComponent {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
+    @Input() isCssMedium = true;
     @Input() isLocked = false;
     @Input() textColor = "";
     @Input() dataTestField = "";

@@ -4,32 +4,35 @@ import { EstimateInfoSectionClient, EstimateInfoSectionEstimate } from '@hcworks
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogicMode } from "@hcworkspace/ecui/ui-common";
 import { DataTypeUtils, FieldPath, FieldUtils, TextInputRules } from "@hcworkspace/ecui/utils-common";
-import { Estimate, EstInfo } from "../../../data/Estimate";
+import { EstimateInfo, EstimateInfoSections } from "../../../data/Estimate";
 import { DataEntryInfo, DataEntryLogic } from "@hcworkspace/ecui/shared/components";
 import { DataEntryMode, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 
-interface DataEntryCell {
-    dataEntryMode: DataEntryMode;
+export interface DataEntryCell {
     fieldName: string;
+    fieldDisplayName: string;
     labelTranslocoKey: string;
     dataType: DataType;
+    dataEntryMode: DataEntryMode;
+    isReadOnly?: boolean;
+    textInputLogicMode?: TextInputLogicMode, 
     format?: string;
     valueToTextMap?: ValueToText[];
     bootstrapCol?: number;
-    textInputLogicMode?: TextInputLogicMode, 
     minTextLength?: number, 
     maxTextLength?: number,
     minNumericValue?: number
     maxNumericValue?: number
 }
 
-interface DataEntryRow {
+export interface DataEntryRow {
     dataEntryCells: DataEntryCell[];
 }
 
 export class EstimateInfoData  {
     estimateDataEntryRows: DataEntryRow[] = [];
     clientDataEntryRows: DataEntryRow[] = [];
+    clientDataEntryWideRows: DataEntryRow[] = [];
     estimateTypeValueToTextMap: ValueToText[];
     estimateStatusValueToTextMap: ValueToText[];
     bidStatusValueToTextMap: ValueToText[];
@@ -43,9 +46,11 @@ export class EstimateInfoData  {
         "workInProgress",
     ];
     private estimateTypeIds = [
+        "civil",
         "commercial",
         "government",
         "industrial",
+        "institutional",
         "other",
         "residential",
     ];
@@ -56,19 +61,23 @@ export class EstimateInfoData  {
         "won",
     ];   
 
-
     constructor(
         public translation: TranslocoService,
-        public estimate: Estimate,
-        public updated: EventEmitter<{fieldName: string, oldValue: any}>) {
-        let translocoPrefix = "fieldDisplayNames.estimateInfo.dropLists";
+        public estimateInfo: EstimateInfo,
+        public updated?: EventEmitter<{fieldName: string, oldValue: any}>) {
+        const translocoPrefix = "estimateInfo.dropList";
 
         this.estimateTypeValueToTextMap = this.estimateTypeIds.map((id) => new ValueToText(id, this.translation.translate(translocoPrefix+".estimateType."+id)));
         this.estimateStatusValueToTextMap = this.estimateStatusIds.map((id) => new ValueToText(id, this.translation.translate(translocoPrefix+".estimateStatus."+id)));
         this.bidStatusValueToTextMap = this.bidStatusIds.map((id) => new ValueToText(id, this.translation.translate(translocoPrefix+".bidStatus."+id)));
 
-        this.estimateDataEntryRows = this.createRowsForEstimateTab();
+        this.estimateTypeValueToTextMap.splice(0, 0, new ValueToText("", ""));
+        this.estimateStatusValueToTextMap.splice(0, 0, new ValueToText("", ""));
+        this.bidStatusValueToTextMap.splice(0, 0, new ValueToText("", ""));
+
+        this.estimateDataEntryRows = this.createRowsForProjectTab();
         this.clientDataEntryRows = this.createRowsForClientTab();
+        this.clientDataEntryWideRows = this.createWideRowsForClientTab();
     }
 
     public units: UnitWithCode[] = [];
@@ -77,23 +86,25 @@ export class EstimateInfoData  {
     public clientDataEntryLogicRows: DataEntryLogic[][];
     private booleanComboBoxEntries = [{ id: false.toString(), name: "" }, { id: true.toString(), name: "" }];
 
-    createRowsForEstimateTab(): DataEntryRow[] {
-        const sectionPathPrefix = FieldPath.nameof<EstInfo>("sections") + ".estimate.";
-        const translocoPrefix = "estimate.";
-    
+    createRowsForProjectTab(): DataEntryRow[] {
+        const pathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("estimate") + ".";
+        const translocoPrefix = "estimate.";        
         const estimateDataEntryRows: DataEntryRow[] = [
             { dataEntryCells: 
                 [
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize"),
+                    fieldDisplayName: "", 
                     dataType: DataType.Number,
                     format: 'V8',
-                    dataEntryMode: DataEntryMode.TextInput
+                    dataEntryMode: DataEntryMode.TextInput,
+                    textInputLogicMode: TextInputLogicMode.FloatingPoint
                     },
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.UnitAutoComplete,
                     minTextLength: 0, 
@@ -105,13 +116,15 @@ export class EstimateInfoData  {
                 [
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectCode"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectCode"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectCode"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput
                     },
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectDuration"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectDuration"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectDuration"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput
                     },
@@ -121,7 +134,8 @@ export class EstimateInfoData  {
                 [
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimator"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimator"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimator"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput
                     },
@@ -131,14 +145,16 @@ export class EstimateInfoData  {
                 [
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateType"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateType"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateType"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.ComboBox,
                     valueToTextMap: this.estimateTypeValueToTextMap
                     },
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateStatus"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateStatus"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateStatus"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.ComboBox,
                     valueToTextMap: this.estimateStatusValueToTextMap
@@ -149,7 +165,8 @@ export class EstimateInfoData  {
                 [
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("startDate"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("startDate"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("startDate"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     format: 'D',
                     dataEntryMode: DataEntryMode.DateTimePicker,
@@ -160,7 +177,8 @@ export class EstimateInfoData  {
                 [
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidStatus"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidStatus"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidStatus"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.ComboBox,
                     valueToTextMap: this.bidStatusValueToTextMap
@@ -168,6 +186,7 @@ export class EstimateInfoData  {
                     {
                     labelTranslocoKey: "",
                     fieldName: "",
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.None,
                     },
@@ -177,7 +196,8 @@ export class EstimateInfoData  {
                 [
                     {
                     labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidDueDate"),
-                    fieldName: sectionPathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidDueDate"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidDueDate"),
+                    fieldDisplayName: "", 
                     dataType: DataType.String,
                     format: 'D:T',
                     dataEntryMode: DataEntryMode.DateTimePicker,
@@ -189,33 +209,76 @@ export class EstimateInfoData  {
     }
 
     createRowsForClientTab(): DataEntryRow[] { 
-        const sectionPathPrefix = FieldPath.nameof<EstInfo>("sections") + ".client.";
+        const sectionPathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("client") + ".";
         const translocoPrefix = "client.";
 
-        // this is just a simple set of text inputs, one per row, nothing tricky
-        const clientFieldNames = [
-            FieldPath.nameof<EstimateInfoSectionClient>("name"),
-            FieldPath.nameof<EstimateInfoSectionClient>("contact"),
-            FieldPath.nameof<EstimateInfoSectionClient>("address1"),
-            FieldPath.nameof<EstimateInfoSectionClient>("address2"),
-            FieldPath.nameof<EstimateInfoSectionClient>("city"),
-            FieldPath.nameof<EstimateInfoSectionClient>("stateOrProvince"),
-            FieldPath.nameof<EstimateInfoSectionClient>("postalCode"),
-            FieldPath.nameof<EstimateInfoSectionClient>("country"),
-            FieldPath.nameof<EstimateInfoSectionClient>("phoneNumber"),
-            FieldPath.nameof<EstimateInfoSectionClient>("emailAddress"),
-            FieldPath.nameof<EstimateInfoSectionClient>("websiteAddress"),
-            FieldPath.nameof<EstimateInfoSectionClient>("faxNumber"),
+        // this is just a simple set of text inputs, nothing tricky
+        const clientFieldNameRows = [
+            [ FieldPath.nameof<EstimateInfoSectionClient>("name") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("contact") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("address1") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("address2") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("city") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("stateOrProvince"), FieldPath.nameof<EstimateInfoSectionClient>("postalCode") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("country") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("phoneNumber") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("faxNumber") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("emailAddress") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("websiteAddress") ],
         ];
-        const clientDataEntryRows: DataEntryRow[] = clientFieldNames.map((fieldName) => {
-            const cell: DataEntryCell = {
-                labelTranslocoKey: translocoPrefix + fieldName,
-                fieldName: sectionPathPrefix + fieldName,
-                dataType: DataType.String,
-                dataEntryMode: DataEntryMode.TextInput
-            };
-            
-            return {dataEntryCells: [cell] };
+        const clientDataEntryRows: DataEntryRow[] = clientFieldNameRows.map((fieldNames) => {
+            const  cells: DataEntryCell[] = [];
+            fieldNames.forEach((fieldName) => {
+                const isEmailAddress = fieldName === FieldPath.nameof<EstimateInfoSectionClient>("emailAddress");
+                const cell: DataEntryCell = {
+                    labelTranslocoKey: translocoPrefix + fieldName,
+                    fieldName: sectionPathPrefix + fieldName,
+                    fieldDisplayName: "",
+                    dataType: DataType.String,
+                    dataEntryMode: DataEntryMode.TextInput,
+                    textInputLogicMode: isEmailAddress ? TextInputLogicMode.EmailAddress : TextInputLogicMode.Text                    
+                };
+                
+                cells.push(cell);
+            });
+            return {dataEntryCells: cells };
+        });
+    
+    return clientDataEntryRows;
+    }
+
+    createWideRowsForClientTab(): DataEntryRow[] { 
+        const sectionPathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("client") + ".";
+        const translocoPrefix = "client.";
+
+        // this is just a simple set of text inputs, nothing tricky
+        const clientFieldNameRows = [
+            [ FieldPath.nameof<EstimateInfoSectionClient>("name") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("contact") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("address1") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("address2") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("city"), FieldPath.nameof<EstimateInfoSectionClient>("stateOrProvince") ], 
+            [ FieldPath.nameof<EstimateInfoSectionClient>("postalCode"), FieldPath.nameof<EstimateInfoSectionClient>("country") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("phoneNumber"),  FieldPath.nameof<EstimateInfoSectionClient>("faxNumber") ],
+            [ FieldPath.nameof<EstimateInfoSectionClient>("emailAddress"), FieldPath.nameof<EstimateInfoSectionClient>("websiteAddress") ],
+        ];
+
+        const clientDataEntryRows: DataEntryRow[] = clientFieldNameRows.map((fieldNames) => {
+            const  cells: DataEntryCell[] = [];
+            fieldNames.forEach((fieldName) => {
+                const isEmailAddress = fieldName === FieldPath.nameof<EstimateInfoSectionClient>("emailAddress");               
+                const cell: DataEntryCell = {
+                    labelTranslocoKey: translocoPrefix + fieldName,
+                    fieldName: sectionPathPrefix + fieldName,
+                    fieldDisplayName: "",
+                    dataType: DataType.String,
+                    dataEntryMode: DataEntryMode.TextInput,
+                    textInputLogicMode: isEmailAddress ? TextInputLogicMode.EmailAddress : TextInputLogicMode.Text
+                };
+                
+                cells.push(cell);
+            });
+            return {dataEntryCells: cells };
         });
     
     return clientDataEntryRows;
@@ -223,18 +286,28 @@ export class EstimateInfoData  {
 
 
     cellValueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-        const oldValue = FieldUtils.getFieldValue(this.estimate.info, fieldName) ?? DataTypeUtils.defaultValueFromDataType(dataType);
+        const oldValue = FieldUtils.getFieldValue(this.estimateInfo, fieldName) ?? DataTypeUtils.defaultValueFromDataType(dataType);
         const applyChange = oldValue !== newValue;
 
         if (applyChange) {
-            FieldUtils.setFieldValue(this.estimate.info, fieldName, newValue);        
-            const data = { fieldName: fieldName, oldValue: oldValue };
-            this.updated.emit(data);        
+            FieldUtils.setFieldValue(this.estimateInfo, fieldName, newValue);        
+            if (this.updated) {
+                const data = { fieldName: fieldName, oldValue: oldValue };
+                this.updated.emit(data);
+            }
         }
     };
 
-    buildTabs(units: UnitWithCode[]) {
+    setupUnits(units: UnitWithCode[]) {
         this.units = units;
+        this.allDataEntryLogics.forEach((logic) => {
+            if (logic.dataEntryMode === DataEntryMode.UnitAutoComplete){
+                logic.setupByCodeAutoComplete(this.units);
+            }
+        });
+    }
+   
+    buildTabs() {
         this.estimateDataEntryLogicRows = [];
         this.estimateDataEntryLogicRows[0] = [];
         this.buildRows(this.estimateDataEntryRows, this.estimateDataEntryLogicRows);
@@ -248,66 +321,72 @@ export class EstimateInfoData  {
         infos.forEach((row, index) => {
             rows[index] = [];
             row.dataEntryCells.forEach((cell) => {
-                const fieldDisplayName = this.translation.translate("fieldDisplayNames.estimateInfo.tabs." + cell.labelTranslocoKey);
-                const entry = new DataEntryInfo(
-                    cell.dataEntryMode,
-                    cell.fieldName,
-                    cell.dataType,
-                    fieldDisplayName,
-                    "100%",
-                    cell.dataType === DataType.Number ? "right" : "left",
-                    cell.format,
-                    cell.minTextLength || cell.maxTextLength ? new TextInputRules(cell.minTextLength, cell.maxTextLength) : undefined,
-                    false,
-                    cell.valueToTextMap
-                );
-                
-                const value = FieldUtils.getFieldValue(this.estimate.info, cell.fieldName) ?? DataTypeUtils.defaultValueFromDataType(cell.dataType);
-                const elementId = "estinfo-id:" + cell.fieldName;
-
-                const logic = new DataEntryLogic(elementId, value, entry, this.cellValueChanged);
-
-                logic.bootstrapCol = cell.bootstrapCol;
-
-                if (entry.dataType == DataType.Boolean) {
-                    if (entry.dataEntryMode === DataEntryMode.ComboBox) {
-                        logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
-
-                        if (value === true) {
-                            logic.comboBoxSelectedId = true.toString();
-                        } else {
-                            logic.comboBoxSelectedId = false.toString();
-                        }
-                    }
-                } else if (entry.dataEntryMode === DataEntryMode.UnitAutoComplete) {
-                    logic.setUpUnits(this.units);
-                } else if (entry.dataEntryMode === DataEntryMode.DateTimePicker) {
-                    logic.dateTimeShowShort = true;
-                    logic.dateTimeShowDate = cell.format ? cell.format.includes("D") : false;
-                    logic.dateTimeShowTime = cell.format ? cell.format?.includes("T") : false;
-                } else if (entry.dataEntryMode === DataEntryMode.ComboBox) {
-                    if (entry.valueToTextMap) {
-                        const comboBoxEntries: { id: string, name: string }[] = [];
-                        entry.valueToTextMap.forEach((vttm) => {
-                            const id = vttm.value? vttm.value.toString() : "";
-                            comboBoxEntries.push({ id: id, name: vttm.text});
-                        });
-
-                        logic.comboBoxSource = comboBoxEntries;
-                        logic.comboBoxSelectedId = value;
-                    }
-                }
-
-                if (entry.nonEditable) 
-                    logic.disabled = true;
-                
-                if (logic.textInputLogic)
-                    logic.textInputLogic.completeEditAfterMillisecondDelay = 750;
-
+                let logic = this.dataEntryCellToLogic(cell);
                 this.allDataEntryLogics.push(logic); 
-                rows[index].push(logic)
+                rows[index].push(logic);
             });
         });
+    }
+
+    dataEntryCellToLogic(cell: DataEntryCell) : DataEntryLogic {
+        const fieldDisplayName = this.translation.translate("fieldDisplayNames.estimateInfo." + cell.labelTranslocoKey);
+        const entry = new DataEntryInfo(
+            cell.dataEntryMode,
+            cell.fieldName,
+            cell.dataType,
+            fieldDisplayName,
+            "100%",
+            cell.dataType === DataType.Number ? "right" : "left",
+            cell.format,
+            cell.textInputLogicMode,
+            cell.minTextLength || cell.maxTextLength ? new TextInputRules(cell.minTextLength, cell.maxTextLength) : undefined,
+            cell.isReadOnly,
+            cell.valueToTextMap
+        );
+        
+        const value = FieldUtils.getFieldValue(this.estimateInfo, cell.fieldName) ?? DataTypeUtils.defaultValueFromDataType(cell.dataType);
+        const elementId = "estinfo-id:" + cell.fieldName;
+
+        const logic = new DataEntryLogic(elementId, value, entry, this.cellValueChanged);
+
+        logic.bootstrapCol = cell.bootstrapCol;
+
+        if (entry.dataType == DataType.Boolean) {
+            if (entry.dataEntryMode === DataEntryMode.ComboBox) {
+                logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
+
+                if (value === true) {
+                    logic.comboBoxSelectedId = true.toString();
+                } else {
+                    logic.comboBoxSelectedId = false.toString();
+                }
+            }
+        } else if (entry.dataEntryMode === DataEntryMode.UnitAutoComplete) {
+            //will do this elsewhere;
+        } else if (entry.dataEntryMode === DataEntryMode.DateTimePicker) {
+            logic.dateTimeShowShort = true;
+            logic.dateTimeShowDate = cell.format ? cell.format.includes("D") : false;
+            logic.dateTimeShowTime = cell.format ? cell.format?.includes("T") : false;
+        } else if (entry.dataEntryMode === DataEntryMode.ComboBox) {
+            if (entry.valueToTextMap) {
+                const comboBoxEntries: { id: string, name: string }[] = [];
+                entry.valueToTextMap.forEach((vttm) => {
+                    const id = vttm.value? vttm.value.toString() : "";
+                    comboBoxEntries.push({ id: id, name: vttm.text});
+                });
+
+                logic.comboBoxSource = comboBoxEntries;
+                logic.comboBoxSelectedId = value;
+            }
+        }
+
+        if (entry.isReadOnly) 
+            logic.disabled = true;
+        
+        if (logic.textInputLogic)
+            logic.textInputLogic.completeEditAfterMillisecondDelay = 750;
+
+        return logic;
     }
 
     languageChanged() {
@@ -317,16 +396,6 @@ export class EstimateInfoData  {
             }
         });        
 
-        this.buildTabs(this.units);
+        this.buildTabs();
     }
-
-    validateEmailAddress(address: string): boolean {
-        var input = document.createElement('input');
-        input.type = "email";
-        input.value = address;
-        
-        const isValidEmaulAddress = input.checkValidity();
-        return isValidEmaulAddress;
-    } 
-
 }

@@ -93,7 +93,7 @@ export interface ViewRecManager {
     fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, method: ChangeMethod) => boolean;
     recordTypeIdGetter: (dataItem: object) => string;
     recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
-    orderOverride: (dataItem: object, fieldNme: string, dataType: DataType, value: any) => number;
+    orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
     batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;    
     batchChangeEnd: (type: ChangeType, completed?: (count: number) => void) => void;  
     viewGroupRecTotalsComplete: (record: object) => void;

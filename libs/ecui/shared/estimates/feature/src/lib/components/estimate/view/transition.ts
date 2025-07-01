@@ -1,14 +1,12 @@
 import { Injectable } from "@angular/core";
 import { DisplayCategory, RepositoryById, TranslationUtils, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
-import { ViewState, ViewTableRowsChangedReason, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
+import { ViewState, ViewTableRowsChangedReason, ViewInfo, ViewRecGroupType, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
 import { WbsEstimateIntersectDto, WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { WbsLoadSaveService } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { ViewInfoLoader } from '../../../views/view-info-loader';
 import { DefaultViewRecManager } from '@hcworkspace/ecui/ui-common';
-import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@ngneat/transloco";
-import { EstimateService, MEPEstimateDto, EstimateItemService, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
@@ -17,7 +15,7 @@ import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
 import { TotalsPageItem } from "../../../data/totalspageitem";
 import { Estimate } from "../../../data/Estimate";
-import { EstimateItemNotifier, EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
+import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { EstimateDataSource, EstimateDataSourceParts } from "../../../data/EstimateDataSource";
 import { EstimateLoader } from "../../../services/EstimateLoader";
 import { EstimateDataAccess } from "../../../services/EstimateDataAccess";
@@ -52,7 +50,6 @@ export class Transition {
     private allTotalsPageRowItemFields: FieldInfo[] = [];
     private allWbsItemFields: FieldInfo[] = [];
     public estimateViewRecManager: EstimateViewRecManager;
-    private _mepEstimateDto: MEPEstimateDto;
     private wbsHierarchyVMs: WbsHierarchyVM[];
     private costTypeDtos: CostTypeDto[];
     private keyQuantityTypes: KeyQuantityType[];
@@ -71,27 +68,21 @@ export class Transition {
     constructor(
         public viewState: ViewState,
         public estimateLoader: EstimateLoader,
-        private estimateService: EstimateService,
-        private estimateItemsService: EstimateItemService,
         private formulaRepository: FormulaRepository,
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader,
-        private estimateTotalsService: EstimateTotalsService,
-        public takeoffCalculatorService: TakeoffCalculatorService,        
-        public wbsLoadSave: WbsLoadSaveService,
-        private eiNotifier: EstimateItemNotifier) {
-        //private wbsItemNotifier: WbsItemNotifier) {
+        public takeoffCalculatorService: TakeoffCalculatorService) {
 
         this.viewInfoLoader.upgradeOnLoad = (vi) => this.upgradeViewInfo(vi);
     
         this.undoRedoStack = new UndoRedoStack();
 
         this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.takeoffCalculatorService, this.undoRedoStack);
-        this.estimateViewRecManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
-        this.estimateViewRecManager.orderOverride = EstimateItem.orderOverride;
-        this.estimateViewRecManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;
-        this.estimateViewRecManager.viewGroupRecAddSubtractZero = (toRec: EstimatingEntity, fromRec: EstimatingEntity, mode: AddSubtractZero) => this.addSubtractZeroTotals(toRec, fromRec, mode);
-        this.estimateViewRecManager.viewRowCreate = EstimateItem.viewRowCreate;
+        this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType) => EstimateItemGroupRow.factory(forTotalize, params, template);
+        this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
+        this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow);
+        this.estimateViewRecManager.viewGroupRecAddSubtractZero = (toRec: object, fromRec: object, mode: AddSubtractZero) => this.addSubtractZeroTotals(toRec as EstimatingEntity, fromRec as EstimatingEntity, mode);
+        this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
         this.setupProdUnit();
 
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -264,14 +255,17 @@ export class Transition {
         });
     }
 
-    setEstimates(value: Estimate, dto: MEPEstimateDto) {
+    setEstimate(value: Estimate, estimateDataAccess: EstimateDataAccess) {
         this._estimate = value;
         this.estimateViewRecManager.viewGroupRecFactoryParams = this._estimate;
 
-        // someday we will have a patch on the estimateService, and we won't need the dto
-        this._mepEstimateDto = dto;
+        if (this._estimate) {
+            this.estimateViewRecManager.estimateDataAccess = estimateDataAccess;
 
-        this.loadEstimateFromMepEstimateDto();
+            if ( ! this._estimate.estimateInfo.sections.wbs.alternateBaseEstimateName) {
+                this._estimate.estimateInfo.sections.wbs.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");
+            }
+        }
 
         if (this._estimate) {
             this._estimate.unassignedWbsItemName = this.translation.translate("wbsRow.Unassigned_Wbs");
@@ -293,16 +287,6 @@ export class Transition {
     updateEstimate() {
         if (this.estimateViewRecManager.estimateDataAccess) {
             this.estimateViewRecManager.estimateDataAccess.updateEstimate();
-        }
-    }
-
-    private loadEstimateFromMepEstimateDto() {
-        if (this._mepEstimateDto && this._estimate && this.estimateService && this.estimateItemsService && this.estimateTotalsService) {
-            this.estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(this._mepEstimateDto, this.estimate, this.estimateService, this.estimateItemsService, 
-                this.estimateTotalsService, this.wbsLoadSave, this.eiNotifier);//, this.wbsItemNotifier);
-            this._estimate.fromMepEstimateDto(this._mepEstimateDto);
-            if ( ! this._estimate.info.alternateBaseEstimateName)
-                this._estimate.info.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");            
         }
     }
 
@@ -476,10 +460,10 @@ export class Transition {
     public setUpViewManagerForEstimate(estimate: Estimate, typeId: TypeId) {
         if (typeId === TypeId.EstimateItem) {
             this.estimateViewRecManager.viewRecTypeId = EstimateItem.typeId;
-            this.estimateViewRecManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
-            this.estimateViewRecManager.orderOverride = EstimateItem.orderOverride;
-            this.estimateViewRecManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;
-            this.estimateViewRecManager.viewRowCreate = EstimateItem.viewRowCreate;
+            this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType) => EstimateItemGroupRow.factory(forTotalize, params, template);
+            this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
+            this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow);
+            this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
 
             this.estimateViewRecManager.totalingFieldNames = this.estimateItemTotalingFieldNames(estimate);
             this.estimateViewRecManager.totalsBarAdditionalFieldNames = this.estimateItemTotalsBarAdditionalFieldNames(estimate);
@@ -491,7 +475,7 @@ export class Transition {
             this.setupFooterText(this.estimate, typeId);
         } else if (typeId === TypeId.TotalsPageRowItem) {
             this.estimateViewRecManager.viewRecTypeId = TypeId.TotalsPageRowItem;
-            this.estimateViewRecManager.viewGroupRecFactory = TotalsPageRowItemGroupRow.factory;
+            this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType) => TotalsPageRowItemGroupRow.factory(forTotalize, params, template);
             this.estimateViewRecManager.orderOverride = undefined;
             this.estimateViewRecManager.viewGroupRecTotalsComplete = undefined;
             this.estimateViewRecManager.viewRowCreate = undefined;
@@ -506,7 +490,7 @@ export class Transition {
             this.setupFooterText(this.estimate, typeId);
         } else if (typeId === TypeId.WbsItem) {
             this.estimateViewRecManager.viewRecTypeId = TypeId.WbsItem;
-            //this.estimateViewRecManager.viewGroupRecFactory = TotalsPageRowItemGroupRow.factory;
+            //this.estimateViewRecManager.viewGroupRecFactory = undefined;
             this.estimateViewRecManager.orderOverride = undefined;
             this.estimateViewRecManager.viewGroupRecTotalsComplete = undefined;
             this.estimateViewRecManager.viewRowCreate = undefined;

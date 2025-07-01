@@ -9,7 +9,7 @@ import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
 import { FormulaDto } from "@hcworkspace/ecui/shared/formulas/model";
 import { FormulaService } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
-import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
+import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem, EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
 import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { ViewInfoLoader } from '../../../views/view-info-loader';
@@ -89,7 +89,7 @@ describe('transition', () => {
         const vil = new ViewInfoLoader(trans, service, settings);
         const el = new EstimateLoader(undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
-        transition = new Transition(new ViewState(), el, undefined, undefined, undefined, trans, vil, undefined, undefined, undefined, undefined);
+        transition = new Transition(new ViewState(), el, undefined, trans, vil, undefined);
     });
 
     it('should be created', () => {
@@ -132,7 +132,7 @@ describe('transition', () => {
 
     it('should get-set-estimate', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setEstimates(estimate, new MEPEstimateDto());
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined));
         const got = transition.estimate;
         expect(got === estimate).toBeTruthy();
     });
@@ -146,7 +146,7 @@ describe('transition', () => {
     // TODO: - skip this for build failure
     xit('should setupFieldInfos', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setEstimates(estimate, new MEPEstimateDto());
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined));
         const costType = new CostTypeDto();
         transition.setCostTypes([ costType]);
         transition.setupFieldInfos(estimate);
@@ -156,7 +156,7 @@ describe('transition', () => {
 
     it('should load New Wbs Types', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setEstimates(estimate, new MEPEstimateDto());
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined));
 
         const wbsHierarchy = new WbsHierarchy();
         wbsHierarchy.name = "test wbs";
@@ -167,7 +167,7 @@ describe('transition', () => {
 
      it('should handle estimatePartAdded', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setEstimates(estimate, new MEPEstimateDto());
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined));
         const wbsHierarchy = new WbsHierarchy();
         transition.setWbsHierarchies([ wbsHierarchy],'');
         const costType = new CostTypeDto();

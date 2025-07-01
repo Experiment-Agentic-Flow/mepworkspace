@@ -47,7 +47,7 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { cloneDeep } from 'lodash';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
 import { TotalsPageItemDto } from '../../../data/totalspageitemdto';
-import { EstimateItemNotifier } from '../../../data/EstimateViewRecManager';
+import { EstimateChangeNotifier } from '../../../data/EstimateViewRecManager';
 import { UndoRedoToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 //import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
 
@@ -265,7 +265,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   constructor(
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
-    private eiNotifier: EstimateItemNotifier
+    private ecNotifier: EstimateChangeNotifier
   ) {
     this.undoRedoToolbarHelper = new UndoRedoToolbarHelper(this.translation);
 
@@ -490,7 +490,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
               this.totalsPageItemList.remove(this.totalsPageItemToDelete);
               this.selectDeletedBottomRow();
 
-              this.eiNotifier.itemsUpdated.subscribe((itemIds) => {
+              this.ecNotifier.itemsUpdated$.subscribe((changes) => {
                 if (this.isSnackbarVisible && this.totalsPageItemToDelete) {
                   let totalsPageItemNameToDelete: string;
                   if (this.totalsPageItemToDelete.totalsPageItem.name.length > 10) {

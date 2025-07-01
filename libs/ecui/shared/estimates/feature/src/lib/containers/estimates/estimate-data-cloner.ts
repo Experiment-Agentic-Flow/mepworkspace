@@ -13,6 +13,7 @@ import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateDataAccess } from "../../services/EstimateDataAccess";
 import { TotalsPageItem } from "../../data/totalspageitem";
 import { TotalsPageItemDto } from "../../data/totalspageitemdto";
+import { Estimate } from '../../data/Estimate';
 
 class LevelInfo {
     constructor(public readonly source: WbsTypeDto) {}
@@ -50,7 +51,7 @@ export class EstDataCloner {
     private estimateDataAccess: EstimateDataAccess;
 
     constructor(private readonly oldEst: MEPEstimateDto, 
-      private readonly newEst: MEPEstimateDto,
+      private readonly newMepEstimateDto: MEPEstimateDto,
       private readonly allWbsTypes: WbsTypeDto[], 
       private readonly allWbses: WbsItemDto[], 
       private readonly wtSvc: WbsTypeService, 
@@ -59,27 +60,30 @@ export class EstDataCloner {
       private readonly estimateTotalsService: EstimateTotalsService,
       private readonly doneHandler: (dirty: boolean) => void) 
     {
-        this.estimateDataAccess = new EstimateDataAccess(this.newEst, undefined, undefined, this.eiSvc, this.estimateTotalsService, undefined);
+        const estimate = new Estimate(this.newMepEstimateDto.id);
+        estimate.setMepEstimateDto(this.newMepEstimateDto);
+        this.estimateDataAccess = new EstimateDataAccess(estimate, undefined, this.eiSvc, this.estimateTotalsService, undefined, undefined);
       
         this.estWts = this.allWbsTypes.filter(wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === this.oldEst.id);
         this.parsePayload();
     }
 
     private parsePayload() {
-        let payload: MEPEstimateCustomPayload;
+        let payload = new MEPEstimateCustomPayload();
         if (this.oldEst.customPayload) {
-            payload = MEPEstimateCustomPayload.fromString(this.oldEst.customPayload);
-            if (payload.attributeWbsTypeIds) {
+
+            payload.loadFromString(this.oldEst.customPayload);
+            if (payload.wbs.attributeWbsTypeIds) {
                 this.attrInfos = [];
-                payload.attributeWbsTypeIds.forEach(id => {
+                payload.wbs.attributeWbsTypeIds.forEach(id => {
                     const wt = this.allWbsTypes.firstOrDefault(w => w.id === id);
                     if (wt) {
                         this.attrInfos.push(new WtInfo(wt.id, wt.wbsTypeClient));
                     }
                 })
             }
-            if (payload.alternateWbsTypeIds) {
-                const wt = this.allWbsTypes.firstOrDefault(w => w.id === payload.alternateWbsTypeIds[0]);
+            if (payload.wbs.alternateWbsTypeIds) {
+                const wt = this.allWbsTypes.firstOrDefault(w => w.id === payload.wbs.alternateWbsTypeIds[0]);
                 if (wt) {
                     this.alterInfo = new WtInfo(wt.id, wt.wbsTypeClient);
                     this.wbsSvc.getAllWbsEstimateIntersects(this.oldEst.id).subscribe(data => this.weis = data);
@@ -139,7 +143,7 @@ export class EstDataCloner {
         const estWt = hierInfo.source;
         let wt = new WbsTypeDto();
         wt.wbsTypeClient = estWt.wbsTypeClient;
-        wt.clientId = this.newEst.id;
+        wt.clientId = this.newMepEstimateDto.id;
     
         // Name like 'Est Wbs' must be unique inside an estimate and among system ones but not across estimates
         // So above can be duplicated as is
@@ -179,7 +183,7 @@ export class EstDataCloner {
             wt.name = oldLvl.name;
             wt.code = wt.name.toIdentifier();
             wt.wbsTypeClient = estWt.wbsTypeClient;
-            wt.clientId = this.newEst.id;
+            wt.clientId = this.newMepEstimateDto.id;
     
             const lvlInfo = new LevelInfo(oldLvl);
             lvlInfo.clone = wt;
@@ -299,7 +303,7 @@ export class EstDataCloner {
         //const dtos: TakeoffServiceEstimateItemDto[] = [];
         estimateItems.forEach(ei => {
             // Replace
-            ei.estimateId = this.newEst.id;
+            ei.estimateId = this.newMepEstimateDto.id;
             // ei is source estimate's, so replace
             ei.id = Guid.create().toString();
 
@@ -371,7 +375,7 @@ export class EstDataCloner {
           totalsPageItem.fromDto(totalsPageItemDto);
           
           totalsPageItem.id = newId;
-          totalsPageItem.estimateId = this.newEst.id;
+          totalsPageItem.estimateId = this.newMepEstimateDto.id;
 
           totalsPageItems.push(totalsPageItem);
         });
@@ -410,7 +414,7 @@ export class EstDataCloner {
             const clone = new WbsEstimateIntersectDto();
             Object.assign(clone, wei);
             clone.id = Guid.create().toString();
-            clone.estimateId = this.newEst.id;
+            clone.estimateId = this.newMepEstimateDto.id;
             // System intersects may look missing because their WBS aren't mapped
             if (this.wtOldNewMap.hasOwnProperty(wei.wbsTypeId)) {
                 clone.wbsTypeId = this.wtOldNewMap[wei.wbsTypeId];
@@ -448,20 +452,23 @@ export class EstDataCloner {
         }
         
         if (estAttrs.length > 0 || hasEstAlter) {
-            const payload = MEPEstimateCustomPayload.fromString(this.newEst.customPayload);
+            const payload = new MEPEstimateCustomPayload();
+            
+            payload.loadFromString(this.newMepEstimateDto.customPayload);
             
             if (estAttrs.length > 0) {
                 estAttrs.forEach(ea => {
-                    payload.attributeWbsTypeIds.findAndRemove(id => id === ea.id);
+                    payload.wbs.attributeWbsTypeIds.findAndRemove(id => id === ea.id);
                     if (this.includeWbses) {
-                        payload.attributeWbsTypeIds.push(ea.newId);
+                        payload.wbs.attributeWbsTypeIds.push(ea.newId);
                     }
                 });
             }
             if (hasEstAlter) {
-                payload.alternateWbsTypeIds = this.includeWbses? [this.alterInfo.newId] : [];
+                payload.wbs.alternateWbsTypeIds = this.includeWbses? [this.alterInfo.newId] : [];
             }
-            this.newEst.customPayload = payload.toString();
+            
+            this.newMepEstimateDto.customPayload = payload.toString();
             return true;
         }
         return false;

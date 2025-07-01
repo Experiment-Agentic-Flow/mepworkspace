@@ -184,7 +184,7 @@ describe(DataEntryComponent.name, () => {
     const textInput = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.TextInput, 'code', DataType.Number, 'Code','75%','center', '', rules),
+      new DataEntryInfo(DataEntryMode.TextInput, 'code', DataType.Number, 'Code','75%','center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -224,7 +224,7 @@ describe(DataEntryComponent.name, () => {
     let comboBox = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
     comboBox.textInputLogic = new TextInputLogic(TextInputLogicMode.Text, '',null, textInput.validateTextInputOnBlur);
@@ -232,7 +232,7 @@ describe(DataEntryComponent.name, () => {
     comboBox = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -294,7 +294,7 @@ describe(DataEntryComponent.name, () => {
     const checkBoxComboBox = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.CheckboxComboBox, 'code', DataType.Array, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.CheckboxComboBox, 'code', DataType.Array, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -340,7 +340,7 @@ describe(DataEntryComponent.name, () => {
     const autoComplete = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.AutoComplete, 'code', DataType.String, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.AutoComplete, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
     autoComplete.dataChanged =() => {
@@ -359,11 +359,11 @@ describe(DataEntryComponent.name, () => {
 
     autoComplete.validateTextInputOnKey();
     autoComplete.validateTextInputOnBlur();
-    autoComplete.setUpUnits(undefined);
+    autoComplete.setupByCodeAutoComplete(undefined);
 
     const unit = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
     const unit1 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
-    autoComplete.setUpUnits([unit, unit1]);
+    autoComplete.setupByCodeAutoComplete([unit, unit1]);
 
     const selection = new UnitSearchType(unit,'value');
     const suggestion= new SuggestionSelection();
@@ -381,7 +381,7 @@ describe(DataEntryComponent.name, () => {
     let  none= new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.None, 'code', DataType.String, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.None, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -405,7 +405,7 @@ describe(DataEntryComponent.name, () => {
     none= new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.TextInput, 'unit', DataType.Number, 'Unit', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.TextInput, 'unit', DataType.Number, 'Unit', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 

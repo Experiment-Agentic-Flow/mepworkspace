@@ -555,7 +555,7 @@ export class EstimateChangeHelper extends ChangeHelper {
         EstimateItem.nameof('wbsItemsByCode'),
         EstimateItem.nameof('passesByNumber'),
       ];
-    } else {
+    } else if (trackableChangeUpdate.typeIdOfRecord === TotalsPageItem.typeId || trackableChangeUpdate.typeIdOfRecord === TotalsPageRowItem.typeId) {
       // TotalsPageItem for now
       keys = ['restrictToCostTypes', 'applyToMarkupsAndTotals', 'conditions'];
     }

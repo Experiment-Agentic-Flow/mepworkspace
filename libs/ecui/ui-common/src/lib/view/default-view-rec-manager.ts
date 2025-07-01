@@ -15,7 +15,7 @@ export class DefaultViewRecManager implements ViewRecManager {
     public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     public recordTypeIdGetter: (dataItem: object) => string;
     public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
-    public orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
+    public orderOverride: (dataItem: object, fieldName: string, value: any) => number;
     public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
     public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void = this.doBatchChangeBegin;
     public batchChangeEnd: (type: ChangeType) => void = this.doBatchChangeEnd;

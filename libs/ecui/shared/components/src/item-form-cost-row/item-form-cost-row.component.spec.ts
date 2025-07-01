@@ -536,8 +536,8 @@ describe(ItemFormCostRowComponent.name, () => {
       rate: 5
     };
     component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
-    let crewData = new DataEntryInfo(DataEntryMode.TextInput, 'crew', 1, "Crew", '123px', '', '', undefined, true);
-    let rateData = new DataEntryInfo(DataEntryMode.TextInput, 'rate', 1, "rate", '123px', '', '', undefined, true);
+    let crewData = new DataEntryInfo(DataEntryMode.TextInput, 'crew', 1, "Crew", '123px', '', '', undefined, undefined, true);
+    let rateData = new DataEntryInfo(DataEntryMode.TextInput, 'rate', 1, "rate", '123px', '', '', undefined, undefined, true);
 
     component.dataEntryLogics.push(new DataEntryLogic('1','new', crewData, ()=>{}));
     component.dataEntryLogics.push(new DataEntryLogic('1','3', rateData, ()=>{}));

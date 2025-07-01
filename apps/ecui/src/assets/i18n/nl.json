@@ -1388,6 +1388,40 @@
       "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"    }
   },
 
+  "estimateInfo": {
+    "dropList": {
+      "bidStatus": {
+        "cancelled": "nl - Cancelled",
+        "lost": "nl - Lost",
+        "submitted": "nl - Submitted",
+        "won": "nl - Won"
+      },
+      "estimateStatus": {
+        "approved": "nl - Approved",
+        "cancelled": "nl - Cancelled",
+        "draft": "nl - Draft",
+        "pending": "nl - Pending",
+        "submitted": "nl - Submitted",
+        "workInProgress": "nl - Work In Progress"
+      },
+      "estimateType": {
+        "commercial": "nl - Commercial",
+        "residential": "nl - Residential",
+        "industrial": "nl - Industrial",
+        "government": "nl - Government",
+        "other": "nl - Other"
+      }        
+    },
+    "tabName": {
+      "estimate": "nl - Estimate",  
+      "client": "nl - Client",  
+      "custom": "nl - Custom"  
+    },
+    "errorMessage": {
+      "updateFailedSectionFieldName": "nl - Update to \"{{section}} {{fieldName}}\" failed."
+    }    
+  },
+
   "fieldDisplayNames": {
     "labEqRateTable": {
       "totalRate": "nl - Totals - [[baseRateColumnName]]",
@@ -1444,62 +1478,32 @@
       "name": "nl - Name"
     },
     "estimateInfo": {
-      "dropLists": {
-        "bidStatus": {
-          "cancelled": "nl - Cancelled",
-          "lost": "nl - Lost",
-          "submitted": "nl - Submitted",
-          "won": "nl - Won"
-        },
-        "estimateStatus": {
-          "approved": "nl - Approved",
-          "cancelled": "nl - Cancelled",
-          "draft": "nl - Draft",
-          "pending": "nl - Pending",
-          "submitted": "nl - Submitted",
-          "workInProgress": "nl - Work In Progress"
-        },
-        "estimateType": {
-          "commercial": "nl - Commercial",
-          "residential": "nl - Residential",
-          "industrial": "nl - Industrial",
-          "government": "nl - Government",
-          "other": "nl - Other"
-        }        
+      "estimate": {
+        "name": "nl - Name",
+        "projectSize": "nl - Project Size",
+        "projectUnit": "nl - Project Unit",
+        "projectCode": "nl - Project Code",
+        "projectDuration": "nl - Project Duration",
+        "estimateType": "nl - Estimate Type",
+        "estimateStatus": "nl - Estimate Status",
+        "estimator": "nl - Estimator",
+        "startDate": "nl - Start Date",
+        "bidDueDate": "nl - Bid Due Date and Time",
+        "bidStatus": "nl - Bid Status"
       },
-      "tabNames": {
-        "estimate": "nl - Estimate",  
-        "client": "nl - Client",  
-        "custom": "nl - Custom"  
-      },
-      "tabs": {
-        "estimate": {
-          "name": "nl - Name",
-          "projectSize": "nl - Project Size",
-          "projectUnit": "nl - Project Unit",
-          "projectCode": "nl - Project Code",
-          "projectDuration": "nl - Project Duration",
-          "estimateType": "nl - Estimate Type",
-          "estimateStatus": "nl - Estimate Status",
-          "estimator": "nl - Estimator",
-          "startDate": "nl - Start Date",
-          "bidDueDate": "nl - Bid Due Date and Time",
-          "bidStatus": "nl - Bid Status"
-        },
-        "client": {
-          "name": "nl - Name",
-          "contact": "nl - Contact",
-          "address1": "nl - Address 1",
-          "address2": "nl - Address 2",
-          "city": "nl - City",
-          "stateOrProvince": "nl - State or Province",
-          "postalCode": "nl - ZIP/Postal Code",
-          "country": "nl - Country",
-          "phoneNumber": "nl - Phone Number",
-          "emailAddress": "nl - Email Address",
-          "websiteAddress": "nl - Website Address",
-          "faxNumber": "nl - Fax Number"
-        }
+      "client": {
+        "name": "nl - Name",
+        "contact": "nl - Contact",
+        "address1": "nl - Address 1",
+        "address2": "nl - Address 2",
+        "city": "nl - City",
+        "stateOrProvince": "nl - State or Province",
+        "postalCode": "nl - ZIP/Postal Code",
+        "country": "nl - Country",
+        "phoneNumber": "nl - Phone Number",
+        "emailAddress": "nl - Email Address",
+        "websiteAddress": "nl - Website Address",
+        "faxNumber": "nl - Fax Number"
       }
     },    
     "estimateItem": {

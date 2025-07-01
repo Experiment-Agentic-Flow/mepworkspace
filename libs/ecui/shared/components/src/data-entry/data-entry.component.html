@@ -12,7 +12,7 @@
     [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
     [label]="logic.label"
     [textColor]="logic.textColor"
-    [isCssMedium]="true"
+    [isCssMedium]="isCssMedium"
     [isCssNoBorder]="logic.noBorder"
     [inheritBackground]="logic.inheritBackground"
     [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
@@ -38,7 +38,7 @@
       [alwaysShowLabel]="logic.alwaysShowLabel"
       [label]="logic.label"
       [maxLength]="logic.maxLength + 1"
-      [overrideCss]="true"
+      [overrideCss]="isCssMedium"
       [isCssNoBorder]="logic.noBorder"
       height="37px"
       width="100%"
@@ -77,7 +77,7 @@
       [isSvgIcon]="false"
       icon="arrow_drop_down"
       iconSize="24px"
-      height="37px"
+      [height]="isCssMedium ? '37px' : '48px'"
       width="100%"
       menuWidth="100%"
       [itemsSource]="logic.comboBoxSource"
@@ -165,7 +165,7 @@
     [showShort]="logic.dateTimeShowShort" 
     [showDate]="logic.dateTimeShowDate" 
     [showTime]="logic.dateTimeShowTime" 
-    [isCssMedium]="true"
+    [isCssMedium]="isCssMedium"
     (dateTimeValueChanged)="logic.onDateValueChanged($event)">
   </datetime-input>       
 </div>
