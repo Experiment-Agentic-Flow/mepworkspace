@@ -4,7 +4,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { OriginType, PsetDefinition, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
 import { of } from 'rxjs';
-import { convertQuantityValue } from '../utils/quantity-conversion.util';
+import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -75,19 +75,19 @@ describe('ConnectFileProcessor', () => {
     expect(processor).toBeTruthy();
   });
 
-  describe('convertGroupAndAggregateItems', () => {
+  describe('convertAndAggregateItemsByGroup', () => {
     it('should return empty array for empty input', () => {
-      const result = processor.convertGroupAndAggregateItems([], ['Product Name,Product'], 'model-1', true, []);
+      const result = processor.convertAndAggregateItemsByGroup([], ['Product Name,Product'], 'model-1', true, []);
       expect(result).toEqual([]);
     });
 
     it('should return empty array for null input', () => {
-      const result = processor.convertGroupAndAggregateItems(null, ['Product Name,Product'], 'model-1', true, []);
+      const result = processor.convertAndAggregateItemsByGroup(null, ['Product Name,Product'], 'model-1', true, []);
       expect(result).toEqual([]);
     });
 
     it('should group items by "Product Name,Product" property field', () => {
-      const result = processor.convertGroupAndAggregateItems(
+      const result = processor.convertAndAggregateItemsByGroup(
         mockConnectFileItems,
         ['Product Name,Product'],
         'model-1',
@@ -124,7 +124,7 @@ describe('ConnectFileProcessor', () => {
     });
 
     it('should group items by "Family Name,Trimble Connect Identity Data" property field', () => {
-      const result = processor.convertGroupAndAggregateItems(
+      const result = processor.convertAndAggregateItemsByGroup(
         mockConnectFileItems,
         ['Family Name,Trimble Connect Identity Data'],
         'model-1',
@@ -169,7 +169,7 @@ describe('ConnectFileProcessor', () => {
         'Product Name,Product': 'M_RPC Beetle',
         'Family Name,Trimble Connect Identity Data': 'Floor',
       });
-      const result = processor.convertGroupAndAggregateItems(
+      const result = processor.convertAndAggregateItemsByGroup(
         mockConnectFileItems,
         ['Product Name,Product', 'Family Name,Trimble Connect Identity Data'],
         'model-1',
@@ -235,7 +235,7 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const result = processor.convertGroupAndAggregateItems(
+      const result = processor.convertAndAggregateItemsByGroup(
         itemsWithStringCounts,
         ['Product Name,Product'],
         'model-1',
@@ -270,7 +270,7 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const result = processor.convertGroupAndAggregateItems(
+      const result = processor.convertAndAggregateItemsByGroup(
         itemsWithMissingProps,
         ['Product Name,Product'],
         'model-1',
@@ -313,7 +313,7 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const result = processor.convertGroupAndAggregateItems(
+      const result = processor.convertAndAggregateItemsByGroup(
         items,
         ['Product Name,Product'],
         null,
@@ -385,7 +385,7 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const result = processor.convertGroupAndAggregateItems(
+      const result = processor.convertAndAggregateItemsByGroup(
         items,
         ['Product Name,Product'],
         'model-1',
@@ -570,20 +570,20 @@ describe('ConnectFileProcessor', () => {
   describe('getCovertedPropertyValue', () => {
     it('should convert based on property type and isMetricJob', () => {
       // Length
-      expect((processor as any).getCovertedPropertyValue(0, 1000, true)).toEqual(1);
-      expect((processor as any).getCovertedPropertyValue(0, 1000, false)).toEqual(3.28084);// 1000 mm to ft
+      expect(getCovertedPropertyValue(0, 1000, true)).toEqual(1);
+      expect(getCovertedPropertyValue(0, 1000, false)).toEqual(3.28084);// 1000 mm to ft
       // Area
-      expect((processor as any).getCovertedPropertyValue(1, 2, true)).toEqual(2);
-      expect((processor as any).getCovertedPropertyValue(1, 2, false)).toEqual(21.52782083342); // 2 m² to ft²
+      expect(getCovertedPropertyValue(1, 2, true)).toEqual(2);
+      expect(getCovertedPropertyValue(1, 2, false)).toEqual(21.5278); // 2 m² to ft²
       // Volume
-      expect((processor as any).getCovertedPropertyValue(2, 3, true)).toEqual(3);
-      expect((processor as any).getCovertedPropertyValue(2, 3, false)).toEqual(105.9441); // 3 m³ to ft³
+      expect(getCovertedPropertyValue(2, 3, true)).toEqual(3);
+      expect(getCovertedPropertyValue(2, 3, false)).toEqual(105.9441); // 3 m³ to ft³
       // Invalid type
-      expect((processor as any).getCovertedPropertyValue(5, 100, true)).toBe(100);
-      expect((processor as any).getCovertedPropertyValue(5, 100, false)).toBe(100);
+      expect(getCovertedPropertyValue(5, 100, true)).toBe(100);
+      expect(getCovertedPropertyValue(5, 100, false)).toBe(100);
       // value null
-      expect((processor as any).getCovertedPropertyValue(1, null, true)).toBe(0);
-      expect((processor as any).getCovertedPropertyValue(1, null, false)).toBe(0);
+      expect(getCovertedPropertyValue(1, null, true)).toBe(0);
+      expect(getCovertedPropertyValue(1, null, false)).toBe(0);
     });
   });
 });

@@ -71,7 +71,7 @@ export class ConnectFileProcessor {
 
     for (const item of items) {
       const convertedItem = this.convertItemPropertyValues(item, isMetricJob, psetDefMap);
-      groups = this.groupItemsByCompositeKey(convertedItem, groupBy, modelId, groups);
+      groups = this.addItemToGroup(convertedItem, groupBy, modelId, groups);
     }
 
     // Group converted items by composite key
@@ -128,7 +128,7 @@ export class ConnectFileProcessor {
    * @param modelId Model ID to assign to the jobModelId field
    * @returns Map of grouped items by composite key
    */
-  private groupItemsByCompositeKey(
+  private addItemToGroup(
     item: ConnectFileItem,
     groupBy: Array<keyof ConnectFileItem>,
     modelId: string,
