@@ -1,6 +1,6 @@
-import { QuantityValue } from "./quantity-value";
+import { PropertyDetail } from "./property-detail";
 
 export interface QuantityTakeoffItemQuantities {
-  count: QuantityValue;
+  count: PropertyDetail;
   }
   

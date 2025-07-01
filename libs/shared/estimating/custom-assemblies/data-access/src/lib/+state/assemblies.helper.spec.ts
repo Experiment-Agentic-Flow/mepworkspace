@@ -1,7 +1,6 @@
 import { AssembliesHelper } from './assemblies.helper';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { AssemblyItemUi, ContentListItem, MeasureType, OperationType, TopazItem, ItemRequest, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { is } from 'date-fns/locale';
+import { AssemblyItemUi, ContentListItem, MeasureType, OperationType, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssembliesHelper', () => {
   describe('updateTopazAssemblyItems', () => {
