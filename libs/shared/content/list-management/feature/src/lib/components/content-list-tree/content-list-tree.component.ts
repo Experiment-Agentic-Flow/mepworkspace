@@ -403,32 +403,27 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       }),     
     ] as MEPToolbarItem[];
 
-    const dropDownItems = [
-      {
-        id: 'addList',
-        text: 'Create list',
-        itemClicked: (action) => {
-            this.isEditModeEnabled = false;
-            this.isManageListPopUpVisible = true;
-            this.customAddActionClicked.emit(action);
-          },
-      },
-        ...this.customAddActions?.map((item) => ({
-          id: item.id,
-          text: item.text,
-          itemClicked: (action) => {
-            this.customAddActionClicked.emit(action);
-          }
-        }))
-      
-    ];
-
     if (this.customAddActions?.length > 0) {
       this.toolbarItems.push({
         ...defaultAddDropDownButtonItem,
         id: 'addListDropDownButton',
-        items: dropDownItems
-      });   
+        items: [
+        {
+          id: 'addList',
+          text: 'Create list',
+          itemClicked: (action) => {
+              this.isEditModeEnabled = false;
+              this.isManageListPopUpVisible = true;
+              this.customAddActionClicked.emit(action);
+            },
+        },
+        ...this.customAddActions?.map((item) => ({
+          ...item,
+          itemClicked: (action) => {
+            this.customAddActionClicked.emit(action);
+          }
+        }))
+    ]});   
     } else {
       this.toolbarItems.push(
         getAddToolbarItem({
