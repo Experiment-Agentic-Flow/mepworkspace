@@ -486,7 +486,11 @@
       "expenses": "généraux",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "estimateExportButton": "Télécharger l'offre",
-      "estimateGenerateQuotationButton": "Générer un devis"
+      "estimateGenerateQuotationButton": "Générer un devis",
+      "quotationCategory": {
+        "WorkBreakdown4": "Quotation By Area fr",
+        "WorkBreakdown2": "Devis par système"
+      }
     },
     "grid": {
       "noData": "Pas de données"
