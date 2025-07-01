@@ -350,7 +350,7 @@ export function annotationsReducer(
         } else {
           if (saveObject.crudOperation === CrudOperation.delete) {
             deletedGroupIds.push(saveObject.annotationGroup.id);
-          } else {
+          } else if (saveObject.annotationGroup.drawingId === state.drawingId) {
             // if save
             annotationGroups.push(saveObject.annotationGroup);
             savedGroupIds.push(saveObject.annotationGroup.id);
