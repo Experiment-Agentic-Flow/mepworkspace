@@ -7,7 +7,7 @@
             <!-- 1st column -->
             <div class="col" style="padding-top:8px; padding-left:25px;">
                 <mat-chip id="maxDisconnectionTimeModeAuto" class="common-chip" disableRipple [highlighted]="isAuto()"
-                    (click)="onClickAuto()">{{getStringAuto()}}</mat-chip>
+                    [disabled]="!isInputEnabled" (click)="onClickAuto()">{{getStringAuto()}}</mat-chip>
             </div>
             <!-- 2nd column -->
             <div class="col modus-text-input" style="padding-top:8px; padding-left:25px; width:120px;"
@@ -35,16 +35,16 @@
             <!-- 1st column -->
             <div class="col" style="padding-top:8px; padding-left:25px;">
                 <mat-chip id="maxDisconnectionTimeModeFixed" class="common-chip" disableRipple [highlighted]="isFixed()"
-                    (click)="onClickFixed()">{{getStringFixed()}}</mat-chip>
+                    [disabled]="!isInputEnabled" (click)="onClickFixed()">{{getStringFixed()}}</mat-chip>
             </div>
             <!-- 2nd column -->
             <div class="col dropdown-container" style="padding-top:8px; padding-left:25px;">
                 <div class="dropdown-input-container" style="width:120px;"
-                    [ngClass]="{'disabled' : isAuto()}">
+                    [ngClass]="{'disabled' : isAuto() || !isInputEnabled}">
                     <mat-select id="disconnectionTime" class="dropdown-input-text dropdown-icon-16"
                         [(ngModel)]="earthFaultDisconnectionTime!.disconnectionTime"
                         (selectionChange)="onUpdateDisconnectionTime()"
-                        [disabled]="isAuto()">
+                        [disabled]="isAuto() || !isInputEnabled">
                         <mat-option class="dropdown-input-text dropdown-option-notick"
                             *ngFor="let item of earthFaultDisconnectionTimeOptions!.disconnectionTime.availableOptions"
                             [value]="item.value" [disabled]="!item.available">
