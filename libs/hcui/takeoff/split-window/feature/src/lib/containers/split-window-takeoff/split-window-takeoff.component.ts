@@ -11,7 +11,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
-import { AdaptiveTakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { AdaptiveLayoutTakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
@@ -31,19 +31,15 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
-  // Check if the MD-Split-Audit feature flag is enabled
-  private readonly isSplitAuditEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('MD-Split-Audit');
+  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('TruEst_DEV_ImproveAuditTrailVisibility');
   
   // Always in separate windows mode in this component
   private separateWindowsMode = toSignal(new BehaviorSubject<boolean>(true).asObservable(), { initialValue: true });
   
-  // Computed signal that determines whether to use split view based on feature flag
-  private readonly shouldUseSplitView = computed(() => 
-    this.separateWindowsMode() && this.isSplitAuditEnabled()
+  private readonly shouldUseSplitAuditTrailLayout = computed(() => 
+    this.separateWindowsMode() && this.isSplitAuditTrailEnabled()
   );
-  
-  // Convert computed signal to observable for compatibility
-  isSplitWindowMode$: Observable<boolean> = toObservable(this.shouldUseSplitView);
+  isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
 
   constructor(
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
@@ -55,6 +51,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private authenticateApi: AuthenticateApi,
     private featureFlagsApi: FeatureFlagsApi
   ) {
+    
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 

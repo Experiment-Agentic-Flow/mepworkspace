@@ -76,30 +76,30 @@ describe('AdaptiveTakeoffContainerComponent', () => {
   });
 
   describe('View type selection', () => {
-    it('should initialize with Classic view when isSplitWindowMode is false', () => {
-      component.isSplitWindowMode = false;
+    it('should initialize with Classic view when isSplitAuditTrailMode is false', () => {
+      component.isSplitAuditTrailMode = false;
       fixture.detectChanges();
       
       expect(component.activeViewType).toBe(TakeoffViewType.Classic);
     });
 
-    it('should set Split view when isSplitWindowMode is true', () => {
-      component.isSplitWindowMode = true;
+    it('should set Split view when isSplitAuditTrailMode is true', () => {
+      component.isSplitAuditTrailMode = true;
       fixture.detectChanges();
       
       expect(component.activeViewType).toBe(TakeoffViewType.Split);
     });
 
-    it('should automatically switch view when isSplitWindowMode changes', () => {
-      component.isSplitWindowMode = false;
+    it('should automatically switch view when isSplitAuditTrailMode changes', () => {
+      component.isSplitAuditTrailMode = false;
       fixture.detectChanges();
       expect(component.activeViewType).toBe(TakeoffViewType.Classic);
       
-      component.isSplitWindowMode = true;
+      component.isSplitAuditTrailMode = true;
       fixture.detectChanges();
       expect(component.activeViewType).toBe(TakeoffViewType.Split);
       
-      component.isSplitWindowMode = false;
+      component.isSplitAuditTrailMode = false;
       fixture.detectChanges();
       expect(component.activeViewType).toBe(TakeoffViewType.Classic);
     });
@@ -115,7 +115,7 @@ describe('AdaptiveTakeoffContainerComponent', () => {
     });
 
     it('should update active search panel when toolbar item changes in split view', () => {
-      component.isSplitWindowMode = true;
+      component.isSplitAuditTrailMode = true;
       fixture.detectChanges();
       
       component.onSplitViewSearchItemChange(ToolbarOptions.Favorites);
@@ -183,7 +183,7 @@ describe('AdaptiveTakeoffContainerComponent', () => {
 
   describe('Split view transitions', () => {
     beforeEach(() => {
-      component.isSplitWindowMode = true;
+      component.isSplitAuditTrailMode = true;
       fixture.detectChanges();
     });
 
@@ -191,9 +191,9 @@ describe('AdaptiveTakeoffContainerComponent', () => {
       const testPanel = TakeoffBottomPanelType.Favorites;
       component.activeSearchPanel = testPanel;
       
-      component.isSplitWindowMode = false;
+      component.isSplitAuditTrailMode = false;
       fixture.detectChanges();
-      component.isSplitWindowMode = true;
+      component.isSplitAuditTrailMode = true;
       fixture.detectChanges();
       
       expect(component.activeSearchPanel).toBe(testPanel);
@@ -202,9 +202,9 @@ describe('AdaptiveTakeoffContainerComponent', () => {
     it('should reset audit trail maximized state when switching views', () => {
       component.isAuditTrailMaximized = true;
       
-      component.isSplitWindowMode = false;
+      component.isSplitAuditTrailMode = false;
       fixture.detectChanges();
-      component.isSplitWindowMode = true;
+      component.isSplitAuditTrailMode = true;
       fixture.detectChanges();
       
       expect(component.isAuditTrailMaximized).toBeFalsy();

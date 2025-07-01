@@ -41,17 +41,17 @@ export class AdaptiveTakeoffContainerComponent implements OnInit, OnDestroy, OnC
    * This is based on the application configuration and not related to whether
    * windows are actually detached.
    */
-  _isSplitWindowMode = false;
+  _isSplitAuditTrailMode = false;
   @Input() 
-  set isSplitWindowMode(value: boolean) {
-    if (this._isSplitWindowMode !== value) {
-      this._isSplitWindowMode = value;
+  set isSplitAuditTrailMode(value: boolean) {
+    if (this._isSplitAuditTrailMode !== value) {
+      this._isSplitAuditTrailMode = value;
       // Automatically update the view type based on split window mode
       this.updateViewType();
     }
   }
-  get isSplitWindowMode(): boolean {
-    return this._isSplitWindowMode;
+  get isSplitAuditTrailMode(): boolean {
+    return this._isSplitAuditTrailMode;
   }
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
@@ -87,7 +87,7 @@ export class AdaptiveTakeoffContainerComponent implements OnInit, OnDestroy, OnC
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    // If isSplitWindowMode has changed, the setter will handle view updates
+    // If isSplitAuditTrailMode has changed, the setter will handle view updates
     
     // If activePanel changed to audit trail and we're in split view already,
     // ensure the audit trail in split view is refreshed
@@ -103,7 +103,7 @@ export class AdaptiveTakeoffContainerComponent implements OnInit, OnDestroy, OnC
    */
   private updateViewType() {
     // Use split view if in split window mode, otherwise use classic view
-    const viewType = this.isSplitWindowMode ? TakeoffViewType.Split : TakeoffViewType.Classic;
+    const viewType = this.isSplitAuditTrailMode ? TakeoffViewType.Split : TakeoffViewType.Classic;
     this.setActiveViewType(viewType);
   }
 
