@@ -13,7 +13,7 @@
           hideEvent="dxhoverend"
           [hideOnOutsideClick]="false"
         >
-          {{ t('sortingDisabled', { pageSize: pageSize$ | async }) }}
+          {{ t(sortingInfoTooltipKey$ | async, { pageSize: pageSize$ | async }) }}
         </dx-tooltip>
       </div>
     </div>

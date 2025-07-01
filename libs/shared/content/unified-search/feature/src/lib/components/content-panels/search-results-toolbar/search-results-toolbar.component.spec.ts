@@ -3,6 +3,7 @@ import {
   ResultFilterCategory,
   ResultFilterFacade,
   SearchFacade,
+  SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -24,11 +25,16 @@ describe('SearchResultsToobarComponent', () => {
       pageSize$: EMPTY,
     });
 
+    const searchProviderFacadeStub = MockService(SearchProviderFacade, {
+      selectedSearchProvider$: of(<any>{ searchAdapter: { resultsFilteringSupported: true } }),
+    });
+
     TestBed.configureTestingModule({
       declarations: [SearchResultsToobarComponent],
       providers: [
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
+        { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -60,6 +66,23 @@ describe('SearchResultsToobarComponent', () => {
 
     fixture.componentInstance.showSortingModeInfo$.subscribe((showSortingModeInfo) => {
       expect(showSortingModeInfo).toBeTrue();
+    });
+  });
+
+  [
+    { resultsFilteringSupported: false, sortingInfoTooltipKey: 'sortingDisabled' },
+    { resultsFilteringSupported: true, sortingInfoTooltipKey: 'sortingDisabledWithDetails' },
+  ].forEach(({ resultsFilteringSupported, sortingInfoTooltipKey }) => {
+    it(`should show sorting info tooltip key as ${sortingInfoTooltipKey} when resultsFilteringSupported is set on ${resultsFilteringSupported}`, () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported } });
+
+      fixture = TestBed.createComponent(SearchResultsToobarComponent);
+      fixture.detectChanges();
+
+      fixture.componentInstance.sortingInfoTooltipKey$.subscribe((tooltipKey) => {
+        expect(tooltipKey).toEqual(sortingInfoTooltipKey);
+      });
     });
   });
 

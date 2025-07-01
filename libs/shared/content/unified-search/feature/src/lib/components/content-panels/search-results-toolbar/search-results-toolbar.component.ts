@@ -3,6 +3,7 @@ import {
   SearchFacade,
   ResultFilterFacade,
   ResultFilterCategory,
+  SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { map, Observable, Subject, takeUntil, withLatestFrom } from 'rxjs';
 import { AppliedResultFilter } from '@hcworkspace/shared/content/unified-search/ui';
@@ -20,10 +21,12 @@ export class SearchResultsToobarComponent implements OnInit, OnDestroy {
   appliedResultFilters: Array<AppliedResultFilter> = [];
   showSortingModeInfo$: Observable<boolean>;
   pageSize$: Observable<number>;
+  sortingInfoTooltipKey$: Observable<string>;
 
   constructor(
     private searchFacade: SearchFacade,
-    private resultFilterFacade: ResultFilterFacade
+    private resultFilterFacade: ResultFilterFacade,
+    private searchProviderFacade: SearchProviderFacade,
   ) {}
 
   ngOnInit(): void {
@@ -46,6 +49,10 @@ export class SearchResultsToobarComponent implements OnInit, OnDestroy {
     this.showSortingModeInfo$ = this.searchFacade.totalResultsCount$.pipe(
       withLatestFrom(this.searchFacade.pageSize$),
       map(([totalResultsCount, pageSize]) => totalResultsCount > pageSize)
+    );
+
+    this.sortingInfoTooltipKey$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
+      map((searchProvider) => searchProvider.searchAdapter.resultsFilteringSupported === true ? 'sortingDisabledWithDetails' : 'sortingDisabled')
     );
   }
 
