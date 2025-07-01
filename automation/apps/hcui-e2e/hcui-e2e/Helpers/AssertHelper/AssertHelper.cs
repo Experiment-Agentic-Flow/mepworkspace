@@ -2,6 +2,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.FavoritesLists;
+using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
@@ -21,6 +22,7 @@ namespace hcui_e2e.Helpers.AssertHelper
   {
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
+    private DrawingsPage _drawingsPage;
     private EstimatesPage _estimatesPage;
     private int[] xyCoords = { 0, 0, 348, 0 };
     private ItemsPage _itemsPage;
@@ -32,11 +34,12 @@ namespace hcui_e2e.Helpers.AssertHelper
     private int index = 0;
     private AddItemsToFavoritesListsPage _addItemsToFavoritesListsPage;
 
-    public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+    public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, DrawingsPage drawingsPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _addItemsToFavoritesListsPage = addItemsToFavoritesListsPage;
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
+      _drawingsPage = drawingsPage;
       _estimatesPage = estimatesPage;
       _itemsPage = ItemsPage;
       _navigationMenuPage = navigationMenuPage;
@@ -248,6 +251,12 @@ namespace hcui_e2e.Helpers.AssertHelper
         throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
       }
     }
+
+    public void AssertNumberOfDrawings(string expectedNumberOfDrawings)
+    {
+      Assert.Equal(expectedNumberOfDrawings, _drawingsPage.ReturnTextforNumberOfDrawings());
+    }
+
 
     public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
     {

@@ -19,11 +19,17 @@ describe('ToolbarButtonsComponent', () => {
     }).compileComponents();
   });
 
-  function createComponent(dataSource: ToolbarButtonData[]): ToolbarButtonsComponent {
+  function createComponent(
+    dataSource: ToolbarButtonData[],
+    tooltipPosition?: 'right' | 'left' | 'bottom'
+  ): ToolbarButtonsComponent {
     fixture = TestBed.createComponent(ToolbarButtonsComponent);
     component = fixture.componentInstance;
 
     fixture.componentRef.setInput('dataSource', dataSource);
+    if (tooltipPosition) {
+      fixture.componentRef.setInput('tooltipPosition', tooltipPosition);
+    }
     fixture.detectChanges();
 
     return component;
@@ -157,5 +163,45 @@ describe('ToolbarButtonsComponent', () => {
 
     expect(callback1).toHaveBeenCalled();
     expect(callback2).toHaveBeenCalled();
+  });
+
+  it('should set tooltipPosition for keyboard shortcuts', () => {
+    const dataSource: ToolbarButtonData[] = [
+      {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        dataTestId: 'test',
+        dataProductId: 'product',
+        keyboardShortcut: {
+          combo$: of('ctrl+c'),
+          description: 'description',
+        },
+      },
+    ];
+    createComponent(dataSource, 'left');
+    expect(component.tooltipPosition()).toBe('left');
+  });
+
+  it('should set bottom as default for tooltipPosition', () => {
+    const dataSource: ToolbarButtonData[] = [
+      {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        dataTestId: 'test',
+        dataProductId: 'product',
+        keyboardShortcut: {
+          combo$: of('ctrl+c'),
+          description: 'description',
+        },
+      },
+    ];
+    createComponent(dataSource);
+    expect(component.tooltipPosition()).toBe('bottom');
   });
 });

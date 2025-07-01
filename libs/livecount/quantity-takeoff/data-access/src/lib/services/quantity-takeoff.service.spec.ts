@@ -8,7 +8,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import {
-  ApplyActivatedProperties,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -134,31 +133,6 @@ describe('QuantityTakeoffService', () => {
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(restoreRequest);
-  });
-
-  it('should make a service call to apply activated properties', () => {
-    const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-      estimateId: '123',
-      activatedProperties: [
-        {
-          propertyName: 'Family Name',
-          pSetName: 'Trimble Connect Identity Data',
-          propertyType: PropertyType.StringValue,
-        },
-      ],
-    };
-
-    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.applyActivatedProperties(applyActivatedPropertiesPayload).subscribe();
-
-    const request = httpTestingController.expectOne(
-      `${quantityTakeoffURI}/QuantityTakeoffItem/ApplyActivatedProperties`
-    );
-    expect(request.request.method).toEqual('PUT');
-    expect(request.request.body).toEqual(applyActivatedPropertiesPayload);
   });
 
   describe('getPsetDefinitions', () => {

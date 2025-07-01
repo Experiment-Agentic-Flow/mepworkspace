@@ -250,10 +250,23 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Load estimate items (parent items) from OPFS
    * @param estimateId The ID of the estimate
+   * @param projectFields Optional array of field names to include in the result (projection)
    * @returns Observable of the loaded parent items
    */
-  loadEstimateItems(estimateId: string): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadEstimateItems(estimateId));
+  loadEstimateItems(
+    estimateId: string,
+    projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
+  ): Observable<ConnectFileItem[]> {
+    return from(this.opfsService.loadEstimateItems(estimateId)).pipe(
+      switchMap((items) => {
+        // If no projection needed or no items to process, return as-is
+        if (!projectFields || projectFields.length === 0 || items.length === 0) {
+          return of(items);
+        }
+        // Project fields using the worker
+        return this.projectItemFields(items, projectFields);
+      })
+    );
   }
 
   /**
@@ -501,12 +514,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Project specific fields from a set of ConnectFileItems
    * @param items The ConnectFileItem array to project fields from
-   * @param projectFields Optional array of field names to include in the result (defaults to standard fields)
+   * @param projectFields Array of field names to include in the result (defaults to standard fields)
    * @returns Observable of the projected ConnectFileItems
    */
   private projectItemFields(
     items: ConnectFileItem[],
-    projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
+    projectFields: (keyof ConnectFileItem)[]
   ): Observable<ConnectFileItem[]> {
     // If no items to project, return early
     if (!items || items.length === 0) {
