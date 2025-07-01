@@ -116,11 +116,10 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(
         QuantityTakeoffManagerAction.downloadConnectModelsSuccess,
-        QuantityTakeoffManagerAction.applyConnectFileUpdates
+        QuantityTakeoffManagerAction.processModelUpdates
       ),
       switchMap((action) => {
-        const jobModelsList = (action as any).jobModelsList;
-        return this.quantityTakeoffOPFSService.processConnectFilesData(jobModelsList).pipe(
+        return this.quantityTakeoffOPFSService.processConnectFilesData(action.jobModelsList).pipe(
           map((result) => {
             if (!result) {
               return QuantityTakeoffManagerAction.processConnectModelsDataFailure({ 

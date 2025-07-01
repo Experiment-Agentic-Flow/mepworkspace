@@ -23,8 +23,8 @@ describe('DefineTakeoffItemsComponent', () => {
         {
           jobModelId: '12345',
           activeProperties: [
-            { id: '1', propertyName: ProductPsetProperties.ProductName, pSetName: AdditionalPsets.Product },
-            { id: '2', propertyName: ProductPsetProperties.ProductDescription, pSetName: AdditionalPsets.Product },
+            { id: 'Product Name,Product', propertyName: ProductPsetProperties.ProductName, pSetName: AdditionalPsets.Product },
+            { id: 'Product Description,Product', propertyName: ProductPsetProperties.ProductDescription, pSetName: AdditionalPsets.Product },
           ],
         },
       ]),
@@ -47,50 +47,50 @@ describe('DefineTakeoffItemsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize models$ and set selectedModelInfo and selectedProperties on ngOnInit', (done) => {
+  it('should initialize models$ and set defaultModelInfo and selectedProperties on ngOnInit', (done) => {
     component.ngOnInit();
 
     mockModelsApi.models$.subscribe((models) => {
       expect(models.length).toBe(2);
-      expect(component.selectedModelInfo.name).toBe('Model1');
-      expect(component.selectedModelInfo.id).toBe('12345');
-      expect(component.selectedGroupingPropertyIds).toEqual(['A', 'B']);
+      expect(component.defaultModelInfo.name).toBe('Model1');
+      expect(component.defaultModelInfo.id).toBe('12345');
+      expect(component.currentGroupingPropertyIds).toEqual(['A', 'B']);
       done();
     });
   });
 
-  it('should set selectedGroupingPropertyIds, initialGroupingPropertyIds, and selectedModelInfo on ngOnInit', (done) => {
+  it('should set currentGroupingPropertyIds, initialGroupingPropertyIds, and defaultModelInfo on ngOnInit', (done) => {
     component.ngOnInit();
 
     setTimeout(() => {
-      expect(component.selectedGroupingPropertyIds).toEqual(['A', 'B']);
+      expect(component.currentGroupingPropertyIds).toEqual(['A', 'B']);
       expect(component.initialGroupingPropertyIds).toEqual(['A', 'B']);
-      expect(component.selectedModelInfo).toEqual({ id: '12345', name: 'Model1' });
+      expect(component.defaultModelInfo).toEqual({ id: '12345', name: 'Model1' });
       done();
     }, 0);
   });
 
   describe('openDefineTakeoffItemsModal', () => {
-    it('should set selectedModelActiveProperties and showDefineTakeoffItemsModal to true', () => {
-      component.selectedModelInfo = { id: '12345', name: 'Test Model' };
+    it('should set defaultModelActiveProperties and showDefineTakeoffItemsModal to true', () => {
+      component.defaultModelInfo = { id: '12345', name: 'Test Model' };
 
       // Act
       component.openDefineTakeoffItemsModal();
 
       // Assert
-      expect(component.selectedModelActiveProperties).toEqual([
-        { id: '1', propertyName: 'Product Name', pSetName: 'Product' },
-        { id: '2', propertyName: 'Product Description', pSetName: 'Product' },
+      expect(component.defaultModelActiveProperties).toEqual([
+        { id: 'Product Name,Product', propertyName: 'Product Name', pSetName: 'Product' },
+        { id: 'Product Description,Product', propertyName: 'Product Description', pSetName: 'Product' },
       ]);
       expect(component.showDefineTakeoffItemsModal).toBe(true);
     });
 
-    it('should set selectedModelActiveProperties to empty array if no match found', () => {
-      component.selectedModelInfo = { id: 'not-found', name: 'No Model' };
+    it('should set defaultModelActiveProperties to empty array if no match found', () => {
+      component.defaultModelInfo = { id: 'not-found', name: 'No Model' };
 
       component.openDefineTakeoffItemsModal();
 
-      expect(component.selectedModelActiveProperties).toEqual([]);
+      expect(component.defaultModelActiveProperties).toEqual([]);
       expect(component.showDefineTakeoffItemsModal).toBe(true);
     });
 
@@ -99,9 +99,9 @@ describe('DefineTakeoffItemsComponent', () => {
         // Arrange
         const mockActiveProperties = [
           { propertyName: 'Prop1', pSetName: 'Set1' }, // no id
-          { id: 'customId', propertyName: 'Prop2', pSetName: 'Set2' },
+          { propertyName: 'Prop2', pSetName: 'Set2' },
         ];
-        component.selectedModelInfo = { id: 'model-123', name: 'Test Model' };
+        component.defaultModelInfo = { id: 'model-123', name: 'Test Model' };
         (component['gridConfig'].getActive3DPropertiesList as jest.Mock).mockReturnValue([
           {
             jobModelId: 'model-123',
@@ -113,9 +113,9 @@ describe('DefineTakeoffItemsComponent', () => {
         component.openDefineTakeoffItemsModal();
 
         // Assert
-        expect(component.selectedModelActiveProperties).toEqual([
+        expect(component.defaultModelActiveProperties).toEqual([
           { id: 'Prop1,Set1', propertyName: 'Prop1', pSetName: 'Set1' },
-          { id: 'customId', propertyName: 'Prop2', pSetName: 'Set2' },
+          { id: 'Prop2,Set2', propertyName: 'Prop2', pSetName: 'Set2' },
         ]);
         expect(component.showDefineTakeoffItemsModal).toBe(true);
       });
@@ -136,23 +136,23 @@ describe('DefineTakeoffItemsComponent', () => {
   });
 
   it('should remove tag from selectedProperties on onTagRemoval', () => {
-    component.selectedGroupingPropertyIds = ['tag1', 'tag2', 'tag3'];
+    component.currentGroupingPropertyIds = ['tag1', 'tag2', 'tag3'];
     const tagToRemove = 'tag2';
 
     component.onTagRemoval(tagToRemove);
 
-    expect(component.selectedGroupingPropertyIds).toEqual(['tag1', 'tag3']);
+    expect(component.currentGroupingPropertyIds).toEqual(['tag1', 'tag3']);
   });
 
   describe('onClickApplyButton', () => {
     it('should call updateModels with correct parameters on onClickApplyButton and emit groupingDefinitionUpdated', () => {
-      component.selectedModelInfo = { id: '12345', name: 'Test Model' };
-      component.selectedGroupingPropertyIds = ['tag1', 'tag2'];
+      component.defaultModelInfo = { id: '12345', name: 'Test Model' };
+      component.currentGroupingPropertyIds = ['tag1', 'tag2'];
 
       const update3DModelRequest = [{
         id: '12345',
         fieldName: 'groupingDefinition',
-        updatedValue: component.selectedGroupingPropertyIds,
+        updatedValue: component.currentGroupingPropertyIds,
       }];
 
       const updateModelSpy = jest.spyOn((component as any).modelsApi, 'updateModels');
@@ -166,7 +166,7 @@ describe('DefineTakeoffItemsComponent', () => {
 
     it('should not call updateModels if no changes are made', () => {
       component.initialGroupingPropertyIds = ['tag1', 'tag2'];
-      component.selectedGroupingPropertyIds = ['tag1', 'tag2'];
+      component.currentGroupingPropertyIds = ['tag1', 'tag2'];
 
       const updateModelSpy = jest.spyOn((component as any).modelsApi, 'updateModels');
 

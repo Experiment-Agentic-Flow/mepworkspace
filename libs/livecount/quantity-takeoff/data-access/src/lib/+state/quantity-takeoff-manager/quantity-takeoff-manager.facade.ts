@@ -93,8 +93,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.downloadConnectModels({jobModelsList}));
   }
 
-  applyConnectFileUpdates(jobModelsList: Model3D[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.applyConnectFileUpdates({ jobModelsList }));
+  processModelUpdates(jobModelsList: Model3D[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.processModelUpdates({ jobModelsList }));
   }
 
   ngOnDestroy() {

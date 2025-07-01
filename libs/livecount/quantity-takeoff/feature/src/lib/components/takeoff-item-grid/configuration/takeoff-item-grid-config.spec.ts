@@ -77,7 +77,7 @@ describe('TakeoffItemGridConfig', () => {
     jest.clearAllMocks();
   });
 
-  describe('activePropertiesList', () => {
+  describe('setActiveProperties', () => {
     it('should set active3DPropertiesList to the provided value', () => {
       // Arrange
       const service = TestBed.inject(TakeoffItemGridConfig);
@@ -91,7 +91,7 @@ describe('TakeoffItemGridConfig', () => {
         ],
       };
 
-      service.activePropertiesList(mockPropertyInfos as any);
+      service.setActiveProperties(mockPropertyInfos as any);
 
       expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
     });
@@ -99,7 +99,7 @@ describe('TakeoffItemGridConfig', () => {
     it('should pass empty array if no activeProperties are provided', () => {
       // Arrange
       const service = TestBed.inject(TakeoffItemGridConfig);
-      service.activePropertiesList(undefined);
+      service.setActiveProperties(undefined);
 
       expect((service as any).active3DPropertiesList).toEqual([]);
     });
@@ -133,14 +133,14 @@ describe('TakeoffItemGridConfig', () => {
       const mockList: ActivePropertiesInfo[] = [
         { jobModelId: '1', activeProperties: [{ id: 'a', propertyName: 'p', pSetName: 's', propertyType: PropertyType.Number }] }
       ];
-      config.activePropertiesList(mockList);
+      config.setActiveProperties(mockList);
       expect(config.getActive3DPropertiesList()).toBe(mockList);
     });
 
     it('should return an empty array if active3DPropertiesList is not set', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
 
-      config.activePropertiesList(undefined);
+      config.setActiveProperties(undefined);
 
       expect(config.getActive3DPropertiesList()).toEqual([]);
     });
@@ -526,7 +526,7 @@ describe('TakeoffItemGridConfig', () => {
           ],
         },
       ];
-      service.activePropertiesList(mockPropertyInfos as any);
+      service.setActiveProperties(mockPropertyInfos as any);
       
       // Mock the grid column definition methods
       const columnSpy = jest.spyOn(service as any, 'getPropertiesColumnConfiguration')

@@ -27,10 +27,10 @@
       <div class="define-takeoff-items-content">
         <p class="description" [innerHTML]="t('description')"></p>
         <div class="model-field">
-          <h3>{{ selectedModelInfo?.name }}</h3>
+          <h3>{{ defaultModelInfo?.name }}</h3>
           
-            <dx-tag-box [ngClass]="{'tag-box-error': !selectedGroupingPropertyIds?.length}" [dataSource]="selectedModelActiveProperties" valueExpr="id" displayExpr="propertyName"
-              [(value)]="selectedGroupingPropertyIds" itemTemplate="propertyListDropdown" tagTemplate="tag">
+            <dx-tag-box [ngClass]="{'tag-box-error': !currentGroupingPropertyIds?.length}" [dataSource]="defaultModelActiveProperties" valueExpr="id" displayExpr="propertyName"
+              [(value)]="currentGroupingPropertyIds" itemTemplate="propertyListDropdown" tagTemplate="tag">
               <div *dxTemplate="let selectedProperty of 'tag'">
                 <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName" (clearButtonClicked)="onTagRemoval(selectedProperty.id)">
                 </mep-chip>
@@ -43,7 +43,7 @@
               </div>
             </dx-tag-box>
           
-          <div *ngIf="!selectedGroupingPropertyIds?.length" class="tag-box-warning">
+          <div *ngIf="!currentGroupingPropertyIds?.length" class="tag-box-warning">
             {{ t('warningMessage')}}
           </div>
         </div>
@@ -57,7 +57,7 @@
         >
           {{ t('cancel') }}
         </button>
-        <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="onClickApplyButton()">
+        <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="onClickApplyButton()" [disabled]="!currentGroupingPropertyIds?.length">
           {{ t('applyChanges') }}
         </button>
       </div>

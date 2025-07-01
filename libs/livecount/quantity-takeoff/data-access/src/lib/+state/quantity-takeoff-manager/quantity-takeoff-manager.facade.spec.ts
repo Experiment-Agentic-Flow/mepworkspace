@@ -274,8 +274,8 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('applyConnectFileUpdates', () => {
-    it('should dispatch applyConnectFileUpdates action with jobModelsList', () => {
+  describe('processModelUpdates', () => {
+    it('should dispatch processModelUpdates action with jobModelsList', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const jobModelsList: Model3D[] = [
@@ -292,10 +292,10 @@ describe('QuantityTakeoffManagerFacade', () => {
       ];
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.applyConnectFileUpdates(jobModelsList);
+      subject.processModelUpdates(jobModelsList);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.applyConnectFileUpdates({ jobModelsList })
+        QuantityTakeoffManagerAction.processModelUpdates({ jobModelsList })
       );
     });
   })
