@@ -111,4 +111,8 @@ export class AssembliesComponent {
       this.showDesignationsAutoCreate = true;
     }
   }
+
+  closePopUp() {
+    this.showDesignationsAutoCreate = false;
+  }
 }
