@@ -14,7 +14,7 @@ export interface AddModelDetails {
   versionId?: string;
   groupingDefinition: string[];
   selectedItemTypes: string[];
-  modelProperties: string[];
+  activeProperties: PsetDefinition[];
 }
 export interface PropertyInfo {
   id: string;

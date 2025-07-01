@@ -1,6 +1,7 @@
 import { ResultsComponentConfig } from './results-component-config';
 import { EventEmitter } from '@angular/core';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
+import { SingleMultipleOrNone } from 'devextreme/common';
 
 export class PageChangeParams {
   pageNumber: number;
@@ -29,5 +30,6 @@ export interface ISearchResultsPanelComponent {
   filterCategories: Array<any>;
   selectedFilterCategories: Array<ResultFilterCategory>;
   resultFilterCategoriesLoading: boolean;
+  sortingMode: SingleMultipleOrNone;
 }
 

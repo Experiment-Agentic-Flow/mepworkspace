@@ -1,6 +1,5 @@
 import {
   Assembly,
-  AssemblyCategory,
   AssemblyItemUi,
   CalculationBaseType,
   ContentList,
@@ -12,7 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assemblies Selectors', () => {
   let storeState: AssembliesPartialState;

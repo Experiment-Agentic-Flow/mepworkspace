@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  AssemblyCategory,
   AssemblyType,
   CalculationBaseType,
   ContentItem,
@@ -47,6 +48,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
       map((assembly) => {
         const item: ContentItem = {
           assemblyType: null, // Will be calculated right after
+          assemblyCategory: assembly.assemblyCategory ?? AssemblyCategory.Assembly, // Default to Assembly if not specified
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
@@ -124,6 +126,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           catalog: component.catalog,
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
+          itemProps: {
+            isQuotedItem: component.isQuotedItem,
+          }
         }
     );
     return mappedItems;
