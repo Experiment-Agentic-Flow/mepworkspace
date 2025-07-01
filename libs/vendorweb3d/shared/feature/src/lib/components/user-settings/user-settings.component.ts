@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthorizationClaims, MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, Subject, take, combineLatest, takeUntil } from 'rxjs';
 import { PopupControlService } from '../../services/popup/popup-control.service';
@@ -14,7 +14,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 export class UserSettingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   isVisible = false;
-  userDetails: any;
+  userDetails: AuthorizationClaims;
   userEmail$: Observable<string>;
   hasExtendedAccess: boolean;
 
@@ -22,6 +22,14 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
     if (this.userDetails) {
       return (this.userDetails.given_name[0] + this.userDetails.family_name[0]);
     }
+    return '';
+  }
+
+  get userName(): string {
+    if (this.userDetails) {
+      return (this.userDetails.given_name + ' ' + this.userDetails.family_name);
+    }
+    return '';
   }
 
   constructor(
