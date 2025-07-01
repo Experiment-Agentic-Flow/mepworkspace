@@ -4,20 +4,54 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: $spacing-03;
-  padding: $spacing-02 $spacing-03 0 $spacing-03;
+  gap: 11px;
+  padding: 0 $spacing-03 0 $spacing-03;
 }
 
 #header-container {
   display: flex;
-  gap: 20px;
   justify-content: space-between;
   align-items: center;
 
-  .header-title {
-    font-family: $sans-serif;
-    font-size: $font-size-12;
-    font-weight: $font-weight-bold;
+  .right-separator {
+    cursor: default;
+  }
+
+  .header-left-side {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+
+    .header-title {
+      font-family: $sans-serif;
+      font-size: $font-size-12;
+      font-weight: $font-weight-bold;
+      margin-bottom: 0;
+    }
+
+    #toggle-current-drawing {
+      display: flex;
+      background-color: $col_neutral_gray_1;
+      box-shadow: 0px 0px 3.8px 0px #00000029 inset;
+      border-radius: 8px;
+      padding: 4px;
+
+      button {
+        @include button1;
+        border-radius: 4px;
+        padding: 4px 12px;
+        color: $col_neutral_gray_8;
+        outline: none;
+        border: none;
+        background: transparent;
+
+        &[disabled] {
+          background-color: $col_neutral_white;
+          box-shadow: 0px 2px 4px 0px #0000000d;
+          color: $col_trimble_brand_neutral_gray;
+        }
+      }
+    }
   }
 
   .header-right-side {
@@ -33,10 +67,6 @@
     .modus-icons {
       font-size: $font-size-20;
       cursor: pointer;
-    }
-
-    .right-separator {
-      cursor: default;
     }
   }
 }
