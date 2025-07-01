@@ -24,6 +24,13 @@
         [isProjectSelectionEnabled]="!isNewEstimate"
       ></mep-manage-estimate>
 
+       <mep-copy-estimate
+      copyEstimateComponent
+      (close)="onCloseCopyEstimatePopup()"
+      [isPopUpVisible]="isCopyEstimatePopUpVisible"
+      [duplicateEstimate]="duplicateEstimate"
+      ></mep-copy-estimate>
+
       <ng-template #displayMessage *ngIf="noValidGuidForQueryParamId">
         <ng-container *transloco="let t; read: 'mepEstimates.estimates'">
           <div class="centeredMessageCardContainer">

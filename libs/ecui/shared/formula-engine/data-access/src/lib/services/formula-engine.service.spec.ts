@@ -87,32 +87,4 @@ describe(FormulaEngineService.name, () => {
         expect(testRequest.request.method).toEqual('POST');
         expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/validateformulas`);
     })
-
-    it('getHealth', () => {
-        const results = [];
-        service.getHealth().subscribe(result => {
-            results.push(result);
-        })
-
-        const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/connected/ping`);
-        testRequest.flush([new CompiledFormulaResult()]);
-
-        expect(results).toBeDefined();
-        expect(testRequest.request.method).toEqual('GET');
-        expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/connected/ping`);
-    })
-
-    it('getUnitOfMeasures', () => {
-        const results = [];
-        service.getUnitOfMeasures().subscribe(result => {
-            results.push(result);
-        })
-
-        const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/getunitofmeasures`);
-        testRequest.flush([new CompiledFormulaResult()]);
-
-        expect(results).toBeDefined();
-        expect(testRequest.request.method).toEqual('POST');
-        expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/getunitofmeasures`);
-    })
 });

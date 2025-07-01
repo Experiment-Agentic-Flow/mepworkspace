@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, effect } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import {
@@ -43,8 +43,10 @@ export class LoadTypeComponent implements OnInit {
 
   REGULATION = Regulation;
 
-  constructor(public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  isInputEnabledSignal: Signal<boolean>;
 
+  constructor(public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.isValidLengthToFirstFitting = true;
     this.initialize();
   }

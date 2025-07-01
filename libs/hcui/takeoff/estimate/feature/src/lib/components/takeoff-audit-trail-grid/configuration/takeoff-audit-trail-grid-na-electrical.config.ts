@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
@@ -69,12 +69,14 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
         translation: this.translocoService.translate(`source.CustomLibrary`),
       },
       {
+        key: AssemblyCategory.Designation,
+        translation: this.translocoService.translate(`source.Designation`),
+      },
+      {
         key: Catalog.EstimateAssembly,
         translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
-      { key: Catalog.Custom,
-        translation: this.translocoService.translate(`source.EstimateItems`),
-      },
+      { key: Catalog.Custom, translation: this.translocoService.translate(`source.EstimateItems`) },
       {
         key: Catalog.UpcCode,
         translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
@@ -91,7 +93,6 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
         key: Catalog.Typical,
         translation: this.translocoService.translate(`source.${Catalog.Typical}`),
       },
-
     ];
     return sourceFilterValues;
   }

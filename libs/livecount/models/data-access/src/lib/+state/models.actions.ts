@@ -14,9 +14,9 @@ export enum ModelsActionTypes {
   addModel = '[Models] Add Model',
   addModelSuccess = '[Models] Add Model Success',
   addModelError = '[Models] Add Model Error',
-  updateModel = '[Models] Update Model',
-  updateModelSuccess = '[Models] Update Model Success',
-  updateModelError = '[Models] Update Model Error',
+  updateModels = '[Models] Update Models',
+  updateModelsSuccess = '[Models] Update Models Success',
+  updateModelsError = '[Models] Update Models Error',
   selectedModel = '[Models] Selected Model',
   resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
   deleteModel = '[Models] Delete Model',
@@ -45,15 +45,15 @@ export const addModelSuccess = createAction(
   props<{ isSuccess: boolean; model: AddModelDetails }>()
 );
 export const addModelError = createAction(ModelsActionTypes.addModelError, props<{ error: any }>());
-export const updateModel = createAction(
-  ModelsActionTypes.updateModel,
-  props<{ update3DModelRequest: Update3DModelRequest }>()
+export const updateModels = createAction(
+  ModelsActionTypes.updateModels,
+  props<{ update3DModelsRequest: Update3DModelRequest[] }>()
 );
-export const updateModelSuccess = createAction(
-  ModelsActionTypes.updateModelSuccess,
-  props<{ update3DModelRequest: Update3DModelRequest }>()
+export const updateModelsSuccess = createAction(
+  ModelsActionTypes.updateModelsSuccess,
+  props<{ update3DModelsRequest: Update3DModelRequest[] }>()
 );
-export const updateModelError = createAction(ModelsActionTypes.updateModelError, props<{ error: any }>());
+export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
 export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.resetModel3DTakeoffItemsAdded);
 export const deleteModel = createAction(ModelsActionTypes.deleteModel, props<{ model: Model3D }>());

@@ -4,7 +4,7 @@ import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topa
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Observable, forkJoin, map, of } from 'rxjs';
+import { Observable, map, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 
