@@ -46,7 +46,8 @@
       "results": "résultat(s)"
     },
     "sorting":{
-      "sortingDisabled": "Appliquez des filtres pour réduire vos résultats à moins de {{pageSize}}, afin de pouvoir les trier."
+      "sortingDisabledWithDetails": "Appliquez des filtres pour réduire vos résultats à moins de {{pageSize}}, afin de pouvoir les trier.",
+      "sortingDisabled": "Vous ne pouvez effectuer un tri que lorsque le nombre de résultats est inférieur à {{pageSize}}"
     }
   }
 }
