@@ -13,8 +13,7 @@ import {
 import * as AssembliesActions from './assemblies.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -71,41 +70,42 @@ describe('Assemblies Reducer', () => {
   });
 
    describe('startUpdateAssembly', () => {
-    it('should set updated category, type and name', () => {
-      initialState.updatedAssemblyCategory = null;
-      initialState.updatedAssemblyType = null;
-      initialState.updatedAssemblyName = null;
+    it('should set the assemblyOrchestrationRequest object', () => {
+      initialState.assemblyOrchestrationRequest = null;
 
       const startUpdateAssemblyAction = AssembliesOrchestratorActions.startUpdateAssembly({
-        name: 'New Assembly Name',
-        assemblyItems: [],
-        assemblyCategory: AssemblyCategory.Designation,
-        assemblyType: AssemblyType.LengthAndCount,
+        assemblyRequest: <any>{
+          name: 'New Assembly Name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+          }
       });
 
       const newState = reducer(initialState, startUpdateAssemblyAction);
       expect(newState).toEqual({ 
         ...initialState, 
-        updatedAssemblyCategory: AssemblyCategory.Designation,
-        updatedAssemblyType: AssemblyType.LengthAndCount,
-        updatedAssemblyName: 'New Assembly Name',
+        assemblyOrchestrationRequest: {
+          name: 'New Assembly Name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+        },
         isSpinnerVisible: true,
       });
     });
   });
 
   describe('updateAssemblyFailed', () => {
-    it('should set updated category, type and name to undefined', () => {
-      initialState.updatedAssemblyCategory = AssemblyCategory.Designation;
-      initialState.updatedAssemblyType = AssemblyType.LengthAndCount;
-      initialState.updatedAssemblyName = "Test Assembly Name";
+    it('should set the assemblyOrchestrationRequest to undefined', () => {
+      initialState.assemblyOrchestrationRequest = <any>{
+        assemblyId: '123',
+      };
 
       const newState = reducer(initialState, AssembliesOrchestratorActions.updateAssemblyFailed);
       expect(newState).toEqual({ 
         ...initialState, 
-        updatedAssemblyCategory: undefined,
-        updatedAssemblyType: undefined,
-        updatedAssemblyName: undefined,
+        assemblyOrchestrationRequest: undefined
       });
     });
     
@@ -331,9 +331,7 @@ describe('Assemblies Reducer', () => {
           },
         ];
         initialState.assemblyItems = assemblyItems;
-        initialState.updatedAssemblyCategory = AssemblyCategory.Designation;
-        initialState.updatedAssemblyName = 'New Assembly Name';
-        initialState.updatedAssemblyType = AssemblyType.LengthAndCount;
+        initialState.assemblyOrchestrationRequest = {assemblyId: '123'} as any;
 
         const state = Object.freeze({ ...initialState });
         const expectedAssemblies = [{ id: '1' }, { id: '2', description: 'Pipe Assembly' }] as Assembly[];
@@ -367,9 +365,7 @@ describe('Assemblies Reducer', () => {
           trackingAssemblyItems: expectedAssemblyItems,
           isSpinnerVisible: false,
           assemblies: expectedAssemblies,
-          updatedAssemblyCategory: undefined,
-          updatedAssemblyName: undefined,
-          updatedAssemblyType: undefined,
+         assemblyOrchestrationRequest: undefined,
         });
       });
     });

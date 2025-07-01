@@ -262,7 +262,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   openReportFittingIssuesPopup(selectedFileId: string | undefined): void {
     this.popupControlService.switchPopup(true, PopupType.ReportFittingIssues);
     const selectedFile = this.historyFiles.find((file) => file.id === selectedFileId);
-    this.fittingIssuesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType);
+    this.fittingIssuesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType, 
+      selectedFile.fileName, selectedFile.applicationVersion);
   }
 
   private initializeDownloadProcess(): void {

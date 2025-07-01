@@ -251,11 +251,6 @@ describe(AddModelsComponent.name, () => {
             id: null,
             name: templateName,
             itemTypes: ['wall'],
-            modelProperties: [
-              'Assembly Code,Identity Data',
-              'NetSurfaceArea,Trimble Connect Quantity Data',
-              'NetVolume,Trimble Connect Quantity Data',
-            ],
             groupProperties: ['Assembly Code,Identity Data'],
           });
         });

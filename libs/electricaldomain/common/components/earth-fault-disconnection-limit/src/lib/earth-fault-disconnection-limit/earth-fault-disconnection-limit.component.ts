@@ -35,6 +35,7 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
   @Input() earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   @Input() earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
   @Input() showEarthFaultTable: boolean | undefined;
+  @Input() isInputEnabledValue: boolean | undefined;
 
   @Output() updateMaxDisconnectionTimeMode = new EventEmitter();
   @Output() updateDisconnectionTime = new EventEmitter();
@@ -86,6 +87,11 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
 
   isFixed(): boolean {
     return this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Fixed;
+  }
+
+
+  get isInputEnabled(): boolean {
+    return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
   }
 
   //

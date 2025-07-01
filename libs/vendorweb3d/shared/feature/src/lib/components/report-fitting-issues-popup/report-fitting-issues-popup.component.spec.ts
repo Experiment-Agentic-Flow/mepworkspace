@@ -9,7 +9,6 @@ import { PopupControlService } from '../../services/popup/popup-control.service'
 describe('ReportFittingIssuesPopupComponent', () => {
   let component: ReportFittingIssuesPopupComponent;
   let fixture: ComponentFixture<ReportFittingIssuesPopupComponent>;
-  let fittingIssuesFacade: Vendorweb3dFittingIssuesFacade;
   let reportFittingIssueProductInfoSubject: BehaviorSubject<ReportFittingIssueProductInfo>;
   let popupControlService: PopupControlService;
 
@@ -18,14 +17,22 @@ describe('ReportFittingIssuesPopupComponent', () => {
       setPopupResponse: jest.fn(),
       switchPopup: jest.fn(),
     };
-    reportFittingIssueProductInfoSubject = new BehaviorSubject<ReportFittingIssueProductInfo>(null);
+   
+    reportFittingIssueProductInfoSubject = new BehaviorSubject<ReportFittingIssueProductInfo>({
+      fileType: 'itm',
+      applicationVersion: 2024,
+      fileName: 'test',
+      productId: 1
+    });
+
     const fittingIssuesFacadeStub = {
       reportFittingIssueProductInfo$: reportFittingIssueProductInfoSubject.asObservable(),
     };
+
     await TestBed.configureTestingModule({
       declarations: [ReportFittingIssuesPopupComponent],
       providers: [
-        { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
+        { provide: Vendorweb3dFittingIssuesFacade, useValue: fittingIssuesFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -33,7 +40,6 @@ describe('ReportFittingIssuesPopupComponent', () => {
 
     fixture = TestBed.createComponent(ReportFittingIssuesPopupComponent);
     component = fixture.componentInstance;
-    fittingIssuesFacade = TestBed.inject(Vendorweb3dFittingIssuesFacade);
     popupControlService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });

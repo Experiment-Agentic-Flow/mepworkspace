@@ -62,7 +62,8 @@ export class TrimbleContentExplorerHelperService {
     // Apply price properties from extended item
     const priceOrigin = this.setPriceOrigin(
       extendedDiscoveryItem.netPriceManuallyChanged,
-      extendedDiscoveryItem.discountMultiplierManuallyChanged
+      extendedDiscoveryItem.discountMultiplierManuallyChanged,
+      !!baseContentItem.itemProps?.isQuotedItem
     );
 
     let laborHours = baseContentItem.laborHours;
@@ -117,7 +118,15 @@ export class TrimbleContentExplorerHelperService {
       : extendedDiscoveryItem.laborValues[laborUnit];
   }
 
-  setPriceOrigin(netPriceManuallyChanged: boolean, discountMultiplierManuallyChanged: boolean) {
+  setPriceOrigin(
+    netPriceManuallyChanged: boolean,
+    discountMultiplierManuallyChanged: boolean,
+    isQuotedItem: boolean
+  ): PriceOrigin {
+    if (isQuotedItem) {
+      return PriceOrigin.Quoted;
+    }
+
     if (discountMultiplierManuallyChanged) {
       return PriceOrigin.CompanyDiscounted;
     }

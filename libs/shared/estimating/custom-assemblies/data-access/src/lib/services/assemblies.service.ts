@@ -73,7 +73,7 @@ export class AssembliesService {
     return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  orchestrateUpdateAssembly(assemblyId: string, request: UpdateAssemblyRequest) {
+  orchestrateUpdateAssembly(request: UpdateAssemblyRequest) {
     return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/UpdateAssembly`, request);
   }
 
