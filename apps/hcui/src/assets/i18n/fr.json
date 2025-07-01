@@ -638,7 +638,8 @@
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblages d'estimation",
     "CustomLibrary": "Bibliothèque personnalisée",
-    "Typical": "Typiques"
+    "Typical": "Typiques",
+    "Designation": "Désignation"
   },
   "takeoff": {
     "countBased": "Coût",
