@@ -95,10 +95,6 @@ export const modelsReducer = createReducer<ModelsState>(
       modelsList: updatedModelsList,
     };
   }),
-  on(ModelsActions.modelPropertiesLoaded, (state, action) => ({
-    ...state,
-    properties: action.properties,
-  })),
   on(ModelsActions.saveTemplateSuccess, (state, action) => ({
     ...state,
     templates: [...state.templates, action.template],

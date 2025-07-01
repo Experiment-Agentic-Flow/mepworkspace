@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
@@ -6,7 +6,6 @@ import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, firstValueFrom, map, Subject, take, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
@@ -33,10 +32,8 @@ export class AddModelsComponent implements OnDestroy {
     selectedEstimateId: string;
     selectedProjectId: string;
     selectedCustomerId: string;
-    selectedItemTypes: ItemType[];
   };
   selectedTemplate?: Template;
-  public addModelSteps = AddModelSteps;
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.LC_AddModelTemplate
   );
@@ -76,11 +73,8 @@ export class AddModelsComponent implements OnDestroy {
     this.isModelSelected = modelDetails.allFilesPromises.length > 0;
 
     if (this.isModelSelected) {
-      // Update model details with current selections in one step
-      this.selectedModelDetails = {
-        ...modelDetails,
-        selectedItemTypes: this.selectedItemTypes, // Keep current selections
-      };
+      // Update model details
+      this.selectedModelDetails = modelDetails;
     }
   }
 

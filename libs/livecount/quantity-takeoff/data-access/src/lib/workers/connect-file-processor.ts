@@ -145,7 +145,6 @@ export class ConnectFileProcessor {
     // Return all items if no filter types specified
     if (!selectedItemTypes?.length) return items;
 
-    // Use Set for O(1) lookups instead of array.includes() which is O(n)
     const typeSet = new Set(selectedItemTypes);
 
     return items.filter(item => typeSet.has(item.itemType));

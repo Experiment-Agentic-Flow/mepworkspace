@@ -22,7 +22,6 @@ export enum ModelsActionTypes {
   deleteModel = '[Models] Delete Model',
   deleteModelSuccess = '[Models] Delete Model Success',
   deleteModelError = '[Models] Delete Model Error',
-  ModelPropertiesLoaded = '[Models] Model Properties Loaded',
   saveTemplate = '[Models] Save Template',
   saveTemplateSuccess = '[Models] Save Template Success',
   saveTemplateFailure = '[Models] Save Template Failure',
@@ -58,10 +57,6 @@ export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.rese
 export const deleteModel = createAction(ModelsActionTypes.deleteModel, props<{ model: Model3D }>());
 export const deleteModelSuccess = createAction(ModelsActionTypes.deleteModelSuccess, props<{ modelId: string }>());
 export const deleteModelError = createAction(ModelsActionTypes.deleteModelError, props<{ error: any }>());
-export const modelPropertiesLoaded = createAction(
-  ModelsActionTypes.ModelPropertiesLoaded,
-  props<{ properties: PropertyInfo[] }>()
-);
 export const saveTemplate = createAction(ModelsActionTypes.saveTemplate, props<{ template: Template }>());
 export const saveTemplateSuccess = createAction(ModelsActionTypes.saveTemplateSuccess, props<{ template: Template }>());
 export const saveTemplateFailure = createAction(ModelsActionTypes.saveTemplateFailure, props<{ template: Template }>());

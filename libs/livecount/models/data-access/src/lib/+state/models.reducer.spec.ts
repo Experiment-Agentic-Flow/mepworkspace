@@ -251,16 +251,6 @@ describe('Models Reducer', () => {
         expect(result.modelsList[1].name).toBe('model 2');
         expect(result.modelsList[1].status).toBe('published');
       });
-    it('should set properties', () => {
-      const state = { properties: [] };
-      const properties: PropertyInfo[] = [
-        { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue },
-      ];
-      const action = ModelsActions.modelPropertiesLoaded({ properties });
-      const result: ModelsState = modelsReducer(<any>state, action);
-
-      expect(result.properties.length).toBe(1);
-    });
     it('should clear Model3DTakeoffItemsAdded', () => {
       const state = { model3DTakeoffItemsAdded: true };
       const action = ModelsActions.resetModel3DTakeoffItemsAdded();

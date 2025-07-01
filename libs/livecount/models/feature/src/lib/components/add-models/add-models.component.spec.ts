@@ -468,15 +468,6 @@ describe('onModelSelected', () => {
       expect(component.isModelSelected).toBeFalse();
     });
 
-    it('should update selectedModelDetails when files are present', () => {
-      component.onModelSelected(mockModelDetails);
-
-      expect(component.selectedModelDetails).toEqual({
-        ...mockModelDetails,
-        selectedItemTypes: mockItemTypes
-      });
-    });
-
     it('should not update selectedModelDetails when no files are present', () => {
       const previousModelDetails = {
         allFilesPromises: [],
@@ -492,21 +483,5 @@ describe('onModelSelected', () => {
       expect(component.selectedModelDetails).toEqual(previousModelDetails);
     });
 
-    it('should preserve existing selectedItemTypes when updating selectedModelDetails', () => {
-      const existingItemTypes = [{ id: 'existing', name: 'Existing Type' } as ItemType];
-      component.selectedItemTypes = existingItemTypes;
-
-      component.onModelSelected(mockModelDetails);
-
-      expect(component.selectedModelDetails.selectedItemTypes).toEqual(existingItemTypes);
-    });
-
-    it('should handle empty selectedItemTypes array', () => {
-      component.selectedItemTypes = [];
-      
-      component.onModelSelected(mockModelDetails);
-
-      expect(component.selectedModelDetails.selectedItemTypes).toEqual([]);
-    });
   });
 });
