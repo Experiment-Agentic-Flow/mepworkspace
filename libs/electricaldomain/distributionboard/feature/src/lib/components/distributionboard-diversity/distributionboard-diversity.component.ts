@@ -34,7 +34,7 @@ export class DistributionboardDiversityComponent {
   readonly thirdHarmonicL2InputName: string = CommonConstants.thirdHarmonicL2;
   readonly thirdHarmonicL3InputName: string = CommonConstants.thirdHarmonicL3;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
   
   diversityOptions$: Observable<DiversityOptions | undefined>;
   

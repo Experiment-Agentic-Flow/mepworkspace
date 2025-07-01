@@ -1,14 +1,13 @@
-@import './styles/variables';
-@import './styles/bootstrap-overrides';
-@import './styles/devextreme-overrides';
-@import './styles/ngselect-overrides';
-@import './styles/ngneat-overrides';
+@use './styles/variables' as *;
+@use './styles/bootstrap-overrides' as *;
+@use './styles/devextreme-overrides' as *;
+@use './styles/ngselect-overrides' as *;
+@use './styles/ngneat-overrides' as *;
 
-@import '../../../assets/shared/icons/trimble-icons.scss';
-@import 'trimbleThemes/core/font.scss';
-@import 'trimbleThemes/core/buttons.scss';
-@import 'trimbleThemes/core/inputs.scss';
-@import 'trimbleThemes/libraries/flex-layout.scss';
+@use '../../../assets/shared/icons/trimble-icons.scss' as *;
+@use 'trimbleThemes/core/buttons.scss' as *;
+@use 'trimbleThemes/core/inputs.scss' as *;
+@use 'trimbleThemes/libraries/flex-layout.scss' as *;
 
 $table-border-style: 1px solid $col_gray_1;
 $warning-border-color: #f3a56f;
