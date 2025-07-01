@@ -202,8 +202,9 @@ function processAllModels(
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
 
-    //Convert Items Properties based on Unit measure and Group them and add to collection - pass the modelId to assign it to each item along with isMetricJob flag and psetDefinitions for convertion
-    const groupedItems = connectFileProcessor.convertGroupAndAggregateItems(items, groupByFields, modelId, isMetricJob, psetDefinitions);
+    // Converts item propert values based on the unit of measurement
+    // and aggregates items based on the grouping definition
+    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(items, groupByFields, modelId, isMetricJob, psetDefinitions);
 
     allItems = allItems.concat(groupedItems);
   });

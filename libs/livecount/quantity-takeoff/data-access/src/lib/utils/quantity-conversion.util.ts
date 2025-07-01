@@ -1,61 +1,26 @@
-/**
- * Utility for converting quantity values between metric and imperial units.
- * Supports Length (mm <-> m <-> ft), Area (m2 <-> ft2), and Volume (m3 <-> ft3).
- */
+import { PropertyType } from "@hcworkspace/livecount/models/model";
 
-import { PropertyType } from '@hcworkspace/livecount/models/model';
-
-export interface QuantityConversionOptions {
-  value: number;
-  toUnit: string;
-  measureType: PropertyType;
-}
-
-/**
- * Converts a quantity value from one unit to another based on measure type.
- * Supported conversions:
- * - Length: mm <-> m <-> ft
- * - Area: m2 <-> ft2
- * - Volume: m3 <-> ft3
- */
-export function convertQuantityValue(options: QuantityConversionOptions): number {
-  const { value, toUnit, measureType } = options;
-
+export function getCovertedPropertyValue(propertyType: PropertyType, value: number, isMetricJob: boolean): number {
+  // Early return for invalid values
   if (value == null || isNaN(value)) return 0;
 
-  // Length conversions
-  if (measureType === PropertyType.LengthMeasure) {
-    // Convert from mm to meters
-    let meters: number = value / 1000;
+  // Directly handle the conversion based on property type and measurement system
+  switch (propertyType) {
+    case PropertyType.LengthMeasure:
+      // For length: mm -> m or mm -> ft
+      const meters = value / 1000; // Convert from mm to m
+      return isMetricJob ? meters : meters * 3.28084; // m to ft if imperial
 
-    if (toUnit === 'm') {
-      return meters;
-    } else if (toUnit === 'ft') {
-      return meters * 3.28084;
-    }
+    case PropertyType.AreaMeasure:
+      // For area: m² -> ft²
+      return isMetricJob ? value : value * 10.7639;
+
+    case PropertyType.VolumeMeasure:
+      // For volume: m³ -> ft³
+      return isMetricJob ? value : value * 35.3147;
+
+    default:
+      // For other property types, no conversion needed
+      return value;
   }
-
-  // Area conversions
-  if (measureType === PropertyType.AreaMeasure) {
-    let m2: number = value;
-
-    if (toUnit === 'm2') {
-      return m2;
-    } else if (toUnit === 'ft2') {
-      return m2 * 10.76391041671;
-    }
-  }
-
-  // Volume conversions
-  if (measureType === PropertyType.VolumeMeasure) {
-    let m3: number = value;
-
-    if (toUnit === 'm3') {
-      return m3;
-    } else if (toUnit === 'ft3') {
-      return m3 * 35.3147;
-    }
-  }
-  // If measureType is not recognized, return original value
-  return value;
 }
