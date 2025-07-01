@@ -27,7 +27,6 @@ export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEn
 export const initialLoadState: LoadState = loadAdapter.getInitialState({
   // set initial required properties
   loaded: false,
-  isApplying: false,
   validationErrors: {}
 });
 
@@ -72,14 +71,12 @@ const reducer = createReducer(
   on(LoadActions.applyLoadChanges, (state) => ({
     ...state,
     loaded: false,
-    isApplying: true,
     error: null
   })),
 
   on(LoadActions.applyLoadChangesSuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
-    isApplying: false,
     applySuccess: applyResponse.success,
     applyErrors: applyResponse.errors
   })),
@@ -88,7 +85,6 @@ const reducer = createReducer(
     ...state, 
     error: error, 
     loaded: true, 
-    isApplying: false 
   })),
 
   /* Region Load Type*/

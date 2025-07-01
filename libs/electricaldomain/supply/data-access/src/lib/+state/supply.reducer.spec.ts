@@ -48,17 +48,6 @@ describe('Supply Reducer', () => {
   )
 
   describe('Update Supply', () => {
-
-  it('updateSupply should set isApplying to true', () => {
-
-    const result = supplyReducer(supplyState, SupplyActions.updateSupply({ projectId: 'PRJ01', supplyId: 'SUPP-1', viewSupply: {} as any }));
-
-    expect(result.isApplying).toBeTruthy();
-    expect(result.loaded).toBeFalsy();
-  });
-});
-
-  describe('Update Supply', () => {
     it('updateSupply should execute successfully ', () => {
       
       //Arrange
@@ -67,7 +56,6 @@ describe('Supply Reducer', () => {
       supplyStateLocal.applyErrors = applyResponse.errors;
       supplyStateLocal.applySuccess = applyResponse.success;
       supplyStateLocal.loaded = true;
-      supplyStateLocal.isApplying = false;
 
       //Act
       const result = supplyReducer(supplyState, SupplyActions.updateSupplySuccess({ applyResponse: applyResponse }));
@@ -82,7 +70,6 @@ describe('Supply Reducer', () => {
       //Arrange
       const supplyStateLocal = supplyState;
       supplyStateLocal.loaded = true;
-      supplyStateLocal.isApplying = false;
       const errorText = 'An error occurred!!!'
       const error: any = {errorText};
       supplyStateLocal.error = error;
