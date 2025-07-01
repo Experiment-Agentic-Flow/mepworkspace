@@ -39,7 +39,10 @@
     <div id="symbolPreviewLabel">
       {{ t('previewLabel') }}
     </div>
-    <div id="createSymbolGraphicalElement">
+    <div id="createSymbolGraphicalElement" class="spinner-text" [mepSpinner]="isLoading()">
+      @if (isLoading()) {
+        <div>{{ t('spinner') }}</div>
+      }
       <mep-point-style-viewer
         *ngIf="svgSymbolContent"
         [svgContent]="svgSymbolContent"
