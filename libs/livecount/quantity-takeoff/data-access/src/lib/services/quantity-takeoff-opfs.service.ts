@@ -30,6 +30,9 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { QuantityTakeoffService } from './quantity-takeoff.service';
+import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -46,7 +49,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   constructor(
     private estimatesApi: EstimatesApi,
-    private opfsService: OPFSService
+    private opfsService: OPFSService,
+    private quantityTakeoffService: QuantityTakeoffService
   ) {
     this.initializeOPFS();
     this.initializeWorker();
@@ -421,12 +425,21 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
     const connectFileIds = jobModelsList.map((model) => model.connectFileId);
     const estimateId = this.estimatesApi.selectedEstimateId();
+    const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
 
     // Main processing pipeline with smaller focused operations
-    return this.loadConnectFilesForProcessing(connectFileIds).pipe(
-      switchMap((connectFilesData) => this.processDataInWorker(connectFilesData, jobModelsList)),
-      switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
-    );
+    return this.quantityTakeoffService
+      .getPsetDefinitions(connectFileIds)
+      .pipe(
+        switchMap((psetDefinitionsForConnectFileIds) =>
+          this.loadConnectFilesForProcessing(connectFileIds).pipe(
+            switchMap((connectFilesData) =>
+              this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)
+            ),
+            switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
+          )
+        )
+      );
   }
 
   /**
@@ -446,16 +459,20 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private processDataInWorker(
     connectFilesData: Record<string, ConnectFileItem[]>,
-    modelsList: Model3D[]
+    modelsList: Model3D[],
+    isMetricJob: boolean,
+    psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[]
   ): Observable<ProcessConnectFileDataResponse> {
     return this.sendToDataProcessor<ProcessConnectFileDataResponse, ProcessConnectFileDataRequest>(
       DataProcessorMessageType.ProcessConnectFileData,
       {
         connectFilesData,
         modelsList,
+        isMetricJob,
+        psetDefinitionsForConnectFileIds,
       }
     ).pipe(
-      catchError(error => {
+      catchError((error) => {
         console.error('Error processing data in worker:', error);
         return of({ parentItems: [], childItems: [] });
       })
@@ -527,13 +544,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       }
     ).pipe(
       map((response) => response.items),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error projecting item fields:', error);
         return of([]);
       })
     );
   }
-  
+
   /**
    * Clean up when service is destroyed
    */
