@@ -1,6 +1,5 @@
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 
 export enum DataProcessorMessageType {
   // Core Operations

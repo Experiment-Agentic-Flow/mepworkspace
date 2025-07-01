@@ -37,7 +37,7 @@ describe('Models Reducer', () => {
           status: '',
           groupingDefinition: [],
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
@@ -77,7 +77,7 @@ describe('Models Reducer', () => {
           status: '',
           groupingDefinition: [],
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
@@ -123,7 +123,7 @@ describe('Models Reducer', () => {
         status: '1',
         groupingDefinition: [],
         itemTypes: [],
-        modelProperties: [],
+        activeProperties: [],
         customerId: 'customerId',
         projectId: 'projectId',
         versionId: '1',
@@ -152,31 +152,105 @@ describe('Models Reducer', () => {
 
     it('should not update model', () => {
       const state = { modelsList: models };
-      let update3DModelRequest: Update3DModelRequest = {
+      const update3DModelRequests: Update3DModelRequest[] = [{
         id: '1',
         fieldName: 'name',
-        updatedValue: ' updated Name',
-      };
-      const action = ModelsActions.updateModelSuccess({ update3DModelRequest });
+        updatedValue: 'updated Name',
+      }];
+      const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsList.length).toBe(1);
       expect(result.modelsList[0]).toBe(models[0]);
     });
       
-      it('should update model name', () => {
+      it('should not update model when id does not match', () => {
         const state = { modelsList: models };
-        let update3DModelRequest: Update3DModelRequest = {
-          id: '123',
+        const update3DModelRequests: Update3DModelRequest[] = [{
+          id: '1', // non-matching ID
           fieldName: 'name',
-          updatedValue: ' updated Name',
-        };
-        const action = ModelsActions.updateModelSuccess({ update3DModelRequest });
+          updatedValue: 'updated Name',
+        }];
+        const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
         const result: ModelsState = modelsReducer(<any>state, action);
 
-        expect(result.modelsList[0].name).toBe(' updated Name');
+        expect(result.modelsList.length).toBe(1);
+        expect(result.modelsList[0]).toBe(models[0]);
+      });
+      
+      it('should update model name with single update request', () => {
+        const state = { modelsList: models };
+        const update3DModelRequests: Update3DModelRequest[] = [{
+          id: '123',
+          fieldName: 'name',
+          updatedValue: 'updated Name',
+        }];
+        const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0].name).toBe('updated Name');
       });
 
+      it('should update multiple fields on a model with multiple update requests', () => {
+        const state = { 
+          modelsList: [{ 
+            id: '123', 
+            name: 'original name', 
+            status: 'draft',
+            thumbnailPath: 'old-path.png' 
+          }] 
+        };
+        
+        const update3DModelRequests: Update3DModelRequest[] = [
+          {
+            id: '123',
+            fieldName: 'name',
+            updatedValue: 'updated Name',
+          },
+          {
+            id: '123',
+            fieldName: 'status',
+            updatedValue: 'published',
+          }
+        ];
+        
+        const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0].name).toBe('updated Name');
+        expect(result.modelsList[0].status).toBe('published');
+        expect(result.modelsList[0].thumbnailPath).toBe('old-path.png');
+      });
+
+      it('should update multiple models when update requests contain different model IDs', () => {
+        const state = { 
+          modelsList: [
+            { id: '123', name: 'model 1', status: 'draft' },
+            { id: '456', name: 'model 2', status: 'draft' }
+          ] 
+        };
+        
+        const update3DModelRequests: Update3DModelRequest[] = [
+          {
+            id: '123',
+            fieldName: 'name',
+            updatedValue: 'updated model 1',
+          },
+          {
+            id: '456',
+            fieldName: 'status',
+            updatedValue: 'published',
+          }
+        ];
+        
+        const action = ModelsActions.updateModelsSuccess({ update3DModelsRequest: update3DModelRequests });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0].name).toBe('updated model 1');
+        expect(result.modelsList[0].status).toBe('draft');
+        expect(result.modelsList[1].name).toBe('model 2');
+        expect(result.modelsList[1].status).toBe('published');
+      });
     it('should set properties', () => {
       const state = { properties: [] };
       const properties: PropertyInfo[] = [

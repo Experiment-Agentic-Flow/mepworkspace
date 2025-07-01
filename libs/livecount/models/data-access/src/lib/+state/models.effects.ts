@@ -67,18 +67,18 @@ export class ModelsEffects {
     )
   );
 
-  updateModel$ = createEffect(() =>
+  updateModels$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.updateModel),
+      ofType(ModelsActions.updateModels),
       concatMap((_action) => {
-        return this.modelsService.updateModel(_action.update3DModelRequest).pipe(
+        return this.modelsService.updateModels(_action.update3DModelsRequest).pipe(
           map((isSuccess) => {
             if (isSuccess) {
-              return ModelsActions.updateModelSuccess({ update3DModelRequest: _action.update3DModelRequest });
+              return ModelsActions.updateModelsSuccess({ update3DModelsRequest: _action.update3DModelsRequest });
             }
           }),
           catchError((error) => {
-            return of(ModelsActions.updateModelError(error));
+            return of(ModelsActions.updateModelsError(error));
           })
         );
       })

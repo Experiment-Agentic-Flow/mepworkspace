@@ -917,6 +917,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             calculationBase: CalculationBaseType.Count,
+            isQuotedItem: false,
           } as any,
           {
             sourceId: '1',
@@ -924,6 +925,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 4,
             frequency: 1,
             calculationBase: CalculationBaseType.Count,
+            isQuotedItem: true,
           } as any,
         ],
       } as LengthCountAssemblyDetail;
@@ -960,6 +962,7 @@ describe('AssemblyLibrarySearchService', () => {
               uomQuantity: 100,
               laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
             },
+            isQuotedItem: false,
           },
           {
             componentId: '1',
@@ -989,6 +992,7 @@ describe('AssemblyLibrarySearchService', () => {
                 necaVeryDifficult: 6,
               },
             },
+            isQuotedItem: true,
           },
         ],
       });

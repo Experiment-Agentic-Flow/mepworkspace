@@ -118,7 +118,7 @@ export class AddModelsComponent implements OnDestroy {
       id: null,
       name: templateName,
       itemTypes: selectedData.selectedItemTypes,
-      modelProperties: selectedData.selectedProperties,
+      // modelProperties: selectedData.selectedProperties,
       quantityMappings: selectedData.mappedQuantities,
       groupProperties: selectedData.selectedToiBuilderProperties,
     };
@@ -147,7 +147,7 @@ export class AddModelsComponent implements OnDestroy {
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
                 selectedItemTypes: this.selectedItemTypes.map((item) => (typeof item === 'string' ? item : item.id)), // Use component's selected item types
-                modelProperties: selectedData.selectedProperties,
+                activeProperties: [],
               };
               this.modelsFacade.addModel(model);
             };
