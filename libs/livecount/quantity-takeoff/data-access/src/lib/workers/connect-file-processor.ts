@@ -166,43 +166,6 @@ export class ConnectFileProcessor {
         return sum + (item.count ? this.parseCountValue(item.count.value) : 0);
       }, 0);
 
-      // Aggregate all PropertyDetail properties
-      const propertyKeys = Array.from(
-        new Set(
-          items.reduce((keys, item) => keys.concat(Object.keys(item)),[] as string[])
-            .filter(key => !DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key))
-        )
-      );
-      const aggregatedProperties: { [key: string]: any } = {};
-      for (const key of propertyKeys) {
-        // Collect all PropertyDetail values for this key
-        const values: PropertyDetail[] = items
-          .map((item) => item[key])
-          .filter((v) => v && typeof v === 'object' && 'propertyType' in v && 'value' in v);
-        if (values.length === 0) continue;
-        const propertyType = values[0].propertyType;
-        if (
-          propertyType === PropertyType.LengthMeasure ||
-          propertyType === PropertyType.AreaMeasure ||
-          propertyType === PropertyType.VolumeMeasure
-        ) {
-          // Sum all values
-          const sum = values.reduce((acc, v) => acc + (typeof v.value === 'number' ? v.value : 0), 0);
-          aggregatedProperties[key] = {
-            ...values[0],
-            value: sum,
-          };
-        } else {
-          // For other types, check if all values are the same
-          const firstVal = values[0].value;
-          const allSame = values.every((v) => v.value === firstVal);
-          aggregatedProperties[key] = {
-            ...values[0],
-            value: allSame ? firstVal : 'Varies',
-          };
-        }
-      }
-
       // Create header record
       const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
       const headerRecord: ConnectFileItem = {
@@ -215,7 +178,7 @@ export class ConnectFileProcessor {
         count: { value: totalCountValue },
         estimateId: firstItem.estimateId,
         jobModelId: modelId || firstItem.jobModelId,
-        ...aggregatedProperties,
+        ...this.getAggregatedProperties(items),
       };
 
       // Map child items with parent reference
@@ -233,6 +196,45 @@ export class ConnectFileProcessor {
     return result;
   }
 
+  getAggregatedProperties(items: ConnectFileItem[]): { [key: string]: PropertyDetail } {
+    let aggregatedProperties: { [key: string]: PropertyDetail } = {};
+    // Aggregate all PropertyDetail properties that presents in all items in each group
+    const propertyKeys = new Set(
+      items
+        .reduce((keys, item) => keys.concat(Object.keys(item)), [] as string[])
+        .filter((key) => !DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key))
+    );
+
+    for (const key of propertyKeys) {
+      // Collect all PropertyDetail values for this key
+      const values: PropertyDetail[] = items
+        .map((item) => item[key])
+        .filter((v) => v && typeof v === 'object' && 'propertyType' in v && 'value' in v);
+      if (values.length === 0) continue;
+      const propertyType = values[0].propertyType;
+      if (
+        propertyType === PropertyType.LengthMeasure ||
+        propertyType === PropertyType.AreaMeasure ||
+        propertyType === PropertyType.VolumeMeasure
+      ) {
+        // Sum all values
+        const sum = values.reduce((acc, v) => acc + (typeof v.value === 'number' ? v.value : 0), 0);
+        aggregatedProperties[key] = {
+          ...values[0],
+          value: sum,
+        };
+      } else {
+        // For other types, check if all values are the same
+        const firstVal = values[0].value;
+        const allSame = !values.some((v) => v.value !== firstVal);
+        aggregatedProperties[key] = {
+          ...values[0],
+          value: allSame ? firstVal : 'Varies',
+        };
+      }
+    }
+    return aggregatedProperties;
+  }
   /**
    * Segregates ConnectFileItems into parent and child items based on parentId
    * @param items The ConnectFileItem array to segregate
