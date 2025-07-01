@@ -36,10 +36,8 @@ export class SelectModelComponent {
     selectedEstimateId: string;
     selectedProjectId: string;
     selectedCustomerId: string;
-    isFileSelected: boolean; 
   }>();
 
-  readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
   selectedEstimateId: string;
@@ -138,46 +136,35 @@ export class SelectModelComponent {
     ).pipe(shareReplay(1));
   }
   onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {
-    const selectedFileIds = files.filter((file) => file.type === FILE_TYPE).map((file) => file.id);
-    this.selectedFileIds$.next(selectedFileIds);
+    const selectedFile = files.find((file) => file.type === FILE_TYPE);
 
-    // When files are selected, prepare and emit the model details
-    if (selectedFileIds.length > 0) {
-      let allFilesPromises;
+    if (selectedFile) {
       this.modelsFilesOrFolders$
         .pipe(
-          withLatestFrom(this.selectedFileIds$),
-          map(([modelsFilesOrFolders, selectedFileIds]) => {
-            return modelsFilesOrFolders.filter((file) => selectedFileIds.includes(file.id));
-          }),
           take(1),
-          filter((files) => files.length > 0)
+          map((modelsFilesOrFolders) => modelsFilesOrFolders.find((file) => file.id === selectedFile.id)),
+          filter((file): file is ConnectFileOrFolderItem => !!file)
         )
-        .subscribe((selectedFiles) => {
-          allFilesPromises = selectedFiles.map((file) => {
-            this.modelsFacade.loadModelProperties(file.id);
-            const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => {
-              return { blob, fileName: file.name, connectFileId: file.id };
-            });
-            return filePromise;
-          });
-          this.emitModelSelection(allFilesPromises);
+        .subscribe((file) => {
+          const filePromise = this.modelsService.loadConnectFileThumbnail(selectedFile.id).then((blob) => ({
+            blob,
+            fileName: file.name,
+            connectFileId: selectedFile.id,
+          }));
+
+          this.emitModelSelection([filePromise]);
         });
     } else {
       this.emitModelSelection([]);
     }
   }
 
-  private emitModelSelection(allFilesPromises: Promise<{ blob: Blob; fileName: string; connectFileId: string; }>[]) {
+  private emitModelSelection(allFilesPromises: Promise<{ blob: Blob; fileName: string; connectFileId: string }>[]) {
     this.modelSelected.emit({
       allFilesPromises,
       selectedCustomerId: this.selectedCustomerId,
       selectedEstimateId: this.selectedEstimateId,
       selectedProjectId: this.selectedProjectId,
-      isFileSelected: allFilesPromises.length > 0
     });
   }
-
-  // These methods are no longer needed since we're handling selection in onFileSelectionChanged
-  // and the buttons have been moved to the parent component
 }

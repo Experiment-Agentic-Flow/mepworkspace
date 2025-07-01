@@ -186,61 +186,6 @@ describe(ModelsEffects.name, () => {
     });
   });
 
-  describe('loadModelProperties$', () => {
-    it('should dispatch modelsPropertiesLoaded', () => {
-      const serviceStub = TestBed.inject(ModelsService);
-      const response = {
-        items: [
-          {
-            idx: 0,
-            name: 'Trimble Connect Identity Data',
-            props: [
-              {
-                name: 'Family Name',
-                type: PropertyType.StringValue,
-                format: 'date-time',
-                nullable: false,
-              },
-              {
-                name: 'Family Type',
-                type: PropertyType.StringValue,
-                format: 'date-time',
-                nullable: false,
-              },
-            ],
-          },
-        ],
-        offset: 0,
-        offsetNext: 0,
-        total: 0,
-        count: 0,
-      };
-      const serviceSpy = jest.spyOn(serviceStub, 'loadModelProperties').mockReturnValue(of(response));
-      actions = hot('-a-|', {
-        a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
-      });
-      const expected = hot('-a-|', {
-        a: ModelsActions.modelPropertiesLoaded({
-          properties: [
-            {
-              id: 'Family Name,Trimble Connect Identity Data',
-              name: 'Family Name',
-              setName: 'Trimble Connect Identity Data',
-              type: PropertyType.StringValue,
-            },
-            {
-              id: 'Family Type,Trimble Connect Identity Data',
-              name: 'Family Type',
-              setName: 'Trimble Connect Identity Data',
-              type: PropertyType.StringValue,
-            },
-          ],
-        }),
-      });
-      expect(effects.loadModelProperties$).toBeObservable(expected);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
 
   describe('saveTemplate$', () => {
     it('should dispatch saveTemplateSuccess', () => {

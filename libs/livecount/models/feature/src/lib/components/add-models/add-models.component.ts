@@ -23,7 +23,6 @@ import { SaveTemplateComponent } from '../save-template/save-template.component'
 export class AddModelsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
   selectedItemTypes: ItemType[] = [];
-
   isMetricJob: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -37,17 +36,16 @@ export class AddModelsComponent implements OnDestroy {
     selectedItemTypes: ItemType[];
   };
   selectedTemplate?: Template;
-  public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.LC_AddModelTemplate
   );
   public isInitialStateChanged$ = this.addModelDialogService.isInitialStateChanged$;
-  public isSaveAsNewTemplateProcessInitiated = false;
   public saveAsTemplateName = '';
   public templateOptions = TemplateOptions;
   private unsubscribe$ = new Subject<void>();
   templateEdited: boolean = false;
+  isModelSelected = false;
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
@@ -64,29 +62,6 @@ export class AddModelsComponent implements OnDestroy {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       });
   }
-  continueToAddItemTypes(selectedModelDetails: {
-    allFilesPromises: Promise<{
-      blob: Blob;
-      fileName: string;
-      connectFileId: string;
-    }>[];
-    selectedEstimateId: string;
-    selectedProjectId: string;
-    selectedCustomerId: string;
-  }) {
-    this.moveToNextStep();
-  }
-
-  hasModelSelected = false;
-  hasSelectedItemTypes = false;
-  private updateModelWithItemTypes(): void {
-    if (this.selectedModelDetails) {
-      this.selectedModelDetails = {
-        ...this.selectedModelDetails,
-        selectedItemTypes: this.selectedItemTypes,
-      };
-    }
-  }
 
   onModelSelected(modelDetails: {
     allFilesPromises: Promise<{
@@ -97,22 +72,21 @@ export class AddModelsComponent implements OnDestroy {
     selectedEstimateId: string;
     selectedProjectId: string;
     selectedCustomerId: string;
-    isFileSelected: boolean;
   }): void {
-    this.hasModelSelected = modelDetails.isFileSelected;
+    this.isModelSelected = modelDetails.allFilesPromises.length > 0;
 
-    if (modelDetails.isFileSelected) {
+    if (this.isModelSelected) {
+      // Update model details with current selections in one step
       this.selectedModelDetails = {
         ...modelDetails,
-        selectedItemTypes: this.selectedItemTypes,
+        selectedItemTypes: this.selectedItemTypes, // Keep current selections
       };
     }
   }
 
   onItemTypesSelected(itemTypes: ItemType[]): void {
-    this.hasSelectedItemTypes = true;
-    this.selectedItemTypes = itemTypes;
-    this.updateModelWithItemTypes();
+    this.selectedItemTypes = [...itemTypes];
+    
   }
 
   async onAddModel(): Promise<void> {
@@ -172,9 +146,7 @@ export class AddModelsComponent implements OnDestroy {
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
-                selectedItemTypes: this.selectedModelDetails.selectedItemTypes.map((item) =>
-                  typeof item === 'string' ? item : item.id
-                ), // Use only selected item typesDial.
+                selectedItemTypes: this.selectedItemTypes.map((item) => (typeof item === 'string' ? item : item.id)), // Use component's selected item types
                 modelProperties: selectedData.selectedProperties,
               };
               this.modelsFacade.addModel(model);
@@ -189,16 +161,6 @@ export class AddModelsComponent implements OnDestroy {
 
   public emitClose() {
     this.close.emit();
-  }
-
-  public moveToPreviousStep(): void {
-    this.currentStep -= 1;
-    this.isSaveAsNewTemplateProcessInitiated = false;
-  }
-
-  public moveToNextStep(): void {
-    this.currentStep += 1;
-    this.isSaveAsNewTemplateProcessInitiated = false;
   }
 
   ngOnDestroy(): void {

@@ -1,6 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.import-types-panel {
+.import-item-types-panel {
   width: 164px;
   border: 1px solid $col_neutral_gray_2;
   background: white;
@@ -9,7 +9,7 @@
   flex-direction: column;
   margin-top: 54px;
 
-  .import-types-header {
+  .import-item-types-header {
     font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-weight: 700;
@@ -21,7 +21,7 @@
     padding-top: 10px;
   }
 
-  #all-models-label {
+  #select-all-item-types-label {
     border-bottom: 1px solid $col_neutral_gray_2;
     padding: 8px 16px;
     margin: 0;
@@ -46,7 +46,7 @@
     }
   }
 
-  .import-types-list {
+  .item-types-list {
     overflow-y: auto;
 
     &::-webkit-scrollbar {
@@ -61,7 +61,7 @@
       display: none;
     }
 
-    .model-item-label {
+    .item-type-option {
       padding: 8px 16px;
       margin: 0;
       display: flex;
