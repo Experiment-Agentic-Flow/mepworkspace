@@ -1,5 +1,6 @@
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export enum DataProcessorMessageType {
   // Core Operations
@@ -44,6 +45,8 @@ export type ModelProcessingConfigMap = Record<string, ModelProcessingConfig>;
 export interface ProcessConnectFileDataRequest {
   connectFilesData: ConnectFileDataMap;
   modelsList: Model3D[]; // Replace metadataMap with the full models list
+  isMetricJob: boolean;
+  psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[];
 }
 
 // Project Fields Request
