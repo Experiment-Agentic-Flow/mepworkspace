@@ -10,7 +10,6 @@ import {
   ListCategories,
   ListStatusMode,
   MeasureType,
-  ReplaceAssemblyRequest,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
@@ -21,9 +20,8 @@ import * as AssembliesOrchestratorActions from './assemblies-orchestrator.action
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {

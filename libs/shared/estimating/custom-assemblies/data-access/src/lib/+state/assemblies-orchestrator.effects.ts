@@ -19,12 +19,12 @@ import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimatin
 import { AssembliesFacade } from "./assemblies.facade";
 import { AssembliesService } from "../services/assemblies.service";
 import { Assembly } from "@hcworkspace/shared/estimating/custom-assemblies/model";
-import { ToastService } from "@hcworkspace/shared/legacy/utils-common";
 import { AssembliesHelper } from "./assemblies.helper";
 import { Guid } from "guid-typescript";
 import { UpdateAssemblyRequest } from "../models/update-assembly-request";
 import { TranslocoService } from "@ngneat/transloco";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import { AssemblyCategory } from "@hcworkspace/data-models/estimate-models";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -109,7 +109,7 @@ export class AssembliesOrchestratorEffects {
           .on<{ correlationId, assemblyId, description, assemblyCategory, assemblyType, createdDate, modifiedDate, itemsResponse, transactionId }>('UpdateAssemblyAndTakeoffStateSuccess')
           .pipe(
             map((result) => {
-              result.assemblyCategory === 'Designation'
+              result.assemblyCategory === AssemblyCategory.Designation
               ? this.toastService.success(
                   this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
                 )

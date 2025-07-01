@@ -17,7 +17,7 @@ import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.componen
 import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
