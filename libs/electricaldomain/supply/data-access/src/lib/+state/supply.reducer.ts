@@ -11,7 +11,6 @@ export interface SupplyState extends SupplyEntity {
   projectId?: string | undefined; //ProjectId
   supplyId?: string | undefined; // which Supply record has been selected;
   loaded: boolean; // has the Supply list been loaded
-  isApplying?: boolean; // is the Supply being applied
   error?: string | null; // last known error (if any)
   supplyEntity?: SupplyEntity;
   validationErrors: Dictionary<string, Dictionary<string, boolean>>;
@@ -24,7 +23,6 @@ export interface SupplyPartialState {
 export const initialSupplyState: SupplyState = {
   // set initial required properties
   loaded: false,
-  isApplying: false,
   validationErrors: {},
 };
 
@@ -71,20 +69,17 @@ const reducer = createReducer(
   on(SupplyActions.updateSupply, (state) => ({
     ...state,
     loaded: false,
-    isApplying: true,
     error: null
   })),
   on(SupplyActions.updateSupplySuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
-    isApplying: false,
     applySuccess: applyResponse.success,
     applyErrors: applyResponse.errors
   })),
   on(SupplyActions.updateSupplyFailure, (state, { error }) => ({
     ...state,
     error: error,
-    isApplying: false,
     loaded: true
   })),
 
