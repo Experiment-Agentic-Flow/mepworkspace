@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/mep-contacts/ui/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:ui"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -18,7 +24,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/platform/mep-contacts/ui/jest.config.ts",
-        "tsConfig": "libs/shared/platform/mep-contacts/ui/tsconfig.spec.json",
         "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-contacts-ui"],
@@ -29,11 +34,5 @@
         }
       }
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "type:ui"]
+  }
 }

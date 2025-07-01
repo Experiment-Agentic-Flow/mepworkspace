@@ -35,10 +35,9 @@ import {
   AutocountContext,
   AutocountContextType,
   PatternSearchArea,
-  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareSetupContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
-import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { ViewsPanelComponent } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -312,7 +311,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationGroups$: of([]),
       currentAnnotation$: EMPTY,
-      isAnnotationScaleUpdated$: EMPTY,
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationGroups$: of([]),
       selectedAnnotationsAdderElevation$: EMPTY,
@@ -362,7 +360,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       setScaleOnDrawing: jest.fn(),
       saveCalibratedDrawingScale: jest.fn(),
       setRenameDrawingContext: jest.fn(),
-      requestScaleChange: jest.fn(),
+      scaleChange: jest.fn(),
     });
 
     toastService = MockService(MepToastService);
@@ -1071,29 +1069,57 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('canvas toolbar', () => {
       describe('onScaleChanged', () => {
-        it('should call requestScaleChange from drawingApi', () => {
-          createComponent();
-          component.activeDrawing = <any>{ id: 'drawing1' };
-          jest.spyOn(drawingsApi, 'requestScaleChange').mockClear();
+        const mockScale1 = {
+          drawingLength: 1,
+          screenLength: 1,
+          drawingUoM: { isMetric: false },
+        } as Scale;
+        const mockScale2 = {
+          drawingLength: 2,
+          screenLength: 1,
+          drawingUoM: { isMetric: false },
+        } as Scale;
+        const mockDrawing = { id: 'drawing-1' } as Drawing;
 
-          component.onScaleChanged(<any>{ id: 'test-scale' });
+        it('should call drawingsApi.scaleChange and update component properties', () => {
+          const component = createComponent();
+          component.activeDrawing = mockDrawing;
+          const scaleData = { newScale: mockScale2, previousScale: mockScale1 };
+          const expectedMultiplier = 2;
 
-          expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
+          component.onScaleChanged(scaleData);
+
+          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(mockScale2, mockDrawing, expectedMultiplier);
+          expect(component.scaleMultiplier).toBe(expectedMultiplier);
+          expect(component.isScaleSet).toBe(true);
         });
-      });
 
-      it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
-        const isAnnotationScaleUpdated$ = new Subject<boolean>();
-        annotationsFacade.isAnnotationScaleUpdated$ = isAnnotationScaleUpdated$;
+        it('should not update scaleMultiplier if it calculates to 1, but still call drawingsApi.scaleChange', () => {
+          const component = createComponent();
+          component.activeDrawing = mockDrawing;
+          component.scaleMultiplier = 5;
+          const scaleData = { newScale: mockScale1, previousScale: mockScale1 };
 
-        createComponent();
-        const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit').mockImplementation();
-        component.scaleMultiplier = 2;
+          component.onScaleChanged(scaleData);
 
-        isAnnotationScaleUpdated$.next(true);
-        fixture.detectChanges();
+          expect(component.scaleMultiplier).toBe(5);
+          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(mockScale1, mockDrawing, 1);
+          expect(component.isScaleSet).toBe(true);
+        });
 
-        expect(scaleChangedSpy).toHaveBeenCalled();
+        it('should not update scaleMultiplier if it calculates to Infinity, but still call drawingsApi.scaleChange', () => {
+          const component = createComponent();
+          component.activeDrawing = mockDrawing;
+          component.scaleMultiplier = 5;
+          const infiniteScale = { ...mockScale1, screenLength: 0 };
+          const scaleData = { newScale: infiniteScale, previousScale: mockScale1 };
+
+          component.onScaleChanged(scaleData);
+
+          expect(component.scaleMultiplier).toBe(5);
+          expect(drawingsApi.scaleChange).toHaveBeenCalledWith(infiniteScale, mockDrawing, Infinity);
+          expect(component.isScaleSet).toBe(true);
+        });
       });
     });
 

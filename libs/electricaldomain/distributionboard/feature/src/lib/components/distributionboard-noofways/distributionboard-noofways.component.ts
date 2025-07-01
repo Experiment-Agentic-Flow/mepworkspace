@@ -13,18 +13,17 @@ import { DeviceCombinationEntityByLocationId } from 'libs/electricaldomain/commo
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 @Component({
-  selector: 'mep-db-noofways',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './distributionboard-noofways.component.html',
-  styleUrls: ['./distributionboard-noofways.component.scss'],
+    selector: 'mep-db-noofways',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './distributionboard-noofways.component.html',
+    styleUrls: ['./distributionboard-noofways.component.scss']
 })
 export class DistributionboardNoofwaysComponent {
   static validationGroup: string = CommonConstants.NoOfWays;
 
   readonly noOfWaysInputName: string = CommonConstants.noOfWays;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
 
   noOfWays$: Observable<number | undefined>;
   noOfWaysOptions$: Observable<NumberOptions | undefined>;

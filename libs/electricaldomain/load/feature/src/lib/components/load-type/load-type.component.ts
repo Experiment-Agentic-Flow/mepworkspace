@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, effect } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import {
@@ -17,17 +17,16 @@ import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain
 import { NumberOptions, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
-  selector: 'mep-load-type',
-  standalone: true,
-  templateUrl: './load-type.component.html',
-  styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatSelectModule,
-    TranslocoDirective
-  ],
+    selector: 'mep-load-type',
+    templateUrl: './load-type.component.html',
+    styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatSelectModule,
+        TranslocoDirective
+    ]
 })
 export class LoadTypeComponent implements OnInit {
   static validationGroup = 'Type';
@@ -44,8 +43,10 @@ export class LoadTypeComponent implements OnInit {
 
   REGULATION = Regulation;
 
-  constructor(public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  isInputEnabledSignal: Signal<boolean>;
 
+  constructor(public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.isValidLengthToFirstFitting = true;
     this.initialize();
   }

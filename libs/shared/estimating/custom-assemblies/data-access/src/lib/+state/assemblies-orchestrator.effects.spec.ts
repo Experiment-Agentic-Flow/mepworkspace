@@ -10,7 +10,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { connect, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AssembliesService } from '../services/assemblies.service';
@@ -18,14 +18,12 @@ import * as AssembliesOrchestratorActions from './assemblies-orchestrator.action
 import { AssembliesFacade } from './assemblies.facade';
 import { ItemConverterFactoryService } from '../services/item-converter-factory.service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AssembliesOrchestratorEffects, ngrxSignalr } from './assemblies-orchestrator.effects';
 import { ISignalRHub, signalrConnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { ASSEMBLIES_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('AssembliesOrchestratorEffects', () => {
   let actions$;

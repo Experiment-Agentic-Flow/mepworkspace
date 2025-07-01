@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/terms-of-service/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:data-access"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -17,16 +23,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/platform/terms-of-service/data-access/tsconfig.spec.json",
         "jestConfig": "libs/shared/platform/terms-of-service/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-terms-of-service-data-access"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:data-access"]
+  }
 }

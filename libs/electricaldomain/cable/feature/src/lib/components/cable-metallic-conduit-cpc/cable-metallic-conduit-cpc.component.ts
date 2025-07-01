@@ -8,12 +8,11 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 defineCustomElements();
 @Component({
-  selector: 'mep-cable-metallic-conduit-cpc',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-metallic-conduit-cpc.component.html',
-  styleUrls: ['./cable-metallic-conduit-cpc.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-metallic-conduit-cpc',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-metallic-conduit-cpc.component.html',
+    styleUrls: ['./cable-metallic-conduit-cpc.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
 

@@ -131,11 +131,14 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
       component.reportFittingIssueProductInfo = {
         productId: 123,
         fileType: 'itm',
+        fileName: 'test.itm',
+        applicationVersion: 2024
       };
 
       component.selectedFile = new File(['test'], 'test.pdf');
       const expectedFile = new File(['test'], 'test.pdf');
       component.selectedFile = expectedFile;
+      component.applicationVersion = component.reportFittingIssueProductInfo.applicationVersion;
 
       component.onSubmit();
 
@@ -149,6 +152,7 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
       expect(formData.get('IssueTypes')).toBe('Other');
       expect(formData.get('Description')).toBe('description');
       expect(formData.get('Challenge')).toBe('test-challenge');
+      expect(formData.get('ApplicationVersion')).toBe('2024');
       expect(formData.get('Attachment')).toBeInstanceOf(File);
     });
   });
