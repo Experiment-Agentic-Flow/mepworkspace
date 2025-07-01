@@ -605,7 +605,7 @@ describe('ConnectFileProcessor', () => {
           count: { value: 2 },
           estimateId: 'est1',
           jobModelId: 'model1',
-          lengthProp: {
+          Length_Product: {
             propertyType: PropertyType.LengthMeasure,
             value: 5,
           } as PropertyDetail,
@@ -618,18 +618,17 @@ describe('ConnectFileProcessor', () => {
           count: { value: 3 },
           estimateId: 'est1',
           jobModelId: 'model1',
-          lengthProp: {
+          Length_Product: {
             propertyType: PropertyType.LengthMeasure,
             value: 7,
           } as PropertyDetail,
         },
       ];
-      const groupBy = ['itemType', 'referenceId', 'origin'];
       const result = processor['createHeadersAndChildItems'](new Map([[
         'TypeA - ref1 - origin1', items
       ]]), 'model1');
       const header = result[0];
-      expect(header.lengthProp.value).toBe(12);
+      expect(header.Length_Product.value).toBe(12);
     });
 
     it('should aggregate non-measure type properties as "Varies" if values differ', () => {
@@ -642,9 +641,9 @@ describe('ConnectFileProcessor', () => {
           count: { value: 1 },
           estimateId: 'est1',
           jobModelId: 'model1',
-          color: {
+          'Product Name_Product': {
             propertyType: PropertyType.StringValue,
-            value: 'Red',
+            value: 'Product 1',
           } as PropertyDetail,
         },
         {
@@ -655,18 +654,17 @@ describe('ConnectFileProcessor', () => {
           count: { value: 1 },
           estimateId: 'est1',
           jobModelId: 'model1',
-          color: {
+          'Product Name_Product': {
             propertyType: PropertyType.StringValue,
-            value: 'Blue',
+            value: 'Product 2',
           } as PropertyDetail,
         },
       ];
-      const groupBy = ['itemType', 'referenceId', 'origin'];
       const result = processor['createHeadersAndChildItems'](new Map([
         ['TypeA - ref1 - origin1', items]
       ]), 'model1');
       const header = result[0];
-      expect(header.color.value).toBe('Varies');
+      expect(header['Product Name_Product'].value).toBe('Varies');
     });
 
     it('should aggregate non-measure type properties as the value if all are the same', () => {
@@ -679,9 +677,9 @@ describe('ConnectFileProcessor', () => {
           count: { value: 1 },
           estimateId: 'est1',
           jobModelId: 'model1',
-          color: {
+          'Product Name_Product': {
             propertyType: PropertyType.StringValue,
-            value: 'Red',
+            value: 'Product 1',
           } as PropertyDetail,
         },
         {
@@ -692,18 +690,17 @@ describe('ConnectFileProcessor', () => {
           count: { value: 1 },
           estimateId: 'est1',
           jobModelId: 'model1',
-          color: {
+          'Product Name_Product': {
             propertyType: PropertyType.StringValue,
-            value: 'Red',
+            value: 'Product 1',
           } as PropertyDetail,
         },
       ];
-      const groupBy = ['itemType', 'referenceId', 'origin'];
       const result = processor['createHeadersAndChildItems'](new Map([
         ['TypeA - ref1 - origin1', items]
       ]), 'model1');
       const header = result[0];
-      expect(header.color.value).toBe('Red');
+      expect(header['Product Name_Product'].value).toBe('Product 1');
     });
 
     it('should include properties not present in the first item but present in others', () => {
@@ -716,7 +713,7 @@ describe('ConnectFileProcessor', () => {
           count: { value: 1 },
           estimateId: 'est1',
           jobModelId: 'model1',
-          // No color property here
+          // No 'Product Name_Product' property here
         },
         {
           id: '2',
@@ -726,18 +723,17 @@ describe('ConnectFileProcessor', () => {
           count: { value: 1 },
           estimateId: 'est1',
           jobModelId: 'model1',
-          color: {
+          'Product Name_Product': {
             propertyType: PropertyType.StringValue,
-            value: 'Blue',
+            value: 'Product 1',
           } as PropertyDetail,
         },
       ];
-      const groupBy = ['itemType', 'referenceId', 'origin'];
       const result = processor['createHeadersAndChildItems'](new Map([
         ['TypeA - ref1 - origin1', items]
       ]), 'model1');
       const header = result[0];
-      expect(header.color.value).toBe('Blue');
+      expect(header['Product Name_Product'].value).toBe('Product 1');
     });
   });
 });
