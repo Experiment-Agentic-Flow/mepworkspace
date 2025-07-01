@@ -146,10 +146,10 @@ export class SelectModelComponent {
           filter((file): file is ConnectFileOrFolderItem => !!file)
         )
         .subscribe((file) => {
-          const filePromise = this.modelsService.loadConnectFileThumbnail(selectedFile.id).then((blob) => ({
+          const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => ({
             blob,
             fileName: file.name,
-            connectFileId: selectedFile.id,
+            connectFileId: file.id,
           }));
 
           this.emitModelSelection([filePromise]);

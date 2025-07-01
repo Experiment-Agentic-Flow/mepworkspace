@@ -47,10 +47,6 @@ export class ModelsService {
     );
   }
 
-  loadModelProperties(connectFileId: string): Observable<any> {
-    return this.httpClient.get<any>(`${this.trimbleModelsBaseURI}/models/${connectFileId}/psetdefs?top=30000&offset=0`);
-  }
-
   loadConnectFileThumbnail(fileId: string): Promise<Blob> {
     return this.httpClient
       .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(

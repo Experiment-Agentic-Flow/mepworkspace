@@ -24,7 +24,7 @@ export class SelectModelItemTypesComponent implements OnInit {
     this.selectedItemTypes = [...this.itemTypes];
     this.allItemTypesSelected = true;
     // Emit initial selection
-    this.emitSelectedTypesChange();
+    this.emitSelectedItemTypesChange();
   }
 
   isItemTypeSelected(itemType: ItemType): boolean {
@@ -44,17 +44,17 @@ export class SelectModelItemTypesComponent implements OnInit {
     }
 
     // Emit the updated selection
-    this.emitSelectedTypesChange();
+    this.emitSelectedItemTypesChange();
   }
 
   toggleSelectAll(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.allItemTypesSelected = checked;
     this.selectedItemTypes = checked ? [...this.itemTypes] : [];
-    this.emitSelectedTypesChange();
+    this.emitSelectedItemTypesChange();
   }
 
-  private emitSelectedTypesChange(): void {
+  private emitSelectedItemTypesChange(): void {
     // Emit only the currently selected item types
     this.itemTypeSelectionChanged.emit(this.selectedItemTypes);
   }
