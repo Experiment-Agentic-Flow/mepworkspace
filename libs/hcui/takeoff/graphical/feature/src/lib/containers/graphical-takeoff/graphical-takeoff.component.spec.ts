@@ -51,7 +51,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -76,7 +76,6 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
   let featureFlagsApi: FeatureFlagsApi;
-  let drawingsApi: DrawingsApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -126,7 +125,6 @@ describe('GraphicalTakeoffComponent', () => {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
       isLineItemReplaced$: of(false),
       updateDescriptionsByTakeoffIds: () => {},
-      updateScale: () => {},
       linkAnnotation$: linkAnnotationSubject.asObservable(),
     });
     stateService.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -194,6 +192,9 @@ describe('GraphicalTakeoffComponent', () => {
       get cancelRunSuccess$() {
         return EMPTY;
       },
+      get multiPageRunInfo$() {
+        return of(null);
+      },
       clearTakeoffInProgress: jest.fn(() => 'clearTakeoffInProgress'),
       startTakeoff: jest.fn(() => 'startTakeoff'),
       cancelRun: jest.fn(() => 'cancelRun'),
@@ -220,13 +221,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
-    });
-
-    drawingsApi = MockService(DrawingsApi, {
-      scaleChangeRequested$: new Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>(),
-      setScaleOnDrawing: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -273,7 +267,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -844,6 +837,17 @@ describe('GraphicalTakeoffComponent', () => {
         }
       });
     });
+
+    it('should not cancel takeoff if multiPageRunInfo is not null', () => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of({
+        multiPageId: 'multiPageId'
+      } as MultiPageRunInfo));
+
+      createComponent();
+      component.isBottomPanelOpen = true;
+
+      expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
+    });
   });
 
   it('should set selectedLineItem', () => {
@@ -1097,37 +1101,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDragEnd({ sizes: [35, 65] });
       expect(localStorageSpy).toHaveBeenCalledTimes(1);
       expect(localStorageSpy).toHaveBeenCalledWith(`graphical-takeoff-slider-user-state-${userId}`, 65);
-    });
-  });
-
-  describe('onScaleChanged', () => {
-    let drawingCanvasBaseComponent: MainGraphicalTakeoffComponent;
-    beforeEach(() => {
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      jest.spyOn(stateService, 'updateScale');
-      drawingCanvasBaseComponent = fixture.debugElement
-        .query(By.directive(MainGraphicalTakeoffComponent))
-        .injector.get(MainGraphicalTakeoffComponent);
-    });
-
-    it('should update estimate line items when canvas scale change', () => {
-      drawingCanvasBaseComponent.scaleChanged.emit({ activeDrawing: { id: '1' }, scaleMultiplier: 2 });
-
-      expect(stateService.updateScale).toHaveBeenCalledWith('1', 2);
-    });
-
-    it('should not update estimate line items when canvas scale change with scale multiplier is 1', () => {
-      drawingCanvasBaseComponent.scaleChanged.emit({ scaleMultiplier: 1 });
-
-      expect(stateService.updateScale).not.toHaveBeenCalled();
-    });
-
-    it('should not update estimate line items when canvas scale change with scale multiplier is infinity', () => {
-      drawingCanvasBaseComponent.scaleChanged.emit({ scaleMultiplier: Infinity });
-
-      expect(stateService.updateScale).not.toHaveBeenCalled();
     });
   });
 
@@ -2253,74 +2226,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.activeBottomPanel).toBe(testCase);
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
       });
-    });
-  });
-
-  describe('scaleChangeRequested$', () => {
-    it('should call updateTakeoffByScaleChange() method method from takeoffOrchestratorApi when TruEst_DEV_ScaleChange is true', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_ScaleChange') {
-          return signal(true);
-        }
-      });
-
-      const selectedEstimateId = 'estimate112';
-      stateService.selectedEstimateId$ = of(selectedEstimateId);
-
-      const scaleChangeRequestData = {
-        changeScaleRequest: {
-          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', estimateId: selectedEstimateId, name: 'Drawing 1' } as Drawing,
-          scaleMultiplier: 2,
-        },
-      };
-
-      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>;
-
-      createComponent();
-
-      scaleChangeRequested$.next(scaleChangeRequestData);
-
-      expect(takeoffOrchestratorApi.updateTakeoffByScaleChange).toHaveBeenCalledWith(
-        selectedEstimateId,
-        scaleChangeRequestData.changeScaleRequest.scale,
-        scaleChangeRequestData.changeScaleRequest.drawing.id,
-        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
-      );
-    });
-
-    it('should call setScaleOnDrawing() method method from drawingsApi when TruEst_DEV_ScaleChange is false', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_ScaleChange') {
-          return signal(false);
-        }
-      });
-
-      const scaleChangeRequestData = {
-        changeScaleRequest: {
-          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', estimateId: 'estimate112', name: 'Drawing 1' } as Drawing,
-          scaleMultiplier: 2,
-        },
-      };
-
-      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>;
-
-      createComponent();
-
-      scaleChangeRequested$.next(scaleChangeRequestData);
-
-      expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
-        scaleChangeRequestData.changeScaleRequest.scale,
-        scaleChangeRequestData.changeScaleRequest.drawing,
-        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
-      );
     });
   });
 });

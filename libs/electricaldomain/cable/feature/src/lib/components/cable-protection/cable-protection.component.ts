@@ -13,12 +13,10 @@ import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/s
 import { filter, Observable, Subscription } from 'rxjs';
 
 @Component({
-  selector: 'mep-cable-protection',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ProtectionComponent, TranslocoDirective, UiconfigDirective],
-
-  templateUrl: './cable-protection.component.html',
-  styleUrl: './cable-protection.component.scss',
+    selector: 'mep-cable-protection',
+    imports: [CommonModule, FormsModule, ProtectionComponent, TranslocoDirective, UiconfigDirective],
+    templateUrl: './cable-protection.component.html',
+    styleUrl: './cable-protection.component.scss'
 })
 export class CableProtectionComponent {
   projectId: string;

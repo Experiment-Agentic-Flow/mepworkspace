@@ -16,6 +16,7 @@ import {
   loadTakeoffManager,
   takeoffManagerLoadedSuccess,
   QuantityTakeoffPartialState,
+  ConnectFileItem,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
@@ -49,6 +50,8 @@ export class TakeoffItemGridConfig {
   activePropertiesList(value: ActivePropertiesInfo[]) {
     this.active3DPropertiesList = value || [];
   }
+
+  private fieldsToProject: (keyof ConnectFileItem)[] = [];
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -97,24 +100,12 @@ export class TakeoffItemGridConfig {
   }
 
   getGridColumns(): MEPColumnOptions[] {
-    const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
-      if (propItem?.activeProperties?.length) {
-        return [
-          ...result,
-          ...propItem.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
-          ),
-        ];
-      }
-      return result;
-    }, []);
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
       this.takeoffItemGridColumnDefinition.count,
-      ...active3DProperties,
     ];
   }
 
@@ -131,6 +122,15 @@ export class TakeoffItemGridConfig {
     ];
     return originValues;
   };
+
+  updateFieldsToProject = (fields: (keyof ConnectFileItem)[]) => {
+    this.fieldsToProject = fields || [];
+  };
+
+  getFieldsToProject(): (keyof ConnectFileItem)[] | undefined {
+    // If fieldsToProject is empty, return undefined
+    return this.fieldsToProject.length > 0 ? this.fieldsToProject : undefined;
+  }
 
   /**
    * Creates a DevExtreme DataSource configured to load quantity takeoff items from OPFS
@@ -152,11 +152,14 @@ export class TakeoffItemGridConfig {
     return new DataSource({
       key: 'id',
       load: () => {
+        // Get fields to project from loadOptions.select if available
+        const fieldsToLoad = this.getFieldsToProject();
+
         // Select the appropriate data source based on whether we're loading
         // parent items or child elements
         const dataObservable = parentId
-          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId)
-          : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId);
+          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId, fieldsToLoad)
+          : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId, fieldsToLoad);
 
         // Convert observable to promise and handle results
         return firstValueFrom(dataObservable)
@@ -253,9 +256,26 @@ export class TakeoffItemGridConfig {
     }
   }
 
-  getAllApplicableColumns() {
-    //All Applicable Columns other than Row selector
-    return [...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)];
+  getAllApplicableColumns(): MEPColumnOptions[] {
+    const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
+      if (propItem?.activeProperties?.length) {
+        return [
+          ...result,
+          ...propItem.activeProperties.map((prop) =>
+            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
+          ),
+        ];
+      }
+      return result;
+    }, []);
+    return [
+      this.takeoffItemGridColumnDefinition.itemDescription,
+      this.takeoffItemGridColumnDefinition.itemType,
+      this.takeoffItemGridColumnDefinition.origin,
+      this.takeoffItemGridColumnDefinition.documentName,
+      this.takeoffItemGridColumnDefinition.count,
+      ...active3DProperties,
+    ];
   }
 }
 

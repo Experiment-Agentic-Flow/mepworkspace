@@ -5,12 +5,13 @@ import {
   ActionType,
   AltchaState,
   DownloadFilesData,
+  DownloadOptions,
   DownloadScreenType,
   DownloadState,
+  MultiDownloadOptions,
   PopupType,
   ProductDetails,
   ProductDetailsFile,
-  ProductFileTypeEnum,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
@@ -37,7 +38,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
-  selectedFileId: string | undefined;
+  selectedFileId?: number;
+  selectedDownloadOptions: DownloadOptions;
   showToastNotification: boolean = false;
   hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
@@ -83,8 +85,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
       // eslint-disable-next-line max-len
-      filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType),
-      map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
+      filter(
+        (altchaStatusVisibility) =>
+          altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType
+      ),
+      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
   }
 
@@ -93,20 +98,20 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.popupService.setData(null);
   }
 
-  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
+  addFilesToDownloadList(event: DownloadOptions): void {
     if (!this.hasExtendedAccess) {
       this.promptUserToAuthenticate();
       return;
     }
-    this.selectedFileId = selectedFileId;
+    this.selectedDownloadOptions = event;
     this.setupToastConfig(ActionType.AddToDownload);
     this.displayToastNotification();
     this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
   }
 
-   initiateFileDownload(selectedFileId: string | undefined = undefined): void {
-    this.selectedFileId = selectedFileId;
-  
+  initiateFileDownload(event: { downloadOptions: DownloadOptions; fileId?: number }): void {
+    this.selectedDownloadOptions = event.downloadOptions;
+    this.selectedFileId = event.fileId;
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
       if (!acceptedGuestTerms && !this.hasExtendedAccess) {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
@@ -141,11 +146,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
     const eventState = event?.detail?.state;
-    if (eventState=== AltchaState.VERIFIED) {
+    if (eventState === AltchaState.VERIFIED) {
       this.fileDownloadService.challenge.next(event.detail.payload);
     }
 
-    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
       const element = this.altchaWidget.nativeElement;
       element.reset();
     }
@@ -178,9 +183,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private subscribeToRoutePopupDoNotShow(): void {
-    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
-      this.hideRoutePopup = routePopupDoNotShow;
-    });
+    this.downloadFilesFacade.routePopupDoNotShow$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((routePopupDoNotShow) => {
+        this.hideRoutePopup = routePopupDoNotShow;
+      });
   }
 
   private subscribeToGuestTerms(): void {
@@ -198,8 +205,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       ...file,
       id: product.id + file.fileType,
       productId: product.id,
-      // TODO: Get application version from UI
-      applicationVersion: file.fileType === ProductFileTypeEnum.RFA ? 2024 : null,
       path: product.path,
     }));
   }
@@ -236,13 +241,43 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private calculateDownloadFilesCount(): number {
-    return this.selectedFileId ? 1 : this.productFilesList.length;
+    return this.selectedFileId ? 1 : this.getFilesToDownload().length;
   }
 
   private getFilesToDownload(): ProductDetailsFile[] {
-    return this.selectedFileId
-      ? this.productFilesList.filter((file) => file.id === this.selectedFileId)
-      : this.productFilesList;
+    if (!this.selectedDownloadOptions) {
+      return this.productFilesList;
+    }
+
+    const { downloadOption, applicationVersion } = this.selectedDownloadOptions;
+
+    switch (downloadOption) {
+      case MultiDownloadOptions.ALL: {
+        return this.productFilesList.map((file) => {
+          if (file.fileType === MultiDownloadOptions.RFA) {
+            return {
+              ...file,
+              id: `${file.id}${applicationVersion ?? ''}`,
+              applicationVersion: applicationVersion ?? null,
+            };
+          }
+          return file;
+        });
+      }
+      case MultiDownloadOptions.ITM:
+        return this.productFilesList.filter((file) => file.fileType === MultiDownloadOptions.ITM);
+      case MultiDownloadOptions.RFA:
+        // RFA files do not have applicationVersion in productFilesList, so add it to the returned objects
+        return this.productFilesList
+          .filter((file) => file.fileType === MultiDownloadOptions.RFA)
+          .map((file) => ({
+            ...file,
+            id: `${file.id}${applicationVersion ?? ''}`,
+            applicationVersion: applicationVersion ?? null,
+          }));
+      default:
+        return [];
+    }
   }
 
   private displayToastNotification(): void {

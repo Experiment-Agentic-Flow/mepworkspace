@@ -10,7 +10,6 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
 import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -29,7 +28,7 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { Assembly, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 import { Guid } from 'guid-typescript';
@@ -43,7 +42,6 @@ const MIN_AREA_SIZE = 0;
   selector: 'mep-assembly-builder',
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     TranslocoDirective,
@@ -82,7 +80,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   };
   config: SplitterConfig;
   hasItems = false;
-  takeoffType: AssemblyType
+  takeoffType: AssemblyType;
   assemblyType: AssemblyType;
   selectedAssemblyId: string;
 
@@ -124,8 +122,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         if (this.hasItems) {
           this.takeoffType = this.getTakeoffTypeFromAssemblyItems(items);
           this.assemblyType = this.takeoffType;
-        }
-        else{
+        } else {
           this.takeoffType = assembly?.assemblyType;
         }
 
@@ -158,7 +155,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     const hasLength = takeoffTypes.includes(CalculationBaseType.Length);
     return this.getTakeoffType(hasCount, hasLength);
   }
- 
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
@@ -220,12 +216,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
     if (!this.hasItems && this.assemblyCategory !== AssemblyCategory.Designation) {
-      this.saveButtonTooltipEntries.push({key:'disabledSaveButtonTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
       return false;
     }
 
     if (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) {
-      this.saveButtonTooltipEntries.push({key:'disabledDesignationSaveButtonTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ key: 'disabledDesignationSaveButtonTooltip', value: undefined });
       return false;
     }
 
@@ -251,11 +247,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     }
 
     if (nameMissing) {
-      this.saveButtonTooltipEntries.push({ 
-        key: (this.assemblyCategory === AssemblyCategory.Designation) 
-          ? 'disabledDesignationSaveButtonTooltip' 
-          : 'disabledSaveButtonTooltip',
-        value: undefined 
+      this.saveButtonTooltipEntries.push({
+        key:
+          this.assemblyCategory === AssemblyCategory.Designation
+            ? 'disabledDesignationSaveButtonTooltip'
+            : 'disabledSaveButtonTooltip',
+        value: undefined,
       });
     }
 

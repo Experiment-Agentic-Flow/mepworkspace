@@ -1,16 +1,35 @@
-import { ChangeDetectionStrategy, Component, computed, effect, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { tidAccessToken, tidAccessTokenExpirationDate } from '../../utils/access';
-import { LiveCountHttpApi } from '../../utils/livecount-http.api';
+import { LiveCountInternalApi } from '../../utils/livecount-internal.api';
+import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
 import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
 import { Logger } from '../../utils/logger';
-import { livecountUrl, livecountUrls } from '../../utils/studio-env';
+import {
+  lcInternalJobsV1ApiUrl,
+  lcInternalJobsV1ApiUrls,
+  lcLegacyApiUrl,
+  lcLegacyApiUrls,
+  lcSignalrUrl,
+  lcSignalrUrls,
+  livecountUrl,
+  livecountUrls,
+} from '../../utils/studio-env';
+import { JsonTableComponent } from '../json-table.component';
 
 @Component({
-  standalone: true,
-  imports: [RouterModule, FormsModule],
+  imports: [RouterModule, FormsModule, JsonTableComponent],
   selector: 'lcs-main',
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss',
@@ -22,6 +41,15 @@ export class MainComponent {
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
 
+  readonly lcInternalApiUrls = lcInternalJobsV1ApiUrls;
+  readonly lcInternalApiUrl = lcInternalJobsV1ApiUrl;
+
+  readonly lcLegacyApiUrls = lcLegacyApiUrls;
+  readonly lcLegacyApiUrl = lcLegacyApiUrl;
+
+  readonly lcSignalrUrls = lcSignalrUrls;
+  readonly lcSignalrUrl = lcSignalrUrl;
+
   readonly loginWithAccessTokenUrl = computed(() => {
     const accessToken = tidAccessToken() || '';
     return this.sanitizer.bypassSecurityTrustResourceUrl(`${livecountUrl()}/login?accesstoken=${accessToken}`);
@@ -32,7 +60,11 @@ export class MainComponent {
   readonly logger = new Logger();
 
   readonly signalrApi = new LiveCountSignalrApi(this.logger);
-  readonly httpApi = new LiveCountHttpApi();
+  readonly httpApi = new LiveCountLegacyHttpApi();
+
+  readonly internalApi = new LiveCountInternalApi();
+
+  readonly jsonDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonDialog');
 
   constructor(private sanitizer: DomSanitizer) {
     console.log('session exp date', tidAccessTokenExpirationDate());
@@ -75,8 +107,38 @@ export class MainComponent {
         this.setJobActive();
       })
       .catch((error) => {
-        console.error('Failed to create job:', error);
-        alert('Failed to create job');
+        console.error('Failed to create job', error);
+        alert(`Failed to create job\n${error?.message || error}`);
       });
   }
+
+  readonly getJobsRequest = signal<RequestResult<any[]>>({ status: 'none' });
+
+  getJobs() {
+    this.internalApi
+      .getJobs()
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+        const jobs = await response.json();
+        this.getJobsRequest.set({ status: 'success', data: jobs });
+      })
+      .catch((error) => {
+        this.getJobsRequest.set({ status: 'error', message: error?.message || String(error) });
+      });
+
+    this.getJobsRequest.set({ status: 'pending' });
+    this.jsonDialog()?.nativeElement.showModal();
+  }
 }
+
+export type RequestResult<TSuccessData> =
+  | {
+      status: 'none';
+    }
+  | {
+      status: 'pending';
+    }
+  | { status: 'success'; data: TSuccessData }
+  | { status: 'error'; message: string };

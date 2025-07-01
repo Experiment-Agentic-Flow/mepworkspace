@@ -9,12 +9,11 @@ import { CommonModule } from '@angular/common';
 import { DxTemplateModule } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-wbs-tag-select-cell-template',
-  standalone: true,
-  templateUrl: './wbs-tag-select-cell-template.component.html',
-  styleUrl: './wbs-tag-select-cell-template.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [WbsTagSelectComponent, CommonModule, DxTemplateModule],
+    selector: 'mep-wbs-tag-select-cell-template',
+    templateUrl: './wbs-tag-select-cell-template.component.html',
+    styleUrl: './wbs-tag-select-cell-template.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [WbsTagSelectComponent, CommonModule, DxTemplateModule]
 })
 export class WbsTagSelectCellTemplateComponent extends BaseCellTemplateComponent {
   extensionMethods: WBSGridExtensionMethods;

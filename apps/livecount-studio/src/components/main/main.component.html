@@ -1,14 +1,58 @@
 <aside>
-  <h1><img src="/favicon.svg" height="24" />LiveCount Studio</h1>
+  <h1>
+    <a href="/login"><img src="/favicon.svg" height="24" />LiveCount Studio</a>
+  </h1>
 
   <hr />
 
+  <h4>LiveCount Legacy API</h4>
+  <label>
+    <select [(ngModel)]="lcLegacyApiUrl">
+      @for (url of lcLegacyApiUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
   <button (click)="createJob()">Create job</button>
 
   <hr />
 
+  <h4>LiveCount SignalR API</h4>
+  <label>
+    <select [(ngModel)]="lcSignalrUrl">
+      @for (url of lcSignalrUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
   <input type="text" [(ngModel)]="jobId" name="jobId" autocomplete="on" />
   <button [disabled]="!signalrApi.ready()" (click)="setJobActive()">Set active job</button>
+
+  <hr />
+
+  <h4>LiveCount Internal API</h4>
+  <label>
+    <select [(ngModel)]="lcInternalApiUrl">
+      @for (url of lcInternalApiUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
+  <button (click)="getJobs()" [disabled]="getJobsRequest().status === 'pending'">Get jobs</button>
+
+  <dialog #jsonDialog>
+    <button type="button" (click)="jsonDialog.close()">X</button>
+    @if (getJobsRequest(); as req) {
+      @if (req.status === 'success') {
+        <lcs-json-table [json]="req.data" />
+      } @else if (req.status === 'error') {
+        <h3>Failed to get jobs.</h3>
+        <pre>{{ req.message }}</pre>
+      } @else {
+        <h3>Getting jobs...</h3>
+      }
+    }
+  </dialog>
 
   <hr />
 

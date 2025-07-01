@@ -8,15 +8,14 @@ import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from 
 import { setDisconnectionTime, setMaxDisconnectionTimeMode } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
 
 @Component({
-  selector: 'mep-cable-earth-fault-disconnection-limit-ui',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    EarthFaultDisconnectionLimitComponent
-  ],
-  templateUrl: './cable-earth-fault-disconnection-limit.ui.html',
-  styleUrls: ['./cable-earth-fault-disconnection-limit.ui.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-cable-earth-fault-disconnection-limit-ui',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        EarthFaultDisconnectionLimitComponent
+    ],
+    templateUrl: './cable-earth-fault-disconnection-limit.ui.html',
+    styleUrls: ['./cable-earth-fault-disconnection-limit.ui.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class CableEarthFaultDisconnectionLimitUiComponent {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;

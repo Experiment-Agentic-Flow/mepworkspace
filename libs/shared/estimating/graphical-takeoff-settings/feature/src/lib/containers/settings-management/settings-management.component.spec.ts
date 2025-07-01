@@ -46,13 +46,19 @@ describe('SettingsManagementComponent', () => {
     @Output() userSettingSavedEvent: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  @Component({ selector: 'mep-performance-settings', template: '' })
+  @Component({
+    selector: 'mep-performance-settings', template: '',
+    standalone: false
+})
   class MockPerformanceSettingsComponent {
     @Input() performanceSettingsViewModel;
     @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
   }
 
-  @Component({ selector: 'mep-keyboard-shortcuts-management', template: '' })
+  @Component({
+    selector: 'mep-keyboard-shortcuts-management', template: '',
+    standalone: false
+})
   class MockKeyboardShortcutsManagementComponent {
     @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<any>();
   }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityAnnotationType, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -18,7 +18,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
     quantityTakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantities
   );
 
-  updateTakeoffQuantity$: Observable<{ quantityName: string; quantity: QuantityValue }>;
+  updateTakeoffQuantity$: Observable<{ quantityName: string; quantity: PropertyDetail }>;
 
   activeQuantityChanged$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getActiveQuantity);
 
@@ -36,7 +36,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
     this.updateTakeoffQuantity$ = actions$.pipe(ofType(QuantityTakeoffAction.updateTakeoffQuantity));
   }
 
-  quantityValueUpdated(quantity: string, value: QuantityValue) {
+  quantityValueUpdated(quantity: string, value: PropertyDetail) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityValueUpdated({ quantity, value }));
   }
 

@@ -7,7 +7,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { StateService } from '../../../../application-services/state.service';
 import { ScalesService } from '../../../../services/scales.service';
 import { ScaleSelectComponent } from './scale-select.component';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -19,16 +18,12 @@ describe('ScaleSelectComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let annotationsApi: AnnotationsApi;
-  let stateService: StateService;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
       allActiveDrawings: signal([])
     });
     scalesService = MockService(ScalesService, { scales: signal([]) });
-    stateService = MockService(StateService, {
-      updateEstimateItemsScale() {},
-    });
 
     annotationsApi = MockService(AnnotationsApi, {
       updateAnnotationsScale() {},
@@ -50,7 +45,6 @@ describe('ScaleSelectComponent', () => {
 
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsApi, useFactory: () => annotationsApi },
         { provide: ScalesService, useFactory: () => scalesService },
       ],

@@ -8,11 +8,10 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-cable-size-rating-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-size-rating.ui.html',
-  styleUrls: ['./cable-size-rating.ui.scss'],
+    selector: 'mep-cable-size-rating-ui',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-size-rating.ui.html',
+    styleUrls: ['./cable-size-rating.ui.scss']
 })
 export class CableSizeRatingUi {
 

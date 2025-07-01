@@ -5,18 +5,17 @@ import { NetworkService } from '../../services/network.service';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-connection-interrupted',
-  templateUrl: './connection-interrupted.component.html',
-  styleUrl: './connection-interrupted.component.scss',
-  standalone: true,
-  imports: [CommonModule, TranslocoDirective],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-connection-interrupted',
+    templateUrl: './connection-interrupted.component.html',
+    styleUrl: './connection-interrupted.component.scss',
+    imports: [CommonModule, TranslocoDirective],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class ConnectionInterruptedComponent {
   @ViewChild('dialog', { static: true }) dialogElementRef: ElementRef<HTMLDialogElement> | undefined;
