@@ -9,7 +9,7 @@
 
   <div class="footer" *transloco="let t; read: 'closeout'">
     <div class="footer-export" *ngIf="isOnFinalPricing">
-      <button class="t-button outlined" type="button" id="exportButton" (click)="exportEstimate()">
+      <button class="t-button outlined" type="button" id="exportButton" dataProductId="finalPricingDownloadEstimateButton" (click)="exportEstimate()">
         {{ t('finalPricingTab.estimateExportButton') }}
       </button>
     </div>

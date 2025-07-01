@@ -1,5 +1,4 @@
-import { OriginType } from './quantity-origin-type';
-import { QuantityValue } from './quantity-value';
+import { PropertyDetail } from './property-detail';
 import { Model3DIdentifier } from './model-3D-identifier';
 import { ModelProperties } from './model-properties';
 
@@ -13,7 +12,7 @@ export interface QuantityTakeoffItem {
   jobModelId?: string; // unique pset id generated when adding model to a job(To cater for duplicate models in a job)
   origin: string;
   estimateId: string;
-  count?: QuantityValue;
+  count?: PropertyDetail;
   model3DItemIdIndex?: Model3DIdentifier;
   properties?:ModelProperties[];
 }

@@ -13,8 +13,7 @@ import {
 import * as AssembliesActions from './assemblies.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;

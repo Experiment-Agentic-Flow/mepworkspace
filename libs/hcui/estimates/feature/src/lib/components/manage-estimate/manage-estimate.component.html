@@ -24,8 +24,6 @@
     <div
       id="estimatePopupContent"
       *dxTemplate="let data of 'content'"
-      [mepSpinner]="isSpinnerVisible$ | async"
-      mepSpinnerSize="medium"
     >
       <ng-container>
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()">

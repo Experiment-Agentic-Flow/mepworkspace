@@ -3,7 +3,7 @@ import { ModelsApiService } from './models-api.service';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from '../+state/models.facade';
 import { of } from 'rxjs';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsApiService', () => {
   let service: ModelsApiService;
@@ -13,6 +13,7 @@ describe('ModelsApiService', () => {
     facadeMock = {
       modelsLoaded$: of(true),
       models$: of([{ id: '1' } as Model3D]),
+      updateModels: jest.fn()
     };
 
     TestBed.configureTestingModule({
@@ -42,5 +43,15 @@ describe('ModelsApiService', () => {
       expect(models).toEqual([{ id: '1' } as Model3D]);
       done();
     });
+  });
+
+  it('should call updateModels on the facade when updateModels is called', () => {
+    const updateRequests: Update3DModelRequest[] = [
+      { id: '1', fieldName: 'name', updatedValue: 'Updated Model Name' }
+    ];
+
+    service.updateModels(updateRequests);
+
+    expect(facadeMock.updateModels).toHaveBeenCalledWith(updateRequests);
   });
 });
