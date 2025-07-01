@@ -51,7 +51,6 @@ describe('UserSettingsComponent', () => {
     const mockDecodedjwt = {
       given_name: 'Sean',
       family_name: 'Roanan',
-      name: 'Sean Roanan',
     };
     const tokenParserService = TestBed.inject(TokenParserService);
     jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(mockDecodedjwt);
@@ -60,7 +59,7 @@ describe('UserSettingsComponent', () => {
     expect(tokenParserService.decodeJwtClaims).toHaveBeenCalledWith('mock-jwt-token');
     expect(component.userDetails.given_name).toBe('Sean');
     expect(component.userDetails.family_name).toBe('Roanan');
-    expect(component.userDetails.name).toBe('Sean Roanan');
+    expect(component.userName).toBe('Sean Roanan');
   });
 
   it.each([
