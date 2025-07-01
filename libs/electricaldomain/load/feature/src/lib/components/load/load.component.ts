@@ -58,7 +58,7 @@ export class LoadComponent implements OnInit {
   hasConnectionValidationErrorsSignal: Signal<boolean>;
   hasVoltageDropValidationErrorsSignal: Signal<boolean>;
 
-  isApplyEnabledSignal: Signal<Boolean>;
+  isApplyEnabledSignal: Signal<boolean>;
 
   constructor(
     private loadFacade: LoadFacade,

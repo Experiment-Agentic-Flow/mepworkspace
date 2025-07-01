@@ -30,6 +30,7 @@ import { BehaviorSubject, Subject, of } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../estimate-flags';
+
 @Component({
   selector: 'mep-estimate-grid',
   templateUrl: './estimate-grid.component.html',
@@ -122,6 +123,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         hideItem$: this.hideCopyEstimateWithTakeoffButton$,
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimateWithTakeoff',
+        dataProductId: 'duplicateEstimateButton',
         tooltipText$: this.copyTooltip(),
         templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon',
         itemClicked: (action: MEPToolbarItem) => {
@@ -133,6 +135,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         hideItem$: this.hideCopyEstimateButton$,
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimate',
+        dataProductId: 'duplicateEstimateButton',
         tooltipText$: this.copyTooltip(),
         templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
@@ -162,6 +165,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         hideItem$: this.hideCreateEstimateButton$,
         disableItem$: of(false),
         id: 'createEstimate',
+        dataProductId: 'createEstimateButton',
         text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();

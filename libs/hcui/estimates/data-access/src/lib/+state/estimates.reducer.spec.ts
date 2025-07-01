@@ -241,6 +241,7 @@ describe('HcuiEstimatesReducer', () => {
           state,
           HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
             isOnCopyEstimateWithTakeoff: testCase.currentState,
+            estimateName:"test"
           })
         );
 
@@ -275,6 +276,7 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.allEstimatesInfo).toEqual([estimate]);
       expect(result.selectedEstimate).toEqual(estimate);
       expect(result.isOnCopyEstimateWithTakeoff).toBe(false);
+      expect(result.isSpinnerVisible).toBe(false);
     });
   });
 
@@ -356,4 +358,17 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.isOnCopyEstimateWithTakeoff).toBe(false);
     });
   });
+
+  describe('validateMCAAToken', () => {
+    it('should set isOnCopyEstimateWithTakeoff on true', () => {
+      const state = {
+        isOnCopyEstimateWithTakeoff: false,
+      } as HcuiEstimatesState;
+
+      const result = reducer(state, HcuiEstimateActions.validateMCAAToken());
+
+      expect(result.isOnCopyEstimateWithTakeoff).toBe(true);
+    });
+  });
+
 });
