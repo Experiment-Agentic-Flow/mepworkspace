@@ -194,13 +194,13 @@ function processAllModels(
 
     if (!items?.length) return;
 
-    const filteredItem = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
+    const filteredItems = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
 
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
 
     // Group items and add to collection - pass the modelId to assign it to each item
-    const groupedItems = connectFileProcessor.groupItemsWithAggregation(filteredItem, groupByFields, modelId);
+    const groupedItems = connectFileProcessor.groupItemsWithAggregation(filteredItems, groupByFields, modelId);
 
     allItems = allItems.concat(groupedItems);
   });

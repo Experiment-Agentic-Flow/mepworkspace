@@ -210,32 +210,6 @@ describe('ModelsFacade', () => {
       expect(actualModelProperties).toEqual(expectedModelProperties);
     });
   });
-  describe('loadModelProperties', () => {
-    it('should dispatch a loadModelProperties action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-      let model: Model3D = {
-        id: 'modelID',
-        estimateId: '',
-        connectFileId: '',
-        name: '3D Model File Name',
-        thumbnailPath: '',
-        createdDate: '',
-        status: '',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-      };
-      subject.loadModelProperties(model.id);
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.loadModelProperties({ modelId: model.id }));
-    });
-  });
-
   describe('resetModel3DTakeoffItemsAdded', () => {
     it('should dispatch a resetModel3DTakeoffItemsAdded action', () => {
       const storeMock = TestBed.inject(MockStore);

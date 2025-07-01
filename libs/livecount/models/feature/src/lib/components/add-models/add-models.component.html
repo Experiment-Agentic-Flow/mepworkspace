@@ -11,22 +11,24 @@
   title="{{ t('newModelList.addModel') }}"
   [wrapperAttr]="{ class: 'add-model-dialog' }"
   (visibleChange)="close.emit()"
->  <div class="select-model-item-type" [class.has-selection]="hasModelSelected">
-    <div class="select-model-header">
+>
+  <div class="model-selection-container" [class.model-selected]="isModelSelected">
+    <div class="model-browser-container">
       <mep-select-model (modelSelected)="onModelSelected($event)"> </mep-select-model>
     </div>
-    <div class="select-item-types-header">
-      <mep-select-model-item-types *ngIf="hasModelSelected" (selectionChange)="onItemTypesSelected($event)"> </mep-select-model-item-types>
+    <div class="item-types-selection-container">
+      <mep-select-model-item-types *ngIf="isModelSelected" (itemTypeSelectionChanged)="onItemTypesSelected($event)">
+      </mep-select-model-item-types>
     </div>
   </div>
   <div class="continue-buttons">
-    <button id="select-model-cancel" class="theme-button-outline" (click)="emitClose()">
+    <button id="cancel-add-model" class="theme-button-outline" (click)="emitClose()">
       {{ t('newModelList.cancel') }}
     </button>
     <button
       id="add-model-confirm"
       class="theme-button-primary btn-primary"
-      [disabled]="!hasModelSelected || !selectedItemTypes.length"
+      [disabled]="!isModelSelected || !selectedItemTypes.length"
       (click)="onAddModel()"
     >
       {{ t('newModelList.addModelBtn') }}

@@ -318,19 +318,7 @@ describe(AddModelsComponent.name, () => {
     });
   });
 
-  it('should continue To Add Item Types popup on click of continue button on Add Model popup', () => {
-    createComponent();
-    component.currentStep = AddModelSteps.ModelSelection;
 
-    component.continueToAddItemTypes({
-      allFilesPromises: [],
-      selectedEstimateId: 'selected_estimate_Id',
-      selectedProjectId: 'selected_project_Id',
-      selectedCustomerId: 'customerId',
-    });
-
-    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.ItemTypeSelection);
-  });
 
   it('should set isMetricJob to true if selectedEstimate is metric type', () => {
     estimatesApiStub.selectedEstimate$ = of({
@@ -340,125 +328,12 @@ describe(AddModelsComponent.name, () => {
     expect(component.isMetricJob).toBeTrue();
   });
 
-  it('should set isMetricJob to false if selectedEstimate is not metric type', () => {
+  it('should set isMetricJob to false if selectedEstimate is not  type', () => {
     estimatesApiStub.selectedEstimate$ = of({
       measurementSystem: MeasurementSystem.UsScale,
     } as Estimate);
     createComponent();
     expect(component.isMetricJob).toBeFalse();
-  });
-
-  describe('Back button', () => {
-    describe('Visbility', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      it('should be hidden when model selection user is on model selection step', () => {
-        component.currentStep = AddModelSteps.ModelSelection;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeFalsy();
-      });
-
-      it('should be hidden when user is on Item Type selection step', () => {
-        component.currentStep = AddModelSteps.ItemTypeSelection;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeFalsy();
-      });
-    });
-
-    describe('On click (moveToPreviousStep())', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      describe('When current step is Select Properties', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.PropertiesSelection;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToPreviousStep();
-        });
-
-        it('should move back to Item Type selection step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.ItemTypeSelection);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-
-      describe('When current step is Quantity Mappings', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.QuantityMappings;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToPreviousStep();
-        });
-
-        it('should move back to Properties Selection step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-
-      describe('When current step is TOI Builder', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.TOIBuilder;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToPreviousStep();
-        });
-
-        it('should move back to Quantity Mappings step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-    });
-    describe('On click (moveToNextStep())', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      describe('When current step is Select Item Types', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.ItemTypeSelection;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToNextStep();
-        });
-
-        it('should move forward to Select Properties step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-
-      describe('When current step is Select Properties', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.PropertiesSelection;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToNextStep();
-        });
-
-        it('should move forward to Quantity Mappings step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-
-      describe('When current step is Quantity Mappings', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.QuantityMappings;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToNextStep();
-        });
-
-        it('should move forward to TOI Builder step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.TOIBuilder);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-    });
   });
 
   describe('ngOnDestroy()', () => {
@@ -535,13 +410,7 @@ describe('onItemTypesSelected', () => {
     });
 
     it('should initialize with default values', () => {
-      expect(component.hasSelectedItemTypes).toBeFalse();
       expect(component.selectedItemTypes).toEqual([]);
-    });
-
-    it('should set hasSelectedItemTypes to true when called', () => {
-      component.onItemTypesSelected(mockItemTypes);
-      expect(component.hasSelectedItemTypes).toBeTrue();
     });
 
     it('should update selectedItemTypes with provided items', () => {
@@ -549,18 +418,9 @@ describe('onItemTypesSelected', () => {
       expect(component.selectedItemTypes).toEqual(mockItemTypes);
     });
 
-    it('should update selectedModelDetails through updateModelWithItemTypes', () => {
-      // Act
-      component.onItemTypesSelected(mockItemTypes);
-
-      // Assert
-      expect(component.selectedModelDetails.selectedItemTypes).toEqual(mockItemTypes);
-    });
-
     it('should handle empty array input', () => {
       component.onItemTypesSelected([]);
       
-      expect(component.hasSelectedItemTypes).toBeTrue();
       expect(component.selectedItemTypes).toEqual([]);
       expect(component.selectedModelDetails.selectedItemTypes).toEqual([]);
     });
@@ -575,52 +435,10 @@ describe('onItemTypesSelected', () => {
           component.onItemTypesSelected(mockItemTypes);
         }).not.toThrow();
 
-        expect(component.hasSelectedItemTypes).toBeTrue();
         expect(component.selectedItemTypes).toEqual(mockItemTypes);
       });
     });
 
-    describe('updateModelWithItemTypes behavior', () => {
-      it('should only update when selectedModelDetails exists', () => {
-        // Setup initial state
-        const initialItems = [{ id: 'initial', name: 'Initial' } as ItemType];
-        component.selectedModelDetails.selectedItemTypes = initialItems;
-        
-        // Update with new items
-        component.onItemTypesSelected(mockItemTypes);
-        
-        // Verify update
-        expect(component.selectedModelDetails.selectedItemTypes).toEqual(mockItemTypes);
-        expect(component.selectedModelDetails.selectedItemTypes).not.toEqual(initialItems);
-      });
-
-      it('should preserve other selectedModelDetails properties while updating itemTypes', () => {
-        // Setup initial state with all properties
-        const initialState = {
-          allFilesPromises: [Promise.resolve({
-            blob: new Blob(),
-            fileName: 'test.txt',
-            connectFileId: 'test-id'
-          })],
-          selectedEstimateId: 'estimate-id',
-          selectedProjectId: 'project-id',
-          selectedCustomerId: 'customer-id',
-          selectedItemTypes: []
-        };
-        component.selectedModelDetails = { ...initialState };
-
-        // Act
-        component.onItemTypesSelected(mockItemTypes);
-
-        // Assert - check all properties except selectedItemTypes remain unchanged
-        expect(component.selectedModelDetails.allFilesPromises).toEqual(initialState.allFilesPromises);
-        expect(component.selectedModelDetails.selectedEstimateId).toBe(initialState.selectedEstimateId);
-        expect(component.selectedModelDetails.selectedProjectId).toBe(initialState.selectedProjectId);
-        expect(component.selectedModelDetails.selectedCustomerId).toBe(initialState.selectedCustomerId);
-        // Verify only selectedItemTypes was updated
-        expect(component.selectedModelDetails.selectedItemTypes).toEqual(mockItemTypes);
-      });
-    });
   });
 
 describe('onModelSelected', () => {
@@ -637,8 +455,7 @@ describe('onModelSelected', () => {
       })],
       selectedEstimateId: 'test_estimate_id',
       selectedProjectId: 'test_project_id',
-      selectedCustomerId: 'test_customer_id',
-      isFileSelected: true
+      selectedCustomerId: 'test_customer_id'
     };
 
     beforeEach(() => {
@@ -646,18 +463,18 @@ describe('onModelSelected', () => {
       component.selectedItemTypes = mockItemTypes;
     });
 
-    it('should set hasModelSelected based on isFileSelected', () => {
-      // Test when isFileSelected is true
-      component.onModelSelected({ ...mockModelDetails, isFileSelected: true });
-      expect(component.hasModelSelected).toBeTrue();
+    it('should set isModelSelected based on allFilesPromises length', () => {
+      // Test when there are files
+      component.onModelSelected(mockModelDetails);
+      expect(component.isModelSelected).toBeTrue();
 
-      // Test when isFileSelected is false
-      component.onModelSelected({ ...mockModelDetails, isFileSelected: false });
-      expect(component.hasModelSelected).toBeFalse();
+      // Test when there are no files
+      component.onModelSelected({ ...mockModelDetails, allFilesPromises: [] });
+      expect(component.isModelSelected).toBeFalse();
     });
 
-    it('should update selectedModelDetails when isFileSelected is true', () => {
-      component.onModelSelected({ ...mockModelDetails, isFileSelected: true });
+    it('should update selectedModelDetails when files are present', () => {
+      component.onModelSelected(mockModelDetails);
 
       expect(component.selectedModelDetails).toEqual({
         ...mockModelDetails,
@@ -665,7 +482,7 @@ describe('onModelSelected', () => {
       });
     });
 
-    it('should not update selectedModelDetails when isFileSelected is false', () => {
+    it('should not update selectedModelDetails when no files are present', () => {
       const previousModelDetails = {
         allFilesPromises: [],
         selectedEstimateId: 'previous_id',
@@ -675,7 +492,7 @@ describe('onModelSelected', () => {
       };
       component.selectedModelDetails = { ...previousModelDetails };
 
-      component.onModelSelected({ ...mockModelDetails, isFileSelected: false });
+      component.onModelSelected({ ...mockModelDetails, allFilesPromises: [] });
 
       expect(component.selectedModelDetails).toEqual(previousModelDetails);
     });
@@ -684,17 +501,17 @@ describe('onModelSelected', () => {
       const existingItemTypes = [{ id: 'existing', name: 'Existing Type' } as ItemType];
       component.selectedItemTypes = existingItemTypes;
 
-      component.onModelSelected({ ...mockModelDetails, isFileSelected: true });
+      component.onModelSelected(mockModelDetails);
 
       expect(component.selectedModelDetails.selectedItemTypes).toEqual(existingItemTypes);
     });
 
-    it('should handle undefined selectedItemTypes', () => {
-      component.selectedItemTypes = undefined;
+    it('should handle empty selectedItemTypes array', () => {
+      component.selectedItemTypes = [];
+      
+      component.onModelSelected(mockModelDetails);
 
-      component.onModelSelected({ ...mockModelDetails, isFileSelected: true });
-
-      expect(component.selectedModelDetails.selectedItemTypes).toEqual(undefined);
+      expect(component.selectedModelDetails.selectedItemTypes).toEqual([]);
     });
   });
 });

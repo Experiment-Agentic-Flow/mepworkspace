@@ -187,14 +187,6 @@ describe('Models Reducer', () => {
 
       expect(result.properties.length).toBe(1);
     });
-
-    it('should set properties as undefined', () => {
-      const state = { properties: [] };
-      const action = ModelsActions.loadModelProperties({ modelId: '123' });
-      const result: ModelsState = modelsReducer(<any>state, action);
-
-      expect(result.properties).toBeUndefined();
-    });
     it('should clear Model3DTakeoffItemsAdded', () => {
       const state = { model3DTakeoffItemsAdded: true };
       const action = ModelsActions.resetModel3DTakeoffItemsAdded();

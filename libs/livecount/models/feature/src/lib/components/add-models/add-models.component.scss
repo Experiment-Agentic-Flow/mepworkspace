@@ -175,19 +175,19 @@
   margin: 0;
 }
 
-.select-model-item-type {
+.model-selection-container {
   display: flex;
   width: 100%;
   min-height: 500px;
   position: relative;
 
-  .select-model-header {
+  .model-browser-container {
     background: white;
     border-radius: 4px;
     width: auto; // Let content determine width
     flex: 1; // Take remaining space
   }
-  .select-item-types-header {
+  .item-types-selection-container {
     background: white;
     border-radius: 4px;
     width: 0;
@@ -203,8 +203,8 @@
       opacity: 1;
     }
   }
-  &.has-selection {
-    .select-model-header {
+  &.model-selected {
+    .model-browser-container {
       width: 830px !important;
       min-width: 830px !important;
       max-width: 830px !important;

@@ -9,11 +9,11 @@ import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/
   standalone: false,
 })
 export class SelectModelItemTypesComponent implements OnInit {
-  @Output() selectionChange = new EventEmitter<ItemType[]>();
+  @Output() itemTypeSelectionChanged = new EventEmitter<ItemType[]>();
 
   itemTypes: ItemType[] = [];
   selectedItemTypes: ItemType[] = [];
-  selectAllChecked = true;
+  allItemTypesSelected = true;
 
   constructor(private readonly quantityTakeoffService: QuantityTakeoffService) {}
 
@@ -22,9 +22,9 @@ export class SelectModelItemTypesComponent implements OnInit {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
     // Initialize with all items selected
     this.selectedItemTypes = [...this.itemTypes];
-    this.selectAllChecked = true;
+    this.allItemTypesSelected = true;
     // Emit initial selection
-    this.emitSelectionChange();
+    this.emitSelectedTypesChange();
   }
 
   isItemTypeSelected(itemType: ItemType): boolean {
@@ -32,31 +32,30 @@ export class SelectModelItemTypesComponent implements OnInit {
     return this.selectedItemTypes.some((selected) => selected.id === itemType.id);
   }
 
-  onItemTypeSelectionChanged(itemType: ItemType, event: Event): void {
+  toggleItemTypeSelection(itemType: ItemType, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
 
     if (checked && !this.isItemTypeSelected(itemType)) {
       this.selectedItemTypes = [...this.selectedItemTypes, itemType];
     } else if (!checked) {
       this.selectedItemTypes = this.selectedItemTypes.filter((selected) => selected.id !== itemType.id);
+      // Ensure Select All is unchecked when any item is deselected
+      this.allItemTypesSelected = false;
     }
 
-    // Update selectAll checkbox state
-    this.selectAllChecked = this.selectedItemTypes.length === this.itemTypes.length;
-
     // Emit the updated selection
-    this.emitSelectionChange();
+    this.emitSelectedTypesChange();
   }
 
-  onSelectAllChanged(event: Event): void {
+  toggleSelectAll(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
-    this.selectAllChecked = checked;
+    this.allItemTypesSelected = checked;
     this.selectedItemTypes = checked ? [...this.itemTypes] : [];
-    this.emitSelectionChange();
+    this.emitSelectedTypesChange();
   }
 
-  private emitSelectionChange(): void {
+  private emitSelectedTypesChange(): void {
     // Emit only the currently selected item types
-    this.selectionChange.emit(this.selectedItemTypes);
+    this.itemTypeSelectionChanged.emit(this.selectedItemTypes);
   }
 }

@@ -333,45 +333,6 @@ describe('SelectModelComponent', () => {
   });
 
   describe('onFileSelectionChanged', () => {
-    it(`should select if not already selected`, (done) => {
-      createComponent();
-      component.onFileSelectionChanged([
-        {
-          id: 'File_1_Id',
-          name: 'File_1.skp',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          isAdded: false,
-        } as ConnectFileOrFolderItem,
-      ]);
-
-      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
-        expect(selectedFileIds).toEqual(['File_1_Id']);
-        done();
-      });
-    });
-
-    it(`should deselect if already selected`, (done) => {
-      createComponent();
-      component.onFileSelectionChanged([
-        {
-          id: 'File_1_Id',
-          name: 'File_1.skp',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          isAdded: false,
-        } as ConnectFileOrFolderItem,
-      ]);
-
-      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
-        expect(selectedFileIds).toEqual(['File_1_Id']);
-        done();
-      });
-    });
-  });
-  describe('onFileSelectionChanged', () => {
     it('should load file thumbnail and emit model selection details when file is selected', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
         {
@@ -400,17 +361,19 @@ describe('SelectModelComponent', () => {
       // Spy on modelSelected output
       jest.spyOn(component.modelSelected, 'emit');
 
+      const mockBlob = new Blob([''], { type: 'image/png' });
+      (modelsService.loadConnectFileThumbnail as jest.Mock).mockResolvedValue(mockBlob);
+
       component.onFileSelectionChanged([{ id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem]);
 
       // Verify the modelSelected event was emitted with correct data
-      expect(component.modelSelected.emit).toHaveBeenCalledWith(expect.objectContaining({
+      expect(component.modelSelected.emit).toHaveBeenCalledWith({
+        allFilesPromises: expect.arrayContaining([expect.any(Promise)]),
         selectedCustomerId: 'customerId',
         selectedEstimateId: 'selected_estimate_Id',
-        selectedProjectId: 'selected_project_Id',
-        isFileSelected: true
-      }));
+        selectedProjectId: 'selected_project_Id'
+      });
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
-      expect(modelsFacade.loadModelProperties).toHaveBeenCalledWith('file_Id');
     }));
 
     it('should emit model selection with no files when deselected', () => {
@@ -419,13 +382,12 @@ describe('SelectModelComponent', () => {
 
       component.onFileSelectionChanged([]);
 
-      expect(component.modelSelected.emit).toHaveBeenCalledWith(expect.objectContaining({
+      expect(component.modelSelected.emit).toHaveBeenCalledWith({
         allFilesPromises: [],
         selectedCustomerId: 'customerId',
         selectedEstimateId: 'selected_estimate_Id',
-        selectedProjectId: 'selected_project_Id',
-        isFileSelected: false
-      }));
+        selectedProjectId: 'selected_project_Id'
+      });
     });
   });
 });

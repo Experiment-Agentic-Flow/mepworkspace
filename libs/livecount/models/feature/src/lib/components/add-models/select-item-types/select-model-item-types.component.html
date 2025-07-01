@@ -1,17 +1,17 @@
 <div id="selectModelContainer" *transloco="let t; read: 'quantityTakeoffFeature'">
-  <div class="import-types-panel">
-    <div class="import-types-header">{{ t('itemTypes.importItemTypesHeader') }}</div>
-    <label id="all-models-label">
-      <input type="checkbox" [checked]="selectAllChecked" (change)="onSelectAllChanged($event)" />
+  <div class="import-item-types-panel">
+    <div class="import-item-types-header">{{ t('itemTypes.importItemTypesHeader') }}</div>
+    <label id="select-all-item-types-label">
+      <input type="checkbox" [checked]="allItemTypesSelected" (change)="toggleSelectAll($event)" />
       <span>{{ t('itemTypes.selectAllCheckbox') }}</span>
     </label>
-    <div class="import-types-list">
-      <label class="model-item-label" *ngFor="let itemType of itemTypes">
+    <div class="item-types-list">
+      <label class="item-type-option" *ngFor="let itemType of itemTypes">
         <input
           type="checkbox"
-          class="model-item-checkbox"
+          class="item-type-checkbox"
           [checked]="isItemTypeSelected(itemType)"
-          (change)="onItemTypeSelectionChanged(itemType, $event)"
+          (change)="toggleItemTypeSelection(itemType, $event)"
         />
         <span>{{ itemType.name }}</span>
       </label>

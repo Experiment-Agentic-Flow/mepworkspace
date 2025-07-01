@@ -138,10 +138,17 @@ export class ConnectFileProcessor {
    * @param selectedItemTypes Array of item types to filter by
    * @returns Filtered items based on selected item types
    */
-  filterItemsByType(items: ConnectFileItem[], selectedItemTypes: string[]): ConnectFileItem[] {
-    return selectedItemTypes && selectedItemTypes.length > 0
-      ? items.filter((item) => selectedItemTypes.includes(item.itemType))
-      : items;
+  filterItemsByType(items: ConnectFileItem[], selectedItemTypes: string[] | null | undefined): ConnectFileItem[] {
+    // Early return if no items
+    if (!items?.length) return [];
+
+    // Return all items if no filter types specified
+    if (!selectedItemTypes?.length) return items;
+
+    // Use Set for O(1) lookups instead of array.includes() which is O(n)
+    const typeSet = new Set(selectedItemTypes);
+
+    return items.filter(item => typeSet.has(item.itemType));
   }
 
   /**

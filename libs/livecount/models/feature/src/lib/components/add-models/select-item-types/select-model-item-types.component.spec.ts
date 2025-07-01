@@ -17,18 +17,17 @@ describe('SelectModelItemTypesComponent', () => {
 
   beforeEach(async () => {
     const quantityTakeoffServiceMock = {
-      getItemTypes: jest.fn().mockReturnValue(mockItemTypes)
-    };    await TestBed.configureTestingModule({
+      getItemTypes: jest.fn().mockReturnValue(mockItemTypes),
+    };
+    await TestBed.configureTestingModule({
       declarations: [SelectModelItemTypesComponent],
-      providers: [
-        { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock }
-      ]
+      providers: [{ provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock }],
     }).compileComponents();
-    
+
     quantityTakeoffService = TestBed.inject(QuantityTakeoffService) as jest.Mocked<QuantityTakeoffService>;
     fixture = TestBed.createComponent(SelectModelItemTypesComponent);
     component = fixture.componentInstance;
-    jest.spyOn(component.selectionChange, 'emit');
+    jest.spyOn(component.itemTypeSelectionChanged, 'emit');
     fixture.detectChanges();
   });
 
@@ -42,8 +41,8 @@ describe('SelectModelItemTypesComponent', () => {
   describe('ngOnInit', () => {
     it('should initialize with all item types selected', () => {
       expect(component.selectedItemTypes).toEqual(mockItemTypes);
-      expect(component.selectAllChecked).toBe(true);
-      expect(component.selectionChange.emit).toHaveBeenCalledWith(mockItemTypes);
+      expect(component.allItemTypesSelected).toBe(true);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith(mockItemTypes);
     });
   });
 
@@ -61,17 +60,17 @@ describe('SelectModelItemTypesComponent', () => {
     });
   });
 
-  describe('onItemTypeSelectionChanged', () => {
+  describe('toggleItemTypeSelection', () => {
     it('should add item type when checked', () => {
       const itemType = mockItemTypes[0];
       component.selectedItemTypes = [];
       const event = new Event('change');
       Object.defineProperty(event, 'target', { value: { checked: true } });
 
-      component.onItemTypeSelectionChanged(itemType, event);
+      component.toggleItemTypeSelection(itemType, event);
 
       expect(component.selectedItemTypes).toContain(itemType);
-      expect(component.selectionChange.emit).toHaveBeenCalledWith([itemType]);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([itemType]);
     });
 
     it('should remove item type when unchecked', () => {
@@ -80,10 +79,11 @@ describe('SelectModelItemTypesComponent', () => {
       const event = new Event('change');
       Object.defineProperty(event, 'target', { value: { checked: false } });
 
-      component.onItemTypeSelectionChanged(itemType, event);
+      component.toggleItemTypeSelection(itemType, event);
 
       expect(component.selectedItemTypes).not.toContain(itemType);
-      expect(component.selectionChange.emit).toHaveBeenCalledWith([]);
+      expect(component.allItemTypesSelected).toBe(false);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([]);
     });
 
     it('should not add duplicate item type', () => {
@@ -92,24 +92,24 @@ describe('SelectModelItemTypesComponent', () => {
       const event = new Event('change');
       Object.defineProperty(event, 'target', { value: { checked: true } });
 
-      component.onItemTypeSelectionChanged(itemType, event);
+      component.toggleItemTypeSelection(itemType, event);
 
       expect(component.selectedItemTypes).toEqual([itemType]);
-      expect(component.selectionChange.emit).toHaveBeenCalledWith([itemType]);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([itemType]);
     });
   });
 
-  describe('onSelectAllChanged', () => {
+  describe('toggleSelectAll', () => {
     it('should select all item types when checked', () => {
       component.selectedItemTypes = [];
       const event = new Event('change');
       Object.defineProperty(event, 'target', { value: { checked: true } });
 
-      component.onSelectAllChanged(event);
+      component.toggleSelectAll(event);
 
-      expect(component.selectAllChecked).toBe(true);
+      expect(component.allItemTypesSelected).toBe(true);
       expect(component.selectedItemTypes).toEqual(mockItemTypes);
-      expect(component.selectionChange.emit).toHaveBeenCalledWith(mockItemTypes);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith(mockItemTypes);
     });
 
     it('should deselect all item types when unchecked', () => {
@@ -117,11 +117,11 @@ describe('SelectModelItemTypesComponent', () => {
       const event = new Event('change');
       Object.defineProperty(event, 'target', { value: { checked: false } });
 
-      component.onSelectAllChanged(event);
+      component.toggleSelectAll(event);
 
-      expect(component.selectAllChecked).toBe(false);
+      expect(component.allItemTypesSelected).toBe(false);
       expect(component.selectedItemTypes).toEqual([]);
-      expect(component.selectionChange.emit).toHaveBeenCalledWith([]);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([]);
     });
   });
 });
