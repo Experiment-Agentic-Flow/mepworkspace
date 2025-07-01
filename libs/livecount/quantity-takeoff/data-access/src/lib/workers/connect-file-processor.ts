@@ -6,7 +6,7 @@
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { SegregatedConnectFileItems } from '../models/data-processor';
-import { convertQuantityValue } from '../utils/quantity-conversion.util';
+import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
@@ -17,13 +17,13 @@ import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 })
 export class ConnectFileProcessor {
   /**
-   * Groups ConnectFileItems by specified fields and creates header records with aggregated values
+   * Converts and aggregates ConnectFileItems by specified fields
    * @param connectFileItems The connect file items to group
    * @param groupBy Array of fields to group by (composite key)
    * @param modelId ID of the model to assign to the jobModelId field
    * @returns Flat array of ConnectFileItems with parent-child relationships
    */
-  convertGroupAndAggregateItems(
+  convertAndAggregateItemsByGroup(
     connectFileItems: ConnectFileItem[],
     groupBy: Array<keyof ConnectFileItem>,
     modelId: string,
@@ -36,7 +36,13 @@ export class ConnectFileProcessor {
     }
 
     // Group items by composite key
-    const groups = this.convertAndGroupItemsByCompositeKey(connectFileItems, groupBy, modelId, isMetricJob, psetDefinitions);
+    const groups = this.normalizeUnitsAndGroupItemsByProperties(
+      connectFileItems,
+      groupBy,
+      modelId,
+      isMetricJob,
+      psetDefinitions
+    );
 
     // Create result array with headers and children
     return this.createHeadersAndChildItems(groups, modelId);
@@ -51,7 +57,7 @@ export class ConnectFileProcessor {
    * @param psetDefinitions Pset definitions for property conversion
    * @returns Map of grouped items by composite key
    */
-  private convertAndGroupItemsByCompositeKey(
+  private normalizeUnitsAndGroupItemsByProperties(
     items: ConnectFileItem[],
     groupBy: Array<keyof ConnectFileItem>,
     modelId: string,
@@ -59,59 +65,50 @@ export class ConnectFileProcessor {
     psetDefinitions: PsetDefinition[]
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
-    psetDefinitions = psetDefinitions.map((pset) => {
-      return {
-        id: `${pset.propertyName},${pset.pSetName}`,
-        propertyType: pset.propertyType,
-        pSetName: pset.pSetName,
-        propertyName: pset.propertyName,
-      };
-    });
 
     // Prepare psetDefinitions for lookup
     const psetDefMap = new Map(psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset]));
 
-    items.forEach((item, index) => {
-      // Convert item property values based on pset definitions
-      items[index] = this.convertItemPropertyValues(item, isMetricJob, psetDefMap);
-      groups = this.groupItemsByCompositeKey(items[index], groupBy, modelId, groups);
-    });
+    for (const item of items) {
+      const convertedItem = this.convertItemPropertyValues(item, isMetricJob, psetDefMap);
+      groups = this.groupItemsByCompositeKey(convertedItem, groupBy, modelId, groups);
+    }
 
     // Group converted items by composite key
     return groups;
   }
 
-  /**   * Converts item property values based on pset definitions
+  /** Converts item property values based on pset definitions
    * @param item The ConnectFileItem to convert
    * @param isMetricJob Whether the job is metric or imperial
-   * @param psetMap Map of pset definitions for property conversion
+   * @param psetDefinitionMap Map of pset definitions for property conversion
    * @returns Converted ConnectFileItem with updated property values
-   * */
-   private convertItemPropertyValues(
+   */
+  private convertItemPropertyValues(
     item: ConnectFileItem,
     isMetricJob: boolean,
-    psetMap: Map<string, PsetDefinition>
+    psetDefinitionMap: Map<string, PsetDefinition>
   ): ConnectFileItem {
     const converted: ConnectFileItem = { ...item };
     Object.keys(item).forEach((key) => {
       if (!DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) {
-        const value = item[key];
-        const propertyDefinition = psetMap.get(key);
-        let convertedValue = value;
+        const propertyValue = item[key];
+        const psetDefinition = psetDefinitionMap.get(key);
+        let convertedPropertyValue = propertyValue;
         //convert even if the value is empty
-        if (propertyDefinition) {
-          let propertyType = propertyDefinition.propertyType;
+        if (psetDefinition) {
+          let propertyType = psetDefinition.propertyType;
           if (
             propertyType === PropertyType.LengthMeasure ||
             propertyType === PropertyType.AreaMeasure ||
             propertyType === PropertyType.VolumeMeasure
           ) {
-            convertedValue = this.getCovertedPropertyValue(propertyType, value as number, isMetricJob);
+            convertedPropertyValue = getCovertedPropertyValue(propertyType, propertyValue as number, isMetricJob);
           }
 
           converted[key] = {
             quantityTakeoffId: null,
-            value: convertedValue,
+            value: convertedPropertyValue,
             propertyType: propertyType,
             annotationId: null,
             hasAnnotation: false,
@@ -119,40 +116,16 @@ export class ConnectFileProcessor {
             isManuallyEdited: false,
           } as PropertyDetail;
         }
-      }          
+      }
     });
     return converted;
   }
 
-  private getCovertedPropertyValue(propertyType: PropertyType, value: number, isMetricJob: boolean): number {
-    let toUnit = '';
-    let convertedValue: number;
-    switch (propertyType) {
-      case PropertyType.LengthMeasure:
-        toUnit = isMetricJob ? 'm' : 'ft';
-        break;
-      case PropertyType.AreaMeasure:
-        toUnit = isMetricJob ? 'm2' : 'ft2';
-        break;
-      case PropertyType.VolumeMeasure:
-        toUnit = isMetricJob ? 'm3' : 'ft3';
-        break;
-      default:
-        break;
-    }
-    ``;
-    convertedValue = convertQuantityValue({
-      value: value,
-      toUnit,
-      measureType: propertyType,
-    });
-    return convertedValue;
-  }
   /**
-   * Groups items by composite key fields
-   * @param items Items to group
-   * @param groupBy Fields to group by
-   * @param modelId Model ID to assign
+   * Adds an item to the appropriate group based on its composite key
+   * @param item The ConnectFileItem to group
+   * @param groupBy Array of fields to group by
+   * @param modelId Model ID to assign to the jobModelId field
    * @returns Map of grouped items by composite key
    */
   private groupItemsByCompositeKey(
@@ -260,6 +233,4 @@ export class ConnectFileProcessor {
     // For null, undefined, or any other type
     return 0;
   }
-
- 
 }
