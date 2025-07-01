@@ -20,10 +20,11 @@ import {
   ContentListItemFacade,
   ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, ContentListToolbarItem, ContentListToolbarItemType, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
+  DropDownButtonItem,
   MEPToolbarItem,
   defaultAddDropDownButtonItem,
   getAddToolbarItem,
@@ -49,7 +50,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
-  @Input() addButtonList: ContentListToolbarItem[] = [];
+  @Input() customAddActions: DropDownButtonItem[] = [];
 
   // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
   // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
@@ -58,7 +59,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
-  @Output() addButtonListItemClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
+  @Output() customAddActionClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
@@ -402,21 +403,27 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       }),     
     ] as MEPToolbarItem[];
 
-    const dropDownItems = this.addButtonList?.map((item) => ({
-      id: item.id,
-      text: item.text,
-      itemClicked: (action) => {
-        if (item.useDefaultBehaviour) {
-          if (item.itemType === ContentListToolbarItemType.add) {
+    const dropDownItems = [
+      {
+        id: 'addList',
+        text: 'Create list',
+        itemClicked: (action) => {
             this.isEditModeEnabled = false;
             this.isManageListPopUpVisible = true;
+            this.customAddActionClicked.emit(action);
+          },
+      },
+        ...this.customAddActions?.map((item) => ({
+          id: item.id,
+          text: item.text,
+          itemClicked: (action) => {
+            this.customAddActionClicked.emit(action);
           }
-        }
-        this.addButtonListItemClicked.emit(action);
-      }
-    }));
+        }))
+      
+    ];
 
-    if (this.addButtonList?.length > 0) {
+    if (this.customAddActions?.length > 0) {
       this.toolbarItems.push({
         ...defaultAddDropDownButtonItem,
         id: 'addListDropDownButton',
