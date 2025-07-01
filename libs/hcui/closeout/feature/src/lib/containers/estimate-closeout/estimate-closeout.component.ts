@@ -1,7 +1,12 @@
 import { Observable } from 'rxjs';
 import { filter, startWith, take, takeWhile } from 'rxjs/operators';
-import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, OnDestroy, Signal } from '@angular/core';
+import {
+  CloseoutFacade,
+  BreakdownsPayload,
+  FinalPricingPayloadModel,
+  BreakdownType,
+} from '@hcworkspace/hcui/closeout/data-access';
+import { Component, inject, OnInit, OnDestroy, Signal } from '@angular/core';
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -9,7 +14,6 @@ import { cloneDeep } from 'lodash';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
@@ -18,7 +22,7 @@ import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
   selector: 'mep-estimate-closeout',
   templateUrl: './estimate-closeout.component.html',
   styleUrls: ['./estimate-closeout.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isBusy$: Observable<boolean>;
@@ -32,6 +36,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
   selectedEstimateId: string;
+  supportedQuotationCategories: BreakdownType[] = [BreakdownType.WorkBreakdown4, BreakdownType.WorkBreakdown2];
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -52,11 +57,10 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   constructor(
     private aptrinsic: AptrinsicService,
     private closeoutFacade: CloseoutFacade,
-    private router: Router,    
-    private featureFlagsApi: FeatureFlagsApi,
+    private router: Router,
     private reportsApi: ReportsApi,
     private estimatesApi: EstimatesApi,
-    private hcuiEstimateExportApi: HcuiEstimateExportApi,  
+    private hcuiEstimateExportApi: HcuiEstimateExportApi
   ) {
     this.router.events
       .pipe(
@@ -68,7 +72,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
   }
-
   ngOnInit(): void {
     this.estimatesApi.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
@@ -113,15 +116,15 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.finalPricingState = data;
       });
   }
-
   exportEstimate() {
     this.hcuiEstimateExportApi.exportEstimate(this.selectedEstimate);
   }
 
-  generateQuotation() {
+  generateQuotation(wbsCategory: string) {
     // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
     this.reportsApi.setCloseoutFinalPrice(this.finalPricingPayloadModel.footerProjectTotal);
-    this.router.navigateByUrl('/quotation');
+
+    this.router.navigate(['/quotation'], { queryParams: { type: wbsCategory } });
   }
 
   onDataChange(e) {
