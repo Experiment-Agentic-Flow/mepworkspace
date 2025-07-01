@@ -14,7 +14,7 @@ export class EstimateAssemblyValidationService {
   estimateAssemblyExists(itemId: string, estimateId: string, itemDescription: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
-      `${this.estimateLineItemBaseURI}/assemblylineitem/records/exists` +
+      `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/exists` +
         `?itemId=${itemId}` +
         `&estimateId=${estimateId}` +
         `&itemDescription=${encodedDescription}`

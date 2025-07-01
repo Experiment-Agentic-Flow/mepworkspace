@@ -1,5 +1,5 @@
+import { AssemblyCategory } from "@hcworkspace/data-models/estimate-models";
 import { Assembly } from "@hcworkspace/hcui/takeoff/assemblies/model";
-import { AssemblyCategory } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { createAction, props } from "@ngrx/store";
 
 export const assemblyLoaded = createAction(
