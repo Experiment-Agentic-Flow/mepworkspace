@@ -410,20 +410,20 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         items: [
         {
           id: 'addList',
-          text: 'Create list',
+          text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.createList`),
           itemClicked: (action) => {
               this.isEditModeEnabled = false;
               this.isManageListPopUpVisible = true;
               this.customAddActionClicked.emit(action);
             },
         },
-        ...this.customAddActions?.map((item) => ({
+        ...this.customAddActions.map((item) => ({
           ...item,
           itemClicked: (action) => {
             this.customAddActionClicked.emit(action);
           }
         }))
-    ]});   
+      ]});   
     } else {
       this.toolbarItems.push(
         getAddToolbarItem({
