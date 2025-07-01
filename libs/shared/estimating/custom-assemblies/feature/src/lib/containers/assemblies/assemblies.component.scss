@@ -30,13 +30,48 @@
   }
 }
 
+.title-text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0.15px; 
+  vertical-align: middle;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.information-text {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0.15%; 
+  color: $col_neutral_gray_6;
+  vertical-align: middle;  
+}
+
 .close-icon-holder {
-  height: 34px;
-  font-size: $font-size-large;
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  color: $col_gray_7;
+  font-size: 24px;  
+  padding: 0 16px;
+  color: $col_trimble_brand_neutral_gray;
   background-color: $col_white;
-  margin: 5px 5px 0 0;
+}
+
+
+
+.close-toolbar-item {
+  float:right;
+}
+
+::ng-deep #designationsAutoCreatePopup > div {
+  border-radius: 8px;
+}
+
+.header-toolbar{
+  display: flex;
+  flex-wrap: nowrap;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0px 8px  0px 16px;
+  border-bottom: 1px solid $col_neutral_gray_0;
+  padding-bottom: 16px;
+  
 }

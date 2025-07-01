@@ -30,25 +30,30 @@
   [showTitle]="true"
   [width]="'95%'"
   [height]="'95%'"
+  [wrapperAttr]="{ id: 'designationsAutoCreatePopup'}"
 >
+  
 
-  <div *dxTemplate="let data of 'title'">
-   <dxi-toolbar-item toolbar="top" location="before">
-      <span class="title-text">
+
+<div *dxTemplate="let data of 'title'" class="header-toolbar">
+   <div>
+      <div class="title-text">
         Create Designations from Schedules
-      </span>
-    </dxi-toolbar-item>
-    <dxi-toolbar-item toolbar="top" location="after">
+      </div>
+      <div class="information-text">
+        Navigate through the previously selected drawings and highlight the schedules to use for Designation creation
+      </div>
+    </div>
+    
+    <div>
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
         <i class="ticons ticons-content_close"></i>
       </button>
-    </dxi-toolbar-item>
-    
+    </div>
   </div>
+  
   <div *dxTemplate="let data of 'content'">
     <mep-designations-auto-create></mep-designations-auto-create>
   </div>
- 
- 
 </dx-popup>
 
