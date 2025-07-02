@@ -191,10 +191,13 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     public void WhenTheEstimatorUpdatesTheDimensionStyleProperties()
     {
       PointCoords[] selectDimensionCoords = { new(100, 85) };
+      PointCoords[] deselectDimensionCoords = { new(500, 500) };
 
       _dimensionHelper.UpdateDimensionStyleProperties();
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectDimensionCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _updatedStyleData);
@@ -336,13 +339,16 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [Then(@"the estimator updates the drawing page scale for the dimension annotation")]
     public void ThenTheEstimatorUpdatesTheDrawingPageScaleForTheDimensionAnnotation()
     {
-      PointCoords[] selectPolygonCoords = { new(150, 150) };
+      PointCoords[] selectCoords = { new(100, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _waitHelper.PowerNap("large");
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _updatedDrawingPageScale);
     }
