@@ -2,9 +2,27 @@
   <div id="header-container">
     <div class="header-left-side">
       <label class="header-title">{{ t('summary.title') }}</label>
+      <div class="right-separator">|</div>
+      <div id="toggle-current-drawing">
+        <button
+          data-test-id="current-drawing-button"
+          [disabled]="showOnlyFromCurrentDrawing()"
+          (click)="setShowOnlyFromCurrentDrawing(true)"
+        >
+          {{ t('summary.currentDrawing') }}
+        </button>
+        <button
+          data-test-id="all-drawings-button"
+          [disabled]="!showOnlyFromCurrentDrawing()"
+          (click)="setShowOnlyFromCurrentDrawing(false)"
+        >
+          {{ t('summary.allDrawings') }}
+        </button>
+      </div>
     </div>
     <div class="header-right-side">
       <i
+        data-test-id="download-measurement-summary"
         class="modus-icons"
         title="{{ t('summary.downloadMeasurementSummary') }}"
         [ngClass]="{ disabled: isDownloadDisabled() }"
@@ -12,7 +30,7 @@
         >download_xls</i
       >
       <div class="right-separator">|</div>
-      <i class="modus-icons" (click)="close()">close</i>
+      <i data-test-id="close-measurement-summary" class="modus-icons" (click)="close()">close</i>
     </div>
   </div>
 

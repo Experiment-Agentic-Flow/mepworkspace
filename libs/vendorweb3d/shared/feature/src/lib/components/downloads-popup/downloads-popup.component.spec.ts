@@ -623,7 +623,7 @@ describe('DownloadsPopupComponent', () => {
       component.openReportFittingIssuesPopup('2itm');
 
       expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
-      expect(fittingIssuesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm');
+      expect(fittingIssuesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm',  'file2', null);
     });
 
     it('should display toast when report fitting issue success', () => {

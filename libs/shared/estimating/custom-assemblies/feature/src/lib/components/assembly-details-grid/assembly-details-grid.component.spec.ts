@@ -11,7 +11,6 @@ import { of, Subject } from 'rxjs';
 
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   AssemblyItemUi,
   AssemblyItemUpdate,
@@ -25,6 +24,7 @@ import {
   CalculationBaseTypeCombination,
 } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;

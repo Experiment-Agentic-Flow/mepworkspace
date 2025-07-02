@@ -1,4 +1,4 @@
-import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityAnnotationType, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -14,7 +14,7 @@ export const resetQuantityValueByAnnotationId = createAction(
 );
 export const quantityValueUpdated = createAction(
   '[Quantity Takeoff Item Quantities] Quantity Updated',
-  props<{ quantity: string; value: QuantityValue }>()
+  props<{ quantity: string; value: PropertyDetail }>()
 );
 
 export const quantityValueCleared = createAction(

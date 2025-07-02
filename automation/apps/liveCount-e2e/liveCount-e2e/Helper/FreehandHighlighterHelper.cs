@@ -68,11 +68,11 @@ namespace liveCount_e2e.Helper
 
     public void UpdateFreehandHighlighterStyleProperties()
     {
-      _graphicalTakeoffAnnotationSidePanelHelper.SetHighlighterColorBlue();
-      _waitHelper.PowerNap("medium");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelHelper.SetHighlighterWidth("35");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.MoveHighlighterTransparencySlider(40);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetHighlighterColorBlue();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
