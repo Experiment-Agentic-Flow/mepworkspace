@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { WbsNodeExtended, WbsUpdate, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNodeExtended, WbsUpdate, WbsUpdateAction, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -47,7 +47,7 @@ export class TakeoffWbsBuilderService {
       tagsToUpdate.forEach((node) => {
         const wbsProperty = this.getProperty(node);
         wbsUpdate[wbsProperty] = {
-          action: 'Set',
+          action: WbsUpdateAction.Set,
           value: node.nodeName,
           metadata:{
             nodeId: node.id,
@@ -63,7 +63,7 @@ export class TakeoffWbsBuilderService {
       tagsToRemove.forEach((node) => {
         const wbsProperty = this.getProperty(node);
         wbsUpdate[wbsProperty] = {
-          action: 'Clear',
+          action: WbsUpdateAction.Clear,
         };
       });
     }
