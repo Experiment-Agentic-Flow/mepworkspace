@@ -5,6 +5,7 @@ import { CableEntity, CableFacade, ViewCable } from '@hcworkspace/electricaldoma
 import { provideMockStore } from '@ngrx/store/testing';
 import { EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableConnectionComponent', () => {
   let component: CableConnectionComponent;
@@ -39,7 +40,8 @@ describe('CableConnectionComponent', () => {
   let cableFacade: Partial<CableFacade> = {
     fetchedEarthFaultDisconnectionTimeOptions$: of(efDiscTimeOpts),
     fetchedCable$: of(fetchedCable),
-    connectionTypeOptions$: of(connectionTypeOptions)
+    connectionTypeOptions$: of(connectionTypeOptions),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {
