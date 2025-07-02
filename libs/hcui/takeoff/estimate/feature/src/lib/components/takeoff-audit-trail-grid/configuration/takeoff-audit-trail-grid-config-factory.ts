@@ -6,12 +6,12 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 import { FeatureFlags } from '../../../../../../takeoff-flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable()
 export class TakeoffAuditTrailGridConfigFactory {
@@ -23,10 +23,10 @@ export class TakeoffAuditTrailGridConfigFactory {
     private gridConfigNAElectrical: TakeoffAuditTrailGridNaElectricalConfig,
     private gridConfigUK: TakeoffAuditTrailGridUkConfig,
     private translocoService: TranslocoService,
-    private stateService: StateService,
     private featureFlagsApi: FeatureFlagsApi,
+    private estiamtesApi: EstimatesApi,
   ) {
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+    this.estiamtesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.isModelBased = selectedEstimate.isModelBased;
     });
   }

@@ -181,4 +181,5 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.updateScaleInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
   });
+
 });

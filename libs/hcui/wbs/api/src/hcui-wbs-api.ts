@@ -13,8 +13,10 @@ export abstract class HcuiWbsApi {
   customerForestId$: Observable<string>;
   createNodeSuccess: Signal<boolean>;
   lastCreatedNode: Signal<WbsNode>;
+  nodesLoaded$: Observable<boolean>;
   abstract selectedTags: Signal<WbsNodeExtended[]>;
   abstract setSelectedTags(wbsNodesExtended: WbsNodeExtended[]): void;
   abstract suggestedTags: Signal<WbsNodeExtended[]>;
   abstract isForestTreeDataLoaded(forestId: string, treeIds: string[]): boolean;
+  abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]): void;
 }

@@ -8,6 +8,8 @@ import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
 export class UploadStatusPipe implements PipeTransform {
   transform(status: string): string {
     switch (status) {
+      case UploadStatus.Uploaded:
+        return 'Waiting to process';
       case UploadStatus.Pending:
         return 'Waiting to process';
       case UploadStatus.Completed:
