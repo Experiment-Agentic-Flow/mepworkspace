@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem  } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyCategory, CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
-import {MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
+import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Injectable({
   providedIn: 'root',
@@ -13,6 +13,7 @@ export class AssemblyMapperService {
     const assembly: Assembly = {
       id: undefined, //doesn't have an id yet until it is taken off
       assemblyType: assemblyContent.assemblyType,
+      assemblyCategory: assemblyContent.assemblyCategory, // default to Assembly if not specified
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
@@ -101,12 +102,12 @@ export class AssemblyMapperService {
       return assemblyItem.calculationBase;
     }
 
-    if (assemblyItem.measureType?.toLowerCase() === MeasureType.Length.toLowerCase()){
-        return CalculationBaseType.Length
+    if (assemblyItem.measureType?.toLowerCase() === MeasureType.Length.toLowerCase()) {
+      return CalculationBaseType.Length;
     }
 
     return CalculationBaseType.Count;
-  }
+  };
 
   mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem): Partial<EstimateLineItem> => {
     const lineItem: Partial<EstimateLineItem> = {
@@ -114,7 +115,7 @@ export class AssemblyMapperService {
       assemblyProperties: {
         itemFrequency: assemblyItem.frequency,
         itemQuantity: assemblyItem.quantity,
-        calculationBase: this.getCalculationBaseType(assemblyItem), 
+        calculationBase: this.getCalculationBaseType(assemblyItem),
       },
       catalog: assemblyItem.catalog as Catalog,
       catalogNumber: assemblyItem.catalogNumber,
@@ -146,6 +147,7 @@ export class AssemblyMapperService {
     return {
       id: item.id,
       assemblyType: item.assemblyType,
+      assemblyCategory: item.assemblyCategory,
       catalog: item.catalog,
       description: item.itemDescription,
       itemId: item.itemId,

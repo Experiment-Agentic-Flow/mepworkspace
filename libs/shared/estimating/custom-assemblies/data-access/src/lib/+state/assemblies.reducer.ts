@@ -1,6 +1,7 @@
 import {
   Assembly,
   AssemblyItemUi,
+  AssemblyOrchestrationRequest,
   ContentList,
   ListCategories,
   ListStatusMode,
@@ -28,9 +29,7 @@ export interface AssembliesState {
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
   showOrderedContent: boolean;
-  updatedAssemblyName?: string; // optional description for the assembly
-  updatedAssemblyCategory?: string; // category of the assembly, used for filtering
-  updatedAssemblyType?: AssemblyType; // type of the assembly, used for filtering
+  assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
 }
 
 export interface AssembliesPartialState {
@@ -51,9 +50,7 @@ export const initialState: AssembliesState = {
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   showOrderedContent: false,
-  updatedAssemblyName: undefined, // optional description for the assembly
-  updatedAssemblyCategory: undefined, // category of the assembly, used for filtering
-  updatedAssemblyType: undefined
+  assemblyOrchestrationRequest: undefined,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -116,9 +113,7 @@ const assembliesReducer = createReducer(
   on(AssembliesOrchestratorActions.startUpdateAssembly, (state, action) => {
     return {
       ...state,
-      updatedAssemblyCategory: action.assemblyCategory,
-      updatedAssemblyName: action.name,
-      updatedAssemblyType: action.assemblyType,
+      assemblyOrchestrationRequest: {...action.assemblyRequest },
       isSpinnerVisible: true,
     };
   }),
@@ -128,9 +123,7 @@ const assembliesReducer = createReducer(
     (state) => {
       return {
         ...state,
-        updatedAssemblyCategory: undefined,
-        updatedAssemblyName: undefined,
-        updatedAssemblyType: undefined,
+        assemblyOrchestrationRequest: undefined,
         isSpinnerVisible: false,
       };
   }),
@@ -303,9 +296,7 @@ const assembliesReducer = createReducer(
       assemblyItems: currentAssemblyItems,
       trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
       isSpinnerVisible: false,
-      updatedAssemblyCategory: undefined,
-      updatedAssemblyName: undefined,
-      updatedAssemblyType: undefined,
+      assemblyOrchestrationRequest: undefined, // Reset orchestration request after successful save
     };
   }),
   on(AssembliesActions.moveAssembly, (state) => ({

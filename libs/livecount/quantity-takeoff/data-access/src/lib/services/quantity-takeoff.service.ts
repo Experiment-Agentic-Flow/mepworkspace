@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ApplyActivatedProperties, ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -54,13 +54,6 @@ export class QuantityTakeoffService {
     return this.httpClient.put<boolean>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/restoreQuantity`,
       restoreRequest
-    );
-  }
-
-  applyActivatedProperties(applyActivatedProperties: ApplyActivatedProperties) {
-    return this.httpClient.put<boolean>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ApplyActivatedProperties`,
-      applyActivatedProperties
     );
   }
 
