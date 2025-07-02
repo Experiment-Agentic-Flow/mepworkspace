@@ -13,6 +13,4 @@ import { Component, Input} from '@angular/core';
     ]
 })
 export class DesignationsAutoCreateComponent {
-  
-  @Input() isVisible: boolean = false;
 }
