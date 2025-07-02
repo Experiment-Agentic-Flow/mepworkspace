@@ -60,7 +60,9 @@ export class TakeoffChangeWorkBreakdownsComponent {
         // Reset form dirty state when the popup is opened
         this.hasWbsChanges.set(false);
 
-        this.trackFormWbsChanges();
+        setTimeout(() => {
+          this.trackFormWbsChanges();
+        }, 200);
       }
     });
     effect(() => {
