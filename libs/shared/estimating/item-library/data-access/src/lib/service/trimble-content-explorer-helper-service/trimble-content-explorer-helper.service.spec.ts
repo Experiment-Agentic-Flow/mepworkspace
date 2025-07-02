@@ -93,6 +93,59 @@ describe('TrimbleContentExplorerHelperService', () => {
       expect(result).toEqual(expectedContentItems);
     }));
 
+    it('should return priceOrigin as Quoted when list of contentItems are Quoted Items', fakeAsync(async () => {
+      const contentItems: ContentItem[] = [
+        {
+          itemId: '1111111',
+          itemDescription: 'testItem',
+          quantity: 1,
+          unitPrice: 50,
+          laborHours: 30,
+          laborType: LaborUnits.TrimbleLabor,
+          laborValues: {},
+          catalogNumber: '123',
+          manufacturerName: 'testManufacturer',
+          measureType: ItemMeasureType.Count,
+          size: '1',
+          priceQuantity: 1,
+          laborQuantity: 1,
+          catalog: '123',
+          itemProps: {
+            isQuotedItem: true,
+          },
+        },
+      ];
+
+      const expectedContentItems: ContentItem[] = [
+        {
+          itemId: '1111111',
+          itemDescription: 'testItem',
+          quantity: 1,
+          unitPrice: 50,
+          catalogNumber: '123',
+          manufacturerName: 'testManufacturer',
+          measureType: ItemMeasureType.Count,
+          size: '1',
+          priceQuantity: 1,
+          laborQuantity: 1,
+          catalog: '123',
+          laborHours: 30,
+          laborType: LaborUnits.TrimbleLabor,
+          netPrice: 50,
+          priceOrigin: PriceOrigin.Quoted,
+          discountMultiplier: 1,
+          laborOrigin: null,
+          laborValues: {},
+          itemProps: {
+            isQuotedItem: true,
+          },
+        },
+      ];
+      const result = await service.updateContentItemsWithCustomProperties(contentItems, LaborUnits.TrimbleLabor);
+
+      expect(result).toEqual(expectedContentItems);
+    }));
+
     it('should return contentItems updated with custom properties', fakeAsync(async () => {
       const contentItems: ContentItem[] = [
         {
@@ -317,7 +370,7 @@ describe('TrimbleContentExplorerHelperService', () => {
         ] as TrimbleContentListItem[]);
 
         const laborValues = {
-          'NECA Normal': 33
+          'NECA Normal': 33,
         };
 
         const expectedContentItems: ContentItem[] = [

@@ -22,7 +22,7 @@ export class DistributionboardVoltagedropreserveComponent {
 
   readonly voltageDropReserveInPercentInputName: string = CommonConstants.voltageDropReserveInPercent;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
 
   diversity: Diversity | null = null;
   voltageDropReserveInPercent: number | null = null;

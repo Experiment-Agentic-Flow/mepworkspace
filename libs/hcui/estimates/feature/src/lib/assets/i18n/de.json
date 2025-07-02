@@ -97,7 +97,8 @@
     "duplicateSuccess": "Estimate successfully duplicated",
     "doNotCopy": "– Do not copy from Estimate –",
     "createFromEstimate": "Create From Estimate",
-    "copyEstimateSuccess": "Estimate successfully duplicated"
+    "copyEstimateSuccess": "Estimate successfully duplicated",
+     "newEstimateNameLabel":"New Estimate Name"
   },
   "status": {
     "draft": "In Bearbeitung",

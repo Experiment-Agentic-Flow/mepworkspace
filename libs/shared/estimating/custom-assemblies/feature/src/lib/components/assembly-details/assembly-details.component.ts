@@ -5,8 +5,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CommonModule } from '@angular/common';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
     selector: 'mep-assembly-details',

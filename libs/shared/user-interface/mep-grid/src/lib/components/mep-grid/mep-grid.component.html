@@ -15,6 +15,7 @@
   (onFocusedCellChanging)="onFocusedCellChanging($event)"
   (onRowValidating)="onRowValidating($event)"
   (onContextMenuPreparing)="onGridContextMenuPreparing($event)"
+  [sorting]="gridOptions?.sorting"
 >
   <dxo-load-panel
     indicatorSrc="assets/shared/images/blueSpinner.gif"

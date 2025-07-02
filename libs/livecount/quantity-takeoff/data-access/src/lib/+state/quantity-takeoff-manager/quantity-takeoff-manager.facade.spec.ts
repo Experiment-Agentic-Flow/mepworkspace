@@ -8,7 +8,6 @@ import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.sele
 import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
-  ApplyActivatedProperties,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
@@ -180,32 +179,6 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.clearDrawingSelection();
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearDrawingSelected());
-    });
-  });
-
-  describe('applyActivatedProperties', () => {
-    it('should dispatch applyActivatedProperties action with correct parameters', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-        estimateId: '123',
-        activatedProperties: [
-          {
-            propertyName: 'Family Name',
-            pSetName: 'Trimble Connect Identity Data',
-            propertyType: PropertyType.StringValue,
-          },
-        ],
-      };
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.applyActivatedProperties(applyActivatedPropertiesPayload);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.applyActivatedProperties({
-          applyActivatedProperties: applyActivatedPropertiesPayload,
-        })
-      );
     });
   });
 

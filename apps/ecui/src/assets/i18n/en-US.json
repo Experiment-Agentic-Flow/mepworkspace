@@ -1018,6 +1018,8 @@
     "marginPercent": "Margin Percent"
   },
   "passes": {
+    "nothingtoAdd": "There is nothing to Add.  Try entering one or more Variable Values.",
+    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",    
     "conversionErrorSnackbar": "Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "(2D Link)",
     "passPreviousButton": "Previous Pass",

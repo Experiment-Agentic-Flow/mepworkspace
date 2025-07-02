@@ -5,6 +5,7 @@ import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facad
 import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { signal } from '@angular/core';
 
 describe('LoadConnectionComponent', () => {
   let component: LoadConnectionComponent;
@@ -22,9 +23,11 @@ describe('LoadConnectionComponent', () => {
   let loadFacade: Partial<LoadFacade> = {
     connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
     connectionTypeOptions$: of(connectionTypeOptions),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {
+    
     await TestBed.configureTestingModule({
       imports: [LoadConnectionComponent,
         TranslocoTestingModule.forRoot({
