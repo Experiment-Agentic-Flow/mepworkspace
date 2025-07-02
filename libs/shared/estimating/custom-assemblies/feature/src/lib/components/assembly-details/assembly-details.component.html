@@ -1,7 +1,7 @@
 <div class="assembly-details-container fx-layout-column" *transloco="let t; read: 'assemblies.assemblyDetails'">
   <div class="assembly-title-container">
     <form class="form-group" [formGroup]="assemblyDetailsForm">
-      @if (assemblyCategory === 'designation') {
+      @if (assemblyCategory === 'Designation') {
         <label class="theme-input-label theme-input-required-asterisk">{{ t('designationNameLabel') }}</label>
       } 
       @else {
@@ -17,11 +17,11 @@
         [maxlength]="maxDescriptionLenght"
         (clearButtonClicked)="onChangeAssemblyName('')"
       />
-      @if (assemblyCategory === 'designation') {
+      @if (assemblyCategory === 'Designation') {
         <div class="form-group">
           <label class="theme-input-label theme-input-required-asterisk" id="takeoffTypeLabel">{{ t('takeoffTypeLabel') }}</label>
 
-          @if (assemblyCategory === 'designation' && hasItems === false) {
+          @if (assemblyCategory === 'Designation' && hasItems === false) {
             <div class="takeoff-types theme-checkbox-input">
               <div>
                 <input
@@ -45,7 +45,7 @@
               </div>
             </div>
           }
-          @if (assemblyCategory === 'designation' && hasItems === true) {
+          @if (assemblyCategory === 'Designation' && hasItems === true) {
             <div>
               <label class="takeoff-type-text" id="takeoffTypeText">{{ t("takeoffType_" + takeoffType) }}</label>
             </div>
