@@ -352,7 +352,11 @@ export function annotationsReducer(
             deletedGroupIds.push(saveObject.annotationGroup.id);
           } else {
             // if save
-            annotationGroups.push(saveObject.annotationGroup);
+            if (saveObject.annotationGroup.drawingId === state.drawingId) {
+              // only show annotations for the current drawing
+              annotationGroups.push(saveObject.annotationGroup);
+            }
+            
             savedGroupIds.push(saveObject.annotationGroup.id);
             if (saveObject.annotationGroup.estimateLineItemId) {
               savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);

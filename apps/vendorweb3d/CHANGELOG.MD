@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Automatically scroll so that the same products are in view or the first selected product is in view when switching between grid and list views [CONHI-53558](https://jira.trimble.tools/browse/CONHI-53558)
 - Update empty download list message [CONHI-58604](https://jira.trimble.tools/browse/CONHI-58604)
 - Fix issue related to ITM image used also for RFA [CONHI-58925](https://jira.trimble.tools/browse/CONHI-58925)
+- Fix issue related to profile picture initials incorrectly loading with 3 or more names [CONHI-59322](https://jira.trimble.tools/browse/CONHI-59322)
 
 ## [2025.26.4] [06/27/2025] [PROD]
 - Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)
