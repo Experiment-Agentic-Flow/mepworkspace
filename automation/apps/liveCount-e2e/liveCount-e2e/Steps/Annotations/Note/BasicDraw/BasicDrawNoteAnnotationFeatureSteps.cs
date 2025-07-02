@@ -147,11 +147,16 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     [When(@"the estimator updates the note style properties")]
     public void WhenTheEstimatorUpdatesTheNoteStyleProperties()
     {
-      PointCoords[] selectNoteCoords = { new(150, 85) };
+      PointCoords[] selectNoteCoords = { new(80, 85) };
+      PointCoords[] deselectNoteCoords = { new(300, 300) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectNoteCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
       _noteHelper.UpdateNoteStyleProperties();
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectNoteCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
       _assertHelper.NoteAssertHelper(_defaultStyleLayer, _customNoteProperties);
     }
@@ -240,6 +245,8 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       PointCoords[] selectNoteCoords = { new(85, 85) };
       PointCoords[] deselectNoteCoords = { new(500, 500) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectNoteCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
       _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");

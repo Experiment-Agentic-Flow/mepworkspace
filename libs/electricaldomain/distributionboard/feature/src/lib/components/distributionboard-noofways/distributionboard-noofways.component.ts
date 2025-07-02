@@ -23,7 +23,7 @@ export class DistributionboardNoofwaysComponent {
 
   readonly noOfWaysInputName: string = CommonConstants.noOfWays;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
 
   noOfWays$: Observable<number | undefined>;
   noOfWaysOptions$: Observable<NumberOptions | undefined>;

@@ -410,6 +410,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'link',
+        dataProductId: 'linkItemToAnnotationButton',
         disableItem$: this.selectedRows
           .asObservable()
           .pipe(
@@ -886,6 +887,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     if (e.dataField === 'quantity' && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
+    }
+
+    if (e.parentType === 'filterRow' && e.cellTemplate === 'wbsAuditTrailExtendedCellTemplate') {
+      e.editorOptions.onInitialized = ({ element, component }) => {
+        element?.setAttribute('data-product-id', 'takeoffFilterByWbs');
+
+        component.option('onContentReady', ({ component }) => {
+          component._$list?.find('.dx-list-item')
+            .attr('data-product-id', 'wbsFilterOption');
+        });
+      };
     }
   }
 

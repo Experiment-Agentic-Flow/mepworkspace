@@ -1448,6 +1448,68 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
+
+
+    it('should set static data-product-id on the editor element', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
+      const editorElement = document.createElement('div');
+
+      const mockComponent = {
+        option: jest.fn()
+      };
+
+      const editingEvent = <any>{
+        parentType: 'filterRow',
+        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
+        editorOptions: { onInitialized: null }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+      editingEvent.editorOptions.onInitialized({ element: editorElement, component: mockComponent });
+
+      expect(editorElement.getAttribute('data-product-id')).toEqual('takeoffFilterByWbs');
+    });
+
+    it('should set static data-product-id on filter list items', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
+      
+      const mockListItems = document.createElement('div');
+      mockListItems.className = 'dx-list-item';
+
+      const attrSpy = jest.fn();
+      const mockFind = jest.fn().mockReturnValue({
+        attr: attrSpy
+      });
+
+      const mockComponent = {
+        option: jest.fn((key, callback) => {
+          if (key === 'onContentReady') callback({
+            component: {
+              _$list: {
+                find: mockFind
+              }
+            }
+          });
+        })
+      };
+
+      const editingEvent = <any>{
+        parentType: 'filterRow',
+        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
+        editorOptions: { onInitialized: null }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+      editingEvent.editorOptions.onInitialized({ element: document.createElement('div'), component: mockComponent });
+      expect(attrSpy).toHaveBeenCalledWith('data-product-id', 'wbsFilterOption');
+    });
+
   });
 
   describe('delete audit trail item button', () => {

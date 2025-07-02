@@ -6,6 +6,7 @@ import {
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
+  CloseoutQuote,
   ContractPayloadModel,
   EquipmentPayloadModel,
   FinalPricingAdjustmentResponse,
@@ -420,6 +421,38 @@ export class UpdateDrawingsBreakdownsModel implements Action {
 }
 
 //END BREAKDOWN
+
+//BEGIN QUOTES
+export const quoteCreated = createAction(
+  '[Closeout] Quote Created',
+  props<{ quote: CloseoutQuote }>()
+);
+
+export const quoteCreatedSuccess = createAction(
+  '[Closeout] Quote Created Success',
+  props<{ quote: CloseoutQuote }>()
+);
+
+export const quoteCreatedFailure = createAction(
+  '[Closeout] Quote Created Failure',
+  props<{ quote: CloseoutQuote }>()
+);
+
+export const loadQuotes = createAction(
+  '[Closeout] Load Quotes',
+  props<{ estimateId: string }>()
+);
+
+export const loadQuotesSuccess = createAction(
+  '[Closeout] Load Quotes Success',
+  props<{ quotes: CloseoutQuote[] }>()
+);
+
+export const loadQuotesFailure = createAction(
+  '[Closeout] Load Quotes Failure',
+  props<{ error: any }>()
+);
+//END QUOTES
 
 //BEGIN CLOSEOUT USING LINE ITEM DATA
 export class LoadLaborDetailFromLineItem implements Action {

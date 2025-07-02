@@ -40,6 +40,7 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateEstimateResolverService } from './services/create-estimate-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
+import { CopyEstimateComponent } from './components/copy-estimate/copy-estimate.component';
 
 @NgModule({
   imports: [
@@ -74,6 +75,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepSnackbarModule,
     DxTooltipModule,
     SharedEstimatesIndustriesDataAccessModule,
+    CopyEstimateComponent
   ],
   declarations: [
     EstimatesComponent,

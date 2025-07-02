@@ -5,7 +5,7 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -59,7 +59,7 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setFiltersState({ filtersState }));
   }
 
-  selectProductsWithFiles(productFiles: Product[]): void {
+  selectProductsWithFiles(productFiles: ProductDetails[]): void {
     this.store.dispatch(SearchActions.selectProductsWithFiles({ productFiles }));
   }
 
