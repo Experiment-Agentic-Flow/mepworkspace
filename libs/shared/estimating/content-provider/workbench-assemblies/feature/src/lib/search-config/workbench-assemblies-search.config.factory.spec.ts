@@ -10,6 +10,7 @@ import { ColumnFactory } from './columns/column.factory';
 import { WorkbenchAssembliesSearchConfigFactory } from './workbench-assemblies-search-config.factory';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { DesignationColumnsFactory } from './columns/designation-columns/designation-columns.factory';
 
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -165,8 +166,8 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
   describe('Column Configuration for Designations', () => {
     it('should return configuration with the supported columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
-      const columnFactory = TestBed.inject(ColumnFactory);
-      jest.spyOn(columnFactory, 'getDesignationColumns').mockReturnValue(of(expectedColumns));
+      const columnFactory = TestBed.inject(DesignationColumnsFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);

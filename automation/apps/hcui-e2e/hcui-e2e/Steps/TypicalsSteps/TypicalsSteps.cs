@@ -860,11 +860,11 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorUpdatesTheCountAnnotationInCanvas()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(207, 200);
+      //_canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
       PointCoords[] xyPointCoordsSelect = { new(207, 200) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
-      _waitHelper.PowerNap("Large");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(507, 500, "addToRun");
+      _waitHelper.PowerNap("large");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(407, 400, "addToRun");
     }
 
     [Then("the typical values should be changed in the audit trail grid after updated count annotation")]
