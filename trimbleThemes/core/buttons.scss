@@ -121,6 +121,19 @@ $tb_button_delete_disabled_background_color: transparent;
 $tb_button_delete_active_color: colors.$col_red;
 $tb_button_delete_active_background_color: colors.$col_red_pale;
 
+$tb_button_text_primary_color: colors.$col_blue;
+$tb_button_text_primary_background_color: transparent;
+$tb_button_text_primary_hover_color: colors.$col_blue_light;
+$tb_button_text_primary_hover_background_color: rgba(colors.$col_blue, 0.2);
+$tb_button_text_primary_focused_color: colors.$col_trimble_brand_blue_dark;
+$tb_button_text_primary_focused_background_color: colors.$col_blue_pale;
+$tb_button_text_primary_disabled_color: rgba(colors.$col_blue, 0.3);
+$tb_button_text_primary_disabled_background_color: transparent;
+$tb_button_text_primary_active_color: colors.$col_blue_dark;
+$tb_button_text_primary_active_background_color: rgba(colors.$col_blue, 0.3);
+$tb_button_text_primary_active_border_color: colors.$col_blue;
+
+
 @mixin state($color, $background_color, $border_color: null) {
   color: $color;
   background-color: $background_color;
@@ -430,6 +443,46 @@ $tb_button_delete_active_background_color: colors.$col_red_pale;
     null
   );
 }
+
+.theme-btn-text-primary {
+  @extend .theme-button;
+  padding: 4px 8px;
+  height: 20px;
+  font-size: $tb_button_small_font_size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @include theme-btn(
+    $tb_button_text_primary_color,
+    $tb_button_text_primary_background_color,
+    null,
+    $tb_button_text_primary_hover_color,
+    $tb_button_text_primary_hover_background_color,
+    null,
+    $tb_button_text_primary_focused_color,
+    $tb_button_text_primary_focused_background_color,
+    null,
+    $tb_button_text_primary_disabled_color,
+    $tb_button_text_primary_disabled_background_color,
+    null,
+    $tb_button_text_primary_active_color,
+    $tb_button_text_primary_active_background_color,
+    $tb_button_text_primary_active_border_color
+  );
+
+  &:active,
+  &:active:hover,
+  &:active:focus {
+    color: $tb_button_text_primary_active_color;
+    background-color: rgba($tb_button_text_primary_color, 0.3);
+    border-width: 1px;
+    border-style: solid;
+    border-color: $tb_button_text_primary_color;
+  }
+
+}
+
 
 .theme-button-delete-icon {
   @extend .theme-button-danger;

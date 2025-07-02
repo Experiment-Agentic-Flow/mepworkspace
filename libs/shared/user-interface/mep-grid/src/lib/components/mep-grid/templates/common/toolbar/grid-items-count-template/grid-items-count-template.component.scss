@@ -1,5 +1,16 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.item-count-container {
+  display: flex;
+  align-items: center;
+}
+
 .item-count-display {
   display: flex;
   align-items: center;
   white-space: nowrap;
+}
+
+.btn-clear-selection {
+  margin-left: 4px;
 }
