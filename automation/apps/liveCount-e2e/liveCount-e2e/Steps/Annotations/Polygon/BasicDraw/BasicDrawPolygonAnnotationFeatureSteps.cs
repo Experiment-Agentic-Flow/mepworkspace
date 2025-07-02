@@ -331,11 +331,14 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     public void ThenTheEstimatorUpdatesTheDrawingPageScale()
     {
       PointCoords[] selectPolygonCoords = { new(150, 150) };
+      PointCoords[] deselectPolygonCoords = { new(500, 500) };
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPolygonCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
       _waitHelper.PowerNap("large");
       _assertHelper.PolygonAssertHelper(_updatedDrawingPageScale);
