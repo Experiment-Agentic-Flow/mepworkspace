@@ -23,7 +23,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [2025.26.4] [06/27/2025] [PROD]
 - Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)
 - Add file details (name, type, version) in report fitting issues popup [CONHI-59359](https://jira.trimble.tools/browse/CONHI-59359)
-- Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)
 
 ## [2025.26.3] [06/24/2025] [PROD]
 - Show connector apps in all environments [CONHI-59191](https://jira.trimble.tools/browse/CONHI-59191)
