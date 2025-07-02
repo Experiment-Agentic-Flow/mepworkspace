@@ -16,6 +16,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -154,7 +155,7 @@ describe('AssembliesComponent', () => {
       initComponent();
 
       component.categories = [];
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       fixture.detectChanges();
 

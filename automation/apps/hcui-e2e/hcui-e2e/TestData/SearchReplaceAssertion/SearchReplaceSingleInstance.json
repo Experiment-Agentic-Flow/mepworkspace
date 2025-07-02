@@ -567,8 +567,8 @@
   {
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
-    "MeasureType": "Count Based",
-    "Quantity": "100.00",
+    "MeasureType": "Length Based",
+    "Quantity": "10.00",
     "Area": "Area 1",
     "SizeOne": "1",
     "SizeTwo": "2",
@@ -586,10 +586,10 @@
     "TotalLabor": "22.500",
     "Origin": "Manual",
     "Source": "Estimate Items",
-    "Measure": "C",
+    "Measure": "L",
     "Drawing": "No drawing",
-    "Length": "",
-    "Count": "10.00"
+    "Length": "10.00",
+    "Count": ""
   },
   // 21
   //After replacing length based item library item with length based custom item

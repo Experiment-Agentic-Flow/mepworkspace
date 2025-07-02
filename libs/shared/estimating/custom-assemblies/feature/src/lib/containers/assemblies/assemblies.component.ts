@@ -4,7 +4,6 @@ import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } 
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -18,6 +17,7 @@ import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
     selector: 'mep-assemblies',

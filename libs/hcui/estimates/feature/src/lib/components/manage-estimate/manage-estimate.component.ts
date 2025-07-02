@@ -71,7 +71,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isOnSubmit = false;
   isEnterPressed = false;
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
-  isSpinnerVisible$: Observable<boolean>;
   isMCAAValid: boolean;
   isAlive: boolean;
   projects: ProjectResponse[];
@@ -102,7 +101,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
       this.referenceWbsTreeListForRegion = estimateWbsTrees;
     });
-    this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
     this.estimateFacade.isActionResultSuccessfull$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isActionResultSuccessfull) => {

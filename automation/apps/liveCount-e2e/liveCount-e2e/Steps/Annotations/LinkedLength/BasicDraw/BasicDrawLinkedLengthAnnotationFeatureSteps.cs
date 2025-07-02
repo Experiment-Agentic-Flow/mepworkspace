@@ -215,9 +215,12 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator selects the annotation drawn with polar mode")]
     public void WhenTheEstimatorSelectsTheAnnotationDrawnWithPolarMode()
     {
-      PointCoords[] xyPointCoords = { new(245, 85) };
+      PointCoords[] selectCoords = { new(245, 85) };
+      PointCoords[] deselectCoords = { new(400, 400) };
 
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
     }
 
     private void Draw1SegmentLinkedLengthCustomStylelayer()

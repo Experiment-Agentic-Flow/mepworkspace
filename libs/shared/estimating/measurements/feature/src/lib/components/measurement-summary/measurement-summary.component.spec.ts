@@ -14,6 +14,7 @@ import {
   MeasurementsFacade,
 } from '@hcworkspace/shared/estimating/measurements/data-access';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
@@ -21,7 +22,11 @@ import CustomStore from 'devextreme/data/custom_store';
 import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { MeasurementRowData, MeasurementSummaryComponent } from './measurement-summary.component';
+import {
+  MeasurementRowData,
+  measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
+  MeasurementSummaryComponent,
+} from './measurement-summary.component';
 
 describe('MeasurementSummaryComponent', () => {
   let component: MeasurementSummaryComponent;
@@ -31,6 +36,7 @@ describe('MeasurementSummaryComponent', () => {
   let estimatesApi: EstimatesApi;
   let measurementsFacade: MeasurementsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let userSettingsApi: UserSettingsApi;
 
   beforeEach(() => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -39,6 +45,7 @@ describe('MeasurementSummaryComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       allActiveDrawings: signal([]),
+      selectedDrawing: signal({ id: 'drawing-id' } as Drawing),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -53,6 +60,11 @@ describe('MeasurementSummaryComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       selectAnnotationsByMeasurementIdsOnDrawing: jest.fn().mockName('selectAnnotationsByMeasurementIdsOnDrawing'),
+    });
+
+    userSettingsApi = MockService(UserSettingsApi, {
+      userSettings: signal(undefined),
+      updateUserSettings: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -74,6 +86,7 @@ describe('MeasurementSummaryComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MeasurementsFacade, useValue: measurementsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
     })
       .overrideComponent(MeasurementSummaryComponent, { set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] } })
@@ -218,6 +231,68 @@ describe('MeasurementSummaryComponent', () => {
             } as MeasurementRowData,
           ]);
         });
+      });
+
+      it('should filter out measurements that are not from the current drawing when showOnlyFromCurrentDrawing is set', async () => {
+        drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
+        drawingsApi.selectedDrawing = signal({ id: 'drawing-id' } as Drawing);
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              id: 'test-measurement-id-1',
+              layerId: 'layer-id',
+              itemDescription: 'item-description',
+              annotationDescription: 'annotation-description',
+              length: 5,
+              count: 6,
+              area: 7,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: true,
+              drawingIds: ['drawing-id'],
+              userName: 'user-name',
+            } as Measurement,
+            {
+              id: 'test-measurement-id-2',
+              layerId: 'layer-id',
+              itemDescription: 'item-description',
+              annotationDescription: 'annotation-description',
+              length: 5,
+              count: 6,
+              area: 7,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: true,
+              drawingIds: ['other-drawing-id'],
+              userName: 'user-name',
+            } as Measurement,
+          ])
+        );
+        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+          signal({
+            [measurementSummary_showOnlyFromCurrentDrawing_settingsKey]: true,
+          })
+        );
+
+        createComponent();
+
+        const data = await loadGridDataSource();
+
+        expect(data).toEqual([
+          {
+            id: 'test-measurement-id-1',
+            layerId: 'layer-id',
+            itemDescription: 'item-description',
+            annotationDescription: 'annotation-description',
+            length: 5,
+            count: 6,
+            area: 7,
+            type: 'measurements.summary.length',
+            uom: 'measurements.summary.meter',
+            isLinked: 'measurements.summary.yes',
+            drawingName: 'drawing-name',
+            userName: 'user-name',
+            drawingId: 'drawing-id',
+          } as MeasurementRowData,
+        ]);
       });
 
       it('should filter out measurements that are not found in the active drawings', async () => {
@@ -623,6 +698,44 @@ describe('MeasurementSummaryComponent', () => {
       component.close();
 
       expect(measurementsFacade.setIsSummaryOpen).toHaveBeenCalledExactlyOnceWith(false);
+    });
+  });
+
+  describe('showOnlyFromCurrentDrawing', () => {
+    it('should have default value as false when nothing found in user settings', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(undefined));
+
+      createComponent();
+
+      expect(component.showOnlyFromCurrentDrawing()).toBe(false);
+    });
+
+    [true, false].forEach((showOnlyFromCurrentDrawing) => {
+      it('should take the value from user settings', () => {
+        jest
+          .spyOn(userSettingsApi, 'userSettings')
+          .mockImplementation(
+            signal({ [measurementSummary_showOnlyFromCurrentDrawing_settingsKey]: showOnlyFromCurrentDrawing })
+          );
+
+        createComponent();
+
+        expect(component.showOnlyFromCurrentDrawing()).toBe(showOnlyFromCurrentDrawing);
+      });
+    });
+  });
+
+  describe('setShowOnlyFromCurrentDrawing', () => {
+    [true, false].forEach((showOnlyFromCurrentDrawing) => {
+      it(`should set showOnlyFromCurrentDrawing to ${showOnlyFromCurrentDrawing}`, () => {
+        createComponent().setShowOnlyFromCurrentDrawing(showOnlyFromCurrentDrawing);
+
+        expect(component.showOnlyFromCurrentDrawing()).toEqual(showOnlyFromCurrentDrawing);
+        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(
+          measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
+          showOnlyFromCurrentDrawing
+        );
+      });
     });
   });
 
