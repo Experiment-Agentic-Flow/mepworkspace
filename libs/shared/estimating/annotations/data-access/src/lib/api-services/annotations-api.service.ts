@@ -46,6 +46,10 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
+  readonly isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
+
+  readonly isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
+  
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
     ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
     map((action) => action.data)
