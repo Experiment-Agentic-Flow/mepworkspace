@@ -1,22 +1,22 @@
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, Observable, of, throwError } from 'rxjs';
 import { filter, map, switchMap, take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WbsNodesResolverService {
   readonly wbsApi = inject(HcuiWbsApi);
-  readonly stateService = inject(StateService);
+  readonly hcuiEstimatesApi = inject(HcuiEstimatesApi)
   readonly actions$ = inject(Actions);
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
-    return combineLatest([this.wbsApi.customerForestId$, this.stateService.estimateWbsTrees$]).pipe(
+    return combineLatest([this.wbsApi.customerForestId$, this.hcuiEstimatesApi.estimateWbsTreeList$]).pipe(
       take(1),
       filter(([customerForestId]) => customerForestId != null),
       switchMap(([customerForestId, estimateWbsTrees]) => {
@@ -37,11 +37,11 @@ export class WbsNodesResolverService {
             }
         );
 
-        this.stateService.loadNodes(treeInformationList);
+        this.wbsApi.loadNodes(treeInformationList);
 
         const success$ = this.actions$.pipe(
           ofType(WbsActions.loadNodesSuccess),
-          switchMap(() => this.stateService.nodesLoaded$),
+          switchMap(() => this.wbsApi.nodesLoaded$),
           filter((nodesLoaded) => nodesLoaded),
           map(() => true)
         );
