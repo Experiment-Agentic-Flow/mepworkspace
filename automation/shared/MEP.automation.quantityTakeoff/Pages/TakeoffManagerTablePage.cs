@@ -36,6 +36,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byColumnOptionsButton = By.Id("columnOptionsButton");
     private By _byManagePropertyAndColumnOptionsButton = By.Id("managePropertyButton");
     private By _byManagePropertiesAndColumnsCancelButton = By.Id("cancelButton");
+    private By _byManagePropertiesAndColumnsApplyButton = By.Id("submitButton");
     private By _byColumnPickerButton = By.Id("columnPicker");
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
@@ -390,7 +391,13 @@ namespace MEP.automation.quantityTakeoff.Pages
     {
       return ActionsHelper.ReturnTextFromWebElementsCollection(_byManagePropertiesAndColumnsActiveList);
     }
+    public void ClickManagePropertiesAndColumnsHideButton()
+    {
+      By byHideSpecificColumn = By.CssSelector("div.checkbox-container input[type='checkbox']:not(#hideColumn-itemDescription, #hideColumn-origin)");
+      ActionsHelper.ClickMultipleRows(byHideSpecificColumn, 3);
+    }
     public void ClickManagePropertiesAndColumnsCancelButton() => ActionsHelper.Click(_byManagePropertiesAndColumnsCancelButton);
+    public void ClickManagePropertiesAndColumnsApplyButton() => ActionsHelper.Click(_byManagePropertiesAndColumnsApplyButton);
     #endregion Methods
   }
 }
