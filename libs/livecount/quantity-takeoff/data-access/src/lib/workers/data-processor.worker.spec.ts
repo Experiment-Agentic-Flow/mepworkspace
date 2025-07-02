@@ -376,7 +376,6 @@ describe('Data Processor Worker', () => {
               referenceId: undefined,
             },
             {
-              
               'Product Name,Product': {
                 annotationId: null,
                 hasAnnotation: false,
@@ -399,7 +398,6 @@ describe('Data Processor Worker', () => {
               referenceId: undefined,
             },
             {
-              
               'Product Name,Product': {
                 annotationId: null,
                 hasAnnotation: false,
