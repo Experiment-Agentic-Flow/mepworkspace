@@ -109,7 +109,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     it('should emit the correct panel type when toolbar item changes in classic view', () => {
       const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
       
-      component.onClassicToolbarItemChange(ToolbarOptions.AuditTrail);
+      component.onStandardToolbarItemChange(ToolbarOptions.AuditTrail);
       
       expect(emitSpy).toHaveBeenCalledWith(TakeoffBottomPanelType.AuditTrail);
     });
@@ -120,7 +120,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       
       component.onSplitViewSearchItemChange(ToolbarOptions.Favorites);
       
-      expect(component.activeSearchPanel).toBe(TakeoffBottomPanelType.Favorites);
+      expect(component.activeSearchToolbarItem).toBe(TakeoffBottomPanelType.Favorites);
     });
 
     it('should correctly map toolbar options to panel types', () => {
@@ -142,7 +142,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture.detectChanges();
       
       const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
-      component.onClassicToolbarItemChange(ToolbarOptions.HVAC);
+      component.onStandardToolbarItemChange(ToolbarOptions.HVAC);
       
       expect(emitSpy).not.toHaveBeenCalledWith(TakeoffBottomPanelType.HVAC);
     });
@@ -152,7 +152,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture.detectChanges();
       
       const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
-      component.onClassicToolbarItemChange(ToolbarOptions.Assemblies);
+      component.onStandardToolbarItemChange(ToolbarOptions.Assemblies);
       
       expect(emitSpy).not.toHaveBeenCalledWith(TakeoffBottomPanelType.Assemblies);
     });
@@ -162,7 +162,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture.detectChanges();
       
       const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
-      component.onClassicToolbarItemChange(ToolbarOptions.Recommended);
+      component.onStandardToolbarItemChange(ToolbarOptions.Recommended);
       
       expect(emitSpy).not.toHaveBeenCalledWith(TakeoffBottomPanelType.Recommended);
     });
@@ -175,7 +175,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should handle designations panel type correctly', () => {
       const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
-      component.onClassicToolbarItemChange(ToolbarOptions.Designations);
+      component.onStandardToolbarItemChange(ToolbarOptions.Designations);
       
       expect(emitSpy).toHaveBeenCalledWith(TakeoffBottomPanelType.Designations);
     });
@@ -189,14 +189,14 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should maintain panel state when switching between views', () => {
       const testPanel = TakeoffBottomPanelType.Favorites;
-      component.activeSearchPanel = testPanel;
+      component.activeSearchToolbarItem = testPanel;
       
       component.isSplitAuditTrailMode = false;
       fixture.detectChanges();
       component.isSplitAuditTrailMode = true;
       fixture.detectChanges();
       
-      expect(component.activeSearchPanel).toBe(testPanel);
+      expect(component.activeSearchToolbarItem).toBe(testPanel);
     });
 
     it('should reset audit trail maximized state when switching views', () => {
@@ -280,7 +280,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should handle undefined panel type gracefully', () => {
       const emitSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
-      component.onClassicToolbarItemChange(undefined as unknown as ToolbarOptions);
+      component.onStandardToolbarItemChange(undefined as unknown as ToolbarOptions);
       expect(emitSpy).not.toHaveBeenCalled();
     });
   });
