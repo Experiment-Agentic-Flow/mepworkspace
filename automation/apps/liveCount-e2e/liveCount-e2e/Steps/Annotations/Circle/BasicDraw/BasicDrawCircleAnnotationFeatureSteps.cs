@@ -217,6 +217,7 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheCircleOnADifferentDrawing()
     {
       PointCoords[] selectCircleCoords = { new(540, 515) };
+      PointCoords[] deselectCircleCoords = { new(85, 85) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 150, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
@@ -226,6 +227,8 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCircleCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -342,11 +345,14 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
     public void ThenTheEstimatorUpdatesTheDrawingPageScaleForCircle()
     {
       PointCoords[] selectCircleCoords = { new(125, 125) };
+      PointCoords[] deselectCircleCoords = { new(500, 500) };
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCircleCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
       _waitHelper.PowerNap("large");
       _assertHelper.CircleAssertHelper(_updatedDrawingPageScale);
