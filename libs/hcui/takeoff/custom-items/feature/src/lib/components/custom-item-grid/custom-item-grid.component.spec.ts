@@ -14,14 +14,26 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './custom-item-grid.component';
-
+import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
+  spyOnAllFunctions(customItemDataSourceBuilderService);
+
   let customItemGridFacade: CustomItemGridFacade;
+  let stateService = {
+    contentViewType$: EMPTY as Observable<ContentViewType>,
+    userId$: EMPTY,
+    get isDeleteTakeoffSuccessfully$() {
+      return EMPTY;
+    },
+    get deleteErrorInformation$() {
+      return EMPTY;
+    },
+  };
 
   beforeEach(() => {
     const mockGridOptions = (): Partial<MEPGridOptions> => {
@@ -43,17 +55,6 @@ describe('CustomItemGridComponent', () => {
       getGridOptions: () => <any>mockGridOptions(),
     });
 
-    const stateService = {
-      contentViewType$: EMPTY,
-      userId$: EMPTY,
-      get isDeleteTakeoffSuccessfully$() {
-        return EMPTY;
-      },
-      get deleteErrorInformation$() {
-        return EMPTY;
-      },
-    };
-
     const coreTakeoffFacade = {
       takeoffSuccess$: EMPTY,
     };
@@ -73,7 +74,11 @@ describe('CustomItemGridComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [CustomItemGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [
+        CustomItemGridComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(MepNoDataPlaceholderComponent),
+      ],
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
@@ -795,5 +800,106 @@ describe('CustomItemGridComponent', () => {
 
     fixture.detectChanges();
     expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('OnContentReady', () => {
+    it('should prepare no data text on content ready', () => {
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
+        switch (translationKey) {
+          case 'takeoffCustomItemsFeature.customItem.noEstimateCustomItemsInfoTitle':
+            return 'noEstimateCustomItemsInfoTitle';
+          case 'takeoffCustomItemsFeature.customItem.noEstimateCustomItemsInfo':
+            return 'noEstimateCustomItemsInfo';
+          default:
+            return '';
+        }
+      });
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      } as any;
+
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      fixture.detectChanges();
+      expect(noDataDiv.innerHTML).toContain('<mep-no-data-placeholder></mep-no-data-placeholder>');
+    });
+
+    it('should not show the no data text when the grid has items', () => {
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      fixture.detectChanges();
+
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('span');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+      fixture.detectChanges();
+
+      expect(grid.innerHTML).toContain('dx-datagrid-nodata');
+    });
+
+    it('should replace dx-datagrid-nodata with mep-no-data-placeholder when the datasource of grid is empty array', () => {
+      const mockDataSource = {
+        items: jest.fn().mockReturnValue([]),
+        store: jest.fn().mockReturnValue({
+          key: jest.fn().mockReturnValue('id'),
+        }),
+        load: jest.fn().mockResolvedValue([]),
+      } as unknown as DataSource;
+      jest.spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration').mockReturnValue({
+        dataSource: mockDataSource,
+      });
+
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      fixture.detectChanges();
+
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('span');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      };
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const gridDataSource = mepGrid.gridOptions.dataSource as DataSource;
+      gridDataSource.items = () => [];
+
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+      fixture.detectChanges();
+
+      expect(grid.innerHTML).toContain('dx-datagrid-nodata');
+    });
   });
 });

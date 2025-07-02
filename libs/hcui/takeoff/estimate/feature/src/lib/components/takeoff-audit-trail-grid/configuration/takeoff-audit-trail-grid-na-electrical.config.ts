@@ -1,11 +1,11 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { takeUntil, take } from 'rxjs/operators';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -18,10 +18,10 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
-    private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private hcuiEstiamtesApi: HcuiEstimatesApi,
   ) {
-    this.stateService.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
+    this.hcuiEstiamtesApi.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({
         columns: this.getGridColumns(),
       });
@@ -69,12 +69,14 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
         translation: this.translocoService.translate(`source.CustomLibrary`),
       },
       {
+        key: AssemblyCategory.Designation,
+        translation: this.translocoService.translate(`source.Designation`),
+      },
+      {
         key: Catalog.EstimateAssembly,
         translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
-      { key: Catalog.Custom,
-        translation: this.translocoService.translate(`source.EstimateItems`),
-      },
+      { key: Catalog.Custom, translation: this.translocoService.translate(`source.EstimateItems`) },
       {
         key: Catalog.UpcCode,
         translation: this.translocoService.translate(`source.${Catalog.UpcCode}`),
@@ -91,7 +93,6 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
         key: Catalog.Typical,
         translation: this.translocoService.translate(`source.${Catalog.Typical}`),
       },
-
     ];
     return sourceFilterValues;
   }
