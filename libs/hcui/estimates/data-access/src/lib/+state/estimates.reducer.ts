@@ -118,8 +118,7 @@ const estimatesReducer = createReducer(
     ...state,
     isOnCopyEstimateWithTakeoff: false,
     isInvalidMcaaToken: false,
-    createEstimateInformation: action.createEstimateInformation,
-    isSpinnerVisible: false,
+    createEstimateInformation: action.createEstimateInformation
   })),
   on(SharedEstimatesActions.loadAndSelectEstimate, (state) => ({
     ...state,
