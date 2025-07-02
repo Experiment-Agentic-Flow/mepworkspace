@@ -158,6 +158,7 @@ export class ConnectFileProcessor {
    */
   private createHeadersAndChildItems(groups: Map<string, ConnectFileItem[]>, modelId: string): ConnectFileItem[] {
     const result: ConnectFileItem[] = [];
+
     groups.forEach((items, compositeKey) => {
       const firstItem = items[0];
 
@@ -168,6 +169,7 @@ export class ConnectFileProcessor {
 
       // Create header record
       const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
+
       const headerRecord: ConnectFileItem = {
         id: parentId,
         parentId: null,
@@ -196,6 +198,11 @@ export class ConnectFileProcessor {
     return result;
   }
 
+  /**
+   * Aggregates properties from multiple ConnectFileItems
+   * @param items The ConnectFileItem array to aggregate properties from
+   * @returns An object with aggregated properties
+   */
   getAggregatedProperties(items: ConnectFileItem[]): { [key: string]: PropertyDetail } {
     let aggregatedProperties: { [key: string]: PropertyDetail } = {};
     // Aggregate all PropertyDetail properties that presents in all items in each group
