@@ -17,6 +17,7 @@ import {
   takeoffManagerLoadedSuccess,
   QuantityTakeoffPartialState,
   ConnectFileItem,
+  UpdateQuantityRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
@@ -173,6 +174,10 @@ export class TakeoffItemGridConfig {
           });
       },
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+      update: (key, values) => {
+        const updateRequest: UpdateQuantityRequest = {key, values: JSON.stringify(values)};
+        return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest));
+      },
     });
   }
 

@@ -11,6 +11,7 @@ import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworksp
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { UpdateQuantityRequest } from '../models/request-options';
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +26,12 @@ export class QuantityTakeoffService {
     private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi
   ) {}
+
+  updateTakeoffItem(takeoffItem: UpdateQuantityRequest): Observable<boolean> {
+    return this.httpClient.put<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
+      headers: this.getHeaders(),
+    });
+  }
 
   addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<boolean> {
     return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
@@ -68,16 +75,13 @@ export class QuantityTakeoffService {
 
   getPsetDefinitions(connectIds: string[]) {
     let params = new HttpParams();
-    
+
     // Add each connectId as an indexed parameter (connectIds0, connectIds1, etc.)
     connectIds.forEach((id, index) => {
       params = params.append(`connectIds`, id);
     });
-    
-    return this.httpClient.get<any>(
-      `${this.quantityTakeoffBaseURI}/connect3DModel/Properties`,
-      { params }
-    );
+
+    return this.httpClient.get<any>(`${this.quantityTakeoffBaseURI}/connect3DModel/Properties`, { params });
   }
 
   getActiveProperties(estimateId: string): Observable<any> {
