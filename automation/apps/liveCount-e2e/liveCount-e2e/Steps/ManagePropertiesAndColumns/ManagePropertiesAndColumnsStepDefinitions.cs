@@ -46,5 +46,18 @@ namespace liveCount_e2e.Steps.ManagePropertiesAndColumns
       _takeoffManagerTablePage.ClickManagePropertiesAndColumnsCancelButton();
       Assert.Equal(_takeoffManagerGridColumnNames.TakeoffManagerGridColumnHeaders, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
     }
+    [When(@"the estimator clicks the Hide column checkbox for a specific column")]
+    public void WhenTheEstimatorClicksTheHideColumnCheckboxForASpecificColumn()
+    {
+      _takeoffManagerTablePage.ClickManagePropertiesAndColumnsHideButton();
+      _takeoffManagerTablePage.ClickManagePropertiesAndColumnsApplyButton();
+    }
+
+    [Then(@"the column should no longer be visible in the takeoff grid")]
+    public void ThenTheColumnShouldNoLongerBeVisibleInTheTakeoffGrid()
+    {
+      Assert.Equal(_takeoffManagerGridColumnNames.ActiveColumnsAfterHiding, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
+    }
+
   }
 }

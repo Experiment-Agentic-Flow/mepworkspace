@@ -58,7 +58,6 @@ const commonKeys = [
   CUSTOMER_FEATURE_KEY,
   LICENSE_FEATURE_KEY,
   TERMS_FEATURE_KEY,
-  WBS_FEATURE_KEY,
   ORCHESTRATION_FEATURE_KEY,
   ESTIMATETAKEOFF_FEATURE_KEY,
   SCALES_FEATURE_KEY,
@@ -70,7 +69,7 @@ const commonKeys = [
   FEATURE_FLAGS_FEATURE_KEY,
 ];
 
-const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY];
+const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY, WBS_FEATURE_KEY];
 const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
@@ -108,13 +107,10 @@ export function clearState(reducer) {
   return function (state, action) {
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
       featureKeys.forEach((key) => (state[key] = undefined));
+    }
+    return reducer(state, action);
   };
-  return reducer(state, action);
 }
-
-}
-
-
 
 //devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
 const logrocketMiddleware = createNgrxMiddleware(LogRocket);
