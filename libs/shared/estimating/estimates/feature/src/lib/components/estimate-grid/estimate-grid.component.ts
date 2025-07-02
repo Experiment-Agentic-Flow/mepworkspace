@@ -234,6 +234,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
       createToolbarItem({
         ...defaultCreateToolbarItem,
         id: 'createEstimate',
+        dataProductId: 'createEstimateButton',
         hideItem$: this.hideCreateEstimateButton$,
         disableItem$: of(false),
         text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
