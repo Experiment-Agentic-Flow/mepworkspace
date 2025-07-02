@@ -7,6 +7,7 @@ import {
   DataProcessorMessage,
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 
 // Mock the entire worker file so we can control `self` and its interactions
@@ -223,7 +224,7 @@ describe('Data Processor Worker', () => {
 
       // Spy on the methods of the *actual* instance used by the worker
       // This is crucial if `ConnectFileProcessor` is directly instantiated within the worker.
-      jest.spyOn(ConnectFileProcessor.prototype, 'groupItemsWithAggregation').mockReturnValue([]);
+      jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup').mockReturnValue([]);
       jest
         .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
         .mockReturnValue({ parentItems: [], childItems: [] });
@@ -241,14 +242,14 @@ describe('Data Processor Worker', () => {
         file1: [
           {
             id: 'item1',
-            'Product Name': 'A',
+            'Product Name,Product': 'A',
             Product: 'Category A',
             itemType: '',
             origin: '',
           },
           {
             id: 'item2',
-            'Product Name': 'B',
+            'Product Name,Product': 'B',
             Product: 'Category B',
             itemType: '',
             origin: '',
@@ -257,7 +258,7 @@ describe('Data Processor Worker', () => {
         file2: [
           {
             id: 'item3',
-            'Product Name': 'C',
+            'Product Name,Product': 'C',
             Product: 'Category C',
             itemType: '',
             origin: '',
@@ -268,7 +269,7 @@ describe('Data Processor Worker', () => {
         {
           id: 'model1',
           connectFileId: 'file1',
-          groupingDefinition: ['Product Name'],
+          groupingDefinition: ['Product Name,Product'],
           estimateId: '',
           name: '',
           thumbnailPath: '',
@@ -291,14 +292,37 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      // Mock the behavior of groupItemsWithAggregation and segregateItemsByParentId
-      (ConnectFileProcessor.prototype.groupItemsWithAggregation as jest.Mock).mockImplementation(
+      const mockPsetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[] = [
+        {
+          connectFileId: 'file1',
+          pSetDefinitions: [
+            {
+              pSetName: 'Product',
+              propertyName: 'Product Name',
+              propertyType: 5,
+            },
+          ],
+        },
+        {
+          connectFileId: 'file2',
+          pSetDefinitions: [
+            {
+              pSetName: 'Product',
+              propertyName: 'Product Name',
+              propertyType: 5,
+            },
+          ],
+        },
+      ];
+
+      // Mock the behavior of convertGroupAndAggregateItems and segregateItemsByParentId
+      (ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup as jest.Mock).mockImplementation(
         (items, groupByFields, modelId) => {
           if (modelId === 'model1') {
-            return [{ id: 'grouped1', 'Product Name': 'A', Product: 'Category A', modelId: 'model1' }];
+            return [{ id: 'grouped1', 'Product Name,Product': 'A', Product: 'Category A', modelId: 'model1' }];
           }
           if (modelId === 'model2') {
-            return [{ id: 'grouped2', 'Product Name': 'C', Product: 'Category C', modelId: 'model2' }];
+            return [{ id: 'grouped2', 'Product Name,Product': 'C', Product: 'Category C', modelId: 'model2' }];
           }
           return [];
         }
@@ -315,6 +339,8 @@ describe('Data Processor Worker', () => {
       const request: ProcessConnectFileDataRequest = {
         connectFilesData: mockConnectFilesData,
         modelsList: mockModelsList,
+        isMetricJob: false,
+        psetDefinitionsForConnectFileIds: mockPsetDefinitionsForConnectFileIds,
       };
 
       await simulateWorkerMessage({
@@ -359,8 +385,8 @@ describe('Data Processor Worker', () => {
                 value: 0,
               },
               estimateId: undefined,
-              id: 'model2_',
-              itemDescription: '',
+              id: 'model2_C',
+              itemDescription: 'C',
               itemType: '',
               jobModelId: 'model2',
               origin: '',
@@ -371,7 +397,15 @@ describe('Data Processor Worker', () => {
           childItems: [
             {
               Product: 'Category A',
-              'Product Name': 'A',
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'A',
+              },
               id: 'model1_item1',
               itemDescription: 'A (1)',
               itemType: '',
@@ -381,7 +415,15 @@ describe('Data Processor Worker', () => {
             },
             {
               Product: 'Category B',
-              'Product Name': 'B',
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'B',
+              },
               id: 'model1_item2',
               itemDescription: 'B (1)',
               itemType: '',
@@ -391,13 +433,21 @@ describe('Data Processor Worker', () => {
             },
             {
               Product: 'Category C',
-              'Product Name': 'C',
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'C',
+              },
               id: 'model2_item3',
-              itemDescription: ' (1)',
+              itemDescription: 'C (1)',
               itemType: '',
               jobModelId: 'model2',
               origin: '',
-              parentId: 'model2_',
+              parentId: 'model2_C',
             },
           ],
         },
@@ -410,6 +460,8 @@ describe('Data Processor Worker', () => {
       const request: ProcessConnectFileDataRequest = {
         connectFilesData: {},
         modelsList: [],
+        isMetricJob: false,
+        psetDefinitionsForConnectFileIds: [],
       };
 
       await simulateWorkerMessage({
@@ -418,18 +470,20 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
-      expect(ConnectFileProcessor.prototype.groupItemsWithAggregation).not.toHaveBeenCalled();
+      expect(ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup).not.toHaveBeenCalled();
       expect(ConnectFileProcessor.prototype.segregateItemsByParentId).not.toHaveBeenCalled();
       expect(postMessageSpy).toHaveBeenCalledTimes(1);
     });
 
-     it('should skip models with empty or missing connectFilesData', async () => {
+    it('should skip models with empty or missing connectFilesData', async () => {
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-skip-empty' });
       postMessageSpy.mockClear();
 
       // Spy on groupItemsWithAggregation
-      const groupSpy = jest.spyOn(ConnectFileProcessor.prototype, 'groupItemsWithAggregation').mockReturnValue([]);
-      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId').mockReturnValue({ parentItems: [], childItems: [] });
+      const groupSpy = jest.spyOn(ConnectFileProcessor.prototype, 'convertAndAggregateItemsByGroup').mockReturnValue([]);
+      jest
+        .spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId')
+        .mockReturnValue({ parentItems: [], childItems: [] });
 
       const requestId = 'process-skip-empty';
       const mockConnectFilesData: Record<string, ConnectFileItem[]> = {
@@ -454,6 +508,8 @@ describe('Data Processor Worker', () => {
       const request: ProcessConnectFileDataRequest = {
         connectFilesData: mockConnectFilesData,
         modelsList: mockModelsList,
+        isMetricJob: false,
+        psetDefinitionsForConnectFileIds: [],
       };
 
       await simulateWorkerMessage({
@@ -463,7 +519,6 @@ describe('Data Processor Worker', () => {
       });
       expect(postMessageSpy).toHaveBeenCalledTimes(1);
       expect(ConnectFileProcessor.prototype.segregateItemsByParentId).not.toHaveBeenCalled();
-    
     });
 
     it('should use default grouping fields if groupingDefinition is empty', async () => {
@@ -494,13 +549,15 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      (ConnectFileProcessor.prototype.groupItemsWithAggregation as jest.Mock).mockReturnValue([
+      (ConnectFileProcessor.prototype.convertAndAggregateItemsByGroup as jest.Mock).mockReturnValue([
         { id: 'grouped1', modelId: 'model1' },
       ]);
 
       const request: ProcessConnectFileDataRequest = {
         connectFilesData: mockConnectFilesData,
         modelsList: mockModelsList,
+        isMetricJob: false,
+        psetDefinitionsForConnectFileIds: [],
       };
 
       await simulateWorkerMessage({
