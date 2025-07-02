@@ -1,9 +1,20 @@
-import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, Signal, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  Signal,
+  SimpleChanges,
+  ViewChild,
+  DestroyRef,
+} from '@angular/core';
 import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 import { SplitComponent } from 'angular-split';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,7 +23,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-adaptive-layout-takeoff-container',
   templateUrl: './adaptive-layout-takeoff-container.component.html',
   styleUrls: ['./adaptive-layout-takeoff-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChanges {
   @Input() activePanel: TakeoffBottomPanelType;
@@ -29,12 +40,13 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
   @Input() showRecommendedTakeoff$: Observable<boolean>;
   @Input() designationsEnabled: Signal<boolean>;
   @Input() isAutoFittingsEnabled$: Observable<boolean>;
-  
+
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
-  
+  private destroyRef = inject(DestroyRef);
+
   // Flag true if the application is in separate audit trail mode, otherwise false.
   _isSplitAuditTrailMode = false;
-  @Input() 
+  @Input()
   set isSplitAuditTrailMode(value: boolean) {
     if (this._isSplitAuditTrailMode !== value) {
       this._isSplitAuditTrailMode = value;
@@ -53,49 +65,50 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
   @ViewChild('splitInstance') splitInstance: SplitComponent;
 
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
-  activeSearchPanel: TakeoffBottomPanelType = TakeoffBottomPanelType.Library;
+  activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
 
   // Splitter state properties
   isAuditTrailMaximized = false;
   originalSplitSizes: number[] = [50, 50];
   maximizedSplitSizes: number[] = [0, 100];
 
-  // Expose TakeoffLayoutMode enum to template
+  // Expose to template
   takeoffLayoutModes = TakeoffLayoutMode;
-  
-  constructor() {}
+  ToolbarOptions = ToolbarOptions;
 
   ngOnInit() {
-    this.coreTakeoffFacade.takeoffSuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.refreshAuditTrail();
-      });
-    
+    this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.refreshAuditTrail();
+    });
+
     this.updateTakeoffLayoutMode();
   }
 
   ngOnChanges(changes: SimpleChanges) {
-     if (changes.activePanel && 
-        changes.activePanel.currentValue === TakeoffBottomPanelType.AuditTrail && 
-        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail) {
+    if (
+      changes.activePanel &&
+      changes.activePanel.currentValue === TakeoffBottomPanelType.AuditTrail &&
+      this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
+    ) {
       setTimeout(() => this.refreshAuditTrail(), 0);
     }
   }
 
   private updateTakeoffLayoutMode() {
-    const takeoffLayoutMode = this.isSplitAuditTrailMode ? TakeoffLayoutMode.SplitAuditTrail : TakeoffLayoutMode.Standard;
+    const takeoffLayoutMode = this.isSplitAuditTrailMode
+      ? TakeoffLayoutMode.SplitAuditTrail
+      : TakeoffLayoutMode.Standard;
     this.setActiveTakeoffLayoutMode(takeoffLayoutMode);
   }
 
   private setActiveTakeoffLayoutMode(takeoffLayoutMode: TakeoffLayoutMode) {
     this.activeTakeoffLayoutMode = takeoffLayoutMode;
-    
+
     // Reset maximized state when changing layout mode
     this.isAuditTrailMaximized = false;
-    
+
     // If audit trail split, ensure the split sizes are initialized correctly
-    if (takeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail&& this.splitInstance) {
+    if (takeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitInstance) {
       setTimeout(() => {
         this.splitInstance.setVisibleAreaSizes(this.originalSplitSizes);
       }, 0);
@@ -106,16 +119,16 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
     this.selectItemIdFromAuditTrail.emit(id);
   }
 
-  onClassicToolbarItemChange(toolbarItem: ToolbarOptions) {
+  onStandardToolbarItemChange(toolbarItem: ToolbarOptions) {
     // Preserve the active view type when changing panels
     const panelType = this.mapToolbarOptionToPanelType(toolbarItem);
-    
+
     // If selecting audit trail panel, don't change the view type
     this.takeoffToolbarMenuClicked.emit(panelType);
   }
 
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions) {
-    this.activeSearchPanel = this.mapToolbarOptionToPanelType(toolbarItem);
+    this.activeSearchToolbarItem = toolbarItem;
   }
 
   mapToolbarOptionToPanelType(toolbarItem: ToolbarOptions): TakeoffBottomPanelType {
@@ -160,7 +173,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
   // Toggle between maximized and original state
   toggleAuditTrailMaximize() {
     this.isAuditTrailMaximized = !this.isAuditTrailMaximized;
-    
+
     if (this.splitInstance) {
       if (this.isAuditTrailMaximized) {
         // Maximize the audit trail panel
