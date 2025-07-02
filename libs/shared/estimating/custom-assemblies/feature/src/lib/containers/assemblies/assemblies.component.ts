@@ -14,7 +14,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from 'libs/shared/estimating/custom-assemblies/custom-assemblies-flags';
+import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
