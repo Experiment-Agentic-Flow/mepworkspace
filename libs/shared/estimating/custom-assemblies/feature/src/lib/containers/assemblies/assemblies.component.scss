@@ -31,25 +31,25 @@
 }
 
 .title-text {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
   line-height: 24px;
   letter-spacing: 0.15px; 
   vertical-align: middle;
   color: $col_trimble_brand_neutral_gray;
 }
 
-.information-text {
-  font-size: 12px;
-  font-weight: 400;
+.description-text {
+  font-size: $font-size-small;
+  font-weight: $font-weight-regular;
   line-height: 18px;
-  letter-spacing: 0.15%; 
+  letter-spacing: 0.15px; 
   color: $col_neutral_gray_6;
   vertical-align: middle;  
 }
 
 .close-icon-holder {
-  font-size: 24px;  
+  font-size: $font-size-24;  
   padding: 0 16px;
   color: $col_trimble_brand_neutral_gray;
   background-color: $col_white;
