@@ -3,7 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, of, timer } from 'rxjs';
 import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
 import * as CompanySetupActions from './company-setup.actions';
-import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupService } from '../../services/company-setup/company-setup.service';
 import { ImportStatus } from '../../models/import-status.enum';
 
@@ -15,9 +15,9 @@ export class CompanySetupEffects {
   ) {}
 
   // Effect that triggers the import when a new customer is selected
-  startImportOnCustomerSelected$ = createEffect(() =>
+  startImportOnLoadLicenseSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomerActions.CustomerSelected),
+      ofType(LicenseActions.loadLicenseSuccess),
       map(() =>
       {
         return CompanySetupActions.importInProgress();
@@ -90,7 +90,9 @@ export class CompanySetupEffects {
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
           takeUntil(this.actions$.pipe(
-            ofType(CompanySetupActions.costLibraryImportCompleted)
+            ofType(CompanySetupActions.costLibraryImportCompleted,
+                   CompanySetupActions.importCompleted
+            )
           )),
           catchError(_ => of(CompanySetupActions.costLibraryImportCompleted()))
         );
@@ -113,7 +115,9 @@ export class CompanySetupEffects {
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
           takeUntil(this.actions$.pipe(
-            ofType(CompanySetupActions.unitsImportCompleted)
+            ofType(CompanySetupActions.unitsImportCompleted,
+                   CompanySetupActions.importCompleted
+            )
           )),
           catchError(_ => of(CompanySetupActions.unitsImportCompleted()))
         );

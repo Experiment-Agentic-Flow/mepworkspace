@@ -4,7 +4,7 @@ import { Action } from '@ngrx/store';
 import { Observable, of, throwError, concat, timer } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { CompanySetupEffects } from './company-setup.effects';
-import { CustomerActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupService } from '../../services/company-setup/company-setup.service';
 import * as CompanySetupActions from './company-setup.actions';
 import { fakeAsync, tick } from '@angular/core/testing';
@@ -36,24 +36,19 @@ describe('CompanySetupEffects', () => {
     effects = TestBed.inject(CompanySetupEffects);
   });
 
-  // Test suite for the startImportOnCustomerSelected$ effect
-  describe('startImportOnCustomerSelected$', () => {
-    it('should dispatch importInProgress action when CustomerSelected action is dispatched', () => {
+  // Test suite for the startImportOnLoadLicenseSuccess$ effect
+  describe('startImportOnLoadLicenseSuccess$', () => {
+    it('should dispatch importInProgress action when LoadLicenseSuccess action is dispatched', () => {
         // Define customer for the test
-        const customer: any = {
-          accountId: '12345',
-          accountName: 'Test Customer',
-          expiration: '2026-01-01',
-          sku: 'MEP-PRO',
-          uuid: 'uuid-12345',
-          productName: 'MEP Pro'
+        const license: any = {
+          id: '12345',
         };
         
-        // Define the source action stream with the CustomerSelected action
-        actions$ = hot('-a', { a: CustomerActions.CustomerSelected({ customer }) });
-        // The effect should map CustomerSelected to importInProgress action
+        // Define the source action stream with the LoadLicenseSuccess action
+        actions$ = hot('-a', { a: LicenseActions.loadLicenseSuccess({ license }) });
+        // The effect should map LoadLicenseSuccess to importInProgress action
         const expected = hot('-a', { a: CompanySetupActions.importInProgress() });
-        expect(effects.startImportOnCustomerSelected$).toBeObservable(expected);
+        expect(effects.startImportOnLoadLicenseSuccess$).toBeObservable(expected);
       });
   });
 
