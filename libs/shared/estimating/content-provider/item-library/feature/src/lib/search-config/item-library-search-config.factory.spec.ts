@@ -16,17 +16,39 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { amberCellNotificationOption } from '@hcworkspace/shared/user-interface/mep-grid';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('ItemLibrarySearchConfigFactory', () => {
   const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined, undefined);
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
   let featureFlagsApi: FeatureFlagsApi;
+  let authenticateApi: AuthenticateApi;
+  let localStorage: {getItem: jest.Mock; setItem: jest.Mock};
 
+  
   featureFlagsApi = MockService(FeatureFlagsApi);
   featureFlagsApi.getFlagStatus = () => signal(false);
 
+  authenticateApi = MockService(AuthenticateApi, {
+    get userId() {
+      return signal(null);
+    }
+  });
+
   beforeEach(async () => {
     jest.clearAllMocks();
+    localStorage = {
+      getItem: jest.fn().mockImplementation(() => {
+        return JSON.stringify('favorite-lists-content-search-grid-user-state-user_123');
+      }),
+      setItem: jest.fn()
+    };
+
+     Object.defineProperty(window, 'localStorage', {
+      value: localStorage,
+      writable: true
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -64,6 +86,10 @@ describe('ItemLibrarySearchConfigFactory', () => {
         {
           provide: RegionService,
           useFactory: () => MockService(RegionService),
+        },
+        {
+          provide: AuthenticateApi,
+          useValue: authenticateApi,
         },
       ],
     });
@@ -329,6 +355,55 @@ describe('ItemLibrarySearchConfigFactory', () => {
         expect.anything(),
         expect.anything(),
         'orderKey'
+      );
+    });
+  });
+
+   describe('stateStoring', () => {
+    it('should have state storing configured', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (
+        searchConfig = result
+      ));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.enabled).toBeTruthy();
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.type).toBe('custom');
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave).toBeDefined();
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad).toBeDefined();
+    });
+
+    it('should load grid state from local storage', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+      const spy = jest.spyOn(localStorage, 'getItem');
+
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      
+      subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));
+
+      searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad();
+
+      expect(spy).toHaveBeenCalledWith('item-library-content-search-grid-user-state-user_123');
+    });
+
+     it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+      const spy = jest.spyOn(localStorage, 'setItem');
+
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      
+      subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));      
+      
+      const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
+
+      searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave(gridState);
+
+      expect(spy).toHaveBeenCalledWith(
+        'item-library-content-search-grid-user-state-user_123',
+        JSON.stringify({ columns: [{ dataField: 'column1' }], selectedRowKeys: [] })
       );
     });
   });

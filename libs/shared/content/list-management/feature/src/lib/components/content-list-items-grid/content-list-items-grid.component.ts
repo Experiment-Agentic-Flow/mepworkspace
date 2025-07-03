@@ -182,6 +182,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         selectTextOnEditStart: true,
       }),
     });
+
+    this.gridOptions.stateStoring.storageKey = this.listItemOptions.storageKey;
     this.gridOptions.selection = createSelectionOptions({
       showRowSelector: this.listItemOptions.isCreateItemEnabled(),
     });
