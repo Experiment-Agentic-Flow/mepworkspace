@@ -67,7 +67,7 @@
       <div>
         <ng-container *ngFor="let dataEntryLogicRow of estimateInfoData.estimateDataEntryLogicRows; let ix = index">
           <div class="row data-entry-row">
-              <div *ngFor="let dataEntryLogic of dataEntryLogicRow; let columnIndex = index" [ngClass]="['col-'+ (dataEntryLogic.bootstrapCol ?? (12/dataEntryLogicRow.length))]">
+              <div *ngFor="let dataEntryLogic of dataEntryLogicRow; let columnIndex = index" [ngClass]="['col-'+ (dataEntryLogic.bsCol ?? (12/dataEntryLogicRow.length))]">
                   <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
               </div>
           </div>
@@ -82,7 +82,7 @@
       <div>
         <ng-container *ngFor="let dataEntryLogicRow of estimateInfoData.clientDataEntryLogicRows; let ix = index">
           <div class="row data-entry-row">
-              <div *ngFor="let dataEntryLogic of dataEntryLogicRow; let columnIndex = index" [ngClass]="['col-'+ (dataEntryLogic.bootstrapCol ?? (12/dataEntryLogicRow.length))]">
+              <div *ngFor="let dataEntryLogic of dataEntryLogicRow; let columnIndex = index" [ngClass]="['col-'+ (dataEntryLogic.bsCol ?? (12/dataEntryLogicRow.length))]">
                   <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
               </div>
           </div>
@@ -90,13 +90,6 @@
       </div>
 
     </twn-tab>
-    @if (false) 
-    {
-    <twn-tab
-      id="tab-custom"
-      [tabTitle]="customTabLabel">
-    </twn-tab>
-    }
 
   </twn-tabs>  
 

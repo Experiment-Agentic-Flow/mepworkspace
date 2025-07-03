@@ -18,7 +18,7 @@ export interface DataEntryCell {
     textInputLogicMode?: TextInputLogicMode, 
     format?: string;
     valueToTextMap?: ValueToText[];
-    bootstrapCol?: number;
+    bsCol?: number;
     minTextLength?: number, 
     maxTextLength?: number,
     minNumericValue?: number
@@ -349,7 +349,7 @@ export class EstimateInfoData  {
 
         const logic = new DataEntryLogic(elementId, value, entry, this.cellValueChanged);
 
-        logic.bootstrapCol = cell.bootstrapCol;
+        logic.bsCol = cell.bsCol;
 
         if (entry.dataType == DataType.Boolean) {
             if (entry.dataEntryMode === DataEntryMode.ComboBox) {

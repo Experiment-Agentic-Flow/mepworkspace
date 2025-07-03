@@ -64,11 +64,11 @@ export class EstimateDataAccess {
   private _batchUpdateCount = 0; // so we catch nested batch calls
   private _batchDeleteCount = 0; // so we catch nested batch calls
   private _batchAddCount = 0; // so we catch nested batch calls
+  public userName: string;
+  public userEmail: string;
   public isBusyAdding: boolean;
   public estimateId: string;
   public noUpdatesOnAdd = false;
-  public userName: string;
-  public userEmail: string;
 
   constructor(
     public estimate: Estimate,
@@ -101,15 +101,20 @@ export class EstimateDataAccess {
 
   composeModifiedBy() {
     let by = "";
-
-    if (this.userName && this.userEmail) 
-      by = `${this.userName} <${this.userEmail}>`;
-    else if (this.userName) 
+    if (this.userName) 
       by = this.userName;
     else if (this.userEmail) 
       by = this.userEmail;
 
     return by;
+  }
+  setEstimateModifiedOnBy(date?: Date) {
+    if (this.estimate?.mepEstimate) {
+      this.estimate.lastModifiedOn = date ?? new Date(Date.now())
+      this.estimate.lastModifiedBy = this.composeModifiedBy();
+      this.estimate.mepEstimate.lastModifiedOn = this.estimate.lastModifiedOn;
+      this.estimate.mepEstimate.lastModifiedBy = this.estimate.lastModifiedBy;
+    }
   }
 
   checkEntity(entity: EstimatingEntity, changeType: ChangeType) {
@@ -152,14 +157,15 @@ export class EstimateDataAccess {
     }
   }
 
+  // this is for writing 
   writeToHistory(trackableChanges: TrackableChange[], completed?: (error?: HttpErrorResponse) => void) {
     if (this.estimateItemService && trackableChanges.length) {
 
       const tcPayloads = trackableChanges.map((tc) => JSON.stringify(tc));
       
       // this method "addEstimateItems" is terribly named.  It is used to submit trackablechanges
-      // to the estimateItem service which will handle updating history for any type of record,
-      // but it also parses the trackable chaages for estimateItem records and actually does the work of adding, updating, and deleting them
+      // to the estimateItem service which will handle updating history for multiple types of records,
+      // but it also parses the trackable changes for estimateItem records and actually does the work of adding, updating, and deleting them
       this.estimateItemService.addEstimateItems(tcPayloads).subscribe({
         next: () => {
           if (completed)
@@ -168,29 +174,22 @@ export class EstimateDataAccess {
         error: (error: HttpErrorResponse) => {
           if (completed)
             completed(error);
+        
+          this.estimateChangeHistoryWriteFailed(trackableChanges, error);
         }
       });
     }
   }
 
-  setEstimateModified(date?: Date) {
-    if (this.estimate?.mepEstimate) {
-      this.estimate.lastModifiedOn = date ?? new Date(Date.now())
-      this.estimate.lastModifiedBy = this.composeModifiedBy();
-      this.estimate.mepEstimate.lastModifiedOn = this.estimate.lastModifiedOn;
-      this.estimate.mepEstimate.lastModifiedBy = this.estimate.lastModifiedBy;
-    }
-  }
-
   updateEstimateModified(date?: Date) {
     if (this.estimateService && this.estimate) {
-      this.setEstimateModified(date);
+      this.setEstimateModifiedOnBy(date);
       this.estimateService.update(this.estimate.mepEstimate.mepEstimateDto).subscribe({
         next: (result) => {
           console.log('Success updating estimate modify date');
         },
         error: (error) => {
-          console.log('Error updating estimate modify date', error);
+          this.estimateWriteFailed([], error);
         }
       });
     }
@@ -198,13 +197,13 @@ export class EstimateDataAccess {
 
   updateEstimate() {
     if (this.estimateService && this.estimate?.mepEstimate) {
-      this.setEstimateModified();
+      this.setEstimateModifiedOnBy();
       this.estimateService.update(this.estimate.mepEstimate.mepEstimateDto).subscribe({
         next: (result) => {
           console.log('Success updating estimate');
         },
         error: (error) => {
-          console.log('Error updating estimate', error);
+          this.estimateWriteFailed([], error);
         }
       });
     }
@@ -318,7 +317,7 @@ export class EstimateDataAccess {
       if (this.estimate?.mepEstimate) {
         const value = FieldPath.getValueFromPropertyPath(trackableChangeUpdate.toValues, trackableChangeUpdate.baseChangeFieldName);
         this.estimate.mepEstimate.setFieldValue(FieldPath.nameof<Estimate>("estimateInfo") + "." + trackableChangeUpdate.baseChangeFieldName, value);
-        this.setEstimateModified();
+        this.setEstimateModifiedOnBy();
 
         this.estimateService.update(this.estimate.mepEstimate.mepEstimateDto).subscribe({
           next: (result) => {
@@ -1017,38 +1016,47 @@ export class EstimateDataAccess {
     }
   }
 
+  estimateChangeHistoryWriteFailed(trackableChanges: TrackableChange[], error: HttpErrorResponse) {
+    if (this.ecNotifier)
+      this.ecNotifier.historyWriteFailed$.next({estimateId: this.estimate.id, trackableChanges: trackableChanges, error: error});      
+  }
+
+  estimateWriteFailed(trackableChanges: TrackableChange[], error: HttpErrorResponse) {
+    if (this.ecNotifier)
+      this.ecNotifier.estimateWriteFailed$.next({estimateId: this.estimate.id, trackableChanges: trackableChanges, error: error});      
+  }
 
   estimateChangeNotifyAdded(trackableChanges: TrackableChangeAddRecord[]) {
     if (this.ecNotifier)
-      this.ecNotifier.itemsAdded$.next(trackableChanges);      
+      this.ecNotifier.itemsAdded$.next({estimateId: this.estimate.id, trackableChanges});      
   }
 
   estimateChangeNotifyAddFailed(trackableChanges: TrackableChangeAddRecord[], error: HttpErrorResponse) {
     console.log("Add Failed - " + trackableChanges[0].typeIdOfRecord + " " + JSON.stringify(error));
     if (this.ecNotifier)
-      this.ecNotifier.itemsAddFailed$.next({trackableChanges: trackableChanges, error: error});      
+      this.ecNotifier.itemsAddFailed$.next({estimateId: this.estimate.id, trackableChanges: trackableChanges, error: error});      
   }
 
   estimateChangeNotifyUpdated(trackableChanges: TrackableChangeUpdate[]) {
     if (this.ecNotifier)
-      this.ecNotifier.itemsUpdated$.next(trackableChanges);      
+      this.ecNotifier.itemsUpdated$.next({estimateId: this.estimate.id, trackableChanges});      
   }
 
   estimateChangeNotifyUpdateFailed(trackableChanges: TrackableChangeUpdate[], error: HttpErrorResponse) {
     console.log("Update Failed - " + trackableChanges[0].typeIdOfRecord + " " + JSON.stringify(error));
     if (this.ecNotifier)
-      this.ecNotifier.itemsUpdateFailed$.next({trackableChanges: trackableChanges, error: error});      
+      this.ecNotifier.itemsUpdateFailed$.next({estimateId: this.estimate.id, trackableChanges: trackableChanges, error: error});      
   }
 
   estimateChangeNotifyDeleted(trackableChanges: TrackableChangeDeleteRecord[]) {
     if (this.ecNotifier)
-      this.ecNotifier.itemsDeleted$.next(trackableChanges);      
+      this.ecNotifier.itemsDeleted$.next({estimateId: this.estimate.id, trackableChanges});      
   }
 
   estimateChangeNotifyDeleteFailed(trackableChanges: TrackableChangeDeleteRecord[], error: HttpErrorResponse) {
     console.log("Delete Failed - " + trackableChanges[0].typeIdOfRecord + " " + JSON.stringify(error));
     if (this.ecNotifier)
-      this.ecNotifier.itemsDeleteFailed$.next({trackableChanges: trackableChanges, error: error});      
+      this.ecNotifier.itemsDeleteFailed$.next({estimateId: this.estimate.id, trackableChanges: trackableChanges, error: error});      
   }
 
   private doneBatch(

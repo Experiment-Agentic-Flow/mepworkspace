@@ -34,7 +34,7 @@ export class DataEntryLogic {
     shouldCompactSpaces = true;
     isBubbleErrorToolTip = false;
     isCustomCheckBoxChecked= false;
-    bootstrapCol: number;
+    bsCol: number;
     dateTimeValue: Date;
     dateTimeShowShort = true;
     dateTimeShowDate = true;
@@ -97,7 +97,6 @@ export class DataEntryLogic {
                 else
                     this.dateTimeValue = new Date(value);
             }
-
         }        
     }
 
@@ -514,7 +513,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     dataType: DataType;
     align: AlignText;
     width: any;
-    bootstrapCol: number;
+    bsCol: number;
     format: string;
     isReadOnly: boolean;
     nonEditable: boolean; // is this column typeable into, based on the data

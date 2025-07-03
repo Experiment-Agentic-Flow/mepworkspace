@@ -1081,11 +1081,14 @@ export class EstimateViewRecManager implements ViewRecManager {
 
 @Injectable({ providedIn: "root" })
 export class EstimateChangeNotifier {
-  public readonly itemsAdded$ = new Subject<TrackableChangeAddRecord[]>();
-  public readonly itemsAddFailed$ = new Subject<{trackableChanges: TrackableChangeAddRecord[], error: HttpErrorResponse}>();
-  public readonly itemsUpdated$ = new Subject<TrackableChangeUpdate[]>();
-  public readonly itemsUpdateFailed$ = new Subject<{trackableChanges: TrackableChangeUpdate[], error: HttpErrorResponse}>();
-  public readonly itemsDeleted$ = new Subject<TrackableChangeDeleteRecord[]>();
-  public readonly itemsDeleteFailed$ = new Subject<{trackableChanges: TrackableChangeDeleteRecord[], error: HttpErrorResponse}>();
+  public readonly itemsAdded$ = new Subject<{estimateId: string, trackableChanges:TrackableChangeAddRecord[]}>();
+  public readonly itemsAddFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChangeAddRecord[], error: HttpErrorResponse}>();
+  public readonly itemsUpdated$ = new Subject<{estimateId: string, trackableChanges:TrackableChangeUpdate[]}>();
+  public readonly itemsUpdateFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChangeUpdate[], error: HttpErrorResponse}>();
+  public readonly itemsDeleted$ = new Subject<{estimateId: string, trackableChanges: TrackableChangeDeleteRecord[]}>();
+  public readonly itemsDeleteFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChangeDeleteRecord[], error: HttpErrorResponse}>();
+
+  public readonly historyWriteFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChange[], error: HttpErrorResponse}>();
+  public readonly estimateWriteFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChange[], error: HttpErrorResponse}>();
 }
 
