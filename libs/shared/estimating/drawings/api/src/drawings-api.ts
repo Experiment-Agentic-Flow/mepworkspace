@@ -54,6 +54,8 @@ export abstract class DrawingsApi {
    */
   activeDrawingScale$: Observable<Scale>;
 
+  isChangeScaleInProgress$: Observable<boolean>;
+
   isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 
   /**
@@ -126,6 +128,6 @@ export abstract class DrawingsApi {
   abstract selectPreviouslySelectedDrawing(): void;
 
   abstract refreshDrawings(estimateId: string);
-  
+
   abstract scaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number): void;
 }
