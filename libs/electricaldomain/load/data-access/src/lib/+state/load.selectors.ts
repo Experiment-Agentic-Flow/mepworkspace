@@ -8,6 +8,7 @@ export const getLoadState = createFeatureSelector<LoadState>(LOAD_FEATURE_KEY);
 export const fetchedProjectId = createSelector(getLoadState, (state: LoadState) => state.projectId);
 export const fetchedLoadId = createSelector(getLoadState, (state: LoadState) => state.loadId);
 export const isLoaded = createSelector(getLoadState, (state: LoadState) => state.loaded);
+export const isApplying = createSelector(getLoadState, (state: LoadState) => state.isApplying);
 export const fetchedLoad = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState);
 export const fetchedRegulation = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.regulation);
 export const fetchedLoadTypeOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loadType);
