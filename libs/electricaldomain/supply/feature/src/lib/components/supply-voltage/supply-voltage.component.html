@@ -4,7 +4,7 @@
     <div class="common-content-area-section">
       <label class="common-content-area-section-header-text">{{t('supply.connectionVoltage.supplyVoltage')}} (V)</label>
       <div class="supply-voltage-section">
-        <div class="modus-text-input" style="width: 106px" *ngIf="supplyWithOptions.op3v.available">
+        <div class="modus-text-input" style="width: 106px" *ngIf="supplyWithOptions.op3v.available" [class.disabled]="!isInputEnabledSignal()">
           <div class="label-container">
             <span style="display: flex; align-items: center; gap: 4px;">
               <label class="label-text-normal">{{t('supply.voltage.phase')}} /</label>
@@ -26,7 +26,7 @@
             {{t('supply.voltage.error', {min: supplyWithOptions.op3v.minValue, max: supplyWithOptions.op3v.maxValue})}}
           </label>
         </div>
-        <div class="modus-text-input" style="width: 106px">
+        <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
           <div class="label-container">
             <span style="display: flex; align-items: center; gap: 4px;">
               <label class="label-text-normal">{{t('supply.voltage.phase')}} /</label>
