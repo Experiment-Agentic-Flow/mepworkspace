@@ -4418,4 +4418,36 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.columnOption).not.toHaveBeenCalled();
     });
   });
+
+  describe('onClearSelection', () => {
+    it('should call clearRowSelection when onClearSelection is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const clearRowSelectionSpy = jest.spyOn(component, 'clearRowSelection');
+
+      component.onClearSelection();
+
+      expect(clearRowSelectionSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should deselect all rows in the grid when onClearSelection is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            deselectAll: jest.fn()
+          }
+        }
+      };
+      const deselectAllSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+      component.onClearSelection();
+
+      expect(deselectAllSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
