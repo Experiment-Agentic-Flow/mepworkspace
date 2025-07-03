@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core"
+import { Component, Input, OnInit } from "@angular/core"
 import { Router, NavigationStart } from "@angular/router"
 import { filter } from "rxjs/operators"
 import { SnackbarService } from "./snackbar.service"
@@ -14,13 +14,13 @@ import { SnackbarEntryActionType } from "./snackbar-entry"
     ],
   standalone: false
 })
-export class SnackbarComponent {
+export class SnackbarComponent implements OnInit {
     // Mainly for auto test
     @Input() id = "snackbar";
     private spreadsheetDisplayed = false;
     private timerId: number;
-    constructor(readonly service: SnackbarService,
-        router: Router) {
+
+    constructor(readonly service: SnackbarService, private router: Router) {
         this.service.onShow.subscribe(() => {
             // An entry was just added, restart timer
             this.clearTimer();
@@ -30,7 +30,7 @@ export class SnackbarComponent {
         router.events
             .pipe(filter(event => event instanceof NavigationStart))
             .subscribe((event: NavigationStart) => {
-                if (event.url.startsWith("/estimates/") || event.url.startsWith("/labor/ratetable/")) {
+                if (event.url.startsWith("/estimates/") || event.url.startsWith("/labor/ratetables/")) {
                     this.spreadsheetDisplayed = true;
                 } else {
                     this.spreadsheetDisplayed = false;
@@ -43,6 +43,12 @@ export class SnackbarComponent {
                     this.service.clearEntry();
                 }
             });
+    }
+
+    ngOnInit() {
+        //The navigation event is not triggered when the page is refreshed
+        const currentUrl = window.location.href;
+        this.spreadsheetDisplayed = currentUrl.includes('/estimates/') || currentUrl.includes('/labor/ratetables/');
     }
 
     // User clicks UNDO, RETRY, etc
@@ -84,6 +90,8 @@ export class SnackbarComponent {
     }
 
     get heightFromBottom(): string {
-        return this.spreadsheetDisplayed ? "120px" : "40px";
+        //Use % in order to be responsive on any screen size
+        // 11.11% is 120px on a 1080p screen 
+        return this.spreadsheetDisplayed ? "11.11%" : "3.7%";
     }
 }
