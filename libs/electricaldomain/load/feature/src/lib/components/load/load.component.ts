@@ -59,7 +59,7 @@ export class LoadComponent implements OnInit {
   hasVoltageDropValidationErrorsSignal: Signal<boolean>;
 
    isApplyEnabledSignal: Signal<boolean>;
-   isApplying$: Observable<boolean>;
+   isApplying$: Observable<boolean | undefined>;
 
   constructor(
     private loadFacade: LoadFacade,

@@ -87,6 +87,7 @@ export class SupplyComponent implements OnInit {
     this.hasFaultConditionsValidationErrorsSignal = supplyFacade.hasFaultConditionsValidationErrorsSignal;
     
     this.isApplyEnabledSignal = supplyFacade.isApplyEnabledSignal;   
+    this.isApplying$ = supplyFacade.applying$;
     //TODO: Move this to service?
     let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
     if (configKey.length > 0) {
@@ -121,6 +122,7 @@ export class SupplyComponent implements OnInit {
   hasFaultConditionsValidationErrorsSignal: Signal<boolean>;
 
   isApplyEnabledSignal: Signal<boolean>;
+  isApplying$: Observable<boolean | undefined>;
 
   ngOnInit(): void {
 
