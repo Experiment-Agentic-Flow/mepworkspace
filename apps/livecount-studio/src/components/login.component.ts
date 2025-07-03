@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { setTidAccessToken } from '../utils/access';
 import {
   lcInternalJobsV1DevScopeName,
+  lcInternalMeasurementsV1DevScopeName,
   mepAuthenticationUrl,
   studioMepAuthProductId,
   studioTidClientId,
@@ -36,7 +37,10 @@ export class LoginComponent {
 
   private redirectToTidAuthorizeWithCode() {
     const url = new URL(`${tidUrl()}/oauth/authorize`);
-    url.searchParams.set('scope', `openid ${studioTidClientName()} ${lcInternalJobsV1DevScopeName()}`);
+    url.searchParams.set(
+      'scope',
+      `openid ${studioTidClientName()} ${lcInternalJobsV1DevScopeName()} ${lcInternalMeasurementsV1DevScopeName()}`
+    );
     url.searchParams.set('response_type', 'code');
     url.searchParams.set('redirect_uri', `${window.location.origin}/login`);
     url.searchParams.set('client_id', studioTidClientId());

@@ -1,13 +1,25 @@
 <button
   *ngFor="let buttonData of dataSource()"
+  #toolbarButton
   [ngClass]="{ 'btn-active': buttonData.isActive$ | async }"
   (click)="buttonData.onClick()"
-  [title]="buttonData.tooltipText$ | async"
   [disabled]="buttonData.isDisabled$ | async"
   [attr.data-test-id]="buttonData.dataTestId"
   [attr.data-product-id]="buttonData.dataProductId"
 >
   <svg-icon class="canvas-toolbar-svg-icon" [src]="(buttonData.icon$ | async).svgSrc"></svg-icon>
+
+  <dx-tooltip [target]="toolbarButton" showEvent="dxhoverstart" hideEvent="dxhoverend" [position]="tooltipPosition()">
+    <div *dxTemplate="let data of 'content'">
+      {{ buttonData.tooltipText$ | async }}
+      @if (buttonData.keyboardShortcut) {
+        &nbsp;
+        <span class="keyboard-shortcut">
+          {{ buttonData.keyboardShortcut.combo$ | async | upperCaseKeyboardShortcut }}
+        </span>
+      }
+    </div>
+  </dx-tooltip>
 </button>
 
-<mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutDataSource()"></mep-gt-keyboard-shortcuts>
+<mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutDataSource()" />

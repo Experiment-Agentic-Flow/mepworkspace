@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './takeoff-selected-replacement-item-grid-column-definition';
 import { TakeoffSelectedReplacementItemGridConfig } from './takeoff-selected-replacement-item-grid.config';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('TakeoffSelectedReplacementItemGridConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -11,7 +11,7 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
   beforeEach(() => {
     currencySymbolSubject = new ReplaySubject(1);
 
-    const stateServiceStub = <any>{
+    const hcuiEstimatesApiStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
     };
 
@@ -41,7 +41,7 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
       providers: [
         TakeoffSelectedReplacementItemGridConfig,
         { provide: TakeoffSelectedReplacementItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub }
       ],
     });
   });

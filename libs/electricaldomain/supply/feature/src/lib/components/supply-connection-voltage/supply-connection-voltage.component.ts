@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatChip, MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFrequency } from '@hcworkspace/electricaldomain/supply/data-access';
@@ -31,9 +31,13 @@ import { SupplyVoltagedropSettingComponent } from '../supply-voltagedrop-setting
 })
 
 export class SupplyConnectionVoltageComponent implements OnInit {
+  
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.frequency = 50;
     this.frequencyOptions = null;
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
   }
   //#region Properties
   //Frequency

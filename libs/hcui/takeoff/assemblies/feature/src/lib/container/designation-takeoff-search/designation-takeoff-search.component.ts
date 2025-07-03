@@ -3,7 +3,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
 import { Observable, take } from 'rxjs';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-designation-takeoff',
   standalone: false, 

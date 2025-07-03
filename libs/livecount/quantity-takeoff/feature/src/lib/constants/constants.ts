@@ -1,3 +1,5 @@
+import { ConnectFileItem } from "@hcworkspace/livecount/quantity-takeoff/data-access";
+
 export enum InvisibleUnicode {
   ZeroWidthSpace = '\u200B',
   ZeroWidthNonJoiner = '\u200C',
@@ -18,3 +20,12 @@ export function stripInvisibleUnicodeCharacters(value: string): string {
 }
 
 export const clearSelectedAnnotation: string = 'clearSelectedAnnotation';
+
+export const CORE_CONNECT_FILE_ITEM_ATTRIBUTES: (keyof ConnectFileItem)[] = [
+  'id',
+  'parentId',
+  'referenceId',
+  'jobModelId',
+  'estimateId',
+  'model3DItemIdIndex'
+];
