@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -18,8 +19,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Store } from '@ngrx/store';
-import { firstValueFrom } from 'rxjs';
-import { map, take, withLatestFrom } from 'rxjs/operators';
+import { firstValueFrom, merge, Observable, Subject } from 'rxjs';
+import { map, take, withLatestFrom, startWith, delay } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -55,6 +56,7 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
+  scaleChangeFailed,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -67,17 +69,34 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { Actions, ofType } from '@ngrx/effects';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
+  isChangeScaleInProgress$: Observable<boolean>;
+
   constructor(
-    private store: Store<any>,
-    private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
-  ) {}
+    private readonly store: Store<any>,
+    private readonly estimatesApi: EstimatesApi,
+    private readonly trimbleConversionService: TrimbleConversionService,
+    private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
+    private readonly drawingsConfigService: DrawingsConfigService,
+    private readonly actions$: Actions
+  ) {
+    this.isChangeScaleInProgress$ = merge(
+      this.drawingsConfigService.scaleChangeCalled$.pipe(
+        map(() => true),
+        delay(200)
+      ),
+      this.actions$.pipe(
+        ofType(scaleChangeFailed, TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess),
+        map(() => false)
+      )
+    );
+  }
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
