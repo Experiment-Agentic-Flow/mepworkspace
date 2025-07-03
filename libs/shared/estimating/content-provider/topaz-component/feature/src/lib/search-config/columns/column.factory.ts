@@ -67,12 +67,14 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'unitPrice',
+        dataType: 'number',
         alignment: 'right',
         cellTemplate: 'precisionTwoCell',
         headerCellTemplate: 'currencyHeaderCell',
       }),
       createColumnOptions({
         dataField: 'laborHours',
+        dataType: 'number',
         customCellTemplate: {
           templateName: 'mepTimeFormattedTooltip',
           component: TimeFormattedTooltipCellTemplateComponent
@@ -80,6 +82,7 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'priceQuantity',
+        dataType: 'number',
       }),
     ];
 

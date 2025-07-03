@@ -25,10 +25,13 @@ export class SupplyVoltageComponent implements OnInit {
   options3pV$: Observable<NumberOptions | undefined>;
   supply$: Observable<ViewSupply | null | undefined>;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.options1pV$ = supplyFacade.fetchedNominalSinglePhaseVoltageOptions$;
     this.options3pV$ = supplyFacade.fetchedNominalThreePhaseVoltageOptions$;
     this.supply$ = supplyFacade.fetchedSupply$;
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
   }
 
   ngOnInit(): void {

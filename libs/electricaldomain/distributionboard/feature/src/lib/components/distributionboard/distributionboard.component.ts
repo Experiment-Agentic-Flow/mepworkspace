@@ -55,7 +55,7 @@ export class DistributionBoardComponent {
   hasDetailsValidationErrorsSignal: Signal<boolean>;
   hasBoardLoadingMethodValidationErrorsSignal: Signal<boolean>;
 
-  isApplyEnabledSignal: Signal<Boolean>;
+  isApplyEnabledSignal: Signal<boolean>;
   
   /**
    *
