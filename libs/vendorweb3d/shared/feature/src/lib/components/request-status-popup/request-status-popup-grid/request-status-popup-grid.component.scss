@@ -1,6 +1,14 @@
 @use 'trimbleThemes/theme.scss' as *;
 @use 'ferguson-colors.scss' as *;
 
+::ng-deep .dx-list .dx-empty-message {
+    border-top: 0px;
+}
+
+::ng-deep .dx-treeview .dx-empty-message {
+  padding: 10px;
+}
+
 .grid-container ::ng-deep {
   margin: 18px 24px;
   position: relative;
@@ -22,23 +30,23 @@
     }
 
     .under-review {
-      border: 1px solid $col_trimble_brand_yellow;
-      color: $col_trimble_brand_yellow;
+      background-color: $col_trimble_brand_yellow;
+      color: $col_trimble_brand_neutral_gray;
     }
 
     .submitted {
-      border: 1px solid $col_trimble_brand_blue;
-      color: $col_trimble_brand_blue;
+      background-color: $col_trimble_brand_blue;
+      color: $col_neutral_white;
     }
 
     .complete {
-      border: 1px solid $col_trimble_brand_neutral_green;
-      color: $col_trimble_brand_neutral_green;
+      background-color: $col_trimble_brand_neutral_green;
+      color: $col_neutral_white;
     }
 
     .denied {
-      border: 1px solid $col_trimble_brand_neutral_red;
-      color: $col_trimble_brand_neutral_red;
+      background-color: $col_trimble_brand_neutral_red;
+      color: $col_neutral_white;
     }
 
     .request-date-data-row {
@@ -69,7 +77,8 @@
       border-radius: 12px;
     }
 
-    .description-cell, .user-email-cell {
+    .description-cell,
+    .user-email-cell {
       height: 24px;
       line-height: 24px;
       font-size: $font-size-12;

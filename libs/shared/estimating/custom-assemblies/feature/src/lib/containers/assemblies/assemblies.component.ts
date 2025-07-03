@@ -4,7 +4,6 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -13,26 +12,26 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'mep-assemblies',
-  templateUrl: './assemblies.component.html',
-  styleUrls: ['./assemblies.component.scss'],
-  standalone: true,
-  imports: [
-    SharedContentListManagementFeatureModule,
-    AssembliesGridComponent,
-    AngularSplitModule,
-    TranslocoDirective
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
-  ],
+    selector: 'mep-assemblies',
+    templateUrl: './assemblies.component.html',
+    styleUrls: ['./assemblies.component.scss'],
+    imports: [
+        SharedContentListManagementFeatureModule,
+        AssembliesGridComponent,
+        AngularSplitModule,
+        TranslocoDirective
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+        { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    ]
 })
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Store } from '@ngrx/store';
@@ -15,12 +15,11 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 defineCustomElements();
 
 @Component({
-  selector: 'mep-supply-parallel-supplies',
-  templateUrl: './supply-parallel-supplies.component.html',
-  styleUrls: ['./supply-parallel-supplies.component.scss'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-supply-parallel-supplies',
+    templateUrl: './supply-parallel-supplies.component.html',
+    styleUrls: ['./supply-parallel-supplies.component.scss'],
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyParallelSuppliesComponent {
   static validationGroup = 'ParallelSupplies';
@@ -35,6 +34,8 @@ export class SupplyParallelSuppliesComponent {
 
   parallelMode: string;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.isSingleSupplyParallelMode = true;
     this.parallelMode = "";
@@ -44,12 +45,14 @@ export class SupplyParallelSuppliesComponent {
     this.supplyFacade.fetchedNumberInParallel$.pipe(takeUntilDestroyed()).subscribe(
       noParallelSupplies => this.noParallelSupplies = noParallelSupplies ?? null
     );
-
+    
     this.supplyFacade.updateConnectionAndVoltageValidationErrors(
       true,
       SupplyParallelSuppliesComponent.validationGroup,
       this.noParallelSuppliesInputName
     );
+
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
   }
 
   validateNoSuppliesInParallelModel = validateNumberModel;

@@ -274,6 +274,23 @@ export async function estCompBeforeEachAsync() {
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
 
+  let store = {};
+
+  const mockLocalStorage = {
+    getItem: (key: string): string => {
+      return key in store ? store[key] : null;
+    },
+    setItem: (key: string, value: string) => {
+      store[key] = `${value}`;
+    },
+    removeItem: (key: string) => delete store[key],
+    clear: () => {
+      store = {};
+    }      
+  } as unknown as Storage; // Avoid mocking unused methods
+
+  spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
+
   await TestBed.configureTestingModule({
     imports: [
       SharedEstimatesFeatureModule,
@@ -446,6 +463,74 @@ describe('EstimateComponent', () => {
     component.initialize();
 
     expect(component.changeHelper.groups).toBeDefined();
+  });
+
+  describe('ngOnInit', () => {
+    it('should subscribe to MultiWindowService messages and handle AddNewEstimateItem event', () => {
+      // Setup
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      const itemsService = TestBed.inject(CostLibraryItemService);
+      const itemServiceSpy = spyOn(itemsService, 'getItemsByIds').and.returnValue(of([]));
+
+      const message = {
+        event: 'AddNewEstimateItem',
+        data: { 
+          costLibraryItemId: 'item1', 
+          costCenterId: 'center1', 
+          costLibraryId: 'library1' 
+        }
+      };
+      
+      messageSpy.and.returnValue(of(message));
+      
+      // Act
+      component.ngOnInit();
+      fixture.detectChanges();
+      
+      // Instead of directly checking the private method call, we verify the subscription was established
+      // by ensuring the message was processed
+      expect(multiWindowService.onMessage).toHaveBeenCalled();
+      expect(itemServiceSpy).toHaveBeenCalledWith(['item1']);
+    });
+    
+    it('should subscribe to MultiWindowService messages and handle graphicalTakeoffInitialized event', () => {
+      // Setup
+      const estimateDto = new MEPEstimateDto();
+      estimateDto.id = '1';
+      estimateDto.name = 'Test Estimate';
+
+      const multiWindowService = TestBed.inject(MultiWindowService);
+      const estimateService = TestBed.inject(EstimateService);
+      const estimateServiceSpy = spyOn(estimateService, 'getById').and.returnValue(of(estimateDto));
+
+      const message = {
+        event: 'graphicalTakeoffInitialized',
+      };
+      
+      messageSpy.and.returnValue(of(message));
+      
+      // Mock the required methods
+      const setLocalStorageSpySetItem = spyOn(localStorage, 'setItem').and.callThrough();
+      const spreadSheetSelectedItemChangedSpy = spyOn(component, 'spreadSheetSelectedItemChanged');
+      
+      // Mock the active row
+      const mockRow = new ViewRow({});
+      const getActiveRowSpy = spyOn(component.viewState, 'getActiveRow').and.returnValue(mockRow);
+      
+      // Act
+      component.ngOnInit();
+      fixture.detectChanges();
+      
+      // Assert
+      expect(multiWindowService.onMessage).toHaveBeenCalled();
+      expect(getActiveRowSpy).toHaveBeenCalled();
+      expect(estimateServiceSpy).toHaveBeenCalled();
+      expect(spreadSheetSelectedItemChangedSpy).toHaveBeenCalledWith(mockRow, true);
+
+      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('estimateId', estimateDto.id);
+      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('1-parentTabId',multiWindowService.id);
+      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('estimate', JSON.stringify({ id: estimateDto.id, name: estimateDto.name}));
+    });
   });
 
   it('loadEstimateFromId', fakeAsync(() => {

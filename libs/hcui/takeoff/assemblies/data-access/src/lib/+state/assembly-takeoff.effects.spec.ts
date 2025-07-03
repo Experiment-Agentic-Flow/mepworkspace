@@ -1,5 +1,5 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -21,7 +21,6 @@ import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
@@ -116,7 +115,12 @@ describe('AssemblyTakeoffEffects', () => {
   describe('takeoffLoading$', () => {
     [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testCaseAction) => {
       it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Assembly };
+        const selectedContent = {
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Assembly,
+        };
         const loadingContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
@@ -143,7 +147,12 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe();
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Assembly };
+        const selectedContent = {
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Assembly,
+        };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -170,14 +179,19 @@ describe('AssemblyTakeoffEffects', () => {
 
         const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
         const mockMapper = TestBed.inject(AssemblyMapperService);
-       jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
+        jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits: any[] = [];
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly', assemblyCategory: AssemblyCategory.Assembly };
+        const selectedContent = {
+          catalog: 'test-catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly',
+          assemblyCategory: AssemblyCategory.Assembly,
+        };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -211,7 +225,12 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: undefined, assemblyCategory: AssemblyCategory.Assembly };
+        const selectedContent = {
+          catalog: 'test-catalog',
+          itemId: 'item-id',
+          assemblyName: undefined,
+          assemblyCategory: AssemblyCategory.Assembly,
+        };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -234,7 +253,12 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly', assemblyCategory: AssemblyCategory.Assembly };
+        const selectedContent = {
+          catalog: 'test-catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly',
+          assemblyCategory: AssemblyCategory.Assembly,
+        };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -262,7 +286,12 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Assembly };
+        const selectedContent = {
+          catalog: 'test-catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Assembly,
+        };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -343,9 +372,7 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits[0]).toEqual(
         AssemblyAction.assemblyLoaded({
-          assembly: <any>(
-            expect.objectContaining({ annotationGroupId: undefined, count: undefined, length: undefined })
-          ),
+          assembly: <any>expect.objectContaining({ annotationGroupId: undefined, count: undefined, length: undefined }),
         })
       );
     });
@@ -891,9 +918,9 @@ describe('AssemblyTakeoffEffects', () => {
     testCases.forEach((testCase) => {
       it('should calculate the assembly price and labor using the latest values in state', fakeAsync(() => {
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-        jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
-          of({} as AssemblyPriceLabor)
-        );
+        jest
+          .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+          .mockReturnValue(of({} as AssemblyPriceLabor));
 
         const assemblyState = {
           assemblyItems: <any>[{ itemId: '123' } as Partial<AssemblyItem>],
@@ -951,9 +978,9 @@ describe('AssemblyTakeoffEffects', () => {
 
       it('should dispatch a failure action when an error occurs while calculating price and labor details', fakeAsync(() => {
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-        jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
-          throwError('calc error')
-        );
+        jest
+          .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+          .mockReturnValue(throwError('calc error'));
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
         effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
@@ -969,9 +996,9 @@ describe('AssemblyTakeoffEffects', () => {
 
     it('should throttle when multiple actions are received in quick succession to limit price labor calculation updates', fakeAsync(() => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-      jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
-        of({} as AssemblyPriceLabor)
-      );
+      jest
+        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .mockReturnValue(of({} as AssemblyPriceLabor));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];

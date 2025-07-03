@@ -10,7 +10,6 @@ import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
-  StateService as EstimatesStateServiceInterface,
   HcuiEstimatesFeatureModule,
 } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
@@ -118,9 +117,7 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/d
 import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 
-import {
-  DrawingsNavigationService
-} from '@hcworkspace/shared/estimating/drawings/feature';
+import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
@@ -165,7 +162,6 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import {
-  StateService as EstimateTakeoffStateServiceInterface,
   HcuiTakeoffEstimateFeatureModule,
 } from '@hcworkspace/takeoff/estimate/feature';
 
@@ -223,8 +219,6 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
-import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
-import { EstimatesStateService } from './module-services/estimates-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
@@ -307,13 +301,11 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
     { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
     { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
     { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
     { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
-    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
@@ -358,7 +350,8 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
         feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
         feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
         feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
-        feature_ai_takeoff: computed(
+        feature_ai_takeoff: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoff'),
+        feature_ai_switches: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')()
         ),
         feature_ai_scales: computed(
@@ -460,22 +453,27 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
     provideDrawingsConfig(() => {
       const featureFlagsApi = inject(FeatureFlagsApi);
-      const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange)();
-      if (isScaleChangeEnabled) {
-        const store = inject(Store);
-        return {
-          handleScaleChange: (scale, drawingId, estimateId, multiplier) => {
-            store.dispatch(
-              handleScaleChangeRequested({
-                newScale: scale,
-                drawingId: drawingId,
-                estimateId: estimateId,
-                scaleMultiplier: multiplier,
-              })
-            );
-          },
-        };
-      }
+      const store = inject(Store);
+      const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+
+      return {
+        get handleScaleChange() {
+          if (isScaleChangeEnabled()) {
+            return (scale, drawingId, estimateId, multiplier) => {
+              store.dispatch(
+                handleScaleChangeRequested({
+                  newScale: scale,
+                  drawingId: drawingId,
+                  estimateId: estimateId,
+                  scaleMultiplier: multiplier,
+                })
+              );
+            };
+          } else {
+            return undefined;
+          }
+        },
+      };
     }),
   ],
   imports: [

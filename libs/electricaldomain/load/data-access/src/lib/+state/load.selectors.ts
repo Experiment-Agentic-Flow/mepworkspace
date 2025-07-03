@@ -8,6 +8,7 @@ export const getLoadState = createFeatureSelector<LoadState>(LOAD_FEATURE_KEY);
 export const fetchedProjectId = createSelector(getLoadState, (state: LoadState) => state.projectId);
 export const fetchedLoadId = createSelector(getLoadState, (state: LoadState) => state.loadId);
 export const isLoaded = createSelector(getLoadState, (state: LoadState) => state.loaded);
+export const isApplying = createSelector(getLoadState, (state: LoadState) => state.isApplying);
 export const fetchedLoad = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState);
 export const fetchedRegulation = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.regulation);
 export const fetchedLoadTypeOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loadType);
@@ -67,6 +68,13 @@ export const selectHasVoltageDropValidationErrors = createSelector(
     isLoaded,
     selectVoltageDropValidationErrors,
     (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+export const isInputEnabled = createSelector(
+    isLoaded,
+    isApplying,
+    selectError,
+    (isLoaded, isApplying, error) => isLoaded && !isApplying && (error === null)
 );
 
 export const isApplyEnabled = createSelector(

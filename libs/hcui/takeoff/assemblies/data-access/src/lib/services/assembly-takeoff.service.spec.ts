@@ -32,7 +32,7 @@ describe('AssemblyTakeoffService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
+        '/v2/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
@@ -197,7 +197,7 @@ describe('AssemblyTakeoffService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
+        '/v2/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
@@ -217,7 +217,7 @@ describe('AssemblyTakeoffService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description&originalItemId=original-item-id';
+        '/v2/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description&originalItemId=original-item-id';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
@@ -235,7 +235,7 @@ describe('AssemblyTakeoffService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
+        '/v2/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');

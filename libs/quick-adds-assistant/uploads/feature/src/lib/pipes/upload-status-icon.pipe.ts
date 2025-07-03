@@ -8,6 +8,8 @@ import { UploadStatus } from '@hcworkspace/quick-adds-assistant/uploads/model';
 export class UploadStatusIconPipe implements PipeTransform {
   transform(status: string): string | null {
     switch (status) {
+      case UploadStatus.Uploaded:
+        return '/assets/images/icons/clock-icon.svg';
       case UploadStatus.Pending:
         return '/assets/images/icons/clock-icon.svg';
       case UploadStatus.Processing:
