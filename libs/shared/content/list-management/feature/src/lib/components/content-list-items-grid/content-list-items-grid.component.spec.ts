@@ -142,6 +142,7 @@ describe('ContentListItemsGridComponent', () => {
       isImportLegacyItemsEnabled: signal(false),
       isReorderingEnabled: signal(true),
       ...overrideItemOptions,
+      storageKey: 'test-storage-key',
     } as ListItemOptions;
     if (withDetectChanges) fixture.detectChanges();
 

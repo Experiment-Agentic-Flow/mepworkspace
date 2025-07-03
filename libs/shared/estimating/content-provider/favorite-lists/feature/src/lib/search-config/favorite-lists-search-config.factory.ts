@@ -9,6 +9,7 @@ import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { FAVORITE_LISTS_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { Region } from '@hcworkspace/data-models/estimate-models';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsSearchConfigFactory {
@@ -20,6 +21,7 @@ export class FavoriteListsSearchConfigFactory {
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
+    private authenticateApi: AuthenticateApi,
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -33,6 +35,7 @@ export class FavoriteListsSearchConfigFactory {
     ]).pipe(
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
         const listCategories = [this.FAVORITES_CATEGORY, region];
+        const gridStoreKey = `favorite-lists-content-search-grid-user-state-${this.authenticateApi.userId()}`;
         const config = {
           searchAdapter: this.listManagementSearchAdapterFactory.createAdapter(
             listCategories,
@@ -45,7 +48,19 @@ export class FavoriteListsSearchConfigFactory {
           components: {
             resultsComponent: {
               componentConfig: {
-                gridOptions: createGridOptions({ columns }),
+                gridOptions: createGridOptions({ 
+                  columns,
+                  stateStoring: {
+                      enabled: true,
+                      type: 'custom',
+                      customSave: (state) => {
+                        this.customSave(state, gridStoreKey);
+                      },
+                      customLoad: () => {
+                        return this.customLoad(gridStoreKey);
+                      },
+                    },
+               }),
                 beginYourSearchTextTitle,
                 beginYourSearchTextMessage,
               },
@@ -59,4 +74,13 @@ export class FavoriteListsSearchConfigFactory {
     );
     return config$;
   }
+
+  private customLoad(gridStoreKey: string): any {
+    return JSON.parse(localStorage.getItem(gridStoreKey));
+  };
+
+  private customSave(state: any, gridStoreKey: string) {
+    state.selectedRowKeys = []; // Empties selected row keys before state is saved
+    localStorage.setItem(gridStoreKey, JSON.stringify(state));
+  };
 }
