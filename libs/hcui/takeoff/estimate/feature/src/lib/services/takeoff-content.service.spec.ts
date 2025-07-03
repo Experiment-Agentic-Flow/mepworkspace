@@ -11,19 +11,27 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { TakeoffContentService } from './takeoff-content.service';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ContentProviderFactory } from './content-provider.factory';
 
 describe('TakeoffContentService', () => {
 
   let estimateTakeoffFacade: EstimateTakeoffFacade;
-  let stateService: StateService;
+  let drawingsApi: DrawingsApi;
+  let estimatesApi: EstimatesApi;
+  let contentProviderFactory: ContentProviderFactory;
 
   beforeEach(() => {
-    stateService = MockService(StateService, {
-      contentProviders$: of(),
-      selectedEstimateId$: of(undefined),
+    drawingsApi = MockService(DrawingsApi, {
       selectedDrawing$: of(undefined),
+    });
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: of(undefined),
+    });
+    contentProviderFactory = MockService(ContentProviderFactory, {
+      contentProviders$: of(),
     });
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       setSelectedLineItem: jest.fn(),
@@ -34,7 +42,9 @@ describe('TakeoffContentService', () => {
       providers: [
         TakeoffContentService,
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
-        { provide: StateService, useValue: stateService },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: ContentProviderFactory, useValue: contentProviderFactory },
       ],
     });
   });
@@ -50,7 +60,7 @@ describe('TakeoffContentService', () => {
         providerKey: Catalog.TopazComponent,
         getContentDetails: jest.fn().mockReturnValue(of({})),
       };
-      stateService.contentProviders$ = of(<any>[
+      contentProviderFactory.contentProviders$ = of(<any>[
         expectedProvider,
         { providerKey: 'provider-b', getContentDetails: jest.fn().mockReturnValue(of({})) },
       ]);
@@ -65,7 +75,7 @@ describe('TakeoffContentService', () => {
         providerKey: Catalog.Custom,
         getContentDetails: jest.fn().mockReturnValue(of({})),
       };
-      stateService.contentProviders$ = of(<any>[
+      contentProviderFactory.contentProviders$ = of(<any>[
         expectedProvider,
         { providerKey: 'provider-b', getContentDetails: jest.fn().mockReturnValue(of({})) },
       ]);
@@ -77,7 +87,7 @@ describe('TakeoffContentService', () => {
 
     describe('Drawing details', () => {
       it('should set the active drawing-id on the item prepared for takeoff and any children', () => {
-        stateService.contentProviders$ = of(<any>[
+        contentProviderFactory.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
             getContentDetails() {
@@ -87,7 +97,7 @@ describe('TakeoffContentService', () => {
             },
           },
         ]);
-        stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
+        drawingsApi.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -101,7 +111,7 @@ describe('TakeoffContentService', () => {
       });
 
       it('should set the active estimate-id on the item prepared for takeoff and any children when no active drawing exists', () => {
-        stateService.contentProviders$ = of(<any>[
+        contentProviderFactory.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
             getContentDetails() {
@@ -111,8 +121,8 @@ describe('TakeoffContentService', () => {
             },
           },
         ]);
-        stateService.selectedDrawing$ = of(undefined);
-        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        drawingsApi.selectedDrawing$ = of(undefined);
+        estimatesApi.selectedEstimateId$ = of('selected-estimate-id');
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -128,7 +138,7 @@ describe('TakeoffContentService', () => {
 
     describe('Sizes', () => {
       it('should set the available sizes for the content item prepared for takeoff', () => {
-        stateService.contentProviders$ = of(<any>[
+        contentProviderFactory.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
             getContentDetails() {
@@ -149,7 +159,7 @@ describe('TakeoffContentService', () => {
       });
 
       it('should initalize the available sizes to be empty when the content item has no size information', () => {
-        stateService.contentProviders$ = of(<any>[
+        contentProviderFactory.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
             getContentDetails() {
@@ -210,7 +220,7 @@ describe('TakeoffContentService', () => {
 
       describe('Split Price and Labor', () => {
         it('should map the content item details', () => {
-          stateService.contentProviders$ = of([
+          contentProviderFactory.contentProviders$ = of([
             {
               providerKey: Catalog.Custom,
               getContentDetails() {
@@ -264,7 +274,7 @@ describe('TakeoffContentService', () => {
         });
 
         it('should map assembly content details', () => {
-          stateService.contentProviders$ = of([
+          contentProviderFactory.contentProviders$ = of([
             {
               providerKey: Catalog.Custom,
               getContentDetails() {
@@ -325,7 +335,7 @@ describe('TakeoffContentService', () => {
           mockContent.priceQuantity = 0;
           mockContent.laborQuantity = 0;
 
-          stateService.contentProviders$ = of(<any>[
+          contentProviderFactory.contentProviders$ = of(<any>[
             {
               providerKey: Catalog.Custom,
               getContentDetails() {
@@ -347,7 +357,7 @@ describe('TakeoffContentService', () => {
       });
 
       it('should map default estimate line item values', () => {
-        stateService.contentProviders$ = of([
+        contentProviderFactory.contentProviders$ = of([
           {
             providerKey: Catalog.Custom,
             getContentDetails() {
@@ -377,7 +387,7 @@ describe('TakeoffContentService', () => {
             ...getMockContentItem(),
             discountMultiplier,
           };
-          stateService.contentProviders$ = of([
+          contentProviderFactory.contentProviders$ = of([
             {
               providerKey: Catalog.Custom,
               getContentDetails() {
@@ -417,7 +427,7 @@ describe('TakeoffContentService', () => {
         { availableSizes: [] },
       ].forEach((testcase) => {
         it('should map sizes content details', () => {
-          stateService.contentProviders$ = of(<any>[
+          contentProviderFactory.contentProviders$ = of(<any>[
             {
               providerKey: Catalog.Custom,
               getContentDetails() {
@@ -461,7 +471,7 @@ describe('TakeoffContentService', () => {
       },
     ].forEach((testcase) => {
       it('should set the assemblyType based on children measureType', () => {
-        stateService.contentProviders$ = of(<any>[
+        contentProviderFactory.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
             getContentDetails() {
@@ -478,7 +488,7 @@ describe('TakeoffContentService', () => {
             },
           },
         ]);
-        stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
+        drawingsApi.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -493,7 +503,7 @@ describe('TakeoffContentService', () => {
     });
 
     it('should set the assemblyType to null when estimateLineItem.children is null', () => {
-      stateService.contentProviders$ = of(<any>[
+      contentProviderFactory.contentProviders$ = of(<any>[
         {
           providerKey: Catalog.Custom,
           getContentDetails() {
@@ -503,7 +513,7 @@ describe('TakeoffContentService', () => {
           },
         },
       ]);
-      stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
 
       const subject = TestBed.inject(TakeoffContentService);
       subject.prepareContentForTakeoff('item-id', Catalog.Custom);

@@ -11,7 +11,6 @@ import { TakeoffAuditTrailComponent } from '@hcworkspace/takeoff/estimate/featur
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   EstimateAssembliesGridComponent,
@@ -26,6 +25,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffContainerComponent } from './takeoff-container.component';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TakeoffContainerComponent', () => {
   const featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -33,19 +34,22 @@ describe('TakeoffContainerComponent', () => {
   });
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
-  let stateService: StateService;
   let coreTakeoffFacade: CoreTakeoffFacade;
+
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
 
-  beforeEach(async () => {
-    stateService = MockService(StateService, {
-      selectedEstimateId$: of(''),
-      selectedDrawing$: of(),
-      selectedEstimate$: of({} as Estimate),
-    });
+  const drawingsApiStub = MockService(DrawingsApi, {
+    selectedDrawing$: of(),
+  });
 
+  const estimatesApiStub = MockService(EstimatesApi, {
+    selectedEstimateId$: of(''),
+    selectedEstimate$: of({} as Estimate),
+  })
+  beforeEach(async () => {
+    
     coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
 
     await TestBed.configureTestingModule({
@@ -72,9 +76,10 @@ describe('TakeoffContainerComponent', () => {
         }),
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: DrawingsApi, useFactory: () => drawingsApiStub },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
       ],
     }).compileComponents();
   });
@@ -103,7 +108,7 @@ describe('TakeoffContainerComponent', () => {
       it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        stateService.selectedEstimate$ = of({ industry: Industry.HVAC } as Estimate);
+        estimatesApiStub.selectedEstimate$ = of({ industry: Industry.HVAC } as Estimate);
 
         createComponent();
         const results = [];
@@ -118,7 +123,7 @@ describe('TakeoffContainerComponent', () => {
 
     describe('showAssembliesTakeoff$', () => {
       it('should return true if the selected estimate is not of type HVAC ', () => {
-        stateService.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
+        estimatesApiStub.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
         createComponent();
         const results = [];
@@ -134,7 +139,7 @@ describe('TakeoffContainerComponent', () => {
     describe('showEstimateAssembliesTakeoff$', () => {
       [null, undefined].forEach((testCase) => {
         it('should not emit when selectedEstimate is not set', () => {
-          stateService.selectedEstimate$ = of(testCase);
+          estimatesApiStub.selectedEstimate$ = of(testCase);
           createComponent();
 
           const emits = [];
@@ -147,7 +152,7 @@ describe('TakeoffContainerComponent', () => {
       [{}, { id: '1' }].forEach((estimate) => {
         it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
           const testSelectedEstimate = estimate as Estimate;
-          stateService.selectedEstimate$ = of(testSelectedEstimate);
+          estimatesApiStub.selectedEstimate$ = of(testSelectedEstimate);
           createComponent();
 
           const emits = [];
@@ -168,7 +173,7 @@ describe('TakeoffContainerComponent', () => {
         it(`should return ${testCase.expected} if the featureRecommendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
           const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.showRecommendedTakeoff));
-          stateService.selectedEstimate$ = of({ industry: testCase.industry } as Estimate);
+          estimatesApiStub.selectedEstimate$ = of({ industry: testCase.industry } as Estimate);
           createComponent();
 
           const results = [];
@@ -203,8 +208,8 @@ describe('TakeoffContainerComponent', () => {
         createComponent();
 
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as ActiveTakeoff);
-        stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
-        stateService.selectedEstimateId$ = of('estimate-id');
+        drawingsApiStub.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
+        estimatesApiStub.selectedEstimateId$ = of('estimate-id');
 
         setupFixture();
 
@@ -223,8 +228,8 @@ describe('TakeoffContainerComponent', () => {
         createComponent();
 
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as ActiveTakeoff);
-        stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
-        stateService.selectedEstimateId$ = of('estimate-id');
+        drawingsApiStub.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
+        estimatesApiStub.selectedEstimateId$ = of('estimate-id');
 
         setupFixture();
 
@@ -243,8 +248,8 @@ describe('TakeoffContainerComponent', () => {
         createComponent();
 
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as ActiveTakeoff);
-        stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
-        stateService.selectedEstimateId$ = of('estimate-id');
+        drawingsApiStub.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
+        estimatesApiStub.selectedEstimateId$ = of('estimate-id');
 
         setupFixture();
 
@@ -305,9 +310,10 @@ describe('TakeoffContainerComponent', () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as ActiveTakeoff);
 
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
-        stateService.selectedEstimateId$ = of(testCase.estimateId);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        drawingsApi.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
+        estimatesApi.selectedEstimateId$ = of(testCase.estimateId);
 
         setupFixture();
 

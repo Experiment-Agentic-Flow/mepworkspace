@@ -13,6 +13,7 @@ export const fetchedSupplyId= createSelector(getSupplyState, (state: SupplyState
 export const fetchedSupply = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState);
 export const fetchedFrequencyOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
 export const isLoaded = createSelector(getSupplyState, (state: SupplyState) => state.loaded);
+export const isApplying = createSelector(getSupplyState, (state: SupplyState) => state.isApplying);
 export const fetchedNominalThreePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalThreePhaseVoltage);
 export const fetchedNominalSinglePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalSinglePhaseVoltage);
 export const fetchedPhaseConductorSizingModeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseConductorSizingMode);
@@ -62,6 +63,13 @@ export const selectHasFaultConditionsValidationErrors = createSelector(
     isLoaded,
     selectFaultConditionsValidationErrors,
     (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+export const isInputEnabled = createSelector(
+    isLoaded,
+    isApplying,
+    selectError,
+    (isLoaded, isApplying, error) => isLoaded && !isApplying && (error === null)
 );
 
 export const isApplyEnabled = createSelector(

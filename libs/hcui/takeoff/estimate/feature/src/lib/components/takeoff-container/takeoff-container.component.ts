@@ -5,9 +5,10 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { Observable, combineLatest, filter, map, withLatestFrom } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-takeoff-container',
@@ -43,12 +44,13 @@ export class TakeoffContainerComponent implements OnInit {
   );
 
   constructor(
-    private stateService: StateService,
     coreTakeoffFacade: CoreTakeoffFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi,
   ) {
-    const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
-      withLatestFrom(stateService.selectedEstimateId$),
+    const isDrawingSelected$ = drawingsApi.selectedDrawing$.pipe(
+      withLatestFrom(estimatesApi.selectedEstimateId$),
       map(([drawing, estimateId]) => {
         return drawing.id !== estimateId;
       })
@@ -67,27 +69,27 @@ export class TakeoffContainerComponent implements OnInit {
   ngOnInit() {
     this.setInitialActiveToolbarItem();
 
-    this.showHvacTakeoff$ = this.stateService.selectedEstimate$.pipe(
+    this.showHvacTakeoff$ = this.estimatesApi.selectedEstimate$.pipe(
       map(
         (selectedEstimate) =>
           this.hvacIndustryEnabled() && selectedEstimate && selectedEstimate?.industry === Industry.HVAC
       )
     );
 
-    this.showAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(
+    this.showAssembliesTakeoff$ = this.estimatesApi.selectedEstimate$.pipe(
       map((selectedEstimate) => {
         return selectedEstimate?.industry !== Industry.HVAC;
       })
     );
 
-    this.showEstimateAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(
+    this.showEstimateAssembliesTakeoff$ = this.estimatesApi.selectedEstimate$.pipe(
       filter((selectedEstimate) => Boolean(selectedEstimate)),
       map((selectedEstimate) => {
         return Boolean(selectedEstimate);
       })
     );
 
-    this.showRecommendedTakeoff$ = combineLatest([this.stateService.selectedEstimate$]).pipe(
+    this.showRecommendedTakeoff$ = combineLatest([this.estimatesApi.selectedEstimate$]).pipe(
       filter((selectedEstimate) => Boolean(selectedEstimate)),
       map(([selectedEstimate]) => {
         return selectedEstimate.industry === Industry.Electrical && this.recommendedTakeoffEnabled();

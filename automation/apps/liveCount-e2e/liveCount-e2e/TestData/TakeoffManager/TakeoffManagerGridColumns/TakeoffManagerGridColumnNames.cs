@@ -16,5 +16,6 @@ namespace vnui_e2e.TestData.TakeoffManagerGridColumns
     public string Perimeter { get; set; }
     public string ElementSurfaceArea { get; set; }
     public string[] TakeoffManagerGridColumnHeaders { get; set; }
+    public string[] ActiveColumnsAfterHiding { get; set; }
   }
 }

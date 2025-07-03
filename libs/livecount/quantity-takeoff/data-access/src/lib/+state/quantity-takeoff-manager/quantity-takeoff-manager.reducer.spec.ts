@@ -235,4 +235,16 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.connectModelsDataProcessed).toBe(false);
     });
   });
+
+  describe('processModelUpdates', () => {
+    it('should set connectModelsDataProcessed to false on processModelUpdates', () => {
+      state.connectModelsDataProcessed = true;
+      const jobModelsList = [{ id: 'model1', connectFileId: 'connect1' }] as Model3D[];
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.processModelUpdates({ jobModelsList })
+      );
+      expect(result.connectModelsDataProcessed).toBe(false);
+    });
+  })
 });
