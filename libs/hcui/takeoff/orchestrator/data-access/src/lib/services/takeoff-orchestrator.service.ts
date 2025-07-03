@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Guid } from 'guid-typescript';
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Guid } from 'guid-typescript';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
 
 @Injectable({
   providedIn: 'root',
@@ -129,5 +130,14 @@ export class TakeoffOrchestratorService {
       transactionId: transactionId,
     };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/change-scale`, request);
+  }
+
+  editTypical(editTypicalRequest: EditTypicalRequest, transactionId: string) {
+    const request = {
+      ...editTypicalRequest,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/edit-typical`, request);
   }
 }
