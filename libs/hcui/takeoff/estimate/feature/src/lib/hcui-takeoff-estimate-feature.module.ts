@@ -62,6 +62,7 @@ import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeof
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
 import { AngularSplitModule } from 'angular-split';
+import { TakeoffPanelContainerComponent } from './components/shared/takeoff-panel/takeoff-panel.component';
 
 @NgModule({
   imports: [
@@ -131,7 +132,8 @@ import { AngularSplitModule } from 'angular-split';
     UnableToEditAssemblyPopup,
     TakeoffAuditTrailMasterDetailFactoryComponent,
     TakeoffAuditTrailAssemblyDetailGridComponent,
-    TakeoffAuditTrailTypicalDetailGridComponent
+    TakeoffAuditTrailTypicalDetailGridComponent,
+    TakeoffPanelContainerComponent
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
@@ -147,6 +149,7 @@ import { AngularSplitModule } from 'angular-split';
     TakeoffContainerComponent,
     AdaptiveLayoutTakeoffContainerComponent,
     EstimateTakeoffComponent,
+    TakeoffPanelContainerComponent
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {}

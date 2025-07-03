@@ -29,7 +29,7 @@ export class CoreTakeoffFacade {
   takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
-  
+
   // Properties for the adaptive layout container
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
@@ -39,7 +39,7 @@ export class CoreTakeoffFacade {
   designationsEnabled: Signal<boolean>;
 
   constructor(
-    private store: Store<any>, 
+    private store: Store<any>,
     private actions$: Actions,
     private featureFlagsApi: FeatureFlagsApi
   ) {
@@ -58,7 +58,12 @@ export class CoreTakeoffFacade {
     );
 
     this.takeoffFinished$ = this.actions$.pipe(
-      ofType(TakeoffPanelAction.panelCancelled, TakeoffPanelAction.panelClosed, CoreTakeoffAction.takeoffCommitSuccess, CoreTakeoffAction.takeoffEditSuccess)
+      ofType(
+        TakeoffPanelAction.panelCancelled,
+        TakeoffPanelAction.panelClosed,
+        CoreTakeoffAction.takeoffCommitSuccess,
+        CoreTakeoffAction.takeoffEditSuccess
+      )
     );
 
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
@@ -68,38 +73,37 @@ export class CoreTakeoffFacade {
     this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
 
     this.contentLoadFailed$ = this.store.select(TakeoffPanelQuery.getContentLoadFailed);
-    
+
     // Initialize additional properties
     this.designationsEnabled = this.featureFlagsApi.getFlagStatus('TruEst_Designations');
-    
-    this.showHvacTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
-      map(selectedEstimate => selectedEstimate?.industry === Industry.HVAC)
-    );
-    
-    this.showAssembliesTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
-      map(selectedEstimate => selectedEstimate?.industry !== Industry.HVAC)
-    );
-    
-    this.showEstimateAssembliesTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
-      filter(selectedEstimate => Boolean(selectedEstimate)),
-      map(selectedEstimate => Boolean(selectedEstimate))
-    );
-    
+
+    this.showHvacTakeoff$ = this.store
+      .select(TakeoffQuery.getSelectedEstimate)
+      .pipe(map((selectedEstimate) => selectedEstimate?.industry === Industry.HVAC));
+
+    this.showAssembliesTakeoff$ = this.store
+      .select(TakeoffQuery.getSelectedEstimate)
+      .pipe(map((selectedEstimate) => selectedEstimate?.industry !== Industry.HVAC));
+
+    this.showEstimateAssembliesTakeoff$ = this.store
+      .select(TakeoffQuery.getSelectedEstimate)
+      .pipe(map((selectedEstimate) => selectedEstimate?.industry !== Industry.HVAC));
+
     this.showRecommendedTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
-      filter(selectedEstimate => Boolean(selectedEstimate)),
-      map(selectedEstimate => selectedEstimate?.industry === Industry.Electrical)
+      filter((selectedEstimate) => Boolean(selectedEstimate)),
+      map((selectedEstimate) => selectedEstimate?.industry === Industry.Electrical)
     );
-    
+
     const isDrawingSelected$ = this.store.select(TakeoffQuery.getSelectedDrawing).pipe(
       withLatestFrom(this.store.select(TakeoffQuery.getSelectedEstimateId)),
       map(([drawing, estimateId]) => {
         return drawing?.id !== estimateId;
       })
     );
-    
+
     this.isAutoFittingsEnabled$ = combineLatest([
       isDrawingSelected$,
-      this.activeTakeoff$.pipe(map(takeoff => takeoff?.measureType === ItemMeasureType.Length)),
+      this.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
     ]).pipe(
       map(([isDrawingSelected, isLengthMeasure]) => {
         return isDrawingSelected && isLengthMeasure;
