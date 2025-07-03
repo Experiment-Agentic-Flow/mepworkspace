@@ -447,7 +447,6 @@ $tb_button_text_primary_active_border_color: colors.$col_blue;
 .theme-btn-text-primary {
   @extend .theme-button;
   padding: 4px 8px;
-  height: 20px;
   font-size: $tb_button_small_font_size;
   display: flex;
   align-items: center;
