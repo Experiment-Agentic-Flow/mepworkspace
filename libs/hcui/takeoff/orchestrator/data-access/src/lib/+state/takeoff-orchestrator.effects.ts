@@ -582,6 +582,24 @@ export class TakeoffOrchestratorEffects {
           )
       )
     )
+  );  
+
+  editTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.editTypical),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .editTypical(action.editTypicalRequest, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.editTypicalFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
   );
 
   hubDisconnected$ = createEffect(() =>
