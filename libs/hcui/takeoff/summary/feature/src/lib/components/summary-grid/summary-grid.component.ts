@@ -571,6 +571,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       {
         ...defaultCustomButtonToolbarItem,
         id: 'summary-download-bom',
+        dataProductId: 'downloadBomButton',
         itemClicked: () => {
           this.downloadBom();
         },
@@ -601,6 +602,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         ...defaultCustomButtonToolbarItem,
         disableItem$: this.disableGetPriceButton$,
         id: 'summary-get-supplier-prices',
+        dataProductId: 'getSupplierPricesButton',
         itemClicked: () => {
           this.onGetPricesClicked();
         },

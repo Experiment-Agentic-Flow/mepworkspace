@@ -280,70 +280,138 @@ namespace hcui_e2e.Hooks
     {
       try
       {
-        var chromeProcesses = System.Diagnostics.Process.GetProcessesByName("chrome");
-        var chromeDriverProcesses = System.Diagnostics.Process.GetProcessesByName("chromedriver");
+        Console.WriteLine("[ForceKill] Chrome-related processes BEFORE cleanup:");
+        PrintChromeProcesses();
 
-        Console.WriteLine($"[ForceKill] Found {chromeProcesses.Length} chrome process(es) and {chromeDriverProcesses.Length} chromedriver process(es) to check.");
-
-        foreach (var proc in chromeProcesses)
+        // Try all common Chrome process names with SIGKILL
+        string[] chromeNames = { "chrome", "google-chrome", "chromium", "chromium-browser" };
+        foreach (var name in chromeNames)
         {
-          try
-          {
-            Console.WriteLine($"[ForceKill] Attempting to kill chrome process: PID={proc.Id}, StartTime={proc.StartTime}, MainWindowTitle='{proc.MainWindowTitle}'");
-            proc.Kill(true);
-            Console.WriteLine($"[ForceKill] Successfully killed chrome process: PID={proc.Id}");
-          }
-          catch (Exception ex)
-          {
-            Console.WriteLine($"[ForceKill][Error] Failed to kill chrome process: PID={proc.Id}, Error={ex.Message}");
-          }
+          int exitCode = RunShellCommand("pkill", $"-9 -f {name}");
+          Console.WriteLine($"[ForceKill] pkill -9 -f {name} exit code: {exitCode}");
         }
-
-        foreach (var proc in chromeDriverProcesses)
-        {
-          try
-          {
-            Console.WriteLine($"[ForceKill] Attempting to kill chromedriver process: PID={proc.Id}, StartTime={proc.StartTime}");
-            proc.Kill(true);
-            Console.WriteLine($"[ForceKill] Successfully killed chromedriver process: PID={proc.Id}");
-          }
-          catch (Exception ex)
-          {
-            Console.WriteLine($"[ForceKill][Error] Failed to kill chromedriver process: PID={proc.Id}, Error={ex.Message}");
-          }
-        }
+        int chromeDriverExitCode = RunShellCommand("pkill", "-9 -f chromedriver");
+        Console.WriteLine($"[ForceKill] pkill -9 -f chromedriver exit code: {chromeDriverExitCode}");
 
         // Wait a moment for processes to exit
         System.Threading.Thread.Sleep(1000);
 
-        // Check and log remaining processes after kill attempts
-        var chromeProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chrome");
-        var chromeDriverProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chromedriver");
-        Console.WriteLine($"[ForceKill] Chrome processes after cleanup: {chromeProcessesAfter.Length}");
-        Console.WriteLine($"[ForceKill] ChromeDriver processes after cleanup: {chromeDriverProcessesAfter.Length}");
+        Console.WriteLine("[ForceKill] Chrome-related processes AFTER cleanup:");
+        PrintChromeProcesses();
 
-        if (chromeProcessesAfter.Length > 0 || chromeDriverProcessesAfter.Length > 0)
+        int chromeCount = GetProcessCount("chrome");
+        int chromeDriverCount = GetProcessCount("chromedriver");
+
+        Console.WriteLine($"[ForceKill] Chrome processes after cleanup: {chromeCount}");
+        Console.WriteLine($"[ForceKill] ChromeDriver processes after cleanup: {chromeDriverCount}");
+
+        if (chromeCount > 0 || chromeDriverCount > 0)
         {
-          Console.WriteLine($"[ForceKill][Warning] Some Chrome or ChromeDriver processes are still running after cleanup!");
-          if (chromeProcessesAfter.Length > 0)
-          {
-            var pids = chromeProcessesAfter.Select(p => p.Id).ToArray();
-            Console.WriteLine($"[ForceKill][Warning] Remaining Chrome process PIDs: {string.Join(", ", pids)}");
-          }
-          if (chromeDriverProcessesAfter.Length > 0)
-          {
-            var pids = chromeDriverProcessesAfter.Select(p => p.Id).ToArray();
-            Console.WriteLine($"[ForceKill][Warning] Remaining ChromeDriver process PIDs: {string.Join(", ", pids)}");
-          }
+          Console.WriteLine("[ForceKill][Warning] Some Chrome or ChromeDriver processes are still running after cleanup!");
         }
         else
         {
-          Console.WriteLine($"[ForceKill] All Chrome and ChromeDriver processes have been successfully terminated.");
+          Console.WriteLine("[ForceKill] All Chrome and ChromeDriver processes have been successfully terminated.");
         }
       }
       catch (Exception ex)
       {
         Console.WriteLine($"[ForceKill][Critical] Exception during force kill: {ex}");
+      }
+    }
+
+    private static void PrintChromeProcesses()
+    {
+      try
+      {
+        using var process = new System.Diagnostics.Process
+        {
+          StartInfo = new System.Diagnostics.ProcessStartInfo
+          {
+            FileName = "ps",
+            Arguments = "-eo pid,user,comm,args",
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+          }
+        };
+        process.Start();
+        string output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        var lines = output.Split('\n');
+        // Print header
+        Console.WriteLine(lines.FirstOrDefault());
+        // Print only lines containing chrome or chromedriver
+        foreach (var line in lines.Skip(1))
+        {
+          if (line.Contains("chrome", StringComparison.OrdinalIgnoreCase) ||
+              line.Contains("chromedriver", StringComparison.OrdinalIgnoreCase))
+          {
+            Console.WriteLine(line.Trim());
+          }
+        }
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine($"[ForceKill][Error] Failed to print process list: {ex.Message}");
+      }
+    }
+
+    private static int RunShellCommand(string command, string arguments)
+    {
+      try
+      {
+        using var process = new System.Diagnostics.Process
+        {
+          StartInfo = new System.Diagnostics.ProcessStartInfo
+          {
+            FileName = command,
+            Arguments = arguments,
+            RedirectStandardOutput = false,
+            RedirectStandardError = false,
+            UseShellExecute = false,
+            CreateNoWindow = true
+          }
+        };
+        process.Start();
+        process.WaitForExit();
+        return process.ExitCode;
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine($"[ForceKill][Error] Failed to run shell command '{command} {arguments}': {ex.Message}");
+        return -1;
+      }
+    }
+
+    private static int GetProcessCount(string processName)
+    {
+      try
+      {
+        using var process = new System.Diagnostics.Process
+        {
+          StartInfo = new System.Diagnostics.ProcessStartInfo
+          {
+            FileName = "pgrep",
+            Arguments = $"-fc {processName}",
+            RedirectStandardOutput = true,
+            RedirectStandardError = false,
+            UseShellExecute = false,
+            CreateNoWindow = true
+          }
+        };
+        process.Start();
+        string output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+
+        if (int.TryParse(output.Trim(), out int count))
+          return count;
+        return 0;
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine($"[ForceKill][Error] Failed to get process count for '{processName}': {ex.Message}");
+        return -1;
       }
     }
   }

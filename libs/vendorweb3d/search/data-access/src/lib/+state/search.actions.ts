@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchState } from './search.reducer';
@@ -74,7 +74,7 @@ export const setFiltersState = createAction(
 
 export const selectProductsWithFiles = createAction(
   '[Products] Select Products With Files',
-  props<{ productFiles: Product[] }>()
+  props<{ productFiles: ProductDetails[] }>()
 );
 
 export const removeSelectedProductsWithFiles = createAction(

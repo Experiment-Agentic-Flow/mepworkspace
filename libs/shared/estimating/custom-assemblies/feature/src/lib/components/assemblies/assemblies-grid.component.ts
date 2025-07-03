@@ -1,5 +1,4 @@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Component, Inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
@@ -30,20 +29,20 @@ import { featureScopeName } from '../../transloco.scope';
 import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'mep-assemblies-grid',
-  templateUrl: './assemblies-grid.component.html',
-  styleUrls: ['./assemblies-grid.component.scss'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepGridModule,
-  ],
-  providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
+    selector: 'mep-assemblies-grid',
+    templateUrl: './assemblies-grid.component.html',
+    styleUrls: ['./assemblies-grid.component.scss'],
+    imports: [
+        CommonModule,
+        TranslocoDirective,
+        SharedUserInterfaceMepSpinnerModule,
+        SharedUserInterfaceMepToolbarModule,
+        SharedUserInterfaceMepGridModule,
+    ],
+    providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }]
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();

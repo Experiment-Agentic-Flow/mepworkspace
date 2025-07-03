@@ -6,7 +6,6 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
-import { SearchResultService } from '../../application-services/search-result.service';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
@@ -86,7 +85,6 @@ export class AutoCountSidePanelComponent {
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
-    private searchResultService: SearchResultService,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
@@ -148,10 +146,6 @@ export class AutoCountSidePanelComponent {
       search,
       selectedDrawing.rotation
     );
-  }
-
-  getSearchTitle(searchResult: SearchResult) {
-    return this.searchResultService.getSearchTitle(searchResult);
   }
 
   onSuggestSymbolClicked() {

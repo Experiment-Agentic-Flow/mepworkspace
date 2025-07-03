@@ -20,32 +20,31 @@ import { cloneDeep, isEqual } from 'lodash';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
-  selector: 'manage-typicals',
-  templateUrl: './manage-typicals.component.html',
-  styleUrl: './manage-typicals.component.scss',
-  standalone: true,
-  imports: [
-    CommonModule,
-    DxPopupModule,
-    TranslocoDirective,
-    DxTooltipModule,
-    FormsModule,
-    ReactiveFormsModule,
-    SharedUserInterfaceMepDialogModule,
-    SharedUserInterfaceMepSpinnerModule,
-    NgxTrimDirectiveModule,
-    TypicalItemsGridComponent,
-    WorkBreakdownQuantityGridComponent,
-    HcuiTypicalsDataAccessModule,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'manage-typicals',
+    templateUrl: './manage-typicals.component.html',
+    styleUrl: './manage-typicals.component.scss',
+    imports: [
+        CommonModule,
+        DxPopupModule,
+        TranslocoDirective,
+        DxTooltipModule,
+        FormsModule,
+        ReactiveFormsModule,
+        SharedUserInterfaceMepDialogModule,
+        SharedUserInterfaceMepSpinnerModule,
+        NgxTrimDirectiveModule,
+        TypicalItemsGridComponent,
+        WorkBreakdownQuantityGridComponent,
+        HcuiTypicalsDataAccessModule,
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ManageTypicalsComponent implements OnInit, OnDestroy {
   TYPICALS_OUTLET_NAME = 'aux';

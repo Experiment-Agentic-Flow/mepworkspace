@@ -44,6 +44,7 @@ describe('ResultsPanelComponent', () => {
       selectedFilterCategories: [],
       resultFilterCategoriesLoading: false,
       resultFiltersApplied: new EventEmitter(),
+      sortingMode: 'none',
     };
 
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
@@ -187,20 +188,20 @@ describe('ResultsPanelComponent', () => {
           id: '1',
           searchAdapter: { paginationMode: 'client' },
         });
-  
+
         const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
         searchFacade.searchResults$ = of([]);
         searchFacade.pageNumber$ = of(1);
         searchFacade.totalResultsCount$ = of(1);
-  
+
         resultsComponentMock.setSearchResults = jest.fn().mockName('setSearchResults');
-  
+
         const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
         componentCreatorService.loadComponent = () => of(resultsComponentMock);
-  
+
         const fixture = TestBed.createComponent(ResultsPanelComponent);
         fixture.detectChanges();
-  
+
         expect(resultsComponentMock.setSearchResults).toHaveBeenCalledWith([]);
       });
 
@@ -210,20 +211,20 @@ describe('ResultsPanelComponent', () => {
           id: '1',
           searchAdapter: { paginationMode: 'server' },
         });
-  
+
         const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
         searchFacade.searchResults$ = of([]);
         searchFacade.totalResultsCount$ = of(9);
         searchFacade.pageNumber$ = of(1);
-  
+
         resultsComponentMock.setPagedSearchResults = jest.fn().mockName('setPagedSearchResults');
-  
+
         const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
         componentCreatorService.loadComponent = () => of(resultsComponentMock);
-  
+
         const fixture = TestBed.createComponent(ResultsPanelComponent);
         fixture.detectChanges();
-  
+
         expect(resultsComponentMock.setPagedSearchResults).toHaveBeenCalledWith([], 1, 9);
       });
 
@@ -472,6 +473,53 @@ describe('ResultsPanelComponent', () => {
       fixture.detectChanges();
 
       expect(resultsComponentMock.showBeginYourSearchImage).toBeTruthy();
+    });
+
+    it('should set sorting mode to multiple when the number of total search results is less or equal than the page size number', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+      });
+
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchResults$ = of([{ id: '1' }, { id: '2' }]);
+      searchFacade.totalResultsCount$ = of(2);
+      searchFacade.pageSize$ = of(100);
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(resultsComponentMock.sortingMode).toEqual('multiple');
+    });
+
+    [
+      { paginationMode: 'client', sortingMode: 'single'},
+      { paginationMode: 'server', sortingMode: 'none'},
+    ].forEach(({paginationMode, sortingMode}) => {
+      it(`should set sorting mode to ${sortingMode} when the number of total search results is greater than the page size number and the paginationMode is set to ${paginationMode}`, () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{
+          id: '1',
+          searchAdapter: { paginationMode: paginationMode },
+        });
+
+        const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+        searchFacade.searchResults$ = of([{ id: '1' }, { id: '2' }]);
+        searchFacade.totalResultsCount$ = of(2);
+        searchFacade.pageSize$ = of(1);
+
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.detectChanges();
+
+        expect(resultsComponentMock.sortingMode).toEqual(sortingMode);
+      });
     });
   });
 
@@ -926,11 +974,11 @@ describe('ResultsPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      
+
       componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
     });
-    
+
     it('should set filterCategories on the component from resultFilterFacade and set to isSelected if also appears in the selectedFilterCategories list of items', () => {
       const mockFilterCategories = [
         { filterKey: '1', filterTitle: 'Category 1', filterItems: ["a", "b", "c"] },
@@ -945,65 +993,65 @@ describe('ResultsPanelComponent', () => {
 
       const expectedResult = [
         { filterKey: '1', filterTitle: 'Category 1', filterItems: [
-          {description: "a", isSelected: false}, 
-          {description: "b", isSelected: true}, 
-          {description: "c", isSelected: false},          
+          {description: "a", isSelected: false},
+          {description: "b", isSelected: true},
+          {description: "c", isSelected: false},
         ]},
         { filterKey: '2', filterTitle: 'Category 2', filterItems: [
-          {description: "a", isSelected: false}, 
-          {description: "b", isSelected: false}, 
-          {description: "c", isSelected: false},          
+          {description: "a", isSelected: false},
+          {description: "b", isSelected: false},
+          {description: "c", isSelected: false},
         ]},
         { filterKey: '3', filterTitle: 'Category 3', filterItems: [
-          {description: "a", isSelected: true}, 
-          {description: "b", isSelected: false}, 
-          {description: "c", isSelected: false},         
+          {description: "a", isSelected: true},
+          {description: "b", isSelected: false},
+          {description: "c", isSelected: false},
         ]},
       ];
-      
+
       resultFilterFacade.filterCategories$ = of(<any>mockFilterCategories);
       resultFilterFacade.selectedFilterCategories$ = of(<any>mockSelectedFilterCategories);
-      
+
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
-      
+
       expect(resultsComponentMock.filterCategories).toEqual(expectedResult);
     });
-    
+
     it('should set selectedFilterCategories on the component from resultFilterFacade', () => {
       const mockSelectedFilterCategories = [
         { id: '1', name: 'Category 1' }
       ];
-      
+
       resultFilterFacade.selectedFilterCategories$ = of(<any>mockSelectedFilterCategories);
-      
+
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
-      
+
       expect(resultsComponentMock.selectedFilterCategories).toEqual(mockSelectedFilterCategories);
     });
-    
+
     it('should set resultFilterCategoriesLoading based on isResultFiltersLoading$ from resultFilterFacade', () => {
       resultFilterFacade.isResultFiltersLoading$ = of(true);
-      
+
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
-      
+
       expect(resultsComponentMock.resultFilterCategoriesLoading).toBe(true);
     });
-    
+
     it('should update resultFilterCategoriesLoading when isResultFiltersLoading$ changes', () => {
       const isLoadingSubject = new BehaviorSubject<boolean>(true);
       resultFilterFacade.isResultFiltersLoading$ = isLoadingSubject.asObservable();
-      
+
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
-      
+
       expect(resultsComponentMock.resultFilterCategoriesLoading).toBe(true);
-      
+
       isLoadingSubject.next(false);
       fixture.detectChanges();
-      
+
       expect(resultsComponentMock.resultFilterCategoriesLoading).toBe(false);
     });
   });

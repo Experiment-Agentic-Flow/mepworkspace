@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -12,22 +12,20 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   beforeEach(() => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
-
-    const stateServiceStub = <any>{
+    
+    const hcuiEstimatesApiStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
-      userId$: userIdSubject.asObservable(),
-      estimateWbsTrees$: of(<any>[]),
     };
 
     const columnDefinitionsStub = {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
       size: { dataField: 'sizeString', name: 'sizeString' },
-      installationType: { dataField: 'installationType', name: 'installationType'},
+      installationType: { dataField: 'installationType', name: 'installationType' },
       manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
-      material: { dataField: 'material', name: 'material'},
-      color: { dataField: 'color', name: 'color'},
-      finish: { dataField: 'finish', name: 'finish'},
+      material: { dataField: 'material', name: 'material' },
+      color: { dataField: 'color', name: 'color' },
+      finish: { dataField: 'finish', name: 'finish' },
       workBreakdownExtendedColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
         { dataField: 'wbs-extended-2', name: 'wbs-extended-2' },
@@ -53,14 +51,14 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         TakeoffAuditTrailGridNaElectricalConfig,
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
       ],
     });
   });
@@ -119,12 +117,14 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         translation: 'source.CustomLibrary',
       },
       {
+        key: AssemblyCategory.Designation,
+        translation: 'source.Designation',
+      },
+      {
         key: Catalog.EstimateAssembly,
         translation: 'source.EstimateAssembly',
       },
-      { key: Catalog.Custom,
-        translation: 'source.EstimateItems',
-      },
+      { key: Catalog.Custom, translation: 'source.EstimateItems' },
       {
         key: Catalog.UpcCode,
         translation: 'source.UPCCODE',

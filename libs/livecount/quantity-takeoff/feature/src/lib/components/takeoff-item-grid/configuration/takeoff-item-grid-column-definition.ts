@@ -126,7 +126,7 @@ export class TakeoffItemGridColumnDefinition {
  getPropertiesColumnConfigurations(columnName: string, unitSuffix: string) {
     return createColumnOptions({
       width: 85,
-      dataField: columnName,
+      dataField: columnName + '.value',
       name: columnName,
       dataType: 'string',
       visible: true,

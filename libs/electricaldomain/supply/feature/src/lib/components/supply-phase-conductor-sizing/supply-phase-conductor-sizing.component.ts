@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SelectionOptions, PhaseConductorSizingMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, SupplyFacade, setPhaseConductorSizingMode } from '@hcworkspace/electricaldomain/supply/data-access';
@@ -8,15 +8,15 @@ import { MatChipsModule } from '@angular/material/chips';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-supply-phase-conductor-sizing',
-  templateUrl: './supply-phase-conductor-sizing.component.html',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
-  styleUrls: ['./supply-phase-conductor-sizing.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-supply-phase-conductor-sizing',
+    templateUrl: './supply-phase-conductor-sizing.component.html',
+    imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
+    styleUrls: ['./supply-phase-conductor-sizing.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class SupplyPhaseConductorSizingComponent implements OnInit {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.isValidPhaseConductorSizingMode = true;
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
   }
 
   phaseConductorSizingMode: PhaseConductorSizingMode | undefined
@@ -24,6 +24,8 @@ export class SupplyPhaseConductorSizingComponent implements OnInit {
   phaseConductorSizingModeOptions: SelectionOptions<PhaseConductorSizingMode> | undefined;
 
   isValidPhaseConductorSizingMode : boolean;
+
+  isInputEnabledSignal: Signal<boolean>;
 
   ngOnInit(): void {
 

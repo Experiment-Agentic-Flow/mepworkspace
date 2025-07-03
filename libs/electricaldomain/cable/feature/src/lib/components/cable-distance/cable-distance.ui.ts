@@ -10,12 +10,11 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-  selector: 'mep-cable-distance-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
-  templateUrl: './cable-distance.ui.html',
-  styleUrls: ['./cable-distance.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-distance-ui',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
+    templateUrl: './cable-distance.ui.html',
+    styleUrls: ['./cable-distance.ui.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableDistanceUi implements OnInit {
   static validationGroup = 'Distance';

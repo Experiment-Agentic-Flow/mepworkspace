@@ -73,7 +73,7 @@ export class GenerateLineItemOrchestratorEffects {
               } as EstimateLineItem;
 
               //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,
-              //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
+              //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
               if (
                 isAutoFittingsEnabled &&
                 estimateLineItem.annotationGroupId &&
@@ -95,26 +95,25 @@ export class GenerateLineItemOrchestratorEffects {
                   });
                 }
 
-                return TakeoffOrchestratorAction.createLineItemsAnnotations({
+                return TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
                   lineItems: [estimateLineItem, ...lineItemsFittings],
-                  annotationGroup: annotationGroupCopy,
+                  annotationGroups: [annotationGroupCopy],
                 });
               }
 
               //When there are annotations associated with the line and auto fittings is DISABLED.
-              //Dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
+              //Dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
               else if (estimateLineItem.annotationGroupId) {
                 const annotationGroupCopy = cloneDeep(annotationGroup) as AnnotationGroup<TakeoffAnnotation>;
                 annotationGroupCopy.description = estimateLineItem.itemDescription;
 
                 //Sets the estimateLineItemId when it has been linked to annotations during takeoff
-                let inLinkingMode = false;
+
                 if (!annotationGroupCopy.estimateLineItemId) {
                   annotationGroupCopy.estimateLineItemId = estimateLineItem.id;
                   annotationGroupCopy.annotations.forEach((annotation) => {
                     (annotation as TakeoffAnnotation).takeoffId = estimateLineItem.id;
                   });
-                  inLinkingMode = true;
                 }
 
                 if (estimateLineItem.isAssembly) {
@@ -124,10 +123,9 @@ export class GenerateLineItemOrchestratorEffects {
                   });
                 }
 
-                return TakeoffOrchestratorAction.createLineItemsAnnotations({
+                return TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
                   lineItems: [estimateLineItem],
-                  annotationGroup: annotationGroupCopy,
-                  inLinkingMode: inLinkingMode,
+                  annotationGroups: [annotationGroupCopy],
                 });
               }
 

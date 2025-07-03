@@ -118,7 +118,7 @@ export class TemplateComponent implements OnInit, OnDestroy {
         id: null,
         name: this.saveAsTemplateName,
         itemTypes: selectedData.selectedItemTypes,
-        modelProperties: selectedData.selectedProperties,
+        // modelProperties: selectedData.selectedProperties,
         quantityMappings: selectedData.mappedQuantities,
         groupProperties: selectedData.selectedToiBuilderProperties,
       };
@@ -149,7 +149,7 @@ export class TemplateComponent implements OnInit, OnDestroy {
       id: this.selectedTemplate?.id,
       name: this.selectedTemplate?.name,
       itemTypes: selectedData.selectedItemTypes,
-      modelProperties: selectedData.selectedProperties,
+      // modelProperties: selectedData.selectedProperties,
       quantityMappings: selectedData.mappedQuantities,
       groupProperties: selectedData.selectedToiBuilderProperties,
     };

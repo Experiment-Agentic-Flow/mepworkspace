@@ -18,6 +18,7 @@ import { CreateCustomItemPanelComponent } from './components/create-custom-item-
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 
 @NgModule({
   imports: [
@@ -34,7 +35,8 @@ import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/
     TranslocoLocaleModule,
     HcuiTakeoffAutomaticFittingsFeatureModule,
     HcuiWbsFeatureModule,
-    WbsSelectComponent
+    WbsSelectComponent,
+    MepNoDataPlaceholderComponent
   ],
   declarations: [
     CustomItemsTakeoffSearchComponent,
