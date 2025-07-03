@@ -79,7 +79,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isOnSubmit = false;
   isEnterPressed = false;
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
-  isSpinnerVisible$: Observable<boolean>;
   isMCAAValid: boolean;
   isAlive: boolean;
   projects: ProjectResponse[];

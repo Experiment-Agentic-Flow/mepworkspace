@@ -170,6 +170,18 @@ describe('HcuiWbsApiService', () => {
     });
   });
 
+  describe('loadNodes', () => {
+    it('should load the nodes for the given trees information', () => {
+      const treesInformation = [
+        { forestId: 'testForestId', treeId: 'testTreeId', deletedNodes: false },
+      ];
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+      subject.loadNodes(treesInformation);
+
+      expect(wbsFacade.loadNodes).toHaveBeenCalledWith(treesInformation);
+    });
+  });
   describe('createNodeSuccess', () => {
     it('should initialize signal with false and emit true when createNodeSuccess$ emits', async () => {
       const testCreateNodeSuccessSubject = new BehaviorSubject<void>(undefined);

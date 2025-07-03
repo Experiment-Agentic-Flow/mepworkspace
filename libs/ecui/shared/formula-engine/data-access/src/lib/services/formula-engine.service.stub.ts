@@ -7,6 +7,4 @@ export class FormulaEngineServiceStub {
   evaluateFormulas() { return of([]) }
   validateFormula() { return of(undefined) }
   validateFormulas() { return of(undefined) }
-  getHealth() { return of({version: "0.0", buildVersion: "0.0"}) }
-  getUnitOfMeasures() { return of([]) }
 }

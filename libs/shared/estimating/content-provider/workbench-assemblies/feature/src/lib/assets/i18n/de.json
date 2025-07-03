@@ -3,9 +3,17 @@
     "name": "Baugruppenname",
     "path": "Ordnerpfad"
   },
-  "designationColumns": {
-    "name": "[Name]",
-    "path": "[Folder Path]"
+  "designation": {
+    "columns": {
+      "name": "[Name]",
+      "path": "[Folder Path]",
+      "assemblyType": "[Takeoff Type]"
+    },
+    "assemblyType": {
+      "count": "[Count]",
+      "countAndLength": "[Count & Length]",
+      "length": "[Length]"
+    }
   },
   "providerName": "Baugruppenbibliothek",
   "designationProviderName": "[Name]",

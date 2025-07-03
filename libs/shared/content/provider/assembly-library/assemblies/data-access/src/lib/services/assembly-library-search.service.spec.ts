@@ -57,11 +57,13 @@ describe('AssemblyLibrarySearchService', () => {
             id: '1234',
             description: 'assembly 1',
             listId: 'listid',
+            assemblyType: 'C',
           },
           {
             id: '5678',
             description: 'assembly 2',
             listId: 'listid',
+            assemblyType: 'LnC',
           },
         ],
         totalItems: 53,
@@ -73,10 +75,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: '1234',
             name: 'assembly 1',
+            assemblyType: 'C',
           },
           {
             assemblyId: '5678',
             name: 'assembly 2',
+            assemblyType: 'LnC',
           },
         ],
       } as AssemblyLibrarySearchResponse;
@@ -335,10 +339,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-1',
             description: 'description-1',
+            assemblyType: 'C',
           },
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -357,10 +363,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'description-1',
+            assemblyType: 'C'
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -380,6 +388,7 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -398,6 +407,7 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -445,10 +455,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-1',
             description: 'description-1',
+            assemblyType: 'C',
           },
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -467,10 +479,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'description-1',
+            assemblyType: 'C'
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -903,6 +917,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             calculationBase: CalculationBaseType.Count,
+            isQuotedItem: false,
           } as any,
           {
             sourceId: '1',
@@ -910,6 +925,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 4,
             frequency: 1,
             calculationBase: CalculationBaseType.Count,
+            isQuotedItem: true,
           } as any,
         ],
       } as LengthCountAssemblyDetail;
@@ -946,6 +962,7 @@ describe('AssemblyLibrarySearchService', () => {
               uomQuantity: 100,
               laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
             },
+            isQuotedItem: false,
           },
           {
             componentId: '1',
@@ -975,6 +992,7 @@ describe('AssemblyLibrarySearchService', () => {
                 necaVeryDifficult: 6,
               },
             },
+            isQuotedItem: true,
           },
         ],
       });

@@ -19,7 +19,7 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   }
   @Output() selectFile: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
   @Output() addFile: EventEmitter<number> = new EventEmitter<number>();
-  @Output() reportFittingIssues: EventEmitter<number> = new EventEmitter<number>();
+  @Output() reportFittingIssues: EventEmitter<string> = new EventEmitter<string>();
 
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];

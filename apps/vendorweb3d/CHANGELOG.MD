@@ -13,9 +13,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - 2024/2025 versions support on the website [CONHI-57646](https://jira.trimble.tools/browse/CONHI-57646)
 - Don't show again status not remembered [CONHI-58922](https://jira.trimble.tools/browse/CONHI-58922)
 - Status Request Update [CONHI-58065](https://jira.trimble.tools/browse/CONHI-58065)
-- Automatically scroll so that the same products are in view when switching between grid and list views [CONHI-53558](https://jira.trimble.tools/browse/CONHI-53558)
+- Automatically scroll so that the same products are in view or the first selected product is in view when switching between grid and list views [CONHI-53558](https://jira.trimble.tools/browse/CONHI-53558)
+- Update empty download list message [CONHI-58604](https://jira.trimble.tools/browse/CONHI-58604)
+- Fix issue related to ITM image used also for RFA [CONHI-58925](https://jira.trimble.tools/browse/CONHI-58925)
+- Fix issue related to profile picture initials incorrectly loading with 3 or more names [CONHI-59322](https://jira.trimble.tools/browse/CONHI-59322)
+- Add previous and next page buttons to download and history tables [CONHI-59490](https://jira.trimble.tools/browse/CONHI-59490)
+- Change background color of sign in popup to match app styling [CONHI-59486](https://jira.trimble.tools/browse/CONHI-59486)
+- Fetch the latest product image if current url is expired [CONHI-55474](https://jira.trimble.tools/browse/CONHI-55474)
+- Remove additional whitespace from filter dropdown [CONHI-59499](https://jira.trimble.tools/browse/CONHI-59499)
+- Fixed styling of empty filters to be more consistent with each other on the Request Date popup [CONHI-59488](https://jira.trimble.tools/browse/CONHI-59488)
 
-## [2025.26.2] [06/23/2025] [PROD]
+## [2025.26.4] [06/27/2025] [PROD]
+- Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)
+- Add file details (name, type, version) in report fitting issues popup [CONHI-59359](https://jira.trimble.tools/browse/CONHI-59359)
+
+## [2025.26.3] [06/24/2025] [PROD]
 - Show connector apps in all environments [CONHI-59191](https://jira.trimble.tools/browse/CONHI-59191)
 - Request form status pop-up [CONHI-55991](https://jira.trimble.tools/browse/CONHI-55991)
 - Checkbox issue for "Don't show this again" [CONHI-58187](https://jira.trimble.tools/browse/CONHI-58187)

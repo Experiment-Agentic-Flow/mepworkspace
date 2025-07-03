@@ -1,4 +1,4 @@
-import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsMetadata } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { PriceOrigin, LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -20,6 +20,7 @@ export interface EstimateLineItem {
   assemblyCount?: number;
   assemblyLength?: number;
   assemblyType?: AssemblyType;
+  assemblyCategory?: AssemblyCategory; // used to store the assembly category
   attachments?: number;
   catalog: Catalog;
   catalogNumber?: string;

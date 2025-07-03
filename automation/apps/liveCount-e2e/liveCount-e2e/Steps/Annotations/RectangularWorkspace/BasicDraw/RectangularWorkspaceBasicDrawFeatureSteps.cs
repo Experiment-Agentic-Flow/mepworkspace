@@ -152,11 +152,14 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     public void WhenTheEstimatorUpdatesTheRectangleWorkspaceStyleProperties()
     {
       PointCoords[] selectWSCoords = { new(125, 125) };
+      PointCoords[] deselectWSCoords = { new(500, 500) };
 
       _rectangularWorkspaceHelper.UpdateRectangleWorkSpaceStyleProperties();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedTransparency("50");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
@@ -407,7 +410,9 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
 
     private void ValidateDimensionAnnotationForRectangularWorkspace(string expectedDimLength)
     {
-      PointCoords[] selectDimCoords = { new(250, 250) };
+      PointCoords[] selectDimCoords = { new(350, 250) };
+
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
       Assert.Equal(expectedDimLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
     }
