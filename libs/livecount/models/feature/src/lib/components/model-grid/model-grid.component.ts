@@ -150,12 +150,14 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
-    let updateModelRequest: Update3DModelRequest = {
-      id: event.key,
-      fieldName: updatePropertyName,
-      updatedValue: event.newData[updatePropertyName],
-    };
-    this.modelsFacade.updateModel(updateModelRequest);
+    let updateModelRequest: Update3DModelRequest[] = [
+      {
+        id: event.key,
+        fieldName: updatePropertyName,
+        updatedValue: event.newData[updatePropertyName],
+      }
+    ];
+    this.modelsFacade.updateModels(updateModelRequest);
   };
 
   //Emits when the header checkbox's value is changed.

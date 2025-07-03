@@ -4,8 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {
-  }
+  constructor(private translocoService: TranslocoService) {}
 
   get assemblyDescription() {
     return createColumnOptions({
@@ -29,32 +28,31 @@ export class AssembliesGridColumnDefinition {
     });
   }
 
-  get creationDate (){ 
+  get creationDate() {
     return createColumnOptions({
-    dataField: 'created', 
-    caption: this.translocoService.translate('assemblies.assembliesGrid.creationDate'),
-    cssClass: 'read-only-cell',
-    dataType: 'date',
-    format: getDateFormatter(true, this.translocoService.getActiveLang()),
-    allowResizing: false,
-    allowSorting: false,
-    allowFiltering: false,
-    width: '33%',
-  });
+      dataField: 'created',
+      caption: this.translocoService.translate('assemblies.assembliesGrid.creationDate'),
+      cssClass: 'read-only-cell',
+      dataType: 'date',
+      format: getDateFormatter(true, this.translocoService.getActiveLang()),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      width: '33%',
+    });
   }
 
- get  modificationDate() {
-  return  createColumnOptions({
-    dataField: 'modified', 
-    caption: this.translocoService.translate('assemblies.assembliesGrid.modificationDate'),
-    cssClass: 'read-only-cell',
-    dataType: 'date',
-    format: getDateFormatter(true, this.translocoService.getActiveLang()),
-    allowResizing: false,
-    allowSorting: false,
-    allowFiltering: false,
-    width: '33%',
-  });
-}
-
+  get modificationDate() {
+    return createColumnOptions({
+      dataField: 'modified',
+      caption: this.translocoService.translate('assemblies.assembliesGrid.modificationDate'),
+      cssClass: 'read-only-cell',
+      dataType: 'date',
+      format: getDateFormatter(true, this.translocoService.getActiveLang()),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      width: '33%',
+    });
+  }
 }

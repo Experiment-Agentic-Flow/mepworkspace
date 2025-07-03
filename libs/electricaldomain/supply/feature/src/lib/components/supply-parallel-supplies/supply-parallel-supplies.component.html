@@ -10,12 +10,13 @@
             
                 @let isNoInParallelVaid = isNoParallelSuppliesValid(noParallelSupplies, noParallelSuppliesOptions);
             
-                <div class="parallel-supplies-input-section-container" [ngClass]="{'error': !isNoInParallelVaid}">
+                <div class="parallel-supplies-input-section-container" 
+                [ngClass]="{'error': !isNoInParallelVaid, 'disabled': !isInputEnabledSignal()}">
                 
                     <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
-                        (buttonClick)="onRemoveParallelSupply(noParallelSupplies, noParallelSuppliesOptions)">
+                        (buttonClick)="onRemoveParallelSupply(noParallelSupplies, noParallelSuppliesOptions)"
+                        [disabled] = "!isInputEnabledSignal()">
                     </modus-button>
-                
                     <input id="noParallelSupplies"
                         name= "{{noParallelSuppliesInputName}}" 
                         type="number"
@@ -24,10 +25,11 @@
                         [(ngModel)]="noParallelSupplies"
                         (input)="onNoParallelSuppliesEditing(noParallelSuppliesModel, noParallelSuppliesOptions)"
                         (change)="onNoParallelSuppliesEditComplete(noParallelSuppliesModel.value, noParallelSuppliesOptions)"
-                        />
-                
+                        [disabled]="!isInputEnabledSignal()"
+                    />              
                     <modus-button id="addParallelSupply" class="add-button" button-style="borderless" color="primary" 
-                        (buttonClick)="onAddParallelSupply(noParallelSupplies, noParallelSuppliesOptions)">
+                        (buttonClick)="onAddParallelSupply(noParallelSupplies, noParallelSuppliesOptions)"
+                        [disabled] = "!isInputEnabledSignal()">
                     </modus-button>
                 </div>
                 @if (validateNoSuppliesInParallelModel(noParallelSuppliesModel, noParallelSupplies, isNoInParallelVaid, true, true)) {

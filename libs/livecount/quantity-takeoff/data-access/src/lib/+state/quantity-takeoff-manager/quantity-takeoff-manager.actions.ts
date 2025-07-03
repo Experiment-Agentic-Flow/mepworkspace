@@ -1,6 +1,5 @@
 import { createAction, props } from '@ngrx/store';
 import {
-  ApplyActivatedProperties,
   QuantityTakeoffItem,
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -23,7 +22,6 @@ export enum QuantityTakeoffManagerActionTypes {
   RestoreQuantitySuccess = '[Quantity Takeoff] Quantity Reset Success',
   SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
   ClearDrawingSelected = '[Quantity Takeoff] Clear Drawing Selection',
-  ApplyActivatedProperties = '[Quantity Takeoff] Apply Activated Properties',
   Set3DView = '[Quantity Takeoff Manager] Set 3D View',
   LoadActiveProperties = '[Quantity Takeoff Manager] Load Active Properties',
   LoadActivePropertiesSuccess = '[Quantity Takeoff Manager] Load Active Properties Success',
@@ -33,6 +31,7 @@ export enum QuantityTakeoffManagerActionTypes {
   DownloadConnectModelsFailure = '[Quantity Takeoff Manager] Download Connect Models Failure',
   ProcessConnectModelsDataSuccess = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Success',
   ProcessConnectModelsDataFailure = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Failure',
+  ProcessModelUpdates = '[Quantity Takeoff Manager] Process Model Updates',
 }
 
 export const rowSelected = createAction(
@@ -97,11 +96,6 @@ export const clearDrawingSelected = createAction(
   QuantityTakeoffManagerActionTypes.ClearDrawingSelected
 );
 
-export const applyActivatedProperties = createAction(
-  QuantityTakeoffManagerActionTypes.ApplyActivatedProperties, 
-  props<{ applyActivatedProperties: ApplyActivatedProperties }>()
-);
-
 export const set3DView = createAction(
   QuantityTakeoffManagerActionTypes.Set3DView,
   props<{ value: boolean }>()
@@ -145,4 +139,9 @@ export const downloadConnectModelsSuccess = createAction(
 export const downloadConnectModelsFailure = createAction(
   QuantityTakeoffManagerActionTypes.DownloadConnectModelsFailure,
   props<{ error: any }>()
+);
+
+export const processModelUpdates = createAction(
+  QuantityTakeoffManagerActionTypes.ProcessModelUpdates,
+  props<{ jobModelsList: Model3D[] }>()
 );

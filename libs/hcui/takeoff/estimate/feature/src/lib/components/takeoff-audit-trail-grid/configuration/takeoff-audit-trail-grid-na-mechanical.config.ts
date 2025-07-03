@@ -3,9 +3,9 @@ import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-mo
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { takeUntil, take } from 'rxjs/operators';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -18,10 +18,10 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
-    private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
   ) {
-    this.stateService.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
+    this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({
         columns: this.getGridColumns(),
       });
@@ -67,6 +67,10 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
       {
         key: Catalog.ItemLibrary,
         translation: this.translocoService.translate(`source.CustomLibrary`),
+      },
+      {
+        key: "Designation",
+        translation: this.translocoService.translate(`source.Designation`),
       },
       {
         key: Catalog.EstimateAssembly,
