@@ -192,10 +192,13 @@ describe('HcuiEstimatesFacade', () => {
       it('should dispatch a setIsOnCopyEstimateWithTakeoff action', () => {
         const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
-        hcuiEstimatesFacade.setIsOnCopyEstimateWithTakeoff(value);
+        hcuiEstimatesFacade.setIsOnCopyEstimateWithTakeoff(value, 'estinameName');
 
         expect(dispatchSpy).toHaveBeenCalledWith(
-          HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: value })
+          HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
+            isOnCopyEstimateWithTakeoff: value,
+            estimateName: 'estinameName',
+          })
         );
       })
     );
@@ -306,6 +309,49 @@ describe('HcuiEstimatesFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         HcuiEstimateActions.setEstimateToCreateForCopy({ estimateToCreate: estimateToCreate })
+      );
+    });
+  });
+
+  describe('isCopyEstimateWithTakeoffSuccess$', () => {
+    it('should dispatch an action to copyEstimateWithTakeoffSuccess', () => {
+      const emits = [];
+
+      hcuiEstimatesFacade.isCopyEstimateWithTakeoffSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(
+        HcuiEstimateActions.copyEstimateWithTakeoffSuccess({ createEstimateInformation: { success: true } })
+      );
+      expect(emits[0]).toEqual(
+        HcuiEstimateActions.copyEstimateWithTakeoffSuccess({ createEstimateInformation: { success: true } })
+      );
+    });
+  });
+
+  describe('isValidMCAATokenSuccess$', () => {
+    it('should dispatch an action to validateMCAATokenSuccess', () => {
+      const emits = [];
+
+      hcuiEstimatesFacade.isValidMCAATokenSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(
+        HcuiEstimateActions.validateMCAATokenSuccess());
+
+      expect(emits[0]).toEqual(
+        HcuiEstimateActions.validateMCAATokenSuccess()
+      );
+    });
+  });
+
+
+  describe('validateMCAAToken', () => {
+    it('should dispatch a validateMCAAToken action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      hcuiEstimatesFacade.validateMCAAToken();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.validateMCAAToken()
       );
     });
   });

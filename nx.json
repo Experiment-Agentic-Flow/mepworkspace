@@ -119,5 +119,11 @@
     }
   },
   "useInferencePlugins": false,
-  "defaultBase": "develop"
+  "defaultBase": "develop",
+  "s3": {
+    "region": "us-west-2",
+    "bucket": "shared-nx-cache",
+    "localMode": "no-cache",
+    "ciMode": "read-write"
+  }
 }

@@ -83,7 +83,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       },
       resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
       setCurrentAnnotationGroup: jest.fn().mockName('setCurrentAnnotationGroup'),
-      deleteAnnotationGroupById: jest.fn().mockName('deleteAnnotationGroupById'),
+      discardPendingAnnotationGroupsByMultiPageId: jest.fn().mockName('discardPendingAnnotationGroupsByMultiPageId'),
       clearSelectedAnnotations: jest.fn().mockName('clearSelection'),
       setSelectedAnnotations: jest.fn().mockName('setSelectedAnnotations'),
     });
@@ -577,7 +577,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
     it('should delete the annotation group when cancel run success and new multi-page run', () => {
       fakeSelector(
         SharedGraphicalTakeoffSelectors.getMultiPageRunInfo,
-        of({ groupId: 'group-id', isNew: true } as MultiPageRunInfo)
+        of({ groupId: 'group-id', isNew: true, multiPageId: 'multi-page-id' } as MultiPageRunInfo)
       );
       const data = {} as CancelRunData;
       const store = TestBed.inject(Store);
@@ -589,9 +589,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
-      expect(annotationsApi.deleteAnnotationGroupById).toHaveBeenCalledWith('group-id');
+      expect(annotationsApi.discardPendingAnnotationGroupsByMultiPageId).toHaveBeenCalledWith('multi-page-id');
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
-      expect(annotationsApi.deleteAnnotationGroupById).toHaveBeenCalled();
+      expect(annotationsApi.discardPendingAnnotationGroupsByMultiPageId).toHaveBeenCalled();
     });
   });
 

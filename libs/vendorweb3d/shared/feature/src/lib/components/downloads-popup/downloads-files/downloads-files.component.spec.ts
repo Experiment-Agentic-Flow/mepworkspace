@@ -12,24 +12,32 @@ import {
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import dxCheckBox from 'devextreme/ui/check_box';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 const MOCK_FILES: ProductDetailsFile[] = [
   { id: '1', fileName: 'File1.pdf', fileType: 'PDF', image: '', applicationVersion: null },
   { id: '2', fileName: 'File2.pdf', fileType: 'PDF', image: '', applicationVersion: null },
-  { id: '3', fileName: 'File3.pdf', fileType: 'PDF', image: '',  applicationVersion: null },
+  { id: '3', fileName: 'File3.pdf', fileType: 'PDF', image: '', applicationVersion: null },
 ];
 
 describe('DownloadsFilesComponent', () => {
   let component: DownloadsFilesComponent;
   let fixture: ComponentFixture<DownloadsFilesComponent>;
+  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
 
   beforeEach(async () => {
+    const downloadFilesFacadeStub = {
+      fetchLatestProductImage: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [DownloadsFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule, DxTooltipModule],
+      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DownloadsFilesComponent);
+    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     component = fixture.componentInstance;
     component.files = MOCK_FILES;
     fixture.detectChanges();
@@ -119,6 +127,23 @@ describe('DownloadsFilesComponent', () => {
     component.clearProductFilesImageLoadStateMap(mockEvent);
 
     expect(Object.keys(component.productFilesImageLoadStateMap).length).toEqual(2);
+  });
+
+  it('should attempt to refetch image on image error', () => {
+    const product: ProductDetailsFile = { id: 'testId', productId: 123 } as ProductDetailsFile;
+    component.refetchProductImage(product);
+
+    expect(downloadFilesFacade.fetchLatestProductImage).toHaveBeenCalledWith(product.productId);
+    expect(component.refetchProducts).toContain(product.id);
+  });
+
+  it('should not refetch image if already attempted', () => {
+    const product: ProductDetailsFile = { id: 'testId', productId: 123 } as ProductDetailsFile;
+    component.refetchProducts = ['testId'];
+    component.refetchProductImage(product);
+
+    expect(downloadFilesFacade.fetchLatestProductImage).not.toHaveBeenCalled();
+    expect(component.refetchProducts).toContain(product.id);
   });
 
   it('should emit the selected files and toggle checkbox state when selection changes', () => {
@@ -217,7 +242,7 @@ describe('DownloadsFilesComponent', () => {
     expect(cellElement.style.pointerEvents).toBe('none');
   });
 
-   it('should disable checkbox and set pointerEvents when all conditions are met', () => {
+  it('should disable checkbox and set pointerEvents when all conditions are met', () => {
     const optionMock = jest.fn();
     const instanceMock = { option: optionMock };
     const getInstanceSpy = jest.spyOn(dxCheckBox, 'getInstance').mockReturnValue(instanceMock as any);

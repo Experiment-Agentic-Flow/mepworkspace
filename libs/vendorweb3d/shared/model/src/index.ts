@@ -30,7 +30,7 @@ export * from './lib/models/download-history.model';
 export * from './lib/models/guest-terms.model';
 export * from './lib/models/paginated.model';
 export * from './lib/models/popup.model';
-export * from './lib/models/product.model';
+export * from './lib/models/product-details.model';
 export * from './lib/models/toast.model';
 export * from './lib/models/altcha-status.model';
 export * from './lib/models/report-fitting-issue-product-info.model';

@@ -43,6 +43,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byMeasurementSummaryToolbarButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
     private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
     private By _byPenAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");
+    private By _byPermanentDeleteButton = By.Id("modalSubmit");
     private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
     private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");
     private By _byPolygonWorkspaceAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasPolygonWorkspace']");
@@ -57,7 +58,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
-    private By _byPermanentDeleteButton = By.Id("modalSubmit");
 
     #endregion By Locators
 
@@ -157,7 +157,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
-    public void ClickAutoDrawingRenameMenuItem() => ActionsHelper.Click(_byAutoDrawingRenameMenuItem);
+    public void ClickAutoDrawingRenameMenuItem() => ActionsHelper.ClickWithOffset(_byAutoDrawingRenameMenuItem, -12, 0);
 
     public void ClickCanvasDrawingLegendButton() => ActionsHelper.Click(_byCanvasDrawingLegendButton);
 
@@ -184,6 +184,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickMeasurementSummaryDownloadButton() => ActionsHelper.Click(_byMeasurementSummaryDownloadButton);
 
     public void ClickMeasurementSummaryToolbarButton() => ActionsHelper.Click(_byMeasurementSummaryToolbarButton);
+
+    public void ClickPermanentlyDeleteButton()
+    {
+      ActionsHelper.Click(_byPermanentDeleteButton);
+      WaitHelper.PowerNap("large");
+    }
 
     public void ClickPolarModeButton() => ActionsHelper.Click(_byPolarModeButton);
 
@@ -233,11 +239,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
     }
 
-    public void ClickPermanentlyDeleteButton()
-    {
-      ActionsHelper.Click(_byPermanentDeleteButton);
-      WaitHelper.PowerNap("large");
-    }
     #endregion Methods
   }
 }

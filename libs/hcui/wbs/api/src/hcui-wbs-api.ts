@@ -16,9 +16,11 @@ export abstract class HcuiWbsApi {
   createNodeSuccess: Signal<boolean>;
   lastCreatedNode: Signal<WbsNode>;
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
+  nodesLoaded$: Observable<boolean>;
   abstract selectedTags: Signal<WbsNodeExtended[]>;
   abstract setSelectedTags(wbsNodesExtended: WbsNodeExtended[]): void;
   abstract suggestedTags: Signal<WbsNodeExtended[]>;
   abstract isForestTreeDataLoaded(forestId: string, treeIds: string[]): boolean;
   abstract getRegionalWbsReferenceData(region: Region): Observable<WbsReferenceData[]>
+  abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]): void;
 }
