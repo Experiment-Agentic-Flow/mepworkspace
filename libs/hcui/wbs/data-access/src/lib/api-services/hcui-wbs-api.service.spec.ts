@@ -52,6 +52,7 @@ describe('HcuiWbsApiService', () => {
       suggestedTags: jest.fn().mockReturnValue(mockSuggestedTags),
       lastCreateNode: jest.fn().mockReturnValue(mockTags),
       
+      loadNodes: jest.fn(),
       setSelectedTags: jest.fn(),
       isForestTreeDataLoaded: jest.fn().mockReturnValue(true),
       getRegionalWbsReferenceData: jest.fn().mockReturnValue(of([])),
