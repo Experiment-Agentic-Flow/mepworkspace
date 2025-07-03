@@ -18,6 +18,7 @@ import { Observable } from 'rxjs';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 import { SplitComponent } from 'angular-split';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SplitPanelManagerService } from '../../services/split-panel-manager.service';
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
@@ -43,6 +44,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
 
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
   private destroyRef = inject(DestroyRef);
+  private splitPanelManagerService: SplitPanelManagerService = inject(SplitPanelManagerService);
 
   // Flag true if the application is in separate audit trail mode, otherwise false.
   _isSplitAuditTrailMode = false;
@@ -57,6 +59,9 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
   get isSplitAuditTrailMode(): boolean {
     return this._isSplitAuditTrailMode;
   }
+  get activeSearchPanel(): TakeoffBottomPanelType {
+    return this.mapToolbarOptionToPanelType(this.activeSearchToolbarItem);
+  }
 
   @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
@@ -69,8 +74,8 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
 
   // Splitter state properties
   isAuditTrailMaximized = false;
-  originalSplitSizes: number[] = [50, 50];
-  maximizedSplitSizes: number[] = [0, 100];
+  originalSplitSizes = this.splitPanelManagerService.getDefaultSizes();
+  maximizedSplitSizes = this.splitPanelManagerService.getMaximizedSizes();
 
   // Expose to template
   takeoffLayoutModes = TakeoffLayoutMode;
@@ -107,11 +112,15 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
     // Reset maximized state when changing layout mode
     this.isAuditTrailMaximized = false;
 
-    // If audit trail split, ensure the split sizes are initialized correctly
-    if (takeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitInstance) {
-      setTimeout(() => {
-        this.splitInstance.setVisibleAreaSizes(this.originalSplitSizes);
-      }, 0);
+    if (takeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail) {
+      this.activeSearchToolbarItem = ToolbarOptions.Favorites;
+
+      // If split instance exists, initialize split sizes
+      if (this.splitInstance) {
+        setTimeout(() => {
+          this.splitInstance.setVisibleAreaSizes(this.originalSplitSizes);
+        }, 0);
+      }
     }
   }
 
@@ -120,15 +129,14 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
   }
 
   onStandardToolbarItemChange(toolbarItem: ToolbarOptions) {
-    // Preserve the active view type when changing panels
     const panelType = this.mapToolbarOptionToPanelType(toolbarItem);
-
-    // If selecting audit trail panel, don't change the view type
     this.takeoffToolbarMenuClicked.emit(panelType);
   }
 
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions) {
     this.activeSearchToolbarItem = toolbarItem;
+
+    this.takeoffToolbarMenuClicked.emit(this.activeSearchPanel);
   }
 
   mapToolbarOptionToPanelType(toolbarItem: ToolbarOptions): TakeoffBottomPanelType {
@@ -172,17 +180,11 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
 
   // Toggle between maximized and original state
   toggleAuditTrailMaximize() {
-    this.isAuditTrailMaximized = !this.isAuditTrailMaximized;
-
-    if (this.splitInstance) {
-      if (this.isAuditTrailMaximized) {
-        // Maximize the audit trail panel
-        this.splitInstance.setVisibleAreaSizes(this.maximizedSplitSizes);
-      } else {
-        // Restore to the original sizes
-        this.splitInstance.setVisibleAreaSizes(this.originalSplitSizes);
-      }
-    }
+    this.isAuditTrailMaximized = this.splitPanelManagerService.togglePanelMaximize(
+      this.splitInstance,
+      this.isAuditTrailMaximized,
+      this.originalSplitSizes
+    );
   }
 
   // Handle double-click on gutter
