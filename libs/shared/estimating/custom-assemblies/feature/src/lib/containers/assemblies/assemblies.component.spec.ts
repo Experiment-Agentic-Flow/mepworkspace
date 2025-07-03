@@ -124,13 +124,16 @@ describe('AssembliesComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should pass customAddActions to the content tree list if designations Auto Create is Enabled ', () => {
+    it('should pass customAddActions to the content tree list if designations Auto Create is Enabled and is a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
           return signal(
             flag === 'TruEst_Designations_AutoCreate'
           );
         };
       initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+       component.ngOnInit();
 
       expect(component.customAddActions).toEqual([
         {
@@ -138,6 +141,20 @@ describe('AssembliesComponent', () => {
           text: 'designationsAutoCreate.createDesignationsFromSchedules',
         },
       ]);
+    });
+
+    it('should not pass customAddActions to the content tree list if designations Auto Create is Enabled but not a designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(
+            flag === 'TruEst_Designations_AutoCreate'
+          );
+        };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+
+       component.ngOnInit();
+
+      expect(component.customAddActions).toEqual([]);
     });
 
     it('should not pass customAddActions to the content tree list if designations Auto Create is not Enabled ', () => {
