@@ -8,7 +8,6 @@ import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.sele
 import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
-  ApplyActivatedProperties,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
@@ -183,32 +182,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('applyActivatedProperties', () => {
-    it('should dispatch applyActivatedProperties action with correct parameters', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-        estimateId: '123',
-        activatedProperties: [
-          {
-            propertyName: 'Family Name',
-            pSetName: 'Trimble Connect Identity Data',
-            propertyType: PropertyType.StringValue,
-          },
-        ],
-      };
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.applyActivatedProperties(applyActivatedPropertiesPayload);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.applyActivatedProperties({
-          applyActivatedProperties: applyActivatedPropertiesPayload,
-        })
-      );
-    });
-  });
-
   describe('setShow3DViewer', () => {
     it('should dispatch setShow3DViewer action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -300,4 +273,30 @@ describe('QuantityTakeoffManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.downloadConnectModels({ jobModelsList }));
     });
   });
+
+  describe('processModelUpdates', () => {
+    it('should dispatch processModelUpdates action with jobModelsList', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const jobModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'connect1',
+          fileDownloadUrl: 'url1',
+        } as Model3D,
+        {
+          id: 'model2',
+          connectFileId: 'connect2',
+          fileDownloadUrl: 'url2',
+        } as Model3D,
+      ];
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.processModelUpdates(jobModelsList);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.processModelUpdates({ jobModelsList })
+      );
+    });
+  })
 });

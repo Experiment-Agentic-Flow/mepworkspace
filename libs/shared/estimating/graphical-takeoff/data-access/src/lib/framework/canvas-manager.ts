@@ -1283,7 +1283,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
-  }
+  }   
 
   undoInRun() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);

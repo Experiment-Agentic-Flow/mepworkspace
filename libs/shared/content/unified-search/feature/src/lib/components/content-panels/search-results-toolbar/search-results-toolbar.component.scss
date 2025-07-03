@@ -1,0 +1,33 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.search-results-toolbar {
+  display: flex;
+  width: 100%;
+  height: 100%;
+
+  .items {
+    display: flex;
+    align-items: baseline;
+
+    .search-results-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      & i.ticons-info_outline {
+        font-size: 20px;
+
+        &:before {
+          vertical-align: top;
+        }
+      }
+    }
+
+    > * {
+      padding: 0 8px;
+      &:not(:last-child) {
+        border-right: 1px solid $col_gray_dark_2;
+      }
+    }
+  }
+}

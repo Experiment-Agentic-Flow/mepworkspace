@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -23,13 +22,17 @@ import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-flags';
-import { StateService } from '../../application-services/state.service';
 import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { ContentViewTypeService } from '../../services/content-view-type.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
@@ -85,7 +88,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   let component: TakeoffAuditTrailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
-
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let featureFlagsApi: FeatureFlagsApi;
   let authenticateApi: AuthenticateApi;
@@ -96,6 +98,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let createNodeSuccessSignal: WritableSignal<boolean>;
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
+  let annotationsApi: AnnotationsApi
+  let hcuiEstiamtesApi: HcuiEstimatesApi;
+  let takeoffOrchestratorApi: TakeoffOrchestratorApi;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -104,45 +109,46 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
-    const stateServiceStub = {
-      contentViewType$: of(ContentViewType.NAMechanical),
-      userId$: EMPTY,
-      selectedEstimateId$: EMPTY,
-      wbsNodes$: of(),
-      deletedWbsNodes$: of(),
-      isDuplicateRowAuditTrailEnabled$: of(),
-      isAnnotationGroupDeleted$: EMPTY,
-      get currencySymbol$() {
-        return of('US');
+    const annotationsApiStub = MockService(AnnotationsApi, {
+      get isAnnotationGroupUpdated$(){
+       return of(false);
       },
-      get estimateWbsTrees$() {
+
+      get isAnnotationGroupDeleted$(){
+        return EMPTY;
+      },
+    });
+
+    const hcuiEstiamtesApiStub = MockService(HcuiEstimatesApi, {
+      get estimateWbsTreeList$() {
         return of(<any>[]);
       },
-      get selectedEstimate$() {
-        return of();
-      },
-      get isUnlinkedSuccessfully$() {
-        return of(false);
-      },
-      unlinkLineItemAnnotation() {},
-      startDeleteTakeoff() {},
-      get isDeleteTakeoffSuccessfully$() {
+    });
+    
+    const takeoffOrchestratorApiStub = MockService(TakeoffOrchestratorApi, {
+      get unlinkErrorInformation$() {
         return EMPTY;
       },
       get linkSuccessResult$() {
         return of();
       },
-      get unlinkErrorInformation$() {
+      get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
       get deleteErrorInformation$() {
         return EMPTY;
       },
       updateScaleInformation$: of({ success: false }),
-      isAnnotationGroupUpdated$: of(false),
-      deleteLineItem() {},
-      isTypicalsGraphicalTakeoffEnabled$: of(false),
-    };
+      startDeleteTakeoff() {},
+      unlinkLineItemAnnotation() {},
+      get isUnlinkedSuccessfully$() {
+        return of(false);
+      },  
+    });
+
+    const contentViewTypeSerivceStub = MockService(ContentViewTypeService, {
+      viewType$: of(ContentViewType.NAMechanical),
+    });
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
     const assemblyTakeoffService = MockService(AssemblyTakeoffService);
@@ -159,13 +165,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return of(false);
       },
 
+      
       getTypicalDefinition() {},
       resetTypical() {},
       getTypicalRowDetails() {
         return EMPTY;
       },
     };
-
+    
     const gridConfigFactoryStub = {
       getGridOptions() {
         return getMockGridOptions();
@@ -173,7 +180,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getSourceFilterValues() {},
       getOriginValues: () => {},
     };
-
+    
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       auditTrailExpandedRowDetails$: EMPTY,
     });
@@ -181,6 +188,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
     estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
+    estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
 
     const columnDefinitionsStub = {
       laborUnit: {},
@@ -195,44 +203,45 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return of({ isEditTypicals: false });
       },
     } as any;
-
+    
     const mockWindowEvent = {
       shiftKey: false,
     };
     (window as any).event = mockWindowEvent;
-
+    
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
-
+    
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
         return signal(null);
       },
     });
-
+    
     estimatesApi = MockService(EstimatesApi, {
       get selectedEstimateId() {
         return signal(null);
       },
     });
-
+    
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
     createNodeSuccessSignal = signal(false);
     lastCreatedNodeSignal = signal(null);
 
-    hcuiWbsApi = MockService(HcuiWbsApi, {
+    hcuiWbsApi = MockService(HcuiWbsApi, <any>{
       setSelectedTags: jest.fn(),
       createNodeSuccess: createNodeSuccessSignal,
       lastCreatedNode: lastCreatedNodeSignal,
+      wbsNodesList$: of(),
     });
-
+    
     takeoffWbsBuilderService = MockService(TakeoffWbsBuilderService, {
       getWbsTagsForLineItems: jest.fn(),
     });
-
+    
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     spyOnAllFunctions(graphicalTakeoffFacade);
     graphicalTakeoffFacade.updateTakeoffSuccess$ = EMPTY;
@@ -257,7 +266,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         MockComponent(UnableToEditAssemblyPopup),
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
@@ -274,6 +282,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsBuilderService },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
+        { provide: AnnotationsApi, useValue: annotationsApiStub },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstiamtesApiStub },
+        { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApiStub },
+        { provide: ContentViewTypeService, useValue: contentViewTypeSerivceStub },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -460,8 +472,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       columnDefinitions.length = { dataField: 'length' };
       columnDefinitions.count = { dataField: 'count' };
 
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of(estimateWbsTrees));
+      const hcuiEstiamtesApi = TestBed.inject(HcuiEstimatesApi);
+      jest.spyOn(hcuiEstiamtesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(estimateWbsTrees));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -493,8 +505,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     columnDefinitions.length = { dataField: 'length' };
     columnDefinitions.count = { dataField: 'count' };
 
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of(estimateWbsTrees));
+    const hcuiEstiamtesApi = TestBed.inject(HcuiEstimatesApi);
+
+    jest.spyOn(hcuiEstiamtesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(estimateWbsTrees));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -528,8 +541,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     columnDefinitions.length = { dataField: 'length' };
     columnDefinitions.count = { dataField: 'count' };
 
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of(estimateWbsTrees));
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(estimateWbsTrees));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -628,11 +641,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testCase) => {
       it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const stateService = TestBed.inject(StateService);
-        stateService.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
-        stateService.isAnnotationGroupUpdated$ = of(testCase.isAnnotationGroupUpdated);
-        stateService.isAnnotationGroupDeleted$ = of(testCase.isAnnotationGroupDeleted);
-
+        const annotationsApi = TestBed.inject(AnnotationsApi);
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        takeoffOrchestratorApi.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
+        jest.spyOn(annotationsApi, 'isAnnotationGroupUpdated$', 'get').mockReturnValue(of(testCase.isAnnotationGroupUpdated));
+        jest.spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get').mockReturnValue(of(testCase.isAnnotationGroupDeleted));
         const component = fixture.componentInstance;
         component.refreshGrid = jest.fn();
 
@@ -657,8 +670,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it(`should NOT refresh grid when scale was not updated successfully`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      stateService.updateScaleInformation$ = of({ success: false });
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      takeoffOrchestratorApi.updateScaleInformation$ = of({ success: false });
 
       const component = fixture.componentInstance;
       component.refreshGrid = jest.fn();
@@ -670,8 +683,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it(`should NOT refresh grid when annotation group was not updated`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      stateService.isAnnotationGroupUpdated$ = of(false);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+      jest.spyOn(annotationsApi, 'isAnnotationGroupUpdated$', 'get').mockReturnValue(of(false));
+
 
       const component = fixture.componentInstance;
       component.refreshGrid = jest.fn();
@@ -683,8 +697,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should not refresh grid when annotations were not deleted successfully', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      stateService.isAnnotationGroupDeleted$ = of(false);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+      jest.spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get').mockReturnValue(of(false));
+
 
       const component = fixture.componentInstance;
       component.refreshGrid = jest.fn();
@@ -960,8 +975,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('deleteSelectedRows()', () => {
     it('should set annotationGroupIdList with null and call startDeleteTakeoff if the selected item is an automatic fitting and has an annotation', () => {
-      const stateService = TestBed.inject(StateService);
-      const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      const startDeleteTakeoffSpy = jest.spyOn(takeoffOrchestratorApi, 'startDeleteTakeoff');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -1204,8 +1219,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   describe('onEditingStart', () => {
     describe('TruEst_DEV_ImproveWBS_TakeoffPanel', () => {
       it('should set treeId and treeName in selected tags state when editing starts for wbs column and FF is true', () => {
-        const stateService = TestBed.inject(StateService);
-        jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(
+        const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+        jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(
           of([
             {
               id: 'testTreeId2',
@@ -1433,6 +1448,68 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
+
+
+    it('should set static data-product-id on the editor element', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
+      const editorElement = document.createElement('div');
+
+      const mockComponent = {
+        option: jest.fn()
+      };
+
+      const editingEvent = <any>{
+        parentType: 'filterRow',
+        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
+        editorOptions: { onInitialized: null }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+      editingEvent.editorOptions.onInitialized({ element: editorElement, component: mockComponent });
+
+      expect(editorElement.getAttribute('data-product-id')).toEqual('takeoffFilterByWbs');
+    });
+
+    it('should set static data-product-id on filter list items', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
+      
+      const mockListItems = document.createElement('div');
+      mockListItems.className = 'dx-list-item';
+
+      const attrSpy = jest.fn();
+      const mockFind = jest.fn().mockReturnValue({
+        attr: attrSpy
+      });
+
+      const mockComponent = {
+        option: jest.fn((key, callback) => {
+          if (key === 'onContentReady') callback({
+            component: {
+              _$list: {
+                find: mockFind
+              }
+            }
+          });
+        })
+      };
+
+      const editingEvent = <any>{
+        parentType: 'filterRow',
+        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
+        editorOptions: { onInitialized: null }
+      };
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+      editingEvent.editorOptions.onInitialized({ element: document.createElement('div'), component: mockComponent });
+      expect(attrSpy).toHaveBeenCalledWith('data-product-id', 'wbsFilterOption');
+    });
+
   });
 
   describe('delete audit trail item button', () => {
@@ -1862,7 +1939,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should NOT be visible while isTypicalsGraphicalTakeoffEnabled is false and hasGraphicalTakeoff is false', () => {
-      const stateService = TestBed.inject(StateService);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
           return signal(false);
@@ -2046,11 +2122,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
+    const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
 
-    stateService.wbsNodes$ = of(wbsNodes);
+    hcuiWbsApi.wbsNodesList$ = of(wbsNodes);
 
-    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of(estimateReferenceTrees));
+    jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(estimateReferenceTrees));
 
     fixture.detectChanges();
 
@@ -2188,8 +2265,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ];
 
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(of(expectedWbsTrees));
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(of(expectedWbsTrees));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -2657,8 +2734,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should call unlinkLineItemsAnnotation when the icon is clicked', () => {
-      const stateService = TestBed.inject(StateService);
-      const unlinkLineItemAnnotationSpy = jest.spyOn(stateService, 'unlinkLineItemAnnotation');
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      const unlinkLineItemAnnotationSpy = jest.spyOn(takeoffOrchestratorApi, 'unlinkLineItemAnnotation');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
@@ -2715,9 +2792,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it(`should call refreshGrid when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${testcase.linkSuccessResult}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const stateService = TestBed.inject(StateService);
-        jest.spyOn(stateService, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(testcase.isUnlinkedSuccessfully));
-        jest.spyOn(stateService, 'linkSuccessResult$', 'get').mockReturnValue(of(testcase.linkSuccessResult));
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(testcase.isUnlinkedSuccessfully));
+        jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(of(testcase.linkSuccessResult));
 
         const component = fixture.componentInstance;
         component.refreshGrid = jest.fn();
@@ -2743,9 +2820,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should stop the spinner when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${testcase.linkSuccessResult}`, () => {
-        const stateService = TestBed.inject(StateService);
-        jest.spyOn(stateService, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(testcase.isUnlinkedSuccessfully));
-        jest.spyOn(stateService, 'linkSuccessResult$', 'get').mockReturnValue(of(testcase.linkSuccessResult));
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(testcase.isUnlinkedSuccessfully));
+        jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(of(testcase.linkSuccessResult));
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
@@ -2784,9 +2861,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it(`should not call refreshGrid when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${testcase.linkSuccessResult}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const stateService = TestBed.inject(StateService);
-        jest.spyOn(stateService, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(testcase.isUnlinkedSuccessfully));
-        jest.spyOn(stateService, 'linkSuccessResult$', 'get').mockReturnValue(of(testcase.linkSuccessResult));
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(testcase.isUnlinkedSuccessfully));
+        jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(of(testcase.linkSuccessResult));
 
         const component = fixture.componentInstance;
         component.refreshGrid = jest.fn();
@@ -2799,8 +2876,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should stop the spinner when unlinkErrorInformation$ is not null', () => {
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'unlinkErrorInformation$', 'get').mockReturnValue(of({ errorMessage: 'My error' }));
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get').mockReturnValue(of({ errorMessage: 'My error' }));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -2817,8 +2894,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('unlink button should be disabled if unlink succeeded', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(true));
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(true));
 
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -3120,7 +3197,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       it('link button should be disabled if link succeeded', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const stateService = TestBed.inject(StateService);
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
 
         const linkSuccessResult = {
           success: true,
@@ -3128,7 +3205,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           annotationGroupId: 'annotationGroupId',
           itemDescription: '',
         };
-        jest.spyOn(stateService, 'linkSuccessResult$', 'get').mockReturnValue(of(linkSuccessResult));
+        jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(of(linkSuccessResult));
 
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -3145,9 +3222,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
   describe('Delete with saga flow', () => {
     it('should call reloadGrid when isDeleteTakeoffSuccessfully$ is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
-      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchestratorApi, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
+      jest.spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const component = fixture.componentInstance;
       component.reloadGrid = jest.fn();
@@ -3160,9 +3237,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should clear selection, reset page index, reload data source and repaint grid when isDeleteTakeoffSuccessfully$ is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
-      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchestratorApi, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
+      jest.spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const mockGridInstance = {
         clearSelection: jest.fn(),
@@ -3191,9 +3268,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should stop the spinner when isDeleteTakeoffSuccessfully$ is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
-      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchestratorApi, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
+      jest.spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const component = fixture.componentInstance;
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
@@ -3208,9 +3285,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should not call reloadGrid and stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(false));
-      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchestratorApi, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(false));
+      jest.spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const component = fixture.componentInstance;
       component.reloadGrid = jest.fn();
@@ -3223,8 +3300,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should call startDeleteTakeoff and start the spinner when estimateLineItem.isAutomaticFitting is false on deleteSelectedRows', () => {
-      const stateService = TestBed.inject(StateService);
-      const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      const startDeleteTakeoffSpy = jest.spyOn(takeoffOrchestratorApi, 'startDeleteTakeoff');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -3262,8 +3339,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should call startDeleteTakeoff and start the spinner when estimateLineItem.isAutomaticFitting is true but has no annotation on deleteSelectedRows', () => {
-      const stateService = TestBed.inject(StateService);
-      const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      const startDeleteTakeoffSpy = jest.spyOn(takeoffOrchestratorApi, 'startDeleteTakeoff');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -3301,8 +3378,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it(`should call startDeleteTakeoff when estimateLineItem.isAutomaticFitting is true on deleteSelectedRows`, () => {
-      const stateService = TestBed.inject(StateService);
-      const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      const startDeleteTakeoffSpy = jest.spyOn(takeoffOrchestratorApi, 'startDeleteTakeoff');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -3345,10 +3422,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should stop the spinner when deleteErrorInformation$ is defined', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchestratorApi, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
       jest
-        .spyOn(stateService, 'deleteErrorInformation$', 'get')
+        .spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get')
         .mockReturnValue(of({ errorMessage: 'error on delete' }));
 
       const component = fixture.componentInstance;
@@ -3371,9 +3448,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((item) => {
       it(`should not call reloadGrid and stop the spinner when deleteErrorInformation$ is undefined`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const stateService = TestBed.inject(StateService);
-        jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-        jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        jest.spyOn(takeoffOrchestratorApi, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+        jest.spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
 
         const component = fixture.componentInstance;
         component.reloadGrid = jest.fn();
@@ -3388,11 +3465,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should call reloadGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
 
-      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(takeoffOrchestratorApi, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
       jest
-        .spyOn(stateService, 'deleteErrorInformation$', 'get')
+        .spyOn(takeoffOrchestratorApi, 'deleteErrorInformation$', 'get')
         .mockReturnValue(of({ errorMessage: 'error on delete' }));
 
       const component = fixture.componentInstance;
@@ -4125,7 +4202,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('updateScaleInformation$', () => {
-    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully', () => {
+    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully from takeoffOrchestratorFacade', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
 
@@ -4141,6 +4218,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
       fixture.detectChanges();
@@ -4164,6 +4243,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
       fixture.detectChanges();
@@ -4187,6 +4268,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
       fixture.detectChanges();
@@ -4210,11 +4293,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
 
       fixture.detectChanges();
 
       expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('broadcastRefreshDetailedAuditTrailGrid$', () => {
+    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully from broadcastRefreshDetailedAuditTrailGrid$', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+
+      const updateResult = { success: true, drawingId: 'draw-2' };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical-2',
+          lineItems: [{ drawingId: 'draw-2' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+
+      takeoffOrchestratorFacade.updateScaleInformation$ = EMPTY;
+      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = of(updateResult);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical-2');
     });
   });
 

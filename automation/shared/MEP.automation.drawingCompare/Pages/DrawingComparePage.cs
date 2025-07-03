@@ -22,7 +22,7 @@ namespace MEP.automation.drawingCompare.Pages
 
     #region By Locators
 
-    private By _byCanvasDrawingCompareButton = By.CssSelector("[title='Drawing Compare']");
+    private By _byCanvasDrawingCompareButton = By.CssSelector("[data-test-id='canvasDrawingCompare']");
     private By _byCompareDrawingsButton = By.Id("compareDrawingsButtonInfoGraphic");
     private By _byCompareDrawingsButtonExisting = By.Id("compareDrawingsButton");
     private By _byCompareToDrawingList = By.CssSelector("[class=\"dx-row dx-data-row dx-row-lines\"]");

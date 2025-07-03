@@ -4,7 +4,7 @@
     <mat-chip-list class="common-chips-section" *ngIf="connectionTypeOptions !== null">
             <mat-chip id="cntype_{{cntypeOpt.value}}" class="common-chip" 
                     *ngFor="let cntypeOpt of connectionTypeOptions" 
-                    [disabled]="!cntypeOpt.available"
+                    [disabled]="!cntypeOpt.available || !isInputEnabled"
                     disableRipple="true" 
                     [highlighted]="cntypeOpt.value === connectionType" 
                     (click)="onClickConnectionType(cntypeOpt?.value)">

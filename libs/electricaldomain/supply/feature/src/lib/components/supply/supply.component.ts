@@ -120,7 +120,7 @@ export class SupplyComponent implements OnInit {
   hasConnectionAndVoltageValidationErrorsSignal: Signal<boolean>;
   hasFaultConditionsValidationErrorsSignal: Signal<boolean>;
 
-  isApplyEnabledSignal: Signal<Boolean>;
+  isApplyEnabledSignal: Signal<boolean>;
 
   ngOnInit(): void {
 
