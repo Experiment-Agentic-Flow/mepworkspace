@@ -1,4 +1,5 @@
 export enum UploadStatus {
+    Uploaded = 'Uploaded',
     Pending = 'Pending',
     Processing = 'Processing',
     Completed = 'Completed',

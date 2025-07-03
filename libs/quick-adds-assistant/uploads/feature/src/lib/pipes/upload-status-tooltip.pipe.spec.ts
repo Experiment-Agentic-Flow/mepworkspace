@@ -12,6 +12,10 @@ describe('UploadStatusTooltipPipe', () => {
     expect(pipe).toBeTruthy();
   });
 
+  it('should return correct tooltip for Uploaded', () => {
+    expect(pipe.transform(UploadStatus.Uploaded)).toBe(UploadStatusTooltips[UploadStatus.Pending]);
+  });
+
   it('should return correct tooltip for Pending', () => {
     expect(pipe.transform(UploadStatus.Pending)).toBe(UploadStatusTooltips[UploadStatus.Pending]);
   });

@@ -19,7 +19,9 @@
     "drawing": "Drawing",
     "user": "User",
     "downloadMeasurementSummary": "Download Measurement Summary",
-    "noDataWithFilters": "There are no items to display. Clear the filters."
+    "noDataWithFilters": "There are no items to display. Clear the filters.",
+    "currentDrawing": "Current Drawing",
+    "allDrawings": "All Drawings"
   },
   "contextMenu": {
     "findOnDrawing": "Find on drawing"
