@@ -85,7 +85,7 @@ export class AssembliesComponent {
   }
 
   ngOnInit() {
-    if (this.designationsAutoCreateEnabled()){
+    if (this.assemblyCategory === AssemblyCategory.Designation && this.designationsAutoCreateEnabled()){
       this.translocoService
         .selectTranslate('designationsAutoCreate.createDesignationsFromSchedules', {}, this.translationScope)
         .pipe(take(1))
