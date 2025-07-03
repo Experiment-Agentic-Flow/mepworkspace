@@ -18,6 +18,8 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
   readonly suggestedTags: Signal<WbsNodeExtended[]>;
   readonly createNodeSuccess: Signal<boolean>;
   readonly lastCreatedNode: Signal<WbsNode>;
+  readonly nodesLoaded$: Observable<boolean>;
+
   readonly isForestTreeDataLoaded: (forestId: string, treeIds: string[]) => boolean = (forestId, treeIds) =>
     this.wbsFacade.isForestTreeDataLoaded(forestId, treeIds);
 
@@ -30,10 +32,16 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     this.suggestedTags = this.wbsFacade.suggestedTags;
     this.createNodeSuccess = toSignal(this.wbsFacade.createNodeSuccess$.pipe(map(() => true)), { initialValue: false });
     this.lastCreatedNode = toSignal(this.wbsFacade.lastCreatedNode$);
+    this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
+
   }
 
   setSelectedTags(wbsNodesExtended: WbsNodeExtended[]) {
     this.wbsFacade.setSelectedTags(wbsNodesExtended);
+  }
+
+   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
+    this.wbsFacade.loadNodes(treesInformation);
   }
 
   ngOnDestroy() {

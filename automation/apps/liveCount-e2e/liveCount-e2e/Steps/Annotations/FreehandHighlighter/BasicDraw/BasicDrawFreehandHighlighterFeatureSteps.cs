@@ -100,6 +100,9 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
@@ -129,7 +132,12 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     [When(@"the estimator updates the freehand highlighter style properties")]
     public void WhenTheEstimatorUpdatesTheFreehandHighlighterStyleProperties()
     {
+      PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
+      PointCoords[] deselectFreehandHighlighterCoords = { new(500, 500) };
+
       _freehandHighlighterHelper.UpdateFreehandHighlighterStyleProperties();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterCoords);
       _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "35", "40%");
     }
 

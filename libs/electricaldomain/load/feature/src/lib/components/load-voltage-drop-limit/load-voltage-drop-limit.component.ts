@@ -36,7 +36,7 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   readonly limitPercentageInputName: string = 'limitPercentage';
   readonly localMinVoltageInputName: string = 'localMinVoltage';
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
   
   voltageDrop: VoltageDrop | null = null;
   voltageDropOptions: VoltageDropOptions | null = null;

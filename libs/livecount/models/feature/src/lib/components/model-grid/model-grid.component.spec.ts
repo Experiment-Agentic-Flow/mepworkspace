@@ -75,7 +75,7 @@ describe('ModelGridComponent', () => {
           status: '',
           groupingDefinition: [],
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
@@ -194,7 +194,7 @@ describe('ModelGridComponent', () => {
           status: '',
           groupingDefinition: [],
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
           customerId: '',
           projectId: '',
           versionId: ''
@@ -370,18 +370,18 @@ describe('ModelGridComponent', () => {
         connectFileId: 'connectFileId',
         groupingDefinition: [],
         itemTypes: [],
-        modelProperties: [],
+        activeProperties: [],
         versionId: '1',
       };
       const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updateRequest: Update3DModelRequest = {
+      let updateRequests: Update3DModelRequest[] = [{
         id: '1',
         fieldName: 'name',
         updatedValue: 'Edited Name',
-      };
-      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updateRequest);
+      }];
+      expect(modelsFacade.updateModels).toHaveBeenCalledWith(updateRequests);
     });
 
     it('should update status on editing', () => {
@@ -402,18 +402,18 @@ describe('ModelGridComponent', () => {
         connectFileId: 'connectFileId',
         groupingDefinition: [],
         itemTypes: [],
-        modelProperties: [],
+        activeProperties: [],
         versionId: '1',
       };
       const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updateRequest: Update3DModelRequest = {
+      let updateRequests: Update3DModelRequest[] = [{
         id: '1',
         fieldName: 'status',
         updatedValue: '2',
-      };
-      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updateRequest);
+      }];
+      expect(modelsFacade.updateModels).toHaveBeenCalledWith(updateRequests);
     });
   });
 
@@ -538,7 +538,7 @@ describe('ModelGridComponent', () => {
         connectFileId: 'connectFileId',
         groupingDefinition: [],
         itemTypes: [],
-        modelProperties: [],
+        activeProperties: [],
         versionId: '1',
       },
     ];

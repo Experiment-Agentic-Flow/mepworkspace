@@ -65,4 +65,8 @@ export class Vendorweb3dDownloadFilesFacade {
   applicationVersion(applicationVersion: number): void {
     this.store.dispatch(DownloadFilesActions.applicationVersion({ applicationVersion }));
   }
+
+  fetchLatestProductImage(productId: number): void {
+    this.store.dispatch(DownloadFilesActions.fetchLatestProductImage({ productId }));
+  }
 }

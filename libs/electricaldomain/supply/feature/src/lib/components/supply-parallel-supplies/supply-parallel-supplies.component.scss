@@ -127,8 +127,6 @@
 }
 
 .parallel-supplies-input-section-container.disabled {
-  opacity: 1; // Keep full opacity for better contrast
   background: #f5f5f5; // Modus disabled input background
-  color: #b1b1b1;      // Modus disabled input text color
-  pointer-events: none;
+  pointer-events: none; // Prevent interaction with disabled inputs (like selecting the text)
 }

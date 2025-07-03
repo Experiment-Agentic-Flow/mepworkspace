@@ -121,6 +121,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
         {
           ...defaultCreateToolbarItem,
           id: 'createWbsTag',
+          dataProductId: 'addTagFromMyContent',
           text: this.translocoService.translate('wbs.grid.toolbar.createTag'),
           disableItem$: this.createTagDisabled$,
           itemClicked: (action: MEPToolbarItem) => {
