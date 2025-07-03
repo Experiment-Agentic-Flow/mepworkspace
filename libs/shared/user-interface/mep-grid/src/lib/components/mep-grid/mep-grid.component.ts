@@ -91,6 +91,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   totalItemsCount = signal(0);
   selectedItemsCount = signal(0);
 
+  private rowCount$ = toObservable(this.rowCount);
   private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
@@ -483,10 +484,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
               this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
             );
           } else {
-            if (this.rowCount() < 2) {
-              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
-            } else if (this.rowCount() === 0) {
+            if (this.rowCount() <= 0) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            } else if (this.rowCount() < 2) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
             } else if (this.mepGridRowEditingService.isNewRowActive()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
             }
@@ -599,7 +600,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private setupInfoGraphic() {
     let isInitialLoad = true;
 
-    this.isInfoGraphicVisible$ = toObservable(this.rowCount).pipe(
+    this.isInfoGraphicVisible$ = this.rowCount$.pipe(
       map((count) => {
         const isEmpty = count === 0;
         return (
