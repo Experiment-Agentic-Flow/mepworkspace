@@ -59,7 +59,6 @@ export class LoadComponent implements OnInit {
   hasVoltageDropValidationErrorsSignal: Signal<boolean>;
 
   isApplyEnabledSignal: Signal<boolean>;
-  isApplying$: Observable<boolean>;
 
   constructor(
     private loadFacade: LoadFacade,
@@ -77,7 +76,6 @@ export class LoadComponent implements OnInit {
     this.hasConnectionValidationErrorsSignal = loadFacade.hasConnectionValidationErrorsSignal;
     this.hasVoltageDropValidationErrorsSignal = loadFacade.hasVoltageDropValidationErrorsSignal;
 
-    this.isApplying$ = loadFacade.applying$;
     this.isApplyEnabledSignal = loadFacade.applyEnabledSignal;
 
     let lang = route.snapshot.queryParamMap.get('lang') ?? "";
