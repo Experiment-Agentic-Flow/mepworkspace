@@ -25,6 +25,7 @@ import {
   EstimateItemHistoryService,
   EstimateItemsFacade,
   EstimateInfoSectionWbs,
+  EstimateInfoSectionEstimate,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
@@ -367,12 +368,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.transition.undoRedoStack;
   }
   private undoRedoActiveEntryChangedSubject: Subscription;
-  private estimateItemsDeletedSubscription: Subscription;
 
   emptyRowSelected: boolean;
   knownWindowsList: KnownAppWindow[];
 
   readonly fieldNameForAlternateIds = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("wbs") + "." + FieldPath.nameof<EstimateInfoSectionWbs>("alternateWbsTypeIds");
+  readonly fieldNameForProjectSize = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("estimate") + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize");
+  readonly fieldNameForProjectUnit = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("estimate") + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit");
 
   toolbarItems: ToolbarItem[] = [
     new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
@@ -502,7 +504,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     if (this.ecNotifier) {
-      this.estimateItemsDeletedSubscription = this.ecNotifier.itemsDeleted$.subscribe((changes) => {
+      this.ecNotifier.itemsAddFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+        this.showTrackableChangeAddErrorMessage(error.trackableChanges, error.error);
+      });    
+      this.ecNotifier.itemsUpdateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+        this.showTrackableChangeUpdateErrorMessage(error.trackableChanges, error.error);
+      });    
+      this.ecNotifier.itemsDeleteFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+        this.showTrackableChangeDeleteErrorMessage(error.trackableChanges, error.error);
+      });
+
+      this.ecNotifier.itemsDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe((changes) => {
         const items = changes.map(change => change.deletedRecord) as EstimateItem[];
         this.estimateItemsDeleted(items);
       });
@@ -1436,18 +1448,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   setupEstimateDataAccess() {
     this.estimateDataAccess = new EstimateDataAccess(this.estimate, this.estimateService, this.estimateItemsService, this.estimateTotalsService, this.wbsLoadSave, this.ecNotifier);
-
-    this.ecNotifier.itemsAddFailed$.subscribe((error) => {
-      this.showTrackableChangeAddErrorMessage(error.trackableChanges, error.error);
-    });    
-    this.ecNotifier.itemsUpdateFailed$.subscribe((error) => {
-      this.showTrackableChangeUpdateErrorMessage(error.trackableChanges, error.error);
-    });    
-    this.ecNotifier.itemsDeleteFailed$.subscribe((error) => {
-      this.showTrackableChangeDeleteErrorMessage(error.trackableChanges, error.error);
-    });    
   }
-
 
   private gotEstimateData(
     costTypes: CostTypeDto[],
@@ -1880,11 +1881,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this._itemFieldChangedSubscription) {
       this._itemFieldChangedSubscription.unsubscribe();
       this._itemFieldChangedSubscription = undefined;
-    }
-
-    if (this.estimateItemsDeletedSubscription) {
-      this.estimateItemsDeletedSubscription.unsubscribe();
-      this.estimateItemsDeletedSubscription = undefined;
     }
 
     if (this.changeSubject) {
@@ -3004,7 +3000,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (this.viewTypeIsEstimateItem) {
       // in case there are items visible whose isActive state has changed
-      this.viewState.invalidateGrid();
+      this.viewState.invalidateGrid(false);
 
       const view = this.viewState.getViewInfo();
       if (!this.isTakeoffView(view))
@@ -3102,8 +3098,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimateDataAccess.updateItem(TypeId.EstimateInfo, this.estimate.estimateInfo, data.fieldName, trackableChangeUpdate, ChangeMethod.Edit);
 
-    // TODO: when should this happen if ever?
-    //this.viewState.viewTableRowsChanged(ViewTableRowsChangedReason.estimate);
+    // possible that some header rows getters might use these project size or project unit
+    if (data.fieldName === this.fieldNameForProjectSize || data.fieldName === this.fieldNameForProjectUnit) {
+      this.viewState.invalidateGrid(false);
+    }
 
     this.estimatesFacade.updateEstimate(this.estimate.mepEstimate.mepEstimateDto);
 

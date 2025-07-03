@@ -136,17 +136,18 @@ describe('Estimate', () => {
     expect(wt).toBeTruthy();
   });
 
-  it('to DTO', () => {
+  it('should setMepEstimateDto', () => {
     const estDTO = new MEPEstimateDto();
     const payload = new MEPEstimateCustomPayload();    
+    payload.estimate.projectCode = 'projectCode';
+    payload.wbs.alternateBaseEstimateName = 'alternateBaseEstimateName';
+    payload.client.address1 = 'address1';
     estDTO.customPayload = payload.toString();
 
     estimate.setMepEstimateDto(estDTO);
-    expect(estimate.getWbsTypeByCode('')).toBeUndefined();
-    //expect(estimate.keyWbsTypeFieldName).toBe('wbsItemsByCode.Minorcode');
-    //expect(estimate.keyWbsTypeFieldName).toBe('wbsItemsByCode.Minorcode');
-
-    expect(estimate.estimateItemsMustBeUnique).toBeFalsy();
+    expect(estimate.estimateInfo.sections.estimate.projectCode).toBe('projectCode');
+    expect(estimate.estimateInfo.sections.wbs.alternateBaseEstimateName).toBe('alternateBaseEstimateName');
+    expect(estimate.estimateInfo.sections.client.address1).toBe('address1');
   });
 
   it('connect CostItem To CostCenter', () => {

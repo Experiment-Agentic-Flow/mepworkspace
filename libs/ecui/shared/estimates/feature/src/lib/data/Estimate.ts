@@ -44,7 +44,7 @@ export class EstimateInfoSections {
     estimate = new EstimateInfoSectionEstimate();
     client = new EstimateInfoSectionClient();
     wbs = new EstimateInfoSectionWbs();
-    custom_1 = {};
+    // additional sections can be added here
 }
 
 export class EstimateInfo extends EstimatingEntity {
@@ -96,7 +96,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     private _keyWbsTypeFieldName: string;
     private _mapRepositories: Map<string, RepositoryById<{ id: string }>>;
     private _nextGroupRowId: number;
-    private _thisEstimateIsACostLibrary: boolean;
     private _estimateItemNextOrder: number;
     
     public unassignedWbsItemName: "";
@@ -230,9 +229,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         // TODO remove this when manage totals page panel is working
         // const mock = TotalsPageItem.createMockItems(this);
         // mock.forEach (tpi => this.totalsPageItems.add(tpi));
-
-        // temp
-        this._thisEstimateIsACostLibrary = false; // TODO hook this up someday
 
         // TODO: localize
         //this.prodUnits.push({ id: "1", name: "qty/time" });
@@ -626,10 +622,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         }
 
         return [];
-    }
-
-    get estimateItemsMustBeUnique(): boolean {
-        return this._thisEstimateIsACostLibrary;
     }
 
     // use id tuples (which came from SQL) to connect WbsItems and EstItems.

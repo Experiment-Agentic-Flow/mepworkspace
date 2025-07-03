@@ -562,6 +562,11 @@ describe('EstimateComponent', () => {
     component.onToolbarButton('redo');
   });
 
+  it('should setupEstimateDataAccess', () => {
+    component.setupEstimateDataAccess();
+    expect(component.estimateDataAccess).toBeDefined();
+  });
+
   it('Can parse estimate ID from project router', () => {
     const router = TestBed.inject(Router);
     spyOnProperty(router, 'url').and.returnValue('/projects/1/estimates/2/wbs' as any);
@@ -1632,6 +1637,26 @@ describe('EstimateComponent', () => {
 
     expect(sendMessageSpy).toHaveBeenCalledWith('updateEstimate', { estimate: component.estimate.mepEstimate.mepEstimateDto });
     expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimateDto);
+  });
+
+  it('should updateEstimateInfo', () => {
+    const mockDataCode = { fieldName: 'sections.estimate.projectCode', oldValue: 'myCode1' };
+    const mockDataProjUnit = { fieldName: component.fieldNameForProjectUnit, oldValue: 'sqyd' };
+    const mockDataProjSize = { fieldName: component.fieldNameForProjectSize, oldValue: 10 };
+    const updateSpy = spyOn(component.estimateDataAccess, 'updateItem');
+    const refreshSpy = spyOn(component.viewState, 'invalidateGrid');
+
+    component.updateEstimateInfo(mockDataCode);
+
+    expect(updateSpy).toHaveBeenCalled();
+    expect(refreshSpy).toHaveBeenCalledTimes(0);
+
+    component.updateEstimateInfo(mockDataProjUnit);
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+ 
+    component.updateEstimateInfo(mockDataProjSize);
+    expect(refreshSpy).toHaveBeenCalledTimes(2);
+
   });
 
   it('should update canvas tab opening status based on the estimates store', () => {

@@ -12,7 +12,7 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
-fdescribe(EstimateInfoComponent.name, () => {
+describe(EstimateInfoComponent.name, () => {
   let component: EstimateInfoComponent;
   let fixture: ComponentFixture<EstimateInfoComponent>;
 
@@ -119,15 +119,26 @@ fdescribe(EstimateInfoComponent.name, () => {
     component.ngOnInit();
     expect(component.estimates.length).toBe(1);
 
+    expect(component.estimateInfoData).toBeDefined();
+    expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
+    expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
+
     const loadError = new EstimateError('load', 'error');
     const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
     component.ngOnInit();
     expect(loadErrorSpy).toHaveBeenCalled();
   });
 
-  it('get empty name and size', () => {
+  it('get empty name', () => {
     component.nameLogic.value = '';
     expect(component.toolTipEstimateName).toEqual('');
+  });
+
+
+  it('should languageChanged', () => {
+    const spy = spyOn(component.estimateInfoData, 'languageChanged');
+    component.languageChanged();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('validate Name on Blur', () => {
