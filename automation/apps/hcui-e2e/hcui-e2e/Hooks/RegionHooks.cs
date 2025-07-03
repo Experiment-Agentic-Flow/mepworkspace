@@ -280,16 +280,24 @@ namespace hcui_e2e.Hooks
     {
       try
       {
-        Console.WriteLine("[ForceKill] Attempting to kill chrome and chromedriver processes using pkill on Linux...");
+        Console.WriteLine("[ForceKill] Chrome-related processes BEFORE cleanup:");
+        PrintChromeProcesses();
 
-        int chromeExitCode = RunShellCommand("pkill", "-f chrome");
-        int chromeDriverExitCode = RunShellCommand("pkill", "-f chromedriver");
-
-        Console.WriteLine($"[ForceKill] pkill chrome exit code: {chromeExitCode}");
-        Console.WriteLine($"[ForceKill] pkill chromedriver exit code: {chromeDriverExitCode}");
+        // Try all common Chrome process names with SIGKILL
+        string[] chromeNames = { "chrome", "google-chrome", "chromium", "chromium-browser" };
+        foreach (var name in chromeNames)
+        {
+          int exitCode = RunShellCommand("pkill", $"-9 -f {name}");
+          Console.WriteLine($"[ForceKill] pkill -9 -f {name} exit code: {exitCode}");
+        }
+        int chromeDriverExitCode = RunShellCommand("pkill", "-9 -f chromedriver");
+        Console.WriteLine($"[ForceKill] pkill -9 -f chromedriver exit code: {chromeDriverExitCode}");
 
         // Wait a moment for processes to exit
         System.Threading.Thread.Sleep(1000);
+
+        Console.WriteLine("[ForceKill] Chrome-related processes AFTER cleanup:");
+        PrintChromeProcesses();
 
         int chromeCount = GetProcessCount("chrome");
         int chromeDriverCount = GetProcessCount("chromedriver");
@@ -309,6 +317,43 @@ namespace hcui_e2e.Hooks
       catch (Exception ex)
       {
         Console.WriteLine($"[ForceKill][Critical] Exception during force kill: {ex}");
+      }
+    }
+
+    private static void PrintChromeProcesses()
+    {
+      try
+      {
+        using var process = new System.Diagnostics.Process
+        {
+          StartInfo = new System.Diagnostics.ProcessStartInfo
+          {
+            FileName = "ps",
+            Arguments = "-eo pid,user,comm,args",
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+          }
+        };
+        process.Start();
+        string output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        var lines = output.Split('\n');
+        // Print header
+        Console.WriteLine(lines.FirstOrDefault());
+        // Print only lines containing chrome or chromedriver
+        foreach (var line in lines.Skip(1))
+        {
+          if (line.Contains("chrome", StringComparison.OrdinalIgnoreCase) ||
+              line.Contains("chromedriver", StringComparison.OrdinalIgnoreCase))
+          {
+            Console.WriteLine(line.Trim());
+          }
+        }
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine($"[ForceKill][Error] Failed to print process list: {ex.Message}");
       }
     }
 

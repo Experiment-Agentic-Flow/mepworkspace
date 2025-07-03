@@ -21,4 +21,5 @@ export interface LengthCountAssemblyComponent {
   productName: string;
   productType: string;
   quantity: number;
+  isQuotedItem?: boolean;
 }
