@@ -4,6 +4,8 @@ import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { map, Observable } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApi } from '../../../../api/src';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +24,9 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
 
   readonly isForestTreeDataLoaded: (forestId: string, treeIds: string[]) => boolean = (forestId, treeIds) =>
     this.wbsFacade.isForestTreeDataLoaded(forestId, treeIds);
-
+  readonly estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
+  readonly getRegionalWbsReferenceData: (region: Region) => Observable<WbsReferenceData[]> = (region) =>
+    this.wbsFacade.getRegionalWbsReferenceData(region);
   constructor(private wbsFacade: WbsFacade) {
     this.wbsNodesList$ = this.wbsFacade.wbsNodes$;
     this.wbsNodesList = this.wbsFacade.wbsNodes;
