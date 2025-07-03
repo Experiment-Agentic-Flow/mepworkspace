@@ -181,6 +181,47 @@ describe('RenameDrawingComponent', () => {
       expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
     });
 
+    it('Toggle rename current drawing form and proceed with renaming without changing the number', () => {
+      drawingsService.drawingNameExists = () => of(false);
+      component.renameDrawingForm.patchValue({ numberText: '15', drawingName: 'Value' });
+      const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
+      commitButton.click();
+
+      expect(component.duplicateName).toBeFalse();
+      expect(component.submitted).toBeTruthy();
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith(
+        component.selectedDrawing.id,
+        'Value',
+        component.selectedDrawing.name
+      );
+
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(0);
+
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
+    });
+
+    it('Toggle rename current drawing form and proceed with renaming without changing the name', () => {
+      drawingsService.drawingNameExists = () => of(true);
+      component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'MockSVGDrawing' });
+      const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
+      commitButton.click();
+
+      expect(component.duplicateName).toBeTruthy();
+      expect(component.submitted).toBeTruthy();
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(0);
+
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledWith(
+        component.selectedDrawing.id,
+        'Value',
+        component.selectedDrawing.numberText
+      );
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
+    });
+
     it('Set duplicate name flag up', () => {
       drawingsService.drawingNameExists = () => of(true);
       component.renameDrawingForm.patchValue({ drawingName: 'Value' });
