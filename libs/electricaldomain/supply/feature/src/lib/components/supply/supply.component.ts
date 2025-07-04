@@ -122,7 +122,7 @@ export class SupplyComponent implements OnInit {
   hasFaultConditionsValidationErrorsSignal: Signal<boolean>;
 
   isApplyEnabledSignal: Signal<boolean>;
-  isApplying$: Observable<boolean | undefined>;
+  isApplying$: Observable<boolean>;
 
   ngOnInit(): void {
 
