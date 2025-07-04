@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Observable, Subject, from, of, forkJoin } from 'rxjs';
+import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
 import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
 
 /**
@@ -296,6 +296,31 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     );
   }
 
+  async updateEstimateItem(estimateId: string, updatedItem: ConnectFileItem): Promise<boolean> {
+    // 1. Load all items
+    const items = await firstValueFrom(this.loadEstimateItems(estimateId));
+    // 2. Find and update the item
+    const index = items.findIndex((item) => item.id === updatedItem.id);
+    if (index === -1) {
+      throw new Error('Item not found');
+    }
+    items[index] = { ...items[index], ...updatedItem };
+    // 3. Save the updated array back to OPFS
+    return await firstValueFrom(this.saveEstimateItems(estimateId, items));
+  }
+
+  async updateEstimateElement(estimateId: string, updatedItem: ConnectFileItem, parentId: string,): Promise<boolean> {
+    // 1. Load all items
+    const items = await firstValueFrom(this.loadEstimateElements(estimateId, parentId));
+    // 2. Find and update the item
+    const index = items.findIndex((item) => item.id === updatedItem.id);
+    if (index === -1) {
+      throw new Error('Item not found');
+    }
+    items[index] = { ...items[index], ...updatedItem };
+    // 3. Save the updated array back to OPFS
+    return await firstValueFrom(this.saveEstimateElements(estimateId, items));
+  }
   /**
    * Download connect models from provided model list and save them to OPFS
    * First deletes the estimate subdirectory to ensure clean data
@@ -312,8 +337,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       switchMap(() => this.processModelFileDownloads(jobModelsList))
     );
   }
-
-  /**
+              
    * Cleans up the estimate directory before downloading models
    * @param estimateId The ID of the estimate whose directory should be deleted
    * @returns Observable indicating the cleanup operation result
@@ -428,20 +452,17 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
 
     // Main processing pipeline with smaller focused operations
-    return this.quantityTakeoffService
-      .getPsetDefinitions(connectFileIds)
-      .pipe(
-        switchMap((psetDefinitionsForConnectFileIds) =>
-          this.loadConnectFilesForProcessing(connectFileIds).pipe(
-            switchMap((connectFilesData) =>
-              this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)
-            ),
-            switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
-          )
+    return this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
+      switchMap((psetDefinitionsForConnectFileIds) =>
+        this.loadConnectFilesForProcessing(connectFileIds).pipe(
+          switchMap((connectFilesData) =>
+            this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)
+          ),
+          switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
         )
-      );
+      )
+    );
   }
-
   /**
    * Load connect files required for processing
    * @param connectFileIds Array of connect file IDs to load

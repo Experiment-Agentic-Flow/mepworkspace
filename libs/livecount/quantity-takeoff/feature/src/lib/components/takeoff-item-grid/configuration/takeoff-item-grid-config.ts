@@ -19,7 +19,7 @@ import {
   ConnectFileItem,
   UpdateQuantityRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, map, tap } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -43,6 +43,8 @@ export class TakeoffItemGridConfig {
     ValidEditOperations.resizing,
     ValidEditOperations.sorting,
   ];
+  loadedItems: ConnectFileItem[] = [];
+  loadedElements: ConnectFileItem[] = [];
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
@@ -163,7 +165,12 @@ export class TakeoffItemGridConfig {
           : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId, fieldsToLoad);
 
         // Convert observable to promise and handle results
-        return firstValueFrom(dataObservable)
+        return firstValueFrom(
+          dataObservable.pipe(
+            filter((items) => !!items),
+            tap((items) => (parentId ? (this.loadedElements = items) : (this.loadedItems = items)))
+          )
+        )
           .then((items) => ({
             data: items,
             totalCount: items.length,
@@ -175,8 +182,28 @@ export class TakeoffItemGridConfig {
       },
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       update: (key, values) => {
-        const updateRequest: UpdateQuantityRequest = {key, values: JSON.stringify(values)};
-        return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest));
+        const updateRequest: UpdateQuantityRequest = {
+          id: key,
+          estimateId: selectedEstimateId,
+          parentId: parentId,
+          changeSet: [JSON.stringify(values)],
+        };
+        console.log('Updating takeoff item:', updateRequest);
+        return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then((response) => {
+          if (response) {
+            if (parentId) {
+              let element = this.loadedElements.find((item) => item.id === key);
+              this.quantityTakeoffOPFSService.updateEstimateElement(selectedEstimateId, element, parentId);
+            } else {
+              let item = this.loadedItems.find((item) => item.id === key);
+              this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, item);
+            }
+            console.log('Takeoff item updated successfully:', response);
+            return response;
+          } else {
+            throw new Error('Update failed');
+          }
+        });
       },
     });
   }
