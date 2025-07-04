@@ -66,6 +66,7 @@
     <ProjectReference Include="..\..\..\shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.quantityTakeoff\MEP.automation.quantityTakeoff.csproj" />
+    <ProjectReference Include="..\..\liveCount-e2e\liveCount-e2e\liveCount-e2e.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="AppExecutionEnv.json">

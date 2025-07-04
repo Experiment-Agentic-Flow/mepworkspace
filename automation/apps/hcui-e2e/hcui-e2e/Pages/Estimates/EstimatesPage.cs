@@ -21,6 +21,7 @@ namespace hcui_e2e.Pages.Estimates
     private By _byCreateFromEstimateDropDown = By.Id("copyEstimate");
     private By _byDeleteEstimate = By.Id("deleteEstimate");
     private By _byDuplicateEstimate = By.Id("copyEstimateWithTakeoff");
+    private By _byDuplicateEstimateButton = By.Id("btnDuplicateEstimate");
     private By _byEditButton = By.Id("editEstimate");
     private By _byEstimateId = By.CssSelector("[data-test-field='estimateid']");
     private By _byEstimateName = By.CssSelector("[data-test-field='name']");
@@ -70,6 +71,12 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickDeleteEstimateButton() => ActionsHelper.Click(_byDeleteEstimate);
 
     public void ClickDuplicateEstimateButton() => ActionsHelper.Click(_byDuplicateEstimate);
+
+    public void ClickDuplicateEstimate()
+    {
+      WaitUntilDuplicateEstimateButtonVisible();
+      ActionsHelper.Click(_byDuplicateEstimateButton);
+    }
 
     public void ClickEditEstimateButton() => ActionsHelper.Click(_byEditButton);
 
@@ -140,6 +147,8 @@ namespace hcui_e2e.Pages.Estimates
     public string ReturnTextForProjectNameFromEditDialog() => ActionsHelper.ReturnText(_byProjectNameEditDialog);
     
     public void WaitUntilCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
+
+    public void WaitUntilDuplicateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byDuplicateEstimateButton);
 
     public void WaitUntilEstimateNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimateName);
 
