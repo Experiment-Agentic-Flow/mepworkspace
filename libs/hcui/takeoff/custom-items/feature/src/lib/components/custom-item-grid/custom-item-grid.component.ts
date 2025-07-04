@@ -1,6 +1,19 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import {
+  CustomItemDataSourceBuilderService,
+  CustomItemGridFacade,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -21,10 +34,12 @@ import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-co
   templateUrl: './custom-item-grid.component.html',
   styleUrls: ['./custom-item-grid.component.scss'],
   providers: [CustomItemGridFacade],
-  standalone: false
+  standalone: false,
 })
 export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
+
   gridOptions: MEPGridOptions;
   private unsubscribe$ = new Subject<void>();
 
@@ -47,7 +62,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
     private coreTakeoffFacade: CoreTakeoffFacade,
-    private customItemGridFacade: CustomItemGridFacade
+    private customItemGridFacade: CustomItemGridFacade,
+    private viewContainerRef: ViewContainerRef
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -78,7 +94,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
     this.customItemGridFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
-    })
+    });
 
     combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
       .pipe(
@@ -149,7 +165,12 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         },
       },
     ];
+
     this.gridOptions.editing.trimValues = true;
+
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+    };
   }
 
   onEditingStart(event) {
@@ -172,5 +193,18 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   private refreshGrid() {
     this.mepGrid.dxGrid?.instance.refresh();
+  }
+
+  private addNoDataText(event: any) {
+    if (!this.dataSource || this.dataSource.items().length === 0) {
+      const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
+
+      this.viewContainerRef.clear();
+      const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
+
+      view.rootNodes.forEach((node) => {
+        noDataSpan.appendChild(node);
+      });
+    }
   }
 }

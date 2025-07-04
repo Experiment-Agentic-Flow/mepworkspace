@@ -5,8 +5,8 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { takeUntil } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { Subject, take } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-select-estimate',
@@ -27,7 +27,7 @@ export class SelectEstimateComponent implements OnInit {
   constructor(
     private estimateFacade: HcuiEstimatesFacade,
     private translocoService: TranslocoService,
-    private estimateStateService: StateService
+    private authenticateApi: AuthenticateApi
   ) {}
   ngOnInit(): void {}
 
@@ -43,7 +43,7 @@ export class SelectEstimateComponent implements OnInit {
         const estimatesCopy = cloneDeep(allEstimates);
         this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));
       });
-      this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
+      this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
         this.userId = userId;
       });
     }
