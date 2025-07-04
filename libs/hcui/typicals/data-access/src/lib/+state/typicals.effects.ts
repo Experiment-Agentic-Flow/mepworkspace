@@ -9,7 +9,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../typicals-flags';
 import { TypicalsService } from '../services/typicals.service';
 import * as TypicalsActions from './typicals.actions';
-import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 
 @Injectable()
@@ -53,7 +53,8 @@ export class TypicalsEffects {
         ofType(
           TypicalsActions.createTypicalSuccess,
           TypicalsActions.editTypicalSuccess,
-          TypicalsActions.addItemsToTypicalSuccess
+          TypicalsActions.addItemsToTypicalSuccess,
+          TakeoffOrchestratorEvents.editTypicalSuccess
         ),
         map(() => this.toastService.success(this.translocoService.translate('typicals.savedTypicalSuccess')))
       ),
