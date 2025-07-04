@@ -5,6 +5,8 @@ export interface RequestOptions {
 }
 
 export interface UpdateQuantityRequest {
-  key: string;
-  values: string;
+  id: string;
+  estimateId: string;
+  parentId?: string;
+  changeSet: string[];
 }
