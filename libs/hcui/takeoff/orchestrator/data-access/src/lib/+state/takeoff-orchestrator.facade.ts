@@ -21,12 +21,6 @@ export class TakeoffOrchestratorFacade {
 
   constructor(private store: Store<TakeoffOrchestratorPartialState>) {}
 
-  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.store.dispatch(
-      TakeoffOrchestratorActions.createLineItemsAnnotations({ lineItems: lineItems, annotationGroup: annotationGroup })
-    );
-  }
-
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
   }
