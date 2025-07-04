@@ -1072,13 +1072,6 @@ export class EstimateViewRecManager implements ViewRecManager {
   }
 }
 
-// @Injectable({ providedIn: "root" })
-// export class EstimateItemNotifier {
-//   itemsUpdated = new EventEmitter<string[]>();
-//   itemsDeleted = new EventEmitter<EstimateItem[]>();  
-// }
-
-
 @Injectable({ providedIn: "root" })
 export class EstimateChangeNotifier {
   public readonly itemsAdded$ = new Subject<{estimateId: string, trackableChanges:TrackableChangeAddRecord[]}>();
