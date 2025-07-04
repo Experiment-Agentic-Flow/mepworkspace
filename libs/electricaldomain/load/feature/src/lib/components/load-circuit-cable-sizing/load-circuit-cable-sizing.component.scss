@@ -9,20 +9,3 @@ div.row {
 div.col {
     display: table-cell;
 }
-
-// Grey out the mat-select when disabled
-.details-section-dropdown-input-text.mat-mdc-select-disabled {
-  color: #B7B9C3;
-}
-
-// Grey out the border or container of the mat-seect as well
-.details-section-dropdown-input-container:has(.mat-mdc-select-disabled) {
-  border-color: #E0E1E9;
-}
-
-// Grey out the arrow icon of the mat-select when disabled
-::ng-deep .dropdown-input-text.mat-mdc-select-disabled .mat-mdc-select-arrow
- {
-  color: #B7B9C3;
-  stroke: #B7B9C3;
-}
