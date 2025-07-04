@@ -91,7 +91,6 @@ export class SnackbarComponent implements OnInit {
 
     get heightFromBottom(): string {
         //Use % in order to be responsive on any screen size
-        // 11.11% is 120px on a 1080p screen 
-        return this.spreadsheetDisplayed ? "11.11%" : "3.7%";
+        return this.spreadsheetDisplayed ? "14%" : "3.7%";
     }
 }

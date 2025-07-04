@@ -94,7 +94,7 @@ describe(SnackbarComponent.name, () => {
         comp.ngOnInit();
         
         // Test the heightFromBottom getter which depends on spreadsheetDisplayed
-        expect(comp.heightFromBottom).toBe('11.11%');
+        expect(comp.heightFromBottom).toBe('14%');
     });
 
     it('should set spreadsheetDisplayed to true for ratetables URL in ngOnInit', () => {
@@ -113,7 +113,7 @@ describe(SnackbarComponent.name, () => {
         comp.ngOnInit();
         
         // Test the result via the getter
-        expect(comp.heightFromBottom).toBe('11.11%');
+        expect(comp.heightFromBottom).toBe('14%');
     });
 
     it('should set spreadsheetDisplayed to false for other URLs in ngOnInit', () => {
