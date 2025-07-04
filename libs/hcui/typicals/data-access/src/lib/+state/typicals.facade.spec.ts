@@ -8,6 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { typicalsQuery } from './typicals.selectors';
 import { CreateTypicalRequest, TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 describe('Typicals Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -140,6 +141,17 @@ describe('Typicals Facade', () => {
     actions$.next(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
 
     expect(emits[0]).toEqual(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
+  });
+
+  it('editTypicalSuccess$ should return if TakeoffOrchestratorEvents.editTypicalSuccess is triggered', () => {
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+
+    subject.editTypicalSuccess$.subscribe((action) => emits.push(action));
+
+    actions$.next(TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '222' }));
+
+    expect(emits[0]).toEqual(TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '222' }));
   });
 
   it('addItemsToTypicalSuccess$ should return if action addItemsToTypicalSuccess is triggered', () => {
