@@ -99,62 +99,8 @@ export class EstimateDataAccess {
     }
   }
 
-  composeModifiedBy() {
-    let by = "";
-    if (this.userName) 
-      by = this.userName;
-    else if (this.userEmail) 
-      by = this.userEmail;
-
-    return by;
-  }
-  setEstimateModifiedOnBy(date?: Date) {
-    if (this.estimate?.mepEstimate) {
-      this.estimate.lastModifiedOn = date ?? new Date(Date.now())
-      this.estimate.lastModifiedBy = this.composeModifiedBy();
-      this.estimate.mepEstimate.lastModifiedOn = this.estimate.lastModifiedOn;
-      this.estimate.mepEstimate.lastModifiedBy = this.estimate.lastModifiedBy;
-    }
-  }
-
   checkEntity(entity: EstimatingEntity, changeType: ChangeType) {
     const breakpoint = 0;
-  }
-
-  applyEstimateItemChanges(trackableChanges: TrackableChange[], doneSuccess?: () => void, doneFailed?: () => void) {
-    if (this.estimateItemService && trackableChanges.length) {
-      const adds = trackableChanges.filter((tc) => tc.changeType === ChangeType.Add) as TrackableChangeAddRecord[];
-      const updates = trackableChanges.filter((tc) => tc.changeType === ChangeType.Update) as TrackableChangeUpdate[];
-      const deletes = trackableChanges.filter((tc) => tc.changeType === ChangeType.Delete) as TrackableChangeDeleteRecord[];
-
-      const tcPayloads = trackableChanges.map((tc) => JSON.stringify(tc));
-      const date = new Date(Date.now());
-      this.estimateItemService.addEstimateItems(tcPayloads).subscribe({
-        next: () => {
-          if (adds.length)
-            this.estimateChangeNotifyAdded(adds);
-          if (updates.length)
-            this.estimateChangeNotifyUpdated(updates);
-          if (deletes.length)
-            this.estimateChangeNotifyDeleted(deletes);
-
-          this.updateEstimateModified(date);
-          if (doneSuccess)
-            doneSuccess();
-        },
-        error: (error: HttpErrorResponse) => {
-          if (adds.length)
-            this.estimateChangeNotifyAddFailed(adds, error);
-          if (updates.length)
-            this.estimateChangeNotifyUpdateFailed(updates, error);
-          if (deletes.length)
-            this.estimateChangeNotifyDeleteFailed(deletes, error);
-
-          if (doneFailed)
-            doneFailed();          
-        }
-      });
-    }
   }
 
   // this is for writing 
@@ -206,6 +152,61 @@ export class EstimateDataAccess {
           this.estimateWriteFailed([], error);
         }
       });
+    }
+  }
+
+  applyEstimateItemChanges(trackableChanges: TrackableChange[], doneSuccess?: () => void, doneFailed?: () => void) {
+    if (this.estimateItemService && trackableChanges.length) {
+      const adds = trackableChanges.filter((tc) => tc.changeType === ChangeType.Add) as TrackableChangeAddRecord[];
+      const updates = trackableChanges.filter((tc) => tc.changeType === ChangeType.Update) as TrackableChangeUpdate[];
+      const deletes = trackableChanges.filter((tc) => tc.changeType === ChangeType.Delete) as TrackableChangeDeleteRecord[];
+
+      const tcPayloads = trackableChanges.map((tc) => JSON.stringify(tc));
+      const date = new Date(Date.now());
+      this.estimateItemService.addEstimateItems(tcPayloads).subscribe({
+        next: () => {
+          if (adds.length)
+            this.estimateChangeNotifyAdded(adds);
+          if (updates.length)
+            this.estimateChangeNotifyUpdated(updates);
+          if (deletes.length)
+            this.estimateChangeNotifyDeleted(deletes);
+
+          this.updateEstimateModified(date);
+          if (doneSuccess)
+            doneSuccess();
+        },
+        error: (error: HttpErrorResponse) => {
+          if (adds.length)
+            this.estimateChangeNotifyAddFailed(adds, error);
+          if (updates.length)
+            this.estimateChangeNotifyUpdateFailed(updates, error);
+          if (deletes.length)
+            this.estimateChangeNotifyDeleteFailed(deletes, error);
+
+          if (doneFailed)
+            doneFailed();          
+        }
+      });
+    }
+  }
+
+  composeModifiedBy() {
+    let by = "";
+    if (this.userName) 
+      by = this.userName;
+    else if (this.userEmail) 
+      by = this.userEmail;
+
+    return by;
+  }
+  
+  setEstimateModifiedOnBy(date?: Date) {
+    if (this.estimate?.mepEstimate) {
+      this.estimate.lastModifiedOn = date ?? new Date(Date.now())
+      this.estimate.lastModifiedBy = this.composeModifiedBy();
+      this.estimate.mepEstimate.lastModifiedOn = this.estimate.lastModifiedOn;
+      this.estimate.mepEstimate.lastModifiedBy = this.estimate.lastModifiedBy;
     }
   }
 

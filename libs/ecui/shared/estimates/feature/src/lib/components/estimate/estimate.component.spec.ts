@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
@@ -41,7 +41,7 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
@@ -651,6 +651,43 @@ describe('EstimateComponent', () => {
     component.setupEstimateDataAccess();
     expect(component.estimateDataAccess).toBeDefined();
   });
+
+  it('should showTrackableChangeAddErrorMessage', () => {
+    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+    const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+    const error = {} as HttpErrorResponse;
+    const data1 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeAdd], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const spy1 = spyOn(component, "showTrackableChangeAddErrorMessage").and.callThrough();
+    component["ecNotifier"].itemsAddFailed$.next(data1);
+    expect(spy1).toHaveBeenCalled();
+    expect(spySnack).toHaveBeenCalled();
+  });
+
+  it('should showTrackableChangeUpdateErrorMessage', () => {
+    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+    const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+    const error = {} as HttpErrorResponse;
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const spy2 = spyOn(component, "showTrackableChangeUpdateErrorMessage").and.callThrough();
+    component["ecNotifier"].itemsUpdateFailed$.next(data2);
+    expect(spy2).toHaveBeenCalled();
+    expect(spySnack).toHaveBeenCalled();
+  });
+
+  it('should showTrackableChangeDeleteErrorMessage', () => {
+    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+    const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+    const error = {} as HttpErrorResponse;
+    const data3 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeDelete], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const spy3 = spyOn(component, "showTrackableChangeDeleteErrorMessage").and.callThrough();
+    component["ecNotifier"].itemsDeleteFailed$.next(data3);
+    expect(spy3).toHaveBeenCalled();
+    expect(spySnack).toHaveBeenCalled();
+  });
+
 
   it('Can parse estimate ID from project router', () => {
     const router = TestBed.inject(Router);

@@ -22,6 +22,7 @@ import {
   SharedEstimateService,
   EstimatesFacade,
   EstimateItemHistoryService,
+  EstimateTotalsService,
   EstimateItemsFacade,
   EstimateInfoSectionWbs,
   EstimateInfoSectionEstimate,
@@ -514,7 +515,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
 
       this.ecNotifier.itemsDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe((changes) => {
-        const items = changes.map(change => change.deletedRecord) as EstimateItem[];
+        const items = changes.trackableChanges.map(change => change.deletedRecord) as EstimateItem[];
         this.estimateItemsDeleted(items);
       });
     }
