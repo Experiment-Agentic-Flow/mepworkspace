@@ -1040,7 +1040,7 @@
     "Origin": "Manual",
     "Source": "Typicals"
   },
-  // [42] 
+  // [42]
   {
     "TypicalName": "Typical1",
     "ItemDescription": "Typical1",
@@ -1064,6 +1064,60 @@
     "LaborUnit": "",
     "TotalPrice": "0.00",
     "TotalLabor": "0.000",
+    "Origin": "Manual",
+    "Source": "Typicals"
+  },
+  // [43] Verify typicals after updating count annotation in split window
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "127.35",
+    "DiscountMultiplier": "",
+    "NetPrice": "127.35",
+    "PriceUnit": "",
+    "Labor": "2.500",
+    "LaborUnit": "",
+    "TotalPrice": "509.40",
+    "TotalLabor": "10.000",
+    "Origin": "Manual",
+    "Source": "Typicals"
+  },
+  // [44] Verify typicals after updating length annotation in split window
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "63.93",
+    "DiscountMultiplier": "",
+    "NetPrice": "63.93",
+    "PriceUnit": "",
+    "Labor": "1.050",
+    "LaborUnit": "",
+    "TotalPrice": "255.74",
+    "TotalLabor": "4.200",
     "Origin": "Manual",
     "Source": "Typicals"
   }

@@ -77,7 +77,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private PointCoords[] selectPointCoords4 = { new(950, 400) };
     private int[] xyCoords = { 0, 0, 348, 0 };
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
+    PointCoords[] xyPointCoords = { new(300, 150) };
     public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper, Spinners spinner, TypicalsHelper typicalsHelper, TypicalsPage typicalsPage, WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage, AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CanvasAnnotationHelper canvasAnnotationHelper, GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage, CanvasContextMenuHelper canvasContextMenuHelper)
     {
       _auditTrailPage = auditTrailPage;
@@ -860,23 +860,60 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorUpdatesTheCountAnnotationInCanvas()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
-      //_canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
-      PointCoords[] xyPointCoordsSelect = { new(207, 200) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "commit");
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(407, 400, "addToRun");
     }
 
-    [Then("the typical values should be changed in the audit trail grid after updated count annotation")]
-    public void ThenTheTypicalValuesShouldBeChangedInTheAuditTrailGridAfterUpdatedCountAnnotation()
+    [Then("the typical values should be changed in the audit trail grid after updating count annotation")]
+    public void ThenTheTypicalValuesShouldBeChangedInTheAuditTrailGridAfterUpdatingCountAnnotation()
     {
-      
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[43], 0, typicalGraphical: true);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
     }
 
-    [Then("items should be updated in edit typical dialog")]
-    public void ThenItemsShouldBeUpdatedInEditTypicalDialog()
+    [Then("count item values should be updated in edit typical dialog")]
+    public void CountItemValuesShouldBeUpdatedInEditTypicalDialog()
     {
-      
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
+      _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[43], "Area", "Area 1", EstimateItemsDataList[15]);
+      _typicalsPage.ClickCancelButton();
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [When("the estimator updates the length annotation in canvas")]
+    public void WhenTheEstimatorUpdatesTheLengthAnnotationInCanvas()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "commit");
+      _waitHelper.PowerNap("large");
+    }
+
+    [Then("the typical values should be changed in the audit trail grid after updating length annotation")]
+    public void ThenTheTypicalValuesShouldBeChangedInTheAuditTrailGridAfterUpdatingLengthAnnotation()
+    {
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[44], 0, typicalGraphical: true);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+    }
+
+    [Then("length item values should be updated in edit typical dialog")]
+    public void ThenLengthItemValuesShouldBeUpdatedInEditTypicalDialog()
+    {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
+      _typicalsHelper.VerifyEditTypicalDialogBasedOnIndex(typicalsDataList[44], "Area", "Area 1", EstimateItemsDataList[16],2);
+      _typicalsPage.ClickCancelButton();
+      _projectHelper.DeleteAllProjects();
     }
 
 
