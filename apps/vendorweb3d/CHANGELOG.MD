@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Ongoing work should be moved to a release when the work is ready for public consumption
 
 ## [2025.week.version] [date] [DEV]
+- Fixed the request status calendar moving with page scroll [CONHI-59565](https://jira.trimble.tools/browse/CONHI-59565)
+- Add UI support for "Material Schedule" and "Pressure Class" filters [CONHI-59572](https://jira.trimble.tools/browse/CONHI-59572)
+
+## [2025.27.1] [07/03/2025] [STG]
 - Add imperial layer to basic folder structure [CONHI-59130](https://jira.trimble.tools/browse/CONHI-59130)
 - Set the tree menu type: basic or advanced [CONHI-56743](https://jira.trimble.tools/browse/CONHI-56743)
 - 2024/2025 versions support on the website [CONHI-57646](https://jira.trimble.tools/browse/CONHI-57646)
@@ -23,7 +27,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Remove additional whitespace from filter dropdown [CONHI-59499](https://jira.trimble.tools/browse/CONHI-59499)
 - Fixed styling of empty filters to be more consistent with each other on the Request Date popup [CONHI-59488](https://jira.trimble.tools/browse/CONHI-59488)
 - Fixed profile popup moving along with the page when scrolling [CONHI-59500](https://jira.trimble.tools/browse/CONHI-59500)
-- Fixed the request status calendar moving with page scroll [CONHI-59565](https://jira.trimble.tools/browse/CONHI-59565)
 
 ## [2025.26.4] [06/27/2025] [PROD]
 - Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)
