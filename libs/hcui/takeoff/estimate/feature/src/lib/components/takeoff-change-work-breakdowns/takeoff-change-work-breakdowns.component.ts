@@ -93,10 +93,12 @@ export class TakeoffChangeWorkBreakdownsComponent {
     const selectedTags = this.hcuiWbsApi.selectedTags();
     const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
 
-    const wbsUpdateRequest = this.takeoffWbsService.setWbsDataForUpdate(this.estimateApi.selectedEstimateId(), selectEstimateLineItems, selectedTags);
-
-    this.estimateTakeoffFacade.updateEstimateLineItemsWbs(
-      wbsUpdateRequest
+    const wbsUpdateRequest = this.takeoffWbsService.setWbsDataForUpdate(
+      this.estimateApi.selectedEstimateId(),
+      selectEstimateLineItems,
+      selectedTags
     );
+
+    this.estimateTakeoffFacade.updateEstimateLineItemsWbs(wbsUpdateRequest);
   }
 }
