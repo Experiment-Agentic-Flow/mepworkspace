@@ -19,7 +19,7 @@
                         </mat-icon>
                         </div>
                         <div class="dropdown-container">
-                            <div class="dropdown-input-container">
+                            <div class="dropdown-input-container" [class.container-disabled]="!isInputEnabledSignal()">
                                 <mat-select id="euroClass" class="dropdown-input-text dropdown-icon-16 greyed-out-select"
                                     [(ngModel)]="ec.euroClass.euroClass"
                                     [class.greyed-out]="!isInputEnabledSignal() || (isInputEnabledSignal() && ec.euroClass.euroClass === 0)"
@@ -42,7 +42,7 @@
                             <label class="euro-class-dropdown-header-label-text">{{t('cable.details.smokeProduction')}}</label>
                         </div>
                         <div class="dropdown-container">
-                            <div class="dropdown-input-container">
+                            <div class="dropdown-input-container" [class.container-disabled]="!isInputEnabledSignal()">
                                 <mat-select id="smokeProduction" class="dropdown-input-text dropdown-icon-16"
                                     [(ngModel)]="ec.euroClass.smokeProduction"
                                     (selectionChange)="onUpdateSmokeProduction($event,ec.euroClass)"
@@ -65,7 +65,7 @@
                             <label class="euro-class-dropdown-header-label-text">{{t('cable.details.flamingDroplets')}}</label>
                         </div>
                         <div class="dropdown-container">
-                            <div class="dropdown-input-container">
+                            <div class="dropdown-input-container" [class.container-disabled]="!isInputEnabledSignal()">
                                 <mat-select id="flamingDroplets" class="dropdown-input-text dropdown-icon-16"
                                     [(ngModel)]="ec.euroClass.flamingDroplets"
                                     [class.greyed-out]="!isInputEnabledSignal() || (isInputEnabledSignal() && ec.euroClass.flamingDroplets === 0)"
@@ -88,7 +88,7 @@
                             <label class="euro-class-dropdown-header-label-text">{{t('cable.details.acidity')}}</label>
                         </div>
                         <div class="dropdown-container">
-                            <div class="dropdown-input-container">
+                            <div class="dropdown-input-container" [class.container-disabled]="!isInputEnabledSignal()">
                                 <mat-select id="acidity" class="modus-text-input dropdown-input-text dropdown-icon-16"
                                     [(ngModel)]="ec.euroClass.acidity"
                                     [class.greyed-out]="!isInputEnabledSignal() || (isInputEnabledSignal() && ec.euroClass.acidity === 0)"
