@@ -591,8 +591,8 @@ export class TakeoffOrchestratorEffects {
         this.takeoffOrchestratorService
           .editTypical(action.editTypicalRequest, this.takeoffOrchestratorApi.transactionIdSignal())
           .pipe(
-            switchMap(() => {
-              return EMPTY;
+            map((response) => {
+              return TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: response});
             }),
             catchError((error) => {
               return of(TakeoffOrchestratorActions.editTypicalFailed({ errorMessage: error }));
