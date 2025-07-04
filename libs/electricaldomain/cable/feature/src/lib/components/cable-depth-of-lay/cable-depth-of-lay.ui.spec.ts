@@ -76,6 +76,7 @@ describe('CableDepthOfLayUi', () => {
     depthOfLayWithOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     overrideCdWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    inputEnabledSignal: signal(true),
   };
 
   beforeEach(async () => {

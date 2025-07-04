@@ -33,6 +33,7 @@ describe('CableGroupedDeratingComponent', () => {
     overrideCgOpts$: of(overrideCgOpts),
     shouldOverrideCg$: of(false),
     shouldOverrideCgOpts$: of(shouldOverrideCgOpts),
+    inputEnabledSignal: signal(true),
     overrideCgWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { }
   }
