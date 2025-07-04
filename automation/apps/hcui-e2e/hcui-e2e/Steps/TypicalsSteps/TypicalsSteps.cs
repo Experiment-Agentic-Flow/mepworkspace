@@ -881,7 +881,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       _auditTrailPage.ClickOnLineItem(0);
       _typicalsPage.WaitUntilEditTypicalIconIsVisible();
-      _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[43], "Area", "Area 1", EstimateItemsDataList[15]);
+      _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[43], "Area", "Area 1", typicalsDataList[45]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
@@ -911,7 +911,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       _auditTrailPage.ClickOnLineItem(0);
       _typicalsPage.WaitUntilEditTypicalIconIsVisible();
-      _typicalsHelper.VerifyEditTypicalDialogBasedOnIndex(typicalsDataList[44], "Area", "Area 1", EstimateItemsDataList[16],2);
+      _typicalsHelper.VerifyEditTypicalDialogBasedOnIndex(typicalsDataList[44], "Area", "Area 1", typicalsDataList[46], 2);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }

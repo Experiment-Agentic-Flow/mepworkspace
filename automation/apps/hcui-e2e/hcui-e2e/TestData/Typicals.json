@@ -1120,5 +1120,43 @@
     "TotalLabor": "4.200",
     "Origin": "Manual",
     "Source": "Typicals"
+  },
+  // [45] Verify items in edit typical dialog after updating count annotation in split window
+  {
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "CatalogNumber": "TP7102",
+    "MeasureType": "Count Based",
+    "Quantity": "5.00",
+    "Size": "2\"Dx1/2\"",
+    "Manufacturer": "Crouse-Hinds",
+    "Price": "2,547.01",
+    "PriceUnit": "100",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,547.01",
+    "TotalPrice": "127.35",
+    "TotalLabor": "2.500",
+    "Origin": "Manual",
+    "Source": "Trade Service"
+  },
+  // [46] Verify items in edit typical dialog after updating length annotation in split window
+  {
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "MeasureType": "Length Based",
+    "Quantity": "93.75",
+    "Size": "#2 Red",
+    "Manufacturer": "Trimble Generic",
+    "Price": "681.97",
+    "PriceUnit": "1000",
+    "Labor": "11.200",
+    "LaborUnit": "1000",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "681.97",
+    "TotalPrice": "63.93",
+    "TotalLabor": "1.050",
+    "Origin": "Manual",
+    "Source": "Trade Service"
   }
 ]
