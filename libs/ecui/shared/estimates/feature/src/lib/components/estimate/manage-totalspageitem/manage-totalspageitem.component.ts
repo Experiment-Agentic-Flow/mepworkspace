@@ -47,9 +47,8 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { cloneDeep } from 'lodash';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
 import { TotalsPageItemDto } from '../../../data/totalspageitemdto';
-import { EstimateChangeNotifier } from '../../../data/EstimateViewRecManager';
+import { EstimateChangeNotifier } from '../../../services/EstimateDataAccess';
 import { UndoRedoToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-//import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
 
 //type breadcrumbAction2 = "to-estimate" | "none";
 export enum BreadcrumbAction {

@@ -52,6 +52,13 @@ export class EstimateInfo extends EstimatingEntity {
     static nameof = (name: keyof EstimateInfo) => name;
 
     sections = new EstimateInfoSections();
+
+    constructor(estimateOrEstimateId: string | Estimate) {
+        // The id of estimateInfo is not really relevant - is only ever one estimateInfo per estimate
+        // It is mainly here for to meet the requirements of EstimatingEntity, so we will 
+        // give it an id which is the same as the TypeId
+        super(estimateOrEstimateId, TypeId.EstimateInfo, TypeId.EstimateInfo);
+    }
 }
 
 export class Estimate extends EstimateBase implements ViewRecParent {
@@ -170,7 +177,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     constructor(estimateId: string, name: string = "") {
         super(Estimate.typeId, estimateId);
 
-        this.estimateInfo = new EstimateInfo(estimateId, TypeId.EstimateInfo, "");
+        this.estimateInfo = new EstimateInfo(estimateId);
 
         this.mepEstimate = new MEPEstimate();
         this.mepEstimate.id = estimateId;

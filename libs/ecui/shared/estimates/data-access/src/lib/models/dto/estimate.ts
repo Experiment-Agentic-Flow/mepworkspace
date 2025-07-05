@@ -49,7 +49,7 @@ export class MEPEstimate {
     } else if (fieldName.startsWith(this.fieldPathMisc)) {
       this.setPayloadMiscProperty(fieldName.replace(this.fieldPathMisc, ""), value);
     } else {
-      FieldPath.setValueFromPropertyPath(this, fieldName, value);
+      FieldPath.setValueFromPropertyPath(this, fieldName.replace("estimateInfo.", ""), value);
     }
   } 
 

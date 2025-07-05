@@ -128,7 +128,9 @@ import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
-import { EstimateChangeNotifier, EstimateViewRecManager } from '../../data/EstimateViewRecManager';
+import { EstimateViewRecManager } from '../../data/EstimateViewRecManager';
+import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
+
 import { TypeId } from '../../data/TypeId';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';

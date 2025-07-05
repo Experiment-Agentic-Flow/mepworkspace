@@ -171,6 +171,25 @@ describe(EstimateChangeHelper.name, () => {
         expect(cm.values.length).toBe(0);
     });
 
+
+    it('should stringifyFields', () => {
+        const projectSizeKey = "sections.estimate.projectSize";
+        const trackableChangeUpdate1 = new TrackableChangeUpdate("1", "1", TypeId.EstimateInfo, projectSizeKey, 0, 1000);
+        const trackableChangeUpdate2 = new TrackableChangeUpdate("1", "1", EstimateItem.typeId, 'costItemsByCode', {}, {Labor: {}});
+        const trackableChangeUpdate3 = new TrackableChangeUpdate("1", "1", TotalsPageItem.typeId, 'restrictToCostTypes', {}, {Labor: {}});
+        EstimateChangeHelper.stringifyFields(trackableChangeUpdate1);
+        const fromValue1 = trackableChangeUpdate1.fromValues[projectSizeKey];
+        expect(typeof fromValue1).not.toBe("string");
+
+        EstimateChangeHelper.stringifyFields(trackableChangeUpdate2);
+        const fromValue2 = trackableChangeUpdate2.fromValues['costItemsByCode'];
+        expect(typeof fromValue2).toBe("string");
+
+        EstimateChangeHelper.stringifyFields(trackableChangeUpdate3);
+        const fromValue3 = trackableChangeUpdate3.fromValues['restrictToCostTypes'];
+        expect(typeof fromValue3).toBe("string");
+    });
+
     it('should work w/ EI DTO', () => {
         const ei = subject.estimate.estimateItems.getById('1');
         const dto = new TrackableChangeDto();
