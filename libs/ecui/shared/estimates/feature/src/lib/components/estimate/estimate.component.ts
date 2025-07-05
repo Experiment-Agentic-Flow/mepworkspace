@@ -1561,14 +1561,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.selectedWbsTypeIdForWbsItemGrid = this.wbsTypesForWbsItemGrid?.length ? this.wbsTypesForWbsItemGrid[0].id : "";
   }
 
-  // private get estimateDataAccess(): EstimateDataAccess {
-  //   let estimateDataAccess: EstimateDataAccess;
-  //   if (this.estimateViewRecManager) 
-  //     estimateDataAccess = this.estimateViewRecManager.estimateDataAccess;
-
-  //   return estimateDataAccess;
-  // }
-
   private get estimateViewRecManager(): EstimateViewRecManager {
     return this.transition?.estimateViewRecManager;
   }

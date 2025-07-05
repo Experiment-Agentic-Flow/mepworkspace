@@ -422,6 +422,77 @@ describe(DataEntryComponent.name, () => {
     expect(none.textInputLogic.errorCode).toBe("");
   });
 
+
+  it('should initialize DataEntryLogic datepicker', () => {
+    let changedValue;
+    let logic = new DataEntryLogic(
+      '1',
+      new Date(),
+      new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
+      null
+    );
+
+    expect(logic.dateTimeValue instanceof Date).toBe(true);
+
+    logic = new DataEntryLogic(
+      '1',
+      new Date().toISOString(),
+      new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
+      null
+      );
+    expect(logic.dateTimeValue instanceof Date).toBe(true);
+
+    logic = new DataEntryLogic(
+      '1',
+      "",
+      new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
+      null
+      );
+
+    expect(logic.dateTimeValue).toBeUndefined();
+
+    changedValue = undefined;
+    logic.dataChanged = (id: string, fieldName: string, dataType: DataType, value: any) => {
+      changedValue = value;
+    };
+    const spyChanged = spyOn(logic, 'dataChanged').and.callThrough();
+    const dateToChangeTo = new Date();
+    logic.onDateValueChanged(dateToChangeTo);
+    expect(spyChanged).toHaveBeenCalled();
+    expect(changedValue).toBe(dateToChangeTo.toISOString());
+  });
+
+  it('should be isAutoComplete', () => {
+    component.logic = new DataEntryLogic(
+      '1',
+      new Date(),
+      new DataEntryInfo(DataEntryMode.AutoComplete, 'field', DataType.String, 'field'),
+      null
+    );
+
+    expect(component.isAutoComplete).toBe(true);
+
+    component.logic = new DataEntryLogic(
+      '1',
+      new Date(),
+      new DataEntryInfo(DataEntryMode.UnitAutoComplete, 'field', DataType.String, 'field'),
+      null
+    );
+
+    expect(component.isAutoComplete).toBe(true);
+
+    component.logic = new DataEntryLogic(
+      '1',
+      new Date(),
+      new DataEntryInfo(DataEntryMode.ComboBox, 'field', DataType.String, 'field'),
+      null
+    );
+
+    expect(component.isAutoComplete).toBe(false);
+
+  });
+
+
   it("should check for button",()=>{
     component.logic = undefined;
     expect(component.isButton).toBeFalsy();
