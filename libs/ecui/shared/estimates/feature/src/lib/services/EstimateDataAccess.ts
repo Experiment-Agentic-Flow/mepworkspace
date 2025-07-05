@@ -114,7 +114,6 @@ export class EstimateDataAccess {
       // but it also parses the trackable changes for estimateItem records and actually does the work of adding, updating, and deleting them
       this.estimateItemService.addEstimateItems(tcPayloads).subscribe({
         next: () => {
-          console.log("=========================== writeToHistory2")
           if (completed)
             completed();
         },
@@ -580,7 +579,7 @@ export class EstimateDataAccess {
         error: (error) => {
           if (this.estimate) 
             this.estimate.totalsPageItems.removeById(totalsPageItem.id);
-          console.log('AddItem TotalsPageItem error', error);
+
           this.estimateChangeNotifyAddFailed(trackableChanges, error);                 
         }
       });
@@ -845,7 +844,6 @@ export class EstimateDataAccess {
           }
         },
         (error) => {
-          console.log('DeleteTotalsPageItem error', error);
           const trackableChangeDelete = this.trackableChangeDeleteRecord(entity, changeMethod, typeId);
           this.estimateChangeNotifyDeleteFailed([trackableChangeDelete], error);
           if (this.estimate) 
@@ -1034,7 +1032,6 @@ export class EstimateDataAccess {
   }
 
   estimateChangeNotifyAddFailed(trackableChanges: TrackableChangeAddRecord[], error: HttpErrorResponse) {
-    console.log("Add Failed - " + trackableChanges[0].typeIdOfRecord + " " + JSON.stringify(error));
     if (this.ecNotifier)
       this.ecNotifier.itemsAddFailed$.next({estimateId: this.estimate.id, trackableChanges: trackableChanges, error: error});      
   }
@@ -1045,7 +1042,6 @@ export class EstimateDataAccess {
   }
 
   estimateChangeNotifyUpdateFailed(trackableChanges: TrackableChangeUpdate[], error: HttpErrorResponse) {
-    console.log("Update Failed - " + trackableChanges[0].typeIdOfRecord + " " + JSON.stringify(error));
     if (this.ecNotifier)
       this.ecNotifier.itemsUpdateFailed$.next({estimateId: this.estimate.id, trackableChanges: trackableChanges, error: error});      
   }
@@ -1056,7 +1052,6 @@ export class EstimateDataAccess {
   }
 
   estimateChangeNotifyDeleteFailed(trackableChanges: TrackableChangeDeleteRecord[], error: HttpErrorResponse) {
-    console.log("Delete Failed - " + trackableChanges[0].typeIdOfRecord + " " + JSON.stringify(error));
     if (this.ecNotifier)
       this.ecNotifier.itemsDeleteFailed$.next({estimateId: this.estimate.id, trackableChanges: trackableChanges, error: error});      
   }
