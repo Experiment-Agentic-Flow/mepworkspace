@@ -546,7 +546,6 @@ export class EstimateChangeHelper extends ChangeHelper {
     return cm;
   }
 
-  // UT in EDA
   static stringifyFields(trackableChangeUpdate: TrackableChangeUpdate) {
     let keys: string[];
     if (trackableChangeUpdate.typeIdOfRecord === EstimateItem.typeId) {
@@ -556,7 +555,6 @@ export class EstimateChangeHelper extends ChangeHelper {
         EstimateItem.nameof('passesByNumber'),
       ];
     } else if (trackableChangeUpdate.typeIdOfRecord === TotalsPageItem.typeId || trackableChangeUpdate.typeIdOfRecord === TotalsPageRowItem.typeId) {
-      // TotalsPageItem for now
       keys = ['restrictToCostTypes', 'applyToMarkupsAndTotals', 'conditions'];
     }
     if (keys) {

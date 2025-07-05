@@ -109,7 +109,7 @@ describe(AlternateComponent.name + ' part 1', () => {
 
 export function setupEstimate(): Estimate {
   const estimate = new Estimate("1", "test");
-  estimate.estimateInfo = new EstimateInfo(estimate, EstimateInfo.typeId, "");
+  estimate.estimateInfo = new EstimateInfo(estimate);
 
   let wbsHierarchy = new WbsHierarchy(estimate, "hierId1", "EstWbsHier");
   estimate.wbsHierarchies.add(wbsHierarchy);

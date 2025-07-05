@@ -28,8 +28,9 @@ import { cloneDeep } from 'lodash';
 import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TotalsPageItemDto } from '../data/totalspageitemdto';
-import { EstimateChangeNotifier } from '../data/EstimateViewRecManager';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
 
 class PendingAdd {
   constructor(
@@ -106,7 +107,6 @@ export class EstimateDataAccess {
   // this is for writing 
   writeToHistory(trackableChanges: TrackableChange[], completed?: (error?: HttpErrorResponse) => void) {
     if (this.estimateItemService && trackableChanges.length) {
-
       const tcPayloads = trackableChanges.map((tc) => JSON.stringify(tc));
       
       // this method "addEstimateItems" is terribly named.  It is used to submit trackablechanges
@@ -114,6 +114,7 @@ export class EstimateDataAccess {
       // but it also parses the trackable changes for estimateItem records and actually does the work of adding, updating, and deleting them
       this.estimateItemService.addEstimateItems(tcPayloads).subscribe({
         next: () => {
+          console.log("=========================== writeToHistory2")
           if (completed)
             completed();
         },
@@ -132,7 +133,7 @@ export class EstimateDataAccess {
       this.setEstimateModifiedOnBy(date);
       this.estimateService.update(this.estimate.mepEstimate.mepEstimateDto).subscribe({
         next: (result) => {
-          console.log('Success updating estimate modify date');
+          this.estimate.copyMepEstimateDates(result);
         },
         error: (error) => {
           this.estimateWriteFailed([], error);
@@ -155,7 +156,7 @@ export class EstimateDataAccess {
     }
   }
 
-  applyEstimateItemChanges(trackableChanges: TrackableChange[], doneSuccess?: () => void, doneFailed?: () => void) {
+  applyEstimateItemChanges(trackableChanges: TrackableChange[], doneSuccess?: () => void, doneFailed?: (error: HttpErrorResponse) => void) {
     if (this.estimateItemService && trackableChanges.length) {
       const adds = trackableChanges.filter((tc) => tc.changeType === ChangeType.Add) as TrackableChangeAddRecord[];
       const updates = trackableChanges.filter((tc) => tc.changeType === ChangeType.Update) as TrackableChangeUpdate[];
@@ -185,7 +186,7 @@ export class EstimateDataAccess {
             this.estimateChangeNotifyDeleteFailed(deletes, error);
 
           if (doneFailed)
-            doneFailed();          
+            doneFailed(error);          
         }
       });
     }
@@ -1107,4 +1108,18 @@ export class EstimateDataAccess {
     trackableChangeDelete.typeIdOfRecord = typeId;
     return trackableChangeDelete;
   }
+}
+
+
+@Injectable({ providedIn: "root" })
+export class EstimateChangeNotifier {
+  public readonly itemsAdded$ = new Subject<{estimateId: string, trackableChanges:TrackableChangeAddRecord[]}>();
+  public readonly itemsAddFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChangeAddRecord[], error: HttpErrorResponse}>();
+  public readonly itemsUpdated$ = new Subject<{estimateId: string, trackableChanges:TrackableChangeUpdate[]}>();
+  public readonly itemsUpdateFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChangeUpdate[], error: HttpErrorResponse}>();
+  public readonly itemsDeleted$ = new Subject<{estimateId: string, trackableChanges: TrackableChangeDeleteRecord[]}>();
+  public readonly itemsDeleteFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChangeDeleteRecord[], error: HttpErrorResponse}>();
+
+  public readonly historyWriteFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChange[], error: HttpErrorResponse}>();
+  public readonly estimateWriteFailed$ = new Subject<{estimateId: string, trackableChanges: TrackableChange[], error: HttpErrorResponse}>();
 }
