@@ -293,7 +293,7 @@ export class EstimateDataAccess {
           if (trackableChangeUpdate) {
             this.writeToHistory([trackableChangeUpdate]);
           }
-          this.updateEstimateModifiedDate();
+          this.updateEstimateModifiedDate(lastModifiedOn);
           this.estimateChangeNotifyUpdated([trackableChangeUpdate]);
         },
         error: (error) => {
@@ -316,7 +316,7 @@ export class EstimateDataAccess {
           if (trackableChangeUpdate) {
             this.writeToHistory([trackableChangeUpdate]);
           }
-          this.updateEstimateModifiedDate();
+          this.updateEstimateModifiedDate(lastModifiedOn);
           this.estimateChangeNotifyUpdated([trackableChangeUpdate]);
         },
         error: (error) => {
@@ -407,6 +407,7 @@ export class EstimateDataAccess {
           const tcu = pa.trackableChangeUpdate;
           const dto = new TakeoffServiceEstimateItemDto();
 
+          estimateItem.lastModifiedOn = lastModifiedOn;
           estimateItem.lastModifiedBy = this.userName;
           estimateItem.lastModifiedById = this.userEmail;
 
@@ -461,7 +462,7 @@ export class EstimateDataAccess {
         const intervalId = window.setInterval(() => {
           if (dtos.length === 0) {
             window.clearInterval(intervalId);
-            this.updateEstimateModifiedDate();
+            this.updateEstimateModifiedDate(lastModifiedOn);
             this.doneBatch(ChangeType.Update, [], completed, typeId);
           } else {
             const dto = dtos[0];
@@ -474,7 +475,7 @@ export class EstimateDataAccess {
             // update uses batchadd at the moment
             this.estimateTotalsService.updateEstimateTotalsById(dto).subscribe(
               (result) => {
-                this.updateEstimateModifiedDate();
+                this.updateEstimateModifiedDate(lastModifiedOn);
                 this.writeToHistory([tcu]);
                 this.doneBatch(
                   ChangeType.Update,

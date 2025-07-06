@@ -343,11 +343,14 @@ export class EstDataCloner {
 
         if (estimateItems.length) {
           this.estimateDataAccess.noUpdatesOnAdd = true;
-          this.estimateDataAccess.batchAddBegin();
-          estimateItems.forEach(ei => {
-            this.estimateDataAccess.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
-          });
-          this.estimateDataAccess.batchAddEnd();
+          try {
+            this.estimateDataAccess.batchAddBegin();
+            estimateItems.forEach(ei => {
+                this.estimateDataAccess.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
+            });
+          } finally {
+            this.estimateDataAccess.batchAddEnd();
+          }
         }
 
         this.getTotalsPageItems();
@@ -393,11 +396,14 @@ export class EstDataCloner {
       });
 
       if (totalsPageItems.length) {
-        this.estimateDataAccess.batchAddBegin();
-        totalsPageItems.forEach(totalsPageItem => {
-          this.estimateDataAccess.addItem(totalsPageItem.typeId, totalsPageItem, ChangeMethod.Duplicate);
-        });
-        this.estimateDataAccess.batchAddEnd();
+        try {
+            this.estimateDataAccess.batchAddBegin();
+            totalsPageItems.forEach(totalsPageItem => {
+            this.estimateDataAccess.addItem(totalsPageItem.typeId, totalsPageItem, ChangeMethod.Duplicate);
+            });
+        } finally {
+            this.estimateDataAccess.batchAddEnd();
+        }
       }
 
       this.doneDuplicate();
