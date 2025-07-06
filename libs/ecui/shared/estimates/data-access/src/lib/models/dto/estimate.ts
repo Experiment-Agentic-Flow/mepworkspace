@@ -11,7 +11,7 @@ export class MEPEstimateDto extends EstimateViewModel {
     super(user);
   }
   
-  // this is missing from EstimateViewModel/EstimateInfo
+  // this is missing from EstimateViewModel/EstimateInfo even though it exists on the EstimateData service's EstimateDomain class
   modifiedDate: Date;
 
   // this is also missing from EstimateViewModel/EstimateInfo but EstCon is probably the only user of this field
@@ -23,6 +23,8 @@ export class MEPEstimateDto extends EstimateViewModel {
 export class MEPEstimateCustomPayloadMisc {
   createdBy: string = "";
   lastModifiedBy: string = "";
+  createdById: string = "";
+  lastModifiedById: string = "";
 }
 
 export class MEPEstimateCustomPayload {
@@ -179,9 +181,13 @@ export class MEPEstimate {
   // these properties don't exist on the MEP's estimate record
   set createdBy(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdBy"), value); }
   get createdBy(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdBy")) as string; }
+  set createdById(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdById"), value); }
+  get createdById(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdById")) as string; }
   
   set lastModifiedBy(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedBy"), value); }
   get lastModifiedBy(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedBy")) as string; }
+  set lastModifiedById(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedById"), value); }
+  get lastModifiedById(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedById")) as string; }
 
   setPayloadEstimateProperty(fieldName: string, value: any) {
     const path = FieldPath.makeObjectPath(FieldPath.nameof<MEPEstimateCustomPayload>("estimate"), fieldName);

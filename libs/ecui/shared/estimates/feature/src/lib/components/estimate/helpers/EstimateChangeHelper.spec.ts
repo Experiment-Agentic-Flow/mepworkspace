@@ -140,7 +140,7 @@ describe(EstimateChangeHelper.name, () => {
         subject.estimate.totalsPageItems.add(tpi);
         const ca = new TrackableChangeAddRecord(tpi);
         let cm = subject.toChangeModel(uid, userName, ca);
-        expect(cm.values.length).toBe(4);
+        expect(cm.values.length).toBe(6);
 
         // Modify
         let tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'restrictToCostTypes');

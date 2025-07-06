@@ -79,7 +79,7 @@ describe(EstimateDataAccess.name, () => {
         spyOn(esSvc, 'update').and.returnValue(of(subject.estimate.mepEstimate.mepEstimateDto));
 
         const spy = spyOn(subject.estimate, 'copyMepEstimateDates');
-        subject.updateEstimateModified();
+        subject.updateEstimateModifiedDate();
         expect(spy).toHaveBeenCalled();
     });
 
@@ -89,7 +89,7 @@ describe(EstimateDataAccess.name, () => {
         spyOn(esSvc, 'update').and.returnValue(throwError(() => new Error('error') as any));
 
         const spy = spyOn(subject, 'estimateWriteFailed');
-        subject.updateEstimateModified();
+        subject.updateEstimateModifiedDate();
         expect(spy).toHaveBeenCalled();
     });
 
@@ -146,24 +146,24 @@ describe(EstimateDataAccess.name, () => {
         const spyDel = spyOn(subject, 'estimateChangeNotifyDeleted').and.callThrough();
         const spyUpd = spyOn(subject, 'estimateChangeNotifyUpdated').and.callThrough();
 
-        subject.applyEstimateItemChanges([trackableChangeAdd], doneSuccess);
+        subject.applyEstimateItemChanges([trackableChangeAdd], new Date(), doneSuccess);
         expect(spyAdd).toHaveBeenCalledTimes(1);
         expect(spyDel).toHaveBeenCalledTimes(0);
         expect(spyUpd).toHaveBeenCalledTimes(0);
 
 
-        subject.applyEstimateItemChanges([trackableChangeDelete], doneSuccess);
+        subject.applyEstimateItemChanges([trackableChangeDelete], new Date(), doneSuccess);
         expect(spyAdd).toHaveBeenCalledTimes(1);
         expect(spyDel).toHaveBeenCalledTimes(1);
         expect(spyUpd).toHaveBeenCalledTimes(0);
 
 
-        subject.applyEstimateItemChanges([trackableChangeUpdate], doneSuccess);
+        subject.applyEstimateItemChanges([trackableChangeUpdate], new Date(), doneSuccess);
         expect(spyAdd).toHaveBeenCalledTimes(1);
         expect(spyDel).toHaveBeenCalledTimes(1);
         expect(spyUpd).toHaveBeenCalledTimes(1);
 
-        subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], doneSuccess);
+        subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], new Date(), doneSuccess);
         expect(spyAdd).toHaveBeenCalledTimes(2);
         expect(spyDel).toHaveBeenCalledTimes(2);
         expect(spyUpd).toHaveBeenCalledTimes(2);
@@ -189,24 +189,24 @@ describe(EstimateDataAccess.name, () => {
         const spyDel = spyOn(subject, 'estimateChangeNotifyDeleteFailed').and.callThrough();
         const spyUpd = spyOn(subject, 'estimateChangeNotifyUpdateFailed').and.callThrough();
 
-        subject.applyEstimateItemChanges([trackableChangeAdd], doneSuccess);
+        subject.applyEstimateItemChanges([trackableChangeAdd], new Date(), doneSuccess);
         expect(spyAdd).toHaveBeenCalledTimes(1);
         expect(spyDel).toHaveBeenCalledTimes(0);
         expect(spyUpd).toHaveBeenCalledTimes(0);
 
 
-        subject.applyEstimateItemChanges([trackableChangeDelete], doneSuccess);
+        subject.applyEstimateItemChanges([trackableChangeDelete], new Date(), doneSuccess);
         expect(spyAdd).toHaveBeenCalledTimes(1);
         expect(spyDel).toHaveBeenCalledTimes(1);
         expect(spyUpd).toHaveBeenCalledTimes(0);
 
 
-        subject.applyEstimateItemChanges([trackableChangeUpdate], doneSuccess);
+        subject.applyEstimateItemChanges([trackableChangeUpdate], new Date(), doneSuccess);
         expect(spyAdd).toHaveBeenCalledTimes(1);
         expect(spyDel).toHaveBeenCalledTimes(1);
         expect(spyUpd).toHaveBeenCalledTimes(1);
 
-        subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], doneSuccess, doneFailed);
+        subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], new Date(), doneSuccess, doneFailed);
         expect(spyAdd).toHaveBeenCalledTimes(2);
         expect(spyDel).toHaveBeenCalledTimes(2);
         expect(spyUpd).toHaveBeenCalledTimes(2);
