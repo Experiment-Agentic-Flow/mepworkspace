@@ -5,7 +5,7 @@ import { SnackbarEntryMessageType, SnackbarEntryActionType } from "./snackbar-en
 import { SnackbarComponent } from "./snackbar.component"
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import {APP_BASE_HREF} from '@angular/common';
+import { APP_BASE_HREF } from '@angular/common';
 import { SnackbarColors } from "./snackbar.service";
 
 
