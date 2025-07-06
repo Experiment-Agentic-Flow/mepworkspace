@@ -29,8 +29,10 @@ export class EstimateBase extends TwineRec {
     name: string;
     createdOn: Date;
     createdBy: string;
+    createdById: string;
     lastModifiedOn: Date;
     lastModifiedBy: string;
+    lastModifiedById: string;
     readOnly: boolean;
     // TODO: Uncomment if needed
     //isCostLibrary: boolean;

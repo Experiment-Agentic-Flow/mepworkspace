@@ -43,6 +43,9 @@ export class EstimateItemBase extends EstimatingEntity {
   createdOn: Date;
   lastModifiedOn: Date;
   createdBy: string;
+  createdById: string;
+  lastModifiedBy: string;
+  lastModifiedById: string;
 
   formulaId: string;
 
@@ -330,18 +333,6 @@ export class EstimateItem extends EstimateItemBase {
     }
   }
 
-  static composeCreatedBy(userNameOpt?: string, userEmailOpt?: string) {
-    const userName = userNameOpt ?? localStorage.getItem('userName');
-    const userEmail = userEmailOpt ?? localStorage.getItem('userEmail');
-
-    let createdBy = '';
-
-    if (userName && userEmail) createdBy = userName + ' <' + userEmail + '>';
-    else if (userName) createdBy = userName;
-    else if (userEmail) createdBy = userEmail;
-
-    return createdBy;
-  }
   /*
     formulaUnit: string;
 
@@ -493,6 +484,9 @@ export class EstimateItem extends EstimateItemBase {
     defaultObject[EstimateItem.nameof('createdOn')] = new Date(0);
     defaultObject[EstimateItem.nameof('lastModifiedOn')] = new Date(0);
     defaultObject[EstimateItem.nameof('createdBy')] = '';
+    defaultObject[EstimateItem.nameof('createdById')] = '';
+    defaultObject[EstimateItem.nameof('lastModifiedBy')] = '';
+    defaultObject[EstimateItem.nameof('lastModifiedById')] = '';
     defaultObject[EstimateItem.nameof('takeoffId')] = '';
 
     Object.assign(defaultRec, defaultObject);
