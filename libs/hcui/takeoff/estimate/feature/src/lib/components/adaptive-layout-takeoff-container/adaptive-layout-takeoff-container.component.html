@@ -1,116 +1,101 @@
 <div class="adaptive-layout-takeoff-container" *transloco="let t; read: 'estimateTakeoffFeature'">
   <!-- Standard Layout -->
-  <div class="view-container" *ngIf="activeTakeoffLayoutMode === takeoffLayoutModes.Standard">
-    <div id="takeoff-toolbar">
-      <mep-takeoff-toolbar
-        [showHvacTakeoff]="showHvacTakeoff$ | async"
-        [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-        [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-        [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
-        [showDesignationsTakeoff]="designationsEnabled()"
-        [isAddTakeoffDisabled]="isAddTakeoffDisabled"
-        [activeToolbarItem]="activePanel"
-        [showNextButton]="showNextButton"
-        [nextButtonText]="t('nextSummary')"
-        [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
-        (activeToolbarItemChange)="onStandardToolbarItemChange($event)"
-      ></mep-takeoff-toolbar>
-    </div>
+  @if (activeTakeoffLayoutMode === takeoffLayoutModes.Standard) {
+    <div class="view-container">
+      <div id="takeoff-toolbar">
+        <mep-takeoff-toolbar
+          [showHvacTakeoff]="showHvacTakeoff$ | async"
+          [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
+          [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
+          [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
+          [showDesignationsTakeoff]="designationsEnabled()"
+          [isAddTakeoffDisabled]="isAddTakeoffDisabled"
+          [activeToolbarItem]="activePanel"
+          [showNextButton]="showNextButton"
+          [nextButtonText]="t('nextSummary')"
+          [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
+          (activeToolbarItemChange)="onStandardToolbarItemChange($event)"
+        ></mep-takeoff-toolbar>
+      </div>
 
-    <div class="bottom-panel-container" [ngClass]="{ 'disabled-takeoff-panel': isTakeoffBottomPanelDisabled === true }">
-      <mep-takeoff-panel-container
-        [panelType]="activePanel"
-        [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
-        [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-        (selectedItemId)="onSelectItemId($event)"
-      ></mep-takeoff-panel-container>
+      <div class="bottom-panel-container" [class.disabled-takeoff-panel]="isTakeoffBottomPanelDisabled === true">
+        <mep-takeoff-panel-container
+          [panelType]="activePanel"
+          [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
+          [hasGraphicalTakeoff]="hasGraphicalTakeoff"
+          (selectedItemId)="onSelectItemId($event)"
+        ></mep-takeoff-panel-container>
+      </div>
     </div>
-  </div>
+  }
 
   <!-- Split Audit Trail Layout (for use with Separate Windows mode) -->
-  <div class="view-container" *ngIf="activeTakeoffLayoutMode === takeoffLayoutModes.SplitAuditTrail">
-    <div class="split-container h-100">
-      <as-split
-        #splitInstance
-        direction="vertical"
-        [useTransition]="true"
-        gutterSize="10"
-        [gutterDblClickDuration]="300"
-        (gutterDblClick)="onGutterDblClick()"
-        gutterColor="#f0f0f0"
-        gutterStyle="cursor: pointer"
-        (dragEnd)="onDragEnd($event)"
-      >
-        <!-- Top panel (Search) -->
-        <as-split-area [size]="50" [minSize]="isAuditTrailMaximized ? 0 : 25">
-          <div class="search-panel h-100">
-            <div class="search-toolbar">
-              <mep-takeoff-toolbar
-                [showHvacTakeoff]="showHvacTakeoff$ | async"
-                [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-                [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-                [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
-                [showDesignationsTakeoff]="designationsEnabled()"
-                [showAuditTrail]="false"
-                [isAddTakeoffDisabled]="isAddTakeoffDisabled"
-                [activeToolbarItem]="activeSearchToolbarItem"
-                [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
-                (activeToolbarItemChange)="onSplitViewSearchItemChange($event)"
-              ></mep-takeoff-toolbar>
+  @if (activeTakeoffLayoutMode === takeoffLayoutModes.SplitAuditTrail) {
+    <div class="view-container">
+      <div class="split-container h-100">
+        <as-split
+          #splitInstance
+          direction="vertical"
+          [useTransition]="true"
+          gutterSize="10"
+          [gutterDblClickDuration]="300"
+          (gutterDblClick)="onGutterDblClick()"
+          gutterColor="#f0f0f0"
+          gutterStyle="cursor: pointer"
+          (dragEnd)="onDragEnd($event)"
+        >
+          <!-- Top panel (Search) -->
+          <as-split-area [size]="50" [minSize]="isAuditTrailMaximized ? 0 : 25">
+            <div class="search-panel h-100">
+              <div class="search-toolbar">
+                <mep-takeoff-toolbar
+                  [showHvacTakeoff]="showHvacTakeoff$ | async"
+                  [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
+                  [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
+                  [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
+                  [showDesignationsTakeoff]="designationsEnabled()"
+                  [showAuditTrail]="false"
+                  [isAddTakeoffDisabled]="isAddTakeoffDisabled"
+                  [activeToolbarItem]="activeSearchToolbarItem"
+                  [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
+                  (activeToolbarItemChange)="onSplitViewSearchItemChange($event)"
+                ></mep-takeoff-toolbar>
+              </div>
+              <div class="search-content h-100">
+                <!-- Use the shared takeoff panel component, converting ToolbarOptions to TakeoffBottomPanelType -->
+                <mep-takeoff-panel-container
+                  [panelType]="activeSearchPanel"
+                  [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
+                  [hasGraphicalTakeoff]="hasGraphicalTakeoff"
+                ></mep-takeoff-panel-container>
+              </div>
             </div>
-            <div class="search-content h-100">
-              <!-- Use the shared takeoff panel component, converting ToolbarOptions to TakeoffBottomPanelType -->
-              <mep-takeoff-panel-container
-                [panelType]="activeSearchPanel"
-                [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
-                [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-              ></mep-takeoff-panel-container>
+          </as-split-area>
+          <!-- Bottom panel (Audit Trail) -->
+          <as-split-area [size]="50" [minSize]="isAuditTrailMaximized ? 100 : 25">
+            <div class="audit-trail-panel h-100">
+              <div class="audit-trail-content h-100">
+                <mep-takeoff-audit-trail
+                  #splitViewAuditTrail
+                  (selectedItemId)="onSelectItemId($event)"
+                  [hasGraphicalTakeoff]="hasGraphicalTakeoff"
+                ></mep-takeoff-audit-trail>
+              </div>
             </div>
-          </div>
-        </as-split-area>
-        <!-- Bottom panel (Audit Trail) -->
-        <as-split-area [size]="50" [minSize]="isAuditTrailMaximized ? 100 : 25">
-          <div class="audit-trail-panel h-100">
-            <div class="audit-trail-content h-100">
-              <mep-takeoff-audit-trail
-                #splitViewAuditTrail
-                (selectedItemId)="onSelectItemId($event)"
-                [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-              ></mep-takeoff-audit-trail>
-            </div>
-          </div>
-        </as-split-area>
+          </as-split-area>
 
-        <!-- Custom gutter with maximize button -->
-        <ng-template as-split-gutter-template>
-          <div
-            class="gutter-toggle-button"
-            (click)="toggleAuditTrailMaximize()"
-            [attr.title]="!isAuditTrailMaximized ? t('maximizeAuditTrail') : t('restoreSplitView')"
-          >
-            <svg
-              *ngIf="!isAuditTrailMaximized"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="currentColor"
-            >
-              <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
-            </svg>
-            <svg
-              *ngIf="isAuditTrailMaximized"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="currentColor"
-            >
-              <path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z" />
-            </svg>
-          </div>
-        </ng-template>
-      </as-split>
+          <!-- Custom gutter with maximize button -->
+          <ng-template as-split-gutter-template>
+            <div
+              class="gutter-toggle-button"
+              [class.expand-icon]="!isAuditTrailMaximized"
+              [class.collapse-icon]="isAuditTrailMaximized"
+              (click)="toggleAuditTrailMaximize()"
+              [attr.title]="!isAuditTrailMaximized ? t('maximizeAuditTrail') : t('restoreSplitView')"
+            ></div>
+          </ng-template>
+        </as-split>
+      </div>
     </div>
-  </div>
+  }
 </div>
