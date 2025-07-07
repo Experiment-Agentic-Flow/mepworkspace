@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * Wrapper class to inject the underlying grid view configuration

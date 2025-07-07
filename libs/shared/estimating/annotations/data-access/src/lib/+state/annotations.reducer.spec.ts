@@ -940,7 +940,7 @@ describe('Annotations Reducer', () => {
             filterTakeoffIds: ['test-takeoffId', 'test-estimateLineItemId'],
           });
 
-           const mockNewAnnotationGroup: AnnotationGroup = {
+          const mockNewAnnotationGroup: AnnotationGroup = {
             id: 'test-groupId',
             annotations: [],
             drawingId: 'test-drawingId',
@@ -1147,6 +1147,7 @@ describe('Annotations Reducer', () => {
               ],
             },
           ] as AnnotationGroup[],
+          drawingId: 'test-drawingId',
         },
         action
       );
@@ -1228,7 +1229,9 @@ describe('Annotations Reducer', () => {
       ];
 
       const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const state = { ...initialState };
+      state.drawingId = '222';
+      const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
@@ -1406,6 +1409,7 @@ describe('Annotations Reducer', () => {
               estimateLineItemId: null,
             },
           ] as AnnotationGroup[],
+          drawingId: 'test-drawingId',
         },
         action
       );
@@ -1644,7 +1648,9 @@ describe('Annotations Reducer', () => {
       ];
 
       const action = annotationsActions.mergeSaveAnnotationGroupsSuccess(annotationGroupSaveObjects);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const state = { ...initialState };
+      state.drawingId = '222';
+      const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
@@ -1806,7 +1812,9 @@ describe('Annotations Reducer', () => {
       ] as AnnotationGroupSaveObject[];
 
       const action = annotationsActions.mergeSaveAnnotationGroupsSuccess(saveObjects);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const state = { ...initialState };
+      state.drawingId = 'test-drawingId';
+      const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
@@ -1946,7 +1954,9 @@ describe('Annotations Reducer', () => {
       ];
 
       const action = annotationsActions.splitSaveAnnotationGroupsSuccess(annotationGroupSaveObjects);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const state = { ...initialState };
+      state.drawingId = '222';
+      const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
@@ -2108,7 +2118,9 @@ describe('Annotations Reducer', () => {
       ] as AnnotationGroupSaveObject[];
 
       const action = annotationsActions.splitSaveAnnotationGroupsSuccess(saveObjects);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const state = { ...initialState };
+      state.drawingId = 'test-drawingId';
+      const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],

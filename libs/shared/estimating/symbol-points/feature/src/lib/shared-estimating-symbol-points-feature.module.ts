@@ -5,6 +5,7 @@ import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-f
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -31,6 +32,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepGridModule,
     SharedSymbolPointsDataAccessModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     SymbolCellTemplateComponent,

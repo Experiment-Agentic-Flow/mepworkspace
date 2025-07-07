@@ -16,8 +16,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Automatically scroll so that the same products are in view or the first selected product is in view when switching between grid and list views [CONHI-53558](https://jira.trimble.tools/browse/CONHI-53558)
 - Update empty download list message [CONHI-58604](https://jira.trimble.tools/browse/CONHI-58604)
 - Fix issue related to ITM image used also for RFA [CONHI-58925](https://jira.trimble.tools/browse/CONHI-58925)
-- Add file details (name, type, version) in report fitting issues popup [CONHI-59359](https://jira.trimble.tools/browse/CONHI-59359)
+- Fix issue related to profile picture initials incorrectly loading with 3 or more names [CONHI-59322](https://jira.trimble.tools/browse/CONHI-59322)
+- Add previous and next page buttons to download and history tables [CONHI-59490](https://jira.trimble.tools/browse/CONHI-59490)
+- Change background color of sign in popup to match app styling [CONHI-59486](https://jira.trimble.tools/browse/CONHI-59486)
+- Fetch the latest product image if current url is expired [CONHI-55474](https://jira.trimble.tools/browse/CONHI-55474)
+- Remove additional whitespace from filter dropdown [CONHI-59499](https://jira.trimble.tools/browse/CONHI-59499)
+- Fixed styling of empty filters to be more consistent with each other on the Request Date popup [CONHI-59488](https://jira.trimble.tools/browse/CONHI-59488)
+- Fixed profile popup moving along with the page when scrolling [CONHI-59500](https://jira.trimble.tools/browse/CONHI-59500)
+- Fixed the request status calendar moving with page scroll [CONHI-59565](https://jira.trimble.tools/browse/CONHI-59565)
+- Text Change for License Form Submission Pop Up [CONHI-59555](https://jira.trimble.tools/browse/CONHI-59555)
+
+## [2025.26.4] [06/27/2025] [PROD]
 - Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)
+- Add file details (name, type, version) in report fitting issues popup [CONHI-59359](https://jira.trimble.tools/browse/CONHI-59359)
 
 ## [2025.26.3] [06/24/2025] [PROD]
 - Show connector apps in all environments [CONHI-59191](https://jira.trimble.tools/browse/CONHI-59191)

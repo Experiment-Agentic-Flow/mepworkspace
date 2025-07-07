@@ -16,17 +16,6 @@ export class TakeoffOrchestratorService {
     private httpClient: HttpClient
   ) {}
 
-  createLineItemsAnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup, transactionId: string) {
-    const request = {
-      correlationId: Guid.create().toString(),
-      estimateLineItemViews: lineItems,
-      annotationDomain: annotationGroup,
-      transactionId: transactionId,
-    };
-
-    return this.httpClient.post<any>(this.takeoffOrchestratorURI, request);
-  }
-
   createAssemblyLineItemAnnotation(
     lineItem: EstimateLineItem,
     annotationGroup: AnnotationGroup,
@@ -40,6 +29,21 @@ export class TakeoffOrchestratorService {
     };
 
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/assembly-line-item`, request);
+  }
+
+  createComponentLineItemsAnnotations(
+    lineItems: EstimateLineItem[],
+    annotationGroups: AnnotationGroup[],
+    transactionId: string
+  ) {
+    const request = {
+      correlationId: Guid.create().toString(),
+      componentViews: lineItems,
+      annotationGroups: annotationGroups,
+      transactionId: transactionId,
+    };
+
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/component-line-items`, request);
   }
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string }, transactionId: string) {

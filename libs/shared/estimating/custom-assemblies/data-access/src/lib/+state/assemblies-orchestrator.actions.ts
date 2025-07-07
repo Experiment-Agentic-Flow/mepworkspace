@@ -37,3 +37,27 @@ export const updateAssemblyFailed = createAction(
   props<{ errorMessage: string, transactionId: string }>()
 );
 
+export const orchestrateCreateAssembly = createAction(
+  '[Assemblies Orchestrator] Create Assembly',
+  props<{ assemblyRequest: AssemblyOrchestrationRequest }>()
+);
+
+export const startCreateAssembly = createAction(
+  '[Assemblies Orchestrator] Start Create Assembly',
+  props<{ assemblyRequest: AssemblyOrchestrationRequest }>()
+);
+
+export const createAssemblyStarted = createAction(
+  '[Assemblies Orchestrator] Create Assembly Started'
+);
+
+export const createAssemblySuccess = createAction(
+  '[Assemblies Orchestrator] Create Assembly Success',
+  props<{ assembly: Assembly, itemsResponse: ItemsResponse, transactionId: string }>()
+);
+
+export const createAssemblyFailed = createAction(
+  '[Assemblies Orchestrator] Update Assembly Failed',
+  props<{ errorMessage: string, transactionId: string }>()
+);
+

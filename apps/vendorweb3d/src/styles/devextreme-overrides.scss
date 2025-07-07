@@ -449,7 +449,7 @@
 
 .dx-treeview-node .dx-treeview-item-without-checkbox .dx-treeview-node-is-leaf .dx-treeview-item {
   &.active {
-    background-color: $primary-prog-grey2;
+    background-color: $secondary-prog-grey0_5;
   }
 }
 
@@ -471,7 +471,8 @@
 }
 
 .dx-treeview-item {
-  padding: 4px 16px 4px 16px;
+  padding: 4px 8px 4px 16px;
+  margin-right: 16px;
   min-height: 32px;
 }
 
