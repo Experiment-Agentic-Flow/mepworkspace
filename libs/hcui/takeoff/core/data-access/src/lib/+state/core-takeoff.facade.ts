@@ -83,11 +83,11 @@ export class CoreTakeoffFacade {
 
     this.showAssembliesTakeoff$ = this.store
       .select(TakeoffQuery.getSelectedEstimate)
-      .pipe(map((selectedEstimate) => selectedEstimate?.industry !== Industry.HVAC));
+      .pipe(map((selectedEstimate) => selectedEstimate ? selectedEstimate.industry !== Industry.HVAC : false));
 
     this.showEstimateAssembliesTakeoff$ = this.store
       .select(TakeoffQuery.getSelectedEstimate)
-      .pipe(map((selectedEstimate) => selectedEstimate?.industry !== Industry.HVAC));
+      .pipe(map((selectedEstimate) => selectedEstimate ? selectedEstimate.industry !== Industry.HVAC : false));
 
     this.showRecommendedTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
       filter((selectedEstimate) => Boolean(selectedEstimate)),
@@ -97,7 +97,7 @@ export class CoreTakeoffFacade {
     const isDrawingSelected$ = this.store.select(TakeoffQuery.getSelectedDrawing).pipe(
       withLatestFrom(this.store.select(TakeoffQuery.getSelectedEstimateId)),
       map(([drawing, estimateId]) => {
-        return drawing?.id !== estimateId;
+        return drawing ? drawing.id !== estimateId : false;
       })
     );
 
