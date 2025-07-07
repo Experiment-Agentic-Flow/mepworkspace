@@ -42,9 +42,21 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
       });
     });
 
+    this.renameDrawingForm
+      .get('drawingName')
+      ?.valueChanges.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((newDrawingName) => {
+        const hasDrawingNameChanged = newDrawingName !== this.selectedDrawing.name;
+
+        if (hasDrawingNameChanged) {
+          this.duplicateName = false;
+        }
+      });
+
     this.renameDrawingFormValueChangesSubscription = this.renameDrawingForm.valueChanges.subscribe(
       (renamedDrawingFormValues) => {
-        const hasNumberTextChanged = renamedDrawingFormValues.numberText !== this.selectedDrawing.numberText;
+        const newDrawingNumberText = renamedDrawingFormValues.numberText;
+        const hasNumberTextChanged = newDrawingNumberText !== this.selectedDrawing.numberText;
         const hasDrawingNameChanged = renamedDrawingFormValues.drawingName !== this.selectedDrawing.name;
 
         this.unchangedValue = !(hasNumberTextChanged || hasDrawingNameChanged);
@@ -54,11 +66,6 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public get showErrorForDuplicateName() {
     const newDrawingName = this.renameDrawingForm.value.drawingName;
-    // this.drawingsService
-    //   .drawingNameExists(this.selectedDrawing.estimateId, newDrawingName)
-    //   .subscribe((duplicateName: boolean) => {
-    //     this.duplicateName = duplicateName;
-    //   });
     return this.duplicateName && this.selectedDrawing.name != newDrawingName;
   }
 
