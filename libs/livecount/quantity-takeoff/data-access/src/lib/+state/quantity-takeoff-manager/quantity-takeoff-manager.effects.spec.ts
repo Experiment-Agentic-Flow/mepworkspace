@@ -435,6 +435,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           jobModelsList
         })
       );
+      actions$.next(QuantityTakeoffAction.processModelUpdates({ jobModelsList }));
 
       // Verify the result
       expect(quantityTakeoffOPFSService.processConnectFilesData).toHaveBeenCalledWith(jobModelsList);

@@ -6,6 +6,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { dummyNumberOpts } from '../../../test-setup';
 import { SupplyVoltageComponent } from './supply-voltage.component';
+import { signal } from '@angular/core';
 
 describe('SupplyVoltageComponent', () => {
   let component: SupplyVoltageComponent;
@@ -21,6 +22,7 @@ describe('SupplyVoltageComponent', () => {
     supplyFacade.fetchedSupply$ = of(supply);
     supplyFacade.fetchedNominalSinglePhaseVoltageOptions$ = of(dummyNumberOpts);
     supplyFacade.fetchedNominalThreePhaseVoltageOptions$ = of(dummyNumberOpts);
+    supplyFacade.inputEnabledSignal = signal(true),
     await TestBed.configureTestingModule({
       imports: [
         SupplyVoltageComponent,

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SelectionOptions, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
@@ -15,10 +15,12 @@ import { SpecificPhaseComponent } from 'specific-phase';
 export class SupplySpecificPhaseComponent {
   specificPhase$: Observable<SpecificPhase | undefined>;
   specificPhaseOptions$: Observable<SelectionOptions<SpecificPhase> | undefined>;
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(private supplyFacade: SupplyFacade) {
     this.specificPhase$ = supplyFacade.specificPhase$;
     this.specificPhaseOptions$ = supplyFacade.specificPhaseOptions$;
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
   }
 
   onClickSpecificPhase(specificPhase: SpecificPhase): void {
