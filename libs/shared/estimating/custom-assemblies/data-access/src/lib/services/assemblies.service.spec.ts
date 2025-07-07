@@ -195,6 +195,28 @@ describe('AssembliesService', () => {
     });
   });
 
+  describe('orchestrateCreateAssembly', () => {
+    it('should call CreateAssembly', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const updateRequest = <any>{
+        assemblyId: '1345679',
+        listId: 'dummyListId',
+        description: 'dummyDescription',
+      };
+
+      const result = [];
+      assembliesService.orchestrateCreateAssembly(updateRequest).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/assemblyorchestrator/CreateAssembly');
+      request.flush('');
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
+    });
+  });
+
+
   describe('editAssembly', () => {
     it('should call put method on files', () => {
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {

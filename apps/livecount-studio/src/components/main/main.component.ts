@@ -19,6 +19,8 @@ import { Logger } from '../../utils/logger';
 import {
   lcInternalJobsV1ApiUrl,
   lcInternalJobsV1ApiUrls,
+  lcInternalMeasurementsV1ApiUrl,
+  lcInternalMeasurementsV1ApiUrls,
   lcLegacyApiUrl,
   lcLegacyApiUrls,
   lcSignalrUrl,
@@ -41,8 +43,11 @@ export class MainComponent {
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
 
-  readonly lcInternalApiUrls = lcInternalJobsV1ApiUrls;
-  readonly lcInternalApiUrl = lcInternalJobsV1ApiUrl;
+  readonly lcInternalJobsApiUrls = lcInternalJobsV1ApiUrls;
+  readonly lcInternalJobsApiUrl = lcInternalJobsV1ApiUrl;
+
+  readonly lcInternalMeasurementsApiUrls = lcInternalMeasurementsV1ApiUrls;
+  readonly lcInternalMeasurementsApiUrl = lcInternalMeasurementsV1ApiUrl;
 
   readonly lcLegacyApiUrls = lcLegacyApiUrls;
   readonly lcLegacyApiUrl = lcLegacyApiUrl;
@@ -64,7 +69,8 @@ export class MainComponent {
 
   readonly internalApi = new LiveCountInternalApi();
 
-  readonly jsonDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonDialog');
+  readonly jsonJobsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonJobsDialog');
+  readonly jsonMeasurementsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonMeasurementsDialog');
 
   constructor(private sanitizer: DomSanitizer) {
     console.log('session exp date', tidAccessTokenExpirationDate());
@@ -129,7 +135,27 @@ export class MainComponent {
       });
 
     this.getJobsRequest.set({ status: 'pending' });
-    this.jsonDialog()?.nativeElement.showModal();
+    this.jsonJobsDialog()?.nativeElement.showModal();
+  }
+
+  readonly getMeasurementsRequest = signal<RequestResult<any[]>>({ status: 'none' });
+
+  getMeasurements() {
+    this.internalApi
+      .getMeasurements(this.jobId())
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+        const measurements = await response.json();
+        this.getMeasurementsRequest.set({ status: 'success', data: measurements });
+      })
+      .catch((error) => {
+        this.getMeasurementsRequest.set({ status: 'error', message: error?.message || String(error) });
+      });
+
+    this.getMeasurementsRequest.set({ status: 'pending' });
+    this.jsonMeasurementsDialog()?.nativeElement.showModal();
   }
 }
 

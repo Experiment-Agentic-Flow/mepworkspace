@@ -34,5 +34,6 @@
   "deleteSymbols": "Symbolen verwijderen",
   "delete": "Verwijderen",
   "symbolNameRequired": "Symboolnaam is vereist",
-  "multipleValues": "Meerdere waarden"
+  "multipleValues": "Meerdere waarden",
+  "spinner": "Laden van symboolvoorbeeld..."
 }
