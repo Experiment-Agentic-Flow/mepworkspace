@@ -10,7 +10,7 @@ export const LOAD_FEATURE_KEY = 'load';
 export interface LoadState extends LoadEntity {
   loadId?: string | undefined; // which Load record has been selected
   loaded: boolean; // has the Load list been loaded
-  isApplying?: boolean; // is the Load being applied
+  isApplying: boolean; // is the Load being applied
   error?: string | null; // last known error (if any)
   projectId?: string | undefined;
   loadEntity?: LoadEntity;
@@ -88,7 +88,7 @@ const reducer = createReducer(
     ...state, 
     error: error, 
     loaded: true, 
-    isApplying: false 
+    isApplying: false
   })),
 
   /* Region Load Type*/

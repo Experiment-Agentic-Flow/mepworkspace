@@ -49,7 +49,8 @@
     "defineTakeoffItemsHeader": "Items definiëren",
     "description": "Groepeer elementen uit het model op basis van hun gedeelde eigenschapswaarden. <b>Eigenschappen moeten worden geactiveerd</b> in 'Eigenschappen en kolommen beheren' voordat ze kunnen worden gebruikt om clusters van items te definiëren.",
     "cancel": "Annuleren",
-    "applyChanges": "Wijzigingen toepassen"
+    "applyChanges": "Wijzigingen toepassen",
+    "warningMessage": "At least one property must be selected"
   },
   "deleteTakeoff": {
     "deleteItem": "Item verwijderen",

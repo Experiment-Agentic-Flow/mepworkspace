@@ -8,4 +8,5 @@ export class AssemblyOrchestrationRequest {
     name: string; 
     assemblyCategory: string; 
     assemblyType: AssemblyType;
+    toCreate?: boolean;
 }

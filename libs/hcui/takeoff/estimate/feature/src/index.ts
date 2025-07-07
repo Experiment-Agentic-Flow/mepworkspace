@@ -1,4 +1,3 @@
-export * from './lib/application-services/state.service';
 export * from './lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 export * from './lib/components/takeoff-audit-trail/takeoff-audit-trail.component';
 export * from './lib/components/takeoff-container/takeoff-container.component';
