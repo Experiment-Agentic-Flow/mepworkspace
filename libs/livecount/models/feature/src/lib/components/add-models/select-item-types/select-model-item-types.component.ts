@@ -37,6 +37,10 @@ export class SelectModelItemTypesComponent implements OnInit {
 
     if (checked && !this.isItemTypeSelected(itemType)) {
       this.selectedItemTypes = [...this.selectedItemTypes, itemType];
+      // Check if all items are now selected
+      this.allItemTypesSelected = this.itemTypes.every(type => 
+        this.selectedItemTypes.some(selected => selected.id === type.id)
+      );
     } else if (!checked) {
       this.selectedItemTypes = this.selectedItemTypes.filter((selected) => selected.id !== itemType.id);
       // Ensure Select All is unchecked when any item is deselected

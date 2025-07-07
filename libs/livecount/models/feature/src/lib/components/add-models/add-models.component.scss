@@ -209,6 +209,17 @@
       min-width: 830px !important;
       max-width: 830px !important;
       flex: 0 0 830px !important;
+
+      ::ng-deep {
+        #files-table {
+          .active-file {
+            .activeFileName {
+              max-width: 400px !important;  
+            }
+          }
+          
+        }
+      }
     }
   }
 }
