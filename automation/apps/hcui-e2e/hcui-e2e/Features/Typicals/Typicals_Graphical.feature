@@ -143,3 +143,16 @@ Scenario: Verify typicals after deleting length annotation from canvas in split 
   Examples:
   | regionIndustry | 
   | USPro          |
+
+ Scenario: Verify typicals after updating count annotation from canvas in combined window
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  And the estimator creates typical with count items in combined window
+  When the estimator updates the count annotation in canvas in combined window
+  Then the typical values should be changed in the audit trail grid after updating count annotation in combined window
+  And count item values should be updated in edit typical dialog
+
+
+  Examples:
+  | regionIndustry | 
+  | USPro          |
