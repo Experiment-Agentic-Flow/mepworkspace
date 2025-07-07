@@ -1210,6 +1210,13 @@ namespace hcui_e2e.Helpers.Common
       _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
     }
 
+    public void CommonStepsToUploadMultipleDrawingsAndSetScale()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      CommonStepsToUploadAMultiPageDrawingAndSetScale();
+    }
+
     public void CommonStepsToTakeoffTwoTradeserviceitemsInGraphical()
     {
       CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();

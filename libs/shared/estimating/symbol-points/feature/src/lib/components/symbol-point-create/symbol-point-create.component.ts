@@ -1,4 +1,4 @@
-import { Component, effect } from '@angular/core';
+import { Component, effect, signal } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { PATTERN_IMAGE_DPI, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -10,7 +10,7 @@ import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
   selector: 'mep-symbol-point-create',
   templateUrl: './symbol-point-create.component.html',
   styleUrls: ['./symbol-point-create.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SymbolPointCreateComponent {
   svgSymbolContent: string;
@@ -20,6 +20,8 @@ export class SymbolPointCreateComponent {
 
   symbolPointCreateForm: FormGroup;
   submitted = false;
+
+  isLoading = signal(true);
 
   constructor(
     private imageService: ImageService,
@@ -32,6 +34,7 @@ export class SymbolPointCreateComponent {
       this.svgSymbolContent = undefined;
       this.submitted = false;
       this.symbolPointCreateForm.reset();
+      this.isLoading.set(true);
 
       const context = this.symbolPointContext();
       if (context.type === SymbolPointContextType.defining) {
@@ -41,6 +44,7 @@ export class SymbolPointCreateComponent {
             : await this.getImageDataFromPng(context.sourcePngUrl, context.area);
         const svgImage = await this.imageToSvgConverter.imageDataToSvg(imageData);
         this.svgSymbolContent = svgImage;
+        this.isLoading.set(false);
       }
     });
 

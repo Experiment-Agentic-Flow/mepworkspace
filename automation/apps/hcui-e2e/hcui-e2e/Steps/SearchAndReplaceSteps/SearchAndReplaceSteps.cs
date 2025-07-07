@@ -262,7 +262,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [Then(@"the length based Trade service item should replace with the count based Item Library item in the Audit Trail")]
     public void ThenTheLengthBasedTradeServiceItemShouldReplaceWithTheLengthBasedItemLibraryItemInTheAuditTrail()
     {
-      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[19], 0);
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[18], 0);
     }
 
     [Then(@"the length based Trade service item should replace with the length based Trade service item in the Audit Trail")]

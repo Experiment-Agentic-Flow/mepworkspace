@@ -7,6 +7,7 @@ export interface PopupConfig {
   popupPosition: PositionConfig;
   titleClass: string;
   contentClass: string;
+  enableBodyScroll?: boolean;
 }
 
 export interface ReplaceFilesPopupDescription {

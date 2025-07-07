@@ -4,6 +4,9 @@ import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.service';
 import { ISignalRHub, createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { provideMockStore } from '@ngrx/store/testing';
+import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { startDeleteTakeoff, unlinkLineItemAnnotation } from '../+state/takeoff-orchestrator.actions';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -15,13 +18,20 @@ describe('TakeoffOrchestratorApiService', () => {
   const takeoffOrchestratorHubConfigStub = {
     takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
   };
- 
+  const takeoffOrchestratorFacadeStub = {
+    updateTakeoffByScaleChange: jest.fn(),
+    startDeleteTakeoff: jest.fn(),
+    unlinkLineItemAnnotation: jest.fn(),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorApiService,
         provideMockStore(),
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacadeStub },
+
       ],
     });
   });
@@ -75,6 +85,36 @@ describe('TakeoffOrchestratorApiService', () => {
         url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}&userId=${userId}&transactionId=${transactionId}`,
       };
       expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
+    });
+  });
+
+  describe('startDeleteTakeoff', () => {
+    it('should call startDeleteTakeoff() from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const deleteItems = {
+        estimateLineItemIdList: ['item1', 'item2'],
+        annotationGroupIdList: ['group1'],
+        estimateId: 'estimateId',
+      };
+
+      takeoffOrchestratorApi.startDeleteTakeoff(deleteItems);
+
+      expect(takeoffOrchestratorFacadeStub.startDeleteTakeoff).toHaveBeenCalledWith(deleteItems);
+    });
+  });
+
+  describe('unlinkLineItemAnnotation', () => {
+    it('should call unlinkLineItemAnnotation() from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const unlinkItem = {
+        estimateLineItemId: 'item1',
+        estimateId: 'estimateId',
+        annotationGroupId: 'group1',
+      };
+
+      takeoffOrchestratorApi.unlinkLineItemAnnotation(unlinkItem);
+
+      expect(takeoffOrchestratorFacadeStub.unlinkLineItemAnnotation).toHaveBeenCalledWith(unlinkItem);
     });
   });
 });
