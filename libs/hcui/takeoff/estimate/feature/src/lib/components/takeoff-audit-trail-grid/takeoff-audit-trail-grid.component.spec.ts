@@ -4509,7 +4509,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   describe('Disable Grid Load Indictaor on Editing', () => {
     it('should display the load indicator by default', () => {
       var mepGridApi = initComponent();
-      mepGridApi.isRowEditing.set(true);
+      mepGridApi.isRowEditing.set(false);
       fixture.detectChanges();
       
       // Start Editing
