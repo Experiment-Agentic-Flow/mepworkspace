@@ -58,7 +58,8 @@ export class LoadComponent implements OnInit {
   hasConnectionValidationErrorsSignal: Signal<boolean>;
   hasVoltageDropValidationErrorsSignal: Signal<boolean>;
 
-  isApplyEnabledSignal: Signal<boolean>;
+   isApplyEnabledSignal: Signal<boolean>;
+   isApplying$: Observable<boolean>;
 
   constructor(
     private loadFacade: LoadFacade,
@@ -77,6 +78,7 @@ export class LoadComponent implements OnInit {
     this.hasVoltageDropValidationErrorsSignal = loadFacade.hasVoltageDropValidationErrorsSignal;
 
     this.isApplyEnabledSignal = loadFacade.applyEnabledSignal;
+    this.isApplying$ = loadFacade.applying$; 
 
     let lang = route.snapshot.queryParamMap.get('lang') ?? "";
     setupTransloco(translocoService, lang);
