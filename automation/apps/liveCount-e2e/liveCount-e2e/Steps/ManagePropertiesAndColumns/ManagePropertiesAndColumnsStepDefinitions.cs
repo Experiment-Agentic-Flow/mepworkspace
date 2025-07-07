@@ -61,8 +61,8 @@ namespace liveCount_e2e.Steps.ManagePropertiesAndColumns
     [Then(@"the estimator adds a new column from the inactive list to the takeoff grid")]
     public void ThenTheEstimatorAddsANewColumnFromTheInactiveListToTheTakeoffGrid()
     {
-      _takeoffManagerTablePage.clickManagePropertiesAndColumnsPlusIcon();
       string actualText = _takeoffManagerTablePage.ReturnInactivePropertiesAndColumnsList(0);
+      _takeoffManagerTablePage.clickManagePropertiesAndColumnsPlusIcon(0);
       _takeoffManagerTablePage.ClickManagePropertiesAndColumnsApplyButton();
       Assert.Contains(actualText, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
     }
