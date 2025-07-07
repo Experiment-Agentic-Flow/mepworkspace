@@ -1,8 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BehaviorSubject, ReplaySubject } from 'rxjs';
+import { signal } from '@angular/core';
 import * as CoreTakeoffAction from './core-takeoff.actions';
 import { CoreTakeoffFacade } from './core-takeoff.facade';
 import * as TakeoffSelectors from './core-takeoff.selectors';
@@ -13,16 +17,38 @@ import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
 describe('CoreTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
 
+  // Create a mock for FeatureFlagsApi
+  class MockFeatureFlagsApi implements Partial<FeatureFlagsApi> {
+    featureFlagData$ = new BehaviorSubject({} as FeatureToggleData).asObservable();
+    isUkLicenseFlag$ = new BehaviorSubject(false).asObservable();
+    isUkLicense = signal(false);
+    isEmsV4$ = new BehaviorSubject(false).asObservable();
+    flagsLoaded$ = new BehaviorSubject(true).asObservable();
+    isNALicenseFlag$ = new BehaviorSubject(true).asObservable();
+    isEUContent$ = new BehaviorSubject(false).asObservable();
+
+    getFlagStatus(featureFlagName: string) {
+      // Return a mock signal that returns false by default
+      return signal(false);
+    }
+  }
+
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [CoreTakeoffFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [
+        CoreTakeoffFacade,
+        provideMockStore({}),
+        provideMockActions(() => actions$),
+        { provide: FeatureFlagsApi, useClass: MockFeatureFlagsApi },
+      ],
     });
   });
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
+    jest.restoreAllMocks();
   });
 
   describe('activeTakeoff$', () => {
@@ -89,7 +115,7 @@ describe('CoreTakeoffFacade', () => {
         subject.contentLoadFailed$.subscribe((value) => {
           expect(value).toEqual(testCase);
           done();
-        })
+        });
       });
     });
   });
@@ -199,6 +225,387 @@ describe('CoreTakeoffFacade', () => {
     });
   });
 
+  describe('showHvacTakeoff$', () => {
+    it('should return true when estimate industry is HVAC', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const hvacEstimate = { industry: Industry.HVAC, id: '123' };
+      const observable = new BehaviorSubject(hvacEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showHvacTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('should return false when estimate industry is not HVAC', () => {
+      const storeMock = TestBed.inject(MockStore);
+      let electricalEstimate = { industry: Industry.Electrical, id: '456' };
+      const observable = new BehaviorSubject(electricalEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showHvacTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should return false when selected estimate is null', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(null);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showHvacTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should handle estimate with missing industry property', () => {
+      // Arrange
+      const storeMock = TestBed.inject(MockStore);
+      const incompleteEstimate = { id: '789' };
+      const observable = new BehaviorSubject(incompleteEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showHvacTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+  });
+
+  describe('showAssembliesTakeoff$', () => {
+    it('should return false when estimate industry is HVAC', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const hvacEstimate = { industry: Industry.HVAC, id: '123' };
+      const observable = new BehaviorSubject(hvacEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showAssembliesTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should return true when estimate industry is not HVAC', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const electricalEstimate = { industry: Industry.Electrical, id: '456' };
+      const observable = new BehaviorSubject(electricalEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showAssembliesTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('should return false when selected estimate is null', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(null);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showAssembliesTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should handle estimate with missing industry property', () => {
+      const incompleteEstimate = { id: '789' };
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(incompleteEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showAssembliesTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('showEstimateAssembliesTakeoff$', () => {
+    it('should return false when estimate industry is HVAC', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const hvacEstimate = { industry: Industry.HVAC, id: '123' };
+      const observable = new BehaviorSubject(hvacEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showEstimateAssembliesTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should return true when estimate industry is not HVAC', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const electricalEstimate = { industry: Industry.Electrical, id: '456' };
+      const observable = new BehaviorSubject(electricalEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showEstimateAssembliesTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('should return false when selected estimate is null', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(null);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showEstimateAssembliesTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should handle estimate with missing industry property', () => {
+      const incompleteEstimate = { id: '789' };
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(incompleteEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showEstimateAssembliesTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('showRecommendedTakeoff$', () => {    
+    it('should return false when estimate industry is not Electrical', () => {
+      const hvacEstimate = { industry: Industry.HVAC, id: '123' };
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(hvacEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showRecommendedTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should return true when estimate industry is Electrical', () => {
+      const electricalEstimate = { industry: Industry.Electrical, id: '456' };    
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(electricalEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showRecommendedTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('should not emit when selected estimate is null', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(null);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showRecommendedTakeoff$.subscribe((value) => emits.push(value));
+
+      // Should have no emits due to filter(Boolean) operator
+      expect(emits).toEqual([]);
+    });
+
+    it('should return false when estimate has missing industry property', () => {
+      const incompleteEstimate = { id: '101' };
+      const storeMock = TestBed.inject(MockStore);
+      const observable = new BehaviorSubject(incompleteEstimate);
+      jest.spyOn(storeMock, 'select').mockReturnValue(observable);
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      const emits = [];
+      subject.showRecommendedTakeoff$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(false);
+    });
+  });  
+
+  describe('isAutoFittingsEnabled$', () => {
+    it('should be true when drawing is selected and measure type is Length', () => {
+      const storeMock = TestBed.inject(MockStore);
+      
+      const drawingSubject = new BehaviorSubject({ id: 'drawing-123' });
+      const estimateIdSubject = new BehaviorSubject('estimate-456');
+      const takeoffSubject = new BehaviorSubject(<any>{
+        measureType: ItemMeasureType.Length
+      });
+      
+      jest.spyOn(storeMock, 'select').mockImplementation((selector) => {
+        if (selector === TakeoffSelectors.getSelectedDrawing) return drawingSubject.asObservable();
+        if (selector === TakeoffSelectors.getSelectedEstimateId) return estimateIdSubject.asObservable();
+        if (selector === TakeoffSelectors.getTakeoff) return takeoffSubject.asObservable();
+        return new BehaviorSubject(null).asObservable();
+      });
+      
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+      subject.isAutoFittingsEnabled$.subscribe(value => emits.push(value));
+      
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('should be false when drawing is not selected but measure type is Length', () => {
+      const storeMock = TestBed.inject(MockStore);
+      
+      const sameId = 'same-id-123';
+      const drawingSubject = new BehaviorSubject({ id: sameId });
+      const estimateIdSubject = new BehaviorSubject(sameId);
+      
+      const takeoffSubject = new BehaviorSubject(<any>{
+        measureType: ItemMeasureType.Length
+      });
+      
+      jest.spyOn(storeMock, 'select').mockImplementation((selector) => {
+        if (selector === TakeoffSelectors.getSelectedDrawing) return drawingSubject.asObservable();
+        if (selector === TakeoffSelectors.getSelectedEstimateId) return estimateIdSubject.asObservable();
+        if (selector === TakeoffSelectors.getTakeoff) return takeoffSubject.asObservable();
+        return new BehaviorSubject(null).asObservable();
+      });
+      
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+      subject.isAutoFittingsEnabled$.subscribe(value => emits.push(value));
+      
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should be false when drawing is selected but measure type is not Length', () => {
+      const storeMock = TestBed.inject(MockStore);
+      
+      const drawingSubject = new BehaviorSubject({ id: 'drawing-123' });
+      const estimateIdSubject = new BehaviorSubject('estimate-456');
+      
+      const takeoffSubject = new BehaviorSubject(<any>{
+        measureType: ItemMeasureType.Count
+      });
+      
+      jest.spyOn(storeMock, 'select').mockImplementation((selector) => {
+        if (selector === TakeoffSelectors.getSelectedDrawing) return drawingSubject.asObservable();
+        if (selector === TakeoffSelectors.getSelectedEstimateId) return estimateIdSubject.asObservable();
+        if (selector === TakeoffSelectors.getTakeoff) return takeoffSubject.asObservable();
+        return new BehaviorSubject(null).asObservable();
+      });
+      
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+      subject.isAutoFittingsEnabled$.subscribe(value => emits.push(value));
+      
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should be false when drawing is null', () => {
+      const storeMock = TestBed.inject(MockStore);
+      
+      const drawingSubject = new BehaviorSubject(null);
+      const estimateIdSubject = new BehaviorSubject('estimate-456');
+      
+      const takeoffSubject = new BehaviorSubject(<any>{
+        measureType: ItemMeasureType.Length
+      });
+      
+      jest.spyOn(storeMock, 'select').mockImplementation((selector) => {
+        if (selector === TakeoffSelectors.getSelectedDrawing) return drawingSubject.asObservable();
+        if (selector === TakeoffSelectors.getSelectedEstimateId) return estimateIdSubject.asObservable();
+        if (selector === TakeoffSelectors.getTakeoff) return takeoffSubject.asObservable();
+        return new BehaviorSubject(null).asObservable();
+      });
+      
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+      subject.isAutoFittingsEnabled$.subscribe(value => emits.push(value));
+      
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should be false when active takeoff is null', () => {
+      const storeMock = TestBed.inject(MockStore);
+      
+      const drawingSubject = new BehaviorSubject({ id: 'drawing-123' });
+      const estimateIdSubject = new BehaviorSubject('estimate-456');
+      
+      const takeoffSubject = new BehaviorSubject(null);
+      
+      jest.spyOn(storeMock, 'select').mockImplementation((selector) => {
+        if (selector === TakeoffSelectors.getSelectedDrawing) return drawingSubject.asObservable();
+        if (selector === TakeoffSelectors.getSelectedEstimateId) return estimateIdSubject.asObservable();
+        if (selector === TakeoffSelectors.getTakeoff) return takeoffSubject.asObservable();
+        return new BehaviorSubject(null).asObservable();
+      });
+      
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+      subject.isAutoFittingsEnabled$.subscribe(value => emits.push(value));
+      
+      expect(emits[0]).toEqual(false);
+    });
+
+    it('should update when selected drawing changes', () => {
+      const storeMock = TestBed.inject(MockStore);
+      
+      const drawingSubject = new BehaviorSubject({ id: 'same-id' });
+      const estimateIdSubject = new BehaviorSubject('same-id');
+      
+      const takeoffSubject = new BehaviorSubject(<any>{
+        measureType: ItemMeasureType.Length
+      });
+      
+      jest.spyOn(storeMock, 'select').mockImplementation((selector) => {
+        if (selector === TakeoffSelectors.getSelectedDrawing) return drawingSubject.asObservable();
+        if (selector === TakeoffSelectors.getSelectedEstimateId) return estimateIdSubject.asObservable();
+        if (selector === TakeoffSelectors.getTakeoff) return takeoffSubject.asObservable();
+        return new BehaviorSubject(null).asObservable();
+      });
+      
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+      subject.isAutoFittingsEnabled$.subscribe(value => emits.push(value));
+      
+      // Should be false initially (same IDs)
+      expect(emits[0]).toEqual(false);
+      
+      // Update the drawing to have a different ID
+      drawingSubject.next({ id: 'different-id' });
+      
+      // Should be true after update (different IDs and Length measure type)
+      expect(emits[1]).toEqual(true);
+    });
+  });
+
   describe('updateTakeoffCount', () => {
     it('should dispatch an action to update the takeoff count', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -232,7 +639,7 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Count);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCount: false})
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCount: false })
       );
     });
 
@@ -244,7 +651,7 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Length, true);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCount: true})
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCount: true })
       );
     });
   });
