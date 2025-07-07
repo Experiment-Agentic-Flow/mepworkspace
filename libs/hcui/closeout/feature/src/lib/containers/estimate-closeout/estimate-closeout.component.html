@@ -14,29 +14,33 @@
       </button>
     </div>
 
-    <div class="footer-generate-quotation" *ngIf="isOnFinalPricing">
-      <div class="dropdown">
-        <button
-          class="t-button dropdown-toggle"
-          type="button"
-          id="generateQuotationButton"
-          data-bs-toggle="dropdown"
-          data-toggle="dropdown"
-          aria-expanded="false"
-        >
-          {{ t('finalPricingTab.estimateGenerateQuotationButton') }}
-        </button>
-        <ul class="dropdown-menu" aria-labelledby="generateQuotationButton">
-          @for (item of supportedQuotationCategories; track $index) {
-            <li>
-              <button class="dropdown-item" type="button" [attr.data-product-id]="item.productId" (click)="generateQuotation(item.wbsCategory)">
-                {{ t('finalPricingTab.quotationCategory.' + item.wbsCategory) }}
-              </button>
-            </li>
-          }
-        </ul>
+    @if(isOnFinalPricing){
+      @let isFinalPricingLoaded = isFinalPricingLoaded$ | async;
+      <div class="footer-generate-quotation">
+        <div class="dropdown">
+          <button
+            class="t-button dropdown-toggle"
+            type="button"
+            id="generateQuotationButton"
+            data-bs-toggle="dropdown"
+            data-toggle="dropdown"
+            aria-expanded="false"
+            [disabled]="!isFinalPricingLoaded"
+          >
+            {{ t('finalPricingTab.estimateGenerateQuotationButton') }}
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="generateQuotationButton">
+            @for (item of supportedQuotationCategories; track $index) {
+              <li>
+                <button class="dropdown-item" type="button" [attr.data-product-id]="item.productId" (click)="generateQuotation(item.wbsCategory)">
+                  {{ t('finalPricingTab.quotationCategory.' + item.wbsCategory) }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
       </div>
-    </div>
+    }
 
     <div class="footer-markups" *ngIf="isOnFinalPricing && finalPricingPayloadModel">
       <div class="footer-title">{{ t('finalPricingTab.finalTotalMarkup') }}</div>
