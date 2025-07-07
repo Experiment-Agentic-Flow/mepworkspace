@@ -1,4 +1,4 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable, Signal, inject } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
@@ -38,11 +38,11 @@ export class CoreTakeoffFacade {
   isAutoFittingsEnabled$: Observable<boolean>;
   designationsEnabled: Signal<boolean>;
 
-  constructor(
-    private store: Store<any>,
-    private actions$: Actions,
-    private featureFlagsApi: FeatureFlagsApi
-  ) {
+  private store = inject(Store<any>);
+  private actions$ = inject(Actions);
+  private featureFlagsApi = inject(FeatureFlagsApi);
+
+  constructor() {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
 
     this.takeoffStarted$ = this.actions$.pipe(

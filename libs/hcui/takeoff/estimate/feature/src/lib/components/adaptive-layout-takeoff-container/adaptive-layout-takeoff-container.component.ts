@@ -1,15 +1,15 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   inject,
   Input,
-  OnChanges,
   OnInit,
   Output,
   Signal,
-  SimpleChanges,
   ViewChild,
   DestroyRef,
+  effect,
 } from '@angular/core';
 import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -25,8 +25,9 @@ import { SplitPanelManagerService } from '../../services/split-panel-manager.ser
   templateUrl: './adaptive-layout-takeoff-container.component.html',
   styleUrls: ['./adaptive-layout-takeoff-container.component.scss'],
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChanges {
+export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Input() activePanel: TakeoffBottomPanelType;
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;
@@ -81,32 +82,31 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.refreshAuditTrail();
     });
 
     this.updateTakeoffLayoutMode();
+
+    effect(() => {
+      if (
+        this.activePanel === TakeoffBottomPanelType.AuditTrail &&
+        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
+      ) {
+        queueMicrotask(() => this.refreshAuditTrail());
+      }
+    });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (
-      changes.activePanel &&
-      changes.activePanel.currentValue === TakeoffBottomPanelType.AuditTrail &&
-      this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
-    ) {
-      setTimeout(() => this.refreshAuditTrail(), 0);
-    }
-  }
-
-  private updateTakeoffLayoutMode() {
+  private updateTakeoffLayoutMode(): void {
     const takeoffLayoutMode = this.isSplitAuditTrailMode
       ? TakeoffLayoutMode.SplitAuditTrail
       : TakeoffLayoutMode.Standard;
     this.setActiveTakeoffLayoutMode(takeoffLayoutMode);
   }
 
-  private setActiveTakeoffLayoutMode(takeoffLayoutMode: TakeoffLayoutMode) {
+  private setActiveTakeoffLayoutMode(takeoffLayoutMode: TakeoffLayoutMode): void {
     this.activeTakeoffLayoutMode = takeoffLayoutMode;
 
     // Reset maximized state when changing layout mode
@@ -117,23 +117,23 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
 
       // If split instance exists, initialize split sizes
       if (this.splitInstance) {
-        setTimeout(() => {
+        queueMicrotask(() => {
           this.splitInstance.setVisibleAreaSizes(this.originalSplitSizes);
-        }, 0);
+        });
       }
     }
   }
 
-  onSelectItemId(id: string) {
+  onSelectItemId(id: string): void {
     this.selectItemIdFromAuditTrail.emit(id);
   }
 
-  onStandardToolbarItemChange(toolbarItem: ToolbarOptions) {
+  onStandardToolbarItemChange(toolbarItem: ToolbarOptions): void {
     const panelType = this.mapToolbarOptionToPanelType(toolbarItem);
     this.takeoffToolbarMenuClicked.emit(panelType);
   }
 
-  onSplitViewSearchItemChange(toolbarItem: ToolbarOptions) {
+  onSplitViewSearchItemChange(toolbarItem: ToolbarOptions): void {
     this.activeSearchToolbarItem = toolbarItem;
 
     this.takeoffToolbarMenuClicked.emit(this.activeSearchPanel);
@@ -164,14 +164,14 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
     }
   }
 
-  refreshAuditTrail() {
+  refreshAuditTrail(): void {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }
   }
 
   // Store original sizes when drag ends to have the correct restore point
-  onDragEnd(sizes: number[]) {
+  onDragEnd(sizes: number[]): void {
     // Only store if not currently maximized to avoid storing the maximized state
     if (!this.isAuditTrailMaximized) {
       this.originalSplitSizes = [...sizes];
@@ -179,7 +179,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
   }
 
   // Toggle between maximized and original state
-  toggleAuditTrailMaximize() {
+  toggleAuditTrailMaximize(): void {
     this.isAuditTrailMaximized = this.splitPanelManagerService.togglePanelMaximize(
       this.splitInstance,
       this.isAuditTrailMaximized,
@@ -188,7 +188,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, OnChange
   }
 
   // Handle double-click on gutter
-  onGutterDblClick() {
+  onGutterDblClick(): void {
     this.toggleAuditTrailMaximize();
   }
 
