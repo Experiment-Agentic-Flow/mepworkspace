@@ -31,7 +31,7 @@ export class DrawingsConfigService {
     if (!this.config?.handleScaleChange) {
       return undefined;
     }
-    // Wrap the original handleScaleChange to emit on the subject
+
     return (newScale: Scale, drawingId: string, estimateId: string, scaleMultiplier: number) => {
       this.scaleChangeCalledSubject.next(true);
       this.config.handleScaleChange!(newScale, drawingId, estimateId, scaleMultiplier);

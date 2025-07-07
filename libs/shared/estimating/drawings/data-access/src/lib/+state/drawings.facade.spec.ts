@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConnectFileOrFolderItem,
   DocumentToConvert,
@@ -9,6 +9,7 @@ import {
   DrawingOverlay,
   DrawingsSelectionOptions,
   Legend,
+  RenameDrawingContext,
   RunScaleDetectionOption,
   StatusType,
   TransformMatrix,
@@ -17,11 +18,19 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Store, StoreModule } from '@ngrx/store';
+import { Store, StoreModule, createAction, props } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { scaleChangeFailed } from './drawings.actions';
+
+const MockTakeoffOrchestratorEvents = {
+  updateTakeoffByScaleChangeSuccess: {
+    type: '[TakeoffOrchestrator API] Update Takeoff By Scale Change Success'
+  }
+};
 import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
@@ -1177,5 +1186,270 @@ describe('DrawingsFacade', () => {
         DrawingsEvents.drawingsPageDestroyed({ estimateId: testEstimateId })
       );
     });
+  });
+
+  describe('isChangeScaleInProgress$', () => {
+    let actions$: Subject<any>;
+    let drawingsConfigService: { scaleChangeCalled$: Subject<void> };
+    let facade: DrawingsFacade;
+
+    beforeEach(() => {
+      actions$ = new Subject<any>();
+      drawingsConfigService = { scaleChangeCalled$: new Subject<void>() };
+
+      const actionsObservable = new Observable(subscriber => {
+        actions$.subscribe({
+          next: (action) => subscriber.next(action),
+          error: (err) => subscriber.error(err),
+          complete: () => subscriber.complete()
+        });
+      });
+
+      Object.defineProperty(actionsObservable, 'pipe', {
+        value: (...operators: any[]) => {
+          return actions$.pipe(...operators);
+        }
+      });
+
+      TestBed.overrideProvider(Actions, { useValue: actionsObservable });
+      TestBed.overrideProvider(DrawingsConfigService, { useValue: drawingsConfigService });
+
+      facade = TestBed.inject(DrawingsFacade);
+    });
+
+    it('should emit true with a 200ms delay when drawingsConfigService.scaleChangeCalled$ emits', fakeAsync(() => {
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => emittedValues.push(value));
+
+      expect(emittedValues.length).toBe(0);
+
+      drawingsConfigService.scaleChangeCalled$.next();
+
+      tick(100);
+      expect(emittedValues.length).toBe(0);
+
+      tick(101);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should emit false immediately when scaleChangeFailed action occurs', fakeAsync(() => {
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => emittedValues.push(value));
+
+      actions$.next({
+        type: scaleChangeFailed.type,
+        drawingId: 'test-drawing-id'
+      });
+
+      tick(0);
+
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(false);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should emit false immediately when updateTakeoffByScaleChangeSuccess action occurs', fakeAsync(() => {
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => emittedValues.push(value));
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(200);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      actions$.next({
+        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess.type,
+        drawingId: 'test-drawing-id',
+        newScale: { id: 'scale-id' } as Scale
+      });
+
+
+      tick(0);
+
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(false);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should correctly handle the sequence of scale change start and success', fakeAsync(() => {
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => emittedValues.push(value));
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(200);
+
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      actions$.next({
+        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess.type,
+        drawingId: 'test-drawing-id',
+        newScale: { id: 'scale-id' } as Scale
+      });
+
+
+      tick(0);
+
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(false);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should correctly handle the sequence of scale change start and failure', fakeAsync(() => {
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => emittedValues.push(value));
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(200);
+
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      actions$.next({
+        type: scaleChangeFailed.type,
+        drawingId: 'test-drawing-id'
+      });
+
+
+      tick(0);
+
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(false);
+
+      subscription.unsubscribe();
+
+      flush();
+    }));
+
+    it('should handle multiple scale change operations correctly', fakeAsync(() => {
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => emittedValues.push(value));
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(200);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      actions$.next({
+        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess.type,
+        drawingId: 'drawing-1',
+        newScale: { id: 'scale-1' } as Scale
+      });
+      tick(0);
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(false);
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(200);
+      expect(emittedValues.length).toBe(3);
+      expect(emittedValues[2]).toBe(true);
+
+      actions$.next({
+        type: scaleChangeFailed.type,
+        drawingId: 'drawing-2'
+      });
+      tick(0);
+      expect(emittedValues.length).toBe(4);
+      expect(emittedValues).toEqual([true, false, true, false]);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+    it('should apply exactly 200ms delay to true emissions and no delay to false emissions', fakeAsync(() => {
+      const emittedValues: { value: boolean, timestamp: number }[] = [];
+      let timeNow = 0;
+
+      const mockDateNow = jest.spyOn(Date, 'now').mockImplementation(() => timeNow);
+
+
+
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => {
+        emittedValues.push({ value, timestamp: Date.now() });
+      });
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      timeNow += 100;
+      tick(100);
+      expect(emittedValues.length).toBe(0);
+
+      timeNow += 100;
+      tick(100);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0].value).toBe(true);
+      expect(emittedValues[0].timestamp).toBe(200);
+
+      const beforeActionTime = timeNow;
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(200);
+      timeNow += 200;
+
+      actions$.next({
+        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess.type,
+        drawingId: 'test-drawing-id',
+        newScale: { id: 'scale-id' } as Scale
+      });
+
+
+      tick(0);
+
+      expect(emittedValues.length).toBe(3);
+      expect(emittedValues[2].value).toBe(false);
+      expect(emittedValues[2].timestamp).toBe(timeNow);
+
+      mockDateNow.mockRestore();
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should handle concurrent scale change operations correctly', fakeAsync(() => {
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isChangeScaleInProgress$.subscribe((value) => {
+        emittedValues.push(value);
+      });
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(100);
+      expect(emittedValues.length).toBe(0);
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(100);
+
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      tick(100);
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(true);
+
+      actions$.next({
+        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess.type,
+        drawingId: 'drawing-1',
+        newScale: { id: 'scale-1' } as Scale
+      });
+      tick(0);
+
+      expect(emittedValues.length).toBe(3);
+      expect(emittedValues[2]).toBe(false);
+
+      drawingsConfigService.scaleChangeCalled$.next();
+      tick(200);
+
+      expect(emittedValues.length).toBe(4);
+      expect(emittedValues[3]).toBe(true);
+
+      subscription.unsubscribe();
+      flush();
+    }));
   });
 });
