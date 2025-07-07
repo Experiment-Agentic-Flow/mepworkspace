@@ -46,6 +46,17 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
   private destroyRef = inject(DestroyRef);
   private splitPanelManagerService: SplitPanelManagerService = inject(SplitPanelManagerService);
+  
+  constructor() {
+    effect(() => {
+      if (
+        this.activePanel === TakeoffBottomPanelType.AuditTrail &&
+        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
+      ) {
+        queueMicrotask(() => this.refreshAuditTrail());
+      }
+    });
+  }
 
   // Flag true if the application is in separate audit trail mode, otherwise false.
   _isSplitAuditTrailMode = false;
@@ -88,15 +99,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     });
 
     this.updateTakeoffLayoutMode();
-
-    effect(() => {
-      if (
-        this.activePanel === TakeoffBottomPanelType.AuditTrail &&
-        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
-      ) {
-        queueMicrotask(() => this.refreshAuditTrail());
-      }
-    });
   }
 
   private updateTakeoffLayoutMode(): void {
@@ -179,7 +181,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   // Toggle between maximized and original state
-  toggleAuditTrailMaximize(): void {
+  private toggleAuditTrailMaximize(): void {
     this.isAuditTrailMaximized = this.splitPanelManagerService.togglePanelMaximize(
       this.splitInstance,
       this.isAuditTrailMaximized,
