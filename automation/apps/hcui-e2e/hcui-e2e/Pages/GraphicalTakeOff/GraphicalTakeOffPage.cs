@@ -24,6 +24,8 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     private By _byDrawingsDropdown = By.CssSelector("#drawing-tabs-container .drawing-tab-container");
     private By _byDrawingsCombobox = By.CssSelector(".drawing-option-namescale .drawing-option-name");
     private By _bySplitGutterIcon = By.CssSelector("#graphicalTakeoffContainer .as-split-gutter-icon");
+    private By _bySplitGutterIcon2 = By.XPath("(//div[@class='as-split-gutter-icon'])[1]");
+
 
     #endregion By locators
 
@@ -69,6 +71,10 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     public void MoveSplitGutterIconDown()
     {
       ActionsHelper.MoveScrollbar(_bySplitGutterIcon, xyCoordsToScrollDown);
+    }
+    public void MoveSplitGutterIcon2()
+    {
+      ActionsHelper.MoveScrollbar(_bySplitGutterIcon2, xyCoordsToScrollLeft);
     }
     #endregion methods
   }
