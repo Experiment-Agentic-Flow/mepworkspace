@@ -44,6 +44,8 @@
     "takeoff": "Ajouter",
     "createItem": "Créer un article",
     "createAndTakeoffTitle": "Créer et ajouter un article d'estimation",
-    "customItemTitle": "Créer et ajouter un article"
+    "customItemTitle": "Créer et ajouter un article",
+    "noEstimateCustomItemsInfoTitle": "Pas d'articles d'offre",
+    "noEstimateCustomItemsInfo": "Cliquez sur le bouton <b>Créer un article</b> pour créer un article qui ne peut être enlevé que dans le cadre de cette offre."
   }
 }

@@ -239,7 +239,7 @@ describe('TemplateComponent', () => {
           id: null,
           name: saveTemplateName,
           itemTypes: selectedItemTypes,
-          modelProperties: selectedModelProperties,
+          // modelProperties: selectedModelProperties, // Property has been commented out in the implementation
           quantityMappings: quantityFieldMappings,
           groupProperties: toiBuilderProperties,
         } as Template);
@@ -394,7 +394,7 @@ describe('TemplateComponent', () => {
         name: saveTemplateName, 
         id: templateId,
         itemTypes: selectedItemTypes,
-        modelProperties: selectedModelProperties,
+        // modelProperties: selectedModelProperties, // Property has been commented out in the implementation
         quantityMappings: quantityFieldMappings,
         groupProperties: toiBuilderProperties
       } as Template;

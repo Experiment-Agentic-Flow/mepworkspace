@@ -110,7 +110,9 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AssembliesOrchestratorActions.startUpdateAssembly, (state, action) => {
+  on(AssembliesOrchestratorActions.startUpdateAssembly, 
+    AssembliesOrchestratorActions.startCreateAssembly,
+    (state, action) => {
     return {
       ...state,
       assemblyOrchestrationRequest: {...action.assemblyRequest },
@@ -120,6 +122,7 @@ const assembliesReducer = createReducer(
 
   on(
     AssembliesOrchestratorActions.updateAssemblyFailed,
+    AssembliesOrchestratorActions.createAssemblyFailed,
     (state) => {
       return {
         ...state,
@@ -274,6 +277,7 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.saveAssemblySuccess, 
     AssembliesOrchestratorActions.updateAssemblySuccess,
+    AssembliesOrchestratorActions.createAssemblySuccess,
     (state, action) => {
     // Save both assembly and assembly items
     let currentAssemblies = [...state.assemblies];

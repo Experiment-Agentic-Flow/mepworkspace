@@ -7,9 +7,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from './select-estimate.component';
 import { provideNgReflectAttributes } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('SelectEstimateComponent', () => {
   let component: SelectEstimateComponent;
@@ -21,8 +21,8 @@ describe('SelectEstimateComponent', () => {
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
-
-    const stateServiceStub = {
+    
+    const authenticateApiStub = {
       userId$: EMPTY,
     };
 
@@ -40,7 +40,7 @@ describe('SelectEstimateComponent', () => {
       ],
       declarations: [SelectEstimateComponent],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub},
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
         provideNgReflectAttributes()
       ],
@@ -156,9 +156,9 @@ describe('SelectEstimateComponent', () => {
     });
 
     it('should put name from all estimates for selectedTemplateEstimate', () => {
-      const stateServiceStub = TestBed.inject(StateService);
+      const authenticateApiStub = TestBed.inject(AuthenticateApi);
       const userId = 'userId1';
-      stateServiceStub.userId$ = of(userId);
+      authenticateApiStub.userId$ = of(userId);
       const _localStorage = Object.getPrototypeOf(localStorage);
       jest.spyOn(_localStorage, 'getItem').mockImplementation((key: string) => {
         if (key === 'lastCreatedEstimateId-userId1') {
@@ -183,9 +183,9 @@ describe('SelectEstimateComponent', () => {
           }
           return {} as any;
         });
-        const stateServiceStub = TestBed.inject(StateService);
+        const authenticateApiStub = TestBed.inject(AuthenticateApi);
         const userId = 'userId1';
-        stateServiceStub.userId$ = of(userId);
+        authenticateApiStub.userId$ = of(userId);
         const _localStorage = Object.getPrototypeOf(localStorage);
         jest.spyOn(_localStorage, 'getItem').mockImplementation((key: string) => {
           if (key === 'lastCreatedEstimateId-userId1') {
@@ -216,9 +216,9 @@ describe('SelectEstimateComponent', () => {
         return {} as any;
       });
       const spy = jest.spyOn(component.estimateSelectionChanged, 'emit');
-      const stateServiceStub = TestBed.inject(StateService);
+      const authenticateApiStub = TestBed.inject(AuthenticateApi);
       const userId = 'userId1';
-      stateServiceStub.userId$ = of(userId);
+      authenticateApiStub.userId$ = of(userId);
 
       component.userId = userId;
       component.selectedTemplateEstimate = { id: 'id-not-in-all-estimates', name: undefined } as EstimateInfo;
@@ -230,9 +230,9 @@ describe('SelectEstimateComponent', () => {
     });
 
     it(`should set stateUserId`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
+      const authenticateApiStub = TestBed.inject(AuthenticateApi);
       const userId = 'userId1';
-      stateServiceStub.userId$ = of(userId);
+      authenticateApiStub.userId$ = of(userId);
       const fixture = TestBed.createComponent(SelectEstimateComponent);
       const component = fixture.componentInstance;
 

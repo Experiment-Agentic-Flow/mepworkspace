@@ -138,7 +138,7 @@ const reducer = createReducer(
       ...state.selectedFile,
       importStatus: ImportItemsStatus.collectionExtractionInProgress,
       estimatedTimeRemaining: action.estimatedTimeRemaining,
-      progressValue: action.progressValue,
+      progressValue: action.progressValue > 100 ? 100 : action.progressValue, // Ensure progressValue does not exceed 100%
     };
 
     return newState;
@@ -164,7 +164,7 @@ const reducer = createReducer(
     var newState = { ...state };
     newState.selectedFile = {
       ...state.selectedFile,
-      progressValue: action.progressValue,
+      progressValue: action.progressValue > 100 ? 100 : action.progressValue, // Ensure progressValue does not exceed 100%,
       importStatus: ImportItemsStatus.dataStagingInProgress,
       estimatedTimeRemaining: action.estimatedTimeRemaining,
     };

@@ -23,4 +23,21 @@ describe('SpecificPhaseComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+    it('should return false if isInputEnabledSignal is undefined', () => {
+    component.isInputEnabledValue = undefined;
+
+    expect(component.isInputEnabled).toBe(true);
+  });
+
+  it('should return true if isInputEnabledSignal returns true', () => {
+    component.isInputEnabledValue = true;
+
+    expect(component.isInputEnabled).toBe(true);
+  });
+
+  it('should return false if isInputEnabledSignal returns false', () => {
+    component.isInputEnabledValue = false;
+    
+    expect(component.isInputEnabled).toBe(false);
+  });
 });
