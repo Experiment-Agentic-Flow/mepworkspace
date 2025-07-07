@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
@@ -44,6 +44,8 @@ export class SupplyFaultLevelsComponent {
 
   faultLevelsTooltipText: string;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   @Output() isValidPhaseFaultLevels = new EventEmitter();
   @Output() isValidEarthFaultLevels = new EventEmitter();
   
@@ -82,6 +84,8 @@ export class SupplyFaultLevelsComponent {
     this.isValidEarthFaultLevelZe = true;
     this.isValidEarthFaultLevelRe = true;
     this.isValidEarthFaultLevelXe = true;
+
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
 
     this.initializeFormating();
 
