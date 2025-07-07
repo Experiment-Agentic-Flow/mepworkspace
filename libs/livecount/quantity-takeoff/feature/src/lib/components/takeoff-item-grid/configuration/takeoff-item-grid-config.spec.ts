@@ -15,7 +15,7 @@ import {
   takeoffManagerLoadedSuccess,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
@@ -77,7 +77,7 @@ describe('TakeoffItemGridConfig', () => {
     jest.clearAllMocks();
   });
 
-  describe('activePropertiesList', () => {
+  describe('setActiveProperties', () => {
     it('should set active3DPropertiesList to the provided value', () => {
       // Arrange
       const service = TestBed.inject(TakeoffItemGridConfig);
@@ -91,9 +91,17 @@ describe('TakeoffItemGridConfig', () => {
         ],
       };
 
-      service.activePropertiesList(mockPropertyInfos as any);
+      service.setActiveProperties(mockPropertyInfos as any);
 
       expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
+    });
+
+    it('should pass empty array if no activeProperties are provided', () => {
+      // Arrange
+      const service = TestBed.inject(TakeoffItemGridConfig);
+      service.setActiveProperties(undefined);
+
+      expect((service as any).active3DPropertiesList).toEqual([]);
     });
 
     it('should not call getPropertiesColumnConfigurations when activeProperties is undefined or empty', () => {
@@ -116,6 +124,25 @@ describe('TakeoffItemGridConfig', () => {
       service.getAllApplicableColumns();
 
       expect(getPropertiesColumnConfigurationsSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getActive3DPropertiesList', () => {
+    it('should return the active3DPropertiesList if set', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const mockList: ActivePropertiesInfo[] = [
+        { jobModelId: '1', activeProperties: [{ id: 'a', propertyName: 'p', pSetName: 's', propertyType: PropertyType.Number }] }
+      ];
+      config.setActiveProperties(mockList);
+      expect(config.getActive3DPropertiesList()).toBe(mockList);
+    });
+
+    it('should return an empty array if active3DPropertiesList is not set', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+
+      config.setActiveProperties(undefined);
+
+      expect(config.getActive3DPropertiesList()).toEqual([]);
     });
   });
 
@@ -499,7 +526,7 @@ describe('TakeoffItemGridConfig', () => {
           ],
         },
       ];
-      service.activePropertiesList(mockPropertyInfos as any);
+      service.setActiveProperties(mockPropertyInfos as any);
       
       // Mock the grid column definition methods
       const columnSpy = jest.spyOn(service as any, 'getPropertiesColumnConfiguration')

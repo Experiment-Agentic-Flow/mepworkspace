@@ -12,7 +12,6 @@ import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vend
 export class ReportFittingIssuesPopupFormComponent implements OnInit {
   @ViewChild('fileInput') fileInput: ElementRef;
   @Input() reportFittingIssueProductInfo: ReportFittingIssueProductInfo;
-  @Input() applicationVersion: number;
   @Output() cancel = new EventEmitter<void>();
 
   reportFittingIssueForm: FormGroup;
@@ -60,8 +59,8 @@ export class ReportFittingIssuesPopupFormComponent implements OnInit {
     formData.append('Description', description);
     formData.append('Challenge', challenge);
 
-    if(this.applicationVersion) {
-      formData.append('ApplicationVersion', this.applicationVersion.toString());
+    if(this.reportFittingIssueProductInfo.applicationVersion) {
+      formData.append('ApplicationVersion', this.reportFittingIssueProductInfo.applicationVersion.toString());
     }
 
     if (this.selectedFile) {

@@ -166,15 +166,23 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     [When(@"the estimator updates the style properties")]
     public void WhenTheEstimatorUpdatesTheStyleProperties()
     {
+      PointCoords[] SelectCoords = { new(85, 85) };
+      PointCoords[] deSelectCoords = { new(300, 85) };
+
       _expectedStyleData = _defaultStyleData;
       _expectedIsometricData = _expectedImperialData;
       _expectedPointData = _customPointStyle;
       _expectedPointText = _customPointText;
       _expectedAnnotationDescription = _customAnnotationDescription;
-
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
       _lengthHelper.UpdateLengthStyleAndPointProperties();
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
@@ -195,7 +203,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       PointCoords[] selectPastedLengthCoords = { new(540, 515) };
       PointCoords[] selectSourceLengthCoords = { new(85, 85) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSourceLengthCoords);
+      _waitHelper.PowerNap("medium");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
@@ -241,12 +252,16 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       RectangleCoords moveStartEndCoords = new(200, 85, 300, 300);
       PointCoords[] deSelectLengthCoords = { new(500, 500) };
       PointCoords[] selectLengthCoords = { new(300, 300) };
+      PointCoords[] selectLengthCoordsMoved = { new(100, 300) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectLengthCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectLengthCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectLengthCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectLengthCoordsMoved);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectLengthCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectLengthCoordsMoved);
       _assertHelper.LengthAnnotationAssertHelper(_expectedIsometricData);
     }
 
@@ -258,6 +273,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
 
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
       _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
@@ -273,9 +289,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     public void ThenTheEstimatorPastesTheIsometricRunOnDifferentIsoScaledDrawing()
     {
       PointCoords[] selectSource = { new(85, 200) };
+      PointCoords[] deselectSource = { new(300, 300) };
       PointCoords[] selectPasted = { new(25, 115) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSource);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(deselectSource);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectSource);
+      _waitHelper.PowerNap("medium");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 200, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
@@ -357,13 +377,18 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     public void ThenTheEstimatorMovesTheAnnotationGroupToANewLocation()
     {
       PointCoords[] SelectCoords = { new(85, 85) };
+      PointCoords[] deSelectCoords = { new(500, 500) };
       PointCoords[] SelectMovedCoords = { new(300, 300) };
       RectangleCoords moveStartEndCoords = new(85, 85, 300, 300);
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(deSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectMovedCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(deSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectMovedCoords);
       _waitHelper.PowerNap("medium");
       Assert.Equal("6 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
