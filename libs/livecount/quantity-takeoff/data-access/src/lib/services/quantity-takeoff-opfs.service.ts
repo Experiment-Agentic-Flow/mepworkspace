@@ -337,7 +337,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       switchMap(() => this.processModelFileDownloads(jobModelsList))
     );
   }
-              
+
+  /**
    * Cleans up the estimate directory before downloading models
    * @param estimateId The ID of the estimate whose directory should be deleted
    * @returns Observable indicating the cleanup operation result

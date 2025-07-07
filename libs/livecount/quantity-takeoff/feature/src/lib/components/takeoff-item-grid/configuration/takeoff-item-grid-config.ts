@@ -6,7 +6,12 @@ import {
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ItemType,
+  OriginType,
+  OriginTypeTranslated,
+  PropertyDetail,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -19,7 +24,7 @@ import {
   ConnectFileItem,
   UpdateQuantityRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, firstValueFrom, map, tap } from 'rxjs';
+import { Observable, filter, firstValueFrom, forkJoin, from, map, tap, lastValueFrom } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -168,7 +173,9 @@ export class TakeoffItemGridConfig {
         return firstValueFrom(
           dataObservable.pipe(
             filter((items) => !!items),
-            tap((items) => (parentId ? (this.loadedElements = items) : (this.loadedItems = items)))
+            tap((items) =>
+              parentId ? (this.loadedElements = this.loadedElements.concat(items)) : (this.loadedItems = items)
+            )
           )
         )
           .then((items) => ({
@@ -181,31 +188,98 @@ export class TakeoffItemGridConfig {
           });
       },
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
-      update: (key, values) => {
+      update: async (key, values) => {
         const updateRequest: UpdateQuantityRequest = {
           id: key,
           estimateId: selectedEstimateId,
           parentId: parentId,
           changeSet: [JSON.stringify(values)],
         };
-        console.log('Updating takeoff item:', updateRequest);
-        return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then((response) => {
-          if (response) {
-            if (parentId) {
-              let element = this.loadedElements.find((item) => item.id === key);
-              this.quantityTakeoffOPFSService.updateEstimateElement(selectedEstimateId, element, parentId);
-            } else {
-              let item = this.loadedItems.find((item) => item.id === key);
-              this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, item);
-            }
-            console.log('Takeoff item updated successfully:', response);
-            return response;
-          } else {
-            throw new Error('Update failed');
-          }
-        });
+        console.log('Updating takeoff item:', key, values, updateRequest);
+        // return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then((response) => {
+        //   if (response) {
+        return await this.handleUpdate(parentId, selectedEstimateId, key, values);
+        //   } else {
+        //     throw new Error('Update failed');
+        //   }
       },
     });
+  }
+
+  private async handleUpdate(parentId: string, selectedEstimateId: string, key: string, values: any): Promise<boolean> {
+    const targetArray = parentId ? this.loadedElements : this.loadedItems;
+    const item = targetArray.find((i) => i.id === key);
+    if (!item) return;
+
+    let parentItem: ConnectFileItem | undefined;
+    if (parentId) {
+      parentItem = this.loadedItems.find((i) => i.id === parentId);
+    }
+
+    Object.keys(values).forEach((prop) => {
+      const updated = values[prop];
+      const current = item[prop];
+
+      // PropertyDetail type
+      if (current && typeof current === 'object' && current.hasOwnProperty('value')) {
+        const prevValue = current.value;
+        const newValue = updated.value !== undefined ? updated.value : updated;
+        if (prevValue !== newValue) {
+          if (!parentId || !current.isManuallyEdited) current.originalValue = prevValue;
+          current.value = newValue;
+          current.isManuallyEdited = true;
+
+          if (parentItem) {
+            this.updateParentItemOnElementUpdate(parentItem, prop, newValue, prevValue);
+          }
+        }
+        item[prop] = current;
+      } else {
+        // Primitive or non-PropertyDetail
+        if (current !== updated) {
+          item[prop] = updated;
+        }
+      }
+    });
+
+    // Persist the update
+    if (parentId && parentItem) {
+      const result = await lastValueFrom(
+        forkJoin({
+          elementsSaved: this.quantityTakeoffOPFSService.updateEstimateElement(selectedEstimateId, item, parentId),
+          itemsSaved: this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, parentItem),
+        })
+      );
+      const success = result.itemsSaved && result.elementsSaved;
+      if (!success) {
+        console.error(`Failed to update processed items or elements for estimate ${selectedEstimateId}`);
+      }
+      return success;
+    } else {
+      await this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, item);
+      return true;
+    }
+  }
+
+  updateParentItemOnElementUpdate(
+    parentItem: ConnectFileItem | undefined,
+    prop: string,
+    newValue: number,
+    prevValue: number
+  ): void {
+    // Update parent if needed
+    if (parentItem) {
+      if (!parentItem[prop]) {
+        parentItem[prop] = { value: 0, originalValue: 0, isManuallyEdited: false } as PropertyDetail;
+      }
+      if (!parentItem[prop].isManuallyEdited) {
+        parentItem[prop].originalValue = parentItem[prop].value;
+        parentItem[prop].value = parentItem[prop].value + (newValue - prevValue);
+      } else {
+        //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
+        parentItem[prop].originalValue = parentItem[prop].value + (newValue - prevValue);
+      }
+    }
   }
 
   loadItemTypeCellLookupData = (cell) => {
