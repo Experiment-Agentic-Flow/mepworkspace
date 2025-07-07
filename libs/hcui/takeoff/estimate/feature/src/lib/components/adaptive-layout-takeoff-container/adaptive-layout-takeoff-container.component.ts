@@ -87,8 +87,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   // Splitter state properties
   isAuditTrailMaximized = false;
   originalSplitSizes = this.splitPanelManagerService.getDefaultSizes();
-  maximizedSplitSizes = this.splitPanelManagerService.getMaximizedSizes();
-
+  
   // Expose to template
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;

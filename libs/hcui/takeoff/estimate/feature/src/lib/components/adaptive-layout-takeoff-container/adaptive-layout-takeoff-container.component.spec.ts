@@ -38,7 +38,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     splitPanelManagerServiceMock = MockService(SplitPanelManagerService, {
       getDefaultSizes: jest.fn().mockReturnValue([60, 40]),
-      getMaximizedSizes: jest.fn().mockReturnValue([0, 100]),
       togglePanelMaximize: jest.fn().mockImplementation((_splitInstance, isMaximized, _originalSizes) => !isMaximized),
     });
 

@@ -28,9 +28,5 @@ export class SplitPanelManagerService {
   
   getDefaultSizes(): number[] {
     return [...this.defaultSizes];
-  }
-  
-  getMaximizedSizes(): number[] {
-    return [...this.maximizedSizes];
-  }
+  }  
 }
