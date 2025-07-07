@@ -83,18 +83,18 @@ export class RequestStatusPopupGridComponent implements OnChanges {
     this.tableHeight = this.visibleCount > 20 ? 710 : 660;
   }
 
-  calculateCellValue(rowData: ReportFittingIssues): string {
+  calculateIssueTypeCellValue(rowData: ReportFittingIssues): string {
     return rowData.issueTypes.toString();
   }
 
   getIssueTypeFilters() {
     return [
       {
-          value: [this.calculateCellValue, '=', ''],
-         text: '(Blank)',
+        value: [this.calculateIssueTypeCellValue, '=', ''],
+        text: '(Blank)',
       },
       ...IssueTypesList.map((issueType) => ({
-        value: [this.calculateCellValue, 'contains', issueType.enumValue],
+        value: [this.calculateIssueTypeCellValue, 'contains', issueType.enumValue],
         text: issueType.value,
       })),
     ];
