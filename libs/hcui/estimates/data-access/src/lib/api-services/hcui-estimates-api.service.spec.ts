@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { HcuiEstimatesApiService } from "./hcui-estimates-api";
+import { HcuiEstimatesApiService } from "./hcui-estimates-api.service";
 import { WorkBreakdownTree } from "@hcworkspace/hcui/wbs/model";
 import { HcuiEstimatesFacade } from "../+state/estimates.facade";
 import { EMPTY, of } from "rxjs";

@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ConnectFileProcessor } from './connect-file-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { OriginType, PsetDefinition, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, PropertyDetail, PsetDefinition, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
 import { of } from 'rxjs';
 import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -584,6 +585,155 @@ describe('ConnectFileProcessor', () => {
       // value null
       expect(getCovertedPropertyValue(1, null, true)).toBe(0);
       expect(getCovertedPropertyValue(1, null, false)).toBe(0);
+    });
+  });
+
+  describe('ConnectFileProcessor aggregation logic', () => {
+    let processor: ConnectFileProcessor;
+
+    beforeEach(() => {
+      processor = new ConnectFileProcessor();
+    });
+
+    it('should aggregate measure type properties by summing values', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 2 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          Length_Product: {
+            propertyType: PropertyType.LengthMeasure,
+            value: 5,
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 3 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          Length_Product: {
+            propertyType: PropertyType.LengthMeasure,
+            value: 7,
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([[
+        'TypeA - ref1 - origin1', items
+      ]]), 'model1');
+      const header = result[0];
+      expect(header.Length_Product.value).toBe(12);
+    });
+
+    it('should aggregate non-measure type properties as "Varies" if values differ', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 2',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Varies');
+    });
+
+    it('should aggregate non-measure type properties as the value if all are the same', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Product 1');
+    });
+
+    it('should include properties not present in the first item but present in others', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          // No 'Product Name_Product' property here
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Product 1');
     });
   });
 
