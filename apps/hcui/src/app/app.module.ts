@@ -473,6 +473,8 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
             return undefined;
           }
         },
+        showSpinnerDuringScaleChange: true,
+        scaleChangeSuccessActionType: '[TakeoffOrchestrator] Update Takeoff By Scale Change Success'
       };
     }),
   ],

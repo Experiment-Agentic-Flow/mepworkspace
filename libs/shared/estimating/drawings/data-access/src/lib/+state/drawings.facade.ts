@@ -19,8 +19,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Store } from '@ngrx/store';
-import { firstValueFrom, merge, Observable, Subject } from 'rxjs';
-import { map, take, withLatestFrom, startWith, delay } from 'rxjs/operators';
+import { firstValueFrom, merge, Observable, Subject, of } from 'rxjs';
+import { map, take, withLatestFrom, startWith, delay, filter } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -70,7 +70,6 @@ import {
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 import { Actions, ofType } from '@ngrx/effects';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 
 @Injectable({
   providedIn: 'root',
@@ -86,16 +85,29 @@ export class DrawingsFacade {
     private readonly drawingsConfigService: DrawingsConfigService,
     private readonly actions$: Actions
   ) {
-    this.isChangeScaleInProgress$ = merge(
-      this.drawingsConfigService.scaleChangeCalled$.pipe(
-        map(() => true),
-        delay(200)
-      ),
-      this.actions$.pipe(
-        ofType(scaleChangeFailed, TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess),
-        map(() => false)
-      )
-    );
+
+    if (this.drawingsConfigService.showSpinnerDuringScaleChange) {
+      const scaleChangeSuccess = this.drawingsConfigService.scaleChangeSuccessActionType
+        ? this.actions$.pipe(
+            ofType(this.drawingsConfigService.scaleChangeSuccessActionType),
+            map(() => false)
+          )
+        : of(false);
+
+      this.isChangeScaleInProgress$ = merge(
+        this.drawingsConfigService.scaleChangeCalled$.pipe(
+          map(() => true),
+          delay(200)
+        ),
+        this.actions$.pipe(
+          ofType(scaleChangeFailed),
+          map(() => false)
+        ),
+        scaleChangeSuccess
+      );
+    } else {
+      this.isChangeScaleInProgress$ = of(false);
+    }
   }
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
