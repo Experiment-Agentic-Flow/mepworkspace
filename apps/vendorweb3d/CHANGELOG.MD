@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fixed styling of empty filters to be more consistent with each other on the Request Date popup [CONHI-59488](https://jira.trimble.tools/browse/CONHI-59488)
 - Fixed profile popup moving along with the page when scrolling [CONHI-59500](https://jira.trimble.tools/browse/CONHI-59500)
 - Fixed the request status calendar moving with page scroll [CONHI-59565](https://jira.trimble.tools/browse/CONHI-59565)
+- Text Change for License Form Submission Pop Up [CONHI-59555](https://jira.trimble.tools/browse/CONHI-59555)
 
 ## [2025.26.4] [06/27/2025] [PROD]
 - Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)

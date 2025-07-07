@@ -362,6 +362,29 @@ describe('TakeoffItemGridConfig', () => {
         });
       });
     });
+
+    it('should return the translated value for a 3D property column when value is "Varies"', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const transloco = TestBed.inject(TranslocoService);
+      const spy = jest.spyOn(transloco, 'translate').mockReturnValue('TranslatedVaries');
+      const cell = {
+        column: { dataField: 'Length,Dimensions' },
+        value: 'Varies',
+      };
+      const result = config.getCustomCellDisplayValue(cell);
+      expect(spy).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
+      expect(result).toBe('TranslatedVaries');
+    });
+
+    it('should return the value as-is for a 3D property column when value is not "Varies"', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const cell = {
+        column: { dataField: 'Length,Dimensions' },
+        value: 123.45,
+      };
+      const result = config.getCustomCellDisplayValue(cell);
+      expect(result).toBe(123.45);
+    });
   });
 
   describe('loadCellLookupData', () => {
