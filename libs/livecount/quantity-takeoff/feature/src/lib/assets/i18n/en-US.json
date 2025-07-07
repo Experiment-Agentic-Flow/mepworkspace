@@ -51,7 +51,8 @@
     "defineTakeoffItemsHeader": "Define Takeoff Items",
     "description": "Group model elements by their shared property values. <b>Properties must be activated</b> at Manage properties and columns before they can be used to define takeoff items.",
     "cancel": "Cancel",
-    "applyChanges": "Apply Changes"
+    "applyChanges": "Apply Changes",
+    "warningMessage": "At least one property must be selected"
   },
   "deleteTakeoff": {
     "deleteItem": "Delete Item",

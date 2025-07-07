@@ -10,4 +10,5 @@ export const FeatureFlags = {
   TruEst_DEV_ImproveWBS_TakeoffPanel: 'TruEst_DEV_ImproveWBS_TakeoffPanel',
   TruEst_DEV_ChangeWorkBreakdowns: 'TruEst_DEV_ChangeWorkBreakdowns',
   TruEst_DEV_ScaleChange: 'TruEst_DEV_ScaleChange',
+  DEV_TruEst_Quotes: 'DEV_TruEst_Quotes',
 };

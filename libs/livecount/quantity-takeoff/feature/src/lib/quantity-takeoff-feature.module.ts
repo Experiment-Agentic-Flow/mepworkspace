@@ -19,7 +19,8 @@ import {
   DxPopupModule,
   DxTooltipModule,
   DxSpeedDialActionModule,
-  DxTagBoxModule
+  DxTagBoxModule,
+  DxDropDownButtonModule
 } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
@@ -71,6 +72,7 @@ export const takeoffRoutes: Route[] = [
     DxPopupModule,
     DxSelectBoxModule,
     DxTagBoxModule,
+    DxDropDownButtonModule,
     DxTemplateModule,
     DxTooltipModule,
     SharedUserInterfaceMepGridModule,

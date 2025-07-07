@@ -27,6 +27,7 @@ export class RequestStatusPopupComponent implements OnInit, OnDestroy {
     },
     titleClass: '',
     contentClass: '',
+    enableBodyScroll: false,
   };
 
   selectedTabIndex: number = 0;
