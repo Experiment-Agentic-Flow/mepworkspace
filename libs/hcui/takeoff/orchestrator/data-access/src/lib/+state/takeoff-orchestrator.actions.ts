@@ -41,9 +41,9 @@ export const takeoffError = createAction(
   }>()
 );
 
-export const createLineItemsAnnotations = createAction(
-  '[TakeoffOrchestrator] Create Line Items Annotations',
-  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup; inLinkingMode?: boolean }>()
+export const createComponentLineItemsAnnotations = createAction(
+  '[TakeoffOrchestrator] Create Component Line Items Annotations',
+  props<{ lineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] }>()
 );
 
 export const createAssemblyLineItemAnnotation = createAction(
@@ -225,7 +225,6 @@ const takeoffOrchestratorActions = union({
   takeoffThroughSagaWithAutomaticFittingsSuccess,
   takeoffThroughSagaSuccess,
   takeoffError,
-  createLineItemsAnnotations,
   unlinkLineItemAnnotation,
   unlinkLineItemAnnotationSuccess,
   unlinkAnnotationFailed,

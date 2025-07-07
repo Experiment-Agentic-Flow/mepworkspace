@@ -11,7 +11,7 @@ export interface SupplyState extends SupplyEntity {
   projectId?: string | undefined; //ProjectId
   supplyId?: string | undefined; // which Supply record has been selected;
   loaded: boolean; // has the Supply list been loaded
-  isApplying?: boolean; // is the Supply being applied
+  isApplying: boolean; // is the Supply being applied
   error?: string | null; // last known error (if any)
   supplyEntity?: SupplyEntity;
   validationErrors: Dictionary<string, Dictionary<string, boolean>>;
@@ -65,7 +65,7 @@ const reducer = createReducer(
   on(SupplyActions.updateSupplyOptionsFailure, (state, { error }) => ({ 
     ...state, 
     error: error, 
-    loaded: true 
+    loaded: true,
   })),
 
   on(SupplyActions.updateSupply, (state) => ({
@@ -84,8 +84,8 @@ const reducer = createReducer(
   on(SupplyActions.updateSupplyFailure, (state, { error }) => ({
     ...state,
     error: error,
+    loaded: true,
     isApplying: false,
-    loaded: true
   })),
 
   on(SupplyActions.update1PhaseVoltage, (state) => ({ ...state, loaded: false, error: null })),
