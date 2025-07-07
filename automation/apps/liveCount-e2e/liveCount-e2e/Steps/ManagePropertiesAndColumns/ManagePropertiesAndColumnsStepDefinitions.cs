@@ -58,6 +58,14 @@ namespace liveCount_e2e.Steps.ManagePropertiesAndColumns
     {
       Assert.Equal(_takeoffManagerGridColumnNames.ActiveColumnsAfterHiding, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
     }
+    [Then(@"the estimator adds a new column from the inactive list to the takeoff grid")]
+    public void ThenTheEstimatorAddsANewColumnFromTheInactiveListToTheTakeoffGrid()
+    {
+      _takeoffManagerTablePage.clickManagePropertiesAndColumnsPlusIcon();
+      string actualText = _takeoffManagerTablePage.ReturnInactivePropertiesAndColumnsList(0);
+      _takeoffManagerTablePage.ClickManagePropertiesAndColumnsApplyButton();
+      Assert.Contains(actualText, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
+    }
 
   }
 }
