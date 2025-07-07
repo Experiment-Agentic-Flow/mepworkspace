@@ -19,7 +19,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -160,6 +160,7 @@ describe('DrawingGridComponent', () => {
       currentActiveAndInactiveDrawings$: EMPTY,
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
+      isChangeScaleInProgress$: new BehaviorSubject<boolean>(false),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -2776,6 +2777,65 @@ describe('DrawingGridComponent', () => {
 
       expect(dismissFailedConversionSummarySpy).toHaveBeenCalled();
       expect(component.isConversionPopoverVisible).toEqual(false);
+    });
+  });
+
+  describe('isBusy$ state', () => {
+    beforeEach(() => {
+      drawingsFacade.busy$ = of(false);
+      drawingsFacade.isChangeScaleInProgress$.next(false);
+    });
+
+    it('should be true when isChangeScaleInProgress$ is true', (done) => {
+      drawingsFacade.isChangeScaleInProgress$ = of(true);
+      createComponent();
+
+      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
+        expect(isBusy).toBe(true);
+        done();
+      });
+    });
+
+    it('should be false when all observables are false', (done) => {
+      createComponent();
+
+      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
+        expect(isBusy).toBe(false);
+        done();
+      });
+    });
+
+    it('should be true when busy$ is true regardless of isChangeScaleInProgress', (done) => {
+      drawingsFacade.busy$ = of(true);
+      drawingsFacade.isChangeScaleInProgress$.next(false);
+      createComponent();
+
+      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
+        expect(isBusy).toBe(true);
+        done();
+      });
+    });
+
+    it('should be true when isExportInProgress$ is true regardless of isChangeScaleInProgress', (done) => {
+      createComponent();
+      component['isExportInProgress$'].next(true);
+
+      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
+        expect(isBusy).toBe(true);
+        done();
+      });
+    });
+
+    it('should combine multiple busy states correctly', (done) => {
+      drawingsFacade.busy$ = of(true);
+      drawingsFacade.isChangeScaleInProgress$.next(true);
+      createComponent();
+      component['isExportInProgress$'].next(true);
+
+      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
+        expect(isBusy).toBe(true);
+        done();
+      });
     });
   });
 });

@@ -22,6 +22,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
@@ -48,7 +49,7 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject, first } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -76,6 +77,7 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
   let featureFlagsApi: FeatureFlagsApi;
+  let drawingsApi: DrawingsApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -223,6 +225,11 @@ describe('GraphicalTakeoffComponent', () => {
       getFlagStatus: () => signal(false),
     });
 
+    drawingsApi = MockService(DrawingsApi, {
+      isChangeScaleInProgress$: of(false),
+    });
+    spyOnAllFunctions(drawingsApi);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -267,6 +274,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -2227,5 +2235,119 @@ describe('GraphicalTakeoffComponent', () => {
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
       });
     });
+  });
+
+  describe('DrawingsApi Integration', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should inject the DrawingsApi dependency', () => {
+      expect(drawingsApi).toBeTruthy();
+    });
+
+    it('should expose isChangeScaleInProgress$ from DrawingsApi', () => {
+      expect(component.isChangeScaleInProgress$).toBeDefined();
+    });
+
+    it('should update when isChangeScaleInProgress$ changes', fakeAsync(() => {
+      const mockSubject = new BehaviorSubject<boolean>(false);
+      drawingsApi.isChangeScaleInProgress$ = mockSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isChangeScaleInProgress$.pipe(first()).subscribe(value => {
+        expect(value).toBe(false);
+      });
+      tick();
+
+      mockSubject.next(true);
+
+      component.isChangeScaleInProgress$.pipe(first()).subscribe(value => {
+        expect(value).toBe(true);
+      });
+      tick();
+    }));
+  });
+
+  describe('Spinner visibility based on isChangeScaleInProgress$', () => {
+    let changeScaleInProgressSubject: BehaviorSubject<boolean>;
+    let mockDrawingsApi;
+
+    beforeEach(() => {
+      changeScaleInProgressSubject = new BehaviorSubject<boolean>(false);
+
+      mockDrawingsApi = MockService(DrawingsApi);
+      mockDrawingsApi.isChangeScaleInProgress$ = changeScaleInProgressSubject.asObservable();
+
+      TestBed.overrideProvider(DrawingsApi, { useValue: mockDrawingsApi });
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+
+      component.isSpinnerVisible.next(false);
+
+      fixture.detectChanges();
+    });
+
+    it('should show spinner when isChangeScaleInProgress$ emits true', () => {
+      changeScaleInProgressSubject.next(true);
+      fixture.detectChanges();
+
+      const spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
+      const spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBe(true);
+    });
+
+    it('should hide spinner when both isChangeScaleInProgress$ and isSpinnerVisible$ are false', () => {
+      changeScaleInProgressSubject.next(false);
+      component.isSpinnerVisible.next(false);
+      fixture.detectChanges();
+
+      const spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
+      const spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBe(false);
+    });
+
+    it('should show spinner when isSpinnerVisible$ is true regardless of isChangeScaleInProgress$', () => {
+      component.isSpinnerVisible.next(true);
+      changeScaleInProgressSubject.next(false);
+      fixture.detectChanges();
+
+      const spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
+      const spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBe(true);
+    });
+
+    it('should update spinner visibility when isChangeScaleInProgress$ changes', fakeAsync(() => {
+      changeScaleInProgressSubject.next(false);
+      component.isSpinnerVisible.next(false);
+      fixture.detectChanges();
+      tick();
+
+      let spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
+      let spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBe(false);
+
+      changeScaleInProgressSubject.next(true);
+      fixture.detectChanges();
+      tick();
+
+      spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
+      spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBe(true);
+
+      changeScaleInProgressSubject.next(false);
+      fixture.detectChanges();
+      tick();
+
+      spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
+      spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBe(false);
+    }));
   });
 });

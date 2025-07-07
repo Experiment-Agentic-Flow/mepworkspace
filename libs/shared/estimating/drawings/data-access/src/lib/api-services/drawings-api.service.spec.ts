@@ -428,4 +428,16 @@ describe('DrawingsApiService', () => {
       expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(newScale, drawing, scaleMultiplier);
     });
   });
+  describe('isChangeScaleInProgress$', () => {
+    it('should expose isChangeScaleInProgress$ from the drawings facade ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.isChangeScaleInProgress$ = of(true);
+      const subject = TestBed.inject(DrawingsApiService);
+      let emits = [];
+
+      subject.isChangeScaleInProgress$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
 });
