@@ -81,14 +81,21 @@ export class CoreTakeoffFacade {
       .select(TakeoffQuery.getSelectedEstimate)
       .pipe(map((selectedEstimate) => selectedEstimate?.industry === Industry.HVAC));
 
-    this.showAssembliesTakeoff$ = this.store
-      .select(TakeoffQuery.getSelectedEstimate)
-      .pipe(map((selectedEstimate) => selectedEstimate ? selectedEstimate.industry !== Industry.HVAC : false));
+   this.showAssembliesTakeoff$ = this.store
+  .select(TakeoffQuery.getSelectedEstimate)
+  .pipe(
+    map((selectedEstimate) => 
+      selectedEstimate !== null && selectedEstimate?.industry !== Industry.HVAC
+    )
+  );
 
-    this.showEstimateAssembliesTakeoff$ = this.store
-      .select(TakeoffQuery.getSelectedEstimate)
-      .pipe(map((selectedEstimate) => selectedEstimate ? selectedEstimate.industry !== Industry.HVAC : false));
-
+this.showEstimateAssembliesTakeoff$ = this.store
+  .select(TakeoffQuery.getSelectedEstimate)
+  .pipe(
+    map((selectedEstimate) => 
+      selectedEstimate !== null && selectedEstimate?.industry !== Industry.HVAC
+    )
+  );
     this.showRecommendedTakeoff$ = this.store.select(TakeoffQuery.getSelectedEstimate).pipe(
       filter((selectedEstimate) => Boolean(selectedEstimate)),
       map((selectedEstimate) => selectedEstimate?.industry === Industry.Electrical)
