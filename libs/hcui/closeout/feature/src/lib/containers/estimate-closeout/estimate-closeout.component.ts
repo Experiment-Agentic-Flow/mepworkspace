@@ -1,12 +1,12 @@
 import { Observable } from 'rxjs';
-import { filter, startWith, take, takeWhile } from 'rxjs/operators';
+import { filter, startWith, takeWhile } from 'rxjs/operators';
 import {
   CloseoutFacade,
   BreakdownsPayload,
   FinalPricingPayloadModel,
   BreakdownType,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, inject, OnInit, OnDestroy, Signal } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
