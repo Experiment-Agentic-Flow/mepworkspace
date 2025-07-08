@@ -45,14 +45,14 @@ export class DrawingsEffects {
   scaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess),
-      map((action) => DrawingCommands.scaleChangeSuccess({ drawingId: action.drawingId, newScale: action.newScale }))
+      map((action) => DrawingCommands.updateTakeoffByScaleChangeSuccess ({ drawingId: action.drawingId, newScale: action.newScale }))
     )
   );
 
   scaleChangeFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed),
-      map((action) => DrawingCommands.scaleChangeFailed({ drawingId: action.drawingId }))
+      map((action) => DrawingCommands.updateTakeoffByScaleChangeFailed ({ drawingId: action.drawingId }))
     )
   );
 }
