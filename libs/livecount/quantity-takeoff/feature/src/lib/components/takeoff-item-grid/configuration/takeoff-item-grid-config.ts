@@ -40,6 +40,7 @@ export class TakeoffItemGridConfig {
   quantityTakeoffItemDetailColumns: string[];
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
+  varies: string = 'Varies';
   jobModelProperties: string[];
   selectedEstimateMeasurementSystem: MeasurementSystem;
   validEditOperations = [
@@ -55,8 +56,12 @@ export class TakeoffItemGridConfig {
   );
   private active3DPropertiesList: ActivePropertiesInfo[] = [];
 
-  activePropertiesList(value: ActivePropertiesInfo[]) {
+  setActiveProperties(value: ActivePropertiesInfo[]) {
     this.active3DPropertiesList = value || [];
+  }
+
+  getActive3DPropertiesList(): ActivePropertiesInfo[] { 
+    return this.active3DPropertiesList;
   }
 
   private fieldsToProject: (keyof ConnectFileItem)[] = [];
@@ -308,6 +313,11 @@ export class TakeoffItemGridConfig {
       case this.takeoffItemGridColumnDefinition.itemDescription.dataField:
         return (cell.value as string)?.replace(invisibleUnicodeText, this.itemDescriptionForUnassigned);
       default:
+        if (cell.column.dataField.includes(',')) {
+          if (cell.value && cell.value === this.varies) {
+            return this.translocoService.translate(`quantityTakeoffFeature.varies`);
+          }
+        }
         return cell.value;
     }
   };

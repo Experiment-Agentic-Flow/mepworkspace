@@ -12,6 +12,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import dxCheckBox from 'devextreme/ui/check_box';
 import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { ToastControlService } from '../../../services/toast-control/toast-control.service';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-downloads-files',
@@ -39,6 +40,7 @@ export class DownloadsFilesComponent implements OnChanges {
   contentType = DownloadsPopupContentType;
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
+  refetchProducts: string[] = []
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   isMaxSelectionReached: boolean;
   selectedRowKeys: number[] = [];
@@ -54,7 +56,10 @@ export class DownloadsFilesComponent implements OnChanges {
 
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
-  constructor(private toastControlService: ToastControlService) {}
+  constructor(
+    private toastControlService: ToastControlService,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
+  ) {}
 
   ngOnChanges({ isAltchaStatusVisible }: SimpleChanges): void {
     if (!isAltchaStatusVisible?.currentValue) {
@@ -117,6 +122,15 @@ export class DownloadsFilesComponent implements OnChanges {
     if (event.fullName === 'paging.pageIndex') {
       this.productFilesImageLoadStateMap = {};
     }
+  }
+
+  refetchProductImage(product: ProductDetailsFile): void {
+    if (this.refetchProducts.includes(product.id)) {
+      return;
+    }
+
+    this.refetchProducts.push(product.id);
+    this.downloadFilesFacade.fetchLatestProductImage(product.productId);
   }
 
   toggleCheckboxesDisabledState(): void {
