@@ -25,7 +25,6 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     private By _byDrawingsCombobox = By.CssSelector(".drawing-option-namescale .drawing-option-name");
     private By _bySplitGutterIcon = By.CssSelector("#graphicalTakeoffContainer .as-split-gutter-icon");
 
-
     #endregion By locators
 
     #region methods

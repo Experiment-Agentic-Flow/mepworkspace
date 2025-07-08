@@ -78,9 +78,9 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private int[] xyCoords = { 0, 0, 348, 0 };
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     PointCoords[] xyPointCoords = { new(300, 150) };
-    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private EstimateLineItemData _countBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[1];
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[4];
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
 
 
     public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper, Spinners spinner, TypicalsHelper typicalsHelper, TypicalsPage typicalsPage, WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage, AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CanvasAnnotationHelper canvasAnnotationHelper, GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage, CanvasContextMenuHelper canvasContextMenuHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper)
@@ -112,9 +112,9 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _finalPricingPage = finalPricingPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
-      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
+
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -935,7 +935,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
       List<int> index1 = new List<int> { 0 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], "Area 1");
       _waitHelper.PowerNap("large");
-
     }
 
     [When("the estimator updates the count annotation in canvas in combined window")]
@@ -967,7 +966,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("xlarge");
       _graphicalTakeOffPage.MoveSplitGutterIcon();
-      List<int> index1 = new List<int> { 0 ,1, 2};
+      List<int> index1 = new List<int> { 0, 1, 2 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], "Area 1");
       _waitHelper.PowerNap("large");
     }
