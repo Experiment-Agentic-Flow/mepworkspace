@@ -125,6 +125,7 @@ import {
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
@@ -165,7 +166,7 @@ import {
   HcuiTakeoffEstimateFeatureModule,
 } from '@hcworkspace/takeoff/estimate/feature';
 
-import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsEffects } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
@@ -473,8 +474,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
             return undefined;
           }
         },
-        showSpinnerDuringScaleChange: true,
-        scaleChangeSuccessActionType: '[TakeoffOrchestrator] Update Takeoff By Scale Change Success'
+        showSpinnerDuringScaleChange: true
       };
     }),
   ],

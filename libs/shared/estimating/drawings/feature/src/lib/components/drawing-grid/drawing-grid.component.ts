@@ -128,11 +128,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isBusy$ = combineLatest([
     this.drawingsFacade.busy$,
     this.isExportInProgress$,
-    this.drawingsFacade.isChangeScaleInProgress$,
+    this.drawingsFacade.isScaleChangeInProgress$,
   ]).pipe(
     map(
       ([drawingsBusy, isExportInProgress, isChangeScaleInProgress]) =>
-        drawingsBusy || isExportInProgress || isChangeScaleInProgress
+        drawingsBusy || isExportInProgress || (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
     )
   );
 

@@ -19,8 +19,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Store } from '@ngrx/store';
-import { firstValueFrom, merge, Observable, Subject, of } from 'rxjs';
-import { map, take, withLatestFrom, startWith, delay, filter } from 'rxjs/operators';
+import { firstValueFrom, merge, Observable } from 'rxjs';
+import { delay, map, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -56,6 +56,7 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
+  scaleChangeSuccess,
   scaleChangeFailed,
   selectDrawing,
   selectDrawingIds,
@@ -75,39 +76,31 @@ import { Actions, ofType } from '@ngrx/effects';
   providedIn: 'root',
 })
 export class DrawingsFacade {
-  isChangeScaleInProgress$: Observable<boolean>;
+  isScaleChangeInProgress$: Observable<boolean>;
 
   constructor(
     private readonly store: Store<any>,
     private readonly estimatesApi: EstimatesApi,
     private readonly trimbleConversionService: TrimbleConversionService,
     private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    private readonly drawingsConfigService: DrawingsConfigService,
-    private readonly actions$: Actions
+    private readonly actions$: Actions,
+    private readonly drawingsConfigService: DrawingsConfigService
   ) {
-
-    if (this.drawingsConfigService.showSpinnerDuringScaleChange) {
-      const scaleChangeSuccess = this.drawingsConfigService.scaleChangeSuccessActionType
-        ? this.actions$.pipe(
-            ofType(this.drawingsConfigService.scaleChangeSuccessActionType),
-            map(() => false)
-          )
-        : of(false);
-
-      this.isChangeScaleInProgress$ = merge(
-        this.drawingsConfigService.scaleChangeCalled$.pipe(
-          map(() => true),
-          delay(200)
-        ),
-        this.actions$.pipe(
-          ofType(scaleChangeFailed),
-          map(() => false)
-        ),
-        scaleChangeSuccess
-      );
-    } else {
-      this.isChangeScaleInProgress$ = of(false);
-    }
+    this.isScaleChangeInProgress$ = merge(
+      this.actions$.pipe(
+        ofType(scaleChange),
+        map(() => true),
+        delay(200)
+      ),
+      this.actions$.pipe(
+        ofType(scaleChangeSuccess),
+        map(() => false)
+      ),
+      this.actions$.pipe(
+        ofType(scaleChangeFailed),
+        map(() => false)
+      )
+    );
   }
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
@@ -181,6 +174,8 @@ export class DrawingsFacade {
   unmanagedActiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveDrawings);
 
   unmanagedActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveAndInactiveDrawings);
+
+  showSpinnerDuringScaleChange = this.drawingsConfigService.showSpinnerDuringScaleChange;
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
