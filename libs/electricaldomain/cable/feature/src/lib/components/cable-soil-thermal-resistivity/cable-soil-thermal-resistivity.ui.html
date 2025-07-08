@@ -4,7 +4,7 @@
         *ngIf="inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined && (inGroudProperties.opts.soilThermalResistivity.available || inGroudProperties.opts.showSoilResistivityDropDown)">
         <div class="correction-factor-container" *transloco="let t">
             <div class="correction-factor-sub-container">
-                <div class="modus-text-input correction-factor-label-inputtext-container"
+                <div class="modus-text-input correction-factor-label-inputtext-container" [class.disabled]="!isInputEnabledSignal()"
                     *ngIf="!inGroudProperties.opts.showSoilResistivityDropDown"
                     style="width: 240px; padding: 0px;">
                     <div class="label-container">
@@ -57,6 +57,7 @@
                     <div class="dropdown-input-container" style="width: 224px; height: 16px;">
                         <mat-select id="strdropdown" class="dropdown-input-text dropdown-icon-16"
                             [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
+                            [disabled]="!isInputEnabledSignal()"
                             (selectionChange)="onUpdateStr($event)">
                             <mat-option class="dropdown-input-text dropdown-option-notick"
                                 *ngFor="let item of inGroudProperties.opts.soilThermalResistivitySelOptions.availableOptions"
@@ -73,12 +74,13 @@
                         <div class="correction-factor-override-button-container">
                             <mep-electricaldomain-override-button
                                 [shouldOverride]="inGroudProperties.settings.shouldOverrideCs"
+                                [isInputEnabledValue]="isInputEnabledSignal()"
                                 (updateOverride)="onUpdateShouldOverrideCs($event)">
                             </mep-electricaldomain-override-button>
                         </div>
                     </div>
                     <div class="modus-text-input"
-                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCs === false}"
+                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCs === false || !isInputEnabledSignal()}"
                         style="width: 240px; padding: 0px;">
 
                         @if (inGroudProperties.settings.shouldOverrideCs) {
