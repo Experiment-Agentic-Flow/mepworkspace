@@ -1,1 +1,6 @@
 @use './../cable-grouping/cable-grouping.component.scss' as *;
+
+.number-stepper-section-container.disabled {
+  background-color: #f1f1f6;
+  pointer-events: none;
+}
