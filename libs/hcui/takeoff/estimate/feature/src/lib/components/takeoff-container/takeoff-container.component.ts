@@ -92,7 +92,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.showRecommendedTakeoff$ = combineLatest([this.estimatesApi.selectedEstimate$]).pipe(
       filter((selectedEstimate) => Boolean(selectedEstimate)),
       map(([selectedEstimate]) => {
-        return selectedEstimate.industry === Industry.Electrical && this.recommendedTakeoffEnabled();
+        return selectedEstimate?.industry === Industry.Electrical && this.recommendedTakeoffEnabled();
       })
     );
   }
@@ -133,11 +133,4 @@ export class TakeoffContainerComponent implements OnInit {
     }
   }
 
-  onSelectItemId(id: string) {
-    this.selectItemIdFromAuditTrail.emit(id);
-  }
-
-  get takeoffBottomPanelType() {
-    return TakeoffBottomPanelType;
-  }
 }
