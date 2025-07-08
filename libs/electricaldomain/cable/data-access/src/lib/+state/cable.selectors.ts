@@ -110,7 +110,7 @@ export const isApplyEnabled = createSelector(
     isInputEnabled,
     selectValidationErrors,
     selectIsCpcChecked,
-    (isInputEnabledValue, validationErrors, isCpcChecked) => //todo:isCpcChecked - why we use this?
+    (isInputEnabledValue, validationErrors, isCpcChecked) => 
         isInputEnabledValue && 
         Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0) && 
         isCpcChecked
