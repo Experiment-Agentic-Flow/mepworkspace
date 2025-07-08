@@ -33,6 +33,7 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { UpdateQuantityRequest } from '../models/request-options';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -309,7 +310,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return await firstValueFrom(this.saveEstimateItems(estimateId, items));
   }
 
-  async updateEstimateElement(estimateId: string, updatedItem: ConnectFileItem, parentId: string,): Promise<boolean> {
+  async updateEstimateElement(estimateId: string, updatedItem: ConnectFileItem, parentId: string): Promise<boolean> {
     // 1. Load all items
     const items = await firstValueFrom(this.loadEstimateElements(estimateId, parentId));
     // 2. Find and update the item
@@ -463,6 +464,21 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         )
       )
     );
+  }
+
+  /**
+   * Process change set details for updating quantities
+   * @param changeSetDetails Array of change set details to process
+   * @returns Observable indicating whether the operation was successful
+   */
+  processChangeSetDetails(changeSetDetails: UpdateQuantityRequest[]): Observable<boolean> {
+    if (!changeSetDetails?.length) {
+      console.warn('No change set details provided for processing');
+      return of(true);
+    }
+
+    const estimateId = this.estimatesApi.selectedEstimateId();
+    this.opfsService.saveChangeSetDetails(estimateId, changeSetDetails);
   }
   /**
    * Load connect files required for processing
