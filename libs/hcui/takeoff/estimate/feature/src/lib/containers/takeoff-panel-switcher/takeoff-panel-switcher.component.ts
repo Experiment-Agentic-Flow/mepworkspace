@@ -13,6 +13,7 @@ export class TakeoffPanelSwitcherComponent {
   @Input() isAutoFittingsEnabled: Observable<boolean>;
   @Input() hasGraphicalTakeoff: boolean;
   @Output() selectedItemId = new EventEmitter<string>();
+  mockTakeoffPanelSwitcherComponent: any;
   
   onSelectItemId(id: string) {
     this.selectedItemId.emit(id);
