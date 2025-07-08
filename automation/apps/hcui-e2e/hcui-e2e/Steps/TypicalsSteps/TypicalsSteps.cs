@@ -78,7 +78,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private int[] xyCoords = { 0, 0, 348, 0 };
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     PointCoords[] xyPointCoords = { new(300, 150) };
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper, Spinners spinner, TypicalsHelper typicalsHelper, TypicalsPage typicalsPage, WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage, AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CanvasAnnotationHelper canvasAnnotationHelper, GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage, CanvasContextMenuHelper canvasContextMenuHelper)
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private EstimateLineItemData _countBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[1];
+    private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[4];
+
+
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper, Spinners spinner, TypicalsHelper typicalsHelper, TypicalsPage typicalsPage, WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage, AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage, GraphicalTakeOffPage graphicalTakeOffPage, EstimateItemsHelper estimateItemsHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CanvasAnnotationHelper canvasAnnotationHelper, GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage, CanvasContextMenuHelper canvasContextMenuHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper)
     {
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -109,6 +114,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -925,7 +931,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItem(_countBasedTradeService.Source, _countBasedTradeService.CatalogNumber);
       _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("xlarge");
-      _graphicalTakeOffPage.MoveSplitGutterIcon2();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
       List<int> index1 = new List<int> { 0 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], "Area 1");
       _waitHelper.PowerNap("large");
@@ -949,7 +955,41 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _auditTrailPage.ClickAuditTrailLink();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[43], 0, typicalGraphical: true);
       _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      _waitHelper.PowerNap("large");
+
     }
 
+    [Given("the estimator creates typical with length items in combined window")]
+    public void GivenTheEstimatorCreatesTypicalWithLengthItemsInCombinedWindow()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBends(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("xlarge");
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
+      List<int> index1 = new List<int> { 0 ,1, 2};
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[26], "Area 1");
+      _waitHelper.PowerNap("large");
+    }
+
+    [When("the estimator updates the length annotation in canvas in combined window")]
+    public void WhenTheEstimatorUpdatesTheLengthAnnotationInCanvasInCombinedWindow()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "commit");
+      _waitHelper.PowerNap("large");
+    }
+
+    [Then("the typical values should be changed in the audit trail grid after updating length annotation in combined window")]
+    public void ThenTheTypicalValuesShouldBeChangedInTheAuditTrailGridAfterUpdatingLengthAnnotationInCombinedWindow()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[44], 0, typicalGraphical: true);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      _waitHelper.PowerNap("large");
+    }
   }
 }
