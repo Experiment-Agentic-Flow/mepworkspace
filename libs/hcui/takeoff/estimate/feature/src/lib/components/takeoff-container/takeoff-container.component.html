@@ -17,10 +17,10 @@
 </div>
 
 <div class="bottom-panel-container" [ngClass]="{ 'disabled-takeoff-panel': isTakeoffBottomPanelDisabled === true }">
-  <mep-takeoff-panel-container
+  <mep-takeoff-panel-switcher
     [panelType]="activePanel"
     [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (selectedItemId)="onSelectItemId($event)"
-  ></mep-takeoff-panel-container>
+  ></mep-takeoff-panel-switcher>
 </div>

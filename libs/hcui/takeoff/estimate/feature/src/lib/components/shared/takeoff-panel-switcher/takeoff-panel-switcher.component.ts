@@ -3,12 +3,12 @@ import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-takeoff-panel-container',
-  templateUrl: './takeoff-panel.component.html',
-  styleUrls: ['./takeoff-panel.component.scss'],
+  selector: 'mep-takeoff-panel-switcher',
+  templateUrl: './takeoff-panel-switcher.component.html',
+  styleUrls: ['./takeoff-panel-switcher.component.scss'],
   standalone: false
 })
-export class TakeoffPanelContainerComponent {
+export class TakeoffPanelSwitcherComponent {
   @Input() panelType: TakeoffBottomPanelType;
   @Input() isAutoFittingsEnabled: Observable<boolean>;
   @Input() hasGraphicalTakeoff: boolean;

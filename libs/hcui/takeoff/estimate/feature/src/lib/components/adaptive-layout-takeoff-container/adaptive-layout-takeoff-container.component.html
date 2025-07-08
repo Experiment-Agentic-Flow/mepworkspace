@@ -19,12 +19,12 @@
       </div>
 
       <div class="bottom-panel-container" [class.disabled-takeoff-panel]="isTakeoffBottomPanelDisabled === true">
-        <mep-takeoff-panel-container
+        <mep-takeoff-panel-switcher
           [panelType]="activePanel"
           [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
           [hasGraphicalTakeoff]="hasGraphicalTakeoff"
           (selectedItemId)="onSelectItemId($event)"
-        ></mep-takeoff-panel-container>
+        ></mep-takeoff-panel-switcher>
       </div>
     </div>
   }
@@ -63,11 +63,11 @@
               </div>
               <div class="search-content h-100">
                 <!-- Use the shared takeoff panel component, converting ToolbarOptions to TakeoffBottomPanelType -->
-                <mep-takeoff-panel-container
+                <mep-takeoff-panel-switcher
                   [panelType]="activeSearchPanel"
                   [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
                   [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-                ></mep-takeoff-panel-container>
+                ></mep-takeoff-panel-switcher>
               </div>
             </div>
           </as-split-area>
