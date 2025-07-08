@@ -19,11 +19,10 @@
                         </mat-icon>
                         </div>
                         <div class="dropdown-container">
-                            <div class="dropdown-input-container" [class.container-disabled]="!isInputEnabledSignal()">
-                                <mat-select id="euroClass" class="dropdown-input-text dropdown-icon-16 greyed-out-select"
+                            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+                                <mat-select id="euroClass" class="dropdown-input-text dropdown-icon-16"
                                     [(ngModel)]="ec.euroClass.euroClass"
-                                    [class.greyed-out]="!isInputEnabledSignal() || (isInputEnabledSignal() && ec.euroClass.euroClass === 0)"
-                                    [class.normal-value]="isInputEnabledSignal() && ec.euroClass.euroClass !== 0"
+                                    [ngStyle]="{'color': ec.euroClass.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
                                     (selectionChange)="onUpdateEuroClass($event,ec.euroClass)"
                                     [disabled]="!isInputEnabledSignal()">
                                     <mat-option class="dropdown-input-text dropdown-option-notick"
@@ -42,12 +41,11 @@
                             <label class="euro-class-dropdown-header-label-text">{{t('cable.details.smokeProduction')}}</label>
                         </div>
                         <div class="dropdown-container">
-                            <div class="dropdown-input-container" [class.container-disabled]="!isInputEnabledSignal()">
+                            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
                                 <mat-select id="smokeProduction" class="dropdown-input-text dropdown-icon-16"
                                     [(ngModel)]="ec.euroClass.smokeProduction"
                                     (selectionChange)="onUpdateSmokeProduction($event,ec.euroClass)"
-                                    [class.greyed-out]="!isInputEnabledSignal() || (isInputEnabledSignal() && ec.euroClass.smokeProduction === 0)"
-                                    [class.normal-value]="isInputEnabledSignal() && ec.euroClass.smokeProduction !== 0"
+                                    [ngStyle]="{'color': ec.euroClass.smokeProduction === 0 ? '#B7B9C3' : '#464B52'}"
                                     [disabled]="!isInputEnabledSignal()">
                                     <mat-option class="dropdown-input-text dropdown-option-notick"
                                         *ngFor="let item of ec.opts.smokeProduction.availableOptions"
@@ -65,11 +63,10 @@
                             <label class="euro-class-dropdown-header-label-text">{{t('cable.details.flamingDroplets')}}</label>
                         </div>
                         <div class="dropdown-container">
-                            <div class="dropdown-input-container" [class.container-disabled]="!isInputEnabledSignal()">
+                            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
                                 <mat-select id="flamingDroplets" class="dropdown-input-text dropdown-icon-16"
                                     [(ngModel)]="ec.euroClass.flamingDroplets"
-                                    [class.greyed-out]="!isInputEnabledSignal() || (isInputEnabledSignal() && ec.euroClass.flamingDroplets === 0)"
-                                    [class.normal-value]="isInputEnabledSignal() && ec.euroClass.flamingDroplets !== 0"
+                                    [ngStyle]="{'color': ec.euroClass.flamingDroplets === 0 ? '#B7B9C3' : '#464B52'}"
                                     [disabled]="!isInputEnabledSignal()"
                                     (selectionChange)="onUpdateFlamingDroplets($event,ec.euroClass)">
                                     <mat-option class="dropdown-input-text dropdown-option-notick"
@@ -88,11 +85,10 @@
                             <label class="euro-class-dropdown-header-label-text">{{t('cable.details.acidity')}}</label>
                         </div>
                         <div class="dropdown-container">
-                            <div class="dropdown-input-container" [class.container-disabled]="!isInputEnabledSignal()">
+                            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
                                 <mat-select id="acidity" class="modus-text-input dropdown-input-text dropdown-icon-16"
                                     [(ngModel)]="ec.euroClass.acidity"
-                                    [class.greyed-out]="!isInputEnabledSignal() || (isInputEnabledSignal() && ec.euroClass.acidity === 0)"
-                                    [class.normal-value]="isInputEnabledSignal() && ec.euroClass.acidity !== 0"
+                                    [ngStyle]="{'color': ec.euroClass.acidity === 0 ? '#B7B9C3' : '#464B52'}"
                                     [disabled]="!isInputEnabledSignal()"
                                     (selectionChange)="onUpdateAcidity($event,ec.euroClass)">
                                     <mat-option class="dropdown-input-text dropdown-option-notick"
