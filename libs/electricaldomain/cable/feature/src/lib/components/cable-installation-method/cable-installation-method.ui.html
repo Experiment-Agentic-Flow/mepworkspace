@@ -14,7 +14,7 @@
                 </div>
                 <div class="inst-method-dropdown-position-container">
                     <div class="details-section-dropdown-container">
-                        <div class="details-section-dropdown-input-container" style="width: 400px;" [class.disabeled]="!isInputEnabledSignal()">
+                        <div class="details-section-dropdown-input-container dropdown-input-container" style="width: 400px;" [class.disabled]="!isInputEnabledSignal()">
                             <mat-select id="instMethod" class="details-section-dropdown-input-text dropdown-icon-16"
                                 [(ngModel)]="instMethod.setting.id"
                                 (selectionChange)="onUpdateInstMethod($event, instMethod.setting)"
