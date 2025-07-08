@@ -10,7 +10,7 @@ export class ConsumeDrawingsCommandsEffect {
 
   scaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingCommands.scaleChangeSuccess),
+      ofType(DrawingCommands.updateTakeoffByScaleChangeSuccess),
       map((action) => {
         return scaleChangeSuccess({ drawingId: action.drawingId, newScale: action.newScale });
       })
@@ -19,7 +19,7 @@ export class ConsumeDrawingsCommandsEffect {
 
   scaleChangeFailed$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingCommands.scaleChangeFailed),
+      ofType(DrawingCommands.updateTakeoffByScaleChangeFailed),
       map((action) => {
         return scaleChangeFailed({ drawingId: action.drawingId });
       })

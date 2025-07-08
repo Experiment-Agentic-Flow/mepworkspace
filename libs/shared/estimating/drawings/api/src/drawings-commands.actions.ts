@@ -1,19 +1,19 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props, union } from '@ngrx/store';
 
-export const scaleChangeSuccess = createAction(
-  '[Drawings] Scale Change Success',
+export const updateTakeoffByScaleChangeSuccess  = createAction(
+  '[Drawings] Update Takeoff By Scale Change Success',
   props<{ drawingId: string; newScale: Scale; }>()
 );
 
-export const scaleChangeFailed = createAction(
-  '[Drawings API] Scale Change Failed',
+export const updateTakeoffByScaleChangeFailed  = createAction(
+  '[Drawings API] Update Takeoff By Scale Change Failed',
   props<{ drawingId: any }>()
 );
 
 export const DrawingCommands = {
-  scaleChangeSuccess,
-  scaleChangeFailed
+  updateTakeoffByScaleChangeSuccess ,
+  updateTakeoffByScaleChangeFailed 
 };
 
 const allDrawingsCommands = union(DrawingCommands);
