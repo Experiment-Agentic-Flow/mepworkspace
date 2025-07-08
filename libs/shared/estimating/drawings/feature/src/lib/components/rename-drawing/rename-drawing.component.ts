@@ -20,7 +20,6 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
   selectedDrawing: Drawing;
   unchangedValue = true;
   private renameDrawingFormValueChangesSubscription: Subscription | undefined;
-  private duplicateDrawingSubscription: Subscription | undefined;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -64,6 +63,7 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
     );
   }
 
+  //it should use this in the test, not just duplicate name
   public get showErrorForDuplicateName() {
     const newDrawingName = this.renameDrawingForm.value.drawingName;
     return this.duplicateName && this.selectedDrawing.name != newDrawingName;
