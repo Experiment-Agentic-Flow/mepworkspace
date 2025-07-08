@@ -170,7 +170,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       );
     });
 
-    it('should dispatch the createLineItemsAnnotations action if auto fitting are enabled but line item is count based', () => {
+    it('should dispatch the createComponentLineItemsAnnotations action if auto fitting are enabled but line item is count based', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
@@ -224,7 +224,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
       expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
           lineItems: [
             expect.objectContaining(<any>{
               id: '123456',
@@ -244,14 +244,15 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               },
             }),
           ],
-          annotationGroup: <any>{
-            id: 'ann_12345',
-            annotations: [{ id: '5678' }],
-            description: 'description',
-            sourceName: 'recepticle',
-            estimateLineItemId: '123',
-          },
-          inLinkingMode: false,
+          annotationGroups: [
+            <any>{
+              id: 'ann_12345',
+              annotations: [{ id: '5678' }],
+              description: 'description',
+              sourceName: 'recepticle',
+              estimateLineItemId: '123',
+            },
+          ],
         })
       );
     });
@@ -341,7 +342,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       );
     });
 
-    it('should dispatch the createLineItemsAnnotations action if auto fittings are not enabled', () => {
+    it('should dispatch the createComponentLineItemsAnnotations action if auto fittings are not enabled', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
@@ -394,7 +395,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
       expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
           lineItems: [
             expect.objectContaining(<any>{
               id: '123456',
@@ -411,13 +412,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               estimateId: 'est_1234',
             }),
           ],
-          annotationGroup: <any>{
-            id: 'ann_12345',
-            annotations: [{ id: '5678' }],
-            description: 'description',
-            estimateLineItemId: '123',
-          },
-          inLinkingMode: false,
+          annotationGroups: [
+            <any>{
+              id: 'ann_12345',
+              annotations: [{ id: '5678' }],
+              description: 'description',
+              estimateLineItemId: '123',
+            },
+          ],
         })
       );
     });
@@ -501,8 +503,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       );
     });
 
-    it(`should set the estimateLineItem on the annotation group and annotations if in linking mode
-      and dispatch the createLineItemsAnnotations action with inLinkingMode set to true`, () => {
+    it('should set the estimateLineItem on the annotation group and annotations and dispatch the createLineItemsAnnotations action', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
@@ -551,7 +552,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
       expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
           lineItems: [
             expect.objectContaining(<any>{
               id: '123456',
@@ -565,13 +566,12 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               estimateId: 'est_1234',
             }),
           ],
-          annotationGroup: <any>{
+          annotationGroups: [<any>{
             id: 'ann_12345',
             annotations: [{ id: '5678', takeoffId: '123456' }],
             description: 'description',
             estimateLineItemId: '123456',
-          },
-          inLinkingMode: true,
+          }],
         })
       );
     });
@@ -661,7 +661,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       );
 
       expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
           lineItems: [
             expect.objectContaining(<any>{
               id: '123456',
@@ -678,13 +678,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               estimateId: 'est_1234',
             }),
           ],
-          annotationGroup: <any>{
-            id: 'ann_12345',
-            estimateLineItemId: '123',
-            annotations: [{ id: '5678' }],
-            description: 'description',
-          },
-          inLinkingMode: false,
+          annotationGroups: [
+            <any>{
+              id: 'ann_12345',
+              estimateLineItemId: '123',
+              annotations: [{ id: '5678' }],
+              description: 'description',
+            },
+          ],
         })
       );
     });
@@ -770,7 +771,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
       expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
           lineItems: [
             expect.objectContaining(<any>{
               id: '123456',
@@ -787,13 +788,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               estimateId: 'est_1234',
             }),
           ],
-          annotationGroup: <any>{
-            id: 'ann_12345',
-            annotations: [{ id: '5678' }],
-            description: 'description',
-            estimateLineItemId: '123',
-          },
-          inLinkingMode: false,
+          annotationGroups: [
+            <any>{
+              id: 'ann_12345',
+              annotations: [{ id: '5678' }],
+              description: 'description',
+              estimateLineItemId: '123',
+            },
+          ],
         })
       );
 
@@ -942,7 +944,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       );
     });
 
-    it('should dispatch createLineItemsAnnotations when AF toggle is enabled, AF preview is enabled and has a length based annotation drawn on the canvas', () => {
+    it('should dispatch createComponentLineItemsAnnotations when AF toggle is enabled, AF preview is enabled and has a length based annotation drawn on the canvas', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const drawingId = 'draw_123';
@@ -1031,7 +1033,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       let fitting2ExpectedDescription = fittingSolution2.itemDescription.concat(` | ${pipeDescription} | 1/4`);
 
       expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
           lineItems: [
             <any>{
               id: lineItemPipeId,
@@ -1099,17 +1101,19 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               workBreakdown4: undefined,
             },
           ],
-          annotationGroup: <any>{
-            id: annotationGroupId,
-            sourceName: 'recepticle',
-            annotations: [
-              { id: '111', takeoffId: lineItemPipeId, type: 'line' }, //pipe
-              { id: '222', takeoffId: fittingSolution1.id, type: 'circle' }, //bend 45
-              { id: '333', takeoffId: lineItemPipeId, type: 'line' }, //pipe
-              { id: '444', takeoffId: fittingSolution2.id, type: 'circle' }, //bend 90
-            ],
-            description: pipeDescription,
-          },
+          annotationGroups: [
+            <any>{
+              id: annotationGroupId,
+              sourceName: 'recepticle',
+              annotations: [
+                { id: '111', takeoffId: lineItemPipeId, type: 'line' }, //pipe
+                { id: '222', takeoffId: fittingSolution1.id, type: 'circle' }, //bend 45
+                { id: '333', takeoffId: lineItemPipeId, type: 'line' }, //pipe
+                { id: '444', takeoffId: fittingSolution2.id, type: 'circle' }, //bend 90
+              ],
+              description: pipeDescription,
+            },
+          ],
         })
       );
     });

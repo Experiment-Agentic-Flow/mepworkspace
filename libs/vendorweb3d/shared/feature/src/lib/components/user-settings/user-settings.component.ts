@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthorizationClaims, MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable, Subject, take, combineLatest, takeUntil } from 'rxjs';
 import { PopupControlService } from '../../services/popup/popup-control.service';
@@ -14,31 +14,38 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 export class UserSettingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   isVisible = false;
-  userName: string;
+  userDetails: AuthorizationClaims;
   userEmail$: Observable<string>;
   hasExtendedAccess: boolean;
 
   get userNameInitials(): string {
-    if (this.userName) {
-      return this.userName
-        .split(' ')
-        .map((name) => name[0])
-        .join('');
+    if (this.userDetails) {
+      return (this.userDetails.given_name[0] + this.userDetails.family_name[0]);
     }
+    return '';
+  }
+
+  get userName(): string {
+    if (this.userDetails) {
+      return (this.userDetails.given_name + ' ' + this.userDetails.family_name);
+    }
+    return '';
   }
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
-    private popupControlService: PopupControlService
+    private popupControlService: PopupControlService,
+    private tokenParserService: TokenParserService
   ) {}
 
   ngOnInit(): void {
     this.checkUserAccess();
 
     this.userEmail$ = this.mepAuthenticateFacade.userEmail$;
-    this.mepAuthenticateFacade.userName$.pipe(take(1)).subscribe((name) => {
-      this.userName = name;
+
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
+        this.userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
     });
   }
 

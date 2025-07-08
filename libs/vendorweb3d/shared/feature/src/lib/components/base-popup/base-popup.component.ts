@@ -12,6 +12,10 @@ export class BasePopupComponent {
   @Input() popupConfig: PopupConfig;
   @Output() closePopup = new EventEmitter<void>();
 
+  get enableBodyScrollCheck(): boolean {
+    return this.popupConfig?.enableBodyScroll ?? true;
+  }
+
   onPopupHidden(): void {
     this.closePopup.emit();
   }
