@@ -6,7 +6,7 @@ import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,12 +19,9 @@ import { UpdateQuantityRequest } from '../models/request-options';
 export class QuantityTakeoffService {
   constructor(
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
-    private mepToastService: MepToastService,
     private stateService: StateService,
-    private store: Store<QuantityTakeoffPartialState>,
     private httpClient: HttpClient,
-    private translocoService: TranslocoService,
-    private estimatesApi: EstimatesApi
+    private translocoService: TranslocoService
   ) {}
 
   updateTakeoffItem(takeoffItem: UpdateQuantityRequest): Observable<boolean> {
@@ -88,5 +85,40 @@ export class QuantityTakeoffService {
     return this.httpClient.get<any>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ActiveProperties/${estimateId}`
     );
+  }
+
+  getChangeSetsForModels(jobModelsList: any[]): Observable<UpdateQuantityRequest[]> {
+    let changeSetDetails: UpdateQuantityRequest[] = [
+      {
+        changeSet: ['{"count":{"value":5}}', '{"Volume,CalculatedGeometryValues":{"value":550}}'],
+        estimateId: '848a5759-70e1-46b3-be1a-69c227e2f786',
+        id: '1d545712-f308-273e-f9a7-8f9374041710_Basic Wall:Interior - 138mm Partition (1-hr):162381',
+        parentId: undefined,
+      },
+      {
+        changeSet: ['{"Area,CalculatedGeometryValues":{"value":4.5}}'],
+        estimateId: '848a5759-70e1-46b3-be1a-69c227e2f786',
+        id: '1d545712-f308-273e-f9a7-8f9374041710_Rectangular Mullion:30mm Square:166902',
+        parentId: undefined,
+      },
+      {
+        changeSet: ['{"count":{"value":"5"}}'],
+        estimateId: '848a5759-70e1-46b3-be1a-69c227e2f786',
+        id: '1d545712-f308-273e-f9a7-8f9374041710_27',
+        parentId: '1d545712-f308-273e-f9a7-8f9374041710_Basic Wall:Interior - 138mm Partition (1-hr):157831',
+      },
+      {
+        changeSet: ['{"Volume,CalculatedGeometryValues":{"value":60}}'],
+        estimateId: '848a5759-70e1-46b3-be1a-69c227e2f786',
+        id: '1d545712-f308-273e-f9a7-8f9374041710_20',
+        parentId: '1d545712-f308-273e-f9a7-8f9374041710_Rectangular Mullion:30mm Square:167102',
+      },
+    ];
+    return of(changeSetDetails);
+    // return this.httpClient.post<UpdateQuantityRequest[]>(
+    //   `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ChangeSetsForModels`,
+    //   jobModelsList,
+    //   { headers: this.getHeaders() }
+    // );
   }
 }

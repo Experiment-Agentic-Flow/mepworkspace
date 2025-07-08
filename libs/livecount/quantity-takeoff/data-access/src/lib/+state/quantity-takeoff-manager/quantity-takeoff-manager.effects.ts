@@ -9,6 +9,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
+import { UpdateQuantityRequest } from '../../models/request-options';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -131,6 +132,21 @@ export class QuantityTakeoffManagerEffects {
           catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))
         );
       })
+    )
+  );
+
+  getChangeSetsForModels$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.getChangeSetsForModels),
+      switchMap(({ jobModelsList }) =>
+         this.quantityTakeoffService.getChangeSetsForModels(jobModelsList).pipe(
+          map((changeSets: UpdateQuantityRequest[]) => {
+            this.quantityTakeoffOPFSService.processChangeSetDetails(changeSets);
+            return QuantityTakeoffManagerAction.getChangeSetsForModelsSuccess({ changeSets });
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.getChangeSetsForModelsFailure({ error })))
+        )
+      )
     )
   );
 }
