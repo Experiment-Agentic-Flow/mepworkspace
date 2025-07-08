@@ -1,5 +1,5 @@
 {
-  "name": "specific-phase",
+  "name": "electricaldomain-common-components-specific-phase",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/common/components/specific-phase/src",
   "prefix": "lib",

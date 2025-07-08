@@ -43,6 +43,7 @@ export class SupplyFacade {
   
   inputEnabledSignal = this.store.selectSignal(SupplySelectors.isInputEnabled);
   isApplyEnabledSignal = this.store.selectSignal(SupplySelectors.isApplyEnabled);
+  applying$ = this.store.pipe(select(SupplySelectors.isApplying));
 
   // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
   // fetchedTnEarthingSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedTnEarthingSettingOptions));

@@ -300,9 +300,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   function initComponent() {
+    const mepGridApi = { isRowEditing: signal(false) };
+
     fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     component = fixture.componentInstance;
+    component.onGridApiReady(mepGridApi);
     fixture.detectChanges();
+
+    return mepGridApi;
+  }
+
+  function queryMepGridInstance() {
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    return mepGrid;
   }
 
   it('should create', () => {
@@ -754,7 +764,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         column: 'id',
         summaryType: 'count',
       });
-      expect(mepGrid.isLoadPanelDisabled).toBeTruthy();
+      expect(mepGrid.isLoadPanelDisabled).toBeFalsy();
     });
 
     [
@@ -4495,4 +4505,33 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.columnOption).not.toHaveBeenCalled();
     });
   });
+
+  describe('Disable Grid Load Indictaor on Editing', () => {
+    it('should display the load indicator by default', () => {
+      var mepGridApi = initComponent();
+      mepGridApi.isRowEditing.set(false);
+      fixture.detectChanges();
+      
+      // Start Editing
+      var mepGrid = queryMepGridInstance();
+      expect(mepGrid.isLoadPanelDisabled).toBeFalsy();
+    });
+
+    it('should NOT display the load indicator while editing', () => {
+      var mepGridApi = initComponent();
+      mepGridApi.isRowEditing.set(true);
+      fixture.detectChanges();
+      
+      // Start Editing
+      var mepGrid = queryMepGridInstance();
+      expect(mepGrid.isLoadPanelDisabled).toBeTruthy(); // load panel should be disabled while editing
+
+      // Finish editing
+      mepGridApi.isRowEditing.set(false);
+      fixture.detectChanges();
+
+      mepGrid = queryMepGridInstance();
+      expect(mepGrid.isLoadPanelDisabled).toBeFalsy(); // load panel should not be disabled after editing
+    });
+  })
 });
