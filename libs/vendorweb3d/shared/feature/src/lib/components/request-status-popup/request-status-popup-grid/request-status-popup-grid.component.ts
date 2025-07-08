@@ -21,7 +21,6 @@ export class RequestStatusPopupGridComponent implements OnChanges {
   searchQuery: string;
   visibleCount: number;
   tableHeight: number = 710;
-  issueTypeFiltersValues: unknown[] = [];
 
   ngOnChanges({ selectedStatus }: SimpleChanges): void {
     if (selectedStatus?.currentValue && this.dataGrid) {
