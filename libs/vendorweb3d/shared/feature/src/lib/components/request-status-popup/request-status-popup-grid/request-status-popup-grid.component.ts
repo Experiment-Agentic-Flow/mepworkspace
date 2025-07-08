@@ -3,7 +3,7 @@ import { DxDataGridComponent, DxDateRangeBoxComponent } from 'devextreme-angular
 import { DatePipe } from '@angular/common';
 import { ContentReadyEvent } from 'devextreme/ui/data_grid';
 import { ValueChangedEvent } from 'devextreme/ui/date_range_box';
-import { IssueTypesList, ReportFittingIssues } from '@hcworkspace/vendorweb3d/shared/model';
+import { IssueTypesList, ReportFittingIssues, ReportIssueTypeFilter } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-request-status-popup-grid',
@@ -86,7 +86,7 @@ export class RequestStatusPopupGridComponent implements OnChanges {
     return rowData.issueTypes.toString();
   }
 
-  getIssueTypeFilters() {
+  getIssueTypeFilters(): ReportIssueTypeFilter[] {
     return [
       {
         value: [this.calculateIssueTypeCellValue, '=', ''],
