@@ -6,7 +6,6 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -28,21 +27,21 @@ describe('EstimateTakeoffComponent', () => {
   const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
   const isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
-  beforeEach(async () => {
+  beforeEach(() => {
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffStarted$: of() });
-    
+
     splitWindowDrawingFacadeMock = {
       isWindowDrawingDetached$: isWindowDrawingDetached$.asObservable(),
-      selectAnnotationByEstimateLineItemId: jest.fn()
+      selectAnnotationByEstimateLineItemId: jest.fn(),
     };
 
     featureFlagsApiMock = {
-      getFlagStatus: () => signal(true) // Mock the feature flag as enabled
+      getFlagStatus: () => signal(true),
     };
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         HttpClientTestingModule,
@@ -63,7 +62,7 @@ describe('EstimateTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacadeMock },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock }
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
       ],
     })
       .overrideComponent(EstimateTakeoffComponent, {
@@ -83,13 +82,17 @@ describe('EstimateTakeoffComponent', () => {
     jest.spyOn(router, 'events', 'get').mockReturnValue(routerEvent$.asObservable());
   });
 
-  beforeEach(() => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  function initComponent() {
     fixture = TestBed.createComponent(EstimateTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
-
+  }
   it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
   });
 
@@ -102,24 +105,35 @@ describe('EstimateTakeoffComponent', () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
 
-        const fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         expect(component.disableTakeoff).toBe(testCase.isDisabled);
       });
     });
   });
 
-  it('should call loadCustomItems when the replacement is successful', () => {
-    fixture = TestBed.createComponent(EstimateTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+  describe('toggleSeparateWindowsMode', () => {
+    it('should allow toggling of separate windows mode', (done) => {
+      jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
 
-    component.onReplacementSuccess();
+      component.toggleSeparateWindowsMode(true);
 
-    expect(spy).toHaveBeenCalledTimes(1);
+      component.isSplitAuditTrailMode$.subscribe((mode) => {
+        expect(mode).toBe(true);
+        done();
+      });
+    });
+  });
+
+  describe('onReplacementSuccess', () => {
+    it('should call loadCustomItems when the replacement is successful', () => {
+      const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+      initComponent();
+
+      component.onReplacementSuccess();
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('onTakeoffToolbarMenuClicked', () => {
@@ -143,8 +157,28 @@ describe('EstimateTakeoffComponent', () => {
     });
   });
 
+  describe('onSelectItemIdFromAuditTrail', () => {
+    it('should forward valid item ID to splitWindowDrawingFacade', () => {
+      const testId = 'test-item-123';
+      initComponent();
+      component.onSelectItemIdFromAuditTrail(testId);
+
+      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledWith(testId);
+      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledTimes(1);
+    });
+
+    ['', null, undefined].forEach((testCase) => {
+      it(`should not call selectAnnotationByEstimateLineItemId when ID is ${JSON.stringify(testCase)}`, () => {
+        component.onSelectItemIdFromAuditTrail(testCase);
+
+        expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).not.toHaveBeenCalled();
+      });
+    });
+  });
+
   describe('routing', () => {
     it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
+      initComponent();
       component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
       fixture.detectChanges();
 
@@ -157,32 +191,12 @@ describe('EstimateTakeoffComponent', () => {
 
   describe('Split window mode', () => {
     it('should set isSplitAuditTrailMode$ to true', (done) => {
-      // Ensure feature flag is enabled
       jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
-      
+
       isWindowDrawingDetached$.next(true);
       fixture.detectChanges();
-      
-      component.isSplitAuditTrailMode$.subscribe(mode => {
-        expect(mode).toBe(true);
-        done();
-      });
-    });
-    
-    it('should forward item ID to splitWindowDrawingFacade when onSelectItemIdFromAuditTrail is called', () => {
-      const testId = 'test-item-123';
-      component.onSelectItemIdFromAuditTrail(testId);
-      
-      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledWith(testId);
-    });
-    
-    it('should allow programmatic toggling of separate windows mode', (done) => {
-      // Ensure feature flag is enabled
-      jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
-      
-      component.toggleSeparateWindowsMode(true);
-      
-      component.isSplitAuditTrailMode$.subscribe(mode => {
+
+      component.isSplitAuditTrailMode$.subscribe((mode) => {
         expect(mode).toBe(true);
         done();
       });
