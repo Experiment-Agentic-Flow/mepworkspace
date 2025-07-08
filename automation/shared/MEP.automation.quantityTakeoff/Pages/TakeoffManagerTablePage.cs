@@ -80,7 +80,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byLiveCountPropertiesElementCellValue = By.XPath("//tr[@class='dx-row dx-column-lines dx-master-detail-row']//td//div[@class='custom-cell-template dx-template-wrapper']//span");
     private By _byElementCellConvertedValue = By.XPath("//div[contains(@class, 'takeoff-quantity-cell-validation-template')]");
     private By _byManagePropertiesAndColumnsActiveList = By.CssSelector("as-split-area#activePanelSplit div.dx-scrollable-wrapper span:not(.setNameStyle.hidden-property)");
-
+    private By _byManagePropertiesAndColumnsInactiveList = By.CssSelector("label[class='col-7 label-style'] span");
+    private By _byManagePropertiesAndColumnsPlusIcon = By.XPath("(//i[@class='modus-icons add-circle'])");
     #endregion By Elements
 
     #region Methods
@@ -298,6 +299,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public List<string> ReturnListOfColumnHeaderNames()
     {
+      WaitHelper.PowerNap("xlarge");
       var fixedColumnHeaderNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byFixedColumnHeaderNames);
       var scrollableColumnHeaderNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byScrollableColumnHeaderNames);
       return fixedColumnHeaderNames.Concat(scrollableColumnHeaderNames).ToList();
@@ -398,6 +400,13 @@ namespace MEP.automation.quantityTakeoff.Pages
     }
     public void ClickManagePropertiesAndColumnsCancelButton() => ActionsHelper.Click(_byManagePropertiesAndColumnsCancelButton);
     public void ClickManagePropertiesAndColumnsApplyButton() => ActionsHelper.Click(_byManagePropertiesAndColumnsApplyButton);
+    public void clickManagePropertiesAndColumnsPlusIcon(int index) => ActionsHelper.Click(_byManagePropertiesAndColumnsPlusIcon, index);
+    public string ReturnInactivePropertiesAndColumnsList(int index)
+    {
+      WaitHelper.PowerNap("xlarge");
+      return ActionsHelper.ReturnText(_byManagePropertiesAndColumnsInactiveList, index);
+    }
+
     #endregion Methods
   }
 }
