@@ -111,9 +111,12 @@ describe('Typicals Facade', () => {
 
     const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typicalName' };
     const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
-    subject.editTypical(typicalData, deletedLineItemIdsWithLinkedAnnotations);
+    const estimateId = '222';
+    subject.editTypical(typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId })
+    );
   });
 
   it('isTypicalSuccessfullyUpdated$ should return if the typical is updated based on selector from store', () => {
@@ -164,7 +167,6 @@ describe('Typicals Facade', () => {
 
     expect(emits[0]).toEqual(TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: '111' }));
   });
-
 
   it('isErrorOnTypical$ should return if typical creation failed based on selector from store', () => {
     const expected = true;
