@@ -6,13 +6,14 @@ export const scaleChangeSuccess = createAction(
   props<{ drawingId: string; newScale: Scale; }>()
 );
 
-export const updateTakeoffByScaleChangeFailed = createAction(
-  '[Drawings API] Update Takeoff By Scale Change Failed',
+export const scaleChangeFailed = createAction(
+  '[Drawings API] Scale Change Failed',
   props<{ drawingId: any }>()
 );
 
 export const DrawingCommands = {
-  updateTakeoffByScaleChangeFailed
+  scaleChangeSuccess,
+  scaleChangeFailed
 };
 
 const allDrawingsCommands = union(DrawingCommands);

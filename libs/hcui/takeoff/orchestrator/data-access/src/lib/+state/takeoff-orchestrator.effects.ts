@@ -188,9 +188,9 @@ export class TakeoffOrchestratorEffects {
           mergeMap((updateErrorInformation) => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + updateErrorInformation.newScaleName);
             return of(
-              DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId: updateErrorInformation.drawingId }),
               TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
                 errorMessage: updateErrorInformation.errorMessage,
+                drawingId: updateErrorInformation.drawingId,
               })
             );
           })
@@ -575,7 +575,7 @@ export class TakeoffOrchestratorEffects {
               return EMPTY;
             }),
             catchError((error) => {
-              return of(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error }));
+              return of(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error, drawingId: action.updateByScaleChange.drawingId }));
             })
           )
       )
@@ -627,6 +627,15 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
       map((action) => {
         return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId: action.updateInformation.drawingId, newScale: action.updateInformation.newScale });
+      })
+    )
+  );
+  
+  updateTakeoffByScaleChangeFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed),
+      map((action) => {
+        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId: action.drawingId });
       })
     )
   );
