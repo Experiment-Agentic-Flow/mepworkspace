@@ -218,12 +218,17 @@ public class DuplicateEstimateSteps
   public void ThenTheDataForStylesIsDisplayedCorrectlyInTheDuplicatedEstimate()
   {
     _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _waitHelper.WaitUntilUrlContains("graphical-takeoff");
     _leftHandNavigationPanelPage.ClickSettingsLink();
     _settingsStylesPage.ClickSettingsStyleTab();
     _waitHelper.PowerNap("large");
     _settingsStylesPage.ClickFirstRowInStylesList();
     _settingsStylesPage.ClickEditStyleButton();
     _assertHelper.AssertNewStyleData();
+    _waitHelper.PowerNap("large");
+    _settingsStylesPage.ClickCancelButtonCreateStyle();
+    _headerPage.ClickGoBackLink();
+    _waitHelper.WaitUntilUrlContains("graphical-takeoff");
     _projectHelper.DeleteAllProjects();
   }
 }
