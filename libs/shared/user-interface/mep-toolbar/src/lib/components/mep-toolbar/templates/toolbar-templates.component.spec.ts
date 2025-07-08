@@ -236,6 +236,26 @@ describe('ToolbarTemplatesComponent', () => {
     });
   });
 
+   describe('addDropDownButtonAction', () => {
+    it(`should invoke the addDropDownButton items click event handler when an item in the dropdown is clicked`, () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+
+      const toolbarItem = {
+        template: 'addDropDownButtonAction',
+        items: [{ id: 'test_item', itemClicked: jest.fn() }],
+      };
+      component.toolbarItems = [toolbarItem];
+
+      fixture.detectChanges();
+
+      const button = fixture.debugElement.nativeElement.querySelector(`#test_item`) as HTMLElement;
+      button.click();
+
+      expect(toolbarItem.items[0].itemClicked).toHaveBeenCalledWith(toolbarItem.items[0]);
+    });
+  });
+
   describe('customAction', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(WrapperComponent);
