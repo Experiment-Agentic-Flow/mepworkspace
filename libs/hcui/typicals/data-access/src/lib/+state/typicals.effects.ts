@@ -78,6 +78,7 @@ export class TypicalsEffects {
           return of(
             TakeoffOrchestratorCommands.editTypical({
               editTypicalRequest: <EditTypicalRequest>{
+                estimateId: action.estimateId,
                 editTypicalData: action.typicalData,
                 deletedLineItemIdsWithLinkedAnnotations: action.deletedLineItemIdsWithLinkedAnnotations,
               },

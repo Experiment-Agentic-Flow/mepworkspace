@@ -214,6 +214,11 @@ export const editTypical = createAction(
   props<{ editTypicalRequest: EditTypicalRequest }>()
 );
 
+export const editTypicalSuccess = createAction(
+  '[TakeoffOrchestrator] Edit Typical Success',
+  props<{ success: boolean; typicalHeaderId: string }>()
+);
+
 export const editTypicalFailed = createAction(
   '[TakeoffOrchestrator] Edit Typical Failed',
   props<{ errorMessage: string }>()
@@ -246,6 +251,7 @@ const takeoffOrchestratorActions = union({
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
   editTypical,
+  editTypicalSuccess,
   editTypicalFailed,
 });
 
