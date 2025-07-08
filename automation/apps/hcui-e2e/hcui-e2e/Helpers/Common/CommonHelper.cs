@@ -1680,5 +1680,11 @@ namespace hcui_e2e.Helpers.Common
       TakeOffLibraryContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
+    public void CommonStepsToTakeoffACountBasedTradeServiceItem(string source, string catalogNumber)
+    {
+      SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
+    }
   }
 }

@@ -47,13 +47,14 @@
     <div class="common-footer-button-container">
       <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" 
         [disabled]="!isApplyEnabledSignal()">
-
-        <span *ngIf="!loaded">
-          <modus-spinner color="white" size=".5rem"></modus-spinner>
-          &nbsp;{{t('load.window.applyingState')}}...
-        </span>
-
-        <span *ngIf="loaded">{{t('load.window.applyBtn')}}</span>
+          @if (isApplying$ | async) {
+            <span>
+              <modus-spinner color="white" size=".5rem"></modus-spinner>
+              &nbsp;{{t('load.window.applyingState')}}...
+            </span>
+          } @else {
+            <span>{{t('load.window.applyBtn')}}</span>
+          }
       </button>
     </div>
 
