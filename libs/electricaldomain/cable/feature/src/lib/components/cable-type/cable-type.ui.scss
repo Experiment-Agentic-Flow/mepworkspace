@@ -1,5 +1,6 @@
 @use '../../../../../../common/styles/common.modus.scss' as *;
 
+
 .cable-type-container {
     display: flex;
     width: 550px;
@@ -127,4 +128,7 @@
   width: 100%;
   box-sizing: border-box;
 }
- 
+
+.cable-type-text-input.disabled {
+  background: #f1f1f6 !important; 
+}
