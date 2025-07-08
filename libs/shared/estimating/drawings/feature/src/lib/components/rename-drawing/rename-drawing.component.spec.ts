@@ -156,8 +156,8 @@ describe('RenameDrawingComponent', () => {
   });
 
   describe('onCommit', () => {
-    it('Toggle rename current drawing form and proceed with renaming', () => {
-      drawingsService.drawingNameExists = jest.fn().mockReturnValue(of(false));
+    it('Toggle rename current drawing form and proceed when both name and number are updated', () => {
+      drawingsService.drawingNameExists = () => of(false);
       component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'Value' });
 
       component.unchangedValue = false;
@@ -167,9 +167,9 @@ describe('RenameDrawingComponent', () => {
       const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
       commitButton.click();
 
-      expect(component.duplicateName).toBeFalsy();
-      expect(component.submitted).toBeTruthy();
       expect(commitButton.disabled).toBe(false);
+      expect(component.duplicateName).toBeFalse();
+      expect(component.submitted).toBeTruthy();
       expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith(
         component.selectedDrawing.id,
@@ -183,144 +183,110 @@ describe('RenameDrawingComponent', () => {
         'Value',
         component.selectedDrawing.numberText
       );
+
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
+    });
+    it('Toggle rename current drawing form and proceed with renaming without changing the name', () => {
+      drawingsService.drawingNameExists = () => of(true);
+      component.duplicateName = true;
+      component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'MockSVGDrawing' });
+
+      component.unchangedValue = false;
+
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
+      expect(commitButton.disabled).toBe(false);
+      commitButton.click();
+
+      expect(commitButton.disabled).toBe(false);
+      expect(component.showErrorForDuplicateName).toBe(false);
+      expect(component.submitted).toBe(true);
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(0);
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledWith(
+        component.selectedDrawing.id,
+        'Value',
+        component.selectedDrawing.numberText
+      );
       expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
     });
 
-    describe('onCommit', () => {
-      it('Toggle rename current drawing form and proceed when both name and number are updated', () => {
-        drawingsService.drawingNameExists = () => of(false);
-        component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'Value' });
+    it('Toggle rename current drawing form and proceed with renaming without changing the number', () => {
+      drawingsService.drawingNameExists = () => of(false);
+      component.duplicateName = false;
+      component.renameDrawingForm.patchValue({ numberText: '15', drawingName: 'Value' });
 
-        component.unchangedValue = false;
+      component.unchangedValue = false;
+      fixture.detectChanges();
 
-        fixture.detectChanges();
+      const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
+      commitButton.click();
 
-        const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
-        commitButton.click();
-
-        expect(commitButton.disabled).toBe(false);
-        expect(component.duplicateName).toBeFalse();
-        expect(component.submitted).toBeTruthy();
-        expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
-        expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith(
-          component.selectedDrawing.id,
-          'Value',
-          component.selectedDrawing.name
-        );
-
-        expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(1);
-        expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledWith(
-          component.selectedDrawing.id,
-          'Value',
-          component.selectedDrawing.numberText
-        );
-
-        expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
-        expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
-      });
-
-      it('Toggle rename current drawing form and proceed with renaming without changing the name', () => {
-        drawingsService.drawingNameExists = jest.fn().mockReturnValue(of(true));
-        component.duplicateName = true;
-        component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'MockSVGDrawing' });
-
-        component.unchangedValue = false;
-
-        fixture.detectChanges();
-
-        const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
-        expect(commitButton.disabled).toBe(false);
-        commitButton.click();
-
-        expect(commitButton.disabled).toBe(false);
-        expect(component.showErrorForDuplicateName).toBe(false);
-        expect(component.submitted).toBe(true);
-        expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(0);
-        expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(1);
-        expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledWith(
-          component.selectedDrawing.id,
-          'Value',
-          component.selectedDrawing.numberText
-        );
-        expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
-        expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
-      });
-      it('Toggle rename current drawing form and proceed with renaming without changing the number', () => {
-        drawingsService.drawingNameExists = jest.fn().mockReturnValue(of(true));
-        component.duplicateName = true;
-        component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'MockSVGDrawing' });
-
-        component.unchangedValue = false;
-
-        fixture.detectChanges();
-
-        const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
-        commitButton.click();
-
-        expect(commitButton.disabled).toBe(false);
-        expect(component.showErrorForDuplicateName).toBe(false);
-        expect(component.submitted).toBe(true);
-        expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(0);
-        expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(1);
-        expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledWith(
-          component.selectedDrawing.id,
-          'Value',
-          component.selectedDrawing.numberText
-        );
-        expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
-        expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
-      });
-
-      it('should set duplicateName flag when drawing name exists', () => {
-        drawingsService.drawingNameExists = () => of(true);
-        component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'DuplicateName' });
-        component.duplicateName = true;
-
-        const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
-        commitButton.click();
-
-        expect(commitButton.disabled).toBe(true);
-        expect(component.submitted).toBeFalse();
-        expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(0);
-        expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(0);
-        expect(component.showErrorForDuplicateName).toBe(true);
-      });
+      expect(commitButton.disabled).toBe(false);
+      expect(component.showErrorForDuplicateName).toBe(false);
+      expect(component.submitted).toBe(true);
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith(
+        component.selectedDrawing.id,
+        'Value',
+        component.selectedDrawing.name
+      );
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(0);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
     });
 
-    describe('showErrorForDuplicateName', () => {
-      it('should return true when duplicateName is true and the new name is different from the current name', () => {
-        drawingsService.drawingNameExists = jest.fn().mockReturnValue(of(true));
+    it('should set duplicateName flag when drawing name exists', () => {
+      drawingsService.drawingNameExists = () => of(true);
+      component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'DuplicateName' });
+      component.duplicateName = true;
 
-        component.renameDrawingForm.patchValue({ drawingName: 'DuplicateName', numberText: '2' });
-        component.duplicateName = true;
+      const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
+      commitButton.click();
 
-        fixture.detectChanges();
+      expect(commitButton.disabled).toBe(true);
+      expect(component.submitted).toBeFalse();
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(0);
+      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledTimes(0);
+      expect(component.showErrorForDuplicateName).toBe(true);
+    });
+  });
 
-        expect(component.showErrorForDuplicateName).toBeTrue();
-      });
+  describe('showErrorForDuplicateName', () => {
+    it('should return true when duplicateName is true and the new name is different from the current name', () => {
+      drawingsService.drawingNameExists = () => of(true);
 
-      it('should return false when duplicateName is false', () => {
-        drawingsService.drawingNameExists = jest.fn().mockReturnValue(of(false));
+      component.renameDrawingForm.patchValue({ drawingName: 'DuplicateName', numberText: '2' });
+      component.duplicateName = true;
 
-        component.renameDrawingForm.patchValue({ drawingName: 'DuplicateName', numberText: '2' });
-        component.duplicateName = false;
+      fixture.detectChanges();
 
-        fixture.detectChanges();
+      expect(component.showErrorForDuplicateName).toBeTrue();
+    });
 
-        expect(component.showErrorForDuplicateName).toBeFalse();
-      });
+    it('should return false when duplicateName is false', () => {
+      drawingsService.drawingNameExists = () => of(false);
 
-      it('should return false when the new name is the same as the current name', () => {
-        drawingsService.drawingNameExists = jest.fn().mockReturnValue(of(true));
+      component.renameDrawingForm.patchValue({ drawingName: 'DuplicateName', numberText: '2' });
+      component.duplicateName = false;
 
-        component.renameDrawingForm.patchValue({ drawingName: 'MockSVGDrawing', numberText: '2' });
-        component.duplicateName = true;
+      fixture.detectChanges();
 
-        fixture.detectChanges();
+      expect(component.showErrorForDuplicateName).toBeFalse();
+    });
 
-        expect(component.showErrorForDuplicateName).toBeFalse();
-      });
+    it('should return false when the new name is the same as the current name', () => {
+      drawingsService.drawingNameExists = () => of(true);
+
+      component.renameDrawingForm.patchValue({ drawingName: 'MockSVGDrawing', numberText: '2' });
+      component.duplicateName = true;
+
+      fixture.detectChanges();
+
+      expect(component.showErrorForDuplicateName).toBeFalse();
     });
   });
 });
