@@ -1,12 +1,10 @@
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Observable, Subject, of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { NO_ERRORS_SCHEMA, Signal, Component } from '@angular/core';
 import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { SplitComponent } from 'angular-split';
-import { SplitPanelManagerService } from '../../services/split-panel-manager.service';
 import { MockService } from 'ng-mocks';
 
 @Component({
@@ -23,22 +21,15 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   let fixture: ComponentFixture<AdaptiveLayoutTakeoffContainerComponent>;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let takeoffSuccessSubject: Subject<any>;
-  let splitPanelManagerServiceMock: SplitPanelManagerService;
-
+  
   afterEach(() => {
     jest.clearAllMocks();
   });
 
   beforeEach(() => {
-    // Create mocks
     takeoffSuccessSubject = new Subject<any>();
     coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       takeoffSuccess$: takeoffSuccessSubject.asObservable(),
-    });
-
-    splitPanelManagerServiceMock = MockService(SplitPanelManagerService, {
-      getDefaultSizes: jest.fn().mockReturnValue([60, 40]),
-      togglePanelMaximize: jest.fn().mockImplementation((_splitInstance, isMaximized, _originalSizes) => !isMaximized),
     });
 
     TestBed.configureTestingModule({
@@ -46,7 +37,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       imports: [MockTakeoffAuditTrailComponent],
       providers: [
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
-        { provide: SplitPanelManagerService, useValue: splitPanelManagerServiceMock },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -102,83 +92,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture.detectChanges();
       expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.Standard);
     });
-
-    it('should reset maximized state when changing layout mode', () => {
-      component.isAuditTrailMaximized = true;
-
-      component.isSplitAuditTrailMode = !component.isSplitAuditTrailMode;
-      fixture.detectChanges();
-
-      expect(component.isAuditTrailMaximized).toBeFalsy();
-    });
-
-    it('should initialize split sizes when entering SplitAuditTrail mode with split instance available', fakeAsync(() => {
-      // Create the mock function first
-      const setVisibleAreaSizesMock = jest.fn();
-
-      // Then create the mock instance with the function
-      const mockSplitInstance = {
-        setVisibleAreaSizes: setVisibleAreaSizesMock,
-      } as unknown as SplitComponent;
-
-      component.splitInstance = mockSplitInstance;
-
-      // Set original sizes for the test
-      component.originalSplitSizes = [40, 60];
-
-      // Change to split mode
-      component.isSplitAuditTrailMode = true;
-      fixture.detectChanges();
-
-      // Flush microtasks to execute queueMicrotask callback
-      flushMicrotasks();
-
-      // Verify split sizes were initialized
-      expect(setVisibleAreaSizesMock).toHaveBeenCalledWith(component.originalSplitSizes);
-    }));
-
-    it('should not set sizes when entering Standard mode even with split instance available', fakeAsync(() => {
-      // Create the mock function first
-      const setVisibleAreaSizesMock = jest.fn();
-
-      // Then create the mock instance with the function
-      const mockSplitInstance = {
-        setVisibleAreaSizes: setVisibleAreaSizesMock,
-      } as unknown as SplitComponent;
-
-      // Set the mock instance
-      component.splitInstance = mockSplitInstance;
-
-      // First make sure we're in split mode
-      component.isSplitAuditTrailMode = true;
-      fixture.detectChanges();
-      flushMicrotasks();
-
-      // Reset the mock for a clean test
-      setVisibleAreaSizesMock.mockClear();
-
-      // Change to standard mode
-      component.isSplitAuditTrailMode = false;
-      fixture.detectChanges();
-      flushMicrotasks();
-
-      // Verify split sizes were not set (since we're not in SplitAuditTrail mode)
-      expect(setVisibleAreaSizesMock).not.toHaveBeenCalled();
-    }));
-
-    it('should handle null splitInstance gracefully when entering SplitAuditTrail mode', fakeAsync(() => {
-      // Ensure splitInstance is null
-      component.splitInstance = null;
-
-      // Change to split mode
-      component.isSplitAuditTrailMode = true;
-
-      // This test will pass if no exception is thrown during fixture detection and microtask flushing
-      expect(() => {
-        fixture.detectChanges();
-        flushMicrotasks();
-      }).not.toThrow();
-    }));
   });
 
   describe('Panel management', () => {
@@ -260,36 +173,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
       expect(component.splitViewAuditTrail.refreshAuditTrail).not.toHaveBeenCalled();
     }));
-  });
-
-  describe('Split view panel functionality', () => {
-    it('should toggle audit trail maximized state when toggleAuditTrailMaximize is called', () => {
-      component.isAuditTrailMaximized = false;
-
-      component.onGutterDblClick();
-
-      expect(splitPanelManagerServiceMock.togglePanelMaximize).toHaveBeenCalled();
-      expect(component.isAuditTrailMaximized).toBeTruthy();
-    });
-
-    it('should update originalSplitSizes when onDragEnd is called and not maximized', () => {
-      const testSizes = [30, 70];
-      component.isAuditTrailMaximized = false;
-
-      component.onDragEnd(testSizes);
-
-      expect(component.originalSplitSizes).toEqual(testSizes);
-    });
-
-    it('should not update originalSplitSizes when onDragEnd is called and maximized', () => {
-      const initialSizes = [50, 50];
-      component.originalSplitSizes = [...initialSizes];
-      component.isAuditTrailMaximized = true;
-
-      component.onDragEnd([30, 70]);
-
-      expect(component.originalSplitSizes).toEqual(initialSizes);
-    });
   });
 
   describe('Utility methods', () => {

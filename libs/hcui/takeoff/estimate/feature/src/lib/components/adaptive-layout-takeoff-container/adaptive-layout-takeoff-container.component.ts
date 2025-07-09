@@ -16,9 +16,7 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
-import { SplitComponent } from 'angular-split';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SplitPanelManagerService } from '../../services/split-panel-manager.service';
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
@@ -45,8 +43,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
   private destroyRef = inject(DestroyRef);
-  private splitPanelManagerService: SplitPanelManagerService = inject(SplitPanelManagerService);
-  
+
   constructor() {
     effect(() => {
       if (
@@ -79,15 +76,10 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
-  @ViewChild('splitInstance') splitInstance: SplitComponent;
 
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
 
-  // Splitter state properties
-  isAuditTrailMaximized = false;
-  originalSplitSizes = this.splitPanelManagerService.getDefaultSizes();
-  
   // Expose to template
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
@@ -110,18 +102,8 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   private setActiveTakeoffLayoutMode(takeoffLayoutMode: TakeoffLayoutMode): void {
     this.activeTakeoffLayoutMode = takeoffLayoutMode;
 
-    // Reset maximized state when changing layout mode
-    this.isAuditTrailMaximized = false;
-
     if (takeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail) {
       this.activeSearchToolbarItem = ToolbarOptions.Favorites;
-
-      // If split instance exists, initialize split sizes
-      if (this.splitInstance) {
-        queueMicrotask(() => {
-          this.splitInstance.setVisibleAreaSizes(this.originalSplitSizes);
-        });
-      }
     }
   }
 
@@ -169,28 +151,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }
-  }
-
-  // Store original sizes when drag ends to have the correct restore point
-  onDragEnd(sizes: number[]): void {
-    // Only store if not currently maximized to avoid storing the maximized state
-    if (!this.isAuditTrailMaximized) {
-      this.originalSplitSizes = [...sizes];
-    }
-  }
-
-  // Toggle between maximized and original state
-  private toggleAuditTrailMaximize(): void {
-    this.isAuditTrailMaximized = this.splitPanelManagerService.togglePanelMaximize(
-      this.splitInstance,
-      this.isAuditTrailMaximized,
-      this.originalSplitSizes
-    );
-  }
-
-  // Handle double-click on gutter
-  onGutterDblClick(): void {
-    this.toggleAuditTrailMaximize();
   }
 
   get takeoffBottomPanelType() {

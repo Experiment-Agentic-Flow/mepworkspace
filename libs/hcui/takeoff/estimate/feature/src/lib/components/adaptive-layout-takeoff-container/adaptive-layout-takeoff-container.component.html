@@ -33,19 +33,9 @@
   @if (activeTakeoffLayoutMode === takeoffLayoutModes.SplitAuditTrail) {
     <div class="view-container">
       <div class="split-container h-100">
-        <as-split
-          #splitInstance
-          direction="vertical"
-          [useTransition]="true"
-          gutterSize="10"
-          [gutterDblClickDuration]="300"
-          (gutterDblClick)="onGutterDblClick()"
-          gutterColor="#f0f0f0"
-          gutterStyle="cursor: pointer"
-          (dragEnd)="onDragEnd($event)"
-        >
+        <as-split direction="vertical" gutterSize="10">
           <!-- Top panel (Search) -->
-          <as-split-area [size]="50" [minSize]="isAuditTrailMaximized ? 0 : 25">
+          <as-split-area>
             <div class="search-panel h-100">
               <div class="search-toolbar">
                 <mep-takeoff-toolbar
@@ -72,7 +62,7 @@
             </div>
           </as-split-area>
           <!-- Bottom panel (Audit Trail) -->
-          <as-split-area [size]="50" [minSize]="isAuditTrailMaximized ? 100 : 25">
+          <as-split-area>
             <div class="audit-trail-panel h-100">
               <div class="audit-trail-content h-100">
                 <mep-takeoff-audit-trail
@@ -83,17 +73,6 @@
               </div>
             </div>
           </as-split-area>
-
-          <!-- Custom gutter with maximize button -->
-          <ng-template as-split-gutter-template>
-            <div
-              class="gutter-toggle-button"
-              [class.expand-icon]="!isAuditTrailMaximized"
-              [class.collapse-icon]="isAuditTrailMaximized"
-              (click)="toggleAuditTrailMaximize()"
-              [attr.title]="!isAuditTrailMaximized ? t('maximizeAuditTrail') : t('restoreSplitView')"
-            ></div>
-          </ng-template>
         </as-split>
       </div>
     </div>
