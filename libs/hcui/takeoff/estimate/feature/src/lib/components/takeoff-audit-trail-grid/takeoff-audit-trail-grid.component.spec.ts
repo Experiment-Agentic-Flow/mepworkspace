@@ -124,7 +124,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return of(<any>[]);
       },
     });
-    
+
     const takeoffOrchestratorApiStub = MockService(TakeoffOrchestratorApi, {
       get unlinkErrorInformation$() {
         return EMPTY;
@@ -143,7 +143,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       unlinkLineItemAnnotation() {},
       get isUnlinkedSuccessfully$() {
         return of(false);
-      },  
+      },
     });
 
     const contentViewTypeSerivceStub = MockService(ContentViewTypeService, {
@@ -165,14 +165,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return of(false);
       },
 
-      
+
       getTypicalDefinition() {},
       resetTypical() {},
       getTypicalRowDetails() {
         return EMPTY;
       },
     };
-    
+
     const gridConfigFactoryStub = {
       getGridOptions() {
         return getMockGridOptions();
@@ -180,7 +180,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getSourceFilterValues() {},
       getOriginValues: () => {},
     };
-    
+
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       auditTrailExpandedRowDetails$: EMPTY,
     });
@@ -203,28 +203,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return of({ isEditTypicals: false });
       },
     } as any;
-    
+
     const mockWindowEvent = {
       shiftKey: false,
     };
     (window as any).event = mockWindowEvent;
-    
+
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
-    
+
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
         return signal(null);
       },
     });
-    
+
     estimatesApi = MockService(EstimatesApi, {
       get selectedEstimateId() {
         return signal(null);
       },
     });
-    
+
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
@@ -237,11 +237,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       lastCreatedNode: lastCreatedNodeSignal,
       wbsNodesList$: of(),
     });
-    
+
     takeoffWbsBuilderService = MockService(TakeoffWbsBuilderService, {
       getWbsTagsForLineItems: jest.fn(),
     });
-    
+
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     spyOnAllFunctions(graphicalTakeoffFacade);
     graphicalTakeoffFacade.updateTakeoffSuccess$ = EMPTY;
@@ -1488,7 +1488,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance;
-      
+
       const mockListItems = document.createElement('div');
       mockListItems.className = 'dx-list-item';
 
@@ -4506,12 +4506,44 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
+  describe('onClearSelection', () => {
+    it('should call clearRowSelection when onClearSelection is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const clearRowSelectionSpy = jest.spyOn(component, 'clearRowSelection');
+
+      component.onClearSelection();
+
+      expect(clearRowSelectionSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should deselect all rows in the grid when onClearSelection is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            deselectAll: jest.fn()
+          }
+        }
+      };
+      const deselectAllSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+      component.onClearSelection();
+
+      expect(deselectAllSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('Disable Grid Load Indictaor on Editing', () => {
     it('should display the load indicator by default', () => {
       var mepGridApi = initComponent();
       mepGridApi.isRowEditing.set(false);
       fixture.detectChanges();
-      
+
       // Start Editing
       var mepGrid = queryMepGridInstance();
       expect(mepGrid.isLoadPanelDisabled).toBeFalsy();
@@ -4521,7 +4553,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       var mepGridApi = initComponent();
       mepGridApi.isRowEditing.set(true);
       fixture.detectChanges();
-      
+
       // Start Editing
       var mepGrid = queryMepGridInstance();
       expect(mepGrid.isLoadPanelDisabled).toBeTruthy(); // load panel should be disabled while editing
