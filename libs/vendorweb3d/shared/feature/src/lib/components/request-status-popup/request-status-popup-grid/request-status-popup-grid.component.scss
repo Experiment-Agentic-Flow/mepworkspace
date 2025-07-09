@@ -9,6 +9,7 @@
   padding: 10px;
 }
 
+
 .grid-container ::ng-deep {
   margin: 18px 24px;
   position: relative;
@@ -99,9 +100,15 @@
     height: 40px;
     border-radius: 2px;
     border: 1px solid $col_neutral_gray_6;
-
+    
     .dx-texteditor-input {
       color: $col_neutral_gray_6;
+    }
+
+    .dx-overlay .dx-invalid-message .dx-invalid-message-content{
+      height:  auto !important;
+      border-radius: 4px !important;
+      font-size: 11px;
     }
   }
 

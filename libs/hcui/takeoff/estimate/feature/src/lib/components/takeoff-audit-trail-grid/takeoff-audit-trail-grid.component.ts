@@ -16,6 +16,8 @@ import {
   inject,
   output,
   effect,
+  signal,
+  computed,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -31,6 +33,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import {
   MEPGridComponent,
   MEPGridOptions,
+  MepGridApi,
   createExtensionMethods,
   createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -61,6 +64,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
+import signalR from '@microsoft/signalr';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -79,6 +83,7 @@ import { ContentViewTypeService } from '../../services/content-view-type.service
   standalone: false,
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
+  mepGridApi = signal<MepGridApi | null>(null);
   isAlive = true;
   gridOptions: MEPGridOptions;
 
@@ -92,6 +97,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   readonly isChangeWorkBreakdowns: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
   );
+
+  isGridLoadPanelDisabled = computed(() => {
+    return this.mepGridApi()?.isRowEditing()
+  });
 
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
@@ -156,7 +165,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private annotationsApi: AnnotationsApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private contentViewTypeService: ContentViewTypeService,
+    private contentViewTypeService: ContentViewTypeService
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.contentViewTypeService.viewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -684,7 +693,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.reloadGrid();
       });
 
-    combineLatest([this.takeoffOrchestratorApi.isDeleteTakeoffSuccessfully$, this.takeoffOrchestratorApi.deleteErrorInformation$])
+    combineLatest([
+      this.takeoffOrchestratorApi.isDeleteTakeoffSuccessfully$,
+      this.takeoffOrchestratorApi.deleteErrorInformation$,
+    ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
@@ -894,8 +906,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         element?.setAttribute('data-product-id', 'takeoffFilterByWbs');
 
         component.option('onContentReady', ({ component }) => {
-          component._$list?.find('.dx-list-item')
-            .attr('data-product-id', 'wbsFilterOption');
+          component._$list?.find('.dx-list-item').attr('data-product-id', 'wbsFilterOption');
         });
       };
     }
@@ -1040,6 +1051,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       // key === 65 => the "A" key
       event.preventDefault();
     }
+  }
+
+  onClearSelection() {
+    this.clearRowSelection();
+  }
+
+  onGridApiReady(gridApi) {
+    this.mepGridApi.set(gridApi);
   }
 
   private duplicateMultipleItems() {

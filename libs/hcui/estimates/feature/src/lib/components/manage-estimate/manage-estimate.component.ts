@@ -116,7 +116,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.referenceWbsTreeListForRegion = estimateWbsTrees;
     });
     
-    this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
     this.estimateFacade.isActionResultSuccessfull$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isActionResultSuccessfull) => {
