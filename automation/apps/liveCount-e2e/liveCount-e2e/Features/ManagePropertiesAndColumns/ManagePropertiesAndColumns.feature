@@ -25,3 +25,14 @@ Scenario: Clicking the "Hide column" box under "Manage properties and columns" w
 Examples:
   | regionIndustry | unitOfMeasure           |
   | LcQaVenkat     | Imperial (feet, inches) |
+
+@LcProjects
+Scenario: Enable a column to the grid from the inactive list
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator created a job within an existing project using <unitOfMeasure>
+  When the estimator adds 3D model file from document manager to current job
+  And the estimator navigates to the manage properties and columns modal
+  Then the estimator adds a new column from the inactive list to the takeoff grid
+Examples:
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |

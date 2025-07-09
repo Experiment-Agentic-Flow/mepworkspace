@@ -9,6 +9,7 @@ import {
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
+
 // Mock the entire worker file so we can control `self` and its interactions
 // This is important because the worker file directly uses `self`
 let postMessageSpy: jest.SpyInstance;
@@ -274,8 +275,8 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
-          modelProperties: [],
+          selectedItemTypes: [],
+          activeProperties: [],
         },
         {
           id: 'model2',
@@ -286,8 +287,8 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
-          modelProperties: [],
+          selectedItemTypes: [],
+          activeProperties: [],
         },
       ];
 
@@ -354,6 +355,15 @@ describe('Data Processor Worker', () => {
         payload: {
           parentItems: [
             {
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'A',
+              },
               count: {
                 value: 0,
               },
@@ -367,6 +377,15 @@ describe('Data Processor Worker', () => {
               referenceId: undefined,
             },
             {
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'B',
+              },
               count: {
                 value: 0,
               },
@@ -380,6 +399,15 @@ describe('Data Processor Worker', () => {
               referenceId: undefined,
             },
             {
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'C',
+              },
               count: {
                 value: 0,
               },
@@ -499,8 +527,8 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
-          modelProperties: [],
+          selectedItemTypes: [],
+          activeProperties: [],
         },
       ];
 
@@ -543,8 +571,8 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
-          modelProperties: [],
+          selectedItemTypes: [],
+          activeProperties: [],
         },
       ];
 

@@ -14,13 +14,16 @@ import Utilities from './utilities';
   providedIn: 'root',
 })
 export class AnnotationAddPointProcessor {
-  constructor(private dataSerializer: DataSerializer, private utilities: Utilities) {}
+  constructor(
+    private dataSerializer: DataSerializer,
+    private utilities: Utilities
+  ) {}
 
   addPointToLine(
     group: FabricLengthTakeoffAnnotation[],
     selectedObject: FabricLengthTakeoffLineAnnotation,
     canvasClickPoint: { x: number; y: number }
-  ) {
+  ): { group: FabricLengthTakeoffAnnotation[]; addedPoint: FabricLengthTakeoffCircleAnnotation } {
     // FROM:
     //  prevCircle              line              nextCircle
     //       v                   v                    v
@@ -48,6 +51,8 @@ export class AnnotationAddPointProcessor {
 
     // create the new circle
     const addedPoint = this.utilities.cloneDistinct(prevCircle);
+    addedPoint.multiDrawingLink = null; // reset the multi-drawing link
+    addedPoint.supportHover = false; // reset the support hover
 
     // shift everything over in the annotations to make room for the new point and line
     group.forEach((x) => {
