@@ -10,6 +10,7 @@ using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.NavigationMenu;
 using liveCount_e2e.Pages.Header;
+using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -20,6 +21,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.EstimatesSteps;
 
@@ -27,6 +29,8 @@ namespace hcui_e2e.Steps.EstimatesSteps;
 public class DuplicateEstimateSteps
 {
   private AssertHelper _assertHelper;
+  private CanvasLayerPage _canvasLayerPage;
+  private CanvasSetupHelper _canvasSetupHelper;
   private CommonHelper _commonHelper;
   private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
   private DrawingHelper _drawingHelper;
@@ -55,9 +59,11 @@ public class DuplicateEstimateSteps
   private int index = 1;
   private string expectedNumberOfDrawings = "2 Drawings";
 
-  public DuplicateEstimateSteps(AssertHelper assertHelper, CommonHelper commonHelper, DrawingHelper drawingHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage, HeaderPage headerPage, IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, LeftHandNavigationPanelPage leftHandNavigationPanelPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, SettingsStyleHelper settingsStyleHelper, SettingsStylesPage settingsStylesPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
+  public DuplicateEstimateSteps(AssertHelper assertHelper, CanvasLayerPage canvasLayerPage, CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper, DrawingHelper drawingHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage, HeaderPage headerPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, LeftHandNavigationPanelPage leftHandNavigationPanelPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, SettingsStyleHelper settingsStyleHelper, SettingsStylesPage settingsStylesPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
   {
     _assertHelper = assertHelper;
+    _canvasLayerPage = canvasLayerPage;
+    _canvasSetupHelper = canvasSetupHelper;
     _commonHelper = commonHelper;
     _drawingHelper = drawingHelper;
     _estimatesPage = estimatesPage;
@@ -108,6 +114,19 @@ public class DuplicateEstimateSteps
   public void GivenTheEstimatorCreatesAnEstimateWithMultipleDrawings()
   {
     _commonHelper.CommonStepsToUploadMultipleDrawingsAndSetScale();
+  }
+
+  [Given(@"the estimator creates a new layer with default style")]
+  public void GivenTheEstimatorCreatesANewLayerWithDefaultStyle()
+  {
+    _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+  }
+
+  [Given(@"the estimator has created an estimate with drawing")]
+  public void GivenTheEstimatorHasCreatedAnEstimateWithDrawing()
+  {
+    _commonHelper.CommonStepsTillTakeOffWithDrawings();
+    _commonHelper.CommonStepsToUploadASinglePageDrawingAndSetScale();
   }
 
   [Given(@"the estimator adds a new style")]
@@ -231,4 +250,15 @@ public class DuplicateEstimateSteps
     _waitHelper.WaitUntilUrlContains("graphical-takeoff");
     _projectHelper.DeleteAllProjects();
   }
+  [Then(@"the data for layer is displayed correctly in the duplicated estimate")]
+  public void ThenTheDataForLayerIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  {
+    _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _canvasLayerPage.ClickManageLayersRightSidePanelButton();
+    Assert.Equal("Default", _canvasLayerPage.ReturnTextFromLayerList(0));
+    Assert.Equal("LCN Auto Layer", _canvasLayerPage.ReturnTextFromLayerList(1));
+    Assert.Equal("_LCN AUTO STYLE", _canvasLayerPage.ReturnTextFromAssociatedLayerStyle(1));
+    _projectHelper.DeleteAllProjects();
+  }
+
 }
