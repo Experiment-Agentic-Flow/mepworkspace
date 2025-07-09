@@ -15,7 +15,7 @@
     </div>
 
     @if(isOnFinalPricing){
-      @let isFinalPricingLoaded = isFinalPricingLoaded$ | async;
+      @let isFinalPricingLoaded = closeoutFacade.loadedFinalPricing();
       <div class="footer-generate-quotation">
         <div class="dropdown">
           <button
