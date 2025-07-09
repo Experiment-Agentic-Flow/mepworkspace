@@ -85,3 +85,26 @@ Scenario: Duplicate Estimate with Company WBS data
 Examples:
     | regionIndustry |
     | USElec         |
+
+Scenario: Duplicate Estimate with multiple drawings
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with multiple drawings
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for drawings is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with new style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  And the estimator adds a new style
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for styles is displayed correctly in the duplicated estimate
+
+  Examples:
+    | regionIndustry |
+    | USElec         |

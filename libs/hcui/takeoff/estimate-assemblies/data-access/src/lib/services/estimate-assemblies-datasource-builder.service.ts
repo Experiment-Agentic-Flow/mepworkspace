@@ -33,7 +33,7 @@ export class EstimateAssembliesDataSourceBuilderService {
       throw new Error('Invalid options provided: estimate id was not provided!');
     }
     let loadUrl: string;
-    loadUrl = `${this.estimateLineItemBaseURI}/assemblylineitem/records/estimate-assemblies`;
+    loadUrl = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/estimate-assemblies`;
 
     let errorHandler: (error: any) => void;
     const options: AspNetData.Options = {

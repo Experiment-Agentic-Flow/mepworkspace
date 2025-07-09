@@ -1,6 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   defaultDialogOptions,
@@ -20,6 +19,7 @@ import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/mo
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -281,7 +281,7 @@ describe('AssembliesGridComponent', () => {
 
         contentListManagementApiMock.selectedList$ = subject.asObservable();
         initializeComponent();
-        component.assemblyCategory = 'designation';
+        component.assemblyCategory = AssemblyCategory.Designation;
         const translateSpy = jest.spyOn(translateService, 'translate');
         subject.next(item);
 
@@ -687,11 +687,11 @@ describe('AssembliesGridComponent', () => {
         jest.spyOn(assembliesFacade, 'loadAssemblyItems');
 
         initializeComponent();
-        component.assemblyCategory = 'designation';
+        component.assemblyCategory = AssemblyCategory.Designation;
 
         component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
-        expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId', 'designation');
+        expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId', AssemblyCategory.Designation);
       });
 
       it('should provide translated tooltip of editItem when row is selected', () => {
@@ -808,10 +808,10 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'loadAssemblyItems');
 
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       component.onRowDblClick({ selectedRowsData: [{ id: 'selectedAssemblyId' }] } as any);
-      expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId', 'designation');
+      expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId', AssemblyCategory.Designation);
     });
   });
 
@@ -923,11 +923,11 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'createAssembly');
 
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       component.createAssembly();
 
-      expect(assembliesFacade.createAssembly).toHaveBeenCalledWith('designation');
+      expect(assembliesFacade.createAssembly).toHaveBeenCalledWith(AssemblyCategory.Designation);
     });
   });
 
@@ -966,7 +966,7 @@ describe('AssembliesGridComponent', () => {
       const translateSpy = jest.spyOn(translateService, 'translate');
 
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       component.setToolbarItems();
 
@@ -975,7 +975,7 @@ describe('AssembliesGridComponent', () => {
 
     it('should call createAssembly when create designation button is clicked', () => {
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
       const spyCreateAssembly = jest.spyOn(component, 'createAssembly');
 
       component.setToolbarItems();
@@ -1060,7 +1060,7 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'duplicateAssembly');
 
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
       component.gridOptions.dataSource = [{}, {}, selectedAssembly] as any;
       component.selectedListId = 'listId';
 
@@ -1069,7 +1069,7 @@ describe('AssembliesGridComponent', () => {
         assemblyId: '1',
         description: 'Dummy Description',
         listId: 'listId',
-        assemblyCategory: 'designation',
+        assemblyCategory: AssemblyCategory.Designation,
       };
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });

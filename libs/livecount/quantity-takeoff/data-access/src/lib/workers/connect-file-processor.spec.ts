@@ -1,17 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { ConnectFileProcessor } from './connect-file-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, PropertyDetail, PsetDefinition, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
+import { of } from 'rxjs';
+import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
   let mockConnectFileItems: ConnectFileItem[];
-
+  let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
+  let mockPsetDefinitions: PsetDefinition[];
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [ConnectFileProcessor],
     });
-
+    quantityTakeoffServiceMock = {
+      getPsetDefinitions: jest.fn().mockReturnValue(of([])),
+      getActiveProperties: jest.fn().mockReturnValue(of([])),
+    } as unknown as jest.Mocked<QuantityTakeoffService>;
     processor = TestBed.inject(ConnectFileProcessor);
 
     // Setup mock data for testing
@@ -44,25 +52,49 @@ describe('ConnectFileProcessor', () => {
         'Family Name,Trimble Connect Identity Data': 'RPC Female',
       },
     ];
+
+    mockPsetDefinitions = [
+      {
+        pSetName: 'Product',
+        propertyName: 'Profile Name',
+        propertyType: 5,
+      },
+      {
+        pSetName: 'Trimble Connect Identity Data',
+        propertyName: 'Family Name',
+        propertyType: 5,
+      },
+      {
+        pSetName: 'Product',
+        propertyName: 'Product Name',
+        propertyType: 5,
+      },
+    ];
   });
 
   it('should be created', () => {
     expect(processor).toBeTruthy();
   });
 
-  describe('groupItemsWithAggregation', () => {
+  describe('convertAndAggregateItemsByGroup', () => {
     it('should return empty array for empty input', () => {
-      const result = processor.groupItemsWithAggregation([], ['Product Name,Product'], 'model-1');
+      const result = processor.convertAndAggregateItemsByGroup([], ['Product Name,Product'], 'model-1', true, []);
       expect(result).toEqual([]);
     });
 
     it('should return empty array for null input', () => {
-      const result = processor.groupItemsWithAggregation(null, ['Product Name,Product'], 'model-1');
+      const result = processor.convertAndAggregateItemsByGroup(null, ['Product Name,Product'], 'model-1', true, []);
       expect(result).toEqual([]);
     });
 
     it('should group items by "Product Name,Product" property field', () => {
-      const result = processor.groupItemsWithAggregation(mockConnectFileItems, ['Product Name,Product'], 'model-1');
+      const result = processor.convertAndAggregateItemsByGroup(
+        mockConnectFileItems,
+        ['Product Name,Product'],
+        'model-1',
+        true,
+        mockPsetDefinitions
+      );
 
       expect(result.length).toBe(5); // 2 groups + 3 original items
 
@@ -93,10 +125,12 @@ describe('ConnectFileProcessor', () => {
     });
 
     it('should group items by "Family Name,Trimble Connect Identity Data" property field', () => {
-      const result = processor.groupItemsWithAggregation(
+      const result = processor.convertAndAggregateItemsByGroup(
         mockConnectFileItems,
         ['Family Name,Trimble Connect Identity Data'],
-        'model-1'
+        'model-1',
+        true,
+        mockPsetDefinitions
       );
 
       expect(result.length).toBe(5); // 2 groups + 3 original items
@@ -136,10 +170,12 @@ describe('ConnectFileProcessor', () => {
         'Product Name,Product': 'M_RPC Beetle',
         'Family Name,Trimble Connect Identity Data': 'Floor',
       });
-      const result = processor.groupItemsWithAggregation(
+      const result = processor.convertAndAggregateItemsByGroup(
         mockConnectFileItems,
         ['Product Name,Product', 'Family Name,Trimble Connect Identity Data'],
-        'model-1'
+        'model-1',
+        true,
+        mockPsetDefinitions
       );
 
       // This should create 3 groups:
@@ -200,7 +236,13 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const result = processor.groupItemsWithAggregation(itemsWithStringCounts, ['Product Name,Product'], 'model-1');
+      const result = processor.convertAndAggregateItemsByGroup(
+        itemsWithStringCounts,
+        ['Product Name,Product'],
+        'model-1',
+        true,
+        mockPsetDefinitions
+      );
 
       // Find header by ID
       const header = result.find((h) => h.id === 'model-1_M_RPC Beetle' && h.parentId === null);
@@ -229,7 +271,13 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const result = processor.groupItemsWithAggregation(itemsWithMissingProps, ['Product Name,Product'], 'model-1');
+      const result = processor.convertAndAggregateItemsByGroup(
+        itemsWithMissingProps,
+        ['Product Name,Product'],
+        'model-1',
+        true,
+        mockPsetDefinitions
+      );
 
       // Should have 2 headers - one for undefined and one for M_RPC Beetle
       const headers = result.filter((item) => item.parentId === null);
@@ -265,16 +313,111 @@ describe('ConnectFileProcessor', () => {
           'Product Name,Product': 'TestProduct',
         },
       ];
-      
-      const result = processor.groupItemsWithAggregation(items, ['Product Name,Product'], null);
-      
+
+      const result = processor.convertAndAggregateItemsByGroup(
+        items,
+        ['Product Name,Product'],
+        null,
+        false,
+        mockPsetDefinitions
+      );
       const header = result.find((h) => h.parentId === null);
       expect(header).toBeDefined();
       expect(header.id).toBe('TestProduct');
       expect(header.count.value).toBe(15);
-     
+
       const children = result.filter((item) => item.parentId === 'TestProduct');
       expect(children.length).toBe(2);
+      expect(children[0]).toEqual({
+        id: '1',
+        itemType: 'Object',
+        referenceId: 'ref1',
+        origin: '3D Model',
+        count: { value: 5 },
+        'Product Name,Product': {
+          quantityTakeoffId: null,
+          value: 'TestProduct',
+          propertyType: 5,
+          annotationId: null,
+          hasAnnotation: false,
+          originalValue: null,
+          isManuallyEdited: false,
+        },
+        parentId: 'TestProduct',
+        itemDescription: 'TestProduct (1)',
+      });
+      expect(children[1]).toEqual({
+        id: '2',
+        itemType: 'Object',
+        referenceId: 'ref2',
+        origin: '3D Model',
+        count: { value: 10 },
+        'Product Name,Product': {
+          quantityTakeoffId: null,
+          value: 'TestProduct',
+          propertyType: 5,
+          annotationId: null,
+          hasAnnotation: false,
+          originalValue: null,
+          isManuallyEdited: false,
+        },
+        parentId: 'TestProduct',
+        itemDescription: 'TestProduct (2)',
+      });
+    });
+
+    it('should Convert properties to property detail structure', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 5 },
+          'Product Name,Product': 'TestProduct',
+        },
+        {
+          id: '2',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 10 },
+          'Product Name,Product': 'TestProduct',
+        },
+      ];
+
+      const result = processor.convertAndAggregateItemsByGroup(
+        items,
+        ['Product Name,Product'],
+        'model-1',
+        false,
+        mockPsetDefinitions
+      );
+      const header = result.find((h) => h.parentId === null);
+      expect(header).toBeDefined();
+      expect(header.id).toBe('model-1_TestProduct');
+      expect(header.count.value).toBe(15);
+
+      const children = result.filter((item) => item.parentId === 'model-1_TestProduct');
+      expect(children.length).toBe(2);
+      expect(children[0]['Product Name,Product']).toEqual({
+        quantityTakeoffId: null,
+        value: 'TestProduct',
+        propertyType: 5,
+        annotationId: null,
+        hasAnnotation: false,
+        originalValue: null,
+        isManuallyEdited: false,
+      });
+      expect(children[1]['Product Name,Product']).toEqual({
+        quantityTakeoffId: null,
+        value: 'TestProduct',
+        propertyType: 5,
+        annotationId: null,
+        hasAnnotation: false,
+        originalValue: null,
+        isManuallyEdited: false,
+      });
     });
   });
 
@@ -395,6 +538,202 @@ describe('ConnectFileProcessor', () => {
       expect(parseCountValueMethod(undefined)).toBe(0);
       expect(parseCountValueMethod({})).toBe(0);
       expect(parseCountValueMethod([])).toBe(0);
+    });
+  });
+
+  describe('convertItemPropertyValues', () => {
+    it('should convert length, area, and volume properties', () => {
+      const psetMap = new Map([
+        ['Length,Product', { propertyType: 0, propertyName: 'Length', pSetName: 'Product' }],
+        ['Area,Product', { propertyType: 1, propertyName: 'Area', pSetName: 'Product' }],
+        ['Volume,Product', { propertyType: 2, propertyName: 'Volume', pSetName: 'Product' }],
+        ['Product Name,Product', { propertyType: 5, propertyName: 'Product Name', pSetName: 'Product' }],
+      ]);
+      const item: ConnectFileItem = {
+        id: '1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref1',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+        'Length,Product': 1000,
+        'Area,Product': 2,
+        'Volume,Product': 3,
+        'Product Name,Product': 'Test Product',
+      };
+      const converted = (processor as any).convertItemPropertyValues(item, true, psetMap);
+      expect(converted['Length,Product']['value']).toEqual(1);
+      expect(converted['Area,Product']['value']).toEqual(2);
+      expect(converted['Volume,Product']['value']).toEqual(3);
+      expect(typeof converted['Length,Product'].value).toBe('number');
+    });
+  });
+
+  describe('getCovertedPropertyValue', () => {
+    it('should convert based on property type and isMetricJob', () => {
+      // Length
+      expect(getCovertedPropertyValue(0, 1000, true)).toEqual(1);
+      expect(getCovertedPropertyValue(0, 1000, false)).toEqual(3.28084);// 1000 mm to ft
+      // Area
+      expect(getCovertedPropertyValue(1, 2, true)).toEqual(2);
+      expect(getCovertedPropertyValue(1, 2, false)).toEqual(21.5278); // 2 m² to ft²
+      // Volume
+      expect(getCovertedPropertyValue(2, 3, true)).toEqual(3);
+      expect(getCovertedPropertyValue(2, 3, false)).toEqual(105.9441); // 3 m³ to ft³
+      // Invalid type
+      expect(getCovertedPropertyValue(5, 100, true)).toBe(100);
+      expect(getCovertedPropertyValue(5, 100, false)).toBe(100);
+      // value null
+      expect(getCovertedPropertyValue(1, null, true)).toBe(0);
+      expect(getCovertedPropertyValue(1, null, false)).toBe(0);
+    });
+  });
+
+  describe('ConnectFileProcessor aggregation logic', () => {
+    let processor: ConnectFileProcessor;
+
+    beforeEach(() => {
+      processor = new ConnectFileProcessor();
+    });
+
+    it('should aggregate measure type properties by summing values', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 2 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          Length_Product: {
+            propertyType: PropertyType.LengthMeasure,
+            value: 5,
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 3 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          Length_Product: {
+            propertyType: PropertyType.LengthMeasure,
+            value: 7,
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([[
+        'TypeA - ref1 - origin1', items
+      ]]), 'model1');
+      const header = result[0];
+      expect(header.Length_Product.value).toBe(12);
+    });
+
+    it('should aggregate non-measure type properties as "Varies" if values differ', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 2',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Varies');
+    });
+
+    it('should aggregate non-measure type properties as the value if all are the same', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Product 1');
+    });
+
+    it('should include properties not present in the first item but present in others', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          // No 'Product Name_Product' property here
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Product 1');
     });
   });
 });

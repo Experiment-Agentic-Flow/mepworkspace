@@ -26,7 +26,7 @@ export class DistributionboardDemandthresholdComponent {
 
   readonly localDemandThresholdInputName: string = CommonConstants.localDemandThreshold;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
 
   diversity: Diversity | null = null;
   localDemandThreshold: number | null = null;

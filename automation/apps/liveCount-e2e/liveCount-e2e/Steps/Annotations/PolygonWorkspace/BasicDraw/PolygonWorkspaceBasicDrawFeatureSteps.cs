@@ -156,10 +156,13 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     public void WhenTheEstimatorUpdatesThePolygonWorkspaceStyleProperties()
     {
       PointCoords[] selectPolWSCoords = { new(125, 125) };
+      PointCoords[] deSelectPolWSCoords = { new(500, 500) };
 
       _polygonWorkspaceHelper.UpdatePolygonWorkspaceStyleProperties();
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolWSCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolWSCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
@@ -175,7 +178,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       PointCoords[] selectWSCoords = { new(540, 515) };
 
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 150, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(375, 175, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
@@ -226,11 +229,13 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     public void WhenTheEstimatorUpdatesThePolygonWorkspaceLayer()
     {
       PointCoords[] selectWSCoords = { new(125, 125) };
-      PointCoords[] deselecWSCoords = { new(500, 500) };
+      PointCoords[] deselectWSCoords = { new(500, 500) };
 
-      _polygonWorkspaceHelper.UpdatePolygonWorkspaceLayer(selectWSCoords, deselecWSCoords);
+      _polygonWorkspaceHelper.UpdatePolygonWorkspaceLayer(selectWSCoords, deselectWSCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
@@ -400,6 +405,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     private void ValidateDimensionAnnotationForPolygonWorkspace(string expectedDimLength)
     {
       PointCoords[] selectDimCoords = { new(250, 250) };
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
       Assert.Equal(expectedDimLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
     }

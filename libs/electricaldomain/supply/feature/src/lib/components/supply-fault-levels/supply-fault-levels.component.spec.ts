@@ -5,6 +5,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SupplyFaultLevelsComponent } from './supply-fault-levels.component';
+import { signal } from '@angular/core';
 
 describe('SupplyFaultLevelsComponent', () => {
   let component: SupplyFaultLevelsComponent;
@@ -31,6 +32,7 @@ describe('SupplyFaultLevelsComponent', () => {
       ze: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, selectAlternativeStep: 0.1, preferredAlternativeValue: 0.02, notAvailableReason: '' },
     });
     supplyFacadeStub.fetchedSystemEarthingOptions$ = EMPTY;
+    supplyFacadeStub.inputEnabledSignal  = signal(true);
 
     await TestBed.configureTestingModule({
       imports: [
