@@ -275,7 +275,7 @@ describe('Data Processor Worker', () => {
           createdDate: '',
           status: '',
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
         },
         {
           id: 'model2',
@@ -287,7 +287,7 @@ describe('Data Processor Worker', () => {
           createdDate: '',
           status: '',
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
         },
       ];
 
@@ -500,7 +500,7 @@ describe('Data Processor Worker', () => {
           createdDate: '',
           status: '',
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
         },
       ];
 
@@ -544,7 +544,7 @@ describe('Data Processor Worker', () => {
           createdDate: '',
           status: '',
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
         },
       ];
 
