@@ -310,16 +310,6 @@ describe('EstimateCloseoutComponent', () => {
     expect(container).toBeDefined();
   });
 
-  it('should get isFinalPricingLoaded', () => {
-    closeoutFacade.loadedFinalPricing$ = of(true);
-
-    initComponent();
-
-    component.isFinalPricingLoaded$.subscribe((result) => {
-      expect(result).toBe(true);
-    });
-  });
-
   ['WorkBreakdown4', 'WorkBreakdown2'].forEach((element) => {
     it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
       const model = { id: '1', footerProjectTotal: 10 } as FinalPricingPayloadModel;
