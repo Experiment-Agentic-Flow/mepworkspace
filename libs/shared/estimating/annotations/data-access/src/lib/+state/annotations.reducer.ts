@@ -217,7 +217,7 @@ export function annotationsReducer(
 
     case commitPendingAnnotationGroupsSuccess.type:
     case AnnotationCommands.syncSavedAnnotationGroup.type: {
-      const savedGroups = 'payload' in action ? [action.payload] : action.groups;
+      const savedGroups = 'payload' in action ? action.payload : action.groups;
       const annotationGroups = [...state.annotationGroups];
       const replacedAnnotationGroups: AnnotationGroup[] = [];
 
@@ -238,7 +238,7 @@ export function annotationsReducer(
         state.filterTakeoffIds.length > 0
           ? Array.from(new Set(state.filterTakeoffIds.concat(savedGroups.map((group) => group.estimateLineItemId))))
           : state.filterTakeoffIds;
-          
+
       state = {
         ...state,
         annotationGroups,
@@ -310,7 +310,7 @@ export function annotationsReducer(
       };
       break;
     }
-    
+
     case updateAnnotationGroupsUpdateTakeoffSagaSuccess.type:
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
@@ -356,7 +356,7 @@ export function annotationsReducer(
               // only show annotations for the current drawing
               annotationGroups.push(saveObject.annotationGroup);
             }
-            
+
             savedGroupIds.push(saveObject.annotationGroup.id);
             if (saveObject.annotationGroup.estimateLineItemId) {
               savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);

@@ -49,7 +49,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
           EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
-          AnnotationCommands.syncSavedAnnotationGroup(action.takeoffInformation.annotationGroup),
+          AnnotationCommands.syncSavedAnnotationGroup(action.takeoffInformation.annotationGroups),
         ];
       })
     )
