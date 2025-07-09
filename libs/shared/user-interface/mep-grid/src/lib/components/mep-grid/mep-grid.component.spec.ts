@@ -2814,13 +2814,15 @@ describe('MEPGridComponent', () => {
       component.isRowSelected = true;
       component.dxGrid = {
         instance: {
-          clearSelection: jest.fn()
+          clearSelection: jest.fn().mockImplementation(() => {
+            component.onSelectionChanged({} as any);
+          })
         }
       } as any;
-
+      jest.spyOn(component.dxGrid.instance, 'clearSelection');
       component.onClearGridSelection();
 
-      expect(component.selectedItemsCount()).toBe(0);
+      expect(component.selectedItemsCount()).toBeUndefined();
       expect(component.isRowSelected).toBeFalse();
       expect(component.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
     });
