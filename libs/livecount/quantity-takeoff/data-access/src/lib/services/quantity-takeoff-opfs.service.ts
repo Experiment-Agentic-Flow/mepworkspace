@@ -33,7 +33,7 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { UpdateQuantityRequest } from '../models/request-options';
+import { ChangeSetDetails } from '../models/change-set-details';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -453,12 +453,21 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const estimateId = this.estimatesApi.selectedEstimateId();
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
 
-    // Main processing pipeline with smaller focused operations
-    return this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
-      switchMap((psetDefinitionsForConnectFileIds) =>
+    // Call both services in parallel
+    return forkJoin({
+      psetDefinitionsForConnectFileIds: this.quantityTakeoffService.getPsetDefinitions(connectFileIds),
+      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForModels(estimateId),
+    }).pipe(
+      switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails }) =>
         this.loadConnectFilesForProcessing(connectFileIds).pipe(
           switchMap((connectFilesData) =>
-            this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)
+            this.processDataInWorker(
+              connectFilesData,
+              jobModelsList,
+              isMetricJob,
+              psetDefinitionsForConnectFileIds,
+              ChangeSetDetails // pass change set details here
+            )
           ),
           switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
         )
@@ -468,17 +477,17 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Process change set details for updating quantities
-   * @param changeSetDetails Array of change set details to process
+   * @param ChangeSetDetails Array of change set details to process
    * @returns Observable indicating whether the operation was successful
    */
-  processChangeSetDetails(changeSetDetails: UpdateQuantityRequest[]): Observable<boolean> {
-    if (!changeSetDetails?.length) {
+  processChangeSetDetails(ChangeSetDetails: ChangeSetDetails[]): Observable<boolean> {
+    if (!ChangeSetDetails?.length) {
       console.warn('No change set details provided for processing');
       return of(true);
     }
 
     const estimateId = this.estimatesApi.selectedEstimateId();
-    this.opfsService.saveChangeSetDetails(estimateId, changeSetDetails);
+    this.opfsService.saveChangeSetDetails(estimateId, ChangeSetDetails);
   }
   /**
    * Load connect files required for processing
@@ -499,7 +508,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     connectFilesData: Record<string, ConnectFileItem[]>,
     modelsList: Model3D[],
     isMetricJob: boolean,
-    psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[]
+    psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[],
+    changeSetDetails: ChangeSetDetails[]
   ): Observable<ProcessConnectFileDataResponse> {
     return this.sendToDataProcessor<ProcessConnectFileDataResponse, ProcessConnectFileDataRequest>(
       DataProcessorMessageType.ProcessConnectFileData,
@@ -508,6 +518,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         modelsList,
         isMetricJob,
         psetDefinitionsForConnectFileIds,
+        changeSetDetails,
       }
     ).pipe(
       catchError((error) => {

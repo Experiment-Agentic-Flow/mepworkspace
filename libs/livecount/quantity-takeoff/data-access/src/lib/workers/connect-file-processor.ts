@@ -11,6 +11,7 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ChangeSetDetails } from '../models/change-set-details';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +29,8 @@ export class ConnectFileProcessor {
     groupBy: Array<keyof ConnectFileItem>,
     modelId: string,
     isMetricJob: boolean,
-    psetDefinitions: PsetDefinition[]
+    psetDefinitions: PsetDefinition[],
+    changeSetDetails: ChangeSetDetails[]
   ): ConnectFileItem[] {
     // Early return if no data
     if (!connectFileItems?.length) {
@@ -45,7 +47,7 @@ export class ConnectFileProcessor {
     );
 
     // Create result array with headers and children
-    return this.createHeadersAndChildItems(groups, modelId);
+    return this.createHeadersAndChildItems(groups, modelId, changeSetDetails);
   }
 
   /**
@@ -156,14 +158,27 @@ export class ConnectFileProcessor {
    * @param modelId Model ID to assign
    * @returns Flat array with header and child items
    */
-  private createHeadersAndChildItems(groups: Map<string, ConnectFileItem[]>, modelId: string): ConnectFileItem[] {
+  private createHeadersAndChildItems(groups: Map<string, ConnectFileItem[]>, modelId: string, changeSetDetails: ChangeSetDetails[]): ConnectFileItem[] {
     const result: ConnectFileItem[] = [];
 
     groups.forEach((items, compositeKey) => {
       const firstItem = items[0];
+      const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
 
       let totalCountValue = 0;
       const propertyValuesMap: { [key: string]: PropertyDetail[] } = {};
+
+      // Map child items with parent reference
+      const childItems = items.map((item, index) => ({
+        ...item,
+        id: modelId ? `${modelId}_${item.id}` : item.id,
+        parentId: parentId,
+        itemDescription: `${compositeKey} (${index + 1})`,
+      }));
+      
+      // Apply change set details for child items first, so that they are updated before aggregation
+      // This ensures that any manual edits in the change set for child Items are reflected in the aggregated properties
+      this.applyChangeSetDetails(childItems, changeSetDetails);
 
       // Single pass: sum count and collect property values
       for (const item of items) {
@@ -179,8 +194,6 @@ export class ConnectFileProcessor {
       }
 
       // Create header record
-      const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
-
       const headerRecord: ConnectFileItem = {
         id: parentId,
         parentId: null,
@@ -194,19 +207,47 @@ export class ConnectFileProcessor {
         ...this.aggregateItemProperties(propertyValuesMap),
       };
 
-      // Map child items with parent reference
-      const childItems = items.map((item, index) => ({
-        ...item,
-        id: modelId ? `${modelId}_${item.id}` : item.id,
-        parentId: parentId,
-        itemDescription: `${compositeKey} (${index + 1})`,
-      }));
-
+      
       // Add header and children to result array
       result.push(headerRecord, ...childItems);
     });
 
+    const headerRecords = result.filter((item) => item.parentId === null || item.parentId === undefined);
+    this.applyChangeSetDetails(headerRecords, changeSetDetails);
     return result;
+  }
+
+  private applyChangeSetDetails(
+    items: ConnectFileItem[],
+    changeSetDetails: ChangeSetDetails[]
+  ): void {
+    for (const item of items) {
+      // Find changeset for this item (by id)
+      const changeSet = changeSetDetails?.find((cs) => cs.id === item.id);
+      if (changeSet && changeSet.changeSet) {
+        // For each property in the changeset
+        changeSet.changeSet.forEach((change) => {
+          if (change) {
+            const fieldName = change.FieldName;
+            const value = isNaN(Number(change.Value)) ? change.Value : Number(change.Value);
+            // Only update if isManuallyEdited is true
+            if (!item[fieldName] || typeof item[fieldName] !== 'object') {
+              // If property doesn't exist or is not an object, create it
+              item[fieldName] = {
+                value: value,
+                isManuallyEdited: true,
+              } as PropertyDetail;
+            } else {
+              const existingValue = item[fieldName].value;
+              // Update value and isManuallyEdited flag
+              item[fieldName].value = value;
+              item[fieldName].isManuallyEdited = true;
+              item[fieldName].originalValue = existingValue;
+            }
+          }
+        });
+      }
+    }
   }
 
   /**
