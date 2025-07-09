@@ -2,5 +2,5 @@
 
 .number-stepper-section-container.disabled {
   background-color: #f1f1f6;
-  pointer-events: none;
+  pointer-events: none; // Prevent interaction with disabled inputs (like selecting the text)
 }

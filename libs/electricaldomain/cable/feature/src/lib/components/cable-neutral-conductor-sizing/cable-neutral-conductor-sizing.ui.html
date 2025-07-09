@@ -37,7 +37,7 @@
                         <label class="details-section-dropdown-header-label-text">{{t('cable.details.size')}}</label>
                     </div>
                     <div class="details-section-dropdown-container">
-                          @let isDisabled = nsc.opts.reducedNeutralSizeId.available === false || !isInputEnabledSignal();
+                        @let isDisabled = nsc.opts.reducedNeutralSizeId.available === false || !isInputEnabledSignal();
                         <div class="details-section-dropdown-input-container"          
                             [ngClass]="{'disabled' : isDisabled}">
                             <mat-select id="reducedNeutralSizeId" class="details-section-dropdown-input-text dropdown-icon-16"
