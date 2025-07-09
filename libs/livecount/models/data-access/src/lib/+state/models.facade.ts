@@ -78,10 +78,6 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.deleteModel({ model }));
   }
 
-  loadModelProperties(modelId: string) {
-    this.store.dispatch(ModelsActions.loadModelProperties({ modelId }));
-  }
-
   saveTemplate(template: Template) {
     this.store.dispatch(ModelsActions.saveTemplate({ template }));
   }
