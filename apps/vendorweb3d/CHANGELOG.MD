@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fixed invalid calendar popup taking the entire screen [CONHI-59661](https://jira.trimble.tools/browse/CONHI-59661)
 - Fixed request status table to allow for filtering across issue type column [CONHI-59568](https://jira.trimble.tools/browse/CONHI-59568)
 - Added next and previous buttons to the request status popout [CONHI-59748](https://jira.trimble.tools/browse/CONHI-59748)
+- Fixed issue with being able to scroll while download list/history popup is open [CONHI-59748](https://jira.trimble.tools/browse/CONHI-59750) 
 
 ## [2025.26.4] [06/27/2025] [PROD]
 - Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)
