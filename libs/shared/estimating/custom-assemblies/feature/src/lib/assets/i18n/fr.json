@@ -116,6 +116,12 @@
     "takeoffType_LnC": "Nombre et longueur",
     "takeoffTypeIsRequiredMessage": "Au moins un type de décollage est requis"
   },
+  "designationsAutoCreate": {
+    "createDesignationsFromSchedules": "Créer une liste de désignation à partir des horaires",
+    "cancel": "Annuler",
+    "createDesignationsFromListTitle": "Créer des désignations à partir de plannings",
+    "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en surbrillance les plannings à utiliser pour la création de désignations"
+  },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",
   "deleteCancelButtonText": "Annuler"
