@@ -22,7 +22,8 @@ import {
   takeoffManagerLoadedSuccess,
   QuantityTakeoffPartialState,
   ConnectFileItem,
-  UpdateQuantityRequest,
+  ChangeSetDetails,
+  ChangeSetItem,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable, filter, firstValueFrom, forkJoin, from, map, tap, lastValueFrom } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
@@ -32,6 +33,7 @@ import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-de
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
 import { invisibleUnicodeText } from '../../../constants/constants';
+import { v } from '@angular/cdk/scrolling-module.d-BvCGMKMo';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -60,7 +62,7 @@ export class TakeoffItemGridConfig {
     this.active3DPropertiesList = value || [];
   }
 
-  getActive3DPropertiesList(): ActivePropertiesInfo[] { 
+  getActive3DPropertiesList(): ActivePropertiesInfo[] {
     return this.active3DPropertiesList;
   }
 
@@ -194,33 +196,48 @@ export class TakeoffItemGridConfig {
       },
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       update: async (key, values) => {
-        const updateRequest: UpdateQuantityRequest = {
+        const targetArray = parentId ? this.loadedElements : this.loadedItems;
+        const item = targetArray.find((i) => i.id === key);
+        const updateRequest: ChangeSetDetails = {
           id: key,
           estimateId: selectedEstimateId,
           parentId: parentId,
-          changeSet: [JSON.stringify(values)],
+          changeSet: [
+            Object.keys(values).reduce((acc, prop) => {
+              acc[prop] = {
+                FieldName: prop,
+                Value: values[prop].value !== undefined ? values[prop].value : values[prop],
+              } as ChangeSetItem;
+              return acc;
+            }, {} as ChangeSetItem),
+          ],
         };
         console.log('Updating takeoff item:', key, values, updateRequest);
-        // return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then((response) => {
-        //   if (response) {
-        return await this.handleUpdate(parentId, selectedEstimateId, key, values);
-        //   } else {
-        //     throw new Error('Update failed');
-        //   }
+        return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
+          if (response) {
+            return await this.handleUpdate(parentId, selectedEstimateId, item, values);
+          } else {
+            throw new Error('Update failed');
+          }
+        });
       },
     });
   }
 
-  private async handleUpdate(parentId: string, selectedEstimateId: string, key: string, values: any): Promise<boolean> {
-    const targetArray = parentId ? this.loadedElements : this.loadedItems;
-    const item = targetArray.find((i) => i.id === key);
+  private async handleUpdate(
+    parentId: string,
+    selectedEstimateId: string,
+    item: ConnectFileItem,
+    values: any
+  ): Promise<boolean> {
     if (!item) return;
 
     let parentItem: ConnectFileItem | undefined;
     if (parentId) {
       parentItem = this.loadedItems.find((i) => i.id === parentId);
     }
-
+    //update Item with the latest values
+    // Iterate over each property in values and update the item accordingly
     Object.keys(values).forEach((prop) => {
       const updated = values[prop];
       const current = item[prop];

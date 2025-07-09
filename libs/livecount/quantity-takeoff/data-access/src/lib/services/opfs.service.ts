@@ -6,7 +6,7 @@
 // Import type declarations for the FileSystem Access API
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { UpdateQuantityRequest } from '../models/request-options';
+import { ChangeSetDetails } from '../models/change-set-details';
 
 @Injectable({
   providedIn: 'root',
@@ -201,7 +201,7 @@ export class OPFSService {
    * This stores the change set details in changeSet.json within the estimate's subfolder
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async saveChangeSetDetails(estimateId: string, changeSet: UpdateQuantityRequest[]): Promise<boolean> {
+  async saveChangeSetDetails(estimateId: string, changeSet: ChangeSetDetails[]): Promise<boolean> {
     return this.saveFileForEstimate(estimateId, 'changeSet.json', changeSet);
   }
 

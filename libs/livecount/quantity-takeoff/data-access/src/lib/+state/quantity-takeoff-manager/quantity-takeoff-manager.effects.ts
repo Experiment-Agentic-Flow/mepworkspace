@@ -9,7 +9,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
-import { UpdateQuantityRequest } from '../../models/request-options';
+import { ChangeSetDetails } from '../../models/change-set-details';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -135,18 +135,18 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  getChangeSetsForModels$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.getChangeSetsForModels),
-      switchMap(({ jobModelsList }) =>
-         this.quantityTakeoffService.getChangeSetsForModels(jobModelsList).pipe(
-          map((changeSets: UpdateQuantityRequest[]) => {
-            this.quantityTakeoffOPFSService.processChangeSetDetails(changeSets);
-            return QuantityTakeoffManagerAction.getChangeSetsForModelsSuccess({ changeSets });
-          }),
-          catchError((error) => of(QuantityTakeoffManagerAction.getChangeSetsForModelsFailure({ error })))
-        )
-      )
-    )
-  );
+  // getChangeSetsForModels$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(QuantityTakeoffManagerAction.getChangeSetsForModels),
+  //     switchMap(({ jobModelsList }) =>
+  //        this.quantityTakeoffService.getChangeSetsForModels().pipe(
+  //         map((changeSets: ChangeSetDetails[]) => {
+  //           this.quantityTakeoffOPFSService.processChangeSetDetails(changeSets);
+  //           return QuantityTakeoffManagerAction.getChangeSetsForModelsSuccess({ changeSets });
+  //         }),
+  //         catchError((error) => of(QuantityTakeoffManagerAction.getChangeSetsForModelsFailure({ error })))
+  //       )
+  //     )
+  //   )
+  // );
 }

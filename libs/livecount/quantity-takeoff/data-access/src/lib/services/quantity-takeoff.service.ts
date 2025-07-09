@@ -11,7 +11,7 @@ import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworksp
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { UpdateQuantityRequest } from '../models/request-options';
+import { ChangeSetDetails } from '../models/change-set-details';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +24,7 @@ export class QuantityTakeoffService {
     private translocoService: TranslocoService
   ) {}
 
-  updateTakeoffItem(takeoffItem: UpdateQuantityRequest): Observable<boolean> {
+  updateTakeoffItem(takeoffItem: ChangeSetDetails): Observable<boolean> {
     return this.httpClient.put<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
       headers: this.getHeaders(),
     });
@@ -87,38 +87,11 @@ export class QuantityTakeoffService {
     );
   }
 
-  getChangeSetsForModels(jobModelsList: any[]): Observable<UpdateQuantityRequest[]> {
-    let changeSetDetails: UpdateQuantityRequest[] = [
-      {
-        changeSet: ['{"count":{"value":5}}', '{"Volume,CalculatedGeometryValues":{"value":550}}'],
-        estimateId: '848a5759-70e1-46b3-be1a-69c227e2f786',
-        id: '1d545712-f308-273e-f9a7-8f9374041710_Basic Wall:Interior - 138mm Partition (1-hr):162381',
-        parentId: undefined,
-      },
-      {
-        changeSet: ['{"Area,CalculatedGeometryValues":{"value":4.5}}'],
-        estimateId: '848a5759-70e1-46b3-be1a-69c227e2f786',
-        id: '1d545712-f308-273e-f9a7-8f9374041710_Rectangular Mullion:30mm Square:166902',
-        parentId: undefined,
-      },
-      {
-        changeSet: ['{"count":{"value":"5"}}'],
-        estimateId: '848a5759-70e1-46b3-be1a-69c227e2f786',
-        id: '1d545712-f308-273e-f9a7-8f9374041710_27',
-        parentId: '1d545712-f308-273e-f9a7-8f9374041710_Basic Wall:Interior - 138mm Partition (1-hr):157831',
-      },
-      {
-        changeSet: ['{"Volume,CalculatedGeometryValues":{"value":60}}'],
-        estimateId: '848a5759-70e1-46b3-be1a-69c227e2f786',
-        id: '1d545712-f308-273e-f9a7-8f9374041710_20',
-        parentId: '1d545712-f308-273e-f9a7-8f9374041710_Rectangular Mullion:30mm Square:167102',
-      },
-    ];
-    return of(changeSetDetails);
-    // return this.httpClient.post<UpdateQuantityRequest[]>(
-    //   `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ChangeSetsForModels`,
-    //   jobModelsList,
-    //   { headers: this.getHeaders() }
-    // );
+  getChangeSetsForModels(estimateId: string): Observable<ChangeSetDetails[]> {
+    return this.httpClient.post<ChangeSetDetails[]>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/changeset`,
+      estimateId,
+      { headers: this.getHeaders() }
+    );
   }
 }
