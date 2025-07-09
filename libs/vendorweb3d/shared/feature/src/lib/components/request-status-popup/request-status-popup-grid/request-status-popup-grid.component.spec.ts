@@ -177,4 +177,20 @@ describe('RequestStatusPopupGridComponent', () => {
       expect(result).toBe('Under Review');
     });
   });
+
+  describe('customFilterExpression', () => {
+    const testCases = [
+      { input: '', expected: null },
+      { input: 'Incorrect Fitmen', expected: ['issueTypes', 'contains', 'incorrectfitmen'] },
+      { input: 'incorrect fitmen ', expected: ['issueTypes', 'contains', 'incorrectfitmen'] },
+      { input: 'data Inaccurate', expected: ['issueTypes', 'contains', 'datainaccurate'] },
+    ];
+
+    testCases.forEach(({ input, expected }) => {
+      it(`should return ${expected} for input "${input}"`, () => {
+        const result = component.customFilterExpression(input);
+        expect(result).toEqual(expected);
+      });
+    });
+  });
 });
