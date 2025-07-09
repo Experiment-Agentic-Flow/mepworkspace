@@ -47,10 +47,6 @@ export class ModelsService {
     );
   }
 
-  loadModelProperties(connectFileId: string): Observable<any> {
-    return this.httpClient.get<any>(`${this.trimbleModelsBaseURI}/models/${connectFileId}/psetdefs?top=30000&offset=0`);
-  }
-
   loadConnectFileThumbnail(fileId: string): Promise<Blob> {
     return this.httpClient
       .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
@@ -74,7 +70,7 @@ export class ModelsService {
       estimateId: model3D.estimateId,
       name: model3D.name,
       groupProperties: model3D.groupingDefinition,
-      itemTypes: model3D.itemTypes,
+      selectedItemTypes: model3D.selectedItemTypes,
       activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,

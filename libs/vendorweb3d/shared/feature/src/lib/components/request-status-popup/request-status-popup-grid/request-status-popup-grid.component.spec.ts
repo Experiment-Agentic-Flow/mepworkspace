@@ -28,8 +28,8 @@ describe('RequestStatusPopupGridComponent', () => {
     fixture = TestBed.createComponent(RequestStatusPopupGridComponent);
     component = fixture.componentInstance;
 
-    component.dataGrid = { instance: mockDataGridInstance as any, } as DxDataGridComponent;
-    component.dateRangeBox = { instance: mockDateRangeBoxInstance as any, } as DxDateRangeBoxComponent;
+    component.dataGrid = { instance: mockDataGridInstance as any } as DxDataGridComponent;
+    component.dateRangeBox = { instance: mockDateRangeBoxInstance as any } as DxDateRangeBoxComponent;
     component.selectedStatus = 'All';
   });
 
@@ -80,8 +80,10 @@ describe('RequestStatusPopupGridComponent', () => {
     component.dateChanged(event);
 
     expect(mockDataGridInstance.filter).toHaveBeenCalledWith([
-      ['submissionDate', '>=', startDate], 'and', ['submissionDate', '<=', endDate],
-      ['status', '=', component.selectedStatus]
+      ['submissionDate', '>=', startDate],
+      'and',
+      ['submissionDate', '<=', endDate],
+      ['status', '=', component.selectedStatus],
     ]);
   });
 
@@ -99,7 +101,9 @@ describe('RequestStatusPopupGridComponent', () => {
     component.dateChanged(event);
 
     expect(mockDataGridInstance.filter).toHaveBeenCalledWith([
-      ['submissionDate', '>=', startDate], 'and', ['submissionDate', '<=', endDate]
+      ['submissionDate', '>=', startDate],
+      'and',
+      ['submissionDate', '<=', endDate],
     ]);
   });
 
@@ -122,6 +126,39 @@ describe('RequestStatusPopupGridComponent', () => {
 
     component.onContentReady(mockEvent as any);
     expect(component.visibleCount).toBe(7);
+  });
+
+  it('should evaluate issue type filter as a string', () => {
+    const issueTypeCellValue = component.calculateIssueTypeCellValue({
+      issueTypes: ['IssueType1', 'IssueType2', 'IssueType3'],
+      description: '',
+      id: 0,
+      manufacturer: '',
+      status: '',
+      submissionDate: undefined,
+      userEmail: '',
+    });
+
+    expect(issueTypeCellValue).toBe('IssueType1,IssueType2,IssueType3');
+  });
+
+  it('should define issue type filters', () => {
+    const mockFilter = [
+      { value: [component.calculateIssueTypeCellValue, '=', ''], text: '(Blank)' },
+      {
+        value: [component.calculateIssueTypeCellValue, 'contains', 'NewCatalogUpdated'],
+        text: 'New Catalog Updated',
+      },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'IncorrectSizing'], text: 'Incorrect Sizing' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'IncorrectFitmen'], text: 'Incorrect Fitmen' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'DataInaccurate'], text: 'Data Inaccurate' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'MissingSizes'], text: 'Missing Sizes' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'Incompatible'], text: 'Incompatible' },
+      { value: [component.calculateIssueTypeCellValue, 'contains', 'Other'], text: 'Other' },
+    ];
+    const filters = component.getIssueTypeFilters();
+
+    expect(filters).toStrictEqual(mockFilter);
   });
 
   describe('formatStatusText', () => {

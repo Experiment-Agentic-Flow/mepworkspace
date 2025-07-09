@@ -100,7 +100,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isGridLoadPanelDisabled = computed(() => {
     return this.mepGridApi()?.isRowEditing()
-  });  
+  });
 
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
@@ -259,7 +259,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
-  
+
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
@@ -1051,6 +1051,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       // key === 65 => the "A" key
       event.preventDefault();
     }
+  }
+
+  onClearSelection() {
+    this.clearRowSelection();
   }
 
   onGridApiReady(gridApi) {
