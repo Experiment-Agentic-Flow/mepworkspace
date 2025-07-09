@@ -1,4 +1,3 @@
-
 export const PRODUCT_DETAILS_MOCK = {
   description: 'Test product',
   files: [

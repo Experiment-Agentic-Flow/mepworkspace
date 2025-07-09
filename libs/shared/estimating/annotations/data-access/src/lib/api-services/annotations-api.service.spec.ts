@@ -398,4 +398,54 @@ describe('AnnotationsApiService', () => {
       expect(updateLinkedViewAnnotationSpy).toHaveBeenCalledWith(annotationGroup, viewport);
     });
   });
+
+  describe('setPendingAnnotationGroups', () => {
+    it('should call setPendingAnnotationGroup on the facade for each annotation group', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const setPendingAnnotationGroupSpy = jest.spyOn(annotationsFacade, 'setPendingAnnotationGroup');
+
+      const annotationGroups = [
+        { id: 'group1', drawingId: 'drawing1', annotations: [] } as AnnotationGroup,
+        { id: 'group2', drawingId: 'drawing1', annotations: [] } as AnnotationGroup,
+        { id: 'group3', drawingId: 'drawing2', annotations: [] } as AnnotationGroup,
+      ];
+
+      annotationsApi.setPendingAnnotationGroups(annotationGroups);
+
+      expect(setPendingAnnotationGroupSpy).toHaveBeenCalledTimes(3);
+      expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[0]);
+      expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[1]);
+      expect(setPendingAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroups[2]);
+    });
+  });
+
+  describe('commitPendingAnnotationGroupsByMultiPageId', () => {
+    it('should commit pending annotation groups by multi page id', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const commitPendingAnnotationGroupsByMultiPageIdSpy = jest.spyOn(
+        annotationsFacade,
+        'commitPendingAnnotationGroupsByMultiPageId'
+      );
+      const multiPageId = 'multi-page-id';
+
+      annotationsApi.commitPendingAnnotationGroupsByMultiPageId(multiPageId);
+
+      expect(commitPendingAnnotationGroupsByMultiPageIdSpy).toHaveBeenCalledWith(multiPageId);
+    });
+  });
+  
+  describe('discardPendingAnnotationGroupsByMultiPageId', () => {
+    it('should discard pending annotation groups by multi page id', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const discardPendingAnnotationGroupsByMultiPageIdSpy = jest.spyOn(
+        annotationsFacade,
+        'discardPendingAnnotationGroupsByMultiPageId'
+      );
+      const multiPageId = 'multi-page-id';
+
+      annotationsApi.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
+
+      expect(discardPendingAnnotationGroupsByMultiPageIdSpy).toHaveBeenCalledWith(multiPageId);
+    });
+  });
 });

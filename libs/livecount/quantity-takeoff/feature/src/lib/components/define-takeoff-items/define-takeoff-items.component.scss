@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep .define-takeoff-items-dialog {
   .dx-popup-title.dx-toolbar .dx-toolbar-before {
@@ -22,7 +22,7 @@
 
   .colored-chip {
     background-color: transparent !important;
-    border-color: #90939F !important;
+    border-color: #90939f !important;
 
     .clear-chip-btn {
       margin-left: -4px;
@@ -78,7 +78,9 @@
   .hover-only {
     visibility: hidden;
     opacity: 0;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease;
   }
 
   &:hover .hover-only {
@@ -94,4 +96,17 @@
   background: #cbcdd6;
   padding: 0px 2px;
   margin-left: 6px;
+}
+
+.tag-box-error {
+  border: 2px solid #e53935 !important;
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.tag-box-warning {
+  color: #e53935;
+  font-size: 13px;
+  margin-top: 4px;
+  margin-left: 2px;
 }

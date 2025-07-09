@@ -2,9 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AssemblyAction from './assembly.actions';
 import { AssemblyFacade } from './assembly.facade';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyFacade', () => {
   beforeEach(() => {

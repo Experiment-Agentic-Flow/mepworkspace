@@ -51,6 +51,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -190,6 +191,9 @@ describe('GraphicalTakeoffComponent', () => {
       },
       get cancelRunSuccess$() {
         return EMPTY;
+      },
+      get multiPageRunInfo$() {
+        return of(null);
       },
       clearTakeoffInProgress: jest.fn(() => 'clearTakeoffInProgress'),
       startTakeoff: jest.fn(() => 'startTakeoff'),
@@ -832,6 +836,17 @@ describe('GraphicalTakeoffComponent', () => {
           expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
         }
       });
+    });
+
+    it('should not cancel takeoff if multiPageRunInfo is not null', () => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of({
+        multiPageId: 'multiPageId'
+      } as MultiPageRunInfo));
+
+      createComponent();
+      component.isBottomPanelOpen = true;
+
+      expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
     });
   });
 

@@ -83,22 +83,6 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  applyActivatedProperties$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.applyActivatedProperties),
-      switchMap((action) =>
-        this.quantityTakeoffService.applyActivatedProperties(action.applyActivatedProperties).pipe(
-          map(() =>
-            QuantityTakeoffManagerAction.loadActiveProperties({
-              estimateId: action.applyActivatedProperties.estimateId,
-            })
-          ),
-          catchError((error) => of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error })))
-        )
-      )
-    )
-  );
-
   loadActiveProperties$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.loadActiveProperties),
@@ -130,9 +114,12 @@ export class QuantityTakeoffManagerEffects {
 
   processConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.downloadConnectModelsSuccess),
-      switchMap(({ result, jobModelsList }) => 
-        this.quantityTakeoffOPFSService.processConnectFilesData(jobModelsList).pipe(
+      ofType(
+        QuantityTakeoffManagerAction.downloadConnectModelsSuccess,
+        QuantityTakeoffManagerAction.processModelUpdates
+      ),
+      switchMap((action) => {
+        return this.quantityTakeoffOPFSService.processConnectFilesData(action.jobModelsList).pipe(
           map((result) => {
             if (!result) {
               return QuantityTakeoffManagerAction.processConnectModelsDataFailure({ 
@@ -142,8 +129,8 @@ export class QuantityTakeoffManagerEffects {
             return QuantityTakeoffManagerAction.processConnectModelsDataSuccess({ result });
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))
-        )
-      )
+        );
+      })
     )
   );
 }

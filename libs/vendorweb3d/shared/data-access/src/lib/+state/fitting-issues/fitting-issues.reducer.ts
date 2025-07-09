@@ -22,6 +22,8 @@ export const fittingIssuesInitialState: Vendorweb3dFittingIssuesState = {
   reportFittingIssueProductInfo: {
     productId: null,
     fileType: null,
+    fileName: null,
+    applicationVersion: null,
   },
   reportFittingIssue: {
     success: null,
@@ -36,6 +38,8 @@ const emptyStateCopy: Vendorweb3dFittingIssuesState = {
   reportFittingIssueProductInfo: {
     productId: null,
     fileType: null,
+    fileName: null,
+    applicationVersion: null,
   },
   reportFittingIssue: {
     success: null,
@@ -71,11 +75,13 @@ export const fittingIssuesReducer = createReducer(
       },
     };
   }),
-  on(fittingIssuesActions.reportFittingIssueProductInfo, (state, { productId, fileType }) => ({
+  on(fittingIssuesActions.reportFittingIssueProductInfo, (state, { productId, fileType, fileName, applicationVersion }) => ({
     ...state,
     reportFittingIssueProductInfo: {
       productId: productId,
       fileType: fileType,
+      fileName: fileName,
+      applicationVersion: applicationVersion,
     },
   })),
   on(fittingIssuesActions.reportFittingIssueSuccess, (state) => ({

@@ -23,7 +23,6 @@ import {
   DEFAULT_RECORD_COUNT,
   DownloadFilesData,
   MAX_SELECTION_LIMIT,
-  MOCK_PRODUCTS,
   PopupType,
   PRODUCT_DETAILS_MOCK,
   ProductDetailsFile,
@@ -442,7 +441,7 @@ describe('SearchComponent', () => {
     const lastViewedProductIdSpy = jest.spyOn(component, 'getLastViewedProductId');
     const firstSelectedProductIdSpy = jest.spyOn(component, 'getFirstSelectedProductId');
 
-    component.items = MOCK_PRODUCTS;
+    component.items = [PRODUCT_DETAILS_MOCK, PRODUCT_DETAILS_MOCK];
     component.selectedProducts = [];
 
     component.toggleProductsView(ProductsViewTypes.ListView);
@@ -457,14 +456,14 @@ describe('SearchComponent', () => {
     const lastViewedProductIdSpy = jest.spyOn(component, 'getLastViewedProductId');
     const firstSelectedProductIdSpy = jest.spyOn(component, 'getFirstSelectedProductId');
 
-    component.items = MOCK_PRODUCTS;
-    component.selectedProducts = [MOCK_PRODUCTS[28], MOCK_PRODUCTS[16], MOCK_PRODUCTS[18]];
+    component.items = [PRODUCT_DETAILS_MOCK, PRODUCT_DETAILS_MOCK, PRODUCT_DETAILS_MOCK, PRODUCT_DETAILS_MOCK];
+    component.selectedProducts = [component.items[2]];
 
     component.toggleProductsView(ProductsViewTypes.ListView);
 
     expect(lastViewedProductIdSpy).not.toHaveBeenCalled();
     expect(firstSelectedProductIdSpy).toHaveBeenCalled();
-    expect(scrollSpy).toHaveBeenCalledWith(MOCK_PRODUCTS[16].id);
+    expect(scrollSpy).toHaveBeenCalledWith(component.items[2].id);
   });
 
   it('should call selectProductsWithFiles when event value is "null" and not all items are selected', () => {

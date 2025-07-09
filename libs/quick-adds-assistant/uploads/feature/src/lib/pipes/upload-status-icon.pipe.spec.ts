@@ -16,6 +16,10 @@ describe('UploadStatusIconPipe', () => {
     expect(pipe.transform(UploadStatus.Pending)).toBe('/assets/images/icons/clock-icon.svg');
   });
 
+  it('should return correct icon for "Uploaded"', () => {
+    expect(pipe.transform(UploadStatus.Uploaded)).toBe('/assets/images/icons/clock-icon.svg');
+  });
+
   it('should return correct icon for "Processing"', () => {
     expect(pipe.transform(UploadStatus.Processing)).toBe('/assets/images/icons/circle-notch-icon.svg');
   });

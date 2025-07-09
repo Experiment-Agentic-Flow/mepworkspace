@@ -1510,6 +1510,30 @@ describe('Utilities', () => {
         expect(object.selectable).toBe(true);
       });
     });
+
+    [
+      { isDetached: true, isSelectable: false },
+      { isDetached: false, isSelectable: true },
+    ].forEach((testCase) => {
+      it(`should set selectable property with ${testCase.isSelectable} for object if the isDetached is ${testCase.isDetached}`, () => {
+        const object = {
+          groupType: AnnotationGroupType.autoCountTakeoff,
+          takeoffId: 'takeoffId',
+          set: jest.fn().mockName('object.set'),
+          locked: false,
+        } as any;
+
+        ActiveCanvas.detached = testCase.isDetached;
+
+        const utilities = TestBed.inject(Utilities);
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(testCase.isSelectable);
+
+        // reset detached state
+        ActiveCanvas.detached = false;
+      });
+    });
   });
 
   describe('clearSelection()', () => {

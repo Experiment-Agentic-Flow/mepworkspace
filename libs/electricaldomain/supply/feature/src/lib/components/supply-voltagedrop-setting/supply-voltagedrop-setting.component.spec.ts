@@ -1,16 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
+import { SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import { supplyFacade } from '../../../test-setup';
 import { SupplyVoltagedropSettingComponent } from './supply-voltagedrop-setting.component';
+import { signal } from '@angular/core';
+import { EMPTY, of } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('SupplyVoltagedropsettingComponent', () => {
   let component: SupplyVoltagedropSettingComponent;
   let fixture: ComponentFixture<SupplyVoltagedropSettingComponent>;
+  let supplyFacade: SupplyFacade;
+    let supply: ViewSupply = {
+      nominalSinglePhaseVoltage: 100,
+      nominalThreePhaseVoltage: 200
+    }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    supplyFacade = MockService(SupplyFacade);
+    supplyFacade.inputEnabledSignal = signal(true);
+    supplyFacade.fetchedSupply$ = of(supply);
+    supplyFacade.nominalSinglePhaseVoltage$ = of(230);
+    supplyFacade.fetchedVoltageDropSettingOptions$ = EMPTY;
+
+  await TestBed.configureTestingModule({
       imports: [
         SupplyVoltagedropSettingComponent,
         TranslocoTestingModule.forRoot({
@@ -31,5 +44,5 @@ describe('SupplyVoltagedropsettingComponent', () => {
 
   it('should create', () => {
     expect(true).toBeTruthy();
-  }); 
+  });
 });
