@@ -76,7 +76,7 @@ export class ReportsComponent implements OnDestroy {
 
         let wbsCategoryName = null;
         this.route.queryParams.pipe(take(1)).subscribe((params) => {
-          let categoryName = params['type'];
+          const categoryName = params['type'];
           if (Object.values(BreakdownType).includes(categoryName)) {
             wbsCategoryName = categoryName;
           }

@@ -15,7 +15,6 @@
     </div>
 
     @if(isOnFinalPricing){
-      @let isFinalPricingLoaded = closeoutFacade.loadedFinalPricing();
       <div class="footer-generate-quotation">
         <div class="dropdown">
           <button
@@ -25,7 +24,7 @@
             data-bs-toggle="dropdown"
             data-toggle="dropdown"
             aria-expanded="false"
-            [disabled]="!isFinalPricingLoaded"
+            [disabled]="!closeoutFacade.loadedFinalPricing()"
           >
             {{ t('finalPricingTab.estimateGenerateQuotationButton') }}
           </button>
