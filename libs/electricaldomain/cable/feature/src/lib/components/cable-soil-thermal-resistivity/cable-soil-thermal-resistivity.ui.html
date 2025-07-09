@@ -54,7 +54,7 @@
                     <div class="details-section-dropdown-header-container">
                         <label class="details-section-dropdown-header-label-text">{{t('cable.details.soilThermalResMeasure')}}</label>
                     </div>
-                    <div class="dropdown-input-container" style="width: 224px; height: 16px;">
+                    <div class="dropdown-input-container" style="width: 224px; height: 16px;"  [class.disabled]="!isInputEnabledSignal()">
                         <mat-select id="strdropdown" class="dropdown-input-text dropdown-icon-16"
                             [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
                             [disabled]="!isInputEnabledSignal()"
