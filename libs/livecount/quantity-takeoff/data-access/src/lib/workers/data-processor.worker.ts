@@ -167,6 +167,7 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
     modelProcessingConfigMap[model.id] = {
       connectFileId: model.connectFileId,
       groupingDefinition: model.groupingDefinition || [],
+      selectedItemTypes: model.selectedItemTypes || [],
     };
   });
 
@@ -187,7 +188,7 @@ function processAllModels(
 
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
-    const { connectFileId, groupingDefinition } = modelProcessingConfigMap[modelId];
+    const { connectFileId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = processConnectFileData.connectFilesData[connectFileId];
     const psetDefinitions =
       processConnectFileData.psetDefinitionsForConnectFileIds.find((def) => def.connectFileId === connectFileId)
@@ -195,18 +196,14 @@ function processAllModels(
 
     if (!items?.length) return;
 
+    const filteredItems = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
+
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
 
     // Converts item propert values based on the unit of measurement
     // and aggregates items based on the grouping definition
-    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(
-      items,
-      groupByFields,
-      modelId,
-      processConnectFileData.isMetricJob,
-      psetDefinitions
-    );
+    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(filteredItems, groupByFields, modelId, processConnectFileData.isMetricJob, psetDefinitions);
 
     allItems = allItems.concat(groupedItems);
   });

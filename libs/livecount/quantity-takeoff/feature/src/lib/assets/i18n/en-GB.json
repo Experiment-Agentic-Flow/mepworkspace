@@ -7,6 +7,8 @@
     "count": "Count"
   },
   "itemTypes": {
+    "importItemTypesHeader": "Import item types",
+    "selectAllCheckbox": "Select all",
     "other": "Other",
     "beam": "Beam",
     "column": "Column",
