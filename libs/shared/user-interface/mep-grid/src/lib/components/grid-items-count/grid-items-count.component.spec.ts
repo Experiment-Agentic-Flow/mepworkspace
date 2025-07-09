@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { GridItemsCountTemplateComponent } from './grid-items-count-template.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { GridItemsCountComponent } from './grid-items-count.component';
 
-describe('GridItemsCountTemplateComponent', () => {
-  let component: GridItemsCountTemplateComponent;
-  let fixture: ComponentFixture<GridItemsCountTemplateComponent>;
+describe('GridItemsCountComponent', () => {
+  let component: GridItemsCountComponent;
+  let fixture: ComponentFixture<GridItemsCountComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        GridItemsCountTemplateComponent,
+        GridItemsCountComponent,
         TranslocoTestingModule.forRoot({
           langs: {
             en: {
@@ -34,7 +34,7 @@ describe('GridItemsCountTemplateComponent', () => {
   });
 
   function createComponent(inputs: { totalItemsCount?: number; selectedItemsCount?: number } = {}) {
-    fixture = TestBed.createComponent(GridItemsCountTemplateComponent);
+    fixture = TestBed.createComponent(GridItemsCountComponent);
     component = fixture.componentInstance;
 
     Object.keys(inputs).forEach((key) => {
@@ -64,13 +64,13 @@ describe('GridItemsCountTemplateComponent', () => {
     expect(spanElement.textContent).toContain('10 / 100 selected');
   });
 
-  it('should emit clearSelection event when onClearSelection is called', () => {
-  createComponent({ totalItemsCount: 100, selectedItemsCount: 10 });
-  
-  const clearSelectionSpy = jest.spyOn(component.clearSelection, 'emit');
-  
-  component.onClearSelection();
-  
-  expect(clearSelectionSpy).toHaveBeenCalled();
+  it('should emit clearSelectionClicked event when onClearSelection is called', () => {
+    createComponent({ totalItemsCount: 100, selectedItemsCount: 10 });
+
+    const clearSelectionClickedSpy = jest.spyOn(component.clearSelectionClicked, 'emit');
+
+    component.onClearSelection();
+
+    expect(clearSelectionClickedSpy).toHaveBeenCalled();
   });
 });

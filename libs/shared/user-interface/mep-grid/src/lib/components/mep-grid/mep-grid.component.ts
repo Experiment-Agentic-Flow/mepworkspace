@@ -375,8 +375,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onClearGridSelection() {
-    this.selectedItemsCount.set(0);
-    this.isRowSelected = false;
     this.dxGrid.instance.clearSelection();
   }
 
