@@ -1,29 +1,27 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
+import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { distinctUntilChanged, filter, firstValueFrom, map, Subject, take, takeUntil } from 'rxjs';
+import { filter, firstValueFrom, map, Subject, take, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
   providers: [AddModelDialogService],
-  standalone: false
+  standalone: false,
 })
 export class AddModelsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
+  selectedItemTypes: ItemType[] = [];
   isMetricJob: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -36,26 +34,21 @@ export class AddModelsComponent implements OnDestroy {
     selectedCustomerId: string;
   };
   selectedTemplate?: Template;
-  public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
-  public addModelSteps = AddModelSteps;
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.LC_AddModelTemplate
   );
   public isInitialStateChanged$ = this.addModelDialogService.isInitialStateChanged$;
-  public isSaveAsNewTemplateProcessInitiated = false;
   public saveAsTemplateName = '';
   public templateOptions = TemplateOptions;
   private unsubscribe$ = new Subject<void>();
   templateEdited: boolean = false;
-
+  isModelSelected = false;
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private dialog: DialogService,
-    private addModelDialogService: AddModelDialogService,
-    private readonly mepToastService: MepToastService,
-    private readonly translocoService: TranslocoService,
+    private addModelDialogService: AddModelDialogService
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -67,7 +60,7 @@ export class AddModelsComponent implements OnDestroy {
       });
   }
 
-  continueToAddItemTypes(selectedModelDetails: {
+  onModelSelected(modelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
       fileName: string;
@@ -76,24 +69,23 @@ export class AddModelsComponent implements OnDestroy {
     selectedEstimateId: string;
     selectedProjectId: string;
     selectedCustomerId: string;
-  }) {
-    this.selectedModelDetails = selectedModelDetails;
-    this.moveToNextStep();
+  }): void {
+    this.isModelSelected = modelDetails.allFilesPromises.length > 0;
+
+    if (this.isModelSelected) {
+      // Update model details
+      this.selectedModelDetails = modelDetails;
+    }
   }
 
-  async onAddModel(selectedModelDetails: {
-    allFilesPromises: Promise<{
-      blob: Blob;
-      fileName: string;
-      connectFileId: string;
-    }>[];
-    selectedEstimateId: string;
-    selectedProjectId: string;
-    selectedCustomerId: string;
-  }): Promise<void> {
-    this.selectedModelDetails = selectedModelDetails;
-    this.emitClose();
+  onItemTypesSelected(itemTypes: ItemType[]): void {
+    this.selectedItemTypes = [...itemTypes];
+    
+  }
+
+  async onAddModel(): Promise<void> {
     this.processModel();
+    this.emitClose();
   }
 
   async addModel(): Promise<void> {
@@ -125,9 +117,9 @@ export class AddModelsComponent implements OnDestroy {
       groupProperties: selectedData.selectedToiBuilderProperties,
     };
   }
-
   async processModel(): Promise<void> {
     const selectedData = this.addModelDialogService.getCurrentSelectedData();
+
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -148,7 +140,7 @@ export class AddModelsComponent implements OnDestroy {
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupingDefinition: selectedData.selectedToiBuilderProperties,
-                itemTypes: selectedData.selectedItemTypes,
+                selectedItemTypes: this.selectedItemTypes.map((item) => (typeof item === 'string' ? item : item.id)), // Use component's selected item types
                 activeProperties: [],
               };
               this.modelsFacade.addModel(model);
@@ -163,16 +155,6 @@ export class AddModelsComponent implements OnDestroy {
 
   public emitClose() {
     this.close.emit();
-  }
-
-  public moveToPreviousStep(): void {
-    this.currentStep -= 1;
-    this.isSaveAsNewTemplateProcessInitiated = false;
-  }
-
-  public moveToNextStep(): void {
-    this.currentStep += 1;
-    this.isSaveAsNewTemplateProcessInitiated = false;
   }
 
   ngOnDestroy(): void {
