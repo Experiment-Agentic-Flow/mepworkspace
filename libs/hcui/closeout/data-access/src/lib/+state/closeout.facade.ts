@@ -1,7 +1,7 @@
 import * as CloseoutActions from './closeout.actions';
 import { BehaviorSubject, map } from 'rxjs';
 import { CloseoutPartialState, LaborSection } from './closeout.reducer';
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { closeoutQuery } from './closeout.selectors';
 import { select, Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
@@ -46,7 +46,7 @@ export class CloseoutFacade {
   sub$ = this.store.pipe(select(closeoutQuery.getSub));
   subGroups$ = this.store.pipe(select(closeoutQuery.getSubGroup));
 
-  loadedFinalPricing$ = this.store.pipe(select(closeoutQuery.getLoadedFinalPricing));
+  loadedFinalPricing = signal(this.store.pipe(select(closeoutQuery.getLoadedFinalPricing)));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
 
   materialPricing$ = this.store.pipe(select(closeoutQuery.getMaterialPricing));
@@ -90,7 +90,7 @@ export class CloseoutFacade {
   constructor(
     private actions$: Actions,
     private store: Store<CloseoutPartialState>
-  ) { }
+  ) {}
 
   private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
@@ -366,8 +366,11 @@ export class CloseoutFacade {
     this.closeoutNavModel.next(closeoutNavModel);
   }
 
-  updateSubPayloadState(contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string) {
+  updateSubPayloadState(
+    contractPayload: ContractPayloadModel,
+    subContractorGroup: SubContractorGroup,
+    estimateId: string
+  ) {
     this.store.dispatch(CloseoutActions.updateSubPayloadState({ contractPayload, subContractorGroup, estimateId }));
   }
-
 }

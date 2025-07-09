@@ -1,22 +1,21 @@
-import { Observable } from 'rxjs';
-import { filter, startWith, takeWhile } from 'rxjs/operators';
-import {
-  CloseoutFacade,
-  BreakdownsPayload,
-  FinalPricingPayloadModel,
-  BreakdownType,
-} from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { combineLatest } from 'rxjs';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { cloneDeep } from 'lodash';
-import { diff } from 'deep-object-diff';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import {
+  BreakdownType,
+  BreakdownsPayload,
+  CloseoutFacade,
+  FinalPricingPayloadModel,
+} from '@hcworkspace/hcui/closeout/data-access';
+import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { diff } from 'deep-object-diff';
+import { cloneDeep } from 'lodash';
+import { Observable, combineLatest } from 'rxjs';
+import { filter, startWith, takeWhile } from 'rxjs/operators';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -25,11 +24,17 @@ import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
   standalone: false,
 })
 export class EstimateCloseoutComponent implements OnInit, OnDestroy {
+  private readonly aptrinsic = inject(AptrinsicService);
+  private readonly router = inject(Router);
+  private readonly reportsApi = inject(ReportsApi);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly hcuiEstimateExportApi = inject(HcuiEstimateExportApi);
+  public readonly closeoutFacade = inject(CloseoutFacade);
+
   isBusy$: Observable<boolean>;
   labor$ = this.closeoutFacade.labor$;
   breakdown$ = this.closeoutFacade.breakdown$;
   currency$ = this.estimatesApi.currency$;
-  isFinalPricingLoaded$ = this.closeoutFacade.loadedFinalPricing$;
 
   alive = true;
   finalPricingState: FinalPricingPayloadModel;
@@ -54,14 +59,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     return this._finalPricingPayloadModel;
   }
 
-  constructor(
-    private aptrinsic: AptrinsicService,
-    private closeoutFacade: CloseoutFacade,
-    private router: Router,
-    private reportsApi: ReportsApi,
-    private estimatesApi: EstimatesApi,
-    private hcuiEstimateExportApi: HcuiEstimateExportApi
-  ) {
+  constructor() {
     this.initializeSupportedQuotationCategories();
 
     this.router.events
