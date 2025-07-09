@@ -13,7 +13,7 @@
         [multiView]="false"
         [showClearButton]="true"
         (onValueChanged)="dateChanged($event)"
-        >
+      >
       </dx-date-range-box>
     </div>
   </div>
@@ -30,8 +30,7 @@
     >
       <dxo-header-filter [visible]="true"></dxo-header-filter>
       <dxo-search-panel [visible]="true" placeholder="Search"></dxo-search-panel>
-      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" >
-      </dxo-scrolling>
+      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true"> </dxo-scrolling>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
@@ -87,7 +86,7 @@
         [width]="155"
         cellTemplate="userEmailTemplate"
       >
-      <div *dxTemplate="let mkc of 'userEmailTemplate'">
+        <div *dxTemplate="let mkc of 'userEmailTemplate'">
           <div class="user-email-cell truncate" id="user-email-{{ mkc.data.id }}">
             {{ mkc.data.userEmail }}
           </div>
@@ -118,6 +117,7 @@
         alignment="left"
         [width]="200"
       >
+        <dxo-header-filter [visible]="true" [dataSource]="getIssueTypeFilters()"></dxo-header-filter>
         <div *dxTemplate="let mkc of 'issueTypes'">
           <div class="issue-type">
             <span class="issue-type-chips">{{ mkc.data.issueTypes[0] | fittingIssueTypes }}</span>
@@ -174,6 +174,7 @@
           </dx-tooltip>
         </div>
       </dxi-column>
+      <dxo-pager [showNavigationButtons]="true"></dxo-pager>
     </dx-data-grid>
   </div>
 </div>

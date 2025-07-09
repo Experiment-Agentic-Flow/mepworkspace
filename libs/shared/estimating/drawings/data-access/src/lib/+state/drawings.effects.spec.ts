@@ -2238,7 +2238,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not dispatch if drawing.scale.scaleType is NoScale', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if drawing.scale.scaleType and not dispatch is NoScale', () => {
       jest.clearAllMocks();
       const drawingWithNoScale = {
         ...mockDrawing,
