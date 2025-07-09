@@ -134,7 +134,7 @@ export class SplitWindowDrawingBroadcastEffects {
             'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
           )
         );
-        return AnnotationCommands.syncSavedAnnotationGroup(action.payload.annotationGroup);
+        return AnnotationCommands.syncSavedAnnotationGroup([action.payload.annotationGroup]);
       })
     )
   );

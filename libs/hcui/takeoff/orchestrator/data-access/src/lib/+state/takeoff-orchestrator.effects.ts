@@ -60,7 +60,7 @@ export class TakeoffOrchestratorEffects {
         const onTakeoffCreated$ = hub
           .on<{
             estimateLineItems: EstimateLineItem[];
-            annotationGroup: AnnotationGroup;
+            annotationGroups: AnnotationGroup[];
           }>('CreateLineItemsAnnotationCompleted')
           .pipe(
             map((takeoffInformation) => {
@@ -184,17 +184,21 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onUpdateByScaleChangeError$ = hub.on<{ errorMessage: string, newScaleName: string, drawingId: string }>('UpdateByScaleChangeError').pipe(
-          mergeMap((updateErrorInformation) => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + updateErrorInformation.newScaleName);
-            return of(
-              DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId: updateErrorInformation.drawingId }),
-              TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
-                errorMessage: updateErrorInformation.errorMessage,
-              })
-            );
-          })
-        );
+        const onUpdateByScaleChangeError$ = hub
+          .on<{ errorMessage: string; newScaleName: string; drawingId: string }>('UpdateByScaleChangeError')
+          .pipe(
+            mergeMap((updateErrorInformation) => {
+              this.toastService.error(
+                this.translocoService.translate('drawings.editDrawingScale') + updateErrorInformation.newScaleName
+              );
+              return of(
+                DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId: updateErrorInformation.drawingId }),
+                TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+                  errorMessage: updateErrorInformation.errorMessage,
+                })
+              );
+            })
+          );
 
         return merge(
           onTakeoffCreated$,
@@ -600,7 +604,7 @@ export class TakeoffOrchestratorEffects {
           this.takeoffOrchestratorApi.createTakeoffHubConnection(
             action.estimateId,
             this.authenticateApi.userId(),
-            Guid.create().toString(),
+            Guid.create().toString()
           );
         })
       ),
@@ -626,7 +630,10 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
       map((action) => {
-        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId: action.updateInformation.drawingId, newScale: action.updateInformation.newScale });
+        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
+          drawingId: action.updateInformation.drawingId,
+          newScale: action.updateInformation.newScale,
+        });
       })
     )
   );
