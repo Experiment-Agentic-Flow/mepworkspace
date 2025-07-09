@@ -39,9 +39,7 @@ import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeo
  * Provides an interface to interact with the OPFS for file operations
  * and the data processor worker for CPU-intensive processing
  */
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
