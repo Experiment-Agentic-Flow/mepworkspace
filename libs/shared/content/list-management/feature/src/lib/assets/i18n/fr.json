@@ -10,7 +10,8 @@
       "editListTooltipDisabled": "Sélectionnez une liste à renommer",
       "seededListTooltipDisabled": "Les listes de recommandations Trimble ne peuvent pas être modifiées",
       "importItems": "Importer des articles",
-      "sanitizedItems": "Notification: éléments dont les données sont hors limites"
+      "sanitizedItems": "Notification: éléments dont les données sont hors limites",
+      "createList": "Créer une liste"
     },
     "deleteListDialogTitle": "Supprimer la liste?",
     "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
