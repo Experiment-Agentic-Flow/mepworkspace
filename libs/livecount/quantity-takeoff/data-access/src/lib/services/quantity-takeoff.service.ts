@@ -88,10 +88,8 @@ export class QuantityTakeoffService {
   }
 
   getChangeSetsForModels(estimateId: string): Observable<ChangeSetDetails[]> {
-    return this.httpClient.post<ChangeSetDetails[]>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/changeset`,
-      estimateId,
-      { headers: this.getHeaders() }
+    return this.httpClient.get<ChangeSetDetails[]>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/changeset/${estimateId}`
     );
   }
 }

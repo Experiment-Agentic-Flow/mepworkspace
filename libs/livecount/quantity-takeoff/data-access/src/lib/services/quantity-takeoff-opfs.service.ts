@@ -456,7 +456,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // Call both services in parallel
     return forkJoin({
       psetDefinitionsForConnectFileIds: this.quantityTakeoffService.getPsetDefinitions(connectFileIds),
-      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForModels(estimateId),
+      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForModels(estimateId).pipe(
+        catchError((error) => {
+          console.error('Error loading change sets:', error);
+          return of([] as ChangeSetDetails[]); // Return empty array on error
+        })),
     }).pipe(
       switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails }) =>
         this.loadConnectFilesForProcessing(connectFileIds).pipe(
