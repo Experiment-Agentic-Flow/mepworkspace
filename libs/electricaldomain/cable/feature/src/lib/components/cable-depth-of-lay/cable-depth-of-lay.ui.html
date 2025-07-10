@@ -25,7 +25,7 @@
 
                     </div>
                     <label *ngIf="!checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay)"
-                        class="sub-text error">{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue, max: inGroudProperties.opts.depthOfLay.maxValue})}}</label>
+                        class="sub-text error">{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue | number, max: inGroudProperties.opts.depthOfLay.maxValue | number})}}</label>
                 </div>
 
                 <div class="modus-text-input correction-factor-label-inputtext-container"  style="padding-top: 23px;">
