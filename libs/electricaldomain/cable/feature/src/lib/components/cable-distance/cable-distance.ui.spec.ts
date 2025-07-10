@@ -50,6 +50,7 @@ describe('CableDistanceUi', () => {
   let cableFacade : Partial<CableFacade> = {
     thermalInsulation$ : of(thIns),
     fetchedthermalInsulationOptions$ : of(thInsOpts),
+    inputEnabledSignal: signal(true),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     overrideCiWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     distanceWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),

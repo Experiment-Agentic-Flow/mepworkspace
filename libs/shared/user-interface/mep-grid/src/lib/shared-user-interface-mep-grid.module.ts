@@ -25,7 +25,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { GroupingSelectionComponent } from './components/grouping-selection/grouping-selection.component';
 import { GroupItemSelectorComponent } from './components/grouping-selection/group-item-selector/group-item-selector.component';
 import { DxTreeViewModule } from 'devextreme-angular';
-import { GridItemsCountTemplateComponent } from './components/mep-grid/templates/common/toolbar/grid-items-count-template/grid-items-count-template.component';
+import { GridItemsCountComponent } from './components/grid-items-count/grid-items-count.component';
 
 @NgModule({
   imports: [
@@ -42,7 +42,7 @@ import { GridItemsCountTemplateComponent } from './components/mep-grid/templates
     SharedUserInterfaceMepInfographicModule,
     DxTreeViewModule,
     DxTooltipModule,
-    GridItemsCountTemplateComponent
+    GridItemsCountComponent
   ],
   declarations: [
     MEPGridComponent,
