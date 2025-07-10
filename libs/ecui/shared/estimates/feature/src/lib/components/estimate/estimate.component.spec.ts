@@ -49,10 +49,10 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { TestHelper } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CostType, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostType, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -658,10 +658,8 @@ describe('EstimateComponent', () => {
     const error = {} as HttpErrorResponse;
     const data1 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeAdd], error: error};
     const spySnack = spyOn(component, "showSnackbar");
-    const spy1 = spyOn(component, "showTrackableChangeAddErrorMessage").and.callThrough();
     component["ecNotifier"].itemsAddFailed$.next(data1);
-    expect(spy1).toHaveBeenCalled();
-    expect(spySnack).toHaveBeenCalled();
+    expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.creatingItem", SnackbarEntryMessageType.Error);
   });
 
   it('should showTrackableChangeUpdateErrorMessage', () => {
@@ -670,10 +668,18 @@ describe('EstimateComponent', () => {
     const error = {} as HttpErrorResponse;
     const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
     const spySnack = spyOn(component, "showSnackbar");
-    const spy2 = spyOn(component, "showTrackableChangeUpdateErrorMessage").and.callThrough();
     component["ecNotifier"].itemsUpdateFailed$.next(data2);
-    expect(spy2).toHaveBeenCalled();
-    expect(spySnack).toHaveBeenCalled();
+    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingItem", SnackbarEntryMessageType.Error);
+  });
+
+  it('should showTrackableChangeUpdateErrorMessage', () => {
+    const estimateInfo = new EstimateInfo(component.estimate);
+    const trackableChangeUpdate = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+    const error = {} as HttpErrorResponse;
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    component["ecNotifier"].itemsUpdateFailed$.next(data2);
+    expect(spySnack).toHaveBeenCalledOnceWith("estimateInfo.errorMessage.updateFailedSectionFieldName", SnackbarEntryMessageType.Error);
   });
 
   it('should showTrackableChangeDeleteErrorMessage', () => {
@@ -682,12 +688,9 @@ describe('EstimateComponent', () => {
     const error = {} as HttpErrorResponse;
     const data3 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeDelete], error: error};
     const spySnack = spyOn(component, "showSnackbar");
-    const spy3 = spyOn(component, "showTrackableChangeDeleteErrorMessage").and.callThrough();
     component["ecNotifier"].itemsDeleteFailed$.next(data3);
-    expect(spy3).toHaveBeenCalled();
-    expect(spySnack).toHaveBeenCalled();
+    expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.deletingItem", SnackbarEntryMessageType.Error);
   });
-
 
   it('Can parse estimate ID from project router', () => {
     const router = TestBed.inject(Router);

@@ -1488,7 +1488,7 @@
         "projectDuration": "nl - Project Duration",
         "estimateType": "nl - Estimate Type",
         "estimateStatus": "nl - Estimate Status",
-        "estimator": "nl - Estimator",
+        "estimatorName": "nl - Estimator",
         "startDate": "nl - Start Date",
         "bidDueDate": "nl - Bid Due Date and Time",
         "bidStatus": "nl - Bid Status"

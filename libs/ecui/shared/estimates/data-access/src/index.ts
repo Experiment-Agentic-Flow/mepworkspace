@@ -10,6 +10,7 @@ export * from './lib/config/estimate.config';
 export * from './lib/models/estimate-model';
 export * from './lib/models/search-text-min-length';
 export * from './lib/models/viewmodel/takeoffservice-estimateitem'
+export * from './lib/models/viewmodel/estimate-custompayload'
 export * from './lib/services/project-estimate.service';
 export * from './lib/services/shared-estimate.service'
 export * from './lib/models/estimate-model';

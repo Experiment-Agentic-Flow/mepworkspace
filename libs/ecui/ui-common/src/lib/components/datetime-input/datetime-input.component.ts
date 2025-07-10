@@ -4,7 +4,6 @@ import { DateTimeFormats } from '@hcworkspace/ecui/utils-common';
 
 // extracted this code from ProjectSettingsComponent 
 
-
 @Component({
     selector: "datetime-input",
     templateUrl: "./datetime-input.component.html",
@@ -26,7 +25,6 @@ export class DateTimeInputComponent implements OnInit, OnChanges {
     @Input() isCssMedium = false;
     @Output() dateTimeValueChanged = new EventEmitter<Date>();
 
-    isDroppedDownChanging = false;
     wijmoFormat: string = "";
     dateTimeValueInitialISO = "";
     dateTimeValueInOut: Date;  // have separate from dateTimeValue because of the [( )] operator, which is tricky to use right
@@ -66,17 +64,4 @@ export class DateTimeInputComponent implements OnInit, OnChanges {
             this.dateTimeValueChanged.emit(this.dateTimeValue);
         }
     }
-
-    isDroppedDown() {
-        this.isDroppedDownChanging = !this.isDroppedDownChanging;
-    }
-    
-    lostFocus() {
-        // not entirely sure what this is about, extracted this code from ProjectSettingsComponent
-        if( this.isDroppedDownChanging ) {
-            this.wjInputDate.focus();
-        }
-        this.isDroppedDownChanging = false;
-    }
-
 }

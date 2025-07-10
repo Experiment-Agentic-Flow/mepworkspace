@@ -150,4 +150,15 @@ describe(EstimateInfoComponent.name, () => {
     // Coverage
     component.beginEdit();
   });
+
+  it('should check result of fieldNameToElementId', () => {
+    expect(component.fieldNameToElementId('test1')).toBe('estinfo-id:test1');
+  });  
+
+  it('should setFocusToFieldByFieldName', () => {
+    const spy = spyOn(component['focusHelper'], 'requestFocusAndSelectOnId');
+
+    component.setFocusToFieldByFieldName('test1');
+    expect(spy).toHaveBeenCalledWith('estinfo-id:test1');
+  });  
 });

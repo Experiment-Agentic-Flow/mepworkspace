@@ -34,7 +34,7 @@ export class DataEntryLogic {
     shouldCompactSpaces = true;
     isBubbleErrorToolTip = false;
     isCustomCheckBoxChecked= false;
-    bsCol: number;
+    colClassNumber: number;
     dateTimeValue: Date;
     dateTimeShowShort = true;
     dateTimeShowDate = true;
@@ -66,7 +66,7 @@ export class DataEntryLogic {
             }
 
             if (dataEntryMode === DataEntryMode.AutoComplete || dataEntryMode === DataEntryMode.UnitAutoComplete) {
-                // Let AC show error since TI may not wrap long message
+                // Let the autocomplete show error since textInput may not wrap long message
                 this.textInputLogic.showError = false;
             }
         }
@@ -513,7 +513,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     dataType: DataType;
     align: AlignText;
     width: any;
-    bsCol: number;
+    colClassNumber: number;
     format: string;
     isReadOnly: boolean;
     nonEditable: boolean; // is this column typeable into, based on the data

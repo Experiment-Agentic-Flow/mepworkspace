@@ -50,10 +50,6 @@ export class TextInputLogic extends BaseInputLogic {
     }
   }
 
-  get isNumberMode(): boolean {
-    return this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.IntegerOrUndefined || this.logicMode === TextInputLogicMode.FloatingPoint || this.logicMode === TextInputLogicMode.FloatingPointOrUndefined
-  }
-
   public textAlign: AlignText;
 
   private _value: string;
