@@ -20,14 +20,14 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   get userNameInitials(): string {
     if (this.userDetails) {
-      return (this.userDetails.given_name[0] + this.userDetails.family_name[0]);
+      return this.userDetails.given_name[0] + this.userDetails.family_name[0];
     }
     return '';
   }
 
   get userName(): string {
     if (this.userDetails) {
-      return (this.userDetails.given_name + ' ' + this.userDetails.family_name);
+      return this.userDetails.given_name + ' ' + this.userDetails.family_name;
     }
     return '';
   }
@@ -51,6 +51,10 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   toggle() {
     this.isVisible = !this.isVisible;
+  }
+
+  onHidden() {
+    this.isVisible = false;
   }
 
   logout() {
