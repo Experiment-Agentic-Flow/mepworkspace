@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [2025.week.version] [date] [DEV]
 - Calendar Box on Request Status popout is cut off [CONHI-59487](https://jira.trimble.tools/browse/CONHI-59487)
 - Changed the cursor to a pointer when hovering over the logo on homepage [CONHI-59753](https://jira.trimble.tools/browse/CONHI-59753)
+- Added next and previous buttons to the request status popout [CONHI-59748](https://jira.trimble.tools/browse/CONHI-59748)
 
 ## [2025.28.1] [07/09/2025] [STG, QA]
 - Add imperial layer to basic folder structure [CONHI-59130](https://jira.trimble.tools/browse/CONHI-59130)
@@ -31,7 +32,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Text Change for License Form Submission Pop Up [CONHI-59555](https://jira.trimble.tools/browse/CONHI-59555)
 - Fixed invalid calendar popup taking the entire screen [CONHI-59661](https://jira.trimble.tools/browse/CONHI-59661)
 - Fixed request status table to allow for filtering across issue type column [CONHI-59568](https://jira.trimble.tools/browse/CONHI-59568)
-- Added next and previous buttons to the request status popout [CONHI-59748](https://jira.trimble.tools/browse/CONHI-59748)
 
 ## [2025.26.4] [06/27/2025] [PROD]
 - Add the revit file version number to report fitting issues request [CONHI-59372](https://jira.trimble.tools/browse/CONHI-59372)
