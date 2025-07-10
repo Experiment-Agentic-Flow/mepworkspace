@@ -47,7 +47,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return assemblyDetails$.pipe(
       map((assembly) => {
         const item: ContentItem = {
-          assemblyType: assembly.assemblyType ?? AssemblyType.Count, // Default to Count if not specified
+          assemblyType: assembly.assemblyType,
           assemblyCategory: assembly.assemblyCategory ?? AssemblyCategory.Assembly, // Default to Assembly if not specified
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
           itemDescription: assembly.name,
@@ -69,16 +69,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
         };
 
         if (item.children.length > 0) {
-          let childrenCalculationTypes: CalculationBaseType[] = [];
-          item.children.forEach((child) => {
-            childrenCalculationTypes.push(child.assemblyItemCalculationBase);
-          });
-
-          item.assemblyType = childrenCalculationTypes.includes(CalculationBaseType.Count)
-            ? childrenCalculationTypes.includes(CalculationBaseType.Length)
-              ? AssemblyType.LengthAndCount
-              : AssemblyType.Count
-            : AssemblyType.Length;
+          item.assemblyType = this.determineAssemblyTypeFromChildren(item.children);
         }
 
         switch (item.assemblyType) {
@@ -167,5 +158,25 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return isCustomLibrary
       ? this.laborHelperService.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits)
       : discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
+  }
+
+  private determineAssemblyTypeFromChildren(children: ContentItem[]): AssemblyType {
+    // Extract calculation types from children
+    const childrenCalculationTypes: CalculationBaseType[] = children.map(
+      (child) => child.assemblyItemCalculationBase
+    );
+
+    // Check for presence of Count and Length calculation types
+    const hasCount = childrenCalculationTypes.includes(CalculationBaseType.Count);
+    const hasLength = childrenCalculationTypes.includes(CalculationBaseType.Length);
+
+    // Determine assembly type based on calculation types
+    if (hasCount && hasLength) {
+      return AssemblyType.LengthAndCount;
+    } else if (hasCount) {
+      return AssemblyType.Count;
+    } else {
+      return AssemblyType.Length;
+    }
   }
 }
