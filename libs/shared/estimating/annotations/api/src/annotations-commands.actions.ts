@@ -29,7 +29,7 @@ export const syncUnlinkedAnnotationGroup = createAction(
   (unlinkTakeoffIds: UnlinkTakeoffId[]) => ({ unlinkTakeoffIds })
 );
 
-export const syncSavedAnnotationGroup = createAction(
+export const syncSavedAnnotationGroups = createAction(
   '[Annotations API] Sync Saved Annotation Groups',
   (payload: AnnotationGroup[]) => ({ payload })
 );
@@ -61,7 +61,7 @@ export const AnnotationCommands = {
   setCurrentAnnotationGroup,
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
-  syncSavedAnnotationGroup,
+  syncSavedAnnotationGroups,
   syncDeletedAnnotationGroups,
   deleteAnnotationGroupsByItemIdsFromTypical,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
