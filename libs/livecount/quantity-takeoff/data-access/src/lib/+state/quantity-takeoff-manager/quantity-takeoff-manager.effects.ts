@@ -80,11 +80,8 @@ export class QuantityTakeoffManagerEffects {
   drawingSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsEvents.drawingSelected),
-      // Use withLatestFrom to get the feature flag status
-      withLatestFrom(toObservable(this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff'))),
-      // Only proceed if feature flag is enabled
-      filter(([_, featureEnabled]) => featureEnabled),
-      map(([action, _]) => {
+      filter(() => this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff')()),
+      map(() => {
         return QuantityTakeoffManagerAction.setDrawingSelected({ drawingSelected: true });
       })
     )
