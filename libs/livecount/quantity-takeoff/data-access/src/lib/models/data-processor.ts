@@ -1,6 +1,6 @@
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from './change-set-details';
 
 export enum DataProcessorMessageType {
@@ -85,4 +85,13 @@ export interface ErrorResponse {
 export interface SegregatedConnectFileItems {
   parentItems: ConnectFileItem[];
   childItems: ConnectFileItem[];
+}
+
+export interface AggregatedPropertyDetails {
+  totalCountValue: number;
+  otherAggregatedProperties: { [key: string]: PropertyDetail };
+}
+
+export interface PropertyValuesMap {
+   [key: string]: PropertyDetail[] 
 }
