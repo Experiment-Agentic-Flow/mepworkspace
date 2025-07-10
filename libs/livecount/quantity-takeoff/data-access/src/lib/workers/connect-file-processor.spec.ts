@@ -736,4 +736,106 @@ describe('ConnectFileProcessor', () => {
       expect(header['Product Name_Product'].value).toBe('Product 1');
     });
   });
+
+  describe('filterItemsByType', () => {
+    const items: ConnectFileItem[] = [
+      {
+        id: '1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref1',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+      {
+        id: '2',
+        itemType: QuantityTakeoffItemType.sectionType,
+        referenceId: 'ref2',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+      {
+        id: '3',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref3',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+    ];
+
+    it('should return all items when selectedItemTypes is empty', () => {
+      const result = processor.filterItemsByType(items, []);
+      expect(result).toEqual(items);
+    });
+
+    it('should return all items when selectedItemTypes is null', () => {
+      const result = processor.filterItemsByType(items, null);
+      expect(result).toEqual(items);
+    });
+
+    it('should filter items by single item type', () => {
+      const result = processor.filterItemsByType(items, [QuantityTakeoffItemType.objectType]);
+      expect(result.length).toBe(2);
+      expect(result.every((item) => item.itemType === QuantityTakeoffItemType.objectType)).toBe(true);
+    });
+
+    it('should filter items by multiple item types', () => {
+      const result = processor.filterItemsByType(items, [
+        QuantityTakeoffItemType.objectType,
+        QuantityTakeoffItemType.sectionType,
+      ]);
+      expect(result.length).toBe(3);
+      expect(
+        result.every((item) =>
+          [QuantityTakeoffItemType.objectType, QuantityTakeoffItemType.sectionType].includes(item.itemType)
+        )
+      ).toBe(true);
+    });
+
+    it('should return empty array when no items match selected types', () => {
+      const result = processor.filterItemsByType(items, ['nonexistentType']);
+      expect(result.length).toBe(0);
+    });
+
+    it('should return empty array when items is empty', () => {
+      const result = processor.filterItemsByType([], [QuantityTakeoffItemType.objectType]);
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when items is null', () => {
+      const result = processor.filterItemsByType(null, [QuantityTakeoffItemType.objectType]);
+      expect(result).toEqual([]);
+    });
+
+    it('should return all items when selectedItemTypes is undefined', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+        }
+      ];
+      const result = processor.filterItemsByType(items, undefined);
+      expect(result).toEqual(items);
+    });
+
+    it('should perform efficiently with large datasets', () => {
+      // Create a large array of items
+      const largeItemSet: ConnectFileItem[] = Array.from({ length: 10000 }, (_, i) => ({
+        id: i.toString(),
+        itemType: i % 2 === 0 ? QuantityTakeoffItemType.objectType : QuantityTakeoffItemType.sectionType,
+        referenceId: `ref${i}`,
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      }));
+
+      const startTime = performance.now();
+      const result = processor.filterItemsByType(largeItemSet, [QuantityTakeoffItemType.objectType]);
+      const endTime = performance.now();
+
+      expect(result.length).toBe(5000); 
+      expect(endTime - startTime).toBeLessThan(50); 
+    });
+  });
 });

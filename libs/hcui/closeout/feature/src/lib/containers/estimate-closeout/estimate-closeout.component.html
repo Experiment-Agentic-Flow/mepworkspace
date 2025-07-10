@@ -14,11 +14,32 @@
       </button>
     </div>
 
-    <div class="footer-generate-quotation" *ngIf="isOnFinalPricing">
-      <button class="t-button" [disabled]="!(isFinalPricingLoaded$ | async)" type="button" id="generateQuotationButton" dataProductId="finalPricingGenerateQuotationButton" (click)="generateQuotation()">
-        {{ t('finalPricingTab.estimateGenerateQuotationButton') }}
-      </button>
-    </div>
+    @if(isOnFinalPricing){
+      <div class="footer-generate-quotation">
+        <div class="dropdown">
+          <button
+            class="t-button dropdown-toggle"
+            type="button"
+            id="generateQuotationButton"
+            data-bs-toggle="dropdown"
+            data-toggle="dropdown"
+            aria-expanded="false"
+            [disabled]="!closeoutFacade.loadedFinalPricing()"
+          >
+            {{ t('finalPricingTab.estimateGenerateQuotationButton') }}
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="generateQuotationButton">
+            @for (item of supportedQuotationCategories; track $index) {
+              <li>
+                <button class="dropdown-item" type="button" [attr.data-product-id]="item.productId" (click)="generateQuotation(item.wbsCategory)">
+                  {{ t('finalPricingTab.quotationCategory.' + item.wbsCategory) }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
 
     <div class="footer-markups" *ngIf="isOnFinalPricing && finalPricingPayloadModel">
       <div class="footer-title">{{ t('finalPricingTab.finalTotalMarkup') }}</div>
@@ -27,9 +48,16 @@
           {{ t('tax') }}
         </div>
         <div>
-          <dx-number-box id="footerTax" [(value)]="finalPricingPayloadModel.footerTax" format="#0.##%"
-            (onValueChanged)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign"
-            valueChangeEvent="change">
+          <dx-number-box
+            id="footerTax"
+            [(value)]="finalPricingPayloadModel.footerTax"
+            format="#0.##%"
+            (onValueChanged)="onDataChange($event)"
+            [step]="0"
+            (onFocusIn)="onFocusInAction($event)"
+            class="numberAlign"
+            valueChangeEvent="change"
+          >
           </dx-number-box>
         </div>
       </div>
@@ -39,9 +67,16 @@
           {{ t('overhead') }}
         </div>
         <div>
-          <dx-number-box id="footerOverhead" [(value)]="finalPricingPayloadModel.footerOverhead" format="#0.##%"
-            (onValueChanged)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign"
-            valueChangeEvent="change">
+          <dx-number-box
+            id="footerOverhead"
+            [(value)]="finalPricingPayloadModel.footerOverhead"
+            format="#0.##%"
+            (onValueChanged)="onDataChange($event)"
+            [step]="0"
+            (onFocusIn)="onFocusInAction($event)"
+            class="numberAlign"
+            valueChangeEvent="change"
+          >
           </dx-number-box>
         </div>
       </div>
@@ -51,9 +86,16 @@
           {{ t('markup') }}
         </div>
         <div>
-          <dx-number-box id="footerMarkup" [(value)]="finalPricingPayloadModel.footerMarkup" format="#0.##%"
-            (onValueChanged)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign"
-            valueChangeEvent="change">
+          <dx-number-box
+            id="footerMarkup"
+            [(value)]="finalPricingPayloadModel.footerMarkup"
+            format="#0.##%"
+            (onValueChanged)="onDataChange($event)"
+            [step]="0"
+            (onFocusIn)="onFocusInAction($event)"
+            class="numberAlign"
+            valueChangeEvent="change"
+          >
           </dx-number-box>
         </div>
       </div>
@@ -68,10 +110,10 @@
           <div class="total-value">
             <p>
               {{
-              (labor$ | async)?.directLaborTotalHours +
-              ((breakdown$ | async)?.totalLaborHours - (breakdown$ | async)?.unfactoredLaborHours) +
-              (labor$ | async)?.indirectLaborHoursTotal
-              | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
+                (labor$ | async)?.directLaborTotalHours +
+                  ((breakdown$ | async)?.totalLaborHours - (breakdown$ | async)?.unfactoredLaborHours) +
+                  (labor$ | async)?.indirectLaborHoursTotal
+                  | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 }
               }}
             </p>
           </div>
@@ -84,8 +126,11 @@
           <div class="total-value">
             <p>
               {{
-              finalPricingPayloadModel?.footerProjectTotal
-              | translocoCurrency: 'symbol':{ minimumFractionDigits: 2, maximumFractionDigits: 2 }:(currency$ | async)
+                finalPricingPayloadModel?.footerProjectTotal
+                  | translocoCurrency
+                    : 'symbol'
+                    : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                    : (currency$ | async)
               }}
             </p>
           </div>

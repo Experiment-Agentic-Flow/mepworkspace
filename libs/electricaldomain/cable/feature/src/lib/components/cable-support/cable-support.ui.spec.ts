@@ -4,6 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { signal } from '@angular/core';
 
 describe('CableSupportUi', () => {
   let component: CableSupportUi;
@@ -22,6 +23,7 @@ describe('CableSupportUi', () => {
     groupedNoOfSupports$ : of(2),
     groupedNoOfSupportsOpts$ : of(opts),
     groupedNoInGroup$ : of(2),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

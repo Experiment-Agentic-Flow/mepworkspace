@@ -96,3 +96,27 @@ Scenario: Duplicate Estimate with multiple drawings
 Examples:
     | regionIndustry |
     | USElec         |
+
+Scenario: Duplicate Estimate with new style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  And the estimator adds a new style
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for styles is displayed correctly in the duplicated estimate
+
+  Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with new layer
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate with drawing  
+  And the estimator creates a new layer with default style
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for layer is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |

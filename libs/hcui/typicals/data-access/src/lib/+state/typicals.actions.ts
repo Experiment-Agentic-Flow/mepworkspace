@@ -10,31 +10,42 @@ export const createTypicalSuccess = createAction('[Typicals] Create Typical Succ
 
 export const resetTypical = createAction('[Typicals] Reset Typical');
 
-export const checkIsExistingTypical = createAction('[Typicals] Check Is Existing Typical', props<{ typicalData: { estimateId: string; name: string }  }>());
+export const checkIsExistingTypical = createAction(
+  '[Typicals] Check Is Existing Typical',
+  props<{ typicalData: { estimateId: string; name: string } }>()
+);
 
-export const isExistingTypical = createAction('[Typicals] Is Existing Typical', props<{ typicalItemExists: boolean }>());
+export const isExistingTypical = createAction(
+  '[Typicals] Is Existing Typical',
+  props<{ typicalItemExists: boolean }>()
+);
 
 export const editTypical = createAction(
   '[Typicals] Edit Typical',
-  props<{ typicalData: TypicalDefinition, deletedLineItemIdsWithLinkedAnnotations: string[] }>()
+  props<{ typicalData: TypicalDefinition; deletedLineItemIdsWithLinkedAnnotations: string[]; estimateId: string }>()
 );
 
-export const addItemsToTypical = createAction('[Typicals] Add Items To Typical', props<{ typicalInfo: {typicalHeaderId: string; typicalDefinitionIds: string[] }}>());
+export const addItemsToTypical = createAction(
+  '[Typicals] Add Items To Typical',
+  props<{ typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] } }>()
+);
 
-export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', 
+export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ typicalHeaderId: string }>());
+
+export const addItemsToTypicalSuccess = createAction(
+  '[Typicals] Add Items To Typical Success',
   props<{ typicalHeaderId: string }>()
 );
 
-export const addItemsToTypicalSuccess = createAction('[Typicals] Add Items To Typical Success', 
-  props<{ typicalHeaderId: string }>()
+export const getTypicalDefinition = createAction(
+  '[Typicals] Get Typical Definition',
+  props<{ estimateId: string; typicalHeaderId: string }>()
 );
 
-export const getTypicalDefinition = createAction('[Typicals] Get Typical Definition',
-  props<{ estimateId: string, typicalHeaderId: string }>()
+export const getTypicalDefinitionSuccess = createAction(
+  '[Typicals] Get Typical Definition Success',
+  props<{ response: TypicalDefinition }>()
 );
-
-export const getTypicalDefinitionSuccess = createAction('[Typicals] Get Typical Definition Success',
-   props<{ response: TypicalDefinition }>());
 
 export const typicalError = createAction('[Typicals] Typical Error');
 
@@ -50,7 +61,7 @@ const typicalsActions = union({
   getTypicalDefinitionSuccess,
   addItemsToTypical,
   addItemsToTypicalSuccess,
-  typicalError
+  typicalError,
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;
