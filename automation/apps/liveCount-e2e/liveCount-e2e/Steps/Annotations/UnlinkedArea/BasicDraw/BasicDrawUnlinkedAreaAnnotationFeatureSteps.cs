@@ -306,11 +306,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     public void ThenTheEstimatorUpdatesTheDrawingPageScaleForTheUnlinkedAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
+      PointCoords[] deselectAreaCoords = { new(350, 350) };
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _waitHelper.PowerNap("large");
       _assertHelper.AreaAssertHelper(_updatedDrawingPageScale);
@@ -334,8 +337,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     public void WhenTheEstimatorUpdatesTheCanvasDrawingScaleForTheUnlinkedAreaAnnotation()
     {
       PointCoords[] selectAreaCoords = { new(150, 150) };
+      PointCoords[] deselectAreaCoords = { new(350, 350) };
 
       _canvasSetupHelper.SetScale(_imperialScales.threeSixteenthToOne, "canvas");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectAreaCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
       _assertHelper.AreaAssertHelper(_areaPerimeterScaleUpdateCanvas);
     }
