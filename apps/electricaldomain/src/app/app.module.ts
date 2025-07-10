@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, LOCALE_ID, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppComponent } from './app.component';
@@ -41,6 +41,19 @@ import { WebViewService } from '../../../../libs/electricaldomain/common/data-ac
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
+
+import { registerLocaleData } from '@angular/common';
+import localeEn from '@angular/common/locales/en';
+import localeDe from '@angular/common/locales/de';
+import localeNl from '@angular/common/locales/nl';
+
+// Registering locale data for different languages
+// This is necessary for Angular's i18n support
+registerLocaleData(localeEn, 'en-US');
+registerLocaleData(localeDe, 'de');
+registerLocaleData(localeNl, 'nl');
+
 
 @NgModule({
   declarations: [AppComponent],
@@ -85,8 +98,33 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
     },
     { provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
     WebViewService,
+    {
+     provide: LOCALE_ID,
+      useFactory: () => getBrowserLanguage(),
+      deps: [TranslocoService]
+    }
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppModule {}
+export class AppModule {
+  constructor(service: TranslocoService) {
+    const language = getBrowserLanguage();
+    service.setActiveLang(language);
+  }
+}
+
+export function getBrowserLanguage(): string {
+  let lang = getBrowserCultureLang();
+  switch (lang) {
+    case 'en-US':
+    case 'en':
+      return 'en-US';
+    case 'nl':
+      return 'nl';
+    case 'de':
+      return 'de';
+    default:
+      return 'en-US';
+  }
+}
