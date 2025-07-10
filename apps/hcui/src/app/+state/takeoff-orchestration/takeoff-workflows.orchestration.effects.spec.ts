@@ -114,18 +114,25 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
 
   describe('SAGA Takeoff flow', () => {
     it('should return syncSavedAnnotationGroup on takeoffCreated', () => {
-      const annotationGroup = {
-        id: 'test-group-id',
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
+      const annotationGroups = [
+        {
+          id: 'test-group-id-1',
+          estimateLineItemId: 'test-takeoff-id-1',
+          annotations: [],
+        } as AnnotationGroup,
+        {
+          id: 'test-group-id-2',
+          estimateLineItemId: 'test-takeoff-id-2',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
       const estimateLineItem = {
         id: '221',
       } as EstimateLineItem;
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.takeoffCreated({
-          takeoffInformation: { estimateLineItems: [estimateLineItem], annotationGroup: annotationGroup },
+          takeoffInformation: { estimateLineItems: [estimateLineItem], annotationGroups: annotationGroups },
         }),
       });
 
@@ -136,7 +143,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           a: EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: [estimateLineItem],
           }),
-          b: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
+          b: AnnotationCommands.syncSavedAnnotationGroups(annotationGroups),
         })
       );
     });
@@ -144,14 +151,21 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     it('should return saveTakeoffCompleted on syncSavedAnnotationGroup', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
-      const annotationGroup = {
-        id: 'test-group-id',
-        estimateLineItemId: 'test-takeoff-id',
-        annotations: [],
-      } as AnnotationGroup;
+      const annotationGroups = [
+        {
+          id: 'test-group-id-1',
+          estimateLineItemId: 'test-takeoff-id-1',
+          annotations: [],
+        } as AnnotationGroup,
+        {
+          id: 'test-group-id-2',
+          estimateLineItemId: 'test-takeoff-id-2',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
 
       actions$ = hot('a', {
-        a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
+        a: AnnotationCommands.syncSavedAnnotationGroups(annotationGroups),
       });
 
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

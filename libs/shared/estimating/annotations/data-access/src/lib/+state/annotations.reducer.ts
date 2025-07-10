@@ -216,7 +216,7 @@ export function annotationsReducer(
     }
 
     case commitPendingAnnotationGroupsSuccess.type:
-    case AnnotationCommands.syncSavedAnnotationGroup.type: {
+    case AnnotationCommands.syncSavedAnnotationGroups.type: {
       const savedGroups = 'payload' in action ? action.payload : action.groups;
       const annotationGroups = [...state.annotationGroups];
       const replacedAnnotationGroups: AnnotationGroup[] = [];
