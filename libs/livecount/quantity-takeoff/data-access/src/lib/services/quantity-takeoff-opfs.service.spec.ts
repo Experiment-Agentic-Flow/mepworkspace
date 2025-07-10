@@ -476,13 +476,13 @@ describe('QuantityTakeoffOPFSService', () => {
       // Mock projectItemFields to return the same items
       // @ts-ignore - Mock private method
       quantityTakeoffOPFSService['projectItemFields'] = jest.fn().mockReturnValue(of(mockConnectFileItems));
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId).subscribe((result) => {
         expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
         // Verify projectItemFields was called with default fields
         // @ts-ignore - Verify private method call
         expect(quantityTakeoffOPFSService['projectItemFields']).toHaveBeenCalledWith(
-          mockConnectFileItems, 
+          mockConnectFileItems,
           DEFAULT_CONNECT_FILE_ITEM_FIELDS
         );
         expect(result).toEqual(mockConnectFileItems);
@@ -492,21 +492,21 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should load estimate items with custom fields projection', (done) => {
       const customFields: (keyof ConnectFileItem)[] = ['id', 'itemType'];
-      const projectedItems = mockConnectFileItems.map(item => ({ 
-        id: item.id, 
-        itemType: item.itemType 
+      const projectedItems = mockConnectFileItems.map((item) => ({
+        id: item.id,
+        itemType: item.itemType,
       })) as ConnectFileItem[];
-      
+
       // Mock projectItemFields to return projected items
       // @ts-ignore - Mock private method
       quantityTakeoffOPFSService['projectItemFields'] = jest.fn().mockReturnValue(of(projectedItems));
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId, customFields).subscribe((result) => {
         expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
         // Verify projectItemFields was called with custom fields
         // @ts-ignore - Verify private method call
         expect(quantityTakeoffOPFSService['projectItemFields']).toHaveBeenCalledWith(
-          mockConnectFileItems, 
+          mockConnectFileItems,
           customFields
         );
         expect(result).toEqual(projectedItems);
@@ -517,7 +517,7 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should return items directly when no projection fields are provided', (done) => {
       // Add a spy on the projectItemFields method
       const projectItemFieldsSpy = jest.spyOn(quantityTakeoffOPFSService as any, 'projectItemFields');
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId, []).subscribe((result) => {
         expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
         // Verify projectItemFields was NOT called
@@ -532,7 +532,7 @@ describe('QuantityTakeoffOPFSService', () => {
       opfsServiceMock.loadEstimateItems.mockResolvedValueOnce([]);
       // Add a spy on the projectItemFields method
       const projectItemFieldsSpy = jest.spyOn(quantityTakeoffOPFSService as any, 'projectItemFields');
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId).subscribe((result) => {
         expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
         // Verify projectItemFields was NOT called for empty items
@@ -569,7 +569,9 @@ describe('QuantityTakeoffOPFSService', () => {
       var projectFields = ['id', 'itemType', 'referenceId', 'origin'];
       // For simplicity, we'll mock both loadEstimateElements and projectItemFields
       // Spy on projectItemFields to verify call
-      const projectSpy = jest.spyOn(quantityTakeoffOPFSService as any, 'projectItemFields').mockReturnValue(of([mockConnectFileItems[1]]));
+      const projectSpy = jest
+        .spyOn(quantityTakeoffOPFSService as any, 'projectItemFields')
+        .mockReturnValue(of([mockConnectFileItems[1]]));
       quantityTakeoffOPFSService
         .loadEstimateElements(mockEstimateId, 'parent-id -1', projectFields)
         .subscribe((result) => {
@@ -818,19 +820,25 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-    it('should handle empty processed data', (done) => {
+    it('should successfully process and save empty data from connect files', (done) => {
       // @ts-ignore - Mock loadConnectFiles
       quantityTakeoffOPFSService.loadConnectFiles = jest
         .fn()
         .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
-      // @ts-ignore - Mock sendToDataProcessor to return empty data
+
+      // Mock worker to return empty processed data
+      // @ts-ignore - Mock sendToDataProcessor
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest
         .fn()
         .mockReturnValue(of({ parentItems: [], childItems: [] }));
 
+      // Mock save operations to return success
+      jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateItems').mockReturnValue(of(true));
+      jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements').mockReturnValue(of(true));
+
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(result).toBe(false);
-        expect(console.warn).toHaveBeenCalledWith('No items were found or processed from connect files');
+        // Should return true when save operations succeed, even with empty data
+        expect(result).toBe(true);
         done();
       });
     });

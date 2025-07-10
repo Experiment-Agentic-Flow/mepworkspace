@@ -494,12 +494,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private saveProcessedData(estimateId: string, processedData: ProcessConnectFileDataResponse): Observable<boolean> {
     const { parentItems, childItems } = processedData;
 
-    // If no items were processed, return early
-    if (!parentItems.length && !childItems.length) {
-      console.warn('No items were found or processed from connect files');
-      return of(false);
-    }
-
     // Save data using the OPFS manager
     return forkJoin({
       itemsSaved: this.saveEstimateItems(estimateId, parentItems),
