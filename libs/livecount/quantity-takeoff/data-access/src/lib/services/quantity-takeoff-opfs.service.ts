@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
 import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
 
@@ -34,15 +34,14 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 /**
  * Quantity Takeoff OPFS Service
  * Provides an interface to interact with the OPFS for file operations
  * and the data processor worker for CPU-intensive processing
  */
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
@@ -51,10 +50,17 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   constructor(
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
-    this.initializeOPFS();
-    this.initializeWorker();
+    const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+      'LC_3dQuantityTakeoff'
+    )
+
+    if (isFeatureEnabled()) {
+      this.initializeOPFS();
+      this.initializeWorker();
+    }
   }
 
   /**
@@ -540,12 +546,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private saveProcessedData(estimateId: string, processedData: ProcessConnectFileDataResponse): Observable<boolean> {
     const { parentItems, childItems } = processedData;
-
-    // If no items were processed, return early
-    if (!parentItems.length && !childItems.length) {
-      console.warn('No items were found or processed from connect files');
-      return of(false);
-    }
 
     // Save data using the OPFS manager
     return forkJoin({

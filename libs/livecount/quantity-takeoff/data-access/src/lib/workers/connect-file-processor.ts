@@ -300,6 +300,24 @@ export class ConnectFileProcessor {
     return { parentItems, childItems };
   }
   /**
+   * Filters items by selected item types
+   * @param items The items to filter
+   * @param selectedItemTypes Array of item types to filter by
+   * @returns Filtered items based on selected item types
+   */
+  filterItemsByType(items: ConnectFileItem[], selectedItemTypes: string[] | null | undefined): ConnectFileItem[] {
+    // Early return if no items
+    if (!items?.length) return [];
+
+    // Return all items if no filter types specified
+    if (!selectedItemTypes?.length) return items;
+
+    const typeSet = new Set(selectedItemTypes);
+
+    return items.filter(item => typeSet.has(item.itemType));
+  }
+
+  /**
    * Safely parse a count value that might be a number or string
    * @param countValue The value to parse
    * @returns A numeric value, or 0 if parsing failed

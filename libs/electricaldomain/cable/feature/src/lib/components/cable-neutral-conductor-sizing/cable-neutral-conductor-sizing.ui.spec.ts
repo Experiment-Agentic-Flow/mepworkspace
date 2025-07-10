@@ -3,6 +3,7 @@ import { CableNeutralConductorSizingUi } from './cable-neutral-conductor-sizing.
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade, CableNeutral, NeutralSizeConductorOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableNeutralConductorSizingUi', () => {
   let component: CableNeutralConductorSizingUi;
@@ -26,7 +27,8 @@ describe('CableNeutralConductorSizingUi', () => {
   }
   let cableFacade: Partial<CableFacade> = {
     neutralSizeSetting$: of(neutralSizing),
-    fetchedCableNeutralSettingOptions$: of(neutralSizingOpts)
+    fetchedCableNeutralSettingOptions$: of(neutralSizingOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

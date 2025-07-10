@@ -403,6 +403,7 @@ describe('CableDetailsComponent', () => {
     overrideCgOpts$: undefined,
     spacing$: undefined,
     spacingOpts$: undefined,
+    inputEnabledSignal: signal(true),
     conduitTrunkingMaterial$: of(ConduitTrunkingMaterial.Metal),
     conduitTrunkingMaterialOpts$: of(cndTrnkMatOpts),
     distanceWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),

@@ -17,14 +17,18 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { signal } from '@angular/core';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
 import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
+import { ActivatedRoute } from '@angular/router';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
+  let activatedRoute: ActivatedRoute;
   const mockEstimateLineItemBaseURI = 'https://test-eli-url.com/api';
   const mockCloseoutBaseURI = 'https://test-closeout-url.com/api';
   const mockReportsBaseURI = 'https://test-reports-url.com/api';
+
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
     reportsFacade.reportConfiguration$ = new BehaviorSubject<ReportConfiguration>(null);
@@ -45,6 +49,10 @@ describe('ReportsComponent', () => {
       },
     };
 
+    activatedRoute = {
+      queryParams: new BehaviorSubject({}),
+    } as any;
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -60,6 +68,7 @@ describe('ReportsComponent', () => {
         { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: mockEstimateLineItemBaseURI },
         {
           provide: CLOSEOUT_CONFIG_BASE_URI,
@@ -98,6 +107,8 @@ describe('ReportsComponent', () => {
 
   describe('on reportConfiguration$ emit', () => {
     it('should update report configuration with response', () => {
+      (activatedRoute.queryParams as BehaviorSubject<any>).next({});
+
       const response = {
         embedToken: {
           token: 'token',
@@ -136,6 +147,7 @@ describe('ReportsComponent', () => {
         { name: 'UserEstimateId', value: 'userEstimateId' },
         { name: 'TotalPrice', value: '100' },
         { name: 'EstimateName', value: 'test' },
+        { name: 'WbsCategoryName', value: null },
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
@@ -165,6 +177,7 @@ describe('ReportsComponent', () => {
               { provide: ReportsFacade, useValue: reportsFacade },
               { provide: EstimatesApi, useValue: estimatesApi },
               { provide: AuthenticateApi, useValue: authenticateApi },
+              { provide: ActivatedRoute, useValue: activatedRoute },
               { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: mockEstimateLineItemBaseURI },
               {
                 provide: CLOSEOUT_CONFIG_BASE_URI,
@@ -210,6 +223,7 @@ describe('ReportsComponent', () => {
             { name: 'UserEstimateId', value: 'userEstimateId' },
             { name: 'TotalPrice', value: '100' },
             { name: 'EstimateName', value: 'test' },
+            { name: 'WbsCategoryName', value: null },
           ]);
         });
       });
@@ -253,6 +267,92 @@ describe('ReportsComponent', () => {
       reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
 
       expect(component.isSpinnerVisible).toBeFalsy();
+    });
+
+    describe('WbsCategoryName query parameter', () => {
+      it('should set wbsCategoryName from valid BreakdownType query parameter', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({ type: BreakdownType.System });
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategoryName',
+          value: BreakdownType.System,
+        });
+      });
+
+      it('should set wbsCategoryName to null for invalid BreakdownType query parameter', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({ type: 'InvalidType' });
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategoryName',
+          value: null,
+        });
+      });
+
+      it('should set wbsCategoryName to null when no type query parameter is provided', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({});
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategoryName',
+          value: null,
+        });
+      });
     });
   });
 

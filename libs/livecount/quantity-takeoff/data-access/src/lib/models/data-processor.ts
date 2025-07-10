@@ -35,6 +35,7 @@ export interface DataProcessorMessage {
 export interface ModelProcessingConfig {
   connectFileId: string;
   groupingDefinition: Array<keyof ConnectFileItem>; // Fields to group model items by
+  selectedItemTypes: string[]; // Item types to include in the model processing
 }
 
 /**
