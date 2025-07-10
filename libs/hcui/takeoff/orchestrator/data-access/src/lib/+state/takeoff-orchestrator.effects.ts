@@ -193,6 +193,25 @@ export class TakeoffOrchestratorEffects {
                 drawingId: updateErrorInformation.drawingId,
               })
             );
+            })
+          );
+
+        const onEditTypicalSuccess$ = hub
+          .on<{ success: boolean; typicalHeaderId: string }>('EditTypicalCompleted')
+          .pipe(
+            map((editTypicalInformation) => {
+              return TakeoffOrchestratorActions.editTypicalSuccess({
+                success: editTypicalInformation.success,
+                typicalHeaderId: editTypicalInformation.typicalHeaderId,
+              });
+            })
+          );
+
+        const onEditTypicalError$ = hub.on<{ errorMessage: string }>('EditTypicalError').pipe(
+          map((editTypicalInformation) => {
+            return TakeoffOrchestratorActions.editTypicalFailed({
+              errorMessage: editTypicalInformation.errorMessage,
+            });
           })
         );
 
@@ -209,6 +228,8 @@ export class TakeoffOrchestratorEffects {
           onUpdateTakeoffError$,
           onUpdateByScaleChangeSuccess$,
           onUpdateByScaleChangeError$,
+          onEditTypicalSuccess$,
+          onEditTypicalError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })
@@ -630,7 +651,7 @@ export class TakeoffOrchestratorEffects {
       })
     )
   );
-  
+
   updateTakeoffByScaleChangeFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed),

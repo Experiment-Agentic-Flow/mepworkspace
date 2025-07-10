@@ -9,6 +9,7 @@ import {
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
+
 // Mock the entire worker file so we can control `self` and its interactions
 // This is important because the worker file directly uses `self`
 let postMessageSpy: jest.SpyInstance;
@@ -274,7 +275,7 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
         },
         {
@@ -286,7 +287,7 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
         },
       ];
@@ -526,7 +527,7 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
         },
       ];
@@ -570,7 +571,7 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
         },
       ];
