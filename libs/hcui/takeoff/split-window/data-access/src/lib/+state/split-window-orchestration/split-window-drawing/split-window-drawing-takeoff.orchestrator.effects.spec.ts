@@ -67,7 +67,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
   });
 
   describe('broadcastTakeoffCreated$', () => {
-    it('should call AnnotationCommands.syncSavedAnnotationGroup on broadcastTakeoffCreated action ', () => {
+    it('should call AnnotationCommands.syncSavedAnnotationGroups on broadcastTakeoffCreated action ', () => {
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastTakeoffCreated({
           annotationGroups: null,

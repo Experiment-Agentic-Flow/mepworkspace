@@ -113,7 +113,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   describe('SAGA Takeoff flow', () => {
-    it('should return syncSavedAnnotationGroup on takeoffCreated', () => {
+    it('should return syncSavedAnnotationGroups on takeoffCreated', () => {
       const annotationGroups = [
         {
           id: 'test-group-id-1',
@@ -148,7 +148,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       );
     });
 
-    it('should return saveTakeoffCompleted on syncSavedAnnotationGroup', () => {
+    it('should return saveTakeoffCompleted on syncSavedAnnotationGroups', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
       const annotationGroups = [
@@ -170,7 +170,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
 
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
-      expect(effect.syncSavedAnnotationGroup$).toBeObservable(
+      expect(effect.syncSavedAnnotationGroups$).toBeObservable(
         cold('b', {
           b: GraphicalTakeoffActions.saveTakeoffCompleted(),
         })

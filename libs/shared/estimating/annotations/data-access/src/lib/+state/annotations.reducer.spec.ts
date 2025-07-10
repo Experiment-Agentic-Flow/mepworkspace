@@ -512,7 +512,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('AnnotationCommands.syncSavedAnnotationGroup and commitPendingAnnotationGroupSuccess', () => {
+  describe('AnnotationCommands.syncSavedAnnotationGroups and commitPendingAnnotationGroupSuccess', () => {
     [annotationsActions.commitPendingAnnotationGroupsSuccess, AnnotationCommands.syncSavedAnnotationGroups].forEach(
       (annotationAction) => {
         it('should add a new annotation group in annotationGroups', () => {

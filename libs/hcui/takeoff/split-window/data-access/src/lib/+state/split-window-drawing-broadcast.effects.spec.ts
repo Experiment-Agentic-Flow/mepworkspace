@@ -208,7 +208,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastUpdateAnnotationGroupSuccess$', () => {
     it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess action
-      and call syncSavedAnnotationGroup from AnnotationCommands`, () => {
+      and call  syncSavedAnnotationGroups from AnnotationCommands`, () => {
       const message = 'Update successful';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
       const translateSpy = jest
