@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InGroundProperties, InGroundPropertiesOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
@@ -22,6 +22,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
   inGroudProperties$: Observable<InGroundProperties | undefined>;
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCs$: Observable<number | undefined>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   overrideCs: number | null = null;
 
@@ -34,6 +35,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
     this.calculatedCs$ = cableFacade.fetchedCalculatedCs$;
     this.isSoilThermalResistivityValid = true;
     this.isOverrideCsValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
     cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
   }

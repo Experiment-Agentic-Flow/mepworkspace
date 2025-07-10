@@ -1,7 +1,7 @@
 <ng-container *ngIf="{val: spacing$ | async, opts: spacingOpts$ | async} as spc">
     <ng-container *ngIf="spc.val !== undefined && spc.opts !== undefined && spc.opts.available">
         <div class="grp-arrangement-container" style="width: 568px;" *transloco="let t">
-            <div class="modus-text-input" *ngIf="spc.opts.rangeOptions !== null" style="width: 276px;">
+            <div class="modus-text-input" *ngIf="spc.opts.rangeOptions !== null" style="width: 276px;" [class.disabled]="!isInputEnabledSignal()">
                 <div class="label-container">
                     <label class="label-text-normal" style="line-height: 32px; width: 276px;">{{t('cable.grouping.spacing') }}</label>
                 </div>
@@ -25,9 +25,10 @@
             <div class="dropdown-container" style="width: 276px; line-height: 32px;"
                 *ngIf="spc.opts.selectionOptions !== null">
                 <label class="cable-label-text" style="line-height: 36px;">{{t('cable.grouping.spacing') }}</label>
-                <div class="dropdown-input-container" style="width: 260px; height: 16px;">
+                <div class="dropdown-input-container" style="width: 260px; height: 16px;" [class.disabled]="!isInputEnabledSignal()">
                     <mat-select id="spcdd" class="dropdown-input-text dropdown-icon-16"
                         [(ngModel)]="spc.val"
+                        [disabled]="!isInputEnabledSignal()"
                         (selectionChange)="onUpdateSpacingDropDown($event)">
                         <mat-option class="dropdown-input-text dropdown-option-notick"
                             *ngFor="let item of spc.opts.selectionOptions.availableOptions"
