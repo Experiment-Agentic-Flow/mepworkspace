@@ -487,7 +487,11 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "estimateExportButton": "Download Estimate",
-      "estimateGenerateQuotationButton": "Generate Quotation"
+      "estimateGenerateQuotationButton": "Generate Quotation",
+      "quotationCategory": {
+        "WorkBreakdown4": "Quotation By Area",
+        "WorkBreakdown2": "Quotation By System"
+      }
     },
     "grid": {
       "noData": "No data"

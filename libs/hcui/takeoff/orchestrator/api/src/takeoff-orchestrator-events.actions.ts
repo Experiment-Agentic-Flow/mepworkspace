@@ -22,6 +22,11 @@ export const updateTakeoffByScaleChangeFailed = createAction(
   props<{ drawingId: string }>()
 );
 
+export const editTypicalSuccess = createAction(
+  '[TakeoffOrchestrator API] Edit Typical Success',
+  props<{ typicalHeaderId: string }>()
+);
+
 // TO DO:
 // After TruEst_DEV_ScaleChange is deleted, the updateScaleSuccess actions needs to be removed.
 export const updateScaleSuccess = createAction(
@@ -35,6 +40,7 @@ export const TakeoffOrchestratorEvents = {
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
   updateScaleSuccess,
+  editTypicalSuccess
 };
 
 const allTakeoffOrchestratorEvents = union(TakeoffOrchestratorEvents);

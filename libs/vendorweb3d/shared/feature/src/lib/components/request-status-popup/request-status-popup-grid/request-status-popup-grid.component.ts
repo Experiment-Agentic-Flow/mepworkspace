@@ -3,7 +3,7 @@ import { DxDataGridComponent, DxDateRangeBoxComponent } from 'devextreme-angular
 import { DatePipe } from '@angular/common';
 import { ContentReadyEvent } from 'devextreme/ui/data_grid';
 import { ValueChangedEvent } from 'devextreme/ui/date_range_box';
-import { ReportFittingIssues } from '@hcworkspace/vendorweb3d/shared/model';
+import { IssueTypesList, ReportFittingIssues, ReportIssueTypeFilter } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-request-status-popup-grid',
@@ -32,7 +32,7 @@ export class RequestStatusPopupGridComponent implements OnChanges {
       this.selectedStatus = selectedStatus.currentValue;
       if (selectedStatus.currentValue !== 'All') {
         this.dataGrid.instance.filter([['status', '=', selectedStatus.currentValue]]);
-      } 
+      }
     }
   }
 
@@ -44,23 +44,25 @@ export class RequestStatusPopupGridComponent implements OnChanges {
     const [start, end] = event.value;
 
     if (start && end) {
-      // we need to set startDate at the begining of the day and endDate at the end of the day 
+      // we need to set startDate at the begining of the day and endDate at the end of the day
       // in order to corectly compare with submissionDate, otherwhise both values will be at the begining of the day
       const startDate = new Date(start);
       startDate.setHours(0, 0, 0, 0);
       const endDate = new Date(end);
       endDate.setHours(23, 59, 59, 999);
 
-      if(this.selectedStatus !== 'All') {
+      if (this.selectedStatus !== 'All') {
         this.dataGrid.instance.filter([
-          ['submissionDate', '>=', startDate], 'and', ['submissionDate', '<=', endDate],
-          ['status', '=', this.selectedStatus]
+          ['submissionDate', '>=', startDate],
+          'and',
+          ['submissionDate', '<=', endDate],
+          ['status', '=', this.selectedStatus],
         ]);
       } else {
         this.dataGrid.instance.filter([['submissionDate', '>=', startDate], 'and', ['submissionDate', '<=', endDate]]);
       }
     } else if (start === null && end === null) {
-      // clear filters when date-range filter is reset 
+      // clear filters when date-range filter is reset
       this.dataGrid.instance.clearFilter();
 
       // apply again filter by status if necessary
@@ -78,5 +80,22 @@ export class RequestStatusPopupGridComponent implements OnChanges {
     const count = e.component.totalCount();
     this.visibleCount = count;
     this.tableHeight = this.visibleCount > 20 ? 710 : 660;
+  }
+
+  calculateIssueTypeCellValue(rowData: ReportFittingIssues): string {
+    return rowData.issueTypes.toString();
+  }
+
+  getIssueTypeFilters(): ReportIssueTypeFilter[] {
+    return [
+      {
+        value: [this.calculateIssueTypeCellValue, '=', ''],
+        text: '(Blank)',
+      },
+      ...IssueTypesList.map((issueType) => ({
+        value: [this.calculateIssueTypeCellValue, 'contains', issueType.enumValue],
+        text: issueType.value,
+      })),
+    ];
   }
 }

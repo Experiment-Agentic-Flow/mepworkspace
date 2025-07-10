@@ -127,15 +127,13 @@
   }
 }
 
-::ng-deep {
-  .dx-dropdowneditor-overlay .dx-state-focused.dx-overlay-content {
-    border: 1px solid $primary-prog-grey6;
-  }
+::ng-deep .connect-apptications-dropdown-box-overlay .dx-overlay-content.dx-state-focused {
+  border: 1px solid $primary-prog-grey6;
+}
 
-  .dx-dropdowneditor-overlay .dx-overlay-content .dx-popup-content {
-    height: 96px !important;
-    padding: 12px;
-  }
+::ng-deep .connect-apptications-dropdown-box-overlay .dx-popup-content {
+  height: 96px !important;
+  padding: 12px;
 }
 
 :host ::ng-deep {

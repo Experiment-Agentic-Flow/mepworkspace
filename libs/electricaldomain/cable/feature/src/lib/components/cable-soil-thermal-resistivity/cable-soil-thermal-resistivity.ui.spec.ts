@@ -90,6 +90,7 @@ describe('CableSoilThermalResistivityUi', () => {
     inGroudProperties$ : of(inGrdProp),
     fetchedInGroundPropertiesOptions$ : of(inGrdOpts),
     fetchedCalculatedCs$ : of(0.567),
+    inputEnabledSignal: signal(true),
     soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     overrideCsWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),

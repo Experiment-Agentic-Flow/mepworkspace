@@ -4,6 +4,7 @@ import { CableIntegralCpcComponent } from './cable-integral-cpc.component';
 import { CableFacade, GenericCpcConductor, IntegralCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { signal } from '@angular/core';
 
 describe('CableIntegralCpcComponent', () => {
   let component: CableIntegralCpcComponent;
@@ -13,7 +14,8 @@ describe('CableIntegralCpcComponent', () => {
                                                    isInteractable: true, unInteractableReason: ''  }
 	let cableFacade: Partial<CableFacade> = {
     integralCpc$: of(intCpc),
-    integralCpcOpts$: of(intCpcOpts)
+    integralCpcOpts$: of(intCpcOpts),
+    inputEnabledSignal: signal(true),
   }											  
 
   beforeEach(() => {
