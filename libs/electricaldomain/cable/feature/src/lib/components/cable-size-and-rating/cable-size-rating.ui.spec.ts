@@ -3,6 +3,7 @@ import { CableSizeRatingUi } from '../cable-size-and-rating/cable-size-rating.ui
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade, CableSize, CableSizeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableSizeRatingUi', () => {
   let component: CableSizeRatingUi;
@@ -28,7 +29,8 @@ describe('CableSizeRatingUi', () => {
   }
   let cableFacade: Partial<CableFacade> = {
     size$: of(size),
-    fetchedSizeOptions$: of(sizeOpts)
+    fetchedSizeOptions$: of(sizeOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

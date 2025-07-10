@@ -7,6 +7,8 @@
     "count": "Nombre"
   },
   "itemTypes": {
+    "importItemTypesHeader": "Importer les types d'éléments",
+    "selectAllCheckbox": "Sélectionner tout",
     "other": "Autre",
     "beam": "Faisceau",
     "column": "Colonne",

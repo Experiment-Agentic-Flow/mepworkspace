@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { catchError, concatMap, map, raceWith, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, raceWith, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { TranslocoService } from '@ngneat/transloco';
@@ -10,6 +10,8 @@ import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { ChangeSetDetails } from '../../models/change-set-details';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { toObservable } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -18,7 +20,8 @@ export class QuantityTakeoffManagerEffects {
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private toastService: MepToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   deleteTakeoffItem$ = createEffect(() =>
@@ -78,6 +81,7 @@ export class QuantityTakeoffManagerEffects {
   drawingSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsEvents.drawingSelected),
+      filter(() => this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff')()),
       map(() => {
         return QuantityTakeoffManagerAction.setDrawingSelected({ drawingSelected: true });
       })
