@@ -47,7 +47,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return assemblyDetails$.pipe(
       map((assembly) => {
         const item: ContentItem = {
-          assemblyType: null, // Will be calculated right after
+          assemblyType: assembly.assemblyType ?? AssemblyType.Count, // Default to Count if not specified
           assemblyCategory: assembly.assemblyCategory ?? AssemblyCategory.Assembly, // Default to Assembly if not specified
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
           itemDescription: assembly.name,
@@ -68,16 +68,18 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           },
         };
 
-        let childrenCalculationTypes: CalculationBaseType[] = [];
-        item.children.forEach((child) => {
-          childrenCalculationTypes.push(child.assemblyItemCalculationBase);
-        });
+        if (item.children.length > 0) {
+          let childrenCalculationTypes: CalculationBaseType[] = [];
+          item.children.forEach((child) => {
+            childrenCalculationTypes.push(child.assemblyItemCalculationBase);
+          });
 
-        item.assemblyType = childrenCalculationTypes.includes(CalculationBaseType.Count)
-          ? childrenCalculationTypes.includes(CalculationBaseType.Length)
-            ? AssemblyType.LengthAndCount
-            : AssemblyType.Count
-          : AssemblyType.Length;
+          item.assemblyType = childrenCalculationTypes.includes(CalculationBaseType.Count)
+            ? childrenCalculationTypes.includes(CalculationBaseType.Length)
+              ? AssemblyType.LengthAndCount
+              : AssemblyType.Count
+            : AssemblyType.Length;
+        }
 
         switch (item.assemblyType) {
           case AssemblyType.Count: {
@@ -128,7 +130,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           assemblyItemCalculationBase: component.calculationType,
           itemProps: {
             isQuotedItem: component.isQuotedItem,
-          }
+          },
         }
     );
     return mappedItems;
