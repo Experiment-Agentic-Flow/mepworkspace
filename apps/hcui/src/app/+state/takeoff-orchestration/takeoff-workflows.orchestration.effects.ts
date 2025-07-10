@@ -55,7 +55,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
     )
   );
 
-  syncSavedAnnotationGroup$ = createEffect(() =>
+  syncSavedAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationCommands.syncSavedAnnotationGroups),
       withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
