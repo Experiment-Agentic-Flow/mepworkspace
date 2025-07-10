@@ -1,6 +1,7 @@
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 // Shared estimate model
 import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
+import { MEPEstimateCustomPayload } from '../viewmodel/estimate-custompayload';
 
 export class MEPEstimateDto extends EstimateViewModel {
   static constraints = {
@@ -19,62 +20,15 @@ export class MEPEstimateDto extends EstimateViewModel {
 }
 
 
-// these are settings that exist in the EstCon estimate but not in the MEPEstimate
-export class MEPEstimateCustomPayloadMisc {
-  createdBy: string = "";
-  lastModifiedBy: string = "";
-  createdById: string = "";
-  lastModifiedById: string = "";
-}
-
-export class MEPEstimateCustomPayload {
-  misc = new MEPEstimateCustomPayloadMisc();
-  wbs = new EstimateInfoSectionWbs();
-  estimate = new EstimateInfoSectionEstimate();
-  client = new EstimateInfoSectionClient();
-
-  constructor(
-  ) {}
-
-  loadFromString(payloadString: string) {
-    const json = JSON.parse(payloadString);
-    if (json.misc)
-      Object.assign(this.misc, json.misc);
-    if (json.estimate)
-      Object.assign(this.estimate, json.estimate);
-    if (json.client)
-      Object.assign(this.client, json.client);
-    if (json.wbs)
-      Object.assign(this.wbs, json.wbs);
-  }
-
-  toString(): string {
-    const json = { misc: {}, estimate: {}, client: {}, wbs: {}};
-    const sectionkeys = Object.keys(json);
-    sectionkeys.forEach((sectionkey) => {
-      if (this[sectionkey]) {
-        json[sectionkey] = {};
-        Object.keys(this[sectionkey]).forEach((key) => {
-          if (this[sectionkey][key]) {
-            json[sectionkey][key] = this[sectionkey][key];
-          }
-        });
-      }
-    });
-
-    return JSON.stringify(json);
-  }
-}
-
 export class CreateMEPEstimateDto extends MEPEstimateDto {
   constructor(
-    estimator: string,
+    estimatorName: string,
     name: string,
     projectId?: string
   ) {
     super();
     this.name = name;
-    this.estimatorName = estimator;
+    this.estimatorName = estimatorName;
     this.projectId = projectId;
   }
 
@@ -95,7 +49,7 @@ export class EstimateInfoSectionEstimate {
   projectUnit = "";
   projectCode = "";
   projectDuration = "";
-  estimator = "";
+  estimatorName = "";
   estimateType = "";
   estimateStatus = "";
   bidStatus = "";
@@ -169,6 +123,9 @@ export class MEPEstimate {
   set projectId(value: string) { this.mepEstimateDto.projectId = value; }
   get projectId(): string { return this.mepEstimateDto.projectId; }
 
+  set projectName(value: string) { this.mepEstimateDto.projectName = value; }
+  get projectName(): string { return this.mepEstimateDto.projectName; }
+
   set name(value: string) { this.mepEstimateDto.name = value; }
   get name(): string { return this.mepEstimateDto.name; }
 
@@ -189,11 +146,14 @@ export class MEPEstimate {
   set lastModifiedById(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedById"), value); }
   get lastModifiedById(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedById")) as string; }
 
+  set isDeleted(value: boolean) { this.mepEstimateDto.isDeleted = value; }
+  get isDeleted(): boolean { return this.mepEstimateDto.isDeleted; }
+
   setPayloadEstimateProperty(fieldName: string, value: any) {
     const path = FieldPath.makeObjectPath(FieldPath.nameof<MEPEstimateCustomPayload>("estimate"), fieldName);
     this.setPayloadProperty(path, value)
     // we shadow some of these fields in the MEPEstimateDto
-    if (fieldName === FieldPath.nameof<EstimateInfoSectionEstimate>("estimator")) {
+    if (fieldName === FieldPath.nameof<EstimateInfoSectionEstimate>("estimatorName")) {
       this.mepEstimateDto.estimatorName = value;      
     } 
   }

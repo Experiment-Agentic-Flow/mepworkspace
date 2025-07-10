@@ -1392,8 +1392,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
   }
 
-  showTrackableChangeUpdateErrorMessage(trackableChanges: TrackableChangeUpdate[], error?: HttpErrorResponse) {
-    let translocoKey = trackableChanges.length > 1 ? "errorMessageForServiceFailures.updatingItems" : "errorMessageForServiceFailures.updatingItem";
+  private showTrackableChangeUpdateErrorMessage(trackableChanges: TrackableChangeUpdate[], error?: HttpErrorResponse) {
     let message = "";
 
     if (trackableChanges.length === 1 && trackableChanges[0].typeIdOfRecord === TypeId.EstimateInfo) {
@@ -1405,25 +1404,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const sectionText = this.translation.translate(sectionKey);
       const fieldDisplayNameKey = "fieldDisplayNames.estimateInfo." + section + "." + fieldName;
       const fieldDisplayNameText = this.translation.translate(fieldDisplayNameKey);
-      translocoKey = "estimateInfo.errorMessage.updateFailedSectionFieldName";
+      const translocoKey = "estimateInfo.errorMessage.updateFailedSectionFieldName";
 
       message = this.translation.translate(translocoKey, { section: sectionText, fieldDisplayName: fieldDisplayNameText});
     } else {
+      const translocoKey = trackableChanges.length > 1 ? "errorMessageForServiceFailures.updatingItems" : "errorMessageForServiceFailures.updatingItem";
       message = this.translation.translate(translocoKey);
     }
 
     this.showSnackbar(message, SnackbarEntryMessageType.Error);
   }
 
-  showTrackableChangeDeleteErrorMessage(trackableChanges: TrackableChangeDeleteRecord[], error?: HttpErrorResponse) {
-    let translocoKey = trackableChanges.length > 1 ? "errorMessageForServiceFailures.deletingItems" : "errorMessageForServiceFailures.deletingItem";
-    let message = this.translation.translate(translocoKey);
+  private showTrackableChangeDeleteErrorMessage(trackableChanges: TrackableChangeDeleteRecord[], error?: HttpErrorResponse) {
+    const translocoKey = trackableChanges.length > 1 ? "errorMessageForServiceFailures.deletingItems" : "errorMessageForServiceFailures.deletingItem";
+    const message = this.translation.translate(translocoKey);
     this.showSnackbar(message, SnackbarEntryMessageType.Error);
   }
 
-  showTrackableChangeAddErrorMessage(trackableChanges: TrackableChangeAddRecord[], error?: HttpErrorResponse) {
-    let translocoKey = trackableChanges.length > 1 ? "errorMessageForServiceFailures.creatingItems" : "errorMessageForServiceFailures.creatingItem";
-    let message = this.translation.translate(translocoKey);
+  private showTrackableChangeAddErrorMessage(trackableChanges: TrackableChangeAddRecord[], error?: HttpErrorResponse) {
+    const translocoKey = trackableChanges.length > 1 ? "errorMessageForServiceFailures.creatingItems" : "errorMessageForServiceFailures.creatingItem";
+    const message = this.translation.translate(translocoKey);
     this.showSnackbar(message, SnackbarEntryMessageType.Error);
   }
 

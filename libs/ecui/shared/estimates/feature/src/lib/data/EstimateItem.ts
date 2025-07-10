@@ -2146,21 +2146,20 @@ export class EstimateItem extends EstimateItemBase {
     return estimateItemTo.setFieldValue(fieldName, value);
   }
 
-  public static orderOverride(dataItem: object, fieldName: string, dataType: DataType, value: any): number {
+  public static orderOverride(dataItem: EstimateItem, fieldName: string, dataType: DataType, value: any): number {
     let cmp = 0;
-    const estimateItem = dataItem as EstimateItem;
     if (EstimateItem.isWbsItemFieldName(fieldName)) {
-      const wf = estimateItem.getWbsItemAndFieldName(fieldName);
+      const wf = dataItem.getWbsItemAndFieldName(fieldName);
       if (wf && (!wf.wbsItem || wf.wbsItem.isUnassignedWbsItem)) {
         cmp = 1; // send unassigned items to bottom
       }
     } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof('conversionUnit'))) {
-      const cf = estimateItem.getCostItemAndFieldName(fieldName);
+      const cf = dataItem.getCostItemAndFieldName(fieldName);
       if (cf && (!cf.costItem || cf.costItem.conversionUnit == undefined)) {
         cmp = 1; // send unassigned items to bottom
       }
     } else if (fieldName == EstimateItem.nameof('formulaName')) {
-      if (!estimateItem.formulaName) {
+      if (!dataItem.formulaName) {
         cmp = 1; // send unassigned items to bottom
       }
     } else if (dataType == DataType.String) {

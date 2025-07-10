@@ -1501,7 +1501,7 @@
         "projectDuration": "Project Duration",
         "estimateType": "Estimate Type",
         "estimateStatus": "Estimate Status",
-        "estimator": "Estimator",
+        "estimatorName": "Estimator",
         "startDate": "Start Date",
         "bidDueDate": "Bid Due Date and Time",
         "bidStatus": "Bid Status"

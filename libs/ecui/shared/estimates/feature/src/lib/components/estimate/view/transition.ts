@@ -265,9 +265,7 @@ export class Transition {
             if ( ! this._estimate.estimateInfo.sections.wbs.alternateBaseEstimateName) {
                 this._estimate.estimateInfo.sections.wbs.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");
             }
-        }
 
-        if (this._estimate) {
             this._estimate.unassignedWbsItemName = this.translation.translate("wbsRow.Unassigned_Wbs");
             if ( ! this._estimate.formulaRepository)
               this._estimate.formulaRepository = new RepositoryById<Formula>();
@@ -490,7 +488,6 @@ export class Transition {
             this.setupFooterText(this.estimate, typeId);
         } else if (typeId === TypeId.WbsItem) {
             this.estimateViewRecManager.viewRecTypeId = TypeId.WbsItem;
-            //this.estimateViewRecManager.viewGroupRecFactory = undefined;
             this.estimateViewRecManager.orderOverride = undefined;
             this.estimateViewRecManager.viewGroupRecTotalsComplete = undefined;
             this.estimateViewRecManager.viewRowCreate = undefined;
