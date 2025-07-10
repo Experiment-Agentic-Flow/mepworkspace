@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { CableFacade, CableThermalInsulation, CableThermalInsulationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -25,6 +25,7 @@ export class CableDistanceUi implements OnInit {
   cableThermalInsulation$: Observable<CableThermalInsulation | undefined>;
   cableThermalInsulationOptions$: Observable<CableThermalInsulationOptions | undefined>;
   calculatedCi$: Observable<number | undefined>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   overrideCi: number | null = null;
 
@@ -37,6 +38,7 @@ export class CableDistanceUi implements OnInit {
     this.calculatedCi$ = cableFacade.fetchedCalculatedCi$;
     this.isDistanceValid = true;
     this.isOverrideCiValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
     cableFacade.thermalInsulation$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCi = ctp?.overrideCi ?? null);
   }

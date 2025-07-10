@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade, InstallationMethod, InstallationMethodOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
@@ -18,11 +18,12 @@ export class CableInstallationMethodUi {
 
   instMethod$: Observable<InstallationMethod | undefined>;
   instMethodOpts$: Observable<InstallationMethodOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(private cableFacade: CableFacade) {
     this.instMethod$ = cableFacade.installMethod$;
     this.instMethodOpts$ = cableFacade.fetchedInstallationMethodOptions$;
-
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal
   }
 
   onUpdateInstMethod(event: MatSelectChange, instMethod: InstallationMethod): void {
