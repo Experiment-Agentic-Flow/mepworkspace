@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2025.week.version] [date] [DEV]
 - Calendar Box on Request Status popout is cut off [CONHI-59487](https://jira.trimble.tools/browse/CONHI-59487)
+- Fixed issue with being able to scroll while download list/history popup is open [CONHI-59748](https://jira.trimble.tools/browse/CONHI-59750)
 
 ## [2025.28.1] [07/09/2025] [STG, QA]
 - Add imperial layer to basic folder structure [CONHI-59130](https://jira.trimble.tools/browse/CONHI-59130)
