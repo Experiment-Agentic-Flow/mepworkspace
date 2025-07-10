@@ -189,6 +189,11 @@ export const broadcastUpdateTakeoffByScaleChange = createAction(
 
 export const broadcastUpdateTakeoffByScaleChangeSuccess = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Success',
+  props<{ drawingId: string; newScale: Scale }>()
+);
+
+export const broadcastUpdateTakeoffByScaleChangeFailed = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Failed',
   props<{ drawingId: string }>()
 );
 
@@ -230,4 +235,5 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateAnnotationGroupSuccess,
   broadcastUpdateTakeoffSuccess,
   broadcastUpdateTakeoffByScaleChangeSuccess,
+  broadcastUpdateTakeoffByScaleChangeFailed
 };

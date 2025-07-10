@@ -1,17 +1,26 @@
 import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
+import {
+  BehaviorSubject,
+  Subject,
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  map,
+  merge,
+  take,
+  takeUntil,
+} from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
-
 @Component({
   selector: 'mep-split-window-takeoff',
   templateUrl: './split-window-takeoff.component.html',
@@ -20,24 +29,32 @@ import { Guid } from 'guid-typescript';
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly destroy: DestroyRef = inject(DestroyRef);
+  private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
+  private readonly stateService = inject(PrimaryDrawingStateService);
+  private readonly router = inject(Router);
+  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
+  private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private readonly authenticateApi = inject(AuthenticateApi);
+
   activeBottomPanel: TakeoffBottomPanelType;
-  isPrimaryDrawingLoaded = false;
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
   private transactionId: string = Guid.create().toString();
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
+  isSpinnerVisible = toSignal(
+    merge(
+      this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
+        map((action) => !action.isWindowDrawingLoaded)
+      ),
+      this.takeoffOrchestratorApi.isChangeScaleInProgress$
+    ).pipe(distinctUntilChanged()),
+    { initialValue: true }
+  );
 
-  constructor(
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
-    private stateService: PrimaryDrawingStateService,
-    private router: Router,
-    private coreTakeoffFacade: CoreTakeoffFacade,
-    private estimateTakeoffApi: EstimateTakeoffApi,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private authenticateApi: AuthenticateApi
-  ) {
+  constructor() {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 
@@ -81,10 +98,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       //On takeoff error reenable primary drawing nad toolbar
       this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
       this.isTakeoffToolbarDisabled$.next(false);
-    });
-
-    this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(take(1)).subscribe((action) => {
-      this.isPrimaryDrawingLoaded = action.isWindowDrawingLoaded;
     });
   }
 
