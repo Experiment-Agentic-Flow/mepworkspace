@@ -45,14 +45,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byPenAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");
     private By _byPermanentDeleteButton = By.Id("modalSubmit");
     private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
+    private By _byPolarModeButtonToolTip = By.XPath("//div[contains(@class, 'dx-template-wrapper') and contains(text(), 'Deactivate Polar Mode')]");
     private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");
     private By _byPolygonWorkspaceAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasPolygonWorkspace']");
     private By _byRectangleAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolRectangle']");
     private By _byRectangularWorkspaceButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasRectangleWorkspace']");
     private By _bySelectAllDrawingsCheckBoxModalAutoRename = By.CssSelector("[aria-label='Select all'] > .dx-checkbox-container");
+    private By _byShowAnnotationsTooltip = By.XPath("//div[contains(@class, 'dx-template-wrapper') and contains(text(), 'Show Annotations')]");
     private By _byShowHideAnnotationButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id='canvasToolToggleAnnotations']");
     private By _byShowHideCrossHairButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolCrosshair\"]");
+    private By _byShowHideCrosshairsTooltip = By.XPath("//div[contains(@class, 'dx-template-wrapper') and contains(text(), 'Hide Crosshairs')]");
     private By _byShowHidePointTextButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPointText\"]");
+    private By _byShowHidePointTextTooltip = By.XPath("//div[contains(@class, 'dx-template-wrapper') and contains(text(), 'Hide Point Text')]");
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byToolbarStyleDropdown = By.CssSelector("#canvas-toolbar #style-selector");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
@@ -219,13 +223,31 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnToolTipTextCanvasDrawingLegendButton() => ActionsHelper.ReturnAttributeValue(_byCanvasDrawingLegendButton, "title");
 
-    public string ReturnToolTipTextCrosshairButton() => ActionsHelper.ReturnAttributeValue(_byShowHideCrossHairButton, "title");
+    public string ReturnToolTipTextCrosshairButton()
+    {
+      ActionsHelper.MoveToElement(_byShowHideCrossHairButton);
+      var fullText = ActionsHelper.ReturnText(_byShowHideCrosshairsTooltip);
+      var cleanedText = fullText.Split(new[] { "  " }, StringSplitOptions.None)[0].Trim();
+      return cleanedText;
+    }
 
-    public string ReturnToolTipTextPolarModeButton() => ActionsHelper.ReturnAttributeValue(_byPolarModeButton, "title");
+    public string ReturnToolTipTextPolarModeButton()
+    {
+      ActionsHelper.MoveToElement(_byPolarModeButton);
+      return ActionsHelper.ReturnText(_byPolarModeButtonToolTip);
+    }
 
-    public string ReturnToolTipTextShowHideAnnotationButton() => ActionsHelper.ReturnAttributeValue(_byShowHideAnnotationButton, "title");
+    public string ReturnToolTipTextShowHideAnnotationButton()
+    {
+      ActionsHelper.MoveToElement(_byShowHideAnnotationButton);
+      return ActionsHelper.ReturnText(_byShowAnnotationsTooltip);
+    }
 
-    public string ReturnToolTipTextShowHidePointTextButton() => ActionsHelper.ReturnAttributeValue(_byShowHidePointTextButton, "title");
+    public string ReturnToolTipTextShowHidePointTextButton()
+    {
+      ActionsHelper.MoveToElement(_byShowHidePointTextButton);
+      return ActionsHelper.ReturnText(_byShowHidePointTextTooltip);
+    }
 
     public void SendKeysDrawingRenameTextField(string updatedDrawingName)
     {
