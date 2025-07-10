@@ -196,15 +196,13 @@ export class TakeoffItemGridConfig {
       },
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       update: async (key, values) => {
-        const targetArray = parentId ? this.loadedElements : this.loadedItems;
-        const item = targetArray.find((i) => i.id === key);
         const updateRequest: ChangeSetDetails = {
           id: key,
           estimateId: selectedEstimateId,
           parentId: parentId,
           changeSet: [
             Object.keys(values).reduce((acc, prop) => {
-              acc[prop] = {
+              acc = {
                 FieldName: prop,
                 Value: values[prop].value !== undefined ? values[prop].value : values[prop],
               } as ChangeSetItem;
@@ -215,7 +213,7 @@ export class TakeoffItemGridConfig {
         console.log('Updating takeoff item:', key, values, updateRequest);
         return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
           if (response) {
-            return await this.handleUpdate(parentId, selectedEstimateId, item, values);
+            return await this.handleUpdate(parentId, selectedEstimateId, key, values);
           } else {
             throw new Error('Update failed');
           }
@@ -224,19 +222,24 @@ export class TakeoffItemGridConfig {
     });
   }
 
-  private async handleUpdate(
-    parentId: string,
-    selectedEstimateId: string,
-    item: ConnectFileItem,
-    values: any
-  ): Promise<boolean> {
+  /**
+   * Handles the update of a takeoff item or element
+   * @param parentId Optional ID of the parent item if updating an element
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param key The unique identifier of the item to update
+   * @param values The new values to apply to the item
+   * @returns Promise resolving to true if update was successful, false otherwise
+   */
+  private async handleUpdate(parentId: string, selectedEstimateId: string, key: string, values: any): Promise<boolean> {
+    const targetArray = parentId ? this.loadedElements : this.loadedItems;
+    const item = targetArray.find((i) => i.id === key);
     if (!item) return;
 
     let parentItem: ConnectFileItem | undefined;
     if (parentId) {
       parentItem = this.loadedItems.find((i) => i.id === parentId);
     }
-    //update Item with the latest values
+    // Update Item with the latest values
     // Iterate over each property in values and update the item accordingly
     Object.keys(values).forEach((prop) => {
       const updated = values[prop];
@@ -265,25 +268,17 @@ export class TakeoffItemGridConfig {
     });
 
     // Persist the update
-    if (parentId && parentItem) {
-      const result = await lastValueFrom(
-        forkJoin({
-          elementsSaved: this.quantityTakeoffOPFSService.updateEstimateElement(selectedEstimateId, item, parentId),
-          itemsSaved: this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, parentItem),
-        })
-      );
-      const success = result.itemsSaved && result.elementsSaved;
-      if (!success) {
-        console.error(`Failed to update processed items or elements for estimate ${selectedEstimateId}`);
-      }
-      return success;
-    } else {
-      await this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, item);
-      return true;
-    }
+    return await this.updateEstimateItemOrElementOnOPFS(selectedEstimateId, item, parentId, parentItem);
   }
 
-  updateParentItemOnElementUpdate(
+  /**
+   * Updates the parent item when an element is updated
+   * @param parentItem The parent item to update
+   * @param prop The property being updated
+   * @param newValue The new value for the property
+   * @param prevValue The previous value of the property
+   */
+  private updateParentItemOnElementUpdate(
     parentItem: ConnectFileItem | undefined,
     prop: string,
     newValue: number,
@@ -301,6 +296,39 @@ export class TakeoffItemGridConfig {
         //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
         parentItem[prop].originalValue = parentItem[prop].value + (newValue - prevValue);
       }
+    }
+  }
+
+  /**
+   * Updates the estimate item or element on OPFS
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param item The item to update
+   * @param parentId Optional ID of the parent item if updating an element
+   * @param parentItem Optional parent item if updating an element
+   * @returns Promise resolving to true if update was successful, false otherwise
+   */
+  private async updateEstimateItemOrElementOnOPFS(
+    selectedEstimateId: string,
+    item: ConnectFileItem,
+    parentId?: string,
+    parentItem?: ConnectFileItem
+  ): Promise<boolean> {
+    // Persist the update
+    if (parentId && parentItem) {
+      const result = await lastValueFrom(
+        forkJoin({
+          elementsSaved: this.quantityTakeoffOPFSService.updateEstimateElement(selectedEstimateId, item, parentId),
+          itemsSaved: this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, parentItem),
+        })
+      );
+      const success = result.itemsSaved && result.elementsSaved;
+      if (!success) {
+        console.error(`Failed to update processed items or elements for estimate ${selectedEstimateId}`);
+      }
+      return success;
+    } else {
+      await this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, item);
+      return true;
     }
   }
 

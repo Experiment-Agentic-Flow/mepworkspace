@@ -158,7 +158,11 @@ export class ConnectFileProcessor {
    * @param modelId Model ID to assign
    * @returns Flat array with header and child items
    */
-  private createHeadersAndChildItems(groups: Map<string, ConnectFileItem[]>, modelId: string, changeSetDetails: ChangeSetDetails[]): ConnectFileItem[] {
+  private createHeadersAndChildItems(
+    groups: Map<string, ConnectFileItem[]>,
+    modelId: string,
+    changeSetDetails: ChangeSetDetails[]
+  ): ConnectFileItem[] {
     const result: ConnectFileItem[] = [];
 
     groups.forEach((items, compositeKey) => {
@@ -175,7 +179,7 @@ export class ConnectFileProcessor {
         parentId: parentId,
         itemDescription: `${compositeKey} (${index + 1})`,
       }));
-      
+
       // Apply change set details for child items first, so that they are updated before aggregation
       // This ensures that any manual edits in the change set for child Items are reflected in the aggregated properties
       this.applyChangeSetDetails(childItems, changeSetDetails);
@@ -207,7 +211,6 @@ export class ConnectFileProcessor {
         ...this.aggregateItemProperties(propertyValuesMap),
       };
 
-      
       // Add header and children to result array
       result.push(headerRecord, ...childItems);
     });
@@ -217,10 +220,10 @@ export class ConnectFileProcessor {
     return result;
   }
 
-  private applyChangeSetDetails(
-    items: ConnectFileItem[],
-    changeSetDetails: ChangeSetDetails[]
-  ): void {
+  private applyChangeSetDetails(items: ConnectFileItem[], changeSetDetails: ChangeSetDetails[]): void {
+    if (!changeSetDetails || !changeSetDetails.length) {
+      return;
+    }
     for (const item of items) {
       // Find changeset for this item (by id)
       const changeSet = changeSetDetails?.find((cs) => cs.id === item.id);
