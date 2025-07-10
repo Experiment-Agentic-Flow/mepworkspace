@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
@@ -35,6 +35,8 @@ export class CableGroupedDeratingComponent implements OnInit {
 
   isOverrideCgValid: boolean;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private cableFacade: CableFacade) {
     this.calculatedCg$ = cableFacade.calculatedCg$;
     this.overrideCg$ = cableFacade.overrideCg$;
@@ -42,6 +44,7 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.shouldOverrideCg$ = cableFacade.shouldOverrideCg$;
     this.shouldOverrideCgOpts$ = cableFacade.shouldOverrideCgOpts$;
     this.isOverrideCgValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
     cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe(ocg => {
 

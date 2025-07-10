@@ -1,11 +1,13 @@
-import { TestBed } from '@angular/core/testing';
-import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TestBed } from '@angular/core/testing';
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
+import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 
 describe('TakeoffOrchestratorService', () => {
   beforeEach(() => {
@@ -300,6 +302,36 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.drawingId).toEqual(updateByScaleChange.drawingId);
       expect(requestResult.request.body.scaleMultiplierRatio).toEqual(updateByScaleChange.scaleMultiplierRatio);
+    });
+  });
+
+  describe('editTypical', () => {
+    it('should send edit typical request to the orchestrator service', () => {
+      const typicalData: TypicalDefinition = <any>{
+        typicalHeaderId: 'typical123',
+        typicalHeaderName: 'Test Typical',
+      };
+      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+
+      const editTypicalRequest: EditTypicalRequest = {
+        editTypicalData: typicalData,
+        deletedLineItemIdsWithLinkedAnnotations: deletedLineItemIdsWithLinkedAnnotations,
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.editTypical(editTypicalRequest, 'transaction-123').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/edit-typical');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.transactionId).toEqual('transaction-123');
+      expect(requestResult.request.body.editTypicalData).toEqual(typicalData);
+      expect(requestResult.request.body.deletedLineItemIdsWithLinkedAnnotations).toEqual(
+        deletedLineItemIdsWithLinkedAnnotations
+      );
     });
   });
 });

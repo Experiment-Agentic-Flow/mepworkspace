@@ -82,8 +82,7 @@ export class AnnotationsFacade {
       if (!group?.estimateLineItemId || !group.annotations) {
         return undefined;
       }
-
-      return this.annotationQuantityProcessor.getGroupQuantities(group);
+      return this.annotationQuantityProcessor.getGroupQuantities(group, true);
     })
   );
 

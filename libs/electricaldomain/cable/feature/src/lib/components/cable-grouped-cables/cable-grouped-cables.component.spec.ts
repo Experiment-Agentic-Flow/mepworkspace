@@ -30,7 +30,8 @@ describe('CableGroupedCablesComponent', () => {
     groupedNoInGroup$: of(1),
     groupedNoInGroupOpts$: of(grpNoInGrpOpts),
     groupedIsLiableToSimLoad$: of(true),
-    groupedIsLiableToSimLoadOpts$: of(grpSimOverloadOpts), 
+    groupedIsLiableToSimLoadOpts$: of(grpSimOverloadOpts),
+     inputEnabledSignal: signal(true),
     updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     noInGroupWithOptionsSignal: signal<NumberWithOptions>({value: 1, options: defNumberOptions})
   }
