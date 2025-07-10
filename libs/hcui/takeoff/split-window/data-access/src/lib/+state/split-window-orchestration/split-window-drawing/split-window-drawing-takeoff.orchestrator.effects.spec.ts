@@ -75,7 +75,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: AnnotationCommands.syncSavedAnnotationGroup(null),
+        a: AnnotationCommands.syncSavedAnnotationGroups(null),
       });
 
       expect(effects.broadcastTakeoffCreated$).toBeObservable(expected);

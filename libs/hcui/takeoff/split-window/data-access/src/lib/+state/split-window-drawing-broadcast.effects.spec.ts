@@ -225,7 +225,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       });
 
       const expected = hot('-a', {
-        a: AnnotationCommands.syncSavedAnnotationGroup([annotationGroup]),
+        a: AnnotationCommands.syncSavedAnnotationGroups([annotationGroup]),
       });
 
       expect(effects.broadcastUpdateAnnotationGroupSuccess$).toSatisfyOnFlush(() => {
