@@ -1,11 +1,11 @@
 export interface ChangeSetItem {
-  FieldName: string;
-  Value: string;
+  fieldName: string;
+  value: string;
 }
 
 export interface ChangeSetDetails {
   id: string;
   estimateId: string;
   parentId?: string;
-  changeSet: ChangeSetItem[];
+  changeset: ChangeSetItem[];
 }

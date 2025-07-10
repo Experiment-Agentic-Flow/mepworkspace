@@ -204,7 +204,7 @@ function processAllModels(
     // Converts item propert values based on the unit of measurement
     // and aggregates items based on the grouping definition
     const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(
-      items,
+      filteredItems,
       groupByFields,
       modelId,
       processConnectFileData.isMetricJob,

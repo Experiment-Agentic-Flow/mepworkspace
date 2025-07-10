@@ -199,12 +199,12 @@ export class TakeoffItemGridConfig {
         const updateRequest: ChangeSetDetails = {
           id: key,
           estimateId: selectedEstimateId,
-          parentId: parentId,
-          changeSet: [
+          parentId: parentId ?? null,
+          changeset: [
             Object.keys(values).reduce((acc, prop) => {
               acc = {
-                FieldName: prop,
-                Value: values[prop].value !== undefined ? values[prop].value : values[prop],
+                fieldName: prop,
+                value: values[prop].value !== undefined ? values[prop].value : values[prop],
               } as ChangeSetItem;
               return acc;
             }, {} as ChangeSetItem),

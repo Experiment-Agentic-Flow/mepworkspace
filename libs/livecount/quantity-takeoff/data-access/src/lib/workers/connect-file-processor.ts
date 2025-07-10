@@ -5,7 +5,7 @@
 
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { SegregatedConnectFileItems } from '../models/data-processor';
+import { AggregatedPropertyDetails, PropertyValuesMap, SegregatedConnectFileItems } from '../models/data-processor';
 import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -169,9 +169,6 @@ export class ConnectFileProcessor {
       const firstItem = items[0];
       const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
 
-      let totalCountValue = 0;
-      const propertyValuesMap: { [key: string]: PropertyDetail[] } = {};
-
       // Map child items with parent reference
       const childItems = items.map((item, index) => ({
         ...item,
@@ -179,24 +176,11 @@ export class ConnectFileProcessor {
         parentId: parentId,
         itemDescription: `${compositeKey} (${index + 1})`,
       }));
-
       // Apply change set details for child items first, so that they are updated before aggregation
       // This ensures that any manual edits in the change set for child Items are reflected in the aggregated properties
       this.applyChangeSetDetails(childItems, changeSetDetails);
 
-      // Single pass: sum count and collect property values
-      for (const item of items) {
-        totalCountValue += item.count ? this.parseCountValue(item.count.value) : 0;
-        for (const key in item) {
-          if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) continue;
-          const value = item[key];
-          if (value && typeof value === 'object' && 'propertyType' in value && 'value' in value) {
-            if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-            propertyValuesMap[key].push(value);
-          }
-        }
-      }
-
+      const aggregatedProperties = this.aggregateItemProperties(childItems);
       // Create header record
       const headerRecord: ConnectFileItem = {
         id: parentId,
@@ -205,10 +189,10 @@ export class ConnectFileProcessor {
         itemType: firstItem.itemType,
         referenceId: firstItem.referenceId,
         origin: firstItem.origin,
-        count: { value: totalCountValue },
+        count: { value: aggregatedProperties.totalCountValue },
         estimateId: firstItem.estimateId,
         jobModelId: modelId || firstItem.jobModelId,
-        ...this.aggregateItemProperties(propertyValuesMap),
+        ...aggregatedProperties.otherAggregatedProperties,
       };
 
       // Add header and children to result array
@@ -220,6 +204,11 @@ export class ConnectFileProcessor {
     return result;
   }
 
+  /**
+   * Applies change set details to ConnectFileItems
+   * @param items The ConnectFileItems to update
+   * @param changeSetDetails Array of change set details to apply
+   */
   private applyChangeSetDetails(items: ConnectFileItem[], changeSetDetails: ChangeSetDetails[]): void {
     if (!changeSetDetails || !changeSetDetails.length) {
       return;
@@ -227,12 +216,12 @@ export class ConnectFileProcessor {
     for (const item of items) {
       // Find changeset for this item (by id)
       const changeSet = changeSetDetails?.find((cs) => cs.id === item.id);
-      if (changeSet && changeSet.changeSet) {
+      if (changeSet && changeSet.changeset) {
         // For each property in the changeset
-        changeSet.changeSet.forEach((change) => {
+        changeSet.changeset.forEach((change) => {
           if (change) {
-            const fieldName = change.FieldName;
-            const value = isNaN(Number(change.Value)) ? change.Value : Number(change.Value);
+            const fieldName = change.fieldName;
+            const value = isNaN(Number(change.value)) ? change.value : Number(change.value);
             // Only update if isManuallyEdited is true
             if (!item[fieldName] || typeof item[fieldName] !== 'object') {
               // If property doesn't exist or is not an object, create it
@@ -254,13 +243,29 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Aggregates properties from multiple ConnectFileItems
-   * @param propertyValuesMap A map where keys are property names and values are arrays of PropertyDetail
-   * @returns An object with aggregated properties
+   * Aggregates item properties from a list of ConnectFileItems
+   * @param items The ConnectFileItems to aggregate
+   * @returns An object with aggregated property details and total count value
    */
-  aggregateItemProperties(propertyValuesMap: { [key: string]: PropertyDetail[] }): { [key: string]: PropertyDetail } {
+  aggregateItemProperties(items: ConnectFileItem[]): AggregatedPropertyDetails {
+    const propertyValuesMap: PropertyValuesMap = {};
+    let totalCountValue = 0;
+
+    // Single pass: sum count and collect property values
+    for (const item of items) {
+      totalCountValue += item.count ? this.parseCountValue(item.count.value) : 0;
+      for (const key in item) {
+        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) continue;
+        const value = item[key];
+        if (value && typeof value === 'object' && 'propertyType' in value && 'value' in value) {
+          if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
+          propertyValuesMap[key].push(value);
+        }
+      }
+    }
+
     // Aggregate properties
-    const aggregatedProperties: { [key: string]: PropertyDetail } = {};
+    const otherAggregatedProperties: { [key: string]: PropertyDetail } = {};
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
@@ -272,16 +277,16 @@ export class ConnectFileProcessor {
       ) {
         // Sum all values
         const sum = values.reduce((acc, v) => acc + (typeof v.value === 'number' ? v.value : 0), 0);
-        aggregatedProperties[key] = { ...values[0], value: sum };
+        otherAggregatedProperties[key] = { ...values[0], value: sum };
       } else {
         // For other types, check if all values are the same
         const firstVal = values[0].value;
         const allSame = !values.some((v) => v.value !== firstVal);
-        aggregatedProperties[key] = { ...values[0], value: allSame ? firstVal : 'Varies' };
+        otherAggregatedProperties[key] = { ...values[0], value: allSame ? firstVal : 'Varies' };
       }
     }
 
-    return aggregatedProperties;
+    return { totalCountValue, otherAggregatedProperties };
   }
   /**
    * Segregates ConnectFileItems into parent and child items based on parentId
@@ -314,7 +319,7 @@ export class ConnectFileProcessor {
 
     const typeSet = new Set(selectedItemTypes);
 
-    return items.filter(item => typeSet.has(item.itemType));
+    return items.filter((item) => typeSet.has(item.itemType));
   }
 
   /**
