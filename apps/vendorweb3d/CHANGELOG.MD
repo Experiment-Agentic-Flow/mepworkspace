@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fixed issue with search failing to provide results with spaces on the request status popup [CONHI-59751](https://jira.trimble.tools/browse/CONHI-59751)
 - Prevents the profile popup from reopening if it is already open [CONHI-59747](https://jira.trimble.tools/browse/CONHI-59747)
 - Prevent the first product from being displayed before all products were fully loaded on manufacturer page [CONHI-59752](https://jira.trimble.tools/browse/CONHI-59752)
+- Remove additional whitespace from the filters in the request status table [CONHI-59749](https://jira.trimble.tools/browse/CONHI-59749)
 - Add UI support for "Material Schedule" and "Pressure Class" filters [CONHI-59572](https://jira.trimble.tools/browse/CONHI-59572)
 
 ## [2025.28.1] [07/09/2025] [PROD]
