@@ -25,7 +25,7 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import test from 'node:test';
+
 describe('WorkbenchAssembliesContentProvider', () => {
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let estimatesApi: EstimatesApi;
@@ -276,6 +276,31 @@ describe('WorkbenchAssembliesContentProvider', () => {
         });
 
         expect(searchServiceNew.getAssemblyDetails).toHaveBeenCalled();
+      });
+    });
+
+    [
+      { assemblyType: AssemblyType.Count, measureType: ItemMeasureType.Count },
+      { assemblyType: AssemblyType.Length, measureType: ItemMeasureType.Length },
+      { assemblyType: AssemblyType.LengthAndCount, measureType: ItemMeasureType.Length },
+    ].forEach((testCase) => {
+      it('should determine measureType based on assembly detail assemblyType not based on items', () => {
+        const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails: LengthCountAssemblyDetail = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: [],
+          assemblyType: testCase.assemblyType,
+        };
+        searchServiceNew.getAssemblyDetails = jasmine
+          .createSpy('getAssemblyDetails')
+          .and.returnValue(of(assemblyDetails));
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+
+        const emits = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].measureType).toEqual(testCase.measureType);
       });
     });
 
