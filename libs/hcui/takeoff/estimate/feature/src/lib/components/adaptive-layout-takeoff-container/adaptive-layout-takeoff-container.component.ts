@@ -41,22 +41,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Input() designationsEnabled: Signal<boolean>;
   @Input() isAutoFittingsEnabled$: Observable<boolean>;
 
-  private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
-  private destroyRef = inject(DestroyRef);
-
-  constructor() {
-    effect(() => {
-      if (
-        this.activePanel === TakeoffBottomPanelType.AuditTrail &&
-        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
-      ) {
-        queueMicrotask(() => this.refreshAuditTrail());
-      }
-    });
-  }
-
-  // Flag true if the application is in separate audit trail mode, otherwise false.
-  _isSplitAuditTrailMode = false;
   @Input()
   set isSplitAuditTrailMode(value: boolean) {
     if (this._isSplitAuditTrailMode !== value) {
@@ -68,21 +52,39 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   get isSplitAuditTrailMode(): boolean {
     return this._isSplitAuditTrailMode;
   }
-  get activeSearchPanel(): TakeoffBottomPanelType {
-    return this.mapToolbarOptionToPanelType(this.activeSearchToolbarItem);
-  }
 
   @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
 
+  takeoffLayoutModes = TakeoffLayoutMode;
+  ToolbarOptions = ToolbarOptions;
+  get activeSearchPanel(): TakeoffBottomPanelType {
+    return this.mapToolbarOptionToPanelType(this.activeSearchToolbarItem);
+  }
+  get takeoffBottomPanelType() {
+    return TakeoffBottomPanelType;
+  }
+
+  private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
+  private destroyRef = inject(DestroyRef);
+  private _isSplitAuditTrailMode = false;
+
+  // Internal state
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
 
-  // Expose to template
-  takeoffLayoutModes = TakeoffLayoutMode;
-  ToolbarOptions = ToolbarOptions;
+  constructor() {
+    effect(() => {
+      if (
+        this.activePanel === TakeoffBottomPanelType.AuditTrail &&
+        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
+      ) {
+        queueMicrotask(() => this.refreshAuditTrail());
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -118,7 +120,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions): void {
     this.activeSearchToolbarItem = toolbarItem;
-
     this.takeoffToolbarMenuClicked.emit(this.activeSearchPanel);
   }
 
@@ -151,9 +152,5 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }
-  }
-
-  get takeoffBottomPanelType() {
-    return TakeoffBottomPanelType;
   }
 }
