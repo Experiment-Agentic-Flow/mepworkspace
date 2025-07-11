@@ -6,8 +6,8 @@
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { SegregatedConnectFileItems } from '../models/data-processor';
-import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
+import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -114,6 +114,7 @@ export class ConnectFileProcessor {
             hasAnnotation: false,
             originalValue: null,
             isManuallyEdited: false,
+            unit: getUnitForPropertyType(propertyType, isMetricJob)
           } as PropertyDetail;
         }
       }

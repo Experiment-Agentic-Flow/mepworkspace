@@ -4,7 +4,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { OriginType, PropertyDetail, PsetDefinition, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
 import { of } from 'rxjs';
-import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
+import { getCovertedPropertyValue } from '../utils/unit-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('ConnectFileProcessor', () => {

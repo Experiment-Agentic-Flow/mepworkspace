@@ -1,4 +1,4 @@
-import { PropertyType } from "@hcworkspace/livecount/models/model";
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 export function getCovertedPropertyValue(propertyType: PropertyType, value: number, isMetricJob: boolean): number {
   // Early return for invalid values
@@ -22,5 +22,18 @@ export function getCovertedPropertyValue(propertyType: PropertyType, value: numb
     default:
       // For other property types, no conversion needed
       return value;
+  }
+}
+
+export function getUnitForPropertyType(propertyType: PropertyType, isMetricJob: boolean): string {
+  switch (propertyType) {
+    case PropertyType.LengthMeasure:
+      return isMetricJob ? METRIC_UNITS.length : IMPERIAL_UNITS.length;
+    case PropertyType.AreaMeasure:
+      return isMetricJob ? METRIC_UNITS.area : IMPERIAL_UNITS.area;
+    case PropertyType.VolumeMeasure:
+      return isMetricJob ? METRIC_UNITS.volume : IMPERIAL_UNITS.volume;
+    default:
+      return '';
   }
 }
