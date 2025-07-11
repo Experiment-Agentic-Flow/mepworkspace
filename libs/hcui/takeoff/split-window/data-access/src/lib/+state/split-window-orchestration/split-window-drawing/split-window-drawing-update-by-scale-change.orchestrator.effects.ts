@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap } from 'rxjs';
 import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { DrawingCommands } from 'libs/shared/estimating/drawings/api/src/drawings-commands.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable({
   providedIn: 'root',

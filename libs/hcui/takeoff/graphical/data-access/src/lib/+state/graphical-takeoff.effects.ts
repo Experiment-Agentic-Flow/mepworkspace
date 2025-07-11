@@ -232,9 +232,7 @@ export class GraphicalTakeoffEffects {
   reloadAnnotationsOnScaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess),
-      mergeMap(() => [
-        AnnotationCommands.reloadAnnotationGroups()
-      ])
+      map(() => AnnotationCommands.reloadAnnotationGroups())
     )
   );
 }

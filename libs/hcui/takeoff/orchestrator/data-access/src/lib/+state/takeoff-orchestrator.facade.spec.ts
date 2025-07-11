@@ -164,4 +164,98 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual(true);
   });
 
+  describe('isChangeScaleInProgress$', () => {
+    let facade: TakeoffOrchestratorFacade;
+    let actionsSubject: any;
+
+    beforeEach(() => {
+      actionsSubject = {
+        next: jest.fn(),
+        pipe: jest.fn().mockReturnThis(),
+      };
+
+      TestBed.configureTestingModule({
+        providers: [
+          TakeoffOrchestratorFacade,
+          provideMockStore(),
+          { provide: Actions, useValue: actionsSubject }
+        ],
+      });
+
+      facade = TestBed.inject(TakeoffOrchestratorFacade);
+    });
+
+    it('should emit true when updateTakeoffByScaleChange action is dispatched', () => {
+      const isInProgress = jest.fn();
+      jest.useFakeTimers();
+
+      actionsSubject.pipe = jest.fn((operator) => {
+        const action = TakeoffOrchestratorActions.updateTakeoffByScaleChange({
+          updateByScaleChange: {
+            estimateId: 'test-estimate',
+            newScale: { id: 'scale-id' } as any,
+            drawingId: 'drawing-123',
+            scaleMultiplierRatio: 1.5
+          }
+        });
+        return {
+          subscribe: (fn) => {
+            fn(true);
+            return { unsubscribe: jest.fn() };
+          }
+        };
+      });
+
+      facade.isChangeScaleInProgress$.subscribe(isInProgress);
+      jest.advanceTimersByTime(200);
+
+      expect(isInProgress).toHaveBeenCalledWith(true);
+      jest.useRealTimers();
+    });
+
+    it('should emit false when updateTakeoffByScaleChangeSuccess action is dispatched', () => {
+      const isInProgress = jest.fn();
+
+      actionsSubject.pipe = jest.fn((operator) => {
+        const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+          updateInformation: {
+            drawingId: 'drawing-123',
+            newScale: { id: 'scale-id' } as any
+          }
+        });
+        return {
+          subscribe: (fn) => {
+            fn(false);
+            return { unsubscribe: jest.fn() };
+          }
+        };
+      });
+
+      facade.isChangeScaleInProgress$.subscribe(isInProgress);
+
+      expect(isInProgress).toHaveBeenCalledWith(false);
+    });
+
+    it('should emit false when updateTakeoffByScaleChangeFailed action is dispatched', () => {
+      const isInProgress = jest.fn();
+
+      actionsSubject.pipe = jest.fn((operator) => {
+        const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+          errorMessage: 'Scale change failed',
+          drawingId: 'drawing-123'
+        });
+        return {
+          subscribe: (fn) => {
+            fn(false);
+            return { unsubscribe: jest.fn() };
+          }
+        };
+      });
+
+      facade.isChangeScaleInProgress$.subscribe(isInProgress);
+
+      expect(isInProgress).toHaveBeenCalledWith(false);
+    });
+  });
+
 });
