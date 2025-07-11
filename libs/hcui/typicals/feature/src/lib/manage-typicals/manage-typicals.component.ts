@@ -258,7 +258,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         )
         .map((item) => item.id);
     }
-    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
+    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations, this.estimateId);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
