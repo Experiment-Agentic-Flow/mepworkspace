@@ -70,8 +70,6 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
-import signalR from '@microsoft/signalr';
-import { is, ro } from 'date-fns/locale';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
