@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { catchError, concatMap, filter, map, raceWith, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, filter, map, raceWith, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { TranslocoService } from '@ngneat/transloco';
@@ -135,6 +135,31 @@ export class QuantityTakeoffManagerEffects {
           catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))
         );
       })
+    )
+  );
+
+  exposeTakeoffData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.exposeTakeoffData),
+      exhaustMap(({ exposeTakeoffDataRequest }) =>
+        this.quantityTakeoffOPFSService.loadEstimateItems(
+          exposeTakeoffDataRequest.estimateId,
+          exposeTakeoffDataRequest.activeColumns
+        ).pipe(
+          switchMap((connectFileItems) =>
+            this.quantityTakeoffService.exposeTakeoffData(connectFileItems).pipe(
+              map((result) => 
+                result 
+                  ? QuantityTakeoffManagerAction.exposeTakeoffDataSuccess({ result }) 
+                  : QuantityTakeoffManagerAction.exposeTakeoffDataFailure({ error: new Error('Failed to expose takeoff data') })
+              )
+            )
+          ),
+          catchError((error) =>
+            of(QuantityTakeoffManagerAction.exposeTakeoffDataFailure({ error }))
+          )
+        )
+      )
     )
   );
 }

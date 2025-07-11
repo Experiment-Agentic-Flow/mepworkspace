@@ -4,6 +4,8 @@ import {
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
+import { ExposeTakeoffDataRequest } from '../../models/expose-takeoff-data-request';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
@@ -32,6 +34,9 @@ export enum QuantityTakeoffManagerActionTypes {
   ProcessConnectModelsDataSuccess = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Success',
   ProcessConnectModelsDataFailure = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Failure',
   ProcessModelUpdates = '[Quantity Takeoff Manager] Process Model Updates',
+  ExposeTakeoffData = '[Quantity Takeoff Manager] Expose Takeoff Data',
+  ExposeTakeoffDataSuccess = '[Quantity Takeoff Manager] Expose Takeoff Data Success',
+  ExposeTakeoffDataFailure = '[Quantity Takeoff Manager] Expose Takeoff Data Failure'
 }
 
 export const rowSelected = createAction(
@@ -144,4 +149,19 @@ export const downloadConnectModelsFailure = createAction(
 export const processModelUpdates = createAction(
   QuantityTakeoffManagerActionTypes.ProcessModelUpdates,
   props<{ jobModelsList: Model3D[] }>()
+);
+
+export const exposeTakeoffData = createAction(
+  QuantityTakeoffManagerActionTypes.ExposeTakeoffData,
+  props<{ exposeTakeoffDataRequest: ExposeTakeoffDataRequest }>()
+);
+
+export const exposeTakeoffDataSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.ExposeTakeoffDataSuccess,
+  props<{ result: boolean }>()
+);
+
+export const exposeTakeoffDataFailure = createAction(
+  QuantityTakeoffManagerActionTypes.ExposeTakeoffDataFailure,
+  props<{ error: any }>()
 );

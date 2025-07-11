@@ -89,6 +89,9 @@
     "tooltip": "Download Takeoff Data",
     "label": "Takeoff Items"
   },
+  "exposeTakeoffData": {
+    "tooltip": "Prepare takeoff data for WinEst"
+  },
   "varies": "Varies",
   "cancel": "Cancel"
 }

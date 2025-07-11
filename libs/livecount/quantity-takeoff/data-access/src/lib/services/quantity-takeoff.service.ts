@@ -11,6 +11,7 @@ import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworksp
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ConnectFileItem } from '../models/connect-file-data.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -30,6 +31,14 @@ export class QuantityTakeoffService {
     return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
       headers: this.getHeaders(),
     });
+  }
+
+  exposeTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
+    return this.httpClient.post<boolean>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ExposeTakeoffData`,
+      connectFileItems,
+      { headers: this.getHeaders() }
+    );
   }
 
   getItemTypes(): ItemType[] {

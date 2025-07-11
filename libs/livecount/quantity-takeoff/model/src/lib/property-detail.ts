@@ -8,4 +8,5 @@ export interface PropertyDetail {
   hasAnnotation?: boolean;
   isManuallyEdited?: boolean;
   propertyType?: PropertyType;
+  unit?: string;
 }

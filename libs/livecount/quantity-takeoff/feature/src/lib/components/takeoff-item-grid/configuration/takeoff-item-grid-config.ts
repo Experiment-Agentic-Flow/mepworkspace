@@ -17,14 +17,12 @@ import {
   takeoffManagerLoadedSuccess,
   QuantityTakeoffPartialState,
   ConnectFileItem,
+  getUnitForPropertyType,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-definitions';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
-import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
 import { invisibleUnicodeText } from '../../../constants/constants';
 
 @Injectable({ providedIn: 'root' })
@@ -226,13 +224,11 @@ export class TakeoffItemGridConfig {
     if (!propertyInfo || propertyInfo.propertyType === undefined) {
       return '';
     }
-    const unitType = this.getUnitTypeForPropertyColumn(propertyInfo.propertyType);
-    if (!unitType) {
-      return '';
-    }
-    const unitSymbol = UnitDefinitions[unitType]?.[this.selectedEstimateMeasurementSystem];
+
+    const unitSymbol = getUnitForPropertyType(propertyInfo.propertyType, this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale);
     return unitSymbol ? ` (${unitSymbol})` : '';
   }
+
   private findPropertyInfoByColumnName(columnName: string): any {
     for (const propertyGroup of this.active3DPropertiesList || []) {
       if (propertyGroup?.activeProperties?.length) {
@@ -245,9 +241,6 @@ export class TakeoffItemGridConfig {
       }
     }
     return undefined;
-  }
-  getUnitTypeForPropertyColumn(propertyType: PropertyType): UnitTypes | undefined {
-    return PropertyTypeToUnitTypeMap[propertyType];
   }
 
   validateGridEditEvent(event: any): boolean {
