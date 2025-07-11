@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Added next and previous buttons to the request status popout [CONHI-59748](https://jira.trimble.tools/browse/CONHI-59748)
 - Fixed issue with search failing to provide results with spaces on the request status popup [CONHI-59751](https://jira.trimble.tools/browse/CONHI-59751)
 - Prevents the profile popup from reopening if it is already open [CONHI-59747](https://jira.trimble.tools/browse/CONHI-59747)
+- Add UI support for "Material Schedule" and "Pressure Class" filters [CONHI-59572](https://jira.trimble.tools/browse/CONHI-59572)
 
 ## [2025.28.1] [07/09/2025] [STG, QA]
 - Add imperial layer to basic folder structure [CONHI-59130](https://jira.trimble.tools/browse/CONHI-59130)
