@@ -229,7 +229,14 @@ export function annotationsReducer(
         })
       );
 
-      state = onSave(state, saveObjects);
+      const intermediateState = onSave(state, saveObjects);
+
+      saveObjects.forEach((saveObject) => {
+        updateMultiPageGroups(intermediateState.annotationGroups, saveObject.annotationGroup);
+      });
+
+      state = intermediateState;
+
       break;
     }
 

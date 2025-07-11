@@ -525,9 +525,10 @@ describe('Annotations Reducer', () => {
             order: 1,
           } as AnnotationGroup;
 
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
           const state = Object.freeze({ ...initialState, drawingId: 'test-drawingId' });
           const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -563,9 +564,10 @@ describe('Annotations Reducer', () => {
           };
           deepFreeze(state);
 
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
 
           const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -596,15 +598,16 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: 'test-takeoffId',
           } as AnnotationGroup;
 
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
 
           const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result.annotationsSaved).toEqual({
             annotationGroupIds: ['test-groupId'],
-            drawingId: undefined,
+            drawingId: 'test-drawingId',
             replacedAnnotationGroups: [
               {
                 id: 'test-groupId',
@@ -621,9 +624,10 @@ describe('Annotations Reducer', () => {
             drawingId: 'test-drawingId',
           } as AnnotationGroup;
 
-         const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
 
           const state = Object.freeze({
             ...initialState,
@@ -633,7 +637,7 @@ describe('Annotations Reducer', () => {
 
           expect(result.annotationsSaved).toEqual({
             annotationGroupIds: ['test-groupId'],
-            drawingId: undefined,
+            drawingId: 'test-drawingId',
             replacedAnnotationGroups: [],
             correlationId: 'new-guid',
           });
@@ -706,9 +710,10 @@ describe('Annotations Reducer', () => {
           };
           deepFreeze(state);
 
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup2) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup2]);
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup2)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup2]);
 
           const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -782,9 +787,10 @@ describe('Annotations Reducer', () => {
             ],
           };
 
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup2) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup2]);
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup2)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup2]);
 
           const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -861,9 +867,10 @@ describe('Annotations Reducer', () => {
           };
           deepFreeze(state);
 
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup1) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup1]);
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup1)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup1]);
 
           const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -894,9 +901,10 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: 'test-takeoffId',
           } as AnnotationGroup;
 
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
 
           const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -918,15 +926,13 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: null,
             order: 1,
           } as AnnotationGroup;
-          
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
 
-          const result: AnnotationsState = annotationsReducer(
-            state,
-            action
-          );
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
+          const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result).toBeDefined();
           expect(result.annotationGroups).toEqual([]);
@@ -948,15 +954,13 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: 'test-estimateLineItemId',
             order: 1,
           } as AnnotationGroup;
-          
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
 
-          const result: AnnotationsState = annotationsReducer(
-            state,
-            action
-          );
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
+          const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result).toBeDefined();
           expect(result.filterTakeoffIds).toEqual(['test-takeoffId', 'test-estimateLineItemId']);
@@ -978,15 +982,13 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: 'test-estimateLineItemId',
             order: 1,
           } as AnnotationGroup;
-          
-          const action = annotationAction.type === '[Annotations API] Sync Saved Annotation Group' 
-            ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup) 
-            : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
 
-          const result: AnnotationsState = annotationsReducer(
-            state,
-            action
-          );
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Group'
+              ? AnnotationCommands.syncSavedAnnotationGroup(mockNewAnnotationGroup)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+
+          const result: AnnotationsState = annotationsReducer(state, action);
 
           expect(result).toBeDefined();
           expect(result.filterTakeoffIds).toEqual([]);
@@ -1031,15 +1033,16 @@ describe('Annotations Reducer', () => {
   });
 
   describe('commitPendingAnnotationGroups', () => {
-    it('should remove the pending annotation group and add it to persistent if the drawing matches', () => {
+    it('should remove the pending annotation group and add it annotationGroupsBeingSaved if the drawing matches', () => {
       const drawingId = 'test-drawing-id';
-      const persistentGroup1 = { id: 'persistent-group-id1', drawingId } as AnnotationGroup;
-      const pendingGroup1 = { id: 'pending-group-id1', drawingId } as AnnotationGroup;
-      const state = {
+      const initialGroupInBeingSaved = { id: 'initial-group-id', drawingId } as AnnotationGroup;
+      const pendingGroup = { id: 'pending-group-id1', drawingId } as AnnotationGroup;
+
+      const state: AnnotationsState = {
         ...initialState,
         drawingId,
-        annotationGroups: [persistentGroup1],
-        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup1 },
+        annotationGroupsBeingSaved: [initialGroupInBeingSaved],
+        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup },
       } as AnnotationsState;
 
       const commitGroup = { id: 'pending-group-id1', drawingId, description: 'committed' } as AnnotationGroup;
@@ -1047,30 +1050,26 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.pendingAnnotationGroupsById).toEqual({});
-      expect(result.annotationGroups).toEqual([persistentGroup1, commitGroup]);
+      expect(result.annotationGroupsBeingSaved).toEqual([commitGroup]);
     });
 
-    it('should remove the pending annotation group and not add it to persistent if the drawing does not match', () => {
+    it('should remove the annotation group and not add it annotationGroupsBeingSaved if the drawing does not match', () => {
       const drawingId = 'test-drawing-id';
-      const persistentGroup1 = { id: 'persistent-group-id1', drawingId: 'not' + drawingId } as AnnotationGroup;
-      const pendingGroup1 = { id: 'pending-group-id1', drawingId } as AnnotationGroup;
-      const state = {
+      const otherDrawingId = 'not-test-drawing-id';
+      const initialGroupInBeingSaved = { id: 'initial-group-id', drawingId } as AnnotationGroup;
+      const pendingGroup = { id: 'pending-group-id1', drawingId: otherDrawingId } as AnnotationGroup;
+      const state: AnnotationsState = {
         ...initialState,
         drawingId,
-        annotationGroups: [persistentGroup1],
-        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup1 },
+        annotationGroupsBeingSaved: [initialGroupInBeingSaved],
+        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup },
       } as AnnotationsState;
 
-      const commitGroup = {
-        id: 'pending-group-id1',
-        drawingId: 'not' + drawingId,
-        description: 'committed',
-      } as AnnotationGroup;
-      const action = annotationsActions.commitPendingAnnotationGroups([commitGroup]);
+      const action = annotationsActions.commitPendingAnnotationGroups([pendingGroup]);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.pendingAnnotationGroupsById).toEqual({});
-      expect(result.annotationGroups).toEqual([persistentGroup1]);
+      expect(result.annotationGroupsBeingSaved).toEqual([]);
     });
   });
 
@@ -1596,6 +1595,32 @@ describe('Annotations Reducer', () => {
       );
 
       expect(result.filterTakeoffIds).toEqual([]);
+    });
+
+    it('should remove a completed group from the annotationGroupsBeingSaved array', () => {
+      const drawingId = 'test-drawing-id';
+      // This group's save operation is now complete. It should be REMOVED from the "being saved" list.
+      const groupToBeRemoved = { id: 'group-1', drawingId, annotations: [] } as AnnotationGroup;
+      // This group was also "being saved", but its success action hasn't arrived yet. It should REMAIN.
+      const groupToRemain = { id: 'group-2', drawingId, annotations: [] } as AnnotationGroup;
+      const previousState: AnnotationsState = {
+        ...initialState,
+        drawingId,
+        annotationGroupsBeingSaved: [groupToBeRemoved, groupToRemain],
+      };
+      const saveObjectsPayload: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: groupToBeRemoved,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
+      const action = annotationsActions.saveAnnotationGroupsSuccess(saveObjectsPayload);
+
+      const result = annotationsReducer(previousState, action);
+
+      expect(result.annotationGroupsBeingSaved.length).toBe(1);
+      expect(result.annotationGroupsBeingSaved).toEqual([groupToRemain]);
     });
   });
 
