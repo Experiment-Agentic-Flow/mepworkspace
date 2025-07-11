@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: '77a159b7-1f36-4cae-9141-fe12943b3798',
   productId: "40ad6f79-d6da-4ace-ab74-d2c30bd0c056",
-  redirectUrl: "https://electricaldomainui.trimbleplatform.net/login",
+  redirectUrl: "https://electricaldomainui.trimbleplatform.net/login", 
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20DesignSuite_TIDv4_Test01_Prod&response_type=code&redirect_uri=',
   aptrinsicKey: 'AP-OMRLF5PGKHOF-2'
 };
