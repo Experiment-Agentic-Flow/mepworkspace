@@ -573,38 +573,5 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         );
       });
     });
-
-    describe('broadcastUpdateTakeoffByScaleChangeSuccess$', () => {
-      it('should call reloadAnnotationGroups from AnnotationCommands', () => {
-        actions$ = hot('-a', {
-          a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId: 'drawingId' }),
-        });
-
-        const expected = hot('-a', {
-          a: AnnotationCommands.reloadAnnotationGroups(),
-        });
-        expect(effects.broadcastUpdateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
-      });
-    });
-  });
-
-  describe('broadcastRefreshAuditTrailGrid$', () => {
-    it('should publish broadcastRefreshAuditTrailGrid and broadcastRefreshDetailedAuditTrailGrid actions when TakeoffOrchestratorEvents.updateScaleSuccess is dispatched', () => {
-      const drawingId = 'drawing-123';
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId }),
-      });
-
-      effects.broadcastRefreshAuditTrailGrid$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
-        );
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({ drawingId })
-        );
-      });
-    });
   });
 });

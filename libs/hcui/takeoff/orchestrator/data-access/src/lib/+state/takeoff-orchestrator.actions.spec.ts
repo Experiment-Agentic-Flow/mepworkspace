@@ -291,9 +291,16 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return updateTakeoffByScaleChangeFailed action', () => {
-    expect(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed'
-    );
+    const errorMessage = 'scale change failed error';
+    const drawingId = 'drawing-123';
+    const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+      errorMessage: errorMessage,
+      drawingId: drawingId
+    });
+
+    expect(action.type).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Failed');
+    expect(action.errorMessage).toBe(errorMessage);
+    expect(action.drawingId).toBe(drawingId);
   });
 
   describe('Edit Typical actions', () => {
