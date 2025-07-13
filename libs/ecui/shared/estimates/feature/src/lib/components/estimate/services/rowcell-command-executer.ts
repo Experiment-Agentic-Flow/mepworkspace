@@ -64,10 +64,10 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
                     vrm.estimateDataAccess.batchUpdateBegin();
                     ure.changes.forEach(entry => this.doUndoRedo(entry, isRedo, ure.uiContext));
                 } finally {
-                  vrm.estimateDataAccess.batchUpdateEnd();
-                  vrm.estimateDataAccess.batchDeleteEnd();
-                  vrm.estimateDataAccess.batchAddEnd();
-                  this.viewState.batchGridOpEnd();
+                    vrm.estimateDataAccess.batchUpdateEnd();
+                    vrm.estimateDataAccess.batchDeleteEnd();
+                    vrm.estimateDataAccess.batchAddEnd();
+                    this.viewState.batchGridOpEnd();
                 }
             }
 
