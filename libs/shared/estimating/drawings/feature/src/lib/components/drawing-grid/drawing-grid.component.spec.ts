@@ -160,7 +160,8 @@ describe('DrawingGridComponent', () => {
       currentActiveAndInactiveDrawings$: EMPTY,
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
-      isChangeScaleInProgress$: new BehaviorSubject<boolean>(false),
+      isScaleChangeInProgress$: new BehaviorSubject<boolean>(false),
+      showSpinnerDuringScaleChange: true
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -2783,58 +2784,100 @@ describe('DrawingGridComponent', () => {
   describe('isBusy$ state', () => {
     beforeEach(() => {
       drawingsFacade.busy$ = of(false);
-      drawingsFacade.isChangeScaleInProgress$.next(false);
+      drawingsFacade.isScaleChangeInProgress$.next(false);
     });
 
-    it('should be true when isChangeScaleInProgress$ is true', (done) => {
-      drawingsFacade.isChangeScaleInProgress$ = of(true);
+    it('should be true when isScaleChangeInProgress$ is true', (done) => {
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
+      drawingsFacade.showSpinnerDuringScaleChange = true;
+
       createComponent();
 
-      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
-        expect(isBusy).toBe(true);
-        done();
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
       });
     });
 
     it('should be false when all observables are false', (done) => {
-      createComponent();
+      drawingsFacade.busy$ = of(false);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
 
-      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
-        expect(isBusy).toBe(false);
-        done();
+      createComponent();
+      component['isExportInProgress$'].next(false);
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(false);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
       });
     });
 
-    it('should be true when busy$ is true regardless of isChangeScaleInProgress', (done) => {
+    it('should be true when busy$ is true regardless of isScaleChangeInProgress', (done) => {
       drawingsFacade.busy$ = of(true);
-      drawingsFacade.isChangeScaleInProgress$.next(false);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
+
       createComponent();
 
-      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
-        expect(isBusy).toBe(true);
-        done();
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
       });
     });
 
-    it('should be true when isExportInProgress$ is true regardless of isChangeScaleInProgress', (done) => {
+    it('should be true when isExportInProgress$ is true regardless of isScaleChangeInProgress', (done) => {
+      drawingsFacade.busy$ = of(false);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
+
       createComponent();
       component['isExportInProgress$'].next(true);
 
-      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
-        expect(isBusy).toBe(true);
-        done();
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
       });
     });
 
     it('should combine multiple busy states correctly', (done) => {
       drawingsFacade.busy$ = of(true);
-      drawingsFacade.isChangeScaleInProgress$.next(true);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
+
       createComponent();
+
       component['isExportInProgress$'].next(true);
 
-      component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
-        expect(isBusy).toBe(true);
-        done();
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
       });
     });
   });
