@@ -28,7 +28,7 @@ describe(EstDataCloner.name, () => {
 
     it('should import w/o Quant, EI and est WBS', () => {
         let dirty = false;
-        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, undefined, undefined, undefined, (res) => { dirty = res });
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, undefined, undefined, undefined, undefined, undefined, undefined, (res) => { dirty = res });
         subject.clearQuantities = subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
         subject.duplicate();
         expect(dirty).toBeFalsy();
@@ -53,7 +53,7 @@ describe(EstDataCloner.name, () => {
             addOrUpdateWbsEstimateIntersects(records: any[]) { return of(records) }
         };
 
-        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, wbsSvc, undefined, undefined, () => {});
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, wbsSvc, undefined, undefined, undefined, undefined, undefined, () => {});
         subject.clearQuantities = subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
 
         subject.duplicate();
@@ -140,14 +140,14 @@ describe(EstDataCloner.name, () => {
       };
 
         let dirty = false;
-        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, totalsSvc, (res) => { dirty = res });
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, undefined, eiSvc, totalsSvc, undefined, undefined, (res) => { dirty = res });
         subject.clearQuantities = false;
         subject.duplicate();
         expect(dirty).toBeTruthy();
         
         // Reset
         newEst.customPayload = payload.toString();
-        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, totalsSvc, () => {});
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, undefined, eiSvc, totalsSvc, undefined, undefined, () => {});
         subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
         subject.duplicate();
 

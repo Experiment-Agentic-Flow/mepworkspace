@@ -1,3 +1,4 @@
+import { take } from 'rxjs';
 import {
     SnackbarService,
     ViewState,
@@ -1402,36 +1403,25 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
-    let addNewCompleted = false;
-    let estimate = vrm.viewRecParent as Estimate;
-
+    const estimate = vrm.viewRecParent as Estimate;
     const estimateItem = new EstimateItem(estimate, estimate.getNewRecordId())
+    
     estimateItem.order = estimate.getNextEstimateItemOrder();
     estimateItem.description = this.translation.translate("estimates.estimate.newItemDefaultDescription");
-    EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
+    
     if (vrm.estimateDataAccess) {
-      vrm.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
-      const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.RowPaste);
-      vrm.trackableChangeHappened(trackableChangeAdd);
+      vrm.estimateDataAccess.ecNotifier.itemsAddFailed$.pipe(take(1)).subscribe((error) => {
+        this.addNewFailed(estimateItem.id, error)
+      });
 
-      this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);
-      addNewCompleted = true;
+      vrm.estimateDataAccess.ecNotifier.itemsAdded$.pipe(take(1)).subscribe((result) => {
+        this.addNewSuccess(estimateItem.id, result);
+      });
+
+    vrm.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
     }
 
-    viewState.gridDataHasChanged();
-
-    // This will cause the new view to be built according to whatever the viewInfo says
-    viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
-      if (rows.firstOrDefault(row => row.dataItem.id === estimateItem.id)) {
-        viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
-        viewState.gridSelectedItemChangedHandler();
-      } else {
-        const message = this.translation.translate("estimates.snackbar.noAddedItemIsInView");
-        this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
-      }          
-    });
-
-    return addNewCompleted;
+    return true;
   }
 
   public queryAddNew(state: CommandState, arg?: any): boolean {
@@ -1441,6 +1431,49 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     return allow;
   }
+
+  addNewSuccess(estimateItemAddedId: string, result: { estimateId: string, trackableChanges: TrackableChangeAddRecord[]}) {
+    const viewState = this.viewState;
+    const vrm = viewState.viewRecManager as EstimateViewRecManager;    
+    const estimate = vrm.viewRecParent as Estimate;
+    const trackableChangeAdd = result.trackableChanges[0];
+
+    if (result.estimateId === estimate.id && trackableChangeAdd.idOfRecord === estimateItemAddedId) {
+      const estimateItem = trackableChangeAdd.addedRecord as EstimateItem;
+      
+      EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
+  
+      vrm.trackableChangeHappened(trackableChangeAdd);
+
+      this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);
+  
+      viewState.gridDataHasChanged();
+
+      // This will cause the new view to be built according to whatever the viewInfo says
+      viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
+        if (rows.firstOrDefault(row => row.dataItem.id === estimateItem.id)) {
+          viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
+          viewState.gridSelectedItemChangedHandler();
+        } else {
+          const message = this.translation.translate("estimates.snackbar.noAddedItemIsInView");
+          this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
+        }          
+      });
+    }
+  }
+
+  addNewFailed(estimateItemId: string, error: {estimateId: string, trackableChanges: TrackableChangeAddRecord[]}) {
+    const viewState = this.viewState;
+    const vrm = viewState.viewRecManager as EstimateViewRecManager;    
+    const estimate = vrm.viewRecParent as Estimate;
+    const trackableChangeAdd = error.trackableChanges[0];
+
+    if (error.estimateId === estimate.id && trackableChangeAdd.idOfRecord === estimateItemId) {
+      const message = this.translation.translate("errorMessageForServiceFailures.creatingItem");
+      this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Error, message, SnackbarEntryActionType.None);
+    }
+  }
+
 
   isReadOnlyEstimate(): boolean {
     const viewState = this.viewState;

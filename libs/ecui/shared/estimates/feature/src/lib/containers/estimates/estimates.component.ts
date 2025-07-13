@@ -837,8 +837,8 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
           this.wbsService,
           this.estimateService,
           this.estimateItemService,
-          this.wbsLoadSave,
           this.estimateTotalsService,
+          this.wbsLoadSave,
           this.ecNotifier,
           (dirty) => {
             if (dirty) {
