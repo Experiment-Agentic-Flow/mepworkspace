@@ -41,8 +41,7 @@ describe('TakeoffOrchestratorApiService', () => {
   describe('isChangeScaleInProgress$', () => {
     it('should expose isChangeScaleInProgress$ from the facade', () => {
       const initialValue = false;
-      const changedValue = true;
-      let mockObservable = of(initialValue);
+      const mockObservable = of(initialValue);
 
       takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;
 
@@ -54,8 +53,21 @@ describe('TakeoffOrchestratorApiService', () => {
       });
 
       expect(resultValues[0]).toBe(initialValue);
+    });
 
-      mockObservable = of(changedValue);
+    it('should update when facade observable changes', () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          TakeoffOrchestratorApiService,
+          provideMockStore(),
+          { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
+          { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacadeStub },
+        ],
+      });
+
+      const changedValue = true;
+      const mockObservable = of(changedValue);
       takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;
 
       const updatedApi = TestBed.inject(TakeoffOrchestratorApiService);
