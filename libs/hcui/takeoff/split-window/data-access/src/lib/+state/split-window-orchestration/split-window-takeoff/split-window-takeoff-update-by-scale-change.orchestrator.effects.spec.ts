@@ -83,41 +83,51 @@ describe('SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects', () => {
       const drawingId = 'drawing-123';
       const newScale = { id: 'scale-456' } as Scale;
 
-      actions$ = hot('a', {
+      splitWindowDrawingFacadeMock.isWindowDrawingDetached$ = of(true);
+
+      effects = TestBed.inject(SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects);
+
+      actions$ = hot('-a|', {
         a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
           drawingId,
           newScale,
         }),
       });
 
-      splitWindowDrawingFacadeMock.isWindowDrawingDetached$ = of(true);
+      const subscription = effects.updateTakeoffByScaleChangeSuccess$.subscribe();
 
-      effects.updateTakeoffByScaleChangeSuccess$.subscribe();
-
-      expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
-        SplitWindowBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({
-          drawingId,
-          newScale,
-        })
-      );
+      hot('-a|', { a: 'flush' }).subscribe(() => {
+        expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({
+            drawingId,
+            newScale,
+          })
+        );
+        subscription.unsubscribe();
+      });
     });
 
     it('should not broadcast when isWindowDrawingDetached$ is false', () => {
       const drawingId = 'drawing-123';
       const newScale = { id: 'scale-456' } as Scale;
 
-      actions$ = hot('a', {
+      splitWindowDrawingFacadeMock.isWindowDrawingDetached$ = of(false);
+
+      effects = TestBed.inject(SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects);
+
+      actions$ = hot('-a|', {
         a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
           drawingId,
           newScale,
         }),
       });
 
-      splitWindowDrawingFacadeMock.isWindowDrawingDetached$ = of(false);
+      const subscription = effects.updateTakeoffByScaleChangeSuccess$.subscribe();
 
-      effects.updateTakeoffByScaleChangeSuccess$.subscribe();
-
-      expect(broadcastServiceMock.publish).not.toHaveBeenCalled();
+      hot('-a|', { a: 'flush' }).subscribe(() => {
+        expect(broadcastServiceMock.publish).not.toHaveBeenCalled();
+        subscription.unsubscribe();
+      });
     });
   });
 
@@ -125,37 +135,47 @@ describe('SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects', () => {
     it('should broadcast updateTakeoffByScaleChangeFailed when isWindowDrawingDetached$ is true', () => {
       const drawingId = 'drawing-123';
 
-      actions$ = hot('a', {
+      splitWindowDrawingFacadeMock.isWindowDrawingDetached$ = of(true);
+
+      effects = TestBed.inject(SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects);
+
+      actions$ = hot('-a|', {
         a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({
           drawingId,
         }),
       });
 
-      splitWindowDrawingFacadeMock.isWindowDrawingDetached$ = of(true);
+      const subscription = effects.updateTakeoffByScaleChangeFailed$.subscribe();
 
-      effects.updateTakeoffByScaleChangeFailed$.subscribe();
-
-      expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
-        SplitWindowBroadcastActions.broadcastUpdateTakeoffByScaleChangeFailed({
-          drawingId,
-        })
-      );
+      hot('-a|', { a: 'flush' }).subscribe(() => {
+        expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastUpdateTakeoffByScaleChangeFailed({
+            drawingId,
+          })
+        );
+        subscription.unsubscribe();
+      });
     });
 
     it('should not broadcast when isWindowDrawingDetached$ is false', () => {
       const drawingId = 'drawing-123';
 
-      actions$ = hot('a', {
+      splitWindowDrawingFacadeMock.isWindowDrawingDetached$ = of(false);
+
+      effects = TestBed.inject(SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects);
+
+      actions$ = hot('-a|', {
         a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({
           drawingId,
         }),
       });
 
-      splitWindowDrawingFacadeMock.isWindowDrawingDetached$ = of(false);
+      const subscription = effects.updateTakeoffByScaleChangeFailed$.subscribe();
 
-      effects.updateTakeoffByScaleChangeFailed$.subscribe();
-
-      expect(broadcastServiceMock.publish).not.toHaveBeenCalled();
+      hot('-a|', { a: 'flush' }).subscribe(() => {
+        expect(broadcastServiceMock.publish).not.toHaveBeenCalled();
+        subscription.unsubscribe();
+      });
     });
   });
 
@@ -163,23 +183,29 @@ describe('SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects', () => {
     it('should broadcast refreshAuditTrailGrid and refreshDetailedAuditTrailGrid actions', () => {
       const drawingId = 'drawing-123';
 
-      actions$ = hot('a', {
+      broadcastServiceMock.publish.mockReset();
+
+      actions$ = hot('-a|', {
         a: TakeoffOrchestratorEvents.updateScaleSuccess({
           drawingId,
         }),
       });
 
-      effects.broadcastRefreshAuditTrailGrid$.subscribe();
+      const subscription = effects.broadcastRefreshAuditTrailGrid$.subscribe();
 
-      expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
-        EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
-      );
+      hot('-a|', { a: 'flush' }).subscribe(() => {
+        expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
+          EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
+        );
 
-      expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
-        EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({
-          drawingId,
-        })
-      );
+        expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
+          EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({
+            drawingId,
+          })
+        );
+
+        subscription.unsubscribe();
+      });
     });
   });
 });
