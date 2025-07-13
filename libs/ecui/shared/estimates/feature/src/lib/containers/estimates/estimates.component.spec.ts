@@ -9,6 +9,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
+  EstimateService,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateRow } from './estimate-row';
@@ -45,6 +46,7 @@ import { EstimateItem } from '../../data/EstimateItem';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -57,12 +59,13 @@ describe('EstimatesComponent', () => {
         get userName$() {
           return of(null);
         },
-      }; /* TODO: Use in future
-    const estimateServiceStub = <any>{
-      get: () => of([]),
-      delete: () => of(true),
-      update: (dto: MEPEstimateDto) => of(dto)
-    };*/
+      }; 
+      
+      const estimateServiceStub = <any>{
+        get: () => of([]),
+        delete: () => of(true),
+        update: (dto: MEPEstimateDto) => of(dto)
+      };
       const costLibrariesFacadeStub = <any>{
         get loadError$() {
           return of('error');
@@ -78,6 +81,17 @@ describe('EstimatesComponent', () => {
         getByEstimateId: () => of({ estimateItem: [] }),
         addEstimateItems(value: string[]) { return of([]) },
       };
+
+      const estimateChangeNotifierStub = <any> {
+        itemsAdded$: () => of(),
+        itemsAddFailed$: () => of(),
+        itemsUpdated$: () => of(),
+        itemsUpdateFailed$: () => of(),
+        itemsDeleted$: () => of(),
+        itemsDeleteFailed$: () => of(),
+        historyWriteFailed$: () => of(),
+        estimateWriteFailed$: () => of()
+      }
 
       const projectServiceStub = <any>{
         getConfigAndProjects: () => of(undefined),
@@ -123,7 +137,7 @@ describe('EstimatesComponent', () => {
         declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
         providers: [
             { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-          //{ provide: EstimateService, useFactory: () => estimateServiceStub },
+          { provide: EstimateService, useFactory: () => estimateServiceStub },
           EstimatesFacadeStub.provide(),
           { provide: ProjectService, useFactory: () => projectServiceStub },
           WbsTypeServiceStub.provide(),
@@ -131,6 +145,7 @@ describe('EstimatesComponent', () => {
           WbsLoadSaveServiceStub.provide(),          
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
           EstimateTotalsServiceStub.provide(),
+          { provide: EstimateChangeNotifier, useFactory: () => estimateChangeNotifierStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
           { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },

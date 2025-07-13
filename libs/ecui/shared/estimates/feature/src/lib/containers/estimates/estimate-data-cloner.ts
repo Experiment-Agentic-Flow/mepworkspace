@@ -60,8 +60,8 @@ export class EstDataCloner {
       private readonly wbsSvc: WbsService, 
       private readonly esSvc: EstimateService,
       private readonly eiSvc: EstimateItemService,
-      private readonly wbsLoadSave: WbsLoadSaveService,
       private readonly estimateTotalsService: EstimateTotalsService,
+      private readonly wbsLoadSave: WbsLoadSaveService,
       private readonly ecNotifier: EstimateChangeNotifier,
       private readonly doneHandler: (dirty: boolean) => void) 
     {
