@@ -27,6 +27,7 @@ describe('DrawingsApiService', () => {
     drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawing: signal(undefined),
       scaleChange: jest.fn(() => of({})),
+      isScaleChangeInProgress$: of(false),
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -431,7 +432,7 @@ describe('DrawingsApiService', () => {
   describe('isChangeScaleInProgress$', () => {
     it('should expose isChangeScaleInProgress$ from the drawings facade ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.isChangeScaleInProgress$ = of(true);
+      (drawingsFacade as any).isScaleChangeInProgress$ = of(true);
       const subject = TestBed.inject(DrawingsApiService);
       let emits = [];
 

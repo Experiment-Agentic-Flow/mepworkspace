@@ -513,7 +513,7 @@ describe('DrawingsFacade', () => {
       } as Estimate);
 
       const subject = TestBed.inject(DrawingsFacade);
-      jest.spy.on(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
       jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
         await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
