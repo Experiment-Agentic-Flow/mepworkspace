@@ -1868,4 +1868,98 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
+  describe('Edit Typical Hub Events', () => {
+    it('should start hub, handle "EditTypicalCompleted" event and dispatch editTypicalSuccess action', () => {
+      const editTypicalInformation = {
+        success: true,
+        typicalHeaderId: 'typical-123'
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'EditTypicalCompleted') {
+          return of(editTypicalInformation);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: TakeoffOrchestratorActions.editTypicalSuccess({
+            success: editTypicalInformation.success,
+            typicalHeaderId: editTypicalInformation.typicalHeaderId,
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+    });
+
+    it('should start hub, handle "EditTypicalError" event and dispatch editTypicalFailed action', () => {
+      const errorInformation = {
+        errorMessage: 'Failed to edit typical'
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'EditTypicalError') {
+          return of(errorInformation);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: TakeoffOrchestratorActions.editTypicalFailed({
+            errorMessage: errorInformation.errorMessage
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+    });
+  });
+
 });
