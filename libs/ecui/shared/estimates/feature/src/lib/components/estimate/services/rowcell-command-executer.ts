@@ -60,13 +60,13 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
                 try {
                     this.viewState.batchGridOpBegin();
                     vrm.estimateDataAccess.batchAddBegin();
-                    vrm.estimateDataAccess.batchUpdateBegin();
                     vrm.estimateDataAccess.batchDeleteBegin();
+                    vrm.estimateDataAccess.batchUpdateBegin();
                     ure.changes.forEach(entry => this.doUndoRedo(entry, isRedo, ure.uiContext));
                 } finally {
-                  vrm.estimateDataAccess.batchAddEnd();
                   vrm.estimateDataAccess.batchUpdateEnd();
                   vrm.estimateDataAccess.batchDeleteEnd();
+                  vrm.estimateDataAccess.batchAddEnd();
                   this.viewState.batchGridOpEnd();
                 }
             }
@@ -103,15 +103,15 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
                 try {
                     this.viewState.batchGridOpBegin();
                     vrm.estimateDataAccess.batchAddBegin();
-                    vrm.estimateDataAccess.batchUpdateBegin();
                     vrm.estimateDataAccess.batchDeleteBegin();
+                    vrm.estimateDataAccess.batchUpdateBegin();
                     ure.changes.forEach(entry => {
                           this.doUndoRedo(entry, isRedo, ure.uiContext);
                     });
                 } finally {
-                    vrm.estimateDataAccess.batchAddEnd();
                     vrm.estimateDataAccess.batchUpdateEnd();
                     vrm.estimateDataAccess.batchDeleteEnd();
+                    vrm.estimateDataAccess.batchAddEnd();
                     this.viewState.batchGridOpEnd();
                 }
             }
