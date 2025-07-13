@@ -4,6 +4,7 @@ import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/mod
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { TakeoffItemGridConfig } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+
 @Component({
   selector: 'mep-define-takeoff-items',
   templateUrl: './define-takeoff-items.component.html',
@@ -12,13 +13,10 @@ import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 })
 export class DefineTakeoffItemsComponent {
   private unsubscribe$ = new Subject<void>();
+  modelPropertyStructureMap = new Map<string, ModelPropertyStructure>();
   showDefineTakeoffItemsModal = false;
   models$: Observable<Model3D[]>;
   @Output() groupingDefinitionUpdated = new EventEmitter();
-  currentGroupingPropertyIds: string[] = [];
-  defaultModelInfo: { id: string; name: string };
-  defaultModelActiveProperties: PsetDefinition[] = [];
-  initialGroupingPropertyIds: string[];
 
   constructor(
     private modelsApi: ModelsApi,
@@ -26,40 +24,45 @@ export class DefineTakeoffItemsComponent {
   ) {}
 
   ngOnInit(): void {
+    const activePropertiesList = this.gridConfig.getActive3DPropertiesList();
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
-      if (models.length > 0) {
-        this.currentGroupingPropertyIds = models[0].groupingDefinition ?? [];
-        this.initialGroupingPropertyIds = [...this.currentGroupingPropertyIds];
-        this.defaultModelInfo = { id: models[0].id, name: models[0].name };
-      }
+      // Process each model and store in the map
+      models.forEach((model) => {
+        const groupingDefinition = model.groupingDefinition ?? [];
+        // Find active properties for this model
+        const modelProperties =
+          activePropertiesList?.find((info) => info.jobModelId === model.id)?.activeProperties || [];
+
+        this.modelPropertyStructureMap.set(model.id, {
+          id: model.id,
+          name: model.name,
+          groupingPropertyIds: [...groupingDefinition],
+          activeProperties: modelProperties.map((prop) => ({
+            ...prop,
+            id: `${prop.propertyName},${prop.pSetName}`,
+          })),
+          initialGroupingPropertyIds: [...groupingDefinition],
+        });
+      });
     });
   }
 
-  openDefineTakeoffItemsModal() {
-    const modelId = this.defaultModelInfo?.id;
-    this.gridConfig.getActive3DPropertiesList()?.map((info) => {
-      const processedInfo = {
-        ...info,
-        activeProperties: info.activeProperties?.map((prop) => ({
-          ...prop,
-          id: `${prop.propertyName},${prop.pSetName}`,
-        })),
-      };
-
-      // Extract active model properties during the mapping
-      if (info.jobModelId === modelId) {
-        this.defaultModelActiveProperties = processedInfo.activeProperties || [];
-      }
-    });
+  openDefineTakeoffItemsModal(): void {
     this.showDefineTakeoffItemsModal = true;
   }
 
-  closeDefineTakeoffItemsModal() {
+  closeDefineTakeoffItemsModal(): void {
     this.showDefineTakeoffItemsModal = false;
   }
 
-  onTagRemoval(id: string) {
-    this.currentGroupingPropertyIds = this.currentGroupingPropertyIds.filter((item) => String(item) !== String(id));
+  onTagRemoval(modelId: string, propertyId: string): void {
+    const modelPropertyStructure = this.modelPropertyStructureMap.get(modelId);
+    if (modelPropertyStructure) {
+      modelPropertyStructure.groupingPropertyIds = modelPropertyStructure.groupingPropertyIds.filter(
+        (id) => String(id) !== String(propertyId)
+      );
+      this.modelPropertyStructureMap.set(modelId, modelPropertyStructure);
+    }
   }
 
   /**
@@ -77,24 +80,37 @@ export class DefineTakeoffItemsComponent {
    * Determines if the grouping definitions have changed from their initial state
    * @returns True if changes were made, false otherwise
    */
-  private hasGroupingDefinitionsChanged(): boolean {
-    return (
-      this.initialGroupingPropertyIds.length !== this.currentGroupingPropertyIds.length ||
-      this.initialGroupingPropertyIds.some((val, idx) => val !== this.currentGroupingPropertyIds[idx])
+  hasGroupingDefinitionsChanged(): boolean {
+    const modelPropertyStructures = Array.from(this.modelPropertyStructureMap.values());
+
+    const hasEmptyGroupingProperties = modelPropertyStructures.some((model) => model.groupingPropertyIds.length === 0);
+    if (hasEmptyGroupingProperties) {
+      return false;
+    }
+
+    // Check if there are actual changes from initial state
+    return modelPropertyStructures.some(
+      (model) =>
+        model.groupingPropertyIds.length !== model.initialGroupingPropertyIds.length ||
+        model.groupingPropertyIds.some((val, idx) => val !== model.initialGroupingPropertyIds[idx])
     );
   }
 
   /**
-   * Saves the updated grouping definitions to the model
+   * Saves the updated grouping definitions for all models
    */
   private saveGroupingDefinitions(): void {
-    const modelUpdateRequest: Update3DModelRequest = {
-      id: this.defaultModelInfo.id, // Assuming you renamed modelSelectionInfo to activeModelContext
-      fieldName: 'groupingDefinition',
-      updatedValue: this.currentGroupingPropertyIds,
-    };
+    // Create update requests for all models
+    const modelUpdateRequest: Update3DModelRequest[] = Array.from(this.modelPropertyStructureMap.entries()).map(
+      ([modelId, model]) => ({
+        id: modelId,
+        fieldName: 'groupingDefinition',
+        updatedValue: model.groupingPropertyIds,
+      })
+    );
 
-    this.modelsApi.updateModels([modelUpdateRequest]);
+    // Send update requests to API
+    this.modelsApi.updateModels(modelUpdateRequest);
     this.notifyChangesAndCloseModal();
   }
 
@@ -109,4 +125,11 @@ export class DefineTakeoffItemsComponent {
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
+}
+interface ModelPropertyStructure {
+  id: string;
+  name: string;
+  groupingPropertyIds: string[];
+  activeProperties: PsetDefinition[];
+  initialGroupingPropertyIds: string[];
 }

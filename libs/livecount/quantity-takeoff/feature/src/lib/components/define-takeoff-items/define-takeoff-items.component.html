@@ -5,49 +5,67 @@
     type="button"
     (click)="openDefineTakeoffItemsModal()"
   >
-    <img src="/assets/images/takeoff-item.svg" alt="Define Takeoff Itemss" />
+    <img src="/assets/images/takeoff-item.svg" alt="Define Takeoff Items" />
   </button>
-  <div>
-    <dx-popup
-      *ngIf="showDefineTakeoffItemsModal"
-      id="defineTakeoffItemsModal"
-      title="{{ t('defineTakeoffItemsHeader') }}"
-      [visible]="showDefineTakeoffItemsModal"
-      [height]="'auto'"
-      [width]="'800px'"
-      [maxHeight]="'1016px'"
-      [position]="{ my: 'center', at: 'center' }"
-      [dragEnabled]="false"
-      [showCloseButton]="true"
-      [hideOnOutsideClick]="true"
-      [showTitle]="true"
-      [wrapperAttr]="{ class: 'define-takeoff-items-dialog' }"
-      (onHiding)="closeDefineTakeoffItemsModal()"
-    >
-      <div class="define-takeoff-items-content">
+
+  <dx-popup
+    *ngIf="showDefineTakeoffItemsModal"
+    id="defineTakeoffItemsModal"
+    title="{{ t('defineTakeoffItemsHeader') }}"
+    [visible]="showDefineTakeoffItemsModal"
+    [height]="'auto'"
+    [width]="'min(800px, 45vw)'"
+    [maxHeight]="'min(1000px, 95vh)'"
+    [position]="{ my: 'center', at: 'center' }"
+    [dragEnabled]="false"
+    [showCloseButton]="true"
+    [hideOnOutsideClick]="true"
+    [showTitle]="true"
+    [wrapperAttr]="{ class: 'define-takeoff-items-dialog' }"
+    (onHiding)="closeDefineTakeoffItemsModal()"
+  >
+    <div class="define-takeoff-items-popup">
+      <div class="define-takeoff-items-header">
         <p class="description" [innerHTML]="t('description')"></p>
-        <div class="model-field">
-          <h3>{{ defaultModelInfo?.name }}</h3>
-          
-            <dx-tag-box [ngClass]="{'tag-box-error': !currentGroupingPropertyIds?.length}" [dataSource]="defaultModelActiveProperties" valueExpr="id" displayExpr="propertyName"
-              [(value)]="currentGroupingPropertyIds" itemTemplate="propertyListDropdown" tagTemplate="tag">
-              <div *dxTemplate="let selectedProperty of 'tag'">
-                <mep-chip [id]="selectedProperty.id" class="selected-property-chip" [text]="selectedProperty.propertyName" (clearButtonClicked)="onTagRemoval(selectedProperty.id)">
-                </mep-chip>
-              </div>
-              <div class="property-name" *dxTemplate="let item of 'propertyListDropdown'">
-                <span>{{ item.propertyName }}</span>
-                <span *ngIf="item.pSetName" class="setname-style hover-only">
-                  {{ item.pSetName }}
-                </span>
-              </div>
-            </dx-tag-box>
-          
-          <div *ngIf="!currentGroupingPropertyIds?.length" class="tag-box-warning">
-            {{ t('warningMessage')}}
+      </div>
+
+      <div class="define-takeoff-items-content">
+        <div class="model-field" *ngFor="let model of modelPropertyStructureMap | keyvalue">
+          <h3 class="model-name">{{ model.value.name }}</h3>
+
+          <dx-tag-box
+            [ngClass]="{ 'tag-box-error': !model.value.groupingPropertyIds?.length }"
+            [dataSource]="model.value.activeProperties"
+            valueExpr="id"
+            displayExpr="propertyName"
+            [(value)]="model.value.groupingPropertyIds"
+            itemTemplate="propertyListDropdown"
+            tagTemplate="tag"
+          >
+            <div *dxTemplate="let selectedProperty of 'tag'">
+              <mep-chip
+                [id]="selectedProperty.id"
+                class="selected-property-chip"
+                [text]="selectedProperty.propertyName"
+                (clearButtonClicked)="onTagRemoval(model.value.id, selectedProperty.id)"
+              >
+              </mep-chip>
+            </div>
+
+            <div class="property-name" *dxTemplate="let item of 'propertyListDropdown'">
+              <span>{{ item.propertyName }}</span>
+              <span *ngIf="item.pSetName" class="setname-style hover-only">
+                {{ item.pSetName }}
+              </span>
+            </div>
+          </dx-tag-box>
+
+          <div *ngIf="!model.value.groupingPropertyIds?.length" class="tag-box-warning">
+            {{ t('warningMessage') }}
           </div>
         </div>
       </div>
+
       <div class="define-takeoff-items-footer">
         <button
           id="cancelButton"
@@ -57,10 +75,16 @@
         >
           {{ t('cancel') }}
         </button>
-        <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="onClickApplyButton()" [disabled]="!currentGroupingPropertyIds?.length">
+        <button
+          id="submitButton"
+          type="submit"
+          class="theme-button-primary submit-button"
+          (click)="onClickApplyButton()"
+          [disabled]="!hasGroupingDefinitionsChanged()"
+        >
           {{ t('applyChanges') }}
         </button>
       </div>
-    </dx-popup>
-  </div>
+    </div>
+  </dx-popup>
 </div>
