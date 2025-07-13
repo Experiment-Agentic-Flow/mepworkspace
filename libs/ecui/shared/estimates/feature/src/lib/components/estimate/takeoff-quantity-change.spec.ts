@@ -14,7 +14,7 @@ import {
 import { StateService } from '../../application-services/state.service';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateChangeNotifier, EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -34,6 +34,32 @@ import { TakeoffQuantityChange } from './takeoff-quantity-change';
 
   
 describe('TakeoffQuantityChange', () => {
+  const esSvc = <any> {
+    update: (value: MEPEstimateDto) => of(value)
+  };    
+  const eiSvc = <any>{
+    // batchdelete(request: any) { return of(request) },
+      delete: (id: any) => of(true),
+    // batchaddOldTakeoffService(request: any) { return of(request) },
+      add: (dto: any) => of(dto),
+      addEstimateItems: (value: string[]) => of([])
+  };
+  const totalSvc = <any>{
+      updateEstimateTotalsById(item: any) { return of(true); },
+      createEstimateTotals(item: any) { return of(item); },
+      deleteEstimateTotalsById(id: string) { return of(true); }
+  };
+  const wbsLoadSave = <any>{
+      updateWbsEstimateIntersects(item: any) { return of(true); },
+      addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
+      deleteWbsEstimateIntersects(id: string) { return of(true); },
+      get wbsItemIntersectsUpdated$() {return of(undefined)},
+      get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
+      get wbsItemIntersectsDeleted$() {return of(undefined)},
+      get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+  };
+  const ecNotifier = new EstimateChangeNotifier();
+
   let subject: TakeoffQuantityChange;
   let viewState: ViewState;
   let undoRedoStack: UndoRedoStack;
@@ -80,7 +106,7 @@ describe('TakeoffQuantityChange', () => {
     pass.values = [ new PassValue("name", "ft", estimateItem.takeoffQuantity, "valname", "drawingid", "annotationid")];
     estimateItem.passesByNumber[Pass.composePassNumberFieldName(pass.passNumber)] = pass;
 
-    estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
+    estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
     viewState = new ViewState();
     //viewState.initialize(new FlexGridUpdatableWrapper(new FlexGrid(null), new ViewState()));
     viewState.columns[0] = new ViewColumnInfo('', '', DataType.Boolean);

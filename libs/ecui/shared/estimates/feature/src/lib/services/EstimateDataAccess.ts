@@ -1,10 +1,8 @@
 import { EstimatingEntity } from '../data/TwineRec';
 import {
-  MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
   EstimateItemBatchDeleteRequest,
   EstimateItemService,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { TakeoffServiceEstimateItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TypeId } from '../data/TypeId';
 import { EstimateItem, EstimateItemParentFooter } from '../data/EstimateItem';
 import { WbsItem } from '../data/WbsItem';
@@ -247,12 +245,10 @@ export class EstimateDataAccess {
     }
 
     if (typeId === EstimateItem.typeId) {
-      const dto = new TakeoffServiceEstimateItemDto();
       const estimateItem = entity as EstimateItem;
       estimateItem.lastModifiedOn = lastModifiedOn;
       estimateItem.lastModifiedBy = lastModifiedBy;
       estimateItem.lastModifiedById = lastModifiedById;
-      TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
 
       if (
         trackableChangeUpdate &&
@@ -376,26 +372,24 @@ export class EstimateDataAccess {
   updateEstimateItems(pendingUpdateEstimateItems: PendingUpdate[], lastModifiedOn: Date, completed?: (count: number, typeId?: string) => void) {
     if (pendingUpdateEstimateItems.length) {
       const typeId = EstimateItem.typeId;
-      const dtos: TakeoffServiceEstimateItemDto[] = [];
+      const estimateItems: EstimateItem[] = [];
       const tcus: TrackableChange[] = [];
 
       pendingUpdateEstimateItems.forEach((pa) => {
         const estimateItem = pa.entity as EstimateItem;
         const tcu = pa.trackableChangeUpdate;
-        const dto = new TakeoffServiceEstimateItemDto();
 
         estimateItem.lastModifiedOn = lastModifiedOn;
         estimateItem.lastModifiedBy = this.userName;
         estimateItem.lastModifiedById = this.userEmail;
 
         tcus.push(tcu);
-        TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
-        dtos.push(dto);
+        estimateItems.push(estimateItem);
       });
 
       this.applyEstimateItemChanges(tcus, 
         lastModifiedOn,
-        () => this.doneBatch(ChangeType.Update, pendingUpdateEstimateItems.map((elem) => elem.entity), completed, typeId),
+        () => this.doneBatch(ChangeType.Update, estimateItems, completed, typeId),
         () => this.doneBatch(ChangeType.Update, undefined, completed, typeId)
       );
     }
@@ -550,16 +544,12 @@ export class EstimateDataAccess {
       }
 
       // send to service
-      const dto = new TakeoffServiceEstimateItemDto();
-      TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
       this.estimate.estimateItems.add(estimateItem);
 
 
       const tcus: TrackableChange[] = [];
-      if (dto.payload !== null || dto.payload !== '') {
-        const trackableChangeAdd = this.trackableChangeAddRecord(dto.payload, addMethod, typeId);
-        tcus.push(trackableChangeAdd);
-      }
+      const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem, addMethod, typeId);
+      tcus.push(trackableChangeAdd);
 
       this.applyEstimateItemChanges(tcus, createdOn);
     } else if (typeId === TotalsPageItem.typeId) {
@@ -664,10 +654,9 @@ export class EstimateDataAccess {
           });
         }
 
-        const dtos: TakeoffServiceEstimateItemDto[] = [];
+        const estimateItems: EstimateItem[] = [];
         pendingAddEstimateItems.forEach((pa) => {
           const estimateItem = pa.entity as EstimateItem;
-          const dto = new TakeoffServiceEstimateItemDto();
 
           if (!this.noUpdatesOnAdd) {
             estimateItem.createdBy = createdBy;
@@ -680,22 +669,18 @@ export class EstimateDataAccess {
           }
 
           this.estimate.estimateItems.add(estimateItem);
-
-          TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
-          dtos.push(dto);
+          estimateItems.push(estimateItem);
         });
 
         const trackableChanges: TrackableChange[] = [];
-        dtos.forEach((element) => {
-          if (element.payload !== null || element.payload !== '') {
-            const pa = pendingAddEstimateItems.firstOrDefault(
-              (pa) => pa.entity instanceof EstimateItem && pa.entity.id === element.itemId
-            );
-            const method = pa ? pa.addMethod : ChangeMethod.Unknown;
+        estimateItems.forEach((estimateItem) => {
+          const pa = pendingAddEstimateItems.firstOrDefault(
+            (pa) => pa.entity instanceof EstimateItem && pa.entity.id === estimateItem.id
+          );
+          const method = pa ? pa.addMethod : ChangeMethod.Unknown;
 
-            const trackableChangeAdd = this.trackableChangeAddRecord(element.payload, method, typeId);
-            trackableChanges.push(trackableChangeAdd);
-          }
+          const trackableChangeAdd = this.trackableChangeAddRecord(estimateItem, method, typeId);
+          trackableChanges.push(trackableChangeAdd);
         });
 
         this.applyEstimateItemChanges(trackableChanges, 

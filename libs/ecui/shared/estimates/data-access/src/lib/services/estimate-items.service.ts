@@ -1,9 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
-import { EstimateItemBatchDeleteRequest, EstimateItemDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { EstimatesConfig } from '../config/estimate.config';
 
 @Injectable({

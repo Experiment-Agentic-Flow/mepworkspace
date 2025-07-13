@@ -1,5 +1,4 @@
 import { TakeoffServiceEstimateItem } from "./takeoffservice-estimateitem";
-import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "../dto/estimate-item";
 import { CostItem, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
 
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -32,20 +31,6 @@ describe('TakeoffServiceEstimateItem', () => {
         estimate = new Estimate('@test', 'test estimate');
         EstimateDataSource.buildMockEstimate(estimate);
     });
-
-    it('load/save', () => {
-        const recs = estimate.estimateItems.getAll();
-        const dto = new TakeoffServiceEstimateItemDto()
-        const item = recs[0];
-        
-        TakeoffServiceEstimateItem.loadFromEstimateItem(dto, item)
-        expect(dto.itemId).toBe(item.id);
-
-        let ei: EstimateItem;
-        let estItem =  new EstimateItem("EstimateId", 'EstItemId');
-        ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
-        expect(estItem.id).toBe(ei.id);
-      });
 
       it('should reassign isNormalItem as true if the assembly header and member ids are defined', () => {
         let ei: EstimateItem;

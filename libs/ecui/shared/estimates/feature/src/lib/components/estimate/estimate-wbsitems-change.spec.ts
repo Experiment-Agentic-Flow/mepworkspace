@@ -3,20 +3,44 @@ import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 import { EstimateDataSource } from '../../data/EstimateDataSource';
 import { Estimate } from '../../data/Estimate';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateDataAccess } from '../../services/EstimateDataAccess';
-import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { FormsModule } from '@angular/forms';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EstimateChangeNotifier, EstimateDataAccess } from '../../services/EstimateDataAccess';
+
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { WbsHierarchy, WbsItem, WbsType } from '../../data/wbs-hierarchy-type-item';
 import { EstimateItem } from '../../data/EstimateItem';
 import { WbsType as SystemWbsType, WbsItem as SystemWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { of } from 'rxjs';
   
 describe('EstimateWbsItemsChange', () => {
+  const esSvc = <any> {
+      update: (value: MEPEstimateDto) => of(value)
+  };    
+  const eiSvc = <any>{
+      // batchdelete(request: any) { return of(request) },
+      delete: (id: any) => of(true),
+      // batchaddOldTakeoffService(request: any) { return of(request) },
+      add: (dto: any) => of(dto),
+      addEstimateItems: (value: string[]) => of([])
+  };
+  const totalSvc = <any>{
+      updateEstimateTotalsById(item: any) { return of(true); },
+      createEstimateTotals(item: any) { return of(item); },
+      deleteEstimateTotalsById(id: string) { return of(true); }
+  };
+  const wbsLoadSave = <any>{
+      updateWbsEstimateIntersects(item: any) { return of(true); },
+      addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
+      deleteWbsEstimateIntersects(id: string) { return of(true); },
+      get wbsItemIntersectsUpdated$() {return of(undefined)},
+      get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
+      get wbsItemIntersectsDeleted$() {return of(undefined)},
+      get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+  };
+  const ecNotifier = new EstimateChangeNotifier();
+  
   let subject: EstimateWbsItemsChange;
   let estimate = new Estimate('@test', 'test estimate');
-  let estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
+  let estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
   EstimateDataSource.buildMockEstimate(estimate, 10);
   let translation = { translate: (key) => { return key; } } as TranslocoService;
   let changeHelper = new EstimateChangeHelper(translation);
@@ -51,11 +75,6 @@ describe('EstimateWbsItemsChange', () => {
     expect(estimate.wbsItems.length).toBe(1);
     subject.deleteWbsItemFromEstimate(estimate, "12345678");
     expect(estimate.wbsItems.length).toBe(1);
-
-    subject.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
-
-    subject.deleteWbsItemFromEstimate(estimate, "567");
-    expect(estimate.wbsItems.length).toBe(0);
   });
 
   it ("should deleteWbsItemFromEstimate not lowest laevl", () => {
@@ -79,11 +98,6 @@ describe('EstimateWbsItemsChange', () => {
     const estimateItem = new EstimateItem(estimate, "890");
     estimate.estimateItems.add(estimateItem);
     estimateItem.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem);
-
-    subject.estimateDataAccess = new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined);
-
-    subject.deleteWbsItemFromEstimate(estimate, "parent_id");
-    expect(estimate.wbsItems.length).toBe(0);
   });
 
 

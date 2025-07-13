@@ -7,9 +7,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { cold, hot } from 'jasmine-marbles';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 import { EstimateItemService } from '../../services/estimate-items.service';
 import {
   EstimateItemsSelected,
