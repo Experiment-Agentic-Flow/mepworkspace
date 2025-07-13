@@ -1721,8 +1721,7 @@ describe('TakeoffOrchestratorEffects', () => {
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
     expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-      hot('(abc|)', {
-        a: DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId: updateErrorInformation.drawingId }),
+      hot('(bc|)', {
         b: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
           errorMessage: updateErrorInformation.errorMessage,
           drawingId: updateErrorInformation.drawingId,
@@ -1838,45 +1837,34 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('updateTakeoffByScaleChangeSuccess$', () => {
-    it('should map updateTakeoffByScaleChangeSuccess action to updateTakeoffByScaleChangeSuccess event', () => {
+    it('should dispatch updateTakeoffByScaleChangeSuccess event when the updateTakeoffByScaleChangeSuccess action is dispatched', () => {
       const drawingId = 'drawing-123';
-      const newScale = { id: 'scale-456' } as Scale;
-      const updateInformation = {
-        success: true,
-        drawingId,
-        newScale,
-      };
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({ updateInformation }),
+      const newScale = { id: 'scale-id' } as Scale;
+      const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+        updateInformation: { drawingId, newScale, success: true }
       });
+      const completion = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale });
 
-      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      actions$ = hot('-a', { a: action });
+      const expected = cold('-b', { b: completion });
 
-      expect(effect.updateTakeoffByScaleChangeSuccess$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale }),
-        })
-      );
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+      expect(takeoffOrchestratorEffect.updateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
     });
   });
 
   describe('updateTakeoffByScaleChangeFailed$', () => {
-    it('should map updateTakeoffByScaleChangeFailed action to updateTakeoffByScaleChangeFailed event', () => {
+    it('should dispatch updateTakeoffByScaleChangeFailed event when the updateTakeoffByScaleChangeFailed action is dispatched', () => {
       const drawingId = 'drawing-123';
-      const errorMessage = 'Scale change failed error';
+      const errorMessage = 'Scale change failed';
+      const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ drawingId, errorMessage });
+      const completion = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId });
 
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage, drawingId }),
-      });
+      actions$ = hot('-a', { a: action });
+      const expected = cold('-b', { b: completion });
 
-      const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-      expect(effect.updateTakeoffByScaleChangeFailed$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId }),
-        })
-      );
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+      expect(takeoffOrchestratorEffect.updateTakeoffByScaleChangeFailed$).toBeObservable(expected);
     });
   });
 
