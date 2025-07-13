@@ -6,6 +6,7 @@ export * from './lib/models/dto/labeqdbdto';
 export * from './lib/+state/labeqdb.effects';
 export * from './lib/+state/labeqdb.facade';
 export * from './lib/+state/labeqdb.reducer';
+export * from './lib/+state/labeqdb.actions';
 
 //export * from './lib/config/labor-equip-trades.config';
 export * from './lib/models/dto/labeqtradedto';

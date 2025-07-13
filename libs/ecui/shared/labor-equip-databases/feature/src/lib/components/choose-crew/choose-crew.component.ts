@@ -19,8 +19,8 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
   rateTableName: string;
   columnName: string;
 
-  @Output() onClickOK = new EventEmitter<ChooseCrewResult>();
-  @Output() onClickCancel = new EventEmitter();
+  @Output() confirmClicked = new EventEmitter<ChooseCrewResult>();
+  @Output() cancelClicked = new EventEmitter();
 
   titleText: string;
   crewLabel: string;
@@ -138,7 +138,7 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
     }
   }
 
-  clickedOk() {
+  onClickedOk() {
     const databaseId = this.state.selectedDatabase?.id;
     const crewCode = this.state.selectedCrew?.code;
     const rateTableName = this.state.selectedRateTable?.name;
@@ -146,15 +146,15 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
     const rate = this.state.compositeRate;
     const selectionResult = { databaseId: databaseId, crewCode: crewCode, rateTableName: rateTableName, rateTableColumnName: rateTableColumnName, rate: rate };
     sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selectionResult));
-    this.onClickOK.emit(selectionResult);
+    this.confirmClicked.emit(selectionResult);
   }
 
-  clickedCancel() {
-    this.onClickCancel.emit();
+  onClickedCancel() {
+    this.cancelClicked.emit();
     this.getSessionDataAndLoadDialog();   
   }
 
-  clickedClearAllFields() {
+  onClickedClearAllFields() {
     this.state.setSelectedCrew(undefined);
     this.state.setSelectedDatabase(undefined);
     this.state.setSelectedRateTable(undefined);
