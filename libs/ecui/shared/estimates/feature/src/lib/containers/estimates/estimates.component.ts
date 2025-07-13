@@ -12,6 +12,7 @@ import {
   CreateMEPEstimateDto,
   EstimateItemService,
   EstimateTotalsService,
+  EstimateService,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -58,6 +59,7 @@ import {
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { UserAppSettingsEstimates, UserAppSettingsEstimatesList, UserAppSettingsSearch, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { HttpErrorResponse } from '@angular/common/http';
+import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
 
 class DuplicatingEstimate {
   errorCode: string;
@@ -169,8 +171,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     private readonly wbsService: WbsService,    
     private readonly wbsLoadSave: WbsLoadSaveService,
     private readonly projectService: ProjectService,
+    private readonly estimateService: EstimateService,
     private readonly estimateItemService: EstimateItemService,
     private readonly estimateTotalsService: EstimateTotalsService,
+    private readonly ecNotifier: EstimateChangeNotifier,    
     private costLibraryFacade: CostLibrariesFacade,
     private userAppSettingManager: UserAppSettingManager
   ) {
@@ -831,8 +835,11 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
           allWbsItems,
           this.wbsTypeService,
           this.wbsService,
+          this.estimateService,
           this.estimateItemService,
+          this.wbsLoadSave,
           this.estimateTotalsService,
+          this.ecNotifier,
           (dirty) => {
             if (dirty) {
               this.estimatesFacade.updateEstimate(newEst);

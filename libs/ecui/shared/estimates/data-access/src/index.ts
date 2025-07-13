@@ -20,7 +20,6 @@ export * from './lib/+state/estimate-items/estimate-items.actions';
 export * from './lib/+state/estimate-items/estimate-items.effects';
 export * from './lib/+state/estimate-items/estimate-items.reducer';
 export * from './lib/+state/estimate-items/estimate-items.selectors';
-export * from './lib/models/dto/estimate-item';
 export * from './lib/models/model';
 export * from './lib/services/estimatetotals.service';
 export * from './lib/services/estimate-item-history.service';

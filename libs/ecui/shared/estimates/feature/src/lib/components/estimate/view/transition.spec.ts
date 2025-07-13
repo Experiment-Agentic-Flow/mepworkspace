@@ -9,7 +9,7 @@ import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
 import { FormulaDto } from "@hcworkspace/ecui/shared/formulas/model";
 import { FormulaService } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
-import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem, EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
+import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem, EstimateDataAccess, EstimateChangeNotifier } from "@hcworkspace/ecui/shared/estimates/feature";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
 import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { ViewInfoLoader } from '../../../views/view-info-loader';
@@ -24,6 +24,31 @@ import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-
 describe('transition', () => {
     let estimate: Estimate;
     let transition: Transition;
+    const esSvc = <any> {
+      update: (value: MEPEstimateDto) => of(value)
+    };    
+    const eiSvc = <any>{
+      // batchdelete(request: any) { return of(request) },
+        delete: (id: any) => of(true),
+      // batchaddOldTakeoffService(request: any) { return of(request) },
+        add: (dto: any) => of(dto),
+        addEstimateItems: (value: string[]) => of([])
+    };
+    const totalSvc = <any>{
+        updateEstimateTotalsById(item: any) { return of(true); },
+        createEstimateTotals(item: any) { return of(item); },
+        deleteEstimateTotalsById(id: string) { return of(true); }
+    };
+    const wbsLoadSave = <any>{
+        updateWbsEstimateIntersects(item: any) { return of(true); },
+        addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
+        deleteWbsEstimateIntersects(id: string) { return of(true); },
+        get wbsItemIntersectsUpdated$() {return of(undefined)},
+        get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
+        get wbsItemIntersectsDeleted$() {return of(undefined)},
+        get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+    };
+    const ecNotifier = new EstimateChangeNotifier();
 
     const formulaServiceStub = <any>{
         getFormulas() { return of([new FormulaDto()]); },
@@ -132,7 +157,7 @@ describe('transition', () => {
 
     it('should get-set-estimate', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setEstimate(estimate, new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined));
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
         const got = transition.estimate;
         expect(got === estimate).toBeTruthy();
     });
@@ -146,7 +171,7 @@ describe('transition', () => {
     // TODO: - skip this for build failure
     xit('should setupFieldInfos', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setEstimate(estimate, new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined));
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
         const costType = new CostTypeDto();
         transition.setCostTypes([ costType]);
         transition.setupFieldInfos(estimate);
@@ -156,7 +181,7 @@ describe('transition', () => {
 
     it('should load New Wbs Types', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setEstimate(estimate, new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined));
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
 
         const wbsHierarchy = new WbsHierarchy();
         wbsHierarchy.name = "test wbs";
@@ -167,7 +192,7 @@ describe('transition', () => {
 
      it('should handle estimatePartAdded', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setEstimate(estimate, new EstimateDataAccess(estimate, undefined, undefined, undefined, undefined, undefined));
+        transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
         const wbsHierarchy = new WbsHierarchy();
         transition.setWbsHierarchies([ wbsHierarchy],'');
         const costType = new CostTypeDto();

@@ -375,6 +375,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   knownWindowsList: KnownAppWindow[];
 
   readonly fieldNameForAlternateIds = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("wbs") + "." + FieldPath.nameof<EstimateInfoSectionWbs>("alternateWbsTypeIds");
+  readonly fieldNameForAttributeWbsTypeIds = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("wbs") + "." + FieldPath.nameof<EstimateInfoSectionWbs>("attributeWbsTypeIds");
   readonly fieldNameForProjectSize = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("estimate") + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize");
   readonly fieldNameForProjectUnit = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("estimate") + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit");
 
@@ -1978,9 +1979,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     }
 
-    //save selected wbs attributes even if cancel the dialog
-    this.estimate.estimateInfo.sections.wbs.attributeWbsTypeIds = event.attributeWbsTypeIds ?? [];
-    this.transition.updateEstimate();
+    const oldValue = this.estimate.estimateInfo.sections.wbs.attributeWbsTypeIds;
+    const newValue = event.attributeWbsTypeIds ?? [];
+    
+    if (JSON.stringify(oldValue) != JSON.stringify(newValue)) {
+      //save changes to selected wbs attributes even if cancel the dialog
+      this.estimate.estimateInfo.sections.wbs.attributeWbsTypeIds = newValue;
+      let trackableChangeUpdate = new TrackableChangeUpdate(this.estimate.estimateInfo.id, this.estimate.estimateInfo.id, TypeId.EstimateInfo, this.fieldNameForAlternateIds, oldValue, newValue);
+      trackableChangeUpdate.changeMethod = ChangeMethod.AddItemFromBrowser;
+      this.estimateDataAccess.updateItem(TypeId.EstimateInfo, this.estimate.estimateInfo, this.fieldNameForAlternateIds, trackableChangeUpdate, trackableChangeUpdate.changeMethod);
+    }
   }
 
   doProcessAddedEstimateItems(estimateItems: EstimateItem[], whoAdded?: string) {

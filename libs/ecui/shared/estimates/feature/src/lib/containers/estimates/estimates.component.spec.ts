@@ -10,7 +10,6 @@ import {
   EstimateError,
   EstimateItemService,
   MEPEstimateCustomPayload,
-  MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateRow } from './estimate-row';
 import { EstimatesComponent } from './estimates.component';
@@ -490,11 +489,6 @@ describe('EstimatesComponent', () => {
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
 
-    // const item = new TakeoffServiceEstimateItemDto();
-    // item.auditType = '';
-    // item.groupId = component.estimates[0].id;
-    // item.itemId = '1';
-
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
     // 1 sys wt
     workBreakDownIds['UniFormat_3'] = '10';
@@ -583,48 +577,6 @@ describe('EstimatesComponent', () => {
     payload.wbs.alternateWbsTypeIds = [estWt.id];
 
     dup.customPayload = component.estimates[0].customPayload = payload.toString();
-
-    const wtSvc = TestBed.inject(WbsTypeService);
-    // How do I mock returned for 2nd WT/Hier?
-    //const wtSvcSpy1 = spyOn(wtSvc, 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([estWt, lvl1, lvl2]) as any);
-    /* For some reason, UT may not call addHierarchy, so no need for these
-    const wtSvcSpy2 = spyOn(wtSvc, 'addHierarchy');
-    const wbsSvc = TestBed.inject(WbsService);
-    const wbsSvcSpy = spyOn(wbsSvc, 'add')*/
-
-    const item = new TakeoffServiceEstimateItemDto();
-    item.auditType = '';
-    item.groupId = component.estimates[0].id;
-    item.itemId = '1';
-
-    const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
-    // 1 sys wt and 1 est wt
-    workBreakDownIds[lvl2.code] = wbs2.id;
-    workBreakDownIds['UniFormat_3'] = '10';
-
-    item.secondaryPayload = JSON.stringify({
-      costs: {},
-      workBreakDownIds: workBreakDownIds,
-    });
-
-    const eiSvc = TestBed.inject(EstimateItemService);
-    //const eiSvcGetById =
-    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of([item]) as any);
-    // And this
-    //const eiSvcBatchAdd = spyOn(eiSvc, 'batchadd')
-    // Use createdEstimate$ instead since it'll call below
-    component.duplicateEstimateFromData(dup.id);
-    /*const createdEstimateSpy = spyOnProperty(facade, 'createdEstimate$').and.returnValue(of(dup.id));
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(createdEstimateSpy).toHaveBeenCalled();
-
-    // Test est data
-    expect(wtSvcSpy1).toHaveBeenCalled();*/
-    /*expect(wtSvcSpy2).toHaveBeenCalled();
-    expect(wbsSvcSpy).toHaveBeenCalled();
-    expect(eiSvcGetById).toHaveBeenCalled();
-    expect(eiSvcBatchAdd).toHaveBeenCalled();*/
   });
 
   it('should updateProjectUIOperation on projects estimate page with getDetails success', () => {

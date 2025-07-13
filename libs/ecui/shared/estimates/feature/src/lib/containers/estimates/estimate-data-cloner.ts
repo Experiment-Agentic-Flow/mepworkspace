@@ -2,15 +2,17 @@ import { Guid } from 'guid-typescript';
 import { EstimateItem } from '../../data/EstimateItem';
 import { 
     EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
-    EstimateTotalsService
+    EstimateTotalsService,
+    EstimateService
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { 
     WbsItemDto, WbsService, WbsTypeService,
-    WbsTypeDto, WbsTypeClients, WbsEstimateIntersectDto
+    WbsTypeDto, WbsTypeClients, WbsEstimateIntersectDto,
+    WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateDataAccess } from "../../services/EstimateDataAccess";
+import { EstimateChangeNotifier, EstimateDataAccess } from "../../services/EstimateDataAccess";
 import { TotalsPageItem } from "../../data/totalspageitem";
 import { TotalsPageItemDto } from "../../data/totalspageitemdto";
 import { Estimate } from '../../data/Estimate';
@@ -56,13 +58,16 @@ export class EstDataCloner {
       private readonly allWbses: WbsItemDto[], 
       private readonly wtSvc: WbsTypeService, 
       private readonly wbsSvc: WbsService, 
+      private readonly esSvc: EstimateService,
       private readonly eiSvc: EstimateItemService,
+      private readonly wbsLoadSave: WbsLoadSaveService,
       private readonly estimateTotalsService: EstimateTotalsService,
+      private readonly ecNotifier: EstimateChangeNotifier,
       private readonly doneHandler: (dirty: boolean) => void) 
     {
         const estimate = new Estimate(this.newMepEstimateDto.id);
         estimate.setMepEstimateDto(this.newMepEstimateDto);
-        this.estimateDataAccess = new EstimateDataAccess(estimate, undefined, this.eiSvc, this.estimateTotalsService, undefined, undefined);
+        this.estimateDataAccess = new EstimateDataAccess(estimate, this.esSvc, this.eiSvc, this.estimateTotalsService, this.wbsLoadSave, this.ecNotifier);
       
         this.estWts = this.allWbsTypes.filter(wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === this.oldEst.id);
         this.parsePayload();
@@ -299,8 +304,6 @@ export class EstDataCloner {
             });
         }
     
-        //console.log("dup eis", this.wtMap)
-        //const dtos: TakeoffServiceEstimateItemDto[] = [];
         estimateItems.forEach(ei => {
             // Replace
             ei.estimateId = this.newMepEstimateDto.id;
@@ -335,10 +338,6 @@ export class EstDataCloner {
                     //console.log("workBreakDownIds2", ei.workBreakDownIds)
                 }
             }
-
-            //const dto = new TakeoffServiceEstimateItemDto();
-            //TakeoffServiceEstimateItem.loadFromEstimateItem(dto, ei);
-            //dtos.push(dto);
         });
 
         if (estimateItems.length) {
