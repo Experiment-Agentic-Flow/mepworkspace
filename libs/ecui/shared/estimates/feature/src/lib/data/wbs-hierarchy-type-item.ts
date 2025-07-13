@@ -18,7 +18,7 @@ import { EstimateItem } from './EstimateItem';
 import { WbsTypeFlags } from './WbsTypeFlags';
 import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { WbsItemFlags } from './WbsItemFlags';
-import { WbsEstimateIntersectDto } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect';
+import { WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 
 export class WbsHierarchyBase extends EstimatingEntity {
