@@ -50,20 +50,12 @@ describe('SplitWindowDrawingUpdateByScaleChangeOrchestratorEffects', () => {
 
       actions$ = hot('-a-', { a: action });
 
-      const expectedAnnotationReload = cold('-b-', {
-        b: AnnotationCommands.reloadAnnotationGroups()
+      const expected = cold('-(ab)', {
+        a: AnnotationCommands.reloadAnnotationGroups(),
+        b: DrawingCommands.updateTakeoffByScaleChangeSuccess({ drawingId, newScale })
       });
 
-      const expectedDrawingCommand = cold('-c-', {
-        c: DrawingCommands.updateTakeoffByScaleChangeSuccess({ drawingId, newScale })
-      });
-
-      expect(effects.broadcastUpdateTakeoffByScaleChangeSuccess$).toBeObservable(hot('-d-', {
-        d: jasmine.arrayContaining([
-          AnnotationCommands.reloadAnnotationGroups(),
-          DrawingCommands.updateTakeoffByScaleChangeSuccess({ drawingId, newScale })
-        ])
-      }));
+      expect(effects.broadcastUpdateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
     });
   });
 
