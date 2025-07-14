@@ -11,7 +11,7 @@ import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworksp
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ChangeSetDetails } from '../models/change-set-details';
+import { ChangeSetDetails, updateChangeSetRequest } from '../models/change-set-details';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +24,7 @@ export class QuantityTakeoffService {
     private translocoService: TranslocoService
   ) {}
 
-  updateTakeoffItem(takeoffItem: ChangeSetDetails): Observable<boolean> {
+  updateTakeoffItem(takeoffItem: updateChangeSetRequest): Observable<boolean> {
     return this.httpClient.put<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
       headers: this.getHeaders(),
     });

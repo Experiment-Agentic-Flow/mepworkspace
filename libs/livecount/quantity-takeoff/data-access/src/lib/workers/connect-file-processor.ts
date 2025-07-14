@@ -216,9 +216,9 @@ export class ConnectFileProcessor {
     for (const item of items) {
       // Find changeset for this item (by id)
       const changeSet = changeSetDetails?.find((cs) => cs.id === item.id);
-      if (changeSet && changeSet.changeset) {
+      if (changeSet && changeSet.changesets && changeSet.changesets.length > 0) {
         // For each property in the changeset
-        changeSet.changeset.forEach((change) => {
+        changeSet.changesets.forEach((change) => {
           if (change) {
             const fieldName = change.fieldName;
             const value = isNaN(Number(change.value)) ? change.value : Number(change.value);
