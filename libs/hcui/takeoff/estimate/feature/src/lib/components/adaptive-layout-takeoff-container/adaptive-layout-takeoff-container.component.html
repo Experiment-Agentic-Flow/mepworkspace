@@ -4,11 +4,11 @@
     <div class="view-container">
       <div id="takeoff-toolbar">
         <mep-takeoff-toolbar
-          [showHvacTakeoff]="showHvacTakeoff$ | async"
-          [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-          [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-          [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
-          [showDesignationsTakeoff]="designationsEnabled()"
+          [showHvacTakeoff]="showHvacTakeoff"
+          [showAssembliesTakeoff]="showAssembliesTakeoff"
+          [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff"
+          [showRecommendedTakeoff]="showRecommendedTakeoff"
+          [showDesignationsTakeoff]="designationsEnabled"
           [isAddTakeoffDisabled]="isAddTakeoffDisabled"
           [activeToolbarItem]="activePanel"
           [showNextButton]="showNextButton"
@@ -21,7 +21,7 @@
       <div class="bottom-panel-container" [class.disabled-takeoff-panel]="isTakeoffBottomPanelDisabled === true">
         <mep-takeoff-panel-switcher
           [panelType]="activePanel"
-          [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
+          [isAutoFittingsEnabled]="isAutoFittingsEnabled"
           [hasGraphicalTakeoff]="hasGraphicalTakeoff"
           (selectedItemId)="onSelectItemId($event)"
         ></mep-takeoff-panel-switcher>
@@ -39,11 +39,11 @@
             <div class="search-panel h-100">
               <div class="search-toolbar">
                 <mep-takeoff-toolbar
-                  [showHvacTakeoff]="showHvacTakeoff$ | async"
-                  [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-                  [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-                  [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
-                  [showDesignationsTakeoff]="designationsEnabled()"
+                  [showHvacTakeoff]="showHvacTakeoff"
+                  [showAssembliesTakeoff]="showAssembliesTakeoff"
+                  [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff"
+                  [showRecommendedTakeoff]="showRecommendedTakeoff"
+                  [showDesignationsTakeoff]="designationsEnabled"
                   [showAuditTrail]="false"
                   [isAddTakeoffDisabled]="isAddTakeoffDisabled"
                   [activeToolbarItem]="activeSearchToolbarItem"
@@ -55,7 +55,7 @@
                 <!-- Use the shared takeoff panel component, converting ToolbarOptions to TakeoffBottomPanelType -->
                 <mep-takeoff-panel-switcher
                   [panelType]="activeSearchPanel"
-                  [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
+                  [isAutoFittingsEnabled]="isAutoFittingsEnabled"
                   [hasGraphicalTakeoff]="hasGraphicalTakeoff"
                 ></mep-takeoff-panel-switcher>
               </div>

@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Subject, of } from 'rxjs';
-import { NO_ERRORS_SCHEMA, Signal, Component } from '@angular/core';
+import { Subject} from 'rxjs';
+import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { MockService } from 'ng-mocks';
@@ -21,7 +21,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   let fixture: ComponentFixture<AdaptiveLayoutTakeoffContainerComponent>;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let takeoffSuccessSubject: Subject<any>;
-  
+
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -35,9 +35,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     TestBed.configureTestingModule({
       declarations: [AdaptiveLayoutTakeoffContainerComponent],
       imports: [MockTakeoffAuditTrailComponent],
-      providers: [
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
-      ],
+      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -48,12 +46,12 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     component.activePanel = TakeoffBottomPanelType.Library;
     component.isPanelOpen = true;
     component.isQuantityReadOnly = false;
-    component.showHvacTakeoff$ = of(true);
-    component.showAssembliesTakeoff$ = of(true);
-    component.showEstimateAssembliesTakeoff$ = of(true);
-    component.showRecommendedTakeoff$ = of(true);
-    component.designationsEnabled = (() => true) as Signal<boolean>;
-    component.isAutoFittingsEnabled$ = of(true);
+    component.showHvacTakeoff = true;
+    component.showAssembliesTakeoff = true;
+    component.showEstimateAssembliesTakeoff = true;
+    component.showRecommendedTakeoff = true;
+    component.designationsEnabled = true;
+    component.isAutoFittingsEnabled = true;
 
     fixture.detectChanges();
 
