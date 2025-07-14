@@ -24,20 +24,17 @@ export class DefineTakeoffItemsComponent {
   ) {}
 
   ngOnInit(): void {
-    const activePropertiesList = this.gridConfig.getActive3DPropertiesList();
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       // Process each model and store in the map
       models.forEach((model) => {
         const groupingDefinition = model.groupingDefinition ?? [];
-        // Find active properties for this model
-        const modelProperties =
-          activePropertiesList?.find((info) => info.jobModelId === model.id)?.activeProperties || [];
+        const activeProperties = model.activeProperties || [];
 
         this.modelPropertyStructureMap.set(model.id, {
           id: model.id,
           name: model.name,
           groupingPropertyIds: [...groupingDefinition],
-          activeProperties: modelProperties.map((prop) => ({
+          activeProperties: activeProperties.map((prop) => ({
             ...prop,
             id: `${prop.propertyName},${prop.pSetName}`,
           })),
