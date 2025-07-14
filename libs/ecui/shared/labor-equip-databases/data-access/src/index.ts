@@ -15,6 +15,7 @@ export * from './lib/services/crew.service';
 export * from './lib/services/databases.service';
 export * from './lib/services/ratetable.service';
 
+export * from './lib/models/choosecrewresult';
 export * from './lib/models/dto/labeqcrewdto';
 
 export * from './lib/models/dto/labeqratetabledto';

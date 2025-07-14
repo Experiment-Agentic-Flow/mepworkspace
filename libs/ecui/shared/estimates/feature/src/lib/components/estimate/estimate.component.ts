@@ -191,10 +191,10 @@ import {
   LabEqType,
   LabEqDbDto,
   LabEqRateTableMemberDto,
+  ChooseCrewResult,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   ChooseCrewComponent,
-  ChooseCrewResult,
   LabEqDataLoader,
   LabEqAllData,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';

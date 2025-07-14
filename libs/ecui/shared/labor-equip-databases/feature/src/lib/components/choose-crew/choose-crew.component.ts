@@ -1,8 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { AutoCompleteComponent, ModalAdapterComponent, SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { ModalAdapterComponent, SearchProvider, SuggestionSelection, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewState } from './choose-crew-state';
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   selector: 'twineworkspace-choose-crew',
@@ -233,10 +234,3 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
   }
 }
 
-export interface ChooseCrewResult {
-  databaseId: string;
-  crewCode: string;
-  rateTableName: string;
-  rateTableColumnName: string;
-  rate: number;
-}
